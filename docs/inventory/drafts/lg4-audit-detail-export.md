@@ -226,3 +226,35 @@ Live (`scripts/parity/lg/lg4-audit-detail-export-app.mjs`):
 
 Differences left: the card's 3px height (above); the uppercase keys follow `<html lang="az">` («KİM») where the
 prototype shows «KIM» (app-wide, as LG2's heads); unknown field codes show as sent (AN-352).
+
+## Gate round 1 fixes (2026-12-03)
+
+Report `docs/inventory/gates/lg-group.md`.
+
+- G-1 (LG4-35, LG4-36): the file's «Dəyişiklik» cell and the export's own row now use the same named line as the table
+  (`changeLine(row, t, farms)`; the mock file names a farm by the reader's farms). The own row reads «— →
+  agri-audit-{day}.csv ({n} sətir)» as P:14284 (i18n `audit.exportedFile`, az + en). LG4-35 ending stays api-need
+  (AN-174 / BR-124: no backend route; the mock builds it). The detail (`detailParts`) is unchanged and shares the
+  naming code. Live: `out/fix-r1-mock.txt` «X change cells» (no raw code left), «X newest row» «— →
+  agri-audit-2026-12-03.csv (3 sətir)».
+- G-2 (LG4-5, LG4-6, LG4-8, LG4-9): the card frame as the prototype's `.agri-modal-card` (P:449, P:38-40, P:57): sides
+  26px, from 960px 34px (`AuditDetail` `className`, the shared `Modal` untouched); the body is the card's last child
+  (P:40): a `#eef2f7` line with 10px under it, 14px under the header (P:450), no space under it but the card's 16 / 26.
+
+  | row    | input / action            | prototype (live)                                                                              | app after the fix                             |
+  | ------ | ------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------- |
+  | B4-G2a | open, 1280, a sign-in row | 880×308 @200,296; title y 330; heads y 394 x 234 / 612 w 348 / 434; lines 369, 383; bottom 26 | the same (mock and real backend)              |
+  | B4-G2b | open, 390                 | heads x 46 w 298; title → heads 64; lines 14 apart; bottom 16                                 | the same (card height follows the row's text) |
+
+  Test R1-7 (classes, red first); live `out/fix-r1-proto-1280.txt`, `-390.txt` against `out/fix-r1-mock.txt` /
+  `fix-r1-backend.txt` «S … detail row1».
+
+- G-3 (LG4-2): kept. The overlay's z-index 60 is the shared `Modal` overlay of every modal of the app
+  (`src/shared/ui/Modal.tsx` `z-60`), not an audit value; nothing on this page overlaps it (gate: no visible effect).
+  LG4-2 stays built with this stated difference.
+- G-5 (LG3 «Left», LG4 «Not verified»): no code. The failure toast of the file on the real backend stays covered by
+  T11 (not seen live); focus on `body` after a keyboard «Daha …» that makes a request is the app-wide request-button
+  pattern (a request button is disabled while busy, owner rule «request buttons busy», so the browser drops its
+  focus), not an audit choice.
+- G-6 (Q685, Q678, Q679): no code. The owner's rule in `docs/questions/lg.md:9` applies: a fix slice opens when the
+  owner answers.

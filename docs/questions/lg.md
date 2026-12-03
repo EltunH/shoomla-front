@@ -109,9 +109,9 @@ Mənbə: `lg4-audit-detail-export.md` LG4-22, LG4-23
 - c) belə sahələr backend adları göndərənə qədər göstərilməsin.
 - Tövsiyəm: a (məlumat itmir, oxunan hissə oxunur) [Subyektiv].
 - Default: a
-- Built: a (LG2, 2026-12-03: cədvəlin «Köhnə → Yeni» sətrində id və xam dəyər olduğu kimi; LG4, 2026-12-03:
-  təfsilatda bilinən sahə adları, oxucunun bağ id-si → bağın adı, `…Cm` → metr, `amount` → ₼, tarix və vaxt; qalanı
-  xam, AN-350 / BR-122, AN-352 / BR-125)
+- Built: a (LG4, 2026-12-03: təfsilatda bilinən sahə adları, oxucunun bağ id-si → bağın adı, `…Cm` → metr, `amount` →
+  ₼, tarix və vaxt; qalanı xam, AN-350 / BR-122, AN-352 / BR-125; gate LG G-1, 2026-12-03: cədvəlin «Köhnə → Yeni»
+  sətri və audit faylı da eyni adları yazır, ixracın öz sətri «— → {fayl} ({n} sətir)»)
 
 Cavab:
 

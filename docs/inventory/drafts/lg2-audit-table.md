@@ -195,7 +195,8 @@ Built differently from the plan, with the reason:
 - LG2-19: the backend writes no failed sign-in row (grep of `src/modules/auth`: only `login`, `logout`,
   `password_reset`, `refresh_reuse_detected`), so «⛔ giriş cəhdi» has no code to label; it stays with LG4-25 (api-need).
 - LG2-20: a refusal row's English `reason` is left out of the line («—»); its Azerbaijani text per `errorCode` is LG4-24.
-  Field names are shown as sent (`rowSpacingCm: 400`); field words and units are LG4-23.
+  Field names are shown as sent (`rowSpacingCm: 400`); field words and units are LG4-23. Changed by the gate round 1
+  fix G-1 (below): the line now names what the detail names.
 - LG2-21: an id value shows raw, not «—»: owner Q681 a (written after this inventory) wins over the plan's «—».
 - LG2-16: the nav modules reuse the menu words `shell.nav.*`; `fuel`, `auth`, `report`, `settings:*`, `registry:users`,
   `platform` have their own (`audit.modules.*`).
@@ -236,3 +237,25 @@ Left: focus after × goes to the page body, not back to «Bax» (focus return is
 - Which backend operation code a failed sign-in writes (no failed login made on the real backend).
 - Whether the backend has any `*_deleted` or `*_approved` code: the badge rule is from the map §11, the code list is
   dumped at build time.
+
+## Gate round 1 fix (G-1, 2026-12-03)
+
+Finding G-1 (`docs/inventory/gates/lg-group.md`): the line showed field codes and values raw while the detail of the same
+row named them (`amount: 185000`, a UTC ISO instant, «fileName: … · rowCount: 1»). Decision (orchestrator, Q681 a «app
+adlandıra bildiyini adlandırsın»): the line names what the detail names, with the same code (`change.ts`
+`namedValue` / `fieldLabel`, shared by `changeLine` and `detailParts`).
+
+| row    | input / action                                       | result (app)                                                                       | source                               |
+| ------ | ---------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------ |
+| B2-G1a | update row, `amount` 185000 → 200000 (qəpik)         | «Məbləğ: 1 850 ₼ → 2 000 ₼» (field word, ₼ from qəpik)                             | Q681 a; LG4-23; detail `detailParts` |
+| B2-G1b | `lastLoginAt` instants                               | «Son giriş: 30.11.2026 11:40 → 03.12.2026 23:09» (local, as the detail)            | LG4 «Built differently» dates        |
+| B2-G1c | create: `rowSpacingCm` 400, `farmId` f1, a day, uuid | «— → Cərgə arası: 4 m · Bağ: Quba Bağı · Əkin tarixi: 27.10.2026 · Məhsul: {uuid}» | LG4-21, LG4-23; uuid raw AN-350      |
+| B2-G1d | the export's own row (`fileName`, `rowCount`)        | «— → agri-audit-2026-12-03.csv (26 sətir)»                                         | P:14284                              |
+| B2-G1e | unknown field code                                   | the code as sent («phone: …»)                                                      | AN-352                               |
+
+LG2-20 ending: built (unchanged), now «{field word}: {named old} → {named new}»; the cell `title` is the same line.
+Tests: `src/test/lgR1Fix.test.tsx` R1-1 (B2-G1a .. c), R1-2 (B2-G1d), R1-3 (table cell `title` and the audit file), red
+first (`scripts/parity/lg/out/r1fix-red.txt`), green (`r1fix-green.txt`); `lg2AuditTable.test.tsx` T5 updated to the
+named words. Live: `scripts/parity/gates/lg/fix-r1.mjs` mock (`out/fix-r1-mock.txt` «S», «X», «W») and real backend
+(`out/fix-r1-backend.txt` «S», «B»: «Son giriş: 03.12.2026 23:12 → 03.12.2026 23:41», «Sİ-003 · Status: PENDING →
+CANCELLED · DS5 live run», days as «03.12.2026»), 1280 and 390.

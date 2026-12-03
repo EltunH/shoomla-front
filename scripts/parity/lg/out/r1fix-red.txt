@@ -1,0 +1,262 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/lgR1Fix.test.tsx (7 tests | 7 failed) 1157ms
+   ❯ LG gate round 1 fixes (7)
+     × R1-1 G-1: the change line names the field and the value as the detail does (Q681 a) 27ms
+     × R1-2 G-1: the export row reads «— → {file} ({n} sətir)» as P:14284 7ms
+     × R1-3 G-1: the table cell and the audit file carry the named line 727ms
+     × R1-4 G-4: a write takes the signed-in writer as its actor, not the Sahib 31ms
+     × R1-5 G-4: an edit and a write of another built module add their row (backend module + operation) 28ms
+     × R1-7 G-2: the detail card has the prototype frame: sides 26 / 34, a line and 14 + 10 above the heads, no bottom gap 314ms
+     × R1-6 G-4: every write the journal maps is a registered mock route 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-1 G-1: the change line names the field and the value as the detail does (Q681 a)
+AssertionError: expected 'ÖD-066 · amount: 185000 → 200000 · la…' to be 'ÖD-066 · Məbləğ: 1 850 ₼ → 2 000 ₼ · …' // Object.is equality
+
+Expected: "ÖD-066 · Məbləğ: 1 850 ₼ → 2 000 ₼ · Son giriş: 30.11.2026 11:40 → 03.12.2026 23:09"
+Received: "ÖD-066 · amount: 185000 → 200000 · lastLoginAt: 2026-11-30T07:40:00.000Z → 2026-12-03T19:09:58.544Z"
+
+ ❯ src/test/lgR1Fix.test.tsx:78:42
+     76|       ],
+     77|     });
+     78|     expect(changeLine(update, t, FARMS)).toBe(
+       |                                          ^
+     79|       `ÖD-066 · Məbləğ: ${formatMoney(185_000)} → ${formatMoney(200_00…
+     80|         '2026-11-30T07:40:00.000Z',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-2 G-1: the export row reads «— → {file} ({n} sətir)» as P:14284
+AssertionError: expected '— → fileName: agri-audit-2026-12-03.c…' to be '— → agri-audit-2026-12-03.csv (26 sət…' // Object.is equality
+
+Expected: "— → agri-audit-2026-12-03.csv (26 sətir)"
+Received: "— → fileName: agri-audit-2026-12-03.csv · rowCount: 26"
+
+ ❯ src/test/lgR1Fix.test.tsx:105:44
+    103|       ],
+    104|     });
+    105|     expect(changeLine(exported, t, FARMS)).toBe('— → agri-audit-2026-1…
+       |                                            ^
+    106|   });
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-3 G-1: the table cell and the audit file carry the named line
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  — → Məbləğ: 1 850 ₼
+Received:
+  EŞElçin Şəfa01.12.2026 12:00Maliyyəyazıldı— → amount: 185000
+ ❯ src/test/lgR1Fix.test.tsx:125:42
+    123|     renderApp(MODULE_PATHS.audit);
+    124|     const table = within(await screen.findByRole('table'));
+    125|     expect(table.getAllByRole('row')[1]).toHaveTextContent(`— → Məbləğ…
+       |                                          ^
+    126|     server.resetHandlers();
+    127|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-4 G-4: a write takes the signed-in writer as its actor, not the Sahib
+AssertionError: expected { …(15) } to match object { operation: 'party_created', …(2) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actorName": "Tural Quliyev",
+-   "actorRole": "MANAGER",
++   "actorName": "Elçin Şəfa",
++   "actorRole": "OWNER",
+    "operation": "party_created",
+  }
+
+ ❯ src/test/lgR1Fix.test.tsx:148:17
+    146|     const party = created.body.data as { id: string; updatedAt: string…
+    147|     const row = (await journal()).find((item) => item.sourceEntityId =…
+    148|     expect(row).toMatchObject({
+       |                 ^
+    149|       operation: 'party_created',
+    150|       actorName: user('menecer@shoomla.az').name,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-5 G-4: an edit and a write of another built module add their row (backend module + operation)
+AssertionError: expected undefined to match object { …(4) }
+
+- Expected:
+{
+  "actorName": "Tural Quliyev",
+  "farmId": "f1",
+  "sourceEntityId": "pty-4618027c-1014-4e17-96aa-f72cfb681be6",
+  "sourceModule": "registry:parties",
+}
+
++ Received:
+undefined
+
+ ❯ src/test/lgR1Fix.test.tsx:170:69
+    168|     expect(edited.status).toBe(200);
+    169|     const rows = await journal();
+    170|     expect(rows.find((item) => item.operation === 'party_updated')).to…
+       |                                                                     ^
+    171|       sourceModule: 'registry:parties',
+    172|       sourceEntityId: party.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-7 G-2: the detail card has the prototype frame: sides 26 / 34, a line and 14 + 10 above the heads, no bottom gap
+Error: expect(element).toHaveClass("px-[26px] lg:px-[34px]")
+
+Expected the element to have class:
+  px-[26px] lg:px-[34px]
+Received:
+  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[85vh] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[880px]
+ ❯ src/test/lgR1Fix.test.tsx:204:18
+    202|     await clicker.click(table.getByRole('button', { name: 'Ətraflı bax…
+    203|     const card = await screen.findByRole('dialog', { name: 'Audit qeyd…
+    204|     expect(card).toHaveClass('px-[26px]', 'lg:px-[34px]');
+       |                  ^
+    205|     const body = within(card).getByRole('heading', { name: 'Qeyd' }).c…
+    206|       .parentElement!;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/test/lgR1Fix.test.tsx > LG gate round 1 fixes > R1-6 G-4: every write the journal maps is a registered mock route
+AssertionError: expected [ 'POST /fin-categories', …(105) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /fin-categories",
++   "PATCH /fin-categories/:id",
++   "DELETE /fin-categories/:id",
++   "POST /finance/opening-balances",
++   "POST /finance/opening-balances/:id/cancel",
++   "POST /purchases/:id/void",
++   "PUT /finance/maya/forecast",
++   "POST /payments",
++   "POST /payments/wages",
++   "POST /payments/employees",
++   "POST /payments/:id/cancel",
++   "PUT /finance/sales/:id/reminder",
++   "POST /finance/sales/:id/close",
++   "POST /finance/sales/:id/reopen",
++   "POST /finance/damage-entries",
++   "POST /finance/damage-entries/:id/cancel",
++   "POST /stock-disposals",
++   "POST /cash-counts",
++   "POST /cash-operations/:id/cancel",
++   "PUT /farm-settings/initial-investment",
++   "POST /price-overrides",
++   "POST /purchases",
++   "POST /stocktakes",
++   "POST /imports/opening-stock",
++   "POST /materials/catalog",
++   "PATCH /materials/catalog/:id",
++   "DELETE /materials/catalog/:id",
++   "POST /products",
++   "PATCH /products/:id",
++   "DELETE /products/:id",
++   "POST /product-categories",
++   "POST /tara-moves/ships",
++   "POST /tara-moves/sales",
++   "POST /tara-moves/returns",
++   "POST /tara-moves/losses",
++   "POST /tara-moves/transfers",
++   "POST /tara-moves/counts",
++   "POST /tara-types",
++   "PATCH /tara-types/:id",
++   "DELETE /tara-types/:id",
++   "POST /task-types",
++   "PATCH /task-types/:id",
++   "DELETE /task-types/:id",
++   "POST /loss-reasons",
++   "PATCH /loss-reasons/:id",
++   "DELETE /loss-reasons/:id",
++   "POST /units",
++   "PATCH /units/:id",
++   "DELETE /units/:id",
++   "POST /varieties",
++   "PATCH /varieties/:id",
++   "DELETE /varieties/:id",
++   "POST /worker-categories",
++   "PATCH /worker-categories/:id",
++   "DELETE /worker-categories/:id",
++   "POST /irrigation/plans",
++   "POST /irrigation/plans/:id/end",
++   "DELETE /irrigation/plans/:id",
++   "POST /irrigation/logs",
++   "POST /irrigation/logs/:id/cancel",
++   "PATCH /parcels/:id/tenure",
++   "POST /work-entries/:id/phi-resolution",
++   "POST /work-entries/:id/phi-reopen",
++   "PUT /work-entries/:id/water",
++   "PUT /attendance-days/:day",
++   "POST /farms",
++   "DELETE /parcels/:id",
++   "POST /lakes",
++   "PATCH /lakes/:id",
++   "DELETE /lakes/:id",
++   "PATCH /plantings/:id",
++   "DELETE /plantings/:id",
++   "POST /plantings/:id/losses",
++   "POST /plantings/:id/moves",
++   "POST /plantings/:id/losses/:lossId/replant",
++   "DELETE /plantings/:id/losses/:lossId",
++   "POST /plantings/:id/losses/:lossId/fill",
++   "PATCH /seasons/:id/parcels/:parcelId",
++   "POST /seasons/:id/close",
++   "POST /seasons/:id/reopen",
++   "POST /seasons/:id/varieties/:varietyId/harvest-done",
++   "POST /seasons/:id/varieties/:varietyId/harvest-reopen",
++   "PATCH /parties/:id",
++   "DELETE /parties/:id",
++   "POST /imports/parties",
++   "PATCH /employees/:id",
++   "DELETE /employees/:id",
++   "PUT /employees/:id/cash-permission",
++   "PATCH /farm-settings",
++   "PUT /farm-settings/salary-start",
++   "PUT /farm-settings/lock-date",
++   "PUT /farm-settings/lock-date/forward",
++   "PUT /farm-settings/lock-notice",
++   "PUT /roles/:role/permissions",
++   "PUT /custom-roles/:id/permissions",
++   "POST /custom-roles",
++   "DELETE /custom-roles/:id",
++   "POST /users",
++   "PATCH /users/:id",
++   "POST /users/:id/deactivate",
++   "POST /users/:id/activate",
++   "POST /users/:id/unlock",
++   "POST /users/:id/reset-password",
++   "POST /users/:id/resend-invite",
++   "PUT /users/:id/period-lock-delegate",
++   "PUT /users/:id/cash-permission",
++ ]
+
+ ❯ src/test/lgR1Fix.test.tsx:212:21
+    210|   test('R1-6 G-4: every write the journal maps is a registered mock ro…
+    211|     const missing = Object.keys(WRITES).filter((key) => !registeredWri…
+    212|     expect(missing).toEqual([]);
+       |                     ^
+    213|   });
+    214| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+   Start at  23:32:28
+   Duration  9.39s (setup 35%, environment 27%, transform 22%, tests 13%, import 3%)
+

@@ -1,0 +1,2 @@
+(lock wait 0 s)
+P card 390: {"card":"350x354@20,273","padding":"0px 26px","border":"16px / 16px","title":297,"heads":["Qeyd 46,361 w298","Dəyişiklik — təfərrüat 46,559 w298"],"titleToHeads":64,"linesBetween":[{"y":336,"color":"rgb(238, 242, 247)","side":"bottom"},{"y":350,"color":"rgb(238, 242, 247)","side":"top"}],"bottomGap":16,"text":["Audit qeydinin təfsilatı","QEYD","KIM","Elçin Şəfa","ROL","Sahib","MODUL","Giriş","ƏMƏLIYYAT","giriş etdi","NƏ VAXT","03.12.2026 23:38","DƏYIŞIKLIK — TƏFƏRRÜAT","SƏNƏD","sahib@agroshefa.az"]}

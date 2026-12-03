@@ -242,3 +242,45 @@ contract error, 144 / 145 rows).
 | LG1-30 | built    | app 390: search 35,269, «Tarix:» 253,276, from 35,306, to 199,306 = prototype; count and «Təmizlə» share a line (the short count, LG1-24); docW 390                                                                         |
 | LG1-31 | built    | T9; app T: İxrac, search, from (4 stops), to (4 stops), «× Təmizlə» (1280, 390, real backend) as the prototype's T                                                                                                          |
 | LG1-32 | n-a      | backend starts empty                                                                                                                                                                                                        |
+
+## Gate round 1 fix (G-4, MSW mock, 2026-12-03)
+
+Finding G-4 (`docs/inventory/gates/lg-group.md`): the party, planting, cash and employee rows named the organisation's
+Sahib whoever wrote the record, and the edits / deletes / other modules' writes wrote no row. Decision (orchestrator):
+the actor is the signed-in writer; the built modules' writes add their row as the backend's module writes it.
+
+Built: `src/mocks/journal.ts` gives the handlers an `http` whose `post` / `put` / `patch` / `delete` add the row after a
+2xx answer: `WRITES` (route → backend `sourceModule` + `operation`, traced controller → service → `audit.write` on
+2026-12-03 for every non-GET mock route of the built modules; table in `scripts/parity/gates/lg/BRIEF-R2.md`), actor
+`accountFromRequest`, farm from the answer / body / query, `sourceEntityId` the record's id (or the route's `:id`),
+`docNo` from the answer, `reason` from the body. The derived creates whose record keeps no author (`POST /parties`,
+`/plantings`, `/employees`, `/cash-operations`) stamp the writer in `db.auditAuthors`; `auditRows` names it
+(`writerOf`), the seed records keep the Sahib (no writer). The other derived kinds (parcels, work entries, day
+approvals, finance events) already name their writer from the record and are not journaled twice. The 21 handler files
+take `http` from `../journal` (`scripts/parity/gates/lg/r1fix-imports.mjs`). Every `registry:*` code but
+`registry:users` is read with Reyestr (`readableBy`, backend `AUDIT_SOURCE_SUBJECTS`).
+
+| row    | input / action                              | result (mock)                                                                               | source                                |
+| ------ | ------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------- |
+| B1-G4a | Menecer creates a party                     | «Reyestr · yaradıldı» row, Kim the Menecer, Rol «Menecer»                                   | backend `party.service.ts:91` (actor) |
+| B1-G4b | Menecer edits the party                     | a `registry:parties` / `party_updated` row, farm f1, actor the Menecer                      | `party.service.ts:147`                |
+| B1-G4c | a write in another built module (unit)      | a `registry:units` / `unit_created` row, organisation row (farm null)                       | `unit.service.ts:89`                  |
+| B1-G4d | a route the backend lacks (preview, import) | no row                                                                                      | trace «no-route»                      |
+| B1-G4e | readers of the new rows                     | Sahib, Mühasib, Menecer, Baxış read them; Aqronom, Operator none; another organisation none | `readableBy`                          |
+
+Limits (stated): an update's diff lists the request's values as new ones, old empty («— → phone: …»): the mock keeps no
+copy of the record before the write; the backend's diff has old and new. Only the first row of a write that makes
+several (`salary_booked` + `payment_recorded`, carve rows, …) is written; a conditional choice (`period_locked` /
+`period_unlocked`, `attendance_day_recorded` / `_updated`, `lake_updated` / `_archived` / `_restored`) takes the first
+code; an idempotent retry (same `clientUuid`) writes a second row where the backend writes none. Sales, lots, salaries
+and tara purchases stay one derived `fin_event_recorded` row (LG1) where the backend writes `sale_recorded` /
+`lot_recorded` / `salary_booked` / `tara_move_recorded`. Machinery and Agronomy are not built (no mock write routes):
+not covered.
+
+Tests: `src/test/lgR1Fix.test.tsx` R1-4 (B1-G4a), R1-5 (B1-G4b, c), R1-6 (every `WRITES` route is a registered mock
+route), red first (`scripts/parity/lg/out/r1fix-red.txt`). Live: `scripts/parity/gates/lg/out/fix-r1-mock.txt` «W»
+(Menecer «Tural Quliyev»: party create / edit, unit; readers B1-G4e). Full vitest after the shared mock change:
+`scripts/parity/lg/out/r1fix-full-vitest.txt` 4589 passed, 2 failed: `financeRequestButtons` RB-48 («Maaş hesabla» not
+found) fails the same on HEAD without these changes (probe: the fix files stashed, the test run alone, red);
+`ds2DashboardSignals` S5 passed alone and in its whole file afterwards (`r1fix-ds2-rerun.txt`, 17 passed); the full run
+overlapped the stash probe, so S5's failure there is not conclusive.
