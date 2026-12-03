@@ -1,10 +1,18 @@
-import { CalendarX, Download, Lock } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarX, Download, Lock, TriangleAlert } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ErrorState, Input, ListSkeleton, Modal, PageHeader } from '@/shared/ui';
-import { useAuditQuery, type AuditSort, type AuditSortKey } from '../api/auditApi';
+import {
+  AUDIT_PAGE,
+  auditSearch,
+  useAuditQuery,
+  type AuditSort,
+  type AuditSortKey,
+} from '../api/auditApi';
 import type { AuditEntry } from '../schemas';
 import { defaultWindow } from '../window';
 import { AuditTable } from './AuditTable';
@@ -12,27 +20,81 @@ import { AuditTable } from './AuditTable';
 // The bar's inputs (P:2850-2854): border `#e2e8f0`, radius 8, 12.5px.
 const BAR_CONTROL = 'min-h-0 rounded-[8px] py-[6px] text-compact';
 
+/** The rows of every page read, each once: a row written between two reads shifts the pages by one (repo :76). */
+function uniqueRows(pages: { items: AuditEntry[] }[] | undefined) {
+  const seen = new Set<string>();
+  return (pages ?? [])
+    .flatMap((page) => page.items)
+    .filter((row) => !seen.has(row.id) && Boolean(seen.add(row.id)));
+}
+
 /**
  * «Audit jurnalı» `/audit` (map `wiki/prototype/Audit Logic.md` §1-§4): the page head with «İxrac» (P:8668, P:16620),
  * then one card with the filter bar (P:2847-2861) and the journal of `GET /v1/audit`. The backend picks the reader's
- * rows (role, farms); the header orchard does not narrow them (Q678 a). No read-only banner (P:16791).
+ * rows (role, farms) and filters them; the header orchard does not narrow them (Q678 a). No read-only banner (P:16791).
  */
 export function AuditView() {
   const { t } = useTranslation();
   const [range, setRange] = useState(defaultWindow);
   const [search, setSearch] = useState('');
+  const typed = useDebouncedValue(search, 300);
+  // Typing waits 300 ms; an emptied field applies at once. Fewer than three letters or digits in a row: no search, a
+  // hint (owner Q676 a; the backend refuses such a `q`).
+  const term = search.trim() === '' ? '' : typed.trim();
+  const q = auditSearch(term);
   // The head sort lives in the page: the filters and «× Təmizlə» keep it (LG2-11).
   const [sort, setSort] = useState<AuditSort | null>(null);
   const [detail, setDetail] = useState<AuditEntry | null>(null);
-  const journal = useAuditQuery({ ...range, sort });
-  // P:9025-9031: the same key while ascending turns descending, anything else ascending.
+  // The rows asked for (P:10178): 50, then 50 more per click; a new search starts at 50 again (P:17146), a date, the
+  // sort and «× Təmizlə» keep them (P:17144, P:17145, live P).
+  const [asked, setAsked] = useState({ q, rows: AUDIT_PAGE });
+  if (asked.q !== q) setAsked({ q, rows: AUDIT_PAGE });
+  const wanted = asked.q === q ? asked.rows : AUDIT_PAGE;
+  // P:10132: from after to is shown, not sent (the backend refuses it, rule 3.15.5-range).
+  const reversed = range.from > range.to;
+  const journal = useAuditQuery({ ...range, q, sort }, !reversed);
+  const { hasNextPage, isFetching, isFetchNextPageError, isFetchingNextPage, fetchNextPage } =
+    journal;
+  const meta = journal.data?.pages.at(-1)?.meta;
+  const loaded = uniqueRows(journal.data?.pages);
+  const shown = loaded.slice(0, wanted);
+  const short = loaded.length < wanted && hasNextPage;
+  const more = useInFlight();
+
+  // After a date or sort change (or a window read before with fewer rows) the pages up to the rows asked for are read
+  // again, one after another; a failed page waits for «Yenidən cəhd et».
+  useEffect(() => {
+    if (short && !isFetching && !isFetchNextPageError) void fetchNextPage({ cancelRefetch: false });
+  }, [short, isFetching, isFetchNextPageError, fetchNextPage]);
+
+  const showMore = () => {
+    const rows = shown.length + AUDIT_PAGE;
+    // Rows read before (a window or search read again): shown at once, no request, so no busy flash.
+    if (loaded.length >= rows || !hasNextPage) {
+      setAsked({ q, rows });
+      return;
+    }
+    more.run(() => {
+      setAsked({ q, rows });
+      return fetchNextPage({ cancelRefetch: false });
+    });
+  };
+  const retryPage = () => more.run(() => fetchNextPage({ cancelRefetch: false }));
   const sortBy = (key: AuditSortKey) =>
+    // P:9025-9031: the same key while ascending turns descending, anything else ascending.
     setSort((current) => ({
       key,
       dir: current?.key === key && current.dir === 'asc' ? 'desc' : 'asc',
     }));
-  const meta = journal.data?.meta;
-  const shownCount = journal.data?.items.length ?? 0;
+  const rest = meta ? meta.total - shown.length : 0;
+
+  const empty = (
+    // P:2862-2867: the block on any empty result, a reversed range too.
+    <div className="flex flex-col items-center gap-[9px] px-5 py-9">
+      <CalendarX aria-hidden className="size-8 text-disabled" />
+      <p className="text-body font-semibold text-muted">{t('audit.empty')}</p>
+    </div>
+  );
 
   return (
     <>
@@ -52,18 +114,31 @@ export function AuditView() {
           <Lock aria-hidden className="size-[15px] text-brand-600" />
           <span>{t('audit.immutable')}</span>
           <div className="ms-auto flex flex-wrap items-center gap-2">
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t('audit.search')}
-              aria-label={t('audit.search')}
-              className={cn(BAR_CONTROL, 'w-[210px] px-[10px]')}
-            />
+            <div className="flex flex-col gap-1">
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t('audit.search')}
+                aria-label={t('audit.search')}
+                aria-describedby={term !== '' && q === '' ? 'audit-search-hint' : undefined}
+                // dto :44: the backend takes 100 characters at most.
+                maxLength={100}
+                className={cn(BAR_CONTROL, 'w-[210px] px-[10px]')}
+              />
+              {term !== '' && q === '' && (
+                <p id="audit-search-hint" className="w-[210px] text-caption text-muted">
+                  {t('audit.searchHint')}
+                </p>
+              )}
+            </div>
             <span className="text-label font-semibold text-muted">{t('audit.dateLabel')}</span>
             <Input
               type="date"
               value={range.from}
-              onChange={(event) => setRange({ ...range, from: event.target.value })}
+              // A cleared field falls back to the default day and shows it (P:10123-10125).
+              onChange={(event) =>
+                setRange({ ...range, from: event.target.value || defaultWindow().from })
+              }
               aria-label={t('audit.from')}
               className={cn(BAR_CONTROL, 'w-auto px-[9px]')}
             />
@@ -73,26 +148,41 @@ export function AuditView() {
             <Input
               type="date"
               value={range.to}
-              onChange={(event) => setRange({ ...range, to: event.target.value })}
+              onChange={(event) =>
+                setRange({ ...range, to: event.target.value || defaultWindow().to })
+              }
               aria-label={t('audit.to')}
               className={cn(BAR_CONTROL, 'w-auto px-[9px]')}
             />
-            {meta && (
-              <span className="rounded-chip bg-brand-100 px-[10px] py-1 text-badge font-bold text-brand-700 tnum">
-                {t('audit.count', {
-                  shown: meta.totalCapped ? `${formatNumber(meta.total)}+` : String(meta.total),
-                  // The unfiltered total is the backend's (BR-119, AN-347): «—» until it is sent.
-                  all: meta.totalAll === undefined ? '—' : String(meta.totalAll),
-                })}
-                {shownCount < meta.total && t('audit.shown', { n: shownCount })}
+            {reversed && (
+              // P:2855-2857.
+              <span className="inline-flex items-center gap-[5px] rounded-chip border border-danger-border bg-danger-tint px-[10px] py-1 text-badge font-bold text-danger-strong">
+                <TriangleAlert aria-hidden className="size-3" />
+                {t('audit.rangeReversed')}
               </span>
             )}
-            {/* Always shown, the default window too (P:2859). */}
+            {(reversed || meta) && (
+              <span className="rounded-chip bg-brand-100 px-[10px] py-1 text-badge font-bold text-brand-700 tnum">
+                {t('audit.count', {
+                  shown:
+                    !meta || reversed
+                      ? '0'
+                      : meta.totalCapped
+                        ? `${formatNumber(meta.total)}+`
+                        : String(meta.total),
+                  // The unfiltered total is the backend's (BR-119, AN-347): «—» until it is sent.
+                  all: meta?.totalAll === undefined || reversed ? '—' : String(meta.totalAll),
+                })}
+                {!reversed && rest > 0 && t('audit.shown', { n: shown.length })}
+              </span>
+            )}
+            {/* Always shown, the default window too (P:2859); the sort and the rows asked for stay (P:17145). */}
             <button
               type="button"
               onClick={() => {
                 setSearch('');
                 setRange(defaultWindow());
+                setAsked({ q: '', rows: wanted });
               }}
               className="cursor-pointer rounded-[8px] border border-border bg-surface px-[11px] py-[6px] text-label font-semibold text-ink-3"
             >
@@ -100,20 +190,48 @@ export function AuditView() {
             </button>
           </div>
         </div>
-        {journal.isPending ? (
+        {reversed ? (
+          empty
+        ) : journal.isPending ? (
           <ListSkeleton />
-        ) : journal.isError ? (
+        ) : !journal.data ? (
           <div className="p-4">
             <ErrorState error={journal.error} onRetry={() => void journal.refetch()} />
           </div>
-        ) : shownCount === 0 ? (
-          // P:2862-2867: the block on any empty result.
-          <div className="flex flex-col items-center gap-[9px] px-5 py-9">
-            <CalendarX aria-hidden className="size-8 text-disabled" />
-            <p className="text-body font-semibold text-muted">{t('audit.empty')}</p>
-          </div>
+        ) : shown.length === 0 ? (
+          empty
         ) : (
-          <AuditTable rows={journal.data.items} sort={sort} onSort={sortBy} onOpen={setDetail} />
+          <>
+            <AuditTable rows={shown} sort={sort} onSort={sortBy} onOpen={setDetail} />
+            {isFetchNextPageError && !isFetchingNextPage ? (
+              // The rows read stay; the failed page is offered again in the button's place.
+              <div className="border-t border-divider p-4">
+                <ErrorState error={journal.error} onRetry={retryPage} />
+              </div>
+            ) : (
+              rest > 0 &&
+              (shown.length < loaded.length || hasNextPage) && (
+                // P:2889, P:10177-10179.
+                <div className="flex justify-center border-t border-divider p-[14px]">
+                  <Button
+                    variant="secondary"
+                    loading={more.pending || isFetchingNextPage}
+                    // The second click of a double click (`detail` 2) is no second step, also when the rows were
+                    // read before and no request holds the button (live P: double click 50 → 100).
+                    onClick={(event) => {
+                      if (event.detail < 2) showMore();
+                    }}
+                    className="min-h-11 px-[18px] py-[10px] text-body"
+                  >
+                    {t('audit.more', {
+                      n: Math.min(AUDIT_PAGE, rest),
+                      rest: meta?.totalCapped ? `${String(rest)}+` : String(rest),
+                    })}
+                  </Button>
+                </div>
+              )
+            )}
+          </>
         )}
       </section>
       {/* «Audit qeydinin təfsilatı» (P:446-484): only × closes it (owner Q679 a); its parts are LG4. */}

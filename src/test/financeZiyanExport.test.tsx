@@ -114,7 +114,7 @@ test('I-10: «İxrac et» sends one request on a slow double click and keeps the
   await user.click(csvButton());
   const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
   await drawer.findByText(/ · \d+ sətir\./);
-  const release = holdRequests('get' as never, '/v1/exports');
+  const release = holdRequests('get', '/v1/exports');
   await slowDoubleClick(drawer.getByRole('button', { name: 'İxrac et' }));
   expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
   expect(drawer.getByRole('button', { name: 'Ləğv et' })).toBeDisabled();
@@ -201,7 +201,7 @@ test('G-2, G-7: the count is read again on every open, «sayılır…» meanwhil
   const count = Number(/ · (\d+) sətir/.exec(first.textContent)?.[1]);
   await user.click(drawer.getByRole('button', { name: 'Ləğv et' }));
   db.writeOffs.push({ ...db.writeOffs.at(-1)!, id: 'wo-x3', createdAt: '2026-10-03T10:00:00Z' });
-  const release = holdRequests('get' as never, '/v1/exports/preview');
+  const release = holdRequests('get', '/v1/exports/preview');
   await user.click(csvButton());
   drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
   expect(await drawer.findByText(t('exports.counting'))).toBeVisible();

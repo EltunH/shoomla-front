@@ -372,7 +372,7 @@ test('J9-15 a slow double click on «İxrac et» asks the kvartal file once', as
   const files = sent(PARCEL_EXPORT);
   const view = await openDrawer('sahib@shoomla.az');
   await view.drawer.findByText(/ · \d+ sətir\./);
-  const release = holdRequests('get' as never, '/v1/parcels/export');
+  const release = holdRequests('get', '/v1/parcels/export');
   await slowDoubleClick(view.drawer.getByRole('button', { name: 'İxrac et' }));
   expect(view.drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
   release();

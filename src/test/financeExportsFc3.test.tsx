@@ -297,7 +297,7 @@ test('B-14: a slow double click on «İxrac et» asks for one file', async () =>
   const files = recordRequests('GET', /\/exports$/);
   const { drawer } = await openDrawer('sahib@shoomla.az');
   await drawer.findByText(/ · \d+ sətir\./);
-  const release = holdRequests('get' as never, '/v1/exports');
+  const release = holdRequests('get', '/v1/exports');
   await slowDoubleClick(drawer.getByRole('button', { name: 'İxrac et' }));
   release();
   expect(await screen.findByText('CSV yükləndi — Excel-də açılır')).toBeVisible();

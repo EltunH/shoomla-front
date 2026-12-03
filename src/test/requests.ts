@@ -42,7 +42,7 @@ export async function slowDoubleClick(element: Element) {
  * Holds every answer to this request until `release()`, so a busy state can be seen; the real mock handler answers
  * after it (a resolver that returns nothing falls through to the next handler).
  */
-export function holdRequests(method: 'post' | 'put' | 'patch' | 'delete', path: string) {
+export function holdRequests(method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string) {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
     release = resolve;

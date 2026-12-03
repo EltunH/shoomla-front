@@ -5668,6 +5668,9 @@
     "count": "{{shown}} / {{all}} entries",
     "shown": " · showing {{n}}",
     "clear": "× Clear",
+    "searchHint": "Type at least 3 letters or digits to search",
+    "rangeReversed": "Range is reversed",
+    "more": "Show {{n}} more ({{rest}} left)",
     "empty": "No entries in the selected range",
     "heads": {
       "who": "Who",

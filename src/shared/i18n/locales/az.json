@@ -5668,6 +5668,9 @@
     "count": "{{shown}} / {{all}} qeyd",
     "shown": " · göstərilir {{n}}",
     "clear": "× Təmizlə",
+    "searchHint": "Axtarış üçün ən az 3 hərf və ya rəqəm yazın",
+    "rangeReversed": "Aralıq tərsdir",
+    "more": "Daha {{n}} göstər ({{rest}} qalıb)",
     "empty": "Seçilmiş aralıqda qeyd yoxdur",
     "heads": {
       "who": "Kim",
