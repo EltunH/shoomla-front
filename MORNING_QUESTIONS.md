@@ -4458,7 +4458,7 @@ Mənbə: `ds2-signals.md` (S1); xəritə §3
 - b) prototip mətni qalsın, sayı backend versin (BR yazılır; o gələnə qədər «—»).
 - Tövsiyəm: b [Ehtimal].
 - Default: b
-- Built: -
+- Built: b, DS2 2026-12-03: «{məbləğ} · — nəfər/briqada» (AN-336, BR-109).
 
 Cavab:
 

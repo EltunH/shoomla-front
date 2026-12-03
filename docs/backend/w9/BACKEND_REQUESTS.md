@@ -1174,6 +1174,30 @@ inter-farm receivable and payable of the scope (the AN-102 NET pairs summed by s
 - Owner decision: Q455 note (all calculations in the backend), Q665 c (DS3).
 - Source: `docs/inventory/drafts/ds1-shell-hero.md` DS1-13.
 
+### BR-108 Dashboard pay-day signal: today's wages
+
+The strip's first signal (P:14372, F-B5) reads «BU GÜN işçi ödəniş günüdür — {first 3 names}[ +n]» / «{sum} · {n}
+kateqoriya/briqada — «Bu gün» bölməsində «Ödə»». `GET /v1/finance/payroll-today` says per wage group whether one is due
+today (`wages[].today`) but its `open` is everything due by today, and it carries no group name; the vault left F-B5
+out of the strip (`3.14-dashboard.md:200` №10). The owner's rule 2026-11-30 (frontend logic first) keeps the signal.
+Requested: `todayWages {total, groupCount, names[]}` (the wages due on the farm's today only, the crew groups, their
+category names, `farmId=all` included) on `payroll-today` or on `GET /v1/dashboard/signals`. Until then the app shows
+the card on a pay day with «—» for the sum and the count and no names (AN-335).
+
+- Owner decision: rule 2026-11-30 (frontend logic first), Q455 note (all calculations in the backend).
+- Source: `docs/inventory/drafts/ds2-signals.md` DS2-5.
+
+### BR-109 Dashboard «İşçilərə borc»: the owed people / crews count
+
+The prototype's S1 value is «{sum} · {n} nəfər/briqada» (P:14368, P:14373): n = the employee and crew balance rows
+(party × farm) the farms owe. `GET /v1/dashboard/signals` `employeeDebt` gives `employeeCount` (salaried employees owed)
+and `wageRowCount` (open wage work rows); neither is that count. Requested: `employeeDebt.partyCount`, the employees
+and crew categories with a debt (per farm under `farmId=all`). Until then the app shows «{sum} · — nəfər/briqada»
+(AN-336).
+
+- Owner decision: Q660 b.
+- Source: `docs/inventory/drafts/ds2-signals.md` DS2-6.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1295,3 +1319,5 @@ them without the backend.
 | BR-105 | Amount caps named in the contract               | Q655 a                             |
 | BR-106 | Geometry amount and delete salary refusals      | Q656 a, Q657 a                     |
 | BR-107 | Dashboard «Olacaq pul» with inter-farm          | Q455 note, Q665 c                  |
+| BR-108 | Dashboard pay-day signal: today's wages         | rule 2026-11-30, Q455 note         |
+| BR-109 | Dashboard «İşçilərə borc» people / crews count  | Q660 b                             |
