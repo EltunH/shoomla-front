@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/shared/lib/format';
-import type { AuditEntry } from './schemas';
+import type { AuditEntry, AuditField } from './schemas';
 
 // «Köhnə → Yeni» (P:2881, map §5, §11): the backend sends the change raw (`diff[{field, old, new}]`, `docNo`, `reason`).
 // The table line, the audit file and the detail name what the app can, the rest as sent (owner Q681 a; names behind
@@ -15,9 +15,33 @@ const valueText = (value: unknown) =>
       : JSON.stringify(value);
 
 type Farms = readonly { id: string; name: string }[];
+type Fields = readonly AuditField[];
 
-/** A farm id of the reader → its name, `…Cm` in metres, `amount` in ₼, a day or an instant as the app writes dates. */
-function namedValue(field: string, raw: unknown, farms: Farms) {
+/** The catalogue entry of a row's field: its module, else the part before «:» (`finance:expense` → `finance`). */
+const entryOf = (row: AuditEntry, field: string, fields: Fields) =>
+  fields.find((item) => item.module === row.sourceModule && item.field === field) ??
+  fields.find((item) => item.module === row.sourceModule.split(':')[0] && item.field === field);
+
+/**
+ * The value by its catalogue kind (BR-125, LGF2-2): money ₼, cm metres, int a number, date a day, instant a time, enum
+ * its word (a value with no word as sent). Without an entry: a farm id of the reader → its name, `…Cm` in metres,
+ * `amount` in ₼, a day or an instant as the app writes dates.
+ */
+function namedValue(
+  field: string,
+  raw: unknown,
+  farms: Farms,
+  t: TFunction,
+  entry: AuditField | undefined,
+) {
+  const kind = entry?.kind;
+  if (typeof raw === 'number' && kind === 'money') return formatMoney(raw);
+  if (typeof raw === 'number' && kind === 'cm') return `${formatNumber(raw / 100)} m`;
+  if (typeof raw === 'number' && kind === 'int') return formatNumber(raw);
+  if (typeof raw === 'string' && kind === 'date') return formatDate(raw);
+  if (typeof raw === 'string' && kind === 'instant') return formatDateTime(raw);
+  if (typeof raw === 'string' && kind === 'enum')
+    return t(`audit.values.${field}.${raw}`, { defaultValue: raw });
   if (typeof raw === 'number' && field.endsWith('Cm')) return `${formatNumber(raw / 100)} m`;
   if (typeof raw === 'number' && field === 'amount') return formatMoney(raw);
   if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return formatDate(raw);
@@ -31,19 +55,22 @@ function namedValue(field: string, raw: unknown, farms: Farms) {
  * « · », an export's own row as «— → {file} ({n} sətir)» (P:14284); the `reason` last, except on a refusal (its English
  * reason gives way to the errorCode text, LG4-24); «—» when nothing is left (P:10145).
  */
-export function changeLine(row: AuditEntry, t: TFunction, farms: Farms) {
-  const created = row.diff.length > 0 && row.diff.every((part) => part.old === null);
-  const value = (field: string, raw: unknown) => namedValue(field, raw, farms);
-  const file = row.diff.find((part) => part.field === 'fileName')?.new;
-  const count = row.diff.find((part) => part.field === 'rowCount')?.new;
+export function changeLine(row: AuditEntry, t: TFunction, farms: Farms, fields: Fields = []) {
+  // A part with both sides empty says nothing: left out, as the detail does (gate LG R2-4).
+  const diff = row.diff.filter((part) => part.old != null || part.new != null);
+  const created = diff.length > 0 && diff.every((part) => part.old == null);
+  const value = (field: string, raw: unknown) =>
+    namedValue(field, raw, farms, t, entryOf(row, field, fields));
+  const file = diff.find((part) => part.field === 'fileName')?.new;
+  const count = diff.find((part) => part.field === 'rowCount')?.new;
   const changes =
-    created && row.diff.length === 2 && file != null && count != null
+    created && diff.length === 2 && file != null && count != null
       ? [`— → ${t('audit.exportedFile', { file: valueText(file), count: valueText(count) })}`]
       : created
         ? [
-            `— → ${row.diff.map((part) => `${fieldLabel(part.field, t)}: ${value(part.field, part.new)}`).join(' · ')}`,
+            `— → ${diff.map((part) => `${fieldLabel(part.field, t)}: ${value(part.field, part.new)}`).join(' · ')}`,
           ]
-        : row.diff.map(
+        : diff.map(
             (part) =>
               `${fieldLabel(part.field, t)}: ${value(part.field, part.old)} → ${value(part.field, part.new)}`,
           );
@@ -90,8 +117,14 @@ export type DetailPart = { key: string; value: string };
  * a): a farm id of the reader, `…Cm` in metres, `amount` in ₼, a day or an instant as the app writes dates; the rest
  * as sent (names behind ids AN-350, units and kinds AN-352).
  */
-export function detailParts(row: AuditEntry, t: TFunction, farms: Farms): DetailPart[] {
-  const value = (field: string, raw: unknown) => namedValue(field, raw, farms);
+export function detailParts(
+  row: AuditEntry,
+  t: TFunction,
+  farms: Farms,
+  fields: Fields = [],
+): DetailPart[] {
+  const value = (field: string, raw: unknown) =>
+    namedValue(field, raw, farms, t, entryOf(row, field, fields));
   const changes = row.diff
     .filter((part) => part.old != null || part.new != null)
     .map((part) => ({

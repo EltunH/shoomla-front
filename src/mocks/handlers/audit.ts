@@ -1,9 +1,11 @@
 import { http, HttpResponse } from 'msw';
 import type { Role } from '@/features/auth';
+import { fold } from '@/features/audit';
 import { env } from '@/shared/config/env';
 import { auditRows, readableBy, type OrgAuditRow } from '../audit';
-import { apiError } from '../respond';
-import { accountFromRequest, guard } from '../session';
+import { AUDIT_FIELDS, withoutMoney } from '../auditFields';
+import { apiError, ok } from '../respond';
+import { accountFromRequest, guard, toggleOnRequest } from '../session';
 
 // `GET /v1/audit` of the mock backend (group LG, spec docs/inventory/drafts/lg1-audit-shell.md «MSW mock»; backend
 // `src/modules/audit`: controller :23-34, `AuditListQueryDTO`, `audit-journal.service.ts:26-37`, `audit.repo.ts:21-80`).
@@ -73,6 +75,31 @@ function invalidFields(params: URLSearchParams) {
     ],
   ]);
   check('dir', [[!['asc', 'desc'].includes(params.get('dir') ?? ''), 'dir must be asc or desc']]);
+  // BR-123 (LGF1-7): the codes and the range the app adds to `q`; only with `q`, the range both or neither.
+  const hasQ = params.has('q');
+  for (const field of ['qModule', 'qOperation']) {
+    const values = params.getAll(field);
+    if (values.length === 0) continue;
+    const broken = [
+      ...(hasQ ? [] : [`${field} is taken only with q`]),
+      ...(values.length > 50 ? [`${field} must contain no more than 50 elements`] : []),
+      ...(values.some((value) => value.length > 100)
+        ? [`each value in ${field} must be shorter than or equal to 100 characters`]
+        : []),
+    ];
+    if (broken.length) failures.push({ field, constraints: broken });
+  }
+  for (const field of ['qFrom', 'qTo'])
+    check(field, [
+      [!hasQ, `${field} is taken only with q`],
+      [!INSTANT.test(params.get(field) ?? ''), `${field} must be an instant with its zone`],
+    ]);
+  for (const [field, other] of [
+    ['qTo', 'qFrom'],
+    ['qFrom', 'qTo'],
+  ] as const)
+    if (params.has(other) && !params.has(field))
+      failures.push({ field, constraints: [`${field} is required with ${other}`] });
   const rejected = params.get('rejected');
   check('rejected', [
     [rejected !== 'true' && rejected !== 'false', 'rejected must be a boolean value'],
@@ -80,22 +107,47 @@ function invalidFields(params: URLSearchParams) {
   return failures;
 }
 
-/** `q`: any case, over the actor's name, the module, the operation, the change and the role (repo :88-121). */
-function matches(row: OrgAuditRow, q: string) {
-  const text = [
-    row.actorName,
-    row.sourceModule,
-    row.operation,
-    row.actorRole,
-    ...row.diff.flatMap((change) => [
-      change.field,
-      JSON.stringify(change.old),
-      JSON.stringify(change.new),
-    ]),
-  ]
-    .join(' ')
-    .toLowerCase();
-  return text.includes(q.toLowerCase());
+/**
+ * `q`: i / ı / I / İ folded, over the actor's name, the module, the operation, the change, the role, the document and
+ * the reason (repo :88-121 + BR-123 :215-221); OR a code of `qModule` / `qOperation` or a time within `qFrom` / `qTo`
+ * (BR-123 :204-214).
+ */
+function matcher(params: URLSearchParams) {
+  const q = params.get('q');
+  if (q === null) return () => true;
+  const modules = params.getAll('qModule');
+  const operations = params.getAll('qOperation');
+  const qFrom = params.get('qFrom');
+  const qTo = params.get('qTo');
+  const typed = fold(q);
+  return (row: OrgAuditRow) => {
+    const text = [
+      row.actorName,
+      row.sourceModule,
+      row.operation,
+      row.actorRole,
+      row.docNo,
+      row.reason,
+      ...row.diff.flatMap((change) => [
+        change.field,
+        JSON.stringify(change.old),
+        JSON.stringify(change.new),
+      ]),
+    ].join(' ');
+    const at = Date.parse(row.occurredAt);
+    return (
+      fold(text).includes(typed) ||
+      modules.some(
+        (code) => row.sourceModule === code || row.sourceModule.startsWith(`${code}:`),
+      ) ||
+      operations.some((code) =>
+        code === 'forbidden'
+          ? row.operation.startsWith('forbidden_')
+          : row.operation === code || row.operation.endsWith(`_${code}`),
+      ) ||
+      (qFrom !== null && qTo !== null && at >= Date.parse(qFrom) && at <= Date.parse(qTo))
+    );
+  };
 }
 
 /**
@@ -120,12 +172,24 @@ export function readerJournal(request: Request): { error: Response } | { rows: O
         { rule: '3.15.5-range' },
       ),
     };
+  const qFrom = params.get('qFrom');
+  const qTo = params.get('qTo');
+  if (qFrom !== null && qTo !== null && Date.parse(qFrom) > Date.parse(qTo))
+    return {
+      error: apiError(
+        422,
+        'VALIDATION',
+        `The search range is turned round: ${qFrom} is after ${qTo}`,
+        {
+          rule: '3.15.5-range',
+        },
+      ),
+    };
   // repo :40-41: the default window is the month before `to`.
   const monthBefore = new Date(to);
   monthBefore.setMonth(monthBefore.getMonth() - 1);
   const from = fromText === null ? monthBefore.getTime() : Date.parse(fromText);
   const modules = params.getAll('module');
-  const q = params.get('q');
   const rejected = params.get('rejected');
   const exact = (field: 'actorId' | 'operation' | 'farmId', value: string | null) =>
     value === null ? () => true : (row: OrgAuditRow) => row[field] === value;
@@ -146,7 +210,7 @@ export function readerJournal(request: Request): { error: Response } | { rows: O
       return entityId === null || row.sourceEntityId === entityId;
     })
     .filter((row) => rejected === null || (row.errorCode !== null) === (rejected === 'true'))
-    .filter((row) => q === null || matches(row, q))
+    .filter(matcher(params))
     // Before the page cut, as the backend request words it.
     .sort(order(params.get('sort') as SortKey | null, params.get('dir')));
   return { rows };
@@ -163,15 +227,36 @@ export const auditHandlers = [
     const page = Math.max(1, Number(params.get('page') ?? 1));
     const limit = Math.max(1, Number(params.get('limit') ?? 20));
     const start = (page - 1) * limit;
+    const user = accountFromRequest(request);
+    // BR-119: every row the reader may see, no filter and no window, capped like `total`.
+    const all = user ? auditRows().filter(readableBy(user)).length : 0;
     return HttpResponse.json({
-      data: rows.slice(start, start + limit).map(({ orgId: _orgId, ...row }) => row),
+      data: rows.slice(start, start + limit).map(({ orgId: _orgId, ...row }) => ({
+        ...row,
+        // BR-125: a reader without money read on the row's farm gets no amounts (LGF2-3).
+        diff: toggleOnRequest(
+          request,
+          'finance.SEE_MONEY',
+          row.farmId === null ? undefined : [row.farmId],
+        )
+          ? row.diff
+          : withoutMoney(row.sourceModule, row.diff),
+      })),
       meta: {
         requestId: `mock-${crypto.randomUUID()}`,
         page,
         limit,
         total: Math.min(rows.length, TOTAL_CAP),
         totalCapped: rows.length > TOTAL_CAP,
+        totalAll: Math.min(all, TOTAL_CAP),
+        totalAllCapped: all > TOTAL_CAP,
       },
     });
+  }),
+  // BR-125 proposal (AN-352): the field catalogue, read once per session by the journal readers.
+  http.get(`${v1}/audit/fields`, async ({ request }) => {
+    const denied = await guard(request, READERS, { module: 'audit' });
+    if (denied) return denied;
+    return ok(AUDIT_FIELDS);
   }),
 ];

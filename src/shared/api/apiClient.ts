@@ -13,7 +13,11 @@ import {
 
 const API_PREFIX = '/v1';
 
-export type QueryParams = Record<string, string | number | boolean | null | undefined>;
+/** A list value repeats its key (`qModule=a&qModule=b`, the backend's `@IsArray` query keys). */
+export type QueryParams = Record<
+  string,
+  string | number | boolean | readonly string[] | null | undefined
+>;
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -46,7 +50,9 @@ export function configureApiAuth(hooks: AuthHooks | null) {
 function buildUrl(path: string, query?: QueryParams) {
   const url = new URL(`${env.apiBaseUrl}${API_PREFIX}${path}`);
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value !== undefined && value !== null && value !== '')
+    if (typeof value === 'object' && value !== null)
+      for (const item of value) url.searchParams.append(key, item);
+    else if (value !== undefined && value !== null && value !== '')
       url.searchParams.set(key, String(value));
   }
   return url.toString();

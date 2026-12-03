@@ -1,0 +1,877 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+stderr | src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T5 the journal file is asked with the same keys (mock)
+An update to AuditView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T5 the journal file is asked with the same keys (mock)
+An update to AuditView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ src/test/lgfAuditFollowups.test.tsx (22 tests | 19 failed) 15307ms
+   ❯ LGF1 search words → codes (BR-123) (8)
+     × T1 module and operation words add their codes, any i / İ case 6ms
+     × T2 the English words count too 6ms
+     × T3 a typed day, minute or month is sent as its instants in the browser zone; no such day adds none 4ms
+     × T1b the journal read carries the keys next to q (mock) 797ms
+     × T5 the journal file is asked with the same keys (mock) 825ms
+     × T6 the mock ORs the keys with the text, matches docNo and reason, folds i / İ 22ms
+     × T7 the mock refuses a key without q, half a range, a turned range and over 50 values 9ms
+   ❯ LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) (5)
+     × T8 the finance kind codes read Gəlir, Məsrəf, … in az and en; an unknown kind reads Maliyyə; the search finds them 4ms
+     × T9 a field kind from the catalogue decides the value: money, int, enum word, an enum value without a word as sent 4ms
+     × T10 the screen reads the catalogue once; a refused read keeps the raw text 6143ms
+     × T11 the mock leaves out money parts and lines[].amount for a reader without money on the row farm 30ms
+   ❯ LGF3 capped counts and the file cap (BR-119, BR-124) (5)
+     × T12b a capped totalAll reads «10 000+» 131ms
+     × T13 the mock sends the reader journal total with no filter, capped at 10 000 11ms
+     × T14 a capped preview reads «10 000+ sətir»; the file over the cap toasts its own message and keeps the drawer 6252ms
+     × T15 the mock caps the preview and refuses a file over 10 000 rows 371ms
+   ❯ LGF4 gate round 2 nits (4)
+     × T16 R2-1: the seed never approves a day later than now 4ms
+     × T17 R2-2: settings:farm rows reach every reader of the farm, report rows the Menecer 6ms
+     × T18 R2-3: a deleted party keeps its create row and its delete row carries the old values 11ms
+     × T19 R2-4: the line leaves out a part whose old and new are both empty, as the detail does 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T1 module and operation words add their codes, any i / İ case
+TypeError: searchKeys is not a function
+ ❯ src/test/lgfAuditFollowups.test.tsx:124:12
+    122| describe('LGF1 search words → codes (BR-123)', () => {
+    123|   test('T1 module and operation words add their codes, any i / İ case'…
+    124|     expect(searchKeys('giriş')).toEqual({ qModule: ['auth'], qOperatio…
+       |            ^
+    125|     expect(searchKeys('GİRİŞ')).toEqual({ qModule: ['auth'], qOperatio…
+    126|     expect(searchKeys('yaradıldı')).toEqual({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T2 the English words count too
+TypeError: searchKeys is not a function
+ ❯ src/test/lgfAuditFollowups.test.tsx:137:12
+    135|
+    136|   test('T2 the English words count too', () => {
+    137|     expect(searchKeys('Sign-in')).toEqual({ qModule: ['auth'], qOperat…
+       |            ^
+    138|     expect(searchKeys('signed in')).toEqual({ qModule: [], qOperation:…
+    139|     expect(searchKeys('refused')).toEqual({ qModule: [], qOperation: […
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T3 a typed day, minute or month is sent as its instants in the browser zone; no such day adds none
+TypeError: searchKeys is not a function
+ ❯ src/test/lgfAuditFollowups.test.tsx:143:12
+    141|
+    142|   test('T3 a typed day, minute or month is sent as its instants in the…
+    143|     expect(searchKeys('03.12.2026')).toEqual({
+       |            ^
+    144|       qModule: [],
+    145|       qOperation: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T1b the journal read carries the keys next to q (mock)
+AssertionError: expected [] to deeply equal [ 'auth' ]
+
+- Expected
++ Received
+
+- [
+-   "auth",
+- ]
++ []
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:169:36
+    167|     await waitFor(() => expect(reads.some((url) => params(url).get('q'…
+    168|     const read = params(reads.find((url) => params(url).get('q') === '…
+    169|     expect(read.getAll('qModule')).toEqual(['auth']);
+       |                                    ^
+    170|     expect(read.getAll('qOperation')).toEqual(['login']);
+    171|     expect(read.has('qFrom')).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T5 the journal file is asked with the same keys (mock)
+AssertionError: expected [] to deeply equal [ 'auth' ]
+
+- Expected
++ Received
+
+- [
+-   "auth",
+- ]
++ []
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:207:39
+    205|     const preview = params(previews.find((url) => params(url).get('typ…
+    206|     expect(preview.get('q')).toBe('giriş');
+    207|     expect(preview.getAll('qModule')).toEqual(['auth']);
+       |                                       ^
+    208|     expect(preview.getAll('qOperation')).toEqual(['login']);
+    209|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T6 the mock ORs the keys with the text, matches docNo and reason, folds i / İ
+TypeError: read.body.data is not iterable (cannot read property undefined)
+ ❯ wholeJournal src/test/lgfAuditFollowups.test.tsx:90:10
+     88|       `/audit?from=${encodeURIComponent(FROM)}&limit=100&page=${String…
+     89|     );
+     90|     rows.push(...(read.body.data as JournalRow[]));
+       |          ^
+     91|     if (page * 100 >= (read.body.meta.total as number)) return rows;
+     92|   }
+ ❯ src/test/lgfAuditFollowups.test.tsx:213:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF1 search words → codes (BR-123) > T7 the mock refuses a key without q, half a range, a turned range and over 50 values
+AssertionError: expected 'qFrom' to be 'qTo' // Object.is equality
+
+Expected: "qTo"
+Received: "qFrom"
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:252:72
+    250|     const half = await call(SAHIB, 'GET', `${base}&q=zzqq&qFrom=${enco…
+    251|     expect(half.status).toBe(422);
+    252|     expect((half.body.error.details as { field: string }[])[0]!.field)…
+       |                                                                        ^
+    253|     const turned = await call(
+    254|       SAHIB,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) > T8 the finance kind codes read Gəlir, Məsrəf, … in az and en; an unknown kind reads Maliyyə; the search finds them
+AssertionError: expected [ 'Maliyyə', 'Maliyyə', …(4) ] to deeply equal [ 'Gəlir', 'Məsrəf', 'Sərmayə', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "Gəlir",
+-   "Məsrəf",
+-   "Sərmayə",
+-   "Kassa & Balanslar",
+-   "Maya",
+-   "Ziyan",
++   "Maliyyə",
++   "Maliyyə",
++   "Maliyyə",
++   "Maliyyə",
++   "Maliyyə",
++   "Maliyyə",
+  ]
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:272:56
+    270|       (kind) => `finance:${kind}`,
+    271|     );
+    272|     expect(codes.map((code) => moduleLabel(code, az))).toEqual([
+       |                                                        ^
+    273|       'Gəlir',
+    274|       'Məsrəf',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) > T9 a field kind from the catalogue decides the value: money, int, enum word, an enum value without a word as sent
+AssertionError: expected 'priceQepik: 150000 → 160000 · qty: 12…' to be 'priceQepik: 1 500 ₼ → 1 600 ₼ · qty: …' // Object.is equality
+
+Expected: "priceQepik: 1 500 ₼ → 1 600 ₼ · qty: 12 000 → 13 000 · Status: WEIRD → Aktiv"
+Received: "priceQepik: 150000 → 160000 · qty: 12000 → 13000 · Status: WEIRD → ACTIVE"
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:306:48
+    304|       ],
+    305|     });
+    306|     expect(changeLine(row, az, FARMS, fields)).toBe(
+       |                                                ^
+    307|       `priceQepik: ${formatMoney(150_000)} → ${formatMoney(160_000)} ·…
+    308|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) > T10 the screen reads the catalogue once; a refused read keeps the raw text
+AssertionError: expected 'KimNə vaxtModulƏməliyyatKöhnə → YeniB…' to contain 'priceQepik: 1 500 ₼'
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m""[39m
+  [36m>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_15_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 17h12"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+            [36m>[39m
+              [0mQuba Bağı[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevron-down size-[15p...
+
+Expected: "priceQepik: 1 500 ₼"
+Received: "KimNə vaxtModulƏməliyyatKöhnə → YeniBaxEŞElçin Şəfa01.12.2026 12:00Maliyyəyazıldı— → priceQepik: 150000"
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:332:40
+    330|     const table = await screen.findByRole('table');
+    331|     await waitFor(() =>
+    332|       expect(plain(table.textContent)).toContain(plain(`priceQepik: ${…
+       |                                        ^
+    333|     );
+    334|     expect(reads).toHaveLength(1);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) > T11 the mock leaves out money parts and lines[].amount for a reader without money on the row farm
+AssertionError: expected [ …(3) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -3,13 +3,19 @@
+      "field": "kind",
+      "new": "EXPENSE",
+      "old": null,
+    },
+    {
++     "field": "amount",
++     "new": 1400000,
++     "old": null,
++   },
++   {
+      "field": "lines",
+      "new": [
+        {
++         "amount": 1400000,
+          "parcelId": "p-1",
+        },
+      ],
+      "old": null,
+    },
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:383:24
+    381|       (row) => row.sourceEntityId === 'lgf-ev-1',
+    382|     )!;
+    383|     expect(after.diff).toEqual([
+       |                        ^
+    384|       { field: 'kind', old: null, new: 'EXPENSE' },
+    385|       { field: 'lines', old: null, new: [{ parcelId: 'p-1' }] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF3 capped counts and the file cap (BR-119, BR-124) > T12b a capped totalAll reads «10 000+»
+AssertionError: expected '1 / 10000 qeyd' to be '1 / 10 000+ qeyd' // Object.is equality
+
+Expected: "1 / 10 000+ qeyd"
+Received: "1 / 10000 qeyd"
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:404:52
+    402|     serve([entry({})], { total: 1, totalAll: 10_000, totalAllCapped: t…
+    403|     open();
+    404|     expect(plain((await countChip()).textContent)).toBe('1 / 10 000+ q…
+       |                                                    ^
+    405|   });
+    406|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF3 capped counts and the file cap (BR-119, BR-124) > T13 the mock sends the reader journal total with no filter, capped at 10 000
+AssertionError: expected undefined to be 125 // Object.is equality
+
+- Expected:
+125
+
++ Received:
+undefined
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:411:41
+    409|     const whole = await call(SAHIB, 'GET', `/audit?from=${encodeURICom…
+    410|     expect(filtered.body.meta.total).toBe(0);
+    411|     expect(filtered.body.meta.totalAll).toBe(whole.body.meta.total);
+       |                                         ^
+    412|     expect(filtered.body.meta.totalAllCapped).toBe(false);
+    413|     const sahib = user(SAHIB);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF3 capped counts and the file cap (BR-119, BR-124) > T14 a capped preview reads «10 000+ sətir»; the file over the cap toasts its own message and keeps the drawer
+TestingLibraryElementError: Unable to find an element with the text: /10\s000\+ sətir/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_2u_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_2t_"[39m
+  [33mclass[39m=[32m"fixed inset-y-0 end-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer md:w-[min(80vw,560px)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_2s_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between border-b border-divider px-6 py-5 lg:px-12"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-drawer-title font-bold text-ink"[39m
+        [33mid[39m=[32m"radix-_r_2t_"[39m
+      [36m>[39m
+        [0mHesabat ixracı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-compact text-muted"[39m
+        [33mid[39m=[32m"radix-_r_2u_"[39m
+      [36m>[39m
+        [0mSistem mövcud datadan hesabatı özü çıxarır[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+      [33mtitle[39m=[32m"Bağla"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[19px] text-muted"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex-1 overflow-y-auto px-6 py-[22px] lg:px-12 lg:py-[30px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-[1060px]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+            [33mfor[39m=[32m"_r_2v_"[39m
+          [36m>[39m
+            [0mHesabat tipi[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33maria-invalid[39m=[32m"false"[39m
+            [33maria-required[39m=[32m"false"[39m
+            [33mclass[39m=[32m"w-full border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 pointer-coarse:min-h-11 rounded-control border-border px-[11px] py-[9px] text-[13.5px]"[39m
+            [33mid[39m=[32m"_r_2v_"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"ziyan"[39m
+            [36m>[39m
+              [0mZiyan jurnalı (filtrə tabe)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fin"[39m
+            [36m>[39m
+              [0mMaliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fw"[39m
+            [36m>[39m
+              [0mSahə işləri jurnalı[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"maya"[39m
+            [36m>[39m
+              [0mMaya dəyəri cədvəli[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"mayaiz"[39m
+            [36m>[39m
+              [0mMaya izahatı (qeyd-qeyd)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"audit"[39m
+            [36m>[39m
+              [0mAudit jurnalı[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"anbar"[39m
+            [36m>[39m
+              [0mAnbar balansı (materiallar + istinad bayrağı)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"cilame"[39m
+            [36m>[39m
+              [0mÇiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"kvartal"[39m
+            [36m>[39m
+              [0mKvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"tabel"[39m
+            [36m>[39m
+              [0mDavamiyyət tabeli (seçilmiş ay)[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-ink-3"[39m
+        [36m>[39m
+          [0mAudit jurnalı — bütün bağlar · 10000 sətir. «İxrac et» faylı yükləyir.[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-badge leading-normal text-subtle"[39m
+        [36m>[39m
+          [0mFayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-end gap-[10px] border-t border-divider px-6 py-[18px] lg:px-12"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-brand-600 text-white hover:bg-brand-700 disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİxrac et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_2u_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_2t_"[39m
+  [33mclass[39m=[32m"fixed inset-y-0 end-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer md:w-[min(80vw,560px)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_2s_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between border-b border-divider px-6 py-5 lg:px-12"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-drawer-title font-bold text-ink"[39m
+        [33mid[39m=[32m"radix-_r_2t_"[39m
+      [36m>[39m
+        [0mHesabat ixracı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-compact text-muted"[39m
+        [33mid[39m=[32m"radix-_r_2u_"[39m
+      [36m>[39m
+        [0mSistem mövcud datadan hesabatı özü çıxarır[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+      [33mtitle[39m=[32m"Bağla"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[19px] text-muted"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex-1 overflow-y-auto px-6 py-[22px] lg:px-12 lg:py-[30px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-[1060px]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+            [33mfor[39m=[32m"_r_2v_"[39m
+          [36m>[39m
+            [0mHesabat tipi[0m
+          [36m</label>[39m
+          [36m<select[39m
+            [33maria-invalid[39m=[32m"false"[39m
+            [33maria-required[39m=[32m"false"[39m
+            [33mclass[39m=[32m"w-full border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 pointer-coarse:min-h-11 rounded-control border-border px-[11px] py-[9px] text-[13.5px]"[39m
+            [33mid[39m=[32m"_r_2v_"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"ziyan"[39m
+            [36m>[39m
+              [0mZiyan jurnalı (filtrə tabe)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fin"[39m
+            [36m>[39m
+              [0mMaliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"fw"[39m
+            [36m>[39m
+              [0mSahə işləri jurnalı[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"maya"[39m
+            [36m>[39m
+              [0mMaya dəyəri cədvəli[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"mayaiz"[39m
+            [36m>[39m
+              [0mMaya izahatı (qeyd-qeyd)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"audit"[39m
+            [36m>[39m
+              [0mAudit jurnalı[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"anbar"[39m
+            [36m>[39m
+              [0mAnbar balansı (materiallar + istinad bayrağı)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"cilame"[39m
+            [36m>[39m
+              [0mÇiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"kvartal"[39m
+            [36m>[39m
+              [0mKvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"tabel"[39m
+            [36m>[39m
+              [0mDavamiyyət tabeli (seçilmiş ay)[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-ink-3"[39m
+        [36m>[39m
+          [0mAudit jurnalı — bütün bağlar · 10000 sətir. «İxrac et» faylı yükləyir.[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-badge leading-normal text-subtle"[39m
+        [36m>[39m
+          [0mFayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-end gap-[10px] border-t border-divider px-6 py-[18px] lg:px-12"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-brand-600 text-white hover:bg-brand-700 disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİxrac et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/lgfAuditFollowups.test.tsx:447:27
+    445|     await actor.selectOptions(drawer.getByRole('combobox'), 'audit');
+    446|     expect(
+    447|       plain((await drawer.findByText(/10\s000\+ sətir/)).textContent),
+       |                           ^
+    448|     ).toBe('Audit jurnalı — bütün bağlar · 10 000+ sətir. «İxrac et» f…
+    449|     await actor.click(drawer.getByRole('button', { name: az('exports.d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF3 capped counts and the file cap (BR-119, BR-124) > T15 the mock caps the preview and refuses a file over 10 000 rows
+AssertionError: expected { rowCount: 10126 } to deeply equal { rowCount: 10000, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "rowCount": 10000,
+-   "rowCountCapped": true,
++   "rowCount": 10126,
+  }
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:464:31
+    462|     const query = `type=audit&from=${encodeURIComponent(FROM)}&to=${en…
+    463|     const preview = await call(SAHIB, 'GET', `/exports/preview?${query…
+    464|     expect(preview.body.data).toEqual({ rowCount: 10_000, rowCountCapp…
+       |                               ^
+    465|     const file = await call(SAHIB, 'GET', `/exports?${query}`);
+    466|     expect(file.status).toBe(422);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF4 gate round 2 nits > T16 R2-1: the seed never approves a day later than now
+AssertionError: expected 1796374800000 to be less than or equal to 1796360400000
+ ❯ src/test/lgfAuditFollowups.test.tsx:480:71
+    478|     expect(days.some((day) => day.day === todayIso() && day.approvedAt…
+    479|     for (const day of days)
+    480|       if (day.approvedAt !== null) expect(Date.parse(day.approvedAt)).…
+       |                                                                       ^
+    481|   });
+    482|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF4 gate round 2 nits > T17 R2-2: settings:farm rows reach every reader of the farm, report rows the Menecer
+AssertionError: expected [ 'f1k1', 'f1k1', 'pty-s-03', …(53) ] to include 'lgf-lock'
+ ❯ src/test/lgfAuditFollowups.test.tsx:499:71
+    497|     });
+    498|     for (const email of ['muhasib@shoomla.az', 'menecer@shoomla.az', '…
+    499|       expect((await journal(email)).map((row) => row.sourceEntityId)).…
+       |                                                                       ^
+    500|     expect((await journal('menecer@shoomla.az')).map((row) => row.sour…
+    501|       'lgf-report',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF4 gate round 2 nits > T18 R2-3: a deleted party keeps its create row and its delete row carries the old values
+AssertionError: expected [ 'party_deleted' ] to deeply equal [ 'party_created', 'party_deleted' ]
+
+- Expected
++ Received
+
+  [
+-   "party_created",
+    "party_deleted",
+  ]
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:517:53
+    515|     expect(removed.status).toBe(200);
+    516|     const rows = (await journal(SAHIB)).filter((row) => row.sourceEnti…
+    517|     expect(rows.map((row) => row.operation).sort()).toEqual(['party_cr…
+       |                                                     ^
+    518|     const deleted = rows.find((row) => row.operation === 'party_delete…
+    519|     expect(deleted.diff).toContainEqual({ field: 'name', old: 'LGF sil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF4 gate round 2 nits > T19 R2-4: the line leaves out a part whose old and new are both empty, as the detail does
+AssertionError: expected '— → parcelId: — · Qeyd: Budama · rowR…' to be '— → Qeyd: Budama' // Object.is equality
+
+Expected: "— → Qeyd: Budama"
+Received: "— → parcelId: — · Qeyd: Budama · rowRanges: —"
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:544:40
+    542|       ],
+    543|     });
+    544|     expect(changeLine(row, az, FARMS)).toBe(`— → ${az('audit.fields.no…
+       |                                        ^
+    545|     const update = entry({
+    546|       diff: [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  19 failed | 3 passed (22)
+   Start at  02:29:17
+   Duration  21.56s (tests 72%, setup 11%, transform 8%, environment 8%, import 1%)
+

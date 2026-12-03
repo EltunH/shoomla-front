@@ -15,6 +15,7 @@ import {
   AUDIT_PAGE,
   auditKeys,
   auditSearch,
+  searchQuery,
   useAuditQuery,
   type AuditSort,
   type AuditSortKey,
@@ -183,8 +184,14 @@ export function AuditView() {
                       : meta.totalCapped
                         ? `${formatNumber(meta.total)}+`
                         : String(meta.total),
-                  // The unfiltered total is the backend's (BR-119, AN-347): «—» until it is sent.
-                  all: meta?.totalAll === undefined || reversed ? '—' : String(meta.totalAll),
+                  // The unfiltered total is the backend's (BR-119, AN-347): «—» until it is sent; capped like
+                  // the first figure (LGF3-1).
+                  all:
+                    meta?.totalAll === undefined || reversed
+                      ? '—'
+                      : meta.totalAllCapped
+                        ? `${formatNumber(meta.totalAll)}+`
+                        : String(meta.totalAll),
                 })}
                 {!reversed && rest > 0 && t('audit.shown', { n: shown.length })}
               </span>
@@ -268,7 +275,8 @@ export function AuditView() {
             audit: {
               from: instantOf(range.from, 'start'),
               to: instantOf(range.to, 'end'),
-              ...(q && { q }),
+              // `q` and, on the mock, the codes its words name (BR-123, LGF1-6).
+              ...searchQuery(q),
             },
           }}
           seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}

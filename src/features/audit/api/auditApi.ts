@@ -1,6 +1,9 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { apiPageWith, queryRoots, signalOption } from '@/shared/api';
-import { auditEntrySchema, auditMetaSchema } from '../schemas';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+import { apiPageWith, apiRequest, queryRoots, signalOption } from '@/shared/api';
+import { env } from '@/shared/config/env';
+import { auditEntrySchema, auditFieldSchema, auditMetaSchema } from '../schemas';
+import { searchKeys } from '../search';
 import { instantOf } from '../window';
 
 /** The rows the page opens with and adds per «Daha … göstər» (P:10178 `_auditLimit` 50, `+ 50`). */
@@ -30,6 +33,18 @@ export function auditSearch(text: string) {
   return /[\p{L}\p{N}]{3}/u.test(trimmed) ? trimmed : '';
 }
 
+/**
+ * `q` and the codes and range its words name (BR-123, LGF1). The real backend refuses the four keys today
+ * (`forbidNonWhitelisted`), which would turn most searches into an error, so they go to the mock only until it has
+ * them (inventory `lgf-audit-followups.md` «Decision»); there `q` goes alone, as before.
+ */
+export function searchQuery(q: string): Record<string, string | string[]> {
+  if (!q) return {};
+  if (!env.isApiMocking) return { q };
+  const { qModule, qOperation, qFrom, qTo } = searchKeys(q);
+  return { q, qModule, qOperation, ...(qFrom && qTo ? { qFrom, qTo } : {}) };
+}
+
 /** The reader's journal in the window, page by page, newest first (the backend filters by role and farms). */
 export function useAuditQuery(ask: AuditAsk, enabled: boolean) {
   return useInfiniteQuery({
@@ -40,7 +55,7 @@ export function useAuditQuery(ask: AuditAsk, enabled: boolean) {
         query: {
           from: instantOf(ask.from, 'start'),
           to: instantOf(ask.to, 'end'),
-          ...(ask.q && { q: ask.q }),
+          ...searchQuery(ask.q),
           page: pageParam,
           limit: AUDIT_PAGE,
           ...(ask.sort && { sort: ask.sort.key, dir: ask.sort.dir }),
@@ -50,5 +65,21 @@ export function useAuditQuery(ask: AuditAsk, enabled: boolean) {
     initialPageParam: 1,
     getNextPageParam: ({ meta }) =>
       meta.page * meta.limit < meta.total ? meta.page + 1 : undefined,
+  });
+}
+
+/**
+ * The field catalogue (BR-125 proposal, AN-352), read once per session; the real backend has no such route yet (a
+ * 404): then no catalogue, and the change is worded as before (`change.ts`).
+ */
+export function useAuditFields() {
+  return useQuery({
+    queryKey: [...auditKeys.all, 'fields'],
+    queryFn: ({ signal }) =>
+      apiRequest('/audit/fields', z.array(auditFieldSchema), signalOption(signal)),
+    staleTime: Infinity,
+    retry: false,
+    // A refused read is not asked again by the next table or detail that mounts (live: two 404s per visit).
+    retryOnMount: false,
   });
 }

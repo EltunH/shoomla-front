@@ -77,7 +77,12 @@ function day(
     updatedByName,
     updatedAt: `${date}T07:30:00.000Z`,
     approvedByName: status === 'CONFIRMED' ? 'Elçin Şəfa' : null,
-    approvedAt: status === 'CONFIRMED' ? `${date}T09:00:00.000Z` : null,
+    // Never after the seed's own time: the journal reads it as a row (gate LG R2-1; today's day is approved at 09:00Z
+    // or, earlier in the day, now).
+    approvedAt:
+      status === 'CONFIRMED'
+        ? new Date(Math.min(Date.parse(`${date}T09:00:00.000Z`), Date.now())).toISOString()
+        : null,
     approvedById: status === 'CONFIRMED' ? 'u-owner' : null,
   };
 }

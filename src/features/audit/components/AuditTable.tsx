@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime } from '@/shared/lib/format';
-import type { AuditSort, AuditSortKey } from '../api/auditApi';
+import { useAuditFields, type AuditSort, type AuditSortKey } from '../api/auditApi';
 import { changeLine } from '../change';
 import { actorLabel, initials, moduleLabel, operationBadge, type OperationTone } from '../labels';
 import type { AuditEntry } from '../schemas';
@@ -42,6 +42,7 @@ type AuditTableProps = {
 export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
   const { t } = useTranslation();
   const { farms } = useSelectedFarm();
+  const fields = useAuditFields().data;
   const ariaSort = (key: AuditSortKey) =>
     sort?.key !== key ? 'none' : sort.dir === 'asc' ? 'ascending' : 'descending';
 
@@ -83,7 +84,7 @@ export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
             const who = actorLabel(row, t);
             const module = moduleLabel(row.sourceModule, t);
             const badge = operationBadge(row.operation, t);
-            const change = changeLine(row, t, farms);
+            const change = changeLine(row, t, farms, fields);
             return (
               <tr
                 key={row.id}

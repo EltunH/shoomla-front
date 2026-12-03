@@ -106,7 +106,7 @@ afterEach(() => {
 describe('LG3 search', () => {
   test('T1 B3-1: a search of three letters reads /audit with q at page 1 and shows the backend rows and count', async () => {
     serveMany(120, { found: 7 });
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await rowsShown(50);
     typeSearch('giriş');
@@ -120,7 +120,7 @@ describe('LG3 search', () => {
 
   test('T2 B3-2, B3-3: fewer than three letters or digits in a row sends no q and shows the hint', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await rowsShown(50);
     for (const value of ['e', 'ab', '---', 'a-b-c']) {
@@ -137,7 +137,7 @@ describe('LG3 search', () => {
 
   test('T3 B3-4, B3-9, B3-10: blanks, Enter and Tab without typing send nothing new', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     const user = userEvent.setup();
     open();
     await rowsShown(50);
@@ -164,7 +164,7 @@ describe('LG3 search', () => {
 
   test('T5 B3-6 .. B3-8: a changed search restarts at 50 rows, the same trimmed value keeps them, an emptied one goes back to 50', async () => {
     serveMany(120, { found: 80 });
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     fireEvent.click(await moreButton());
     await rowsShown(100);
@@ -187,7 +187,7 @@ describe('LG3 search', () => {
 describe('LG3 date range', () => {
   test('T6 B3-11: a date change keeps the rows asked for (the pages up to them are read again)', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     fireEvent.click(await moreButton());
     await rowsShown(100);
@@ -213,7 +213,7 @@ describe('LG3 date range', () => {
 
   test('T7 B3-12: the picked days go out as the local day start and day end instants', async () => {
     serveMany(3);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await rowsShown(3);
     fireEvent.change(fromInput(), { target: { value: '2026-10-21' } });
@@ -228,7 +228,7 @@ describe('LG3 date range', () => {
 
   test('T8 B3-14, B3-15: a reversed range shows «Aralıq tərsdir», the empty block and «0 / — qeyd», and reads nothing, a search too', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await rowsShown(50);
     const before = reads.length;
@@ -248,7 +248,7 @@ describe('LG3 date range', () => {
   test('T9 B3-16, B3-17: a cleared date field falls back to the default day and shows it', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-03T10:00:00'), toFake: ['Date'] });
     serveMany(3);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await rowsShown(3);
     fireEvent.change(fromInput(), { target: { value: '2026-11-20' } });
@@ -266,7 +266,7 @@ describe('LG3 date range', () => {
 describe('LG3 «× Təmizlə»', () => {
   test('T10 B3-18, B3-19: «× Təmizlə» reads nothing on the default state; after a range, a search and a sort it restores the default window and an empty search once, keeps the sort and the rows asked for', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await rowsShown(50);
     const defaultFrom = (fromInput() as HTMLInputElement).value;
@@ -317,7 +317,7 @@ describe('LG3 «× Təmizlə»', () => {
 describe('LG3 paging', () => {
   test('T11 B3-20, B3-23: «Daha {n} göstər ({rest} qalıb)» reads the next 50; the last page hides it and the «göstərilir» part', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     const more = await moreButton();
     expect(more).toHaveTextContent('Daha 50 göstər (70 qalıb)');
@@ -344,7 +344,7 @@ describe('LG3 paging', () => {
 
   test('T12 B3-21, B3-22: a double click reads one page, busy while it loads; Enter and Space work', async () => {
     serveMany(300);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     const user = userEvent.setup();
     open();
     const more = await moreButton();
@@ -411,7 +411,7 @@ describe('LG3 paging', () => {
 
   test('T16 B3-28: a header orchard change reads nothing new and keeps the rows asked for', async () => {
     serveMany(120);
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     fireEvent.click(await moreButton());
     await rowsShown(100);

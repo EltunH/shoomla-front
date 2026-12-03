@@ -28,5 +28,23 @@ export const auditEntrySchema = z.object({
 
 export type AuditEntry = z.infer<typeof auditEntrySchema>;
 
-/** The page window + the unfiltered total of the reader's journal the count needs (BR-119, AN-347); without it «—». */
-export const auditMetaSchema = pageMetaSchema.extend({ totalAll: z.number().int().optional() });
+/**
+ * The page window + the unfiltered total of the reader's journal the count needs, capped at 10 000 like `total`
+ * (BR-119, AN-347); without it «—».
+ */
+export const auditMetaSchema = pageMetaSchema.extend({
+  totalAll: z.number().int().optional(),
+  totalAllCapped: z.boolean().optional(),
+});
+
+/**
+ * A field of the catalogue (BR-125 proposal `GET /v1/audit/fields`, AN-352): per module and diff field its kind, no
+ * words; an `enum` lists its value codes. The app writes the words.
+ */
+export const auditFieldSchema = z.object({
+  module: z.string(),
+  field: z.string(),
+  kind: z.string(),
+  values: z.array(z.string()).optional(),
+});
+export type AuditField = z.infer<typeof auditFieldSchema>;

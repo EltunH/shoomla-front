@@ -1,0 +1,71 @@
+import i18n from 'i18next';
+import { moduleWords, OPERATION_KEYS } from './labels';
+import { instantAt, instantOf } from './window';
+
+// The search by what the reader sees (BR-123 codes form, DOC2 :223-229, LGF1): the backend matches codes, so the app
+// turns the typed text into the codes whose words hold it and into the time range a typed date names.
+
+/** i, ı, I and İ as one letter, then lower case (DOC2 :218-221). */
+export const fold = (text: string) => text.replace(/[İIı]/g, 'i').toLowerCase();
+
+export type SearchKeys = { qModule: string[]; qOperation: string[]; qFrom?: string; qTo?: string };
+
+const pad = (value: number) => String(value).padStart(2, '0');
+/** `YYYY-MM-DD` when the day exists (31.02 does not). */
+function dayOf(year: number, month: number, day: number) {
+  const date = new Date(year, month - 1, day);
+  return date.getMonth() === month - 1 && date.getDate() === day
+    ? `${String(year)}-${pad(month)}-${pad(day)}`
+    : null;
+}
+
+/** «DD.MM.YYYY HH:mm» that minute, «DD.MM.YYYY» that day, «MM.YYYY» that month (the browser's zone). */
+function rangeOf(text: string): { qFrom: string; qTo: string } | null {
+  const numbers = (match: RegExpExecArray) => match.slice(1).map(Number);
+  const minute = /(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})/.exec(text);
+  if (minute) {
+    const [dd = 0, mm = 0, yyyy = 0, hh = 0, mi = 0] = numbers(minute);
+    const day = dayOf(yyyy, mm, dd);
+    if (day === null || hh > 23 || mi > 59) return null;
+    const time = `${pad(hh)}:${pad(mi)}`;
+    return { qFrom: instantAt(day, `${time}:00`), qTo: instantAt(day, `${time}:59.999`) };
+  }
+  const date = /(\d{2})\.(\d{2})\.(\d{4})/.exec(text);
+  if (date) {
+    const [dd = 0, mm = 0, yyyy = 0] = numbers(date);
+    const day = dayOf(yyyy, mm, dd);
+    return day === null ? null : { qFrom: instantOf(day, 'start'), qTo: instantOf(day, 'end') };
+  }
+  const month = /(\d{2})\.(\d{4})/.exec(text);
+  if (month) {
+    const [mm = 0, yyyy = 0] = numbers(month);
+    const first = dayOf(yyyy, mm, 1);
+    // Day 0 of the next month is this month's last day.
+    const last = first && dayOf(yyyy, mm, new Date(yyyy, mm, 0).getDate());
+    return first && last ? { qFrom: instantOf(first, 'start'), qTo: instantOf(last, 'end') } : null;
+  }
+  return null;
+}
+
+/**
+ * The codes whose az or en word holds the typed text (a module code to `qModule`; an operation code or its last part to
+ * `qOperation`, «rədd edildi» / «refused» as `forbidden`) and the range of a typed date (DOC2 :223-227).
+ */
+export function searchKeys(text: string): SearchKeys {
+  const typed = fold(text.trim());
+  const words = [i18n.getFixedT('az'), i18n.getFixedT('en')];
+  const holds = (
+    key:
+      | (typeof moduleWords)[number][1]
+      | `audit.operations.${(typeof OPERATION_KEYS)[number] | 'refused'}`,
+  ) => words.some((t) => fold(t(key)).includes(typed));
+  const range = rangeOf(text);
+  return {
+    qModule: moduleWords.filter(([, key]) => holds(key)).map(([code]) => code),
+    qOperation: [
+      ...OPERATION_KEYS.filter((key) => holds(`audit.operations.${key}`)),
+      ...(holds('audit.operations.refused') ? ['forbidden'] : []),
+    ],
+    ...range,
+  };
+}

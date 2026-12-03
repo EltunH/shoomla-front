@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canSee } from '@/features/auth';
 import { useAccess, useTerm } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
+import { formatNumber } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, Field, Select, toast } from '@/shared/ui';
@@ -30,6 +32,15 @@ type ExportDrawerProps = {
   seesMoney: boolean;
   onClose: () => void;
 };
+
+/** The row cap a refused file names (`details {cap}`, BR-124 proposal), else null. */
+const capOf = (details: unknown) =>
+  typeof details === 'object' &&
+  details !== null &&
+  'cap' in details &&
+  typeof details.cap === 'number'
+    ? details.cap
+    : null;
 
 /**
  * «Hesabat ixracı» (P:5732-5737, P:14226-14284, map `Field Work Journal Logic.md` §7): pick a report type, read how many
@@ -84,7 +95,13 @@ export function ExportDrawer({
         toast.success(t('exports.done'));
         onClose();
       },
-      () => toast.error(t('exports.failed')),
+      // A file over the backend's cap names the cap, so the user narrows the window (BR-124, LGF3-4).
+      (error: unknown) => {
+        const cap = isApiError(error) ? capOf(error.details) : null;
+        toast.error(
+          cap === null ? t('exports.failed') : t('exports.capped', { cap: formatNumber(cap) }),
+        );
+      },
     );
 
   return (
@@ -144,9 +161,11 @@ export function ExportDrawer({
         {isBuilt && !preview.isPending && (
           // P:5735: the hint box; a count the backend did not give is «—» (D-j1, AN-307).
           <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-ink-3">
-            {preview.data
-              ? t('exports.hint', { ...hintOf, count: preview.data.rowCount })
-              : t('exports.hintUnknown', hintOf)}
+            {preview.data?.rowCountCapped
+              ? t('exports.hintCapped', { ...hintOf, count: formatNumber(preview.data.rowCount) })
+              : preview.data
+                ? t('exports.hint', { ...hintOf, count: preview.data.rowCount })
+                : t('exports.hintUnknown', hintOf)}
           </p>
         )}
         <p className="text-badge leading-normal text-subtle">{t('exports.note')}</p>

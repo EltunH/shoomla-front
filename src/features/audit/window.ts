@@ -22,8 +22,10 @@ function zoneOf(date: Date) {
   return `${minutes < 0 ? '-' : '+'}${pad(Math.floor(whole / 60))}:${pad(whole % 60)}`;
 }
 
+/** A local day and time (`HH:mm:ss[.sss]`) with the browser's zone at that moment. */
+export const instantAt = (day: string, time: string) =>
+  `${day}T${time}${zoneOf(new Date(`${day}T${time}`))}`;
+
 /** The first (`00:00:00`) or last (`23:59:59.999`) moment of a local day, with its zone. */
-export function instantOf(day: string, edge: 'start' | 'end') {
-  const time = edge === 'start' ? '00:00:00' : '23:59:59.999';
-  return `${day}T${time}${zoneOf(new Date(`${day}T${time}`))}`;
-}
+export const instantOf = (day: string, edge: 'start' | 'end') =>
+  instantAt(day, edge === 'start' ? '00:00:00' : '23:59:59.999');

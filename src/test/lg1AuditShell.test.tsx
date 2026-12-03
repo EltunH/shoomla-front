@@ -97,7 +97,7 @@ const countChip = () => screen.findByText(/^[\d\s]+\+? \/ \S+ qeyd/);
 describe('LG1 route, head and roles', () => {
   test('T1 B1-1, B1-5, B1-16: the Sahib opens /audit: head, sub, «İxrac», default window today − 1 month … today sent as zoned instants, one list request', async () => {
     setToday('2026-12-03T10:00:00');
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     expect(await heading()).toBeInTheDocument();
     expect(screen.getByText('Dəyişməz əməliyyat izi')).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe('LG1 route, head and roles', () => {
   });
 
   test('T3 B1-3: Aqronom and Operator have no nav item; /audit sends them on with the toast and no list call; the mock answers 403', async () => {
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     for (const [email, landing] of [
       [OPERATOR, MODULE_PATHS.fieldWork],
       [AQRONOM, MODULE_PATHS.orchards],
@@ -180,7 +180,7 @@ describe('LG1 count, empty and failed read', () => {
       () => apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm'),
     ]) {
       server.use(http.get(`${v1}/audit`, failure));
-      const reads = recordRequests('GET', '/v1/audit');
+      const reads = recordRequests('GET', /\/v1\/audit$/);
       const { router } = open();
       const alert = await screen.findByRole('alert');
       expect(await heading()).toBeInTheDocument();
@@ -208,7 +208,7 @@ describe('LG1 count, empty and failed read', () => {
   });
 
   test('T8 B1-12, B1-13: switching the header orchard or «Bütün bağlar» sends no farmId and does not refetch', async () => {
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open(TESKILAT, ALL_FARMS);
     await countChip();
     expect(reads).toHaveLength(1);

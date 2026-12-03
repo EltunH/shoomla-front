@@ -177,11 +177,14 @@ describe('LG4 detail parts', () => {
     serve();
     open();
     const voided = await openDetail(0);
-    expect(parts(voided)).toEqual([
-      ['Sənəd', 'ÖD-066'],
-      ['Status', 'CONFIRMED → VOID'],
-      ['Səbəb', 'səhv yazılıb'],
-    ]);
+    // The mock's field catalogue words the finance status (LGF2-2, BR-125); without it the codes, as sent.
+    await waitFor(() =>
+      expect(parts(voided)).toEqual([
+        ['Sənəd', 'ÖD-066'],
+        ['Status', 'Təsdiqləndi → Ləğv edildi'],
+        ['Səbəb', 'səhv yazılıb'],
+      ]),
+    );
     fireEvent.click(within(voided).getByRole('button', { name: t('common.actions.close') }));
     await waitFor(() => expect(dialogs()).toHaveLength(0));
     const created = await openDetail(1);
@@ -325,7 +328,7 @@ describe('LG4 export', () => {
     expect(Number(HINT.exec(hint.textContent)![1])).toBe(await totalOf(SAHIB, params));
     await user.click(drawer.getByRole('button', { name: t('exports.cancel') }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     fireEvent.change(screen.getByLabelText(t('audit.from')), { target: { value: '2020-01-01' } });
     await user.type(screen.getByLabelText(t('audit.search')), 'fin');
     await waitFor(() => expect(new URL(reads.at(-1)!).searchParams.get('q')).toBe('fin'));

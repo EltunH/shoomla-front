@@ -112,6 +112,8 @@ const NAMES: Record<string, string> = {
   tabel: 'davamiyyet-tabeli',
   audit: 'audit',
 };
+/** The audit file's row cap, the list's (`audit.constant.ts:44`, BR-124 proposal). */
+const AUDIT_FILE_CAP = 10_000;
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
 /** The file text: a BOM, every value quoted, «;», CRLF, no line break after the last row (P:14280-14281, P:14317). */
 export const csvText = (rows: readonly string[][]) =>
@@ -203,7 +205,14 @@ export const exportHandlers = [
     if (denied) return denied;
     const result = rowsOf(request);
     if (result.error) return result.error;
-    return ok({ rowCount: result.rows.length - 1 });
+    const rowCount = result.rows.length - 1;
+    // BR-124 proposal (LGF3-5): the audit file counts like the list's `total`, capped.
+    return result.type === 'audit'
+      ? ok({
+          rowCount: Math.min(rowCount, AUDIT_FILE_CAP),
+          rowCountCapped: rowCount > AUDIT_FILE_CAP,
+        })
+      : ok({ rowCount });
   }),
   // The file: CSV UTF-8 with a BOM, `;`, CRLF, every value quoted (P:14280-14281); the audit line is the backend's.
   http.get(`${v1}/exports`, async ({ request }) => {
@@ -215,6 +224,17 @@ export const exportHandlers = [
     const today = todayIso();
     const fileName = `agri-${'name' in result ? result.name : (NAMES[result.type] ?? result.type)}-${today}.csv`;
     const rowCount = result.rows.length - 1;
+    // BR-124 proposal: never a silently cut audit file; over the cap the user narrows the window (LGF3-5).
+    if (result.type === 'audit' && rowCount > AUDIT_FILE_CAP)
+      return apiError(
+        422,
+        'VALIDATION',
+        `The file would hold more than ${String(AUDIT_FILE_CAP)} rows`,
+        {
+          rule: '3.15.3-export-cap',
+          details: { cap: AUDIT_FILE_CAP },
+        },
+      );
     const user = accountFromRequest(request);
     // The audit file writes its own journal row «Hesabat · ixrac» (P:14284; the operation code is to come, AN-174).
     if (result.type === 'audit' && user)

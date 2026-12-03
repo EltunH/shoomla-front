@@ -297,6 +297,16 @@ const READ_MODULE: Record<string, ModuleId> = {
   audit: 'audit',
 };
 
+/**
+ * Codes read with several cells or with none (audit-reader.helper.ts:30-31, gate LG R2-2): an export row needs every
+ * cell of the exports it may be (attendance days and land); the farm settings are read by every role
+ * (`SettingsSubject.FARM_SETTINGS`, grant-rules.ts:59, :72).
+ */
+const READ_MODULES: Record<string, readonly ModuleId[]> = {
+  report: ['fieldWork', 'orchards'],
+  'settings:farm': [],
+};
+
 /** The backend subject of an app module, stored on a refused read's row. */
 export const SUBJECT_CODE: Record<ModuleId, string> = {
   dashboard: 'dashboard',
@@ -333,9 +343,11 @@ export function readableBy(user: MockUser) {
       (row.sourceModule.startsWith('registry:') && row.sourceModule !== 'registry:users'
         ? 'registry'
         : undefined);
-    if (!module) return false;
-    if (row.farmId === null)
-      return allFarms && farmIds.some((id) => canSee([accessOn(user, id)], module));
-    return canSee([accessOn(user, row.farmId)], module);
+    const modules = READ_MODULES[row.sourceModule] ?? (module ? [module] : null);
+    if (!modules) return false;
+    const reads = (farmId: string) =>
+      modules.every((item) => canSee([accessOn(user, farmId)], item));
+    if (row.farmId === null) return allFarms && farmIds.some(reads);
+    return reads(row.farmId);
   };
 }

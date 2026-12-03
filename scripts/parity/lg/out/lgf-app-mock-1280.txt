@@ -1,0 +1,33 @@
+C Sahib count: 3 / 129 qeyd
+K fields read: ["200 n=19"]
+S «giriş» reads: ["200 q=giriş qModule=auth qOperation=login qFrom=- qTo=- n=1 total=1 totalAll=129 capped=false"]
+S «giriş» count: 1 / 129 qeyd
+S «GİRİŞ» reads: ["200 q=GİRİŞ qModule=auth qOperation=login qFrom=- qTo=- n=1 total=1 totalAll=129 capped=false"]
+S «GİRİŞ» count: 1 / 129 qeyd
+S «yaradıldı» reads: ["200 q=yaradıldı qModule=- qOperation=created,planned,transfer qFrom=- qTo=- n=0 total=0 totalAll=129 capped=false"]
+S «yaradıldı» count: 0 / 129 qeyd
+S «Reyestr» reads: ["200 q=Reyestr qModule=registry qOperation=- qFrom=- qTo=- n=0 total=0 totalAll=129 capped=false"]
+S «Reyestr» count: 0 / 129 qeyd
+S «Məsrəf» reads: ["200 q=Məsrəf qModule=finance:expense qOperation=- qFrom=- qTo=- n=0 total=0 totalAll=129 capped=false"]
+S «Məsrəf» count: 0 / 129 qeyd
+S «04.12.2026» reads: ["200 q=04.12.2026 qModule=- qOperation=- qFrom=2026-12-04T00:00:00+04:00 qTo=2026-12-04T23:59:59.999+04:00 n=3 total=3 totalAll=129 capped=false"]
+S «04.12.2026» count: 3 / 129 qeyd
+S «03.12» reads: []
+S «03.12» count: 3 / 129 qeyd
+K finance lines: ["EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə ləğv edildi MS-006 · Status: Təsdiqləndi → Ləğv edildi · səhv kateqoriya ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə ləğv edildi GS-005 · Status: Təsdiqləndi → Ləğv edildi · səhv müştəri ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-002 · — → Növ: Sərmayə · Məbləğ: 1 800 ₼ ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-001 · — → Növ: Sərmayə · Məbləğ: 3 500 ₼ "]
+K field-work lines (Sahə işləri): ["EŞ Elçin Şəfa 04.12.2026 02:44 Sahə işləri təsdiqləndi Status: Gözləyir → Təsdiqləndi ","EŞ Elçin Şəfa 04.12.2026 02:44 Sahə işləri təsdiqləndi Status: Gözləyir → Təsdiqləndi ","RH Rəşad Hüseynov 27.10.2026 11:00 Sahə işləri yaradıldı Sİ-014 · — → İş növü: tt-f1-spray · Tarix: 27.10.2026 "]
+X export reads (search giriş): ["200 /v1/exports/preview type=fin q=- qModule=- qOperation=- {\"rowCount\":45}","200 /v1/exports/preview type=audit q=giriş qModule=auth qOperation=login {\"rowCount\":1,\"rowCountCapped\":false}"]
+X hint: Audit jurnalı — bütün bağlar · 1 sətir. «İxrac et» faylı yükləyir.
+C seed: 10001
+C capped count: 10 000+ / 10 000+ qeyd · göstərilir 50
+X capped hint: Audit jurnalı — bütün bağlar · 10 000+ sətir. «İxrac et» faylı yükləyir.
+X cap toast: ["Fayl 10 000 sətirdən çox olardı — tarix aralığını daraldın."]
+X download enabled again: true
+X dialog still open: 1
+X reads: ["200 /v1/exports/preview type=fin q=- qModule=- qOperation=- {\"rowCount\":45}","200 /v1/exports/preview type=audit q=- qModule=- qOperation=- {\"rowCount\":10000,\"rowCountCapped\":true}","422 /v1/exports type=audit q=- qModule=- qOperation=- {\"code\":\"VALIDATION\",\"message\":\"The file would hold more than 10000 rows\",\"requestId\":\"mock-3d9c95e7-f0d5-4d6a-bb80-ba35f0041be0\",\"rule\":\"3.15.3-export-cap\",\"de"]
+Sahib bad / contract: {"bad":["401 POST /v1/auth/refresh"],"contract":[]}
+R Menecer top rows after export: ["TQ Tural Quliyev 04.12.2026 02:45 Hesabat ixrac — → agri-audit-2026-12-04.csv (2 sətir) ","EŞ Elçin Şəfa 04.12.2026 02:45 Sahə işləri təsdiqləndi Status: Gözləyir → Təsdiqləndi "]
+R Menecer count: 3 / 129 qeyd
+M Mühasib with money: ["EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-002 · — → Növ: Sərmayə · Məbləğ: 1 800 ₼ ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-001 · — → Növ: Sərmayə · Məbləğ: 3 500 ₼ "]
+M money off on f1: off
+M Mühasib without money: ["EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-002 · — → Növ: Sərmayə ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-001 · — → Növ: Sərmayə "]

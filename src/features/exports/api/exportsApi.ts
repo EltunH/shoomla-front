@@ -37,15 +37,22 @@ export const BUILT_EXPORTS: readonly ExportType[] = [
   'tabel',
 ];
 
-const previewSchema = z.object({ rowCount: z.number().int() });
+/** `rowCountCapped`: the window holds more rows than the file may (the audit file, BR-124 proposal, 10 000). */
+const previewSchema = z.object({
+  rowCount: z.number().int(),
+  rowCountCapped: z.boolean().optional(),
+});
 const fileSchema = z.object({
   fileName: z.string(),
   content: z.string(),
   rowCount: z.number().int(),
 });
 
-/** The filters of the screen the drawer was opened from, sent as they are (the Ziyan journal: category, q, from, to). */
-export type ExportQuery = Record<string, string>;
+/**
+ * The filters of the screen the drawer was opened from, sent as they are (the Ziyan journal: category, q, from, to); a
+ * list repeats its key (the audit search codes, BR-123).
+ */
+export type ExportQuery = Record<string, string | readonly string[]>;
 
 export const exportKeys = {
   preview: (type: ExportType, query: ExportQuery) => ['exports', 'preview', type, query] as const,
@@ -69,10 +76,9 @@ export const exportsApi = {
     if (type !== 'kvartal')
       return apiRequest('/exports', fileSchema, { query: { type, ...query } });
     const file = await apiFile('/parcels/export', {
-      query: { farmId: query.farmId ?? ALL_FARMS_ID } satisfies ApiQuery<
-        '/v1/parcels/export',
-        'get'
-      >,
+      query: {
+        farmId: typeof query.farmId === 'string' ? query.farmId : ALL_FARMS_ID,
+      } satisfies ApiQuery<'/v1/parcels/export', 'get'>,
     });
     return { fileName: file.fileName ?? `${type}.csv`, content: file.content };
   },

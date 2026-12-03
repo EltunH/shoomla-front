@@ -5726,7 +5726,29 @@
       "auth": "Sign-in",
       "report": "Report",
       "settings": "Settings",
-      "platform": "Shoomla support"
+      "platform": "Shoomla support",
+      "financeIncome": "Income",
+      "financeExpense": "Expense",
+      "financeCapex": "Capex",
+      "financeCash": "Cash & Balances",
+      "financeCost": "Cost",
+      "financeDamage": "Loss"
+    },
+    "values": {
+      "status": {
+        "PENDING": "Pending",
+        "COMPLETED": "Completed",
+        "PARTIAL": "Partial",
+        "CANCELLED": "Cancelled",
+        "CONFIRMED": "Confirmed",
+        "VOID": "Voided",
+        "ACTIVE": "Active"
+      },
+      "kind": {
+        "INCOME": "Income",
+        "EXPENSE": "Expense",
+        "CAPEX": "Capex"
+      }
     },
     "operations": {
       "login": "signed in",
@@ -5801,6 +5823,8 @@
     "hint_one": "{{type}} — {{scope}} · {{count}} row. «Export» downloads the file.",
     "hint_other": "{{type}} — {{scope}} · {{count}} rows. «Export» downloads the file.",
     "hintUnknown": "{{type}} — {{scope}} · — rows. «Export» downloads the file.",
+    "hintCapped": "{{type}} — {{scope}} · {{count}}+ rows. «Export» downloads the file.",
+    "capped": "The file would hold more than {{cap}} rows — narrow the date range.",
     "farmScope": "{{farm}} (orchard selected above)",
     "allFarms": "all orchards",
     "note": "The file is CSV UTF-8 (BOM) — Excel opens it directly. Native .xlsx generation is a backend stage.",

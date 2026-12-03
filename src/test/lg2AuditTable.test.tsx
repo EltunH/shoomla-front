@@ -195,8 +195,16 @@ describe('LG2 rows and cells', () => {
     open();
     const rows = await bodyRows();
     const change = (index: number) => cellsOf(rows[index]!)[4]!;
-    expect(change(0)).toHaveTextContent('ÖD-066 · Status: CONFIRMED → VOID · səhv yazılıb');
-    expect(change(0)).toHaveAttribute('title', 'ÖD-066 · Status: CONFIRMED → VOID · səhv yazılıb');
+    // The mock's field catalogue words the finance status (LGF2-2, BR-125); without it the codes, as sent (LGF T10b).
+    await waitFor(() =>
+      expect(change(0)).toHaveTextContent(
+        'ÖD-066 · Status: Təsdiqləndi → Ləğv edildi · səhv yazılıb',
+      ),
+    );
+    expect(change(0)).toHaveAttribute(
+      'title',
+      'ÖD-066 · Status: Təsdiqləndi → Ləğv edildi · səhv yazılıb',
+    );
     expect(change(1)).toHaveTextContent(`— → Cərgə arası: 4 m · Məhsul: ${UUID}`);
     expect(change(2)).toHaveTextContent(/^—$/);
     expect(change(5)).toHaveTextContent('— → E-poçt: sahib@agroshefa.az');
@@ -257,7 +265,7 @@ describe('LG2 sort', () => {
 
   test('T7 B2-15 .. B2-17, B2-19: the four heads cycle asc / desc with the arrow and send sort / dir; the other two heads do nothing', async () => {
     serve();
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     const kim = await head(/^Kim/);
     expect(kim).toHaveAttribute('aria-sort', 'none');
@@ -309,7 +317,7 @@ describe('LG2 sort', () => {
 
   test('T8 B2-18: a range change and «× Təmizlə» keep the sort', async () => {
     serve();
-    const reads = recordRequests('GET', '/v1/audit');
+    const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     fireEvent.click(within(await head(/^Nə vaxt/)).getByRole('button'));
     await waitFor(() => expect(reads).toHaveLength(2));

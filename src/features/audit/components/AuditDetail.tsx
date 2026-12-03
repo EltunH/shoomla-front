@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { formatDateTime } from '@/shared/lib/format';
 import { Modal } from '@/shared/ui';
+import { useAuditFields } from '../api/auditApi';
 import { detailParts, type DetailPart } from '../change';
 import { actorLabel, moduleLabel, operationBadge } from '../labels';
 import type { AuditEntry } from '../schemas';
@@ -41,6 +42,7 @@ type AuditDetailProps = {
 export function AuditDetail({ row, onClose, returnTo }: AuditDetailProps) {
   const { t } = useTranslation();
   const { farms } = useSelectedFarm();
+  const fields = useAuditFields().data;
   const recordId = useId();
   const changeId = useId();
   return (
@@ -94,7 +96,7 @@ export function AuditDetail({ row, onClose, returnTo }: AuditDetailProps) {
             <h3 id={changeId} className={HEAD}>
               {t('audit.detail.change')}
             </h3>
-            <Lines parts={detailParts(row, t, farms)} />
+            <Lines parts={detailParts(row, t, farms, fields)} />
           </section>
         </div>
       )}

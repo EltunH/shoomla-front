@@ -5726,7 +5726,29 @@
       "auth": "Giriş",
       "report": "Hesabat",
       "settings": "Tənzimləmələr",
-      "platform": "Shoomla dəstək"
+      "platform": "Shoomla dəstək",
+      "financeIncome": "Gəlir",
+      "financeExpense": "Məsrəf",
+      "financeCapex": "Sərmayə",
+      "financeCash": "Kassa & Balanslar",
+      "financeCost": "Maya",
+      "financeDamage": "Ziyan"
+    },
+    "values": {
+      "status": {
+        "PENDING": "Gözləyir",
+        "COMPLETED": "Tamamlandı",
+        "PARTIAL": "Qismən",
+        "CANCELLED": "Ləğv edildi",
+        "CONFIRMED": "Təsdiqləndi",
+        "VOID": "Ləğv edildi",
+        "ACTIVE": "Aktiv"
+      },
+      "kind": {
+        "INCOME": "Gəlir",
+        "EXPENSE": "Məsrəf",
+        "CAPEX": "Sərmayə"
+      }
     },
     "operations": {
       "login": "giriş etdi",
@@ -5801,6 +5823,8 @@
     "hint_one": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
     "hint_other": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
     "hintUnknown": "{{type}} — {{scope}} · — sətir. «İxrac et» faylı yükləyir.",
+    "hintCapped": "{{type}} — {{scope}} · {{count}}+ sətir. «İxrac et» faylı yükləyir.",
+    "capped": "Fayl {{cap}} sətirdən çox olardı — tarix aralığını daraldın.",
     "farmScope": "{{farm}} (yuxarıda seçilmiş bağ)",
     "allFarms": "bütün bağlar",
     "note": "Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.",

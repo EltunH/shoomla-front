@@ -1,6 +1,6 @@
 import { http as msw } from 'msw';
 import { env } from '@/shared/config/env';
-import { logAudit } from './audit';
+import { auditRows, logAudit } from './audit';
 import { db } from './db';
 import { accountFromRequest, askedFarmId } from './session';
 
@@ -146,6 +146,34 @@ const AUTHORED = new Set([
   'POST /cash-operations',
 ]);
 
+/**
+ * A delete row lists the record's fields with their old values, read from the answer (the deleted record), as the
+ * backend's `FIELDS.map(old: before[field], new: null)` (party.service.ts:26, :208-215, :222; gate LG R2-3).
+ */
+const DELETED_FIELDS: Record<string, readonly string[]> = {
+  'DELETE /parties/:id': [
+    'name',
+    'type',
+    'legalForm',
+    'category',
+    'phone',
+    'address',
+    'taxId',
+    'note',
+    'active',
+  ],
+};
+
+/**
+ * The derived rows of a record a delete takes away (`auditRows` derives them from the records): the backend's journal
+ * keeps them, so they are stored before they vanish (gate LG R2-3).
+ */
+function derivedRowsOf(id: unknown) {
+  return typeof id === 'string'
+    ? auditRows().filter((row) => row.sourceEntityId === id && !db.auditLog.includes(row))
+    : [];
+}
+
 /** Request keys that are not a change of the record. */
 const NOT_A_CHANGE = new Set(['farmId', 'clientUuid', 'updatedAt', 'reason']);
 
@@ -192,6 +220,7 @@ async function journal(
   if (!write) return;
   const body = (await sent.json().catch(() => null)) as Record<string, unknown> | null;
   const record = records[0];
+  const deleted = DELETED_FIELDS[key];
   logAudit(user, {
     sourceModule: write[0],
     operation: write[1],
@@ -199,12 +228,18 @@ async function journal(
     sourceEntityId: text(record?.id) ?? text((params as { id?: unknown }).id),
     docNo: text(record?.docNo),
     reason: text(body?.reason),
-    diff: Object.entries(body ?? {})
-      .filter(
-        ([field, value]) =>
-          !NOT_A_CHANGE.has(field) && ['string', 'number', 'boolean'].includes(typeof value),
-      )
-      .map(([field, value]) => ({ field, old: null, new: value })),
+    diff: deleted
+      ? deleted.map((field) => ({
+          field,
+          old: (record as Record<string, unknown> | undefined)?.[field] ?? null,
+          new: null,
+        }))
+      : Object.entries(body ?? {})
+          .filter(
+            ([field, value]) =>
+              !NOT_A_CHANGE.has(field) && ['string', 'number', 'boolean'].includes(typeof value),
+          )
+          .map(([field, value]) => ({ field, old: null, new: value })),
   });
 }
 
@@ -218,9 +253,14 @@ const journaled = (method: Method) =>
       path,
       async (info) => {
         const sent = info.request.clone();
+        const before =
+          method === 'delete' ? derivedRowsOf((info.params as { id?: unknown }).id) : [];
         const response = await resolver(info as Parameters<typeof resolver>[0]);
-        if (key && response instanceof Response && response.ok)
+        if (key && response instanceof Response && response.ok) {
+          const left = new Set(auditRows().map((row) => row.id));
+          db.auditLog.push(...before.filter((row) => !left.has(row.id)));
           await journal(key, info.request, sent, info.params, response);
+        }
         return response;
       },
       options,

@@ -14,8 +14,15 @@ const MODULE_KEYS = {
   plantings: 'shell.nav.plantings',
   'field-work': 'shell.nav.fieldWork',
   materials: 'shell.nav.materials',
-  // One code for every finance record: the prototype's kind (Gəlir, Məsrəf, …) needs the backend (LG2-17, AN-349).
+  // A finance record by its kind once the backend names it (BR-121 proposal, P:16317, P:12227, P:13871); a bare
+  // `finance` or a kind the app does not know reads «Maliyyə» (LG2-17, AN-349, LGF2-1).
   finance: 'shell.nav.finance',
+  'finance:income': 'audit.modules.financeIncome',
+  'finance:expense': 'audit.modules.financeExpense',
+  'finance:capex': 'audit.modules.financeCapex',
+  'finance:cash': 'audit.modules.financeCash',
+  'finance:cost': 'audit.modules.financeCost',
+  'finance:damage': 'audit.modules.financeDamage',
   agronomy: 'shell.nav.agronomy',
   irrigation: 'shell.nav.irrigation',
   machinery: 'shell.nav.machinery',
@@ -34,6 +41,9 @@ const MODULE_KEYS = {
 const moduleKeys: Partial<Record<string, (typeof MODULE_KEYS)[keyof typeof MODULE_KEYS]>> =
   MODULE_KEYS;
 
+/** Every module code the app has a word for, with its i18n key (the search looks the words up, LGF1). */
+export const moduleWords = Object.entries(MODULE_KEYS);
+
 /** «Bağlar & Torpaq»; `registry:units` by its part before «:»; a code with no word as sent (Q683 a). */
 export function moduleLabel(code: string, t: TFunction) {
   const key = moduleKeys[code] ?? moduleKeys[code.split(':')[0] ?? code];
@@ -44,7 +54,7 @@ export function moduleLabel(code: string, t: TFunction) {
  * The words of `audit.operations`: whole auth codes (P:16721-16735), then the action by a code's last part
  * (`parcel_created` → «yaradıldı»); the module cell names the object, as the prototype's «Bağlar & Torpaq · yaradıldı».
  */
-const OPERATION_KEYS = [
+export const OPERATION_KEYS = [
   'login',
   'logout',
   'password_reset',
