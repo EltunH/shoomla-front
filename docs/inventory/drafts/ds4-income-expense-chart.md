@@ -1,6 +1,7 @@
 # Inventory: dashboard - «Gəlir və xərc · {il}» chart, the owner's 05.11 version (group DS, slice DS4)
 
-Status: draft (built 2026-12-03, group DS; group gate pending)
+Status: draft (built 2026-12-03; group gate `docs/inventory/gates/ds-group.md` passed 2026-12-03 in round 2;
+nits R2-1, R2-2 listed)
 Scope: group DS (`task_plan.md` «Phase DS», DS4): the chart card of the İdarə paneli (`/`, today
 `ModulePlaceholderPage`: `src/app/router.tsx:15-24` has no `dashboard` in `BUILT_MODULES`, `src/shared/config/routes.ts:21`).
 The app builds the owner's 05.11 card; the repo prototype holds the 30.10 card.

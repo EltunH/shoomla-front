@@ -1,6 +1,7 @@
 # Inventory: dashboard - «Borclar» and the four year cards (group DS, slice DS3)
 
-Status: draft (built 2026-12-03, group DS; group gate pending)
+Status: draft (built 2026-12-03; group gate `docs/inventory/gates/ds-group.md` passed 2026-12-03 in round 2;
+nits R2-1, R2-2 listed)
 Scope: group DS (`task_plan.md` «Phase DS»), DS3: the block row under the strip: «Borclar» (B1 «Alacaq», B2 «Verəcək»,
 each with its two lines and the two-segment bar) and «Gəlir–xərc · Sərmayə · Ziyan» (I1 «Gəlir», I2 «Xərc — illik
 məsrəf», I3 «Sərmayə (capex)», I4 «Ziyan — {il}»); grids at 1280 / 390, clicks, keyboard, roles, empty, negative,

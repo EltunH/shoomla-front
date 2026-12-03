@@ -1,6 +1,7 @@
 # Inventory: dashboard - signal strip S0-S5 (group DS, slice DS2)
 
-Status: draft (built 2026-12-03, group DS; group gate pending)
+Status: draft (built 2026-12-03; group gate `docs/inventory/gates/ds-group.md` passed 2026-12-03 in round 2;
+nits R2-1, R2-2 listed)
 Scope: group DS (`task_plan.md` «Phase DS»), DS2: the strip under the hero cards: S0 «BU GÜN işçi ödəniş günüdür», S1
 «İşçilərə borc», S2 «Gecikmiş alacaq — nisyə», S3 «Norma altı işlər» (with its period), S4 «Baxım vaxtı çatan texnika»,
 S5 «Davamiyyət — cari ay»; the amber card / grey chip rule, the order, clicks, keyboard, roles, failed read.

@@ -1,6 +1,7 @@
 # Inventory: dashboard - «Bu mövsüm yığım — fakt» and «Son əməliyyatlar» (group DS, slice DS5)
 
-Status: draft (built 2026-12-03, group DS; group gate pending)
+Status: draft (built 2026-12-03; group gate `docs/inventory/gates/ds-group.md` passed 2026-12-03 in round 2;
+nits R2-1, R2-2 listed)
 Scope: group DS (`task_plan.md` «Phase DS», DS5): the yield card beside the chart and the recent field-work table under
 them, with their empty states, on the İdarə paneli (`/`, today `ModulePlaceholderPage`, `src/app/router.tsx:15-24`).
 Prototype: P:397-417 (yield markup), P:8792-8809 (yield logic), P:420-442 (recent markup), P:8811-8813 (recent logic),

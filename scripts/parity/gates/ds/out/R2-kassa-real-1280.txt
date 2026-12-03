@@ -1,0 +1,73 @@
+(lock wait 0 s)
+K sahib default S1 value: 40 ₼ · — nəfər/briqada
+K sahib default S1 click url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib default S1 click list: {"chips":["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":[],"empty":"Seçilmiş bağda açıq verəcək yoxdur."}
+K sahib default S1 click sum rows = signal: 0 vs 40 -> DIFFERENT
+K sahib default chip Hamısı url: /finance?tab=cash&section=payable
+K sahib default chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":["DS3 Təchizatçı | Təchizatçı | 800 ₼"],"empty":null}
+K sahib default types in Hamısı: ["Təchizatçı"]
+K sahib default Hamısı sum İşçi + İşçi / briqada: 0
+K sahib default link rows count vs Hamısı İşçi+briqada count: 0 vs 0
+K sahib default S1 value: 40 ₼ · — nəfər/briqada
+K sahib default S1 enter url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib default S1 enter list: {"chips":["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":[],"empty":"Seçilmiş bağda açıq verəcək yoxdur."}
+K sahib default S1 enter sum rows = signal: 0 vs 40 -> DIFFERENT
+K sahib default chip İşçi / briqada FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K sahib default chip İşçi FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K sahib default chip Hamısı url: /finance?tab=cash&section=payable
+K sahib default chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":["DS3 Təchizatçı | Təchizatçı | 800 ₼"],"empty":null}
+K sahib default two picks FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K sahib default edge type=FOO,WORKER chips: ["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type=FOO,WORKER rows: 0
+K sahib default edge type= chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type= rows: 1
+K sahib default edge type=SUPPLIER chips: ["Hamısı","Təchizatçı [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type=SUPPLIER rows: 1
+K sahib default edge type=WORKER,WORKER chips: ["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type=WORKER,WORKER rows: 0
+K sahib default Alacaq card url: /finance?tab=cash
+K sahib default Alacaq chips: []
+K sahib default Verəcək card url: /finance?tab=cash
+K sahib default Verəcək card chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default DS3 Verəcək url: /finance?tab=cash&section=payable
+K sahib default DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default alerts finance-like rows: []
+K sahib default overflow: 1280/1280
+K sahib default bad: ["422 POST /v1/auth/refresh","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seen=true"]
+K sahib default console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+K baxis default S1 value: 40 ₼ · — nəfər/briqada
+K baxis default S1 click url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K baxis default S1 click list: {"chips":["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":[],"empty":"Seçilmiş bağda açıq verəcək yoxdur."}
+K baxis default S1 click sum rows = signal: 0 vs 40 -> DIFFERENT
+K baxis default chip Hamısı url: /finance?tab=cash&section=payable
+K baxis default chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":["DS3 Təchizatçı | Təchizatçı | 800 ₼"],"empty":null}
+K baxis default types in Hamısı: ["Təchizatçı"]
+K baxis default Hamısı sum İşçi + İşçi / briqada: 0
+K baxis default link rows count vs Hamısı İşçi+briqada count: 0 vs 0
+K baxis default S1 value: 40 ₼ · — nəfər/briqada
+K baxis default S1 enter url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K baxis default S1 enter list: {"chips":["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":[],"empty":"Seçilmiş bağda açıq verəcək yoxdur."}
+K baxis default S1 enter sum rows = signal: 0 vs 40 -> DIFFERENT
+K baxis default chip İşçi / briqada FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K baxis default chip İşçi FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K baxis default chip Hamısı url: /finance?tab=cash&section=payable
+K baxis default chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":["DS3 Təchizatçı | Təchizatçı | 800 ₼"],"empty":null}
+K baxis default two picks FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K baxis default edge type=FOO,WORKER chips: ["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K baxis default edge type=FOO,WORKER rows: 0
+K baxis default edge type= chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K baxis default edge type= rows: 1
+K baxis default edge type=SUPPLIER chips: ["Hamısı","Təchizatçı [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K baxis default edge type=SUPPLIER rows: 1
+K baxis default edge type=WORKER,WORKER chips: ["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K baxis default edge type=WORKER,WORKER rows: 0
+K baxis default Alacaq card url: /finance?tab=cash
+K baxis default Alacaq chips: []
+K baxis default Verəcək card url: /finance?tab=cash
+K baxis default Verəcək card chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K baxis default DS3 Verəcək url: /finance?tab=cash&section=payable
+K baxis default DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K baxis default alerts finance-like rows: []
+K baxis default overflow: 1280/1280
+K baxis default bad: ["422 POST /v1/auth/refresh","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seen=true"]
+K baxis default console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

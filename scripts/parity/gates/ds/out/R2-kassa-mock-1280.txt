@@ -1,0 +1,87 @@
+(lock wait 0 s)
+K sahib default S1 value: 2 235 ₼ · — nəfər/briqada
+K sahib default S1 click url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib default S1 click list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼"],"empty":null}
+K sahib default S1 click sum rows = signal: 2235 vs 2235 -> equal
+K sahib default chip Hamısı url: /finance?tab=cash&section=payable
+K sahib default chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼","Kamran Əliyev | İşçi | 1 600 ₼","Box Pak MMC | Təchizatçı | 1 200 ₼","Yara Azerbaijan | Təchizatçı | 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼"],"empty":null}
+K sahib default types in Hamısı: ["Təchizatçı","İşçi","İşçi / briqada"]
+K sahib default Hamısı sum İşçi + İşçi / briqada: 2235
+K sahib default link rows count vs Hamısı İşçi+briqada count: 4 vs 4
+K sahib default S1 value: 2 235 ₼ · — nəfər/briqada
+K sahib default S1 enter url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib default S1 enter list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼"],"empty":null}
+K sahib default S1 enter sum rows = signal: 2235 vs 2235 -> equal
+K sahib default reload url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib default reload chips: ["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default chip İşçi / briqada url: /finance?tab=cash&section=payable
+K sahib default chip İşçi / briqada list: {"chips":["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼"],"empty":null}
+K sahib default chip İşçi url: /finance?tab=cash&section=payable
+K sahib default chip İşçi list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼"],"empty":null}
+K sahib default chip Hamısı url: /finance?tab=cash&section=payable
+K sahib default chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼","Kamran Əliyev | İşçi | 1 600 ₼","Box Pak MMC | Təchizatçı | 1 200 ₼","Yara Azerbaijan | Təchizatçı | 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼"],"empty":null}
+K sahib default pick1 chip İşçi url: /finance?tab=cash&section=payable
+K sahib default pick1 chip İşçi list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼"],"empty":null}
+K sahib default pick2 chip İşçi / briqada url: /finance?tab=cash&section=payable
+K sahib default pick2 chip İşçi / briqada list: {"chips":["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼"],"empty":null}
+K sahib default edge type=FOO,WORKER chips: ["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type=FOO,WORKER rows: 3
+K sahib default edge type= chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type= rows: 7
+K sahib default edge type=SUPPLIER chips: ["Hamısı","Təchizatçı [on]","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type=SUPPLIER rows: 3
+K sahib default edge type=WORKER,WORKER chips: ["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default edge type=WORKER,WORKER rows: 3
+K sahib default Alacaq card url: /finance?tab=cash
+K sahib default Alacaq chips: ["90+ gün: 20 100 ₼"]
+K sahib default Verəcək card url: /finance?tab=cash
+K sahib default Verəcək card chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default DS3 Verəcək url: /finance?tab=cash&section=payable
+K sahib default DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib default alerts finance-like rows: ["Oktyabr 2026 maaşları hazırdır — təsdiq gözləyir · 2 işçi · 1 600 ₼ödəniş günü 01.11.2026 · gecikib 32 gün — klik: yoxla və təsdiqlə","Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 2 işçi · 1 600 ₼ödəniş günü 01.12.2026 · gecikib 2 gün — klik: yoxla və təsdiqlə","Həmyəlidən gələnlər — ödəniş gecikib 62 günverəcək: 465 ₼ — sətirdən «Ödə» ilə bağla","AgroKimya MMC — ödəniş gecikib 18 günverəcək: 6 390 ₼ — sətirdən «Ödə» ilə bağla","Qonaqkənddən — ödəniş gecikib 39 günverəcək: 100 ₼ — sətirdən «Ödə» ilə bağla","Alətli işçi — ödəniş gecikib 41 günverəcək: 70 ₼ — sətirdən «Ödə» ilə bağla","Aaf Meyvə MMC — nisyə gecikib 13 günalacaq: 8 000 ₼ — «Ödəniş al» ilə bağla"]
+K sahib default overflow: 1280/1280
+K sahib default bad: ["401 POST /v1/auth/refresh"]
+K sahib default console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+K sahib Bütün bağlar S1 value: 2 295 ₼ · — nəfər/briqada
+K sahib Bütün bağlar S1 click url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib Bütün bağlar S1 click list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼","Göylərdən | İşçi / briqada | 60 ₼"],"empty":null}
+K sahib Bütün bağlar S1 click sum rows = signal: 2295 vs 2295 -> equal
+K sahib Bütün bağlar chip Hamısı url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼","Kamran Əliyev | İşçi | 1 600 ₼","Box Pak MMC | Təchizatçı | 1 200 ₼","Yara Azerbaijan | Təchizatçı | 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼","Göylərdən | İşçi / briqada | 60 ₼"],"empty":null}
+K sahib Bütün bağlar types in Hamısı: ["Təchizatçı","İşçi","İşçi / briqada"]
+K sahib Bütün bağlar Hamısı sum İşçi + İşçi / briqada: 2295
+K sahib Bütün bağlar link rows count vs Hamısı İşçi+briqada count: 5 vs 5
+K sahib Bütün bağlar S1 value: 2 295 ₼ · — nəfər/briqada
+K sahib Bütün bağlar S1 enter url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib Bütün bağlar S1 enter list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼","Göylərdən | İşçi / briqada | 60 ₼"],"empty":null}
+K sahib Bütün bağlar S1 enter sum rows = signal: 2295 vs 2295 -> equal
+K sahib Bütün bağlar reload url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K sahib Bütün bağlar reload chips: ["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar chip İşçi / briqada url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar chip İşçi / briqada list: {"chips":["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼","Göylərdən | İşçi / briqada | 60 ₼"],"empty":null}
+K sahib Bütün bağlar chip İşçi url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar chip İşçi list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼"],"empty":null}
+K sahib Bütün bağlar chip Hamısı url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼","Kamran Əliyev | İşçi | 1 600 ₼","Box Pak MMC | Təchizatçı | 1 200 ₼","Yara Azerbaijan | Təchizatçı | 600 ₼","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼","Göylərdən | İşçi / briqada | 60 ₼"],"empty":null}
+K sahib Bütün bağlar pick1 chip İşçi url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar pick1 chip İşçi list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev | İşçi | 1 600 ₼"],"empty":null}
+K sahib Bütün bağlar pick2 chip İşçi / briqada url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar pick2 chip İşçi / briqada list: {"chips":["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Həmyəlidən gələnlər | İşçi / briqada | 465 ₼","Qonaqkənddən | İşçi / briqada | 100 ₼","Alətli işçi | İşçi / briqada | 70 ₼","Göylərdən | İşçi / briqada | 60 ₼"],"empty":null}
+K sahib Bütün bağlar edge type=FOO,WORKER chips: ["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar edge type=FOO,WORKER rows: 4
+K sahib Bütün bağlar edge type= chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar edge type= rows: 8
+K sahib Bütün bağlar edge type=SUPPLIER chips: ["Hamısı","Təchizatçı [on]","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar edge type=SUPPLIER rows: 3
+K sahib Bütün bağlar edge type=WORKER,WORKER chips: ["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar edge type=WORKER,WORKER rows: 4
+K sahib Bütün bağlar Alacaq card url: /finance?tab=cash
+K sahib Bütün bağlar Alacaq chips: ["90+ gün: 35 700 ₼"]
+K sahib Bütün bağlar Verəcək card url: /finance?tab=cash
+K sahib Bütün bağlar Verəcək card chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar DS3 Verəcək url: /finance?tab=cash&section=payable
+K sahib Bütün bağlar DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K sahib Bütün bağlar alerts finance-like rows: ["Oktyabr 2026 maaşları hazırdır — təsdiq gözləyir · 2 işçi · 1 600 ₼ · Quba Bağıödəniş günü 01.11.2026 · gecikib 32 gün — klik: yoxla və təsdiqlə","Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 2 işçi · 1 600 ₼ · Quba Bağıödəniş günü 01.12.2026 · gecikib 2 gün — klik: yoxla və təsdiqlə","Həmyəlidən gələnlər — ödəniş gecikib 62 günQuba Bağı · verəcək: 465 ₼ — sətirdən «Ödə» ilə bağla","AgroKimya MMC — ödəniş gecikib 18 günQuba Bağı · verəcək: 6 390 ₼ — sətirdən «Ödə» ilə bağla","Qonaqkənddən — ödəniş gecikib 39 günQuba Bağı · verəcək: 100 ₼ — sətirdən «Ödə» ilə bağla","Alətli işçi — ödəniş gecikib 41 günQuba Bağı · verəcək: 70 ₼ — sətirdən «Ödə» ilə bağla","Göylərdən — ödəniş gecikib 34 günŞamaxı Bağı · verəcək: 60 ₼ — sətirdən «Ödə» ilə bağla","Aaf Meyvə MMC — nisyə gecikib 13 günQuba Bağı · alacaq: 8 000 ₼ — «Ödəniş al» ilə bağla"]
+K sahib Bütün bağlar overflow: 1280/1280
+K sahib Bütün bağlar bad: ["401 POST /v1/auth/refresh"]
+K sahib Bütün bağlar console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

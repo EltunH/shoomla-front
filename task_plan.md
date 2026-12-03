@@ -981,16 +981,16 @@ Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No ne
 - DS0 Prototype logic map `wiki/prototype/Dashboard Logic.md` (markup P:290-444, computed P:8689+, owner signal KPIs
   P:14345-14360, bindings P:16950-17100; the 05.11 chart from the change file). Status: complete (`8f2adfc6`, 314
   lines, live `scripts/parity/ds/ds0-dashboard-proto.mjs`; backend refs from the real repo `Desktop/Shoomla Backend`)
-- DS1 shell, head and «İxrac» drawer, 3 hero cards, grids 1280 / 390, roles and guard, empty state (map §1-§2, §10). Status: built 2026-12-03, group gate pending (`85d3fc27` budget, `a8872b2d`, `352ff00c`)
-- DS2 signal strip S0-S5, card / chip rule, clicks, norm period (map §3). Status: built 2026-12-03, group gate pending (`1a6126d7` budget, `213cdda3`)
-- DS3 Borclar and the four year cards, bar segments, clicks (map §4-§5). Status: built 2026-12-03, group gate pending (`308c9b4f` budget, `bf8bf454`)
-- DS4 «Gəlir və xərc» chart, 05.11 version (map §6, change file C:80-245). Status: built 2026-12-03, group gate pending (`e34076e7` budget, `911269b1`)
-- DS5 «Bu mövsüm yığım» and «Son əməliyyatlar», empty states (map §7-§8). Status: built 2026-12-03, group gate pending (`18663152` budget, `33f884cb`)
+- DS1 shell, head and «İxrac» drawer, 3 hero cards, grids 1280 / 390, roles and guard, empty state (map §1-§2, §10). Status: built 2026-12-03, group gate passed round 2 (fixes `4d4af12a`, `c979afc4`, `2332a7d3`) (`85d3fc27` budget, `a8872b2d`, `352ff00c`)
+- DS2 signal strip S0-S5, card / chip rule, clicks, norm period (map §3). Status: built 2026-12-03, group gate passed round 2 (fixes `4d4af12a`, `c979afc4`, `2332a7d3`) (`1a6126d7` budget, `213cdda3`)
+- DS3 Borclar and the four year cards, bar segments, clicks (map §4-§5). Status: built 2026-12-03, group gate passed round 2 (fixes `4d4af12a`, `c979afc4`, `2332a7d3`) (`308c9b4f` budget, `bf8bf454`)
+- DS4 «Gəlir və xərc» chart, 05.11 version (map §6, change file C:80-245). Status: built 2026-12-03, group gate passed round 2 (fixes `4d4af12a`, `c979afc4`, `2332a7d3`) (`e34076e7` budget, `911269b1`)
+- DS5 «Bu mövsüm yığım» and «Son əməliyyatlar», empty states (map §7-§8). Status: built 2026-12-03, group gate passed round 2 (fixes `4d4af12a`, `c979afc4`, `2332a7d3`) (`18663152` budget, `33f884cb`)
 - Inventories `docs/inventory/drafts/ds1..ds5-*.md` (live prototype + real backend answer per figure), one question
-  file `docs/questions/ds.md` (map Q1-Q5 → Q659 .. Q663 plus inventory questions). Status: in_progress
+  file `docs/questions/ds.md` (map Q1-Q5 → Q659 .. Q663 plus inventory questions). Status: complete 2026-12-03
 - Owner rule 2026-12-03: live checks, gate and e2e also against the real local backend (`docs/process/REAL_BACKEND.md`,
-  setup brief `scripts/parity/ds/BACKEND-SETUP-BRIEF.md`). Status: in_progress
-- Group gate, push, wiki ingest. Status: pending
+  setup brief `scripts/parity/ds/BACKEND-SETUP-BRIEF.md`). Status: complete 2026-12-03
+- Group gate, push, wiki ingest. Status: gate passed 2026-12-03 (round 1 13 min fail 1 bug / 2 risk / 5 nit, round 2 20 min pass); push and wiki ingest next
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

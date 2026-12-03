@@ -1,6 +1,7 @@
 # Inventory: dashboard - page head, «İxrac» drawer, hero cards, grids, roles, empty state (group DS, slice DS1)
 
-Status: draft (built 2026-12-03, group DS; group gate pending)
+Status: draft (built 2026-12-03; group gate `docs/inventory/gates/ds-group.md` passed 2026-12-03 in round 2;
+nits R2-1, R2-2 listed)
 Scope: group DS (`task_plan.md` «Phase DS»), DS1: the `/` route (was `ModulePlaceholderPage`, `src/app/router.tsx:26-35`
 with `dashboard` not in `BUILT_MODULES`) becomes the İdarə paneli: page head, the «İxrac» button and its drawer, the
 three hero cards (H1 «Əldə olan pul», H2 «Olacaq pul», H3 «Mənfəət — {il}»), the page grids at 1280 / 390, roles and

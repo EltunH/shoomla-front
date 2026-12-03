@@ -1,0 +1,8 @@
+(lock wait 0 s)
+G7 before: ["27.10.2026 | Budama | Alma bağı · 1-ci kvartal | gözləyir","27.10.2026 | Dərmanlama | Alma bağı · 3-cü kvartal | gözləyir","27.10.2026 | Məhsul yığımı | Alma bağı · 2-ci kvartal | gözləyir","26.10.2026 | Dərmanlama | Alma bağı · 2-ci kvartal | gözləyir","26.10.2026 | Məhsul yığımı | Alma bağı · 3-cü kvartal | gözləyir"]
+G7 change: archived f1k1 (position 1) of Sİ-015
+G7 after: ["27.10.2026 | Budama | Alma bağı · 1-ci kvartal | gözləyir","27.10.2026 | Dərmanlama | Alma bağı · 3-cü kvartal | gözləyir","27.10.2026 | Məhsul yığımı | Alma bağı · 2-ci kvartal | gözləyir","26.10.2026 | Dərmanlama | Alma bağı · 2-ci kvartal | gözləyir","26.10.2026 | Məhsul yığımı | Alma bağı · 3-cü kvartal | gözləyir"]
+G7 parcel reads after change (orchards + home): ["GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/parcels/groups?farmId=f1","GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/parcels/groups?farmId=f1"]
+G7 f1k1 in /v1/parcels answers: ["?farmId=f1&page=1&limit=100 f1k1 status ARCHIVED"]
+G7 bad: ["401 POST /v1/auth/refresh"]
+G7 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
