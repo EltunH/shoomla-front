@@ -58,10 +58,14 @@ pass (`7d45b112`), pushed `2691255a..7d45b112` (pre-push 280 files / 4528 tests,
 `07b57e0b` and docs pushed (`395900cb`). Backend document 1 = `docs/backend/FINAL-2026-12.md` (BD1a + BD1b
 `ceccbccb`: BR-90 .. BR-117, AN-326 .. AN-345, section «Checked against the running backend (2026-12-03)»; BD1c
 backend-developer read `FINAL-2026-12.review3.md` 3 blocking / 33 minor, fixes `9d82fc8a`, 27 minors fixed, 6 moved to
-«Open points»). Waiting for the owner before it is sent: OD-g-6 = Q648 (a built, b recommended) and the backend form
-of OD-h-12 (403 vs 200 without money keys; no Q number yet). New app gap FF-h-1 (alert `balance` sign: print when
-< 0, absolute value; `src/features/alerts/alertText.ts:116-124`). NEXT: (1) owner answers Q648 / OD-h-12, the owner
-sends document 1; (2) Audit log (`/audit`) Phase M map, then group run; (3) FF-h-1 and the DS nits R2-1, R2-2.
+«Open points»). Owner decisions 2026-12-03 applied to the document: OD-g-6 = Q648 **b** (party-less credit debt in
+`payableExternal` + `payableNoParty`), OD-h-12 = **option 1** (403 `FORBIDDEN_SCOPE` on the monthly chart for a role
+without money read). The owner sends document 1. App follow-ups: FF-g-7 (Kassa to Q648 b: the app is built a;
+`docs/questions/bf.md` Q648), FF-h-1 (alert `balance` sign: print when < 0, absolute value;
+`src/features/alerts/alertText.ts:116-124`), the chart card on 403 shows Q667 b «Məbləğlər gizlidir» once FF-X-5 /
+Q611 lands (today 403 shows the error state, `IncomeExpenseChart.tsx:37-40`). NEXT: (1) FF-g-7 + FF-h-1 as one small
+fix group (inventory, red tests, mock + real backend live run, gate); (2) Audit log (`/audit`) Phase M map, then group
+run; (3) DS nits R2-1, R2-2.
 Real backend still running: Docker `shoomla-postgres` :5433, API :5000, app backend mode :5180
 (`docs/process/REAL_BACKEND.md`).
 

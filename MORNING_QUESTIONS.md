@@ -4240,7 +4240,7 @@ Mənbə: gate BF round 1 (G-5, A-q3)
 - Default: a
 - Built: a
 
-Cavab:
+Cavab: b (sahib 2026-12-03). App hələ a ilə qurulub: düzəliş FF-g-7 (növbəti iş); backend sənədi 1 OD-g-6 = b.
 
 ### Q649 - Arxivdəki kvartal üçün xəbərdarlıqlar («N cərgə sortsuz», PHI, icarə)
 
