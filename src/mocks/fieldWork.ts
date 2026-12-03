@@ -1280,5 +1280,34 @@ export function seedWorkEntries(): StoredWorkEntry[] {
         actualMilli: 400_000,
       }),
     ),
+    // DS gate G-8: sezon@ «Sezon Bağı» «Son əməliyyatlar» with the «yarımçıq» and «ləğv» pills live (definition of
+    // done 5). No crew, staff, harvest or material: no wage, stock, Maya or attendance figure moves; no responsible
+    // person (the f2 default would name another farm's staff).
+    ...[
+      entry({
+        id: 'we-s4-1',
+        planId: 'wp-s4-1',
+        docNo: 'Sİ-020',
+        date: '2026-11-20',
+        farmId: 'f4',
+        parcelId: 'f4k1',
+        task: 'prune',
+        planText: '10 cərgə',
+        status: 'PARTIAL',
+        actualMilli: 4_000,
+      }),
+      entry({
+        id: 'we-s4-2',
+        planId: 'wp-s4-2',
+        docNo: 'Sİ-021',
+        date: '2026-11-18',
+        farmId: 'f4',
+        parcelId: 'f4k1',
+        task: 'prune',
+        planText: '6 cərgə',
+        status: 'CANCELLED',
+        cancelReason: 'Dolu yağdı, iş təxirə salındı',
+      }),
+    ].map((row) => ({ ...row, responsibleId: null, responsibleName: null })),
   ];
 }

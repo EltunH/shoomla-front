@@ -75,7 +75,7 @@ function YieldBody({ answer }: { answer: DashboardSeasonYield }) {
           >
             <div className="mb-1.5 flex justify-between gap-2 text-body">
               <span data-name className="font-medium text-ink-2">
-                {varietyName(row.varietyId)}
+                {varietyName(row.varietyId, row.varietyName)}
               </span>
               <span data-figure className="font-semibold whitespace-nowrap text-ink-2 tnum">
                 {formatKgOneDecimal(row.harvestGram)}

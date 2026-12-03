@@ -4,7 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
-import { FARM_SETTINGS } from '@/mocks/fixtures';
+import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { MATERIALS } from '@/mocks/materials';
 import { env } from '@/shared/config/env';
 import { formatWeight } from '@/shared/lib/format';
@@ -2351,8 +2351,12 @@ test('FW-01a: «Bütün bağlar» lists every orchard in one journal with merged
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.fieldWork);
   await findJournal();
-  // The counter chip shows with a filter (the default range is one): the total covers every orchard.
-  const total = db.workEntries.length;
+  // The counter chip shows with a filter (the default range is one): the total covers every orchard of the Sahib (the
+  // seed's f4 lines, DS gate G-8, are sezon@'s).
+  const sahibFarms = USERS.find((item) => item.email === 'sahib@shoomla.az')!.farms.map(
+    (farm) => farm.id,
+  );
+  const total = db.workEntries.filter((entry) => sahibFarms.includes(entry.farmId)).length;
   expect(await screen.findByText(new RegExp(` / ${String(total)} qeyd$`))).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
   // Quba Bağı and Şamaxı Bağı rows side by side.

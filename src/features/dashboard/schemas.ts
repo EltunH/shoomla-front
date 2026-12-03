@@ -63,6 +63,8 @@ export type DashboardChart = z.infer<typeof dashboardChartSchema>;
  * `GET /v1/dashboard/season-yield?farmId=<uuid>|all` (openapi:32186, DTO `dashboard-season-yield-response.dto.ts`): the
  * «Bu mövsüm yığım — fakt» card (DS5), one row per farm × current season × variety, most grams first. `totalGram` and
  * the rows' `sharePct` are not backend fields yet (AN-342): the head total and the share show «—» until it sends them.
+ * `varietyName`, the sort's name as written, is not one either (AN-345): a sort deleted since (owner Q230 b, soft
+ * delete) is no longer listed and has no read by id, so its row says «—» until the backend sends it.
  */
 export const dashboardSeasonYieldSchema = z.object({
   items: z.array(
@@ -73,6 +75,7 @@ export const dashboardSeasonYieldSchema = z.object({
       varietyId: z.string(),
       harvestGram: z.number().int(),
       sharePct: z.number().int().optional(),
+      varietyName: z.string().optional(),
     }),
   ),
   totalGram: z.number().int().optional(),

@@ -4,7 +4,7 @@ import { isApiError } from '@/shared/api';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { useTaskTypesQuery } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
-import { useActiveParcels } from '@/features/plantings';
+import { useActiveParcels, useArchivedParcels } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { Badge, ErrorState, Skeleton, Table, TableHead, Td, Th, Tr } from '@/shared/ui';
 import { useRecentOperationsQuery } from '../api/dashboardApi';
@@ -81,12 +81,14 @@ export function RecentOperations({ farmId }: { farmId: string | null }) {
 function RecentRow({ row }: { row: DashboardRecentItem }) {
   const { t } = useTranslation();
   const taskTypes = useTaskTypesQuery(row.farmId);
-  const { parcels } = useActiveParcels(row.farmId);
+  // One land read per farm, split by status: an archived parcel is named as the «Kvartallar» list names it (gate G-7).
+  const active = useActiveParcels(row.farmId);
+  const archived = useArchivedParcels(row.farmId);
   const parcelLabel = useParcelLabel(row.farmId);
   const productName = useProductName(row.farmId);
-  // A task type deleted since or an archived parcel is not listed: «—» until the row carries its names (AN-344).
+  // A task type deleted since is not listed: «—» until the row carries its names (AN-344).
   const taskName = taskTypes.data?.find((type) => type.id === row.taskTypeId)?.name ?? '—';
-  const parcel = parcels.find((item) => item.id === row.parcelId);
+  const parcel = [...active.parcels, ...archived.parcels].find((item) => item.id === row.parcelId);
   const parcelName = parcel
     ? t('fieldWork.parcelName', {
         product: productName(parcel.productId, parcel.productName),

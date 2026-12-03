@@ -36,6 +36,7 @@ type YieldItem = {
   varietyId: string;
   harvestGram: number;
   sharePct?: number;
+  varietyName?: string;
 };
 type Yield = { items: YieldItem[]; totalGram?: number };
 type Recent = {
@@ -169,6 +170,19 @@ describe('DS5 «Bu mövsüm yığım — fakt»', () => {
     await waitFor(() => expect(texts(card, '[data-figure]')).toEqual(['120 kq · —']));
   });
 
+  test('DS5-9b (gate G-6): a sort deleted since the harvest is named from the row’s `varietyName` (AN-345), else «—»', async () => {
+    serveYield({
+      items: [
+        item('var-f1-gone', 3_000_000, { varietyName: 'Köhnə sort' }),
+        item('var-f1-golden', 2_000_000, { varietyName: 'GOLDEN_DELICIOUS' }),
+        item('var-f1-lost', 1_000_000),
+      ],
+    });
+    open();
+    const card = await yieldCard();
+    await waitFor(() => expect(texts(card, '[data-name]')).toEqual(['Köhnə sort', 'Golden', '—']));
+  });
+
   test('DS5-7, DS5-8: at most 7 rows, in the backend’s order', async () => {
     const grams = [9, 8, 7, 6, 5, 4, 3, 2, 1].map((kg) => kg * 1000);
     serveYield({
@@ -287,6 +301,34 @@ describe('DS5 «Son əməliyyatlar»', () => {
         '—',
         'tamamlandı',
       ]),
+    );
+  });
+
+  test('DS5-24 (gate G-7): an archived kvartal is named from the archived list, as the «Kvartallar» list reads it', async () => {
+    const archived = db.parcels.find((row) => row.farmId === 'f5' && row.status === 'ARCHIVED')!;
+    const product = PRODUCTS.find((row) => row.id === archived.productId)!.name;
+    serveRecent({ items: [op('f5', 'tt-f5-harvest', archived.id)] });
+    open(SEZON, 'f5');
+    const card = await recentCard();
+    await waitFor(() =>
+      expect(texts(all(card, '[data-recent-row]')[0]!, 'td').slice(1, 3)).toEqual([
+        'Məhsul yığımı',
+        `${product} bağı · ${String(archived.position)}-cü parsel`,
+      ]),
+    );
+  });
+
+  test('DS5-21, DS5-26 (gate G-8): the seed reaches «yarımçıq» and «ləğv» among «Sezon Bağı»’s first five rows', async () => {
+    const data = await mockRead<Recent>(SEZON, '/dashboard/recent-operations?farmId=f4');
+    expect(data.items.map((row) => row.status)).toEqual(
+      expect.arrayContaining(['PARTIAL', 'CANCELLED']),
+    );
+    open(SEZON, 'f4');
+    const card = await recentCard();
+    await waitFor(() =>
+      expect(texts(card, '[data-recent-row] td:last-child')).toEqual(
+        expect.arrayContaining(['yarımçıq', 'ləğv']),
+      ),
     );
   });
 

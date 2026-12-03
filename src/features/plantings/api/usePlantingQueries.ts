@@ -41,7 +41,10 @@ export function useSeasonsOf(farmIds: readonly string[]) {
   });
 }
 
-/** Variety names over several orchards' catalogues, named as `useVarietiesQuery` names them; «—» for an unknown id. */
+/**
+ * Variety names over several orchards' catalogues, named as `useVarietiesQuery` names them; an id no longer listed (a
+ * deleted sort) takes the name its record keeps (`stored`, AN-280), else «—».
+ */
 export function useVarietyNames(farmIds: readonly string[]) {
   const { t } = useTranslation();
   const lists = useQueries({
@@ -53,7 +56,7 @@ export function useVarietyNames(farmIds: readonly string[]) {
   const names = new Map(
     lists.flatMap((list) => list.data ?? []).map((row) => [row.id, varietyChipName(row, t)]),
   );
-  return (varietyId: string) => names.get(varietyId) ?? '—';
+  return (varietyId: string, stored?: string) => names.get(varietyId) ?? stored ?? '—';
 }
 
 /**
