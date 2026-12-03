@@ -1,0 +1,21 @@
+(lock wait 0 s)
+B top rows: ["SƏ Sahib Əliyev | 04.12.2026 00:50 | Giriş | giriş etdi | Son giriş: 03.12.2026 23:41 → 04.12.2026 00:50","SƏ Sahib Əliyev | 03.12.2026 23:41 | Giriş | giriş etdi | Son giriş: 03.12.2026 23:12 → 03.12.2026 23:41","B Baxış | 03.12.2026 23:16 | Giriş | giriş etdi | Son giriş: 03.12.2026 21:02 → 03.12.2026 23:16","SƏ Sahib Əliyev | 03.12.2026 23:12 | Giriş | giriş etdi | Son giriş: 03.12.2026 22:32 → 03.12.2026 23:12","SƏ Sahib Əliyev | 03.12.2026 22:32 | Giriş | giriş etdi | Son giriş: 03.12.2026 21:54 → 03.12.2026 22:32","SƏ Sahib Əliyev | 03.12.2026 21:54 | Giriş | giriş etdi | Son giriş: 03.12.2026 21:09 → 03.12.2026 21:54"]
+B login count: 50
+B login line: {"text":"Son giriş: 03.12.2026 23:41 → 04.12.2026 00:50","title":"Son giriş: 03.12.2026 23:41 → 04.12.2026 00:50"}
+B login title==line: true
+B login detail: {"change":["DƏYİŞİKLİK — TƏFƏRRÜAT","SON GİRİŞ","03.12.2026 23:41 → 04.12.2026 00:50"]}
+B cancel count: 1
+B cancel line: {"text":"Sİ-003 · Status: PENDING → CANCELLED · DS5 live run","title":"Sİ-003 · Status: PENDING → CANCELLED · DS5 live run"}
+B cancel title==line: true
+B cancel detail: {"change":["DƏYİŞİKLİK — TƏFƏRRÜAT","SƏNƏD","Sİ-003","STATUS","PENDING → CANCELLED","SƏBƏB","DS5 live run"]}
+B parcel count: 8
+B parcel line: {"text":"— → parcelId: — · text: AG0 probe sahib whole farm · priority: NORMAL · taskDate: 03.12.2026","title":"— → parcelId: — · text: AG0 probe sahib whole farm · priority: NORMAL · taskDate: 03.12.2026"}
+B parcel title==line: true
+B parcel detail: {"change":["DƏYİŞİKLİK — TƏFƏRRÜAT","TEXT","AG0 probe sahib whole farm","PRİORİTY","NORMAL","TASKDATE","03.12.2026"]}
+B G1 requests: ["422 POST /v1/auth/refresh","console Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","console Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","200 GET /v1/audit?from=2026-11-04T00%3A00%3A00%2B04%3A00&to=2026-12-04T23%3A59%3A59.999%2B04%3A00&page=1&limit=50","200 GET /v1/audit?from=2026-11-04T00%3A00%3A00%2B04%3A00&to=2026-12-04T23%3A59%3A59.999%2B04%3A00&q=login&page=1&limit=50","200 GET /v1/audit?from=2026-11-04T00%3A00%3A00%2B04%3A00&to=2026-12-04T23%3A59%3A59.999%2B04%3A00&q=cancel&page=1&limit=50","200 GET /v1/audit?from=2026-11-04T00%3A00%3A00%2B04%3A00&to=2026-12-04T23%3A59%3A59.999%2B04%3A00&q=parcel&page=1&limit=50"]
+B G2 1280 measure: {"card":"880x308@200,296","padding":"26px 34px","border":"0px rgb(15, 23, 42) / 0px","radius":"16px","maxHeight":"765px","overflowY":"hidden","scroll":"308/308","title":"280,330 16px/700","tile":"36x36@234,322 rgb(240, 253, 244) r10px","x":"28x28@1018,326","heads":["Qeyd 348x19@234,394","Dəyişiklik — təfərrüat 434x19@612,394"],"sections":["348x184@234,394","434x53@612,394"],"sectionGap":-184,"titleToHeads":64,"hairlines":["bottom@369","top@383"],"bottomGap":26,"text":["Audit qeydinin təfsilatı","QEYD","KİM","Sahib Əliyev","ROL","Sahib","MODUL","Giriş","ƏMƏLİYYAT","giriş etdi","NƏ VAXT","04.12.2026 00:50","DƏYİŞİKLİK — TƏFƏRRÜAT","SON GİRİŞ","03.12.2026 23:41 → 04.12.2026 00:50"]}
+B G2 390 measure: {"card":"350x371@20,237","padding":"16px 26px","border":"0px rgb(15, 23, 42) / 0px","radius":"16px","maxHeight":"717.4px","overflowY":"hidden","scroll":"371/371","title":"92,261 16px/700","tile":"36x36@46,253 rgb(240, 253, 244) r10px","x":"28x28@316,257","heads":["Qeyd 298x19@46,325","Dəyişiklik — təfərrüat 298x19@46,523"],"sections":["298x184@46,325","298x69@46,523"],"sectionGap":14,"titleToHeads":64,"hairlines":["bottom@300","top@314"],"bottomGap":16,"text":["Audit qeydinin təfsilatı","QEYD","KİM","Sahib Əliyev","ROL","Sahib","MODUL","Giriş","ƏMƏLİYYAT","giriş etdi","NƏ VAXT","04.12.2026 00:50","DƏYİŞİKLİK — TƏFƏRRÜAT","SON GİRİŞ","03.12.2026 23:41 → 04.12.2026 00:50"]}
+B 390 doc width: 390
+B 390 cancel line: {"text":"Sİ-003 · Status: PENDING → CANCELLED · DS5 live run","title":"Sİ-003 · Status: PENDING → CANCELLED · DS5 live run"}
+B 390 cancel detail: {"change":["DƏYİŞİKLİK — TƏFƏRRÜAT","SƏNƏD","Sİ-003","STATUS","PENDING → CANCELLED","SƏBƏB","DS5 live run"]}
+B G2 requests: []

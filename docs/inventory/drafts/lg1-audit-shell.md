@@ -1,6 +1,6 @@
 # Inventory: audit - route, nav, roles, page head, filter bar (static), count, empty state (group LG, slice LG1)
 
-Status: draft (built 2026-12-03, group LG; group gate pending)
+Status: draft (group gate `docs/inventory/gates/lg-group.md` passed 2026-12-04 in round 2, nits R2-1 .. R2-4 → Phase LGF4, G-6 = Q685 for the owner; built 2026-12-03, round 1 fixes `7c58debb`, `daaef18d`)
 Scope: group LG (`task_plan.md` «Phase LG»), LG1: the `/audit` route (today `ModulePlaceholderPage`: `audit` is not in
 `BUILT_MODULES`, `src/app/router.tsx:15-36`), the nav item, the role guard and rows per reader, the page head with
 «İxrac» (the drawer itself is LG4), the filter bar's static parts (look of the lock line, search, «Tarix:», the two

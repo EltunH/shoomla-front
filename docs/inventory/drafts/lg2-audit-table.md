@@ -1,6 +1,6 @@
 # Inventory: audit - the journal table: head, sort, cells, action badge, «Bax», phone layout (group LG, slice LG2)
 
-Status: draft (built 2026-12-03, group LG; group gate pending)
+Status: draft (group gate `docs/inventory/gates/lg-group.md` passed 2026-12-04 in round 2, nits R2-1 .. R2-4 → Phase LGF4, G-6 = Q685 for the owner; built 2026-12-03, round 1 fixes `7c58debb`, `daaef18d`)
 Scope: group LG (`task_plan.md` «Phase LG»), LG2: the table under the filter bar of `/audit` (LG1 builds the page and
 the card): the scroller with its top scrollbar, the head row, the four sortable heads and their arrows, a row and its
 click, the six cells (Kim with initials, Nə vaxt, Modul, Əməliyyat badge, Köhnə → Yeni one line, «Bax»), the labels of

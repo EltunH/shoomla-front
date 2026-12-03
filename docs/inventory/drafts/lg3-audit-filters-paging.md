@@ -1,6 +1,6 @@
 # Inventory: audit - text search, date range, «Aralıq tərsdir», «× Təmizlə», paging (group LG, slice LG3)
 
-Status: draft (built 2026-12-03, group LG; group gate pending)
+Status: draft (group gate `docs/inventory/gates/lg-group.md` passed 2026-12-04 in round 2, nits R2-1 .. R2-4 → Phase LGF4, G-6 = Q685 for the owner; built 2026-12-03, round 1 fixes `7c58debb`, `daaef18d`)
 Scope: group LG (`task_plan.md` «Phase LG»), LG3: the logic of the «Audit jurnalı» filter bar (search, from / to, the
 reversed-range badge, «× Təmizlə») and the paging «Daha {n} göstər ({rest} qalıb)» with the count's «· göstərilir {n}»
 part. The bar's static parts, the default window, the count's base text and the empty block are LG1; the table, the

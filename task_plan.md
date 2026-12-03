@@ -1027,8 +1027,42 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
   Q679 a) and the «Audit jurnalı» export (journal readers + money, the page's filter, own row; AN-174 / BR-124,
   AN-352 / BR-125, AN-353) (`docs/inventory/drafts/lg4-audit-detail-export.md`). Status: built 2026-12-03, group gate
   pending (1863a52f budget, 977e3a19, 2f1c5f91)
-- Inventories, questions, build, group gate, push, wiki ingest. Status: pending
-- Backend document 2 part for Audit. Status: pending
+- Inventories, questions, build, group gate, push, wiki ingest. Status: built; gate round 1 fail (0 bug / 2 risk / 3 nit
+  / 1 q), fixes `705c47ed`, `7c58debb`, `daaef18d`, test fix `5b70ca10`; round 2 2026-12-04 00:44-00:53 pass (4 nits →
+  LGF4, G-6 = Q685 for the owner); push and wiki ingest next
+- Backend document 2 part for Audit. Status: complete 2026-12-03 (`d2e36cbb`, backend-developer read 5 blocking / 14
+  minor fixed `b29201e2`, document 1 aligned `6e0a00ba`); waits for Agronomy (Part M) before the owner sends it
+
+## Phase LGF - Audit follow-ups from backend document 2 (2026-12-04)
+
+Document 2 (`docs/backend/DOC2-2026-12.md` «Open points») assumes frontend changes not built yet. One small group, after
+LG closes, before or between AG slices:
+
+- LGF1 search words → codes: the app expands typed words into `qModule` / `qOperation` / `qFrom` / `qTo` next to `q`
+  (BR-123 reshaped); mock follows. Status: pending
+- LGF2 finance kind words (`finance:<kind>` codes, BR-121), field catalogue read (BR-125), money diff parts masked in the
+  mock `/audit` for readers without money read. Status: pending
+- LGF3 «10 000+» and the over-cap 422 of the file, «+» after `totalAll` (BR-119, BR-124). Status: pending
+- LGF4 LG gate round 2 nits (`docs/inventory/gates/lg-group.md` «Round 2»): R2-1 mock attendance seed stamps approvals
+  at `${today}T09:00Z` (`src/mocks/attendance.ts:80`), a future journal row before 13:00 local; R2-2 mock `readableBy`
+  shows `settings:farm` and `report` rows to the Sahib only (backend: `settings:farm` to every role, `report` to a
+  Manager, `audit-reader.helper.ts`); R2-3 mock `party_deleted` diff empty and the derived create row disappears; R2-4
+  the change line lists empty fields of a create, the detail does not (`change.ts:96`). Each fix + red/green test.
+  Status: pending
+
+## Phase AG - Agronomy (Aqronomluq) (2026-12-03, group run order)
+
+- AG0 map `wiki/prototype/Agronomy Logic.md`. Status: complete (`80801778`; scripts committed `chore(parity)`)
+- Inventories AG1 .. AG6 (`docs/inventory/drafts/ag1..ag6-*.md`). Status: complete (`e84f75a7`, `7357a79e`)
+- Questions `docs/questions/ag.md` Q686 .. Q700. Status: filed (build on Default)
+- AG1 route, nav, roles, head, empty state, list fetch, the shared `/v1/agro-tasks` mock. Status: pending
+- AG2 cards. Status: pending
+- AG3 search and the observation feed. Status: pending
+- AG4 «Yeni tövsiyə» fields. Status: pending
+- AG5 validation, save, «Görülüb». Status: pending
+- AG6 «İş qeydinə çevir» and evaluation. Status: pending
+- Group gate, push, wiki ingest; backend document 2 Part M Agronomy. Status: pending
+- Build brief `scripts/parity/ag/BUILD-BRIEF.md`.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

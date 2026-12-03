@@ -1,0 +1,5 @@
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (4933 keys, parity with az)

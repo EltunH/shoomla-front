@@ -1,6 +1,6 @@
 # Inventory: audit - detail modal «Audit qeydinin təfsilatı» and the «İxrac» export (group LG, slice LG4)
 
-Status: draft (built 2026-12-03, group LG; group gate pending)
+Status: draft (group gate `docs/inventory/gates/lg-group.md` passed 2026-12-04 in round 2, nits R2-1 .. R2-4 → Phase LGF4, G-6 = Q685 for the owner; built 2026-12-03, round 1 fixes `7c58debb`, `daaef18d`)
 Scope: group LG (`task_plan.md` «Phase LG»), LG4: the detail modal (open, overlay, card, header, the «Qeyd» fields, the
 «Dəyişiklik — təfərrüat» parts, phone layout, close, focus, scroll lock) and the page's «İxrac»: the shared «Hesabat
 ixracı» drawer on the «Audit jurnalı» type (hint, rows, file, the export's own journal row, toast, roles). The row click
