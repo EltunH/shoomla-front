@@ -29,7 +29,7 @@ Mənbə: `ds4-income-expense-chart.md` DS4-10; xəritə §6
 - b) yalnız «0».
 - Tövsiyəm: b [Ehtimal].
 - Default: b
-- Built: -
+- Built: b, DS4 2026-12-03 (`911269b1`): boş ildə Y oxunda yalnız «0» və bir əsas xətt.
 
 Cavab:
 
@@ -129,7 +129,7 @@ Mənbə: `ds4-income-expense-chart.md` DS4-32
 - c) gələcək ayda tooltip yoxdur.
 - Tövsiyəm: c [Ehtimal].
 - Default: c
-- Built: -
+- Built: c, DS4 2026-12-03 (`911269b1`): gələcək ay sütununda `title` yoxdur.
 
 Cavab:
 
@@ -144,7 +144,7 @@ Mənbə: `ds4-income-expense-chart.md`; Q611 / OD-X-1 a
 - c) rəqəmsiz xətt və sütunlar (backend-dən yeni forma lazımdır).
 - Tövsiyəm: b [Ehtimal].
 - Default: b
-- Built: -
+- Built: - (DS4 2026-12-03: Q611 gələnə qədər qurulacaq bir şey yoxdur; bu gün 403 gəlsə kartda xəta və «Yenidən»).
 
 Cavab:
 

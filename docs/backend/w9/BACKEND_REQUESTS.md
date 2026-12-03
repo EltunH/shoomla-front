@@ -1236,6 +1236,32 @@ included). Until then the app shows «—» with «mənfəətə/mayaya girmir» 
   in the inventory).
 - Source: `docs/inventory/drafts/ds3-debts-year-cards.md` DS3-20.
 
+### BR-113 Dashboard chart: the net to date and the month income passes expense
+
+The owner's 05.11 «Gəlir və xərc · {il}» card (change file `docs/design/changes/2026-11-05-dashboard-income-expense-chart.md`
+C:188-192, C:232-244) shows «İlin xalisi: ±X ₼» (the year's income minus expense through the current month, coloured by
+sign) and a dashed mark with «{Ay}: gəlir xərci keçdi» at the first month whose cumulative income reaches the
+cumulative expense after a month below it (January excluded). `GET /v1/dashboard/monthly-chart`
+(`dashboard-chart-response.dto.ts`) has neither: `summary.profit` is the whole year (it differs once a confirmed record is
+dated after the farm's day), and the crossing month would be a frontend comparison of two backend series. Requested on
+the chart answer: `netToDate` (qəpik, int64) and `crossMonth` ('YYYY-MM' | null), `farmId=all` included. The app already
+reads both as optional fields (`src/features/dashboard/schemas.ts`): until they come, the net shows «—» and no mark is
+drawn (AN-340, AN-341). Measured on the local backend 2026-12-03 (`scripts/parity/ds/out/ds4-backend-seed.txt`): the
+cumulative income 1 500 ₼ passes the expense 700 ₼ in 2026-09, the card shows no mark.
+
+- Owner decision: rule 2026-11-30 (frontend logic first); the backend calculates everything (CLAUDE.md).
+- Source: `docs/inventory/drafts/ds4-income-expense-chart.md` DS4-4, DS4-13.
+
+### BR-114 Dashboard chart: the route's description says six months
+
+`dashboard.controller.ts:52-55` and `openapi.json` (`/v1/dashboard/monthly-chart` summary «Income and expense, the last
+six months (3.14)», description «Six calendar months up to the farm's current one … across a year's end») still describe
+the old six-month chart, while the service returns the twelve months of the calendar year (`dashboard.service.ts:109-125`,
+the DTO «January … December of the year»). Requested: the route text follows the DTO (docs only, no behaviour change).
+
+- Owner decision: none needed (contract text).
+- Source: `docs/inventory/drafts/ds4-income-expense-chart.md` «API needs».
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1362,3 +1388,5 @@ them without the backend.
 | BR-110 | Dashboard debt cards with the inter-farm part   | Q665 c, Q455 note                  |
 | BR-111 | Dashboard «Sərmayə» with the initial investment | Q455 note, DS3 question            |
 | BR-112 | Dashboard «Ziyan — {il}» the year's losses      | rule 2026-11-30, Q455 note         |
+| BR-113 | Dashboard chart net to date and cross month     | rule 2026-11-30                    |
+| BR-114 | Dashboard chart route text says six months      | none (contract text)               |
