@@ -4660,3 +4660,25 @@ Tam mətn qrup fayllarındadır (cavab orada yazılır):
   Built: hamısı a (FF1).
 - `docs/questions/lg.md`: Q676 .. Q683 (Audit jurnalı: axtarış, süzgəclər, bağ seçimi, modalın bağlanması, səhifələmə,
   dəyişiklik mətni, sıralama, modul adları). Built: hələ qurulmayıb (LG qrupu).
+
+### Q685 - Audit: real backend-də sıralama xətasından sonra başlıqlar itir
+
+Mənbə: `docs/inventory/drafts/lg2-audit-table.md` LG2-7, canlı ölçmə `scripts/parity/lg/out/lg2-audit-table-backend.txt`
+(LG2 build zamanı çıxdı)
+
+- Kontekst: Q682 a ilə başlığa klik `sort` göndərir; bugünkü backend 422 qaytarır və siyahı xəta vəziyyətinə keçir.
+  Xəta vəziyyətində cədvəl başlıqları da itir, istifadəçi sıralamanı geri ala bilmir, yalnız səhifədən çıxıb-girəndə
+  siyahı qayıdır.
+- a) belə qalsın (backend `sort` əlavə edəndə özü düzələcək, BR-120).
+- b) xəta vəziyyətində başlıqlar qalsın və ya «Sıralamanı sıfırla» düyməsi olsun ki, istifadəçi ilişib qalmasın.
+- Tövsiyəm: b (istifadəçi ilişib qalmamalıdır; kiçik dəyişiklikdir) [Ehtimal].
+- Default: a
+- Built: a, LG2 (`aebefe18`)
+
+Cavab:
+
+### Q686 .. Q700 - AG qrupu, Aqronomluq (2026-12-03)
+
+Tam mətn `docs/questions/ag.md`-dədir (cavab orada yazılır): strukturlu tövsiyə, AQ-№, kvartal məcburiliyi (Q688
+Default a, Tövsiyəm b), mətn, qiymətləndirmə, modalların bağlanması, axtarış, «Bütün bağlar», alt mətn, lent sırası,
+axtarış URL-də, bağ dəyişəndə preparatlar, doza yoxlaması, «Başqa» hədəf, «Təkrar» qeydi. Built: hələ qurulmayıb.

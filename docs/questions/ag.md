@@ -1,0 +1,226 @@
+# AG qrupu (Aqronomluq, `/agronomy`) - suallar (2026-12-03)
+
+Qrup AG. Xəritə `wiki/prototype/Agronomy Logic.md` (`80801778`); inventarlar `docs/inventory/drafts/ag1..ag6-*.md`
+(`e84f75a7`, `7357a79e`). Canlı: prototip `scripts/parity/ag/out/ag*-proto-*.txt`, real backend
+`scripts/parity/ag/out/ag0-backend.txt`.
+
+Necə cavablamalı:
+
+- «Cavab:» sətrinə hərf (a / b / c) və ya öz sözünüz. Boş qalan sual = «Tövsiyəm» qəbul olunub; «Tövsiyəm» «Built»dən
+  fərqlidirsə, ona ayrıca fix slice açılır.
+- Builder cavab gözləmir: hər sual «Default» ilə qurulur; fərqli cavab üçün ayrıca fix slice açılır.
+
+Mənbələrin cavab verdiyi və sual olmayanlar (qərar kimi tətbiq olunur):
+
+- Kim yazır, kim bağlayır: real backend qaydası (canlı: Menecer bağlayır amma yaratmır, Aqronom yaradır amma
+  bağlamır, Mühasib və Operator 403; ikinci bağlama 409 STALE_UPDATE). RBAC backend-indir (sahib Q8, 2026-10-27).
+- «İş qeydinə çevir»in tapşırıq növü: sahib Q537 a (fertiqasiya → «Fertiqasiya», çiləmə / kök altı → «Çiləmə»).
+- «Bütün bağlar» yalnız baxışdır (OQ-2 c); səhifə düyməsi Q397 b ilə qalır.
+- Backend-də olmayan prototip funksiyaları (strukturlu tövsiyə, AQ-№, hədəf kataloqu, qiymətləndirmə, gecikmə) qalır
+  və backend sənədi 2-yə BR yazılır (sahib 2026-11-30 «frontend məntiqi əvvəl»); backend verənə qədər çatmayan dəyər «—».
+
+Cəmi: 15 sual (Q686 .. Q700; Q686 .. Q693 xəritədən, Q694 .. Q700 inventarlardan).
+
+---
+
+### Q686 - Strukturlu tövsiyə forması
+
+Mənbə: xəritə Q1; P:3564-3591; canlı POST `ag0-backend.txt`
+
+- Kontekst: prototipdə tövsiyənin kvartalı, hədəfi, preparatları (doza ilə), üsulu, son tarixi və sortları var. Real
+  backend yalnız mətn, prioritet və istəyə bağlı sahə qəbul edir; əlavə sahələrə 422 «property … should not exist».
+- a) prototip formasını qur, sahələr üçün backend sənədi 2-yə BR; backend verənə qədər real backend-də yalnız mətn
+  hissəsi gedir.
+- b) backend kimi yalnız mətn.
+- Tövsiyəm: a (modulun əsas dəyəri strukturlu tövsiyədir; mətn ilə «İş qeydinə çevir» və gecikmə işləmir) [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q687 - AQ nömrəsi
+
+Mənbə: xəritə Q2; P:11825-11827; vault 3.11.2 «Sənəd № YOXDUR»
+
+- Kontekst: prototip hər tövsiyəyə AQ-№ verir (təşkilat üzrə bir seriya). Backend vault-u nömrə nəzərdə tutmur.
+- a) AQ-№ qalsın (backend-ə BR, gələnə qədər «—»).
+- b) nömrə olmasın.
+- Tövsiyəm: a (axtarış, «Təkrar: AQ-…» və iş qeydi əlaqəsi nömrəyə söykənir) [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q688 - Kvartal məcburidirmi
+
+Mənbə: xəritə Q3
+
+- Kontekst: prototipdə kvartal məcburidir. Backend-də sahə istəyə bağlıdır (boş = bütün bağ).
+- a) prototip kimi məcburi.
+- b) istəyə bağlı, «— bütün bağ» seçimi ilə.
+- Tövsiyəm: b (bütün bağa verilən tövsiyə real haldır, backend də buna icazə verir) [Təxmin edirəm].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q689 - Tövsiyə mətni
+
+Mənbə: xəritə Q4; backend `text` ən az 5 hərf
+
+- Kontekst: prototipdə «Qeyd» istəyə bağlıdır; backend mətni məcburi edir (≥ 5 hərf).
+- a) strukturlu sahələr verilibsə mətn istəyə bağlı (backend-ə BR); bugünkü backend-də boş mətn 422 verir.
+- b) mətn məcburi, ≥ 5 hərf.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q690 - Nəticənin qiymətləndirilməsi
+
+Mənbə: xəritə Q5; P:11843-11845
+
+- Kontekst: prototipdə bağlanmış tövsiyəyə «Təsirli oldu» / «Təkrar lazımdır» yazılır; backend-də route yoxdur.
+- a) qur, backend-ə BR (`POST /v1/agro-tasks/{id}/evaluation`).
+- b) çıxar.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q691 - Modallar Escape / kənara kliklə bağlansınmı
+
+Mənbə: xəritə Q6 (canlı: prototipdə heç biri bağlamır)
+
+- a) prototip kimi bağlamasın.
+- b) Escape bağlasın.
+- Tövsiyəm: a (yarımçıq forma təsadüfən itmir; Audit Q679 ilə eyni) [Subyektiv].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q692 - Axtarış müəllifi və bağlama qeydini də tapsınmı
+
+Mənbə: xəritə Q7; P:11847 (canlı «Elçin» 0 nəticə)
+
+- Kontekst: prototip `by` / `who` sahələrini oxuyur, amma qeydlərdə belə sahə yoxdur, ona görə müəllif və qeyd
+  tapılmır.
+- a) müəllif və bağlama qeydi də axtarılsın.
+- b) prototip kimi.
+- Tövsiyəm: a (prototipin niyyəti budur, sadəcə sahə adı səhvdir) [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q693 - «Bütün bağlar»da siyahı
+
+Mənbə: xəritə Q8; backend `farmId` məcburi (yoxsa 403)
+
+- a) backend-ə BR: istifadəçinin bütün bağları üzrə siyahı; gələnə qədər hər bağa bir sorğu.
+- b) həmişə hər bağa bir sorğu.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q694 - Səhifənin altındakı izah mətni
+
+Mənbə: `ag1-agronomy-shell.md` AG1-38; P:2308, P:7859-7866
+
+- Kontekst: prototipdə alt mətn demo hesabı «aqronom@agroshefa.az»-ı adlandırır, Aqronomun «YALNIZ bu səhifəni gördüyünü»
+  deyir (QS-022-dən bəri köhnəlib) və «Rol icazələri backend-də sərtləşəcək (R-21)» qurma qeydi ilə bitir.
+- a) yalnız rol cümləsi: «Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ
+  rəhbərindədir.»
+- b) prototip mətni hərfbəhərf.
+- c) alt mətn olmasın.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q695 - Müşahidə lentinin sırası
+
+Mənbə: `ag3-agronomy-search-feed.md` AG3-26; P:11874
+
+- Kontekst: prototip sıralamır, yazılma sırası ilə ilk 8 sətri göstərir (canlı «03.05.2026 · Sİ-081» «23.09.2026 ·
+  Sİ-064»-dən yuxarıda). Backend jurnalı ən yeni iş günü birinci verir.
+- a) ən yeni iş günü birinci.
+- b) ən yeni yazılan birinci (backend-də `createdAt` sıralaması lazımdır).
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q696 - Axtarış sözü səhifədən çıxanda qalsınmı
+
+Mənbə: `ag3-agronomy-search-feed.md` AG3-13
+
+- Kontekst: prototip axtarışı ümumi state-də saxlayır (canlı: Sahə işləri → Aqronomluq keçidindən sonra qalır).
+- a) URL-də `?q=`: bağ dəyişəndə, yeniləmədə və «geri»də qalır; menyudan təzə giriş boş başlayır.
+- b) bütün sessiya boyu qalsın.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q697 - Bağ dəyişəndə preparat sətirləri
+
+Mənbə: `ag4-agronomy-new-fields.md` AG4-12; P:11908; canlı AG5 S4
+
+- Kontekst: «Bağ» dəyişəndə kvartal və sortlar sıfırlanır, preparat sətirləri qalır və köhnə bağın preparatı yeni
+  bağın tövsiyəsinə yazılır (canlı: QA-SEZON-un Kaptan-ı Quba Bağı tövsiyəsində). Backend-də preparat bir bağın
+  kataloquna aiddir.
+- a) sətirlər bir boş sətrə sıfırlansın.
+- b) yalnız adlar silinsin.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q698 - Doza rəqəm deyilsə
+
+Mənbə: `ag5-agronomy-save-done.md` AG5-10; P:11922
+
+- Kontekst: prototip «abc», «-3» və «0» dozanı səssizcə «dozasız» yazır.
+- a) «Doza düzgün deyil» göstərilsin, yadda saxlama getməsin.
+- b) prototip kimi səssizcə atılsın.
+- Tövsiyəm: a [Əminəm].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q699 - «Başqa» hədəf başqa hərf ölçüsü ilə
+
+Mənbə: `ag5-agronomy-save-done.md` AG5-19 (canlı S2)
+
+- Kontekst: «unlu şeh» yazanda «Unlu şeh»-in yanında ikinci hədəf yaranır, öz jurnal sətri ilə.
+- a) hərf ölçüsündən asılı olmayan müqayisə (az qatlama): siyahıdakı hədəf götürülür, yenisi əlavə olunmur.
+- b) prototip kimi hərf ölçüsünə həssas.
+- Tövsiyəm: a [Əminəm].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q700 - «Təkrar: AQ-…» nömrə olmadan
+
+Mənbə: `ag6-agronomy-worklog-eval.md` AG6-26
+
+- Kontekst: «Təkrar lazımdır» yeni tövsiyənin qeydinə köhnənin AQ-№-sini yazır; backend-də nömrə yoxdur (Q687).
+- a) «Təkrar: {GG.AA.İİİİ} tövsiyəsi» (köhnə tövsiyənin tarixi ilə).
+- b) qeyd boş qalsın.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
