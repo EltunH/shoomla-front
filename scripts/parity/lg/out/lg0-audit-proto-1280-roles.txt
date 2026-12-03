@@ -1,0 +1,15 @@
+R Operator kamran landing: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"]
+R Operator kamran nav: ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]
+R Mühasib test landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R Mühasib test nav: ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+R qa-aqronom landing: ["Bağlar & Torpaq","Bağlar, kvartallar və onların sahəsi"]
+R qa-aqronom nav: ["Bağlar & Torpaq","Sahə işləri","Aqronomluq","Suvarma & Göllər","Xəbərdarlıqlar","Çıxış"]
+R qa-baxis landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R qa-baxis nav: ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Xəbərdarlıqlar","Audit jurnalı","Çıxış"]
+R qa-baxis audit: {"count":"2 / 1882 qeyd (o cümlədən 6 ilkin demo qeydi)","rowCount":2,"first":["QB / QA-S Baxış Nigar | 03.12.2026 18:34 | Giriş | giriş etdi | qa-baxis@qa.az","EŞ / Elçin Şəfa | 03.11.2026 12:51 | Giriş | giriş etdi | sahib@agroshefa.az"]}
+R qa-baxis head: ["Audit jurnalı","Dəyişməz əməliyyat izi","İxrac","Dəyişməz jurnal — qeydlər silinmir, yalnız əlavə olunur"]
+R qa-baxis export: {"options":{"value":"fin","options":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"]},"toasts":["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]}
+R qa-muhasib landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R qa-muhasib nav: ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+R qa-operator landing: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"]
+R qa-operator nav: ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]
