@@ -81,6 +81,10 @@ vitest 4528 green after the FW-01a seed count fix. Not seeded (reason in DS5): >
 **STOPPED HERE by the owner (2026-12-03: «işini bitirəndən sonra dayan»). NEXT:** gate round 2 (worker-deep, only the
 round 1 fixes and the controls that read `?type=`, the yield names, recent labels, the f4 seed), then one push (27+
 commits, pre-push verify + e2e), wiki ingest of group DS. Not pushed yet.
+Backend document: owner rule 2026-12-01 (task_plan BX4) stands: ONE document after the frontend is finished, never in
+parts. `docs/backend/FINAL-2026-12.md` holds BR up to ~BR-91; BR-90 .. BR-117 and the real-backend smoke
+(`scripts/parity/backend/out/smoke.txt`) must be merged in and re-read before it goes to the owner. Do not tell the
+owner to send it before that (Claude did once on 2026-12-03 and was corrected).
 
 **Group FX5 CLOSED (2026-12-03).** Pushed `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests, e2e 42/42), wiki
 ingest `2691255a` pushed. Gate `docs/inventory/gates/fx5-group.md`: round 1
