@@ -992,6 +992,18 @@ Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No ne
   setup brief `scripts/parity/ds/BACKEND-SETUP-BRIEF.md`). Status: complete 2026-12-03
 - Group gate, push, wiki ingest. Status: gate passed 2026-12-03 (round 1 13 min fail 1 bug / 2 risk / 5 nit, round 2 20 min pass); push and wiki ingest next
 
+## Phase FF - Small fix group after backend document 1 (2026-12-03, group run order)
+
+Owner 2026-12-03 (session prompt): FF-g-7 and FF-h-1 of `docs/backend/FINAL-2026-12.md` as one small fix group, then
+the Audit log (Phase AU-L), then DS nits R2-1, R2-2.
+
+- FF1 FF-g-7: Kassa «Verəcək — kənar» follows Q648 b: a line «Təchizatçısız — {Σ}» without «Ödə» from
+  `/balances/summary` `payableNoParty`; the mock counts party-less OWED records in `payableExternal` and returns
+  `payableNoParty` (OD-g-6). FF-h-1: alert `debt_due_today_in` prints the balance branch when `balance < 0`, absolute
+  value (AN-327 wire sign; backend raises it only for `balance < 0`, `balance.service.ts:175`). Inventory
+  `docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md`, questions `docs/questions/ff.md`. Status: in_progress
+- Group gate (round 1 worker-medium, round 2 worker-deep, mock and real backend), push, wiki ingest. Status: pending
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
