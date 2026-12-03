@@ -86,7 +86,8 @@ export type {
 export type BalanceFilters = {
   side: 'RECEIVABLE' | 'PAYABLE';
   bucket?: AgeBucket | null;
-  type?: BalancePartyType | null;
+  /** The types kept; none or empty = all. */
+  types?: readonly BalancePartyType[];
   sort?: 'amount' | 'date';
   limit?: number;
 };

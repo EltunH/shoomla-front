@@ -323,7 +323,11 @@ describe('DS2 clicks', () => {
     servePayroll(true);
     for (const [label, to, byKey] of [
       ['BU GÜN işçi ödəniş günüdür', `${MODULE_PATHS.finance}?tab=cash`, false],
-      ['İşçilərə borc', `${MODULE_PATHS.finance}?tab=cash&section=payable&type=WORKER`, true],
+      [
+        'İşçilərə borc',
+        `${MODULE_PATHS.finance}?tab=cash&section=payable&type=EMPLOYEE,WORKER`,
+        true,
+      ],
       ['Gecikmiş alacaq — nisyə', `${MODULE_PATHS.finance}?tab=cash`, false],
       ['Baxım vaxtı çatan texnika', MODULE_PATHS.machinery, true],
     ] as const) {
@@ -343,7 +347,7 @@ describe('DS2 clicks', () => {
     }
   });
 
-  test('Kassa opens «Verəcək — kənar» with the «İşçi / briqada» filter from the link (DS2-14)', async () => {
+  test('Kassa opens «Verəcək — kənar» with every row behind `employeeDebt`: «İşçi» and «İşçi / briqada» (DS2-14, G-2)', async () => {
     serveSignals(ALL_ON);
     const { user } = open();
     await user.click(await signal('İşçilərə borc'));
@@ -351,10 +355,26 @@ describe('DS2 clicks', () => {
       'aria-pressed',
       'true',
     );
-    expect(await screen.findByRole('button', { name: 'İşçi / briqada' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    // `employeeDebt.amount` = salaried employees owed + open wages (backend DTO :41): both types, nothing else.
+    const section = (await screen.findByRole('heading', { name: /^Verəcək — kənar/ })).closest(
+      'section',
+    )!;
+    const inSection = within(section);
+    for (const name of ['İşçi', 'İşçi / briqada'])
+      expect(await inSection.findByRole('button', { name })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    for (const name of [t('finance.cashbook.all'), t('finance.balances.types.SUPPLIER')])
+      expect(inSection.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
+    const typeNames = Object.values(
+      t('finance.balances.types', { returnObjects: true }) as Record<string, string>,
     );
+    const rowTypes = inSection
+      .getAllByText(/./, { selector: 'span' })
+      .map((chip) => chip.textContent)
+      .filter((text) => typeNames.includes(text));
+    expect(new Set(rowTypes)).toEqual(new Set(['İşçi', 'İşçi / briqada']));
   });
 
   test('the journal opens with the «Norma altı» status filter from the link (DS2-16)', async () => {

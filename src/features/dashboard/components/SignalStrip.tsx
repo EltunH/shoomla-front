@@ -91,8 +91,9 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
           })
         : none,
       on: employeeDebt.on,
-      // Kassa › «Verəcək — kənar» with the «İşçi / briqada» type (`kbSec apK`, `apType`, P:14373).
-      to: `${cash}&section=payable&type=WORKER`,
+      // Kassa › «Verəcək — kənar» on the rows behind `employeeDebt` (`kbSec apK`, `apType`, P:14373): the salaried
+      // «İşçi» and the day-wage «İşçi / briqada», the prototype's one type (P:8325), so the list adds up to the figure.
+      to: `${cash}&section=payable&type=EMPLOYEE,WORKER`,
     },
     {
       id: 's2',

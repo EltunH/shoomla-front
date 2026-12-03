@@ -24,14 +24,16 @@ const SEPARATOR = <span aria-hidden className="mx-0.5 h-[18px] w-px bg-border" /
  */
 export function PayablesSection({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  // The dashboard's «İşçilərə borc» link starts on the «İşçi / briqada» type (`apType`, P:14373; DS2-14); like the
-  // section, a starting point only: another pick drops it from the link.
+  // The dashboard's «İşçilərə borc» link starts on its types, comma separated (`apType`, P:14373; DS2-14: «İşçi» and
+  // «İşçi / briqada»); like the section, a starting point only: another pick drops it from the link.
   const [params, setParams] = useSearchParams();
-  const [type, setType] = useState<BalancePartyType | null>(
-    () => balancePartyTypeSchema.safeParse(params.get('type')).data ?? null,
+  const [types, setTypes] = useState<BalancePartyType[]>(() =>
+    (params.get('type') ?? '')
+      .split(',')
+      .flatMap((item) => balancePartyTypeSchema.safeParse(item).data ?? []),
   );
   const pickType = (next: BalancePartyType | null) => {
-    setType(next);
+    setTypes(next ? [next] : []);
     if (params.has('type')) {
       setParams(
         (current) => {
@@ -45,7 +47,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   const [sort, setSort] = useState<'amount' | 'date'>('amount');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const list = useBalancesQuery(farmId, { side: 'PAYABLE', type, sort });
+  const list = useBalancesQuery(farmId, { side: 'PAYABLE', types, sort });
   const data = list.data;
 
   return (
@@ -64,22 +66,25 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         </div>
       </header>
       <div className="flex flex-wrap items-center gap-[6px] border-b border-divider px-[18px] py-[10px]">
-        {[null, ...(data?.types ?? [])].map((item) => (
-          <button
-            key={item ?? 'all'}
-            type="button"
-            aria-pressed={type === item}
-            onClick={() => pickType(item)}
-            className={cn(
-              FILTER_CHIP,
-              type === item
-                ? 'border-danger bg-danger-tint text-danger-strong'
-                : 'border-border bg-surface text-muted',
-            )}
-          >
-            {item ? t(`finance.balances.types.${item}`) : t('finance.cashbook.all')}
-          </button>
-        ))}
+        {[null, ...(data?.types ?? [])].map((item) => {
+          const isOn = item ? types.includes(item) : types.length === 0;
+          return (
+            <button
+              key={item ?? 'all'}
+              type="button"
+              aria-pressed={isOn}
+              onClick={() => pickType(item)}
+              className={cn(
+                FILTER_CHIP,
+                isOn
+                  ? 'border-danger bg-danger-tint text-danger-strong'
+                  : 'border-border bg-surface text-muted',
+              )}
+            >
+              {item ? t(`finance.balances.types.${item}`) : t('finance.cashbook.all')}
+            </button>
+          );
+        })}
         {SEPARATOR}
         {(['amount', 'date'] as const).map((item) => (
           <button

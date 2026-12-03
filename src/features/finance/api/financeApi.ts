@@ -361,7 +361,7 @@ function loadCard(card: z.infer<typeof shipmentCardPendingSchema>, farmId: strin
  */
 export function pickBalances(rows: BalanceRow[], filters: BalanceFilters): BalanceList {
   const shown = rows
-    .filter((row) => !filters.type || row.partyType === filters.type)
+    .filter((row) => !filters.types?.length || filters.types.includes(row.partyType))
     .filter((row) => !filters.bucket || (row.aging?.[AGING_KEYS[filters.bucket]] ?? 0) > 0);
   const sorted =
     filters.sort === 'date'
