@@ -92,7 +92,7 @@ Mənbə: `lg3-audit-filters-paging.md` LG3-18
 - b) prototip kimi: çıxışdan sonrakı giriş 100 ilə.
 - Tövsiyəm: a (b prototipin təsadüfi yan təsiridir) [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (LG3 `630a4759`, 2026-12-03)
 
 Cavab:
 
