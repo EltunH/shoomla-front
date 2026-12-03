@@ -1874,3 +1874,18 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   during this ingest); the push may be running in parallel.
 - Pages: [[Dashboard]] (new), [[Real Backend]] (new), [[Module Status]], [[API Needs]], [[Open Questions]],
   [[Decision Log]], [[index]] «Resume here».
+
+## [2026-12-03] build | group FF (Kassa party-less line, alert balance sign)
+
+- FF1: Kassa «Verəcək — kənar» line «Təchizatçısız» from `payableNoParty` (owner Q648 b, OD-g-6, FINAL FF-g-7), mock
+  sums the party-less OWED records; alert `debt_due_today_in` balance branch on `balance < 0` (FF-h-1, AN-327). Commits
+  `3e2c4955` (budget), `ff01aeae`, `6512d632`, the display-contents fix, the round 1 fix. Tests ff1 8 + bf2b 5, red first.
+- Own live run `scripts/parity/ff/out/ff1-live.md` (mock B-rows pass, real backend 422 → no line; two alignment fixes).
+- Gate `docs/inventory/gates/ff-group.md`: round 1 (18:55-19:10, worker-medium) fail 0 bug / 1 risk (G-1 the line's
+  date) / 1 nit / 1 q (G-2 → Q684); round 2 (19:12-19:16, worker-deep) pass, nits R2-1 (fixed), R2-2 (blank-answer
+  rule clarified). e2e before round 1: 42 / 42.
+- DS nits closed: R2-2 (`ds2-signals.md` «Measured on the real backend»), R2-1 (`ds5-harvest-recent.md`, no seed: DS5-6
+  is api-need AN-343).
+- Audit log: map [[Audit Logic]] `511eb6af`; inventories LG1 .. LG4 (`d3b9adc3`, `77795d6c`); questions Q676 .. Q683.
+- New AN-346, BR-118; questions Q674, Q675, Q684. Pages: [[Finance]], [[Alerts]], [[API Needs]], [[Open Questions]],
+  [[Module Status]], [[index]].

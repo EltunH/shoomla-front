@@ -342,3 +342,19 @@ its own fix slice.
 | Q672 | «Ziyan — {il}» without a backend figure | a: «—», sub «mənfəətə/mayaya girmir» | a (DS3, AN-339, BR-112) | [[Dashboard]] |
 | Q673 | Chart axis when the year's largest total is between 0 and 1,5 ₼ | a: leave it (Tövsiyəm b: fractions) | a (DS4) | [[Dashboard]] |
 
+### Q674, Q675, Q684 - group FF (Kassa party-less line), open on 2026-12-03
+
+Owner file `docs/questions/ff.md`. Built on Default. A blank «Cavab:» means the «Tövsiyəm» is accepted; where it
+differs from «Built» (Q674, Q684) a fix slice follows.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q674 | Dashboard «Verəcək» counts the party-less debt too (P:8703)? | a: Kassa only (Tövsiyəm b) | a | [[Finance]], [[Dashboard]] |
+| Q675 | Where the «Təchizatçısız» line sits, which type chips show it | a: last; «Hamısı» and «Təchizatçı» | a (FF1) | [[Finance]] |
+| Q684 | «Bütün bağlar»: one line or one per orchard (P:8317)? | a: one line (Tövsiyəm b) | a (FF1) | [[Finance]] |
+
+### Q676 .. Q683 - group LG (Audit log), open on 2026-12-03
+
+Owner file `docs/questions/lg.md`; not built yet (group LG). Search length and labels (Q676), extra filters (Q677),
+header orchard (Q678), modal close (Q679), page size after sign-out (Q680), raw ids in the change text (Q681), sort on
+today's backend (Q682), module names the sources lack (Q683). Map [[Audit Logic]].

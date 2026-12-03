@@ -10,6 +10,15 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-03 evening): group FF closed — Kassa «Təchizatçısız» line (Q648 b) and the alert balance sign
+(FF-h-1), gate `docs/inventory/gates/ff-group.md` round 1 fail (1 risk, 1 q), round 2 pass; DS nits R2-1, R2-2 closed.**
+See [[Finance]] «Kassa «Təchizatçısız» line», [[Alerts]] «Alert balance sign», AN-346 / BR-118 ([[API Needs]]), Q674,
+Q675, Q684 ([[Open Questions]]).
+NEXT: group LG (Audit log, `/audit`): map [[Audit Logic]] done, inventories LG1 .. LG4 done
+(`docs/inventory/drafts/lg*.md`), questions `docs/questions/lg.md` Q676 .. Q683; build LG1 .. LG4 one after another
+(brief `scripts/parity/lg/BUILD-BRIEF.md`), then one group gate, push, wiki ingest; the Audit backend requests go to
+backend document 2. Details in [[log]] 2026-12-03 and repo `progress.md` «RESUME HERE».
+
 **Latest (2026-12-03): group DS (Dashboard, `/`) built and its group gate passed — gate
 `docs/inventory/gates/ds-group.md` round 1 (two worker-medium, about 13 min) fail 1 bug / 2 risk / 5 nit, fixes
 `4d4af12a` `c979afc4` `2332a7d3`, round 2 (about 20 min) pass (`7d45b112`), nits R2-1, R2-2. Pushed `2691255a..7d45b112`

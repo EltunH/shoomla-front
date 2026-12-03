@@ -1002,7 +1002,7 @@ the Audit log (Phase AU-L), then DS nits R2-1, R2-2.
   `payableNoParty` (OD-g-6). FF-h-1: alert `debt_due_today_in` prints the balance branch when `balance < 0`, absolute
   value (AN-327 wire sign; backend raises it only for `balance < 0`, `balance.service.ts:175`). Inventory
   `docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md`, questions `docs/questions/ff.md`. Status: complete 2026-12-03 (`ff01aeae`, `6512d632`, display-contents fix, round 1 fix `«son hərəkət —»` AN-346 / BR-118, Q684)
-- Group gate (round 1 worker-medium 15 min fail 0 bug / 1 risk / 1 nit / 1 q; round 2 worker-deep 5 min pass), push, wiki ingest. Status: gate passed 2026-12-03; push and wiki ingest next
+- Group gate (round 1 worker-medium 15 min fail 0 bug / 1 risk / 1 nit / 1 q; round 2 worker-deep 5 min pass), push, wiki ingest. Status: complete 2026-12-03 (pushed `c33291c0..fb4d0733`)
 
 ## Phase LG - Audit log (Audit jurnalı, `/audit`) (2026-12-03, group run order)
 

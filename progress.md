@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**Group FF CLOSED (2026-12-03 19:20). NEXT SESSION STARTS HERE: group LG build.** FF gate
+`docs/inventory/gates/ff-group.md`: round 1 (18:55-19:10, worker-medium, ~15 min) fail 0 bug / 1 risk (G-1 the line's
+date: «son hərəkət —», AN-346 / BR-118) / 1 nit / 1 q (G-2 → owner Q684); round 2 (19:12-19:16, worker-deep, ~5 min)
+pass. Pushed `c33291c0..fb4d0733` (pre-push 281 files / 4536 tests, e2e 42 / 42, `scripts/parity/ff/out/push-ff.txt`); wiki ingest written (Finance, Alerts, API Needs,
+Open Questions, Module Status, log, index). Gate effort trial (memory gate-effort-trial): this is gate 3+ on medium for
+round 1; round 1 found the only risk, round 2 found nits only. NEXT: group LG (Audit log): map `511eb6af`, inventories
+LG1 `d3b9adc3` (32 rows), LG2 (27), LG3 + LG4 `77795d6c` (22 + 38); questions `docs/questions/lg.md` Q676 .. Q683
+(build on Default); build LG1 .. LG4 one after another with `scripts/parity/lg/BUILD-BRIEF.md` (worker-deep builder per
+slice), then one group gate, push, wiki ingest, backend document 2 part for Audit.
+
 **Group FF started (2026-12-03 evening). NEXT SESSION STARTS HERE.** task_plan «Phase FF». FF1 built: budget
 `3e2c4955` (app 741.0 KB; the pre-commit hook also took the task_plan Phase FF entry into that commit), code `ff01aeae`
 (Kassa «Təchizatçısız» line from `payableNoParty`, Q648 b; mock `payableExternal` + `payableNoParty`; alert

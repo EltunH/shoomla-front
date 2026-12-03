@@ -697,6 +697,28 @@ tara side: [[Materials and Stock]].
 - Nits left: G-6 (empty search shows no «nothing found»), G-7, G-8 (archived-farm notice does not list the supplier
   write).
 
+## Kassa «Təchizatçısız» line (FF1, group FF, 2026-12-03)
+
+Owner Q648 b (OD-g-6 of backend document 1, FINAL «FF-g-7»; was a, Q631 a). Inventory
+`docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md` (FF1-1 .. FF1-16); gate `docs/inventory/gates/ff-group.md`
+(round 1 fail 0 bug / 1 risk / 1 nit / 1 q, round 2 pass). Commits `3e2c4955` (budget app 741.0 KB), `ff01aeae`,
+`6512d632`, the display-contents fix, the round 1 fix.
+
+- The open party-less credit debt (a tara purchase on credit without a supplier, Q593 a; BR-98 «partyFix») counts in
+  Kassa «Verəcək — kənar» and shows there as one line «Təchizatçısız» (en «No supplier»), chip «Təchizatçı», «son hərəkət
+  —», amount `payableNoParty` (`GET /v1/balances/summary`, optional int ≥ 0), no «Ödə»; last after the party rows; shown
+  with «Hamısı» or «Təchizatçı» picked, hidden under any other type (Q675 a); no empty text when it is the only line
+  (`PayablesSection.tsx:55-57`, `:154`, `:204-231`).
+- Prototype: the «—» row of type «Təchizatçı» with «son ödəniş {date}» and «Ödə», sorted by amount (P:8325, P:2149-2158).
+  Owner b: no «Ödə», own name. The date needs a backend key: AN-346 / BR-118 (`payableNoPartyLastDate`), «—» until then.
+- A hidden, `inert`, `aria-hidden` copy of «Ödə» in a `display: contents` wrapper keeps the amount in line with the
+  party rows' amounts for every role (own live run: Sahib 1156.2 / 282.2, Menecer = the rows without «Ödə» 1231 / 357).
+- Mock: `/balances/summary` sums the party-less OWED records (`takesParty`) into `payableExternal` and returns
+  `payableNoParty`; writing the record's supplier moves the debt to that party (line gone, total the same).
+- Real backend: `/balances/summary` is not built (422 «uuid is expected»): the card shows «—», no line.
+- Open: Q674 (Dashboard «Verəcək» does not count it; default a), Q684 («Bütün bağlar» one line, not one per orchard as
+  P:8317; default a).
+
 ## Kassa «son hərəkət» (FX5d, group FX5, 2026-12-02)
 
 Owner Q646 a (`docs/questions/bf.md`, built on Default). Inventory `docs/inventory/drafts/fx5d-owner-defaults.md` FX5d-5

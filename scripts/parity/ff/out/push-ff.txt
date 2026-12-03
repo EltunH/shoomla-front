@@ -1,0 +1,180 @@
+pre-push: code in this push, running npm run verify and npm run e2e
+
+> shoomla-front@0.1.0 verify
+> npm run verify:fast && npm run test
+
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (4824 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (5 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2940 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/.vite/manifest.json                                    12.91 kB │ gzip:   1.76 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-Du-ERxrT.css                              82.10 kB │ gzip:  15.97 kB
+dist/assets/alerts-C_P1hwVn.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/FinancePage-BsoKIXEq.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-BlZt9_8c.js                       0.15 kB │ gzip:   0.15 kB
+dist/assets/OrchardsPage-B8ZnaLnI.js                         0.15 kB │ gzip:   0.15 kB
+dist/assets/FieldWorkPage-D2SXgG51.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-ChReMiVu.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-DhJ5XqDA.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-wcYZnLlV.js                      0.19 kB │ gzip:   0.16 kB
+dist/assets/ForgotPasswordPage-Da81qtN9.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/bell-ring-CHCOOXy7.js                            0.42 kB │ gzip:   0.29 kB
+dist/assets/alerts-ChFopn58.js                               0.71 kB │ gzip:   0.41 kB
+dist/assets/LoginPage-Cj-nb1rw.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-DICNQKKx.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-Digmxxx-.js                         0.97 kB │ gzip:   0.42 kB
+dist/assets/useInfiniteQuery-CcOQvgHS.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/ParcelPage-D4FlzImS.js                           1.41 kB │ gzip:   0.67 kB
+dist/assets/wallet-u3l7o96g.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/waves-horizontal-BS0koLo4.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-BpdoOGcK.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/AlertsView-DQQ-a4f8.js                          19.97 kB │ gzip:   6.36 kB
+dist/assets/DashboardPage-CG2wGYvc.js                       24.23 kB │ gzip:   6.95 kB
+dist/assets/App-Hv_I6RBc.js                                 28.70 kB │ gzip:   9.55 kB
+dist/assets/irrigation-DYf_7psK.js                          49.26 kB │ gzip:  12.84 kB
+dist/assets/browser-BJy_NPcJ.js                             59.84 kB │ gzip:  18.19 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-0Ez-ofEA.js                          67.90 kB │ gzip:  23.81 kB
+dist/assets/jsx-runtime-CTWyp166.js                        164.44 kB │ gzip:  50.00 kB
+dist/assets/registry-Djvz_NyM.js                           180.14 kB │ gzip:  48.91 kB
+dist/assets/index-Ckk3bwv6.js                              208.59 kB │ gzip:  65.74 kB
+dist/assets/en-D9w39SUz.js                                 254.79 kB │ gzip:  81.40 kB
+dist/assets/az-CfGRGgNA.js                                 269.44 kB │ gzip:  85.87 kB
+dist/assets/auth-Dsu65mK6.js                               317.93 kB │ gzip: 104.03 kB
+dist/assets/db-CV3dQsC0.js                                 429.67 kB │ gzip: 166.55 kB
+dist/assets/handlers-De3smkj-.js                           553.48 kB │ gzip: 148.32 kB
+dist/assets/finance-DfHN8pZH.js                            983.87 kB │ gzip: 242.04 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 843ms[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.5/125 KB, largest finance-DfHN8pZH.js 235.5/245 KB, app 741/741 KB, mock 322.4/322.4 KB (gzip)
+
+> shoomla-front@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  281 passed (281)
+      Tests  4536 passed (4536)
+   Start at  19:17:10
+   Duration  443.88s (tests 63%, setup 21%, environment 14%, import 2%, transform 1%)
+
+    Isolate  281 workers spawned · ~3.50s startup each (spawn + environment, per file)
+             at least ~62.03s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> shoomla-front@0.1.0 e2e
+> playwright test
+
+
+Running 42 tests using 4 workers
+
+  ok  1 [desktop] › e2e\attendance.spec.ts:4:1 › owner records today’s attendance (5.1s)
+  ok  2 [desktop] › e2e\fieldWork.spec.ts:12:1 › owner plans a mowing line and completes it (6.4s)
+  ok  3 [desktop] › e2e\fieldWork.spec.ts:72:1 › owner completes a piece-paid pruning line (6.7s)
+  ok  4 [desktop] › e2e\fieldWork.spec.ts:44:1 › owner completes a spray with a batch line and a dose reason (7.2s)
+  ok  8 [desktop] › e2e\finance.spec.ts:5:1 › owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼ (3.9s)
+  ok  5 [desktop] › e2e\fieldWork.spec.ts:97:1 › owner completes a tractor line with motor-hours and fuel (6.3s)
+  ok  6 [desktop] › e2e\fieldWork.spec.ts:136:1 › owner completes an irrigation line with its water fact (5.3s)
+  ok  7 [desktop] › e2e\fieldWork.spec.ts:162:1 › owner completes a PHI harvest and resolves the stored lot (6.5s)
+  ok 10 [desktop] › e2e\finance.spec.ts:73:1 › owner records an investment and the initial capital (5.2s)
+  ok 11 [desktop] › e2e\finance.spec.ts:104:1 › owner records a cash sale (5.1s)
+  ok  9 [desktop] › e2e\finance.spec.ts:33:1 › owner records a split expense over two kvartals (6.2s)
+  ok 12 [desktop] › e2e\finance.spec.ts:132:1 › owner locks last month and a void inside it gets the lock toast (4.4s)
+  ok 13 [desktop] › e2e\land.spec.ts:4:1 › owner opens a parcel from the land list (3.9s)
+  ok 16 [desktop] › e2e\materials.spec.ts:13:1 › owner buys 10 L Topaz and sees it in Anbarda (4.7s)
+  ok 15 [desktop] › e2e\land.spec.ts:59:1 › a double click on «Növbəti» at step 3 does not create the parcel (6.5s)
+  ok 18 [desktop] › e2e\materials.spec.ts:58:1 › operator reads the warehouse without «Alış» (2.2s)
+  ok 17 [desktop] › e2e\materials.spec.ts:38:1 › owner counts Topaz short and the stock goes down (4.1s)
+  ok 14 [desktop] › e2e\land.spec.ts:46:1 › wizard reaches step 4 before it creates the parcel (8.0s)
+  ok 19 [desktop] › e2e\materials.spec.ts:66:1 › owner transfers 3 L Topaz to Şamaxı with the debt from the preview (4.6s)
+  ok 20 [desktop] › e2e\plantings.spec.ts:4:1 › owner opens a parcel and records a tree loss (4.2s)
+  ok 22 [phone] › e2e\attendance.spec.ts:4:1 › owner records today’s attendance (3.8s)
+  ok 21 [desktop] › e2e\registry.spec.ts:5:1 › owner signs in and creates a customer (6.5s)
+  ok 25 [phone] › e2e\fieldWork.spec.ts:72:1 › owner completes a piece-paid pruning line (4.9s)
+  ok 24 [phone] › e2e\fieldWork.spec.ts:44:1 › owner completes a spray with a batch line and a dose reason (5.5s)
+  ok 23 [phone] › e2e\fieldWork.spec.ts:12:1 › owner plans a mowing line and completes it (6.0s)
+  ok 26 [phone] › e2e\fieldWork.spec.ts:97:1 › owner completes a tractor line with motor-hours and fuel (6.1s)
+  ok 29 [phone] › e2e\finance.spec.ts:5:1 › owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼ (4.7s)
+  ok 27 [phone] › e2e\fieldWork.spec.ts:136:1 › owner completes an irrigation line with its water fact (5.3s)
+  ok 28 [phone] › e2e\fieldWork.spec.ts:162:1 › owner completes a PHI harvest and resolves the stored lot (6.5s)
+  ok 30 [phone] › e2e\finance.spec.ts:33:1 › owner records a split expense over two kvartals (5.6s)
+  ok 31 [phone] › e2e\finance.spec.ts:73:1 › owner records an investment and the initial capital (5.0s)
+  ok 32 [phone] › e2e\finance.spec.ts:104:1 › owner records a cash sale (5.3s)
+  ok 33 [phone] › e2e\finance.spec.ts:132:1 › owner locks last month and a void inside it gets the lock toast (4.4s)
+  ok 34 [phone] › e2e\land.spec.ts:4:1 › owner opens a parcel from the land list (3.5s)
+  ok 37 [phone] › e2e\materials.spec.ts:13:1 › owner buys 10 L Topaz and sees it in Anbarda (4.3s)
+  ok 38 [phone] › e2e\materials.spec.ts:38:1 › owner counts Topaz short and the stock goes down (3.6s)
+  ok 36 [phone] › e2e\land.spec.ts:59:1 › a double click on «Növbəti» at step 3 does not create the parcel (6.4s)
+  ok 35 [phone] › e2e\land.spec.ts:46:1 › wizard reaches step 4 before it creates the parcel (7.0s)
+  ok 39 [phone] › e2e\materials.spec.ts:58:1 › operator reads the warehouse without «Alış» (2.5s)
+  ok 41 [phone] › e2e\plantings.spec.ts:4:1 › owner opens a parcel and records a tree loss (3.5s)
+  ok 40 [phone] › e2e\materials.spec.ts:66:1 › owner transfers 3 L Topaz to Şamaxı with the debt from the preview (4.6s)
+  ok 42 [phone] › e2e\registry.spec.ts:5:1 › owner signs in and creates a customer (5.0s)
+
+  42 passed (58.3s)
+To https://github.com/EltunH/shoomla-front.git
+   c33291c0..fb4d0733  feat/finance-17i -> feat/finance-17i
+exit 0

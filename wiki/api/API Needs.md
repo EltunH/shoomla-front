@@ -570,3 +570,12 @@ date and cross month, BR-114 (`:1255`) the chart route description still says si
 yield sort name as written. Still pending from earlier and read by the dashboard: BR-62 / AN-104 (`/balances/summary`
 inter-farm fields; real backend 422), BR-78 (`/balances/wages/categories`; real backend 404), AN-115 (`/exports/preview`;
 real backend 404).
+
+## 2026-12-03 group FF: Kassa party-less line
+
+Repo row `docs/API_NEEDS.md:356` (AN-346), `open`; backend request BR-118 (`docs/backend/w9/BACKEND_REQUESTS.md`), goes
+to backend document 2. Module page [[Finance]].
+
+| ID | Need | Today in the app |
+|---|---|---|
+| AN-346 | `payableNoPartyLastDate` on `GET /v1/balances/summary` for the «Təchizatçısız» line (P:2153, P:8325, Q646 a) | «son hərəkət —» |

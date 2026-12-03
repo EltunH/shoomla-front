@@ -101,6 +101,14 @@ fix holds; new risks G-22, G-23 closed with fix + test in `10242f6d`. Nits left:
 (S-13 ref without line, AN-6 status), G-12 (S-14 should cite N3 a), G-14 / G-21 / G-25 (inventory row texts still
 describe fixed rows), G-26 (`period_lock_changed` not reachable live: no demo delegate).
 
+## Alert balance sign (FF1, group FF, 2026-12-03)
+
+FINAL «FF-h-1», AN-327: `debt_due_today_in` carries `balance` in the wire sign (positive = the farm owes the party). The
+backend raises the code only for a party that owes the farm (`Shoomla Backend/.../balance.service.ts:175`, `balance <
+0`). The app prints «qalıq borc: {|balance|} (balans) — …» when `amountOpen` is 0 / null and `balance < 0`, else the
+`amountOpen` text (`src/features/alerts/alertText.ts:117-124`; test `bf2bAlertsFinance` F-6 .. F-9). Neither the mock
+nor the backend sends `balance` yet, so the branch is reached in tests only. Gate `docs/inventory/gates/ff-group.md`.
+
 ## Open
 
 - Backend: BR-90 (seen per user), BR-91 (money gate), BR-92 (farm window), BR-93 (`wage_payday_today`), BR-94 (lot
