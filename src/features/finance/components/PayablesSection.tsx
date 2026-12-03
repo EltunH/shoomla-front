@@ -214,6 +214,19 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
             <span className="flex-none text-control font-bold text-info tnum">
               {formatMoney(noParty)}
             </span>
+            {/* No «Ödə» (Q648 b): a hidden, inert copy keeps its width so the amount lines up with the rows'. */}
+            <span aria-hidden inert className="invisible flex-none">
+              <PayButton
+                payee={{
+                  partyId: '',
+                  partyName: '',
+                  partyType: 'SUPPLIER',
+                  farmId: farmId ?? '',
+                  direction: 'OUT',
+                  open: noParty,
+                }}
+              />
+            </span>
           </div>
         )}
       </div>

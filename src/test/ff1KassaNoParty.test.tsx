@@ -86,6 +86,11 @@ describe('FF1 the Kassa «Təchizatçısız» line', () => {
     const amount = within(line).getByText((_, node) => plain(node?.textContent ?? '') === '900 ₼');
     expect(amount).toHaveClass('text-info');
     expect(within(line).queryByRole('button')).toBeNull();
+    // Live run (scripts/parity/ff/out/ff1-live.md, difference 1): the amount lines up with the rows' amounts: an inert,
+    // hidden copy of «Ödə» keeps its width.
+    const spacer = line.querySelector('[inert][aria-hidden="true"]');
+    expect(spacer).not.toBeNull();
+    expect(spacer).toHaveClass('invisible');
     // Last: after every party row.
     const rows = [...line.parentElement!.querySelectorAll('[data-row]')];
     expect(rows.at(-1)).toBe(line);
