@@ -188,7 +188,7 @@ describe('DS1 hero cards', () => {
     expect(plain(h3.textContent)).not.toContain('—');
   });
 
-  test('B1-8 .. B1-10, B1-17: the cards are links: H1, H2 → Kassa, H3 → Gəlir, by click and by Enter (DS1-17, DS1-18)', async () => {
+  test('B1-8 .. B1-10, B1-17: the cards are links in Tab order: H1, H2 → Kassa, H3 → Gəlir (DS1-17, DS1-18)', async () => {
     const { router } = open();
     const h1 = await card('Əldə olan pul');
     const links = screen.getAllByRole('link').filter((link) => link.closest('main'));
