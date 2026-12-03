@@ -540,3 +540,33 @@ Backend requests in `docs/backend/w9/BACKEND_REQUESTS.md`:
   the edit wizard always sends all five size keys, so please name the first CHANGED size field (Q656 a, Q657 a).
 - BR-96 (`:965`) gains the «Bağ» rule (Q651 a, Q658 a; BR-99, BR-101, BR-103 point to it). The backend reads the names
   against the organisation's farms; the mock against the caller's farms, the same for every demo writer (gate FX5 G-10).
+
+## 2026-12-03 group DS: Dashboard (İdarə paneli)
+
+Repo rows `docs/API_NEEDS.md:344-355` (AN-334 .. AN-345), all `open`. Module page [[Dashboard]]; the app shows «—» (or
+the backend figure as given) until each lands. The backend has the dashboard routes (`/v1/dashboard/summary`,
+`/signals`, `/monthly-chart`, `/season-yield`, `/recent-operations`); these are the fields they lack.
+
+| ID | Need | Today in the app |
+|---|---|---|
+| AN-334 | H2 «Olacaq pul» with the inter-farm debts netted in (P:8708); `expected` has no inter-farm part | `expected` as given |
+| AN-335 | S0 pay day: today's wage total, the count and names of the groups due today (`payroll-today` has only per-group flags) | card on a pay day, sum / count «—», no names (Q669 a) |
+| AN-336 | S1 «{n} nəfər/briqada»: count of owed people / crews on `signals.employeeDebt` | «— nəfər/briqada» (Q660 b) |
+| AN-337 | B1 / B2 with the inter-farm part: `receivable.interFarm`, `payable.interFarm`, totals including them | backend totals; bağlararası line from `/balances/summary` (BR-62) or «—» (Q665 c) |
+| AN-338 | I3 «Sərmayə (capex)» = records + «İlkin sərmayə»: `initialInvestment`, `capexTotal` on the summary (Viewer cannot read `initial-investment`) | `capexAllYears` (Q671 a) |
+| AN-339 | I4 «Ziyan — {il}»: `lossYear {count, value, trees}` on the summary | «—» (Q672 a) |
+| AN-340 | Chart «İlin xalisi»: `netToDate` on `monthly-chart` | «İlin xalisi: —» |
+| AN-341 | Chart cross mark: `crossMonth` ('YYYY-MM' \| null) on `monthly-chart` | no mark |
+| AN-342 | Yield `totalGram` and each row's `sharePct` | «—» |
+| AN-343 | Yield under «Bütün bağlar» merged by variety name over the farms | one row per farm × variety |
+| AN-344 | Recent rows: `taskName` (R-25) and the parcel label snapshot, as AN-325 | «—» for a deleted task type; archived parcels named from the archived list (gate G-7) |
+| AN-345 | Yield `varietyName` as written (R-25), for a sort deleted since | live name, else the optional `varietyName`, else «—» (gate G-6) |
+
+Backend requests in `docs/backend/w9/BACKEND_REQUESTS.md`: BR-107 (`:1165`) «Olacaq pul» with inter-farm, BR-108
+(`:1177`) pay-day signal, BR-109 (`:1190`) owed people / crews count, BR-110 (`:1201`) debt cards with inter-farm,
+BR-111 (`:1214`) capex with the initial investment, BR-112 (`:1227`) the year's losses, BR-113 (`:1239`) chart net to
+date and cross month, BR-114 (`:1255`) the chart route description still says six months (docs only), BR-115
+(`:1265`) yield total, shares and one row per variety name, BR-116 (`:1282`) recent names as written, BR-117 (`:1294`)
+yield sort name as written. Still pending from earlier and read by the dashboard: BR-62 / AN-104 (`/balances/summary`
+inter-farm fields; real backend 422), BR-78 (`/balances/wages/categories`; real backend 404), AN-115 (`/exports/preview`;
+real backend 404).

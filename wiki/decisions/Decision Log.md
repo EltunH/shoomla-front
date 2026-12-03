@@ -1,6 +1,6 @@
 ---
 type: decision
-updated: 2026-10-30
+updated: 2026-12-03
 tags: [decision, log, owner]
 ---
 # Decision Log
@@ -179,3 +179,5 @@ Deferred land items and reasons (per-row sorts, impact-gate modal, hard delete, 
 | 2026-10-28 | Wiki ingest and the «Resume here» pointer are part of a finished phase | owner; a phase is not finished until it is in the wiki | commit 6655fa5; vault `CLAUDE.md` |
 | 2026-10-26 | Obsidian's default `Welcome.md` in this vault left in place (not created by Claude) | do not delete files Claude did not create | `MORNING_QUESTIONS.md` «Known risks» |
 | 2026-10-30 | Continuous mode: move to the next phase without waiting for approval until the owner writes «dayan»; questions go to `MORNING_QUESTIONS.md` with defaults applied | owner instruction | [[Working Rules]] §2 |
+| 2026-12-03 | Live checks, own live runs, parity gates and e2e also run against the real local backend (API :5000, app `npx vite --mode backend --port 5180`), not only the MSW mock | owner rule; the backend is built and waits for the frontend | repo `docs/process/REAL_BACKEND.md:3-4`, commit `1c7a7267`, `task_plan.md` «Phase DS»; [[Real Backend]] |
+| 2026-12-03 (option C) | The backend document goes per finished set of modules, each one complete; document 1 = every module built today (`docs/backend/FINAL-2026-12.md` + BR-90 .. BR-117 + AN-326 .. AN-345 + the real-backend smoke), read end to end by a fresh agent as a backend developer, then to the owner (phase BD1); document 2 later for Audit, Aqronomluq, Super Admin. Replaces «one document only after the whole frontend» (2026-12-01, restated in `104c052a`) | owner: the backend has finished and waits for us | commit `a77322c3`; repo `task_plan.md` «Phase BD1» |

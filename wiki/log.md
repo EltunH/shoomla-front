@@ -1850,3 +1850,27 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Pages: [[Registry]], [[Orchards and Land]], [[Plantings and Seasons]], [[Finance]], [[Materials and Stock]],
   [[Field Work]], [[ImportModal]], [[Shared UI Catalog]], [[Module Status]], [[API Needs]], [[Open Questions]],
   [[index]] «Resume here».
+
+## [2026-12-03] ingest | group DS (Dashboard, `/`) gate passed, real backend
+- Map [[Dashboard Logic]] `8f2adfc6` (no newer owner export than 03.11; the 05.11 chart from repo
+  `docs/design/changes/2026-11-05-dashboard-income-expense-chart.md`). Inventories DS1 .. DS5 `c8f87a81`, `dc860f76`;
+  questions Q659 .. Q668 `4f3cfcf4`, Q669 .. Q673 `5e4e0633`, all built on Default.
+- Built (group run order, `git log 2691255a..7d45b112`): DS1 head, «İxrac», hero cards, `RequireModule` toast (Q664 a)
+  `a8872b2d`; DS2 signal strip `213cdda3`; DS3 «Borclar» and year cards `bf8bf454`; DS4 05.11 chart `911269b1`; DS5
+  yield and recent `33f884cb`; budget raises in their own commits `85d3fc27`, `1a6126d7`, `308c9b4f`, `e34076e7`,
+  `18663152` (now app 740.8, mock 322.4 KB). Tests ds1 15, ds2 17, ds3 12, ds4 2 + 19, ds5 21, each seen red first.
+  AN-334 .. AN-345, BR-107 .. BR-117.
+- Real backend (owner rule 2026-12-03): `1c7a7267` (`docs/process/REAL_BACKEND.md`, `/v1` proxy, seed and smoke
+  scripts); each slice checked on the mock (5173) and the real backend (5180, data from `scripts/parity/ds/ds*-backend-seed.mjs`).
+  Smoke `scripts/parity/backend/out/smoke.txt`: `/`, `/field-work`, write-offs, `/irrigation`, 14 registry tabs work on
+  the empty DB; 13 missing routes, 4 refused parameters and the cookie refresh fail.
+- Gate `docs/inventory/gates/ds-group.md`: round 1 (15:04-15:17, two worker-medium) fail 1 bug / 2 risk / 5 nit
+  (`3f60dd8a`); fixes `4d4af12a` (G-2 S1 opens `type=EMPLOYEE,WORKER`), `c979afc4` (G-6 `varietyName` fallback,
+  G-7 archived parcel names, G-8 f4 seed Sİ-020 / Sİ-021), `2332a7d3` (docs); full vitest 280 files / 4528 tests;
+  round 2 (16:48-17:08) pass (`7d45b112`), nits R2-1, R2-2. e2e before round 1: 42 passed (repo `progress.md`).
+- Owner decision option C (`a77322c3`): backend document per finished module set; document 1 being prepared (phase BD1:
+  BD1a merge BR-90 .. BR-117 / AN-326 .. AN-345, BD1b the smoke, BD1c a fresh backend-developer read; all pending).
+- Not pushed at ingest time: `origin/feat/finance-17i` is at `2691255a`, 31 local commits ahead (git rev-list, checked
+  during this ingest); the push may be running in parallel.
+- Pages: [[Dashboard]] (new), [[Real Backend]] (new), [[Module Status]], [[API Needs]], [[Open Questions]],
+  [[Decision Log]], [[index]] «Resume here».

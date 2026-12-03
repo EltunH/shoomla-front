@@ -318,3 +318,27 @@ in FX5d. Q646 and Q651 (tables above) were built a in the same group.
 | Q657 | Employee with an owed salary month: own text instead of «icazəniz yoxdur» (403 `3.10.5-pending-salary`) | a: own text on delete, edit dates, status | a (FX5c; gate nit G-8: the text names roles, the rule is the «Maaşı dəyişə bilər» toggle) | [[Registry]] |
 | Q658 | «Bağ» cell empty or naming an unknown orchard | a: empty = the picked orchard; unknown = XƏTA «bu bağ tapılmadı», all or nothing | a (FX5d, mock `farmScopedRecords`) | [[Registry]] |
 
+### Q659 .. Q673 - group DS (Dashboard), open on 2026-12-03
+
+Owner file `docs/questions/ds.md` (in Azerbaijani); every «Cavab:» empty, so each is built on its «Default» (group DS,
+gate `docs/inventory/gates/ds-group.md` round 2 pass). Q669 .. Q673 came up during the build. A different answer opens
+its own fix slice.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q659 | Chart Y axis in an empty year (prototype «0, 0, 1, 1», P:8768-8771) | b: «0» only | b (DS4 `911269b1`) | [[Dashboard]] |
+| Q660 | S1 «nəfər/briqada» count the backend does not give | b: prototype text, count «—» until BR | b (DS2, AN-336, BR-109) | [[Dashboard]] |
+| Q661 | Empty «Son əməliyyatlar» | a: header only, as the prototype | a (DS5 `33f884cb`) | [[Dashboard]] |
+| Q662 | Yield «8035 kq» without the thousands space (P:8807) | b: «8 035 kq» | b (DS5) | [[Dashboard]] |
+| Q663 | Click on a recent row | a: no click | a (DS5) | [[Dashboard]] |
+| Q664 | Toast when a role opens a module it cannot see (P:8591-8593) | a: in `RequireModule`, app-wide | a (DS1 `a8872b2d`) | [[Dashboard]], [[Auth and Shell]] |
+| Q665 | Inter-farm debt figure before the backend has it | c: read `/balances/summary` `receivableInterFarm` / `payableInterFarm` (BR-62), else «—» | c (DS3 `bf8bf454`; real backend 422 → «—») | [[Dashboard]] |
+| Q666 | Tooltip on future months (backend null) | c: no tooltip | c (DS4) | [[Dashboard]] |
+| Q667 | Chart for a role that does not see money | b: head and «Məbləğlər gizlidir» | nothing to build until Q611 (a 403 today shows the card error) | [[Dashboard]] |
+| Q668 | «Son əməliyyatlar» for a role without field-work read (403) | a: card hidden | a (DS5) | [[Dashboard]] |
+| Q669 | S0 pay-day card while the backend gives no total / names | a: card shown, sum and count «—», no names | a (DS2 `213cdda3`, AN-335, BR-108) | [[Dashboard]] |
+| Q670 | Strip when `payroll-today` fails | a: the whole strip shows the error | a (DS2) | [[Dashboard]] |
+| Q671 | «Sərmayə (capex)» without «İlkin sərmayə» | a: `capexAllYears`, sub «birdəfəlik investisiya · bütün illər» | a (DS3, AN-338, BR-111) | [[Dashboard]] |
+| Q672 | «Ziyan — {il}» without a backend figure | a: «—», sub «mənfəətə/mayaya girmir» | a (DS3, AN-339, BR-112) | [[Dashboard]] |
+| Q673 | Chart axis when the year's largest total is between 0 and 1,5 ₼ | a: leave it (Tövsiyəm b: fractions) | a (DS4) | [[Dashboard]] |
+

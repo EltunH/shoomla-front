@@ -10,7 +10,23 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-03): group FX5 closed and pushed — gate `docs/inventory/gates/fx5-group.md` round 1 (two
+**Latest (2026-12-03): group DS (Dashboard, `/`) built and its group gate passed — gate
+`docs/inventory/gates/ds-group.md` round 1 (two worker-medium, about 13 min) fail 1 bug / 2 risk / 5 nit, fixes
+`4d4af12a` `c979afc4` `2332a7d3`, round 2 (about 20 min) pass (`7d45b112`), nits R2-1, R2-2. Not pushed when this
+ingest was written (31 local commits after `2691255a`).**
+New module page [[Dashboard]]: hero cards, signal strip, «Borclar» and year cards, the owner's 05.11 chart, season
+yield and «Son əməliyyatlar» (DS1 .. DS5), the `RequireModule` toast on every module (Q664 a); backend gaps shown as
+«—» (AN-334 .. AN-345, BR-107 .. BR-117, [[API Needs]]); owner questions Q659 .. Q673 built on Default
+([[Open Questions]]). New page [[Real Backend]]: owner rule 2026-12-03 that live checks, gates and e2e also run against
+the real local backend; smoke: dashboard, field work, irrigation, write-offs and the 14 registry tabs work on an empty
+DB, 13 missing routes, 4 refused parameters and the cookie refresh fail. Owner decision option C ([[Decision Log]] §12):
+one complete backend document per finished module set.
+NEXT: (1) the push result of the DS commits (pre-push full verify + e2e); (2) backend document 1 to the owner (repo
+`task_plan.md` «Phase BD1»: BD1a merge BR-90 .. BR-117 and AN-326 .. AN-345 into `docs/backend/FINAL-2026-12.md`, BD1b
+the real-backend smoke, BD1c a fresh backend-developer read, then the file to the owner); (3) the Audit log (`/audit`)
+Phase M logic map before any build. Details in [[log]] 2026-12-03 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-03): group FX5 closed and pushed — gate `docs/inventory/gates/fx5-group.md` round 1 (two
 worker-medium, 30 min) fail on one risk G-4 (import body over 100 KB in UTF-8 bytes), fix `24f14398` + docs
 `bed1e66d`, round 2 pass 0 bug / 0 risk (`a77b4b91`); pushed `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests,
 e2e 42 / 42).**
@@ -331,6 +347,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Frontend Overview]] - stack, architecture, how to run, repo docs.
 - [[Code Conventions]] - folder layout, feature anatomy, apiClient and errors, preview pattern, forms, i18n, MSW, tests, styling, commits.
 - [[Module Status]] - one row per product module.
+- [[Real Backend]] - running the app against the real local backend (owner rule 2026-12-03), demo users, smoke result per screen.
 
 ## Domain
 - [[Product Map]] - every Shoomla module (built or not), backend spec, frontend status, what feeds what.
@@ -344,6 +361,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Visual Parity]] - owner rule and the measuring method; remaining differences.
 
 ## Modules
+- [[Dashboard]] - «İdarə paneli» `/`: hero cards, signal strip, «Borclar», year cards, 05.11 «Gəlir və xərc» chart, season yield, recent operations; built 2026-12-03 (DS1 .. DS5), gate passed.
 - [[Auth and Shell]] - login, forgot password, session (httpOnly cookie), role nav, orchard switcher, language, mobile nav.
 - [[Registry]] - customers, suppliers, landowners: list, detail, form, delete (template module).
 - [[Orchards and Land]] - kvartal list, detail, row groups, wizard, tenure, archive.
@@ -383,7 +401,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Land Kvartal Detail Logic]] - kvartal detail: breadcrumb, attribute card, field materials, row groups, «Tarixçə» timeline, «Cərgələr → sort» row list (P:524-660, P:10589-10747).
 - [[Land Row Detail Logic]] - «Cərgə N» card: trees, sections, sort split, row share of materials; loss history in [[Plantings Loss Replant Logic]] (P:661-755, P:10748-10828).
 - [[Land Tenure Archive Logic]] - tenure and lease terms, contract-area and expiry warnings, «Sil» delete / archive dialog, «Arxiv kvartallar» and «Geri qaytar» (P:852-878, P:6897-6924, P:7942-7949, P:10675-10694, P:13219-13264).
-- [[Dashboard Logic]] - «İdarə paneli»: page head and «İxrac», hero cards, signal strip, «Borclar», «Gəlir–xərc · Sərmayə · Ziyan», the «Gəlir və xərc» chart (30.10 copy, 05.11 change to build), season yield, recent operations, roles, backend routes (P:262-444, P:8689-8813, P:10961-10980, P:14345-14387).
+- [[Dashboard Logic]] - «İdarə paneli»: page head and «İxrac», hero cards, signal strip, «Borclar», «Gəlir–xərc · Sərmayə · Ziyan», the «Gəlir və xərc» chart (30.10 copy; the 05.11 change built in [[Dashboard]]), season yield, recent operations, roles, backend routes (P:262-444, P:8689-8813, P:10961-10980, P:14345-14387).
 - [[Alerts Logic]] - «Xəbərdarlıqlar»: the `_alAdd` engine and its 36 alert kinds (text, condition, click, contract code), order, «Görüldü», category and below-norm period chips, empty states, bell, roles and money gate, backend mapping and gaps (P:226-229, P:2312-2359, P:14652-14785, P:16874-16879; group BF, 2026-12-02).
 - [[Irrigation Logic]] - «Suvarma & Göllər»: Qrafik (schedule states, form, end / delete), Jurnal (logs + field-work water, cancel), Göllər (lake cards, form, archive / delete), alerts, dead lake-move code, roles, backend mapping and gaps (P:2362-2517, P:3614-3707, P:10310-10587, P:14687-14688).
 - [[Finance Tabs Logic]] - Maliyyə sub-tab bar and «Daha çox», heading and buttons per sub-tab, CSV export, roles, drawer frame, helpers, «Kassa icazəsi» (P:1430-1440, P:4411-4444, P:8202-8384, P:8656-8690, P:16618-16665).
