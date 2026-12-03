@@ -12,8 +12,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 ## Resume here
 **Latest (2026-12-03): group DS (Dashboard, `/`) built and its group gate passed — gate
 `docs/inventory/gates/ds-group.md` round 1 (two worker-medium, about 13 min) fail 1 bug / 2 risk / 5 nit, fixes
-`4d4af12a` `c979afc4` `2332a7d3`, round 2 (about 20 min) pass (`7d45b112`), nits R2-1, R2-2. Not pushed when this
-ingest was written (31 local commits after `2691255a`).**
+`4d4af12a` `c979afc4` `2332a7d3`, round 2 (about 20 min) pass (`7d45b112`), nits R2-1, R2-2. Pushed `2691255a..7d45b112`
+(pre-push 280 files / 4528 tests, e2e 42 / 42).**
 New module page [[Dashboard]]: hero cards, signal strip, «Borclar» and year cards, the owner's 05.11 chart, season
 yield and «Son əməliyyatlar» (DS1 .. DS5), the `RequireModule` toast on every module (Q664 a); backend gaps shown as
 «—» (AN-334 .. AN-345, BR-107 .. BR-117, [[API Needs]]); owner questions Q659 .. Q673 built on Default
@@ -21,9 +21,9 @@ yield and «Son əməliyyatlar» (DS1 .. DS5), the `RequireModule` toast on ever
 the real local backend; smoke: dashboard, field work, irrigation, write-offs and the 14 registry tabs work on an empty
 DB, 13 missing routes, 4 refused parameters and the cookie refresh fail. Owner decision option C ([[Decision Log]] §12):
 one complete backend document per finished module set.
-NEXT: (1) the push result of the DS commits (pre-push full verify + e2e); (2) backend document 1 to the owner (repo
-`task_plan.md` «Phase BD1»: BD1a merge BR-90 .. BR-117 and AN-326 .. AN-345 into `docs/backend/FINAL-2026-12.md`, BD1b
-the real-backend smoke, BD1c a fresh backend-developer read, then the file to the owner); (3) the Audit log (`/audit`)
+NEXT: (1) backend document 1 to the owner (repo `task_plan.md` «Phase BD1»: BD1a + BD1b done `ceccbccb`, BD1c a
+fresh backend-developer read `docs/backend/FINAL-2026-12.review3.md`, its fixes, then the file to the owner); (2) the
+Audit log (`/audit`)
 Phase M logic map before any build. Details in [[log]] 2026-12-03 and repo `progress.md` «RESUME HERE».
 
 **Earlier (2026-12-03): group FX5 closed and pushed — gate `docs/inventory/gates/fx5-group.md` round 1 (two
