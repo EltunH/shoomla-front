@@ -26,6 +26,7 @@ import {
   formatTons,
 } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
+import { delayOtherReads } from './requests';
 import { server } from './server';
 import { BASE_TERMS } from './terms';
 import { explainRecords } from './mayaRecords';
@@ -991,6 +992,54 @@ test('payment: a picked record, the backend overpay, one receipt; the balance an
   expect(await screen.findByText(money(1_200_000))).toBeVisible();
   expect(
     await screen.findByText('Borc ödənildi — Box Pak MMC · Elşən Quliyev · Rauf Hüseynov · ÖD-001'),
+  ).toBeVisible();
+});
+
+// MX-3 (docs/inventory/drafts/mx-mutate-remount.md): paid in full, the party leaves the payables list when the balance
+// read lands, before the other finance refetches the save awaits; its «Ödə» and the dialog go, the toast still comes.
+test('MX-3: the payment toast comes when the paid row leaves the list before the other refetches', async () => {
+  const start = delayOtherReads(/\/v1\/balances(\/employees|\/wages\/categories)?$/);
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.payableExternal')}`),
+    }),
+  );
+  const payOf = () =>
+    screen.queryByRole('button', { name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }) });
+  await user.click(await waitFor(() => payOf()!));
+  const dialog = within(
+    await screen.findByRole('dialog', {
+      name: t('finance.payment.titleOut', { party: 'Box Pak MMC' }),
+    }),
+  );
+  expect(await dialog.findByText('MS-002')).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: t('finance.payment.breakdown.pick') }));
+  const amount = dialog.getByRole('textbox', {
+    name: (name) => name.startsWith(t('finance.payment.amount')),
+  });
+  await waitFor(() => expect(amount).toHaveValue('1200'));
+  await pick(
+    user,
+    dialog.getByRole('combobox', { name: new RegExp(t('finance.payment.assignedBy')) }),
+    'Elşən Quliyev',
+  );
+  await pick(
+    user,
+    dialog.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
+    'Rauf Hüseynov',
+  );
+  const save = dialog.getByRole('button', { name: t('finance.payment.save') });
+  await waitFor(() => expect(save).toBeEnabled());
+  start();
+  await user.click(save);
+  await waitFor(() => expect(payOf()).toBeNull());
+  expect(
+    await screen.findByText(
+      t('finance.payment.saved', { docNo: 'ÖD-001' }),
+      {},
+      { timeout: 5_000 },
+    ),
   ).toBeVisible();
 });
 

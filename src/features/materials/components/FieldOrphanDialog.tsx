@@ -84,14 +84,16 @@ export function FieldOrphanDialog({
       toast.error(t('materials.parcelField.pickMode'));
       return;
     }
-    return move.mutateAsync(
-      {
+    // The promise, not mutate's callbacks: moving a kvartal's last record hides its block (and this dialog) before the
+    // other refetches end (an open row card's read), and TanStack drops the callbacks of an unmounted observer (MX-5).
+    return move
+      .mutateAsync({
         id: orphan.recordId,
         quantityMilli: typedMilli > 0 ? Math.min(typedMilli, orphan.quantityMilli) : null,
         ...(isKvartalLoss && mode ? { mode } : {}),
-      },
-      {
-        onSuccess: (moved) => {
+      })
+      .then(
+        (moved) => {
           const qty = formatQuantity(moved.quantityMilli, moved.unit);
           toast.success(
             mode === 'MAYA'
@@ -106,9 +108,8 @@ export function FieldOrphanDialog({
           onClose();
         },
         // A 423 R-52 names the orchard and its lock date (P:10252, the prototype's `lockToast`).
-        onError: (error) => toast.error(writeError(error)),
-      },
-    );
+        (error: unknown) => toast.error(writeError(error)),
+      );
   };
 
   return (

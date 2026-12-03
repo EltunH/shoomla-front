@@ -19,7 +19,7 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests } from './requests';
+import { delayOtherReads, recordRequests } from './requests';
 import { server } from './server';
 
 vi.setConfig({ testTimeout: 40_000 });
@@ -463,6 +463,62 @@ describe('BW8j3 Sərmayə, Gəlir', () => {
     openTab('income', 'baxis@shoomla.az');
     const title = await screen.findByRole('heading', { name: t('finance.income.otherTitle') });
     expect(within(title.closest('section')!).getByText(note)).toHaveClass('wrap-anywhere');
+  });
+
+  // MX-4 (docs/inventory/drafts/mx-mutate-remount.md): voiding the card's last row empties the other-income read, which
+  // lands before the other finance refetches the void awaits; the card and its dialog go, the toast still comes.
+  test('MX-4: the void toast comes when the other-income card empties before the other refetches', async () => {
+    let isVoided = false;
+    const start = delayOtherReads(/\/v1\/finance\/other-income$/);
+    server.use(
+      http.get(`${v1}/finance/other-income`, () =>
+        isVoided
+          ? pageOf([], { groupTotal: 0 })
+          : pageOf(
+              [
+                dto({
+                  id: 'ev-oi',
+                  docNo: 'GS-950',
+                  kind: 'INCOME',
+                  categoryId: 'fc-f1-services',
+                  amount: 30_000,
+                }),
+              ],
+              { groupTotal: 30_000 },
+            ),
+      ),
+      http.post(`${v1}/finance/events/ev-oi/cancel`, () => {
+        isVoided = true;
+        return HttpResponse.json({ data: { id: 'ev-oi', docNo: 'GS-950', status: 'VOID' } });
+      }),
+    );
+    useFarmScopeStore.setState({ selection: 'f1' });
+    const { user } = openTab('income');
+    const title = await screen.findByRole('heading', { name: t('finance.income.otherTitle') });
+    await user.click(
+      within(title.closest('section')!).getByRole('button', {
+        name: t('finance.expenses.voidOf', { docNo: 'GS-950' }),
+      }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
+    );
+    await user.type(
+      dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+      'səhv',
+    );
+    start();
+    await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: t('finance.income.otherTitle') })).toBeNull(),
+    );
+    expect(
+      await screen.findByText(
+        t('finance.voidExpense.done', { docNo: 'GS-950' }),
+        {},
+        { timeout: 5_000 },
+      ),
+    ).toBeVisible();
   });
 
   test('J3-14 missing', async () => {

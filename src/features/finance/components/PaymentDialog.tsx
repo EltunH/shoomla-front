@@ -241,13 +241,12 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
                 }
               : {}),
           };
-    return save.mutateAsync(body, {
-      onSuccess: (payment) => {
-        toast.success(t('finance.payment.saved', { docNo: payment.docNo }));
-        onClose();
-      },
-      onError: handleError,
-    });
+    // The promise, not mutate's callbacks: a row paid in full leaves its list (and this dialog with its «Ödə») before the
+    // other refetches end, and TanStack drops the callbacks of an unmounted observer (MX-3).
+    return save.mutateAsync(body).then((payment) => {
+      toast.success(t('finance.payment.saved', { docNo: payment.docNo }));
+      onClose();
+    }, handleError);
   };
 
   const personOptions = (employees.data ?? [])

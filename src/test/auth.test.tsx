@@ -107,6 +107,21 @@ test('after logout a reload does not bring the session back', async () => {
   expect(await restoreSession()).toBe(false);
 });
 
+// MX-6 (docs/inventory/drafts/mx-mutate-remount.md): the logout ends the session before «Çıxış» settles, the guard
+// unmounts the shell and sends to the login page with the page it left; the next user still lands on their own start.
+test('MX-6: after logout from Maliyyə the next sign-in lands on its own start page, not Maliyyə', async () => {
+  signInAs('sahib@shoomla.az');
+  const { user, router } = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
+  await screen.findByRole('heading', { name: t('shell.nav.finance') });
+  await user.click(screen.getAllByRole('button', { name: t('auth.logout') })[0]!);
+  await screen.findByRole('heading', { name: t('auth.loginTitle') });
+  // Without the fix the guard's `{ from: '/finance?tab=cash' }` stays and the Aqronom lands on /finance?tab=cash.
+  await waitFor(() => expect(router.state.location.state).toBeNull());
+  await fillLogin(user, 'aqronom@shoomla.az', MOCK_PASSWORD);
+  await waitFor(() => expect(router.state.location.pathname).not.toBe(ROUTES.login));
+  expect(router.state.location.pathname).not.toBe(MODULE_PATHS.finance);
+});
+
 test('a failed logout request still prevents the session from coming back on reload', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/auth/logout`, () => new HttpResponse(null, { status: 503 })),

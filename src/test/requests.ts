@@ -1,5 +1,5 @@
 import { act, fireEvent } from '@testing-library/react';
-import { http } from 'msw';
+import { delay, http } from 'msw';
 import { onTestFinished } from 'vitest';
 import { env } from '@/shared/config/env';
 import { server } from './server';
@@ -36,6 +36,23 @@ export async function slowDoubleClick(element: Element) {
   } finally {
     clock.mockRestore();
   }
+}
+
+/**
+ * From `start()` on, every GET whose path does not match `host` answers `ms` later (group MX, J6-5): the host's own read
+ * lands first and drops or remounts the component while the mutation's `onSettled` still awaits the other refetches, so
+ * a `mutate(vars, { onSuccess })` callback of that component is lost. The real mock handler answers after the delay.
+ */
+export function delayOtherReads(host: RegExp, ms = 800) {
+  let isOn = false;
+  server.use(
+    http.get(`${env.apiBaseUrl}/*`, async ({ request }) => {
+      if (isOn && !host.test(new URL(request.url).pathname)) await delay(ms);
+    }),
+  );
+  return () => {
+    isOn = true;
+  };
 }
 
 /**

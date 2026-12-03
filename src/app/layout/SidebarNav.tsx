@@ -110,13 +110,14 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
   const [registryToggle, setRegistryToggle] = useState<boolean | null>(null);
   const isRegistryOpen = registryToggle ?? isOnRegistry;
 
-  // One logout at a time (owner rule 2026-11-09); the spinner stays until the navigate on settle.
+  // One logout at a time (owner rule 2026-11-09); the spinner stays until the navigate on settle. The promise, not
+  // mutate's callbacks: the ended session makes the guard unmount this nav (to the login page with `from`) before the
+  // logout settles, and TanStack drops the callbacks of an unmounted observer; the plain login page drops that `from`,
+  // or the next user would land on this user's page (MX-6).
   const inFlight = useInFlight();
   const handleLogout = () =>
     inFlight.run(() =>
-      logout.mutateAsync(undefined, {
-        onSettled: () => void navigate(ROUTES.login, { replace: true }),
-      }),
+      logout.mutateAsync().finally(() => void navigate(ROUTES.login, { replace: true })),
     );
 
   return (

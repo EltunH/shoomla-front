@@ -15,7 +15,7 @@ import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
-import { holdRequests } from './requests';
+import { delayOtherReads, holdRequests } from './requests';
 import { server } from './server';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -131,6 +131,23 @@ describe('the row input (writer on one orchard)', () => {
     await waitFor(() => expect(puts[0]?.body).toEqual({ farmId: 'f1', normMilli: 450_000 }));
     expect(task('f1', 'Kölgələmə toru').norm).toBe(450);
     await waitFor(() => expect(normInput('Kölgələmə toru')).toHaveValue('450'));
+  });
+
+  // MX-2 (docs/inventory/drafts/mx-mutate-remount.md): every other read held, the new norm remounts the input (`key`);
+  // the saved toast still comes: on this page the task list (task-types + units) is the only read the save awaits, so
+  // the callback runs before the remount (green without a change; the audit's rank refuted).
+  test('MX-2: the saved toast comes when the task list refetch lands first', async () => {
+    const start = delayOtherReads(/\/v1\/(task-types|units)$/);
+    const { user } = await openTasks();
+    const input = await waitFor(() => normInput('Kölgələmə toru'));
+    await user.clear(input);
+    await user.type(input, '450');
+    start();
+    fireEvent.blur(input);
+    await waitFor(() => expect(normInput('Kölgələmə toru')).not.toBe(input));
+    expect(
+      await screen.findByText(t('registry.catalog.saved'), {}, { timeout: 5_000 }),
+    ).toBeInTheDocument();
   });
 
   test('S8-3: «1,5» + Enter on Budama sends normMilli 1500; the input reads «1,5»', async () => {

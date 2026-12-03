@@ -6,7 +6,7 @@ import i18n, { type ParseKeys } from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { db } from '@/mocks/db';
 import { renderApp, signInAs } from './renderApp';
-import { holdRequests, recordRequests, slowDoubleClick } from './requests';
+import { delayOtherReads, holdRequests, recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
 // Quba's base terms in the texts that carry them (owner Q128, S3 F1a1).
@@ -968,6 +968,32 @@ describe('S4 request buttons', () => {
       await screen.findByText(t('land.archived.restored', { name: 'Alma bağı · 2-ci kvartal' })),
     ).toBeInTheDocument();
     expect(patches).toHaveLength(1);
+  });
+
+  // MX-1 (docs/inventory/drafts/mx-mutate-remount.md): the parcel list lands before the other refetches the restore
+  // awaits, the row and its dialog leave the archive; the toast still comes.
+  test('MX-1: the restored toast comes when the archive list refetch lands first', async () => {
+    db.parcels.find((parcel) => parcel.id === 'f1k2')!.status = 'ARCHIVED';
+    const start = delayOtherReads(/\/v1\/parcels$/);
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(MODULE_PATHS.orchards);
+    await user.click(
+      await screen.findByText(t('land.archived.title', { count: 1, term: 'kvartal' })),
+    );
+    await user.click(screen.getByRole('button', { name: t('land.archived.restore') }));
+    const dialog = await screen.findByRole('dialog', {
+      name: t('land.archived.restoreTitle', { label: '2-ci kvartal' }),
+    });
+    start();
+    await user.click(within(dialog).getByRole('button', { name: t('land.archived.restore') }));
+    await waitFor(() => expect(screen.queryByTestId('archived-row')).toBeNull());
+    expect(
+      await screen.findByText(
+        t('land.archived.restored', { name: 'Alma bağı · 2-ci kvartal' }),
+        {},
+        { timeout: 5_000 },
+      ),
+    ).toBeInTheDocument();
   });
 
   test('RB-12, RB-13: the wizard save and «Razıyam» show the spinner and lock cancel while they run', async () => {

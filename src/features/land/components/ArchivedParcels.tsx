@@ -19,14 +19,12 @@ function RestoreButton({ parcel, label, name }: { parcel: Parcel; label: string;
   const { level2 } = useTerm(parcel.farmId);
   const update = useUpdateParcelMutation(parcel.farmId);
   const [isAsking, setAsking] = useState(false);
+  // The promise, not mutate's callbacks: the restored parcel leaves the archive list, which unmounts this button and its
+  // dialog before the other refetches end, and TanStack drops the callbacks of an unmounted observer (MX-1).
   const handleRestore = () =>
-    update.mutateAsync(
-      { parcel, body: { status: 'ACTIVE' } },
-      {
-        // The restored parcel leaves the archive list, which unmounts this button and its dialog.
-        onSuccess: () => toast.success(t('land.archived.restored', { name })),
-        onError: (error) => toast.error(t(errorMessageKey(error))),
-      },
+    update.mutateAsync({ parcel, body: { status: 'ACTIVE' } }).then(
+      () => toast.success(t('land.archived.restored', { name })),
+      (error: unknown) => toast.error(t(errorMessageKey(error))),
     );
   return (
     <>

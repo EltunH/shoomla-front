@@ -10,7 +10,7 @@ import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests, slowDoubleClick } from './requests';
+import { delayOtherReads, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // S3 B15b (docs/inventory/drafts/land-detail-cells-b15b.md, audit LND-06): the kvartal detail «Sahədəki materiallar ·
@@ -174,6 +174,28 @@ test('B-27: a part, then the whole record goes back; list and count from the nex
   expect(
     db.stockBatches.some((batch) => batch.source === 'FIELD' && batch.inStockMilli === 1_200_000),
   ).toBe(true);
+});
+
+// MX-5 (docs/inventory/drafts/mx-mutate-remount.md): the last record goes back whole while a row card is open (its
+// materials read is the second one the return awaits; without it the field-records read is the only one and the
+// toast came); the field-records read lands first, the block and its dialog go, the toast still comes.
+test('MX-5: the return toast comes when the last record leaves the block before the other refetches', async () => {
+  db.fieldMaterials = db.fieldMaterials.filter(
+    (item) => item.parcelId !== 'f1k1' || item.id === 'fm-2',
+  );
+  const start = delayOtherReads(/\/v1\/parcels\/f1k1\/field-records$/);
+  useFarmScopeStore.setState({ selection: 'f1' });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${ROUTES.parcel('f1k1')}?row=1`);
+  await user.click(await head(1));
+  await user.click(rowOf('Tros').getByRole('button', { name: 'Anbara qaytar' }));
+  const dialog = within(await screen.findByRole('dialog', { name: o('returnTitle') }));
+  start();
+  await user.click(dialog.getByRole('button', { name: o('returnConfirm') }));
+  await waitFor(() => expect(screen.queryByTestId('field-record')).toBeNull());
+  expect(
+    await screen.findByText(o('returnSaved', { qty: '1 200 metr' }), {}, { timeout: 5_000 }),
+  ).toBeVisible();
 });
 
 test('B-28: a double click on the confirm sends one return', async () => {

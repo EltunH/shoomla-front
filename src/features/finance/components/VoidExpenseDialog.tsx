@@ -72,40 +72,39 @@ export function VoidExpenseDialog({
   const inFlight = useInFlight();
   const confirm = () => {
     if (!isComplete || block) return;
-    return cancel.mutateAsync(
-      { row, reason: trimmed },
-      {
-        onSuccess: (record) => {
-          toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
-          if (record.taraReceiptId) setStaleOf(record.taraReceiptId);
-          else onClose();
-        },
-        onError: (error) => {
-          const found = blockOf(error);
-          if (found) {
-            setAnswered(found);
-            return;
-          }
-          const kassa = spentKassa(error);
-          if (kassa !== null) {
-            setSpent(kassa);
-            return;
-          }
-          if (isFieldRefusal(error) && error.field === 'reason') {
-            setIsRefused(true);
-            return;
-          }
-          // A sale whose load the Sahib closed (OQ2 §49 Y9): reopened first (409 `3.8.5-shipment`).
-          // Its tara moved since (owner Q628 a / Q630 a: 409 STOCK_INSUFFICIENT on `taraLines`): the return comes first.
-          const own =
-            isApiError(error) &&
-            (error.rule === SHIPMENT_CLOSED
-              ? 'shipmentClosed'
-              : error.field === 'taraLines' && 'taraMoved');
-          toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
-          // A second void (409 STALE_UPDATE) has nothing left to do here.
-          if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
-        },
+    // The promise, not mutate's callbacks: voiding the last row of a card that hides when empty (other income) unmounts
+    // this dialog before the other refetches end, and TanStack drops the callbacks of an unmounted observer (MX-4).
+    return cancel.mutateAsync({ row, reason: trimmed }).then(
+      (record) => {
+        toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
+        if (record.taraReceiptId) setStaleOf(record.taraReceiptId);
+        else onClose();
+      },
+      (error: unknown) => {
+        const found = blockOf(error);
+        if (found) {
+          setAnswered(found);
+          return;
+        }
+        const kassa = spentKassa(error);
+        if (kassa !== null) {
+          setSpent(kassa);
+          return;
+        }
+        if (isFieldRefusal(error) && error.field === 'reason') {
+          setIsRefused(true);
+          return;
+        }
+        // A sale whose load the Sahib closed (OQ2 §49 Y9): reopened first (409 `3.8.5-shipment`).
+        // Its tara moved since (owner Q628 a / Q630 a: 409 STOCK_INSUFFICIENT on `taraLines`): the return comes first.
+        const own =
+          isApiError(error) &&
+          (error.rule === SHIPMENT_CLOSED
+            ? 'shipmentClosed'
+            : error.field === 'taraLines' && 'taraMoved');
+        toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
+        // A second void (409 STALE_UPDATE) has nothing left to do here.
+        if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
       },
     );
   };
