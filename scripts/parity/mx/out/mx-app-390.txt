@@ -1,0 +1,13 @@
+MX-1 390 archive rows after: 0
+MX-1 390 restored toast: true
+MX-3 390 paid amount: 1200
+MX-3 390 Box Pak «Ödə» after: 0
+MX-3 390 dialog after: 0
+MX-3 390 saved toast: ÖD-005 — ödəniş qeyd olundu
+MX-4 390 other-income card after: 0
+MX-4 390 void toast: true
+MX-5 390 row card open: 1
+MX-5 390 field records after: 0
+MX-5 390 return toast: true
+MX-6 390 after logout: {"path":"/login","historyState":null}
+MX-6 390 aqronom lands on: /orchards

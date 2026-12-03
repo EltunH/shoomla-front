@@ -1058,7 +1058,9 @@ LG closes, before or between AG slices:
 After the J6-5 root cause (`51c88c7a`). Findings `scripts/parity/mx/FINDINGS.md`: 5 high + 1 medium sites. One builder
 after LGF: per site a red test that holds one refetch (model `contractBW8j6` «J6-5 the saved toast comes …»), then the
 toast / close / navigate from the `mutateAsync` promise; full vitest once; a small gate (one round, worker-medium, code +
-live on mock). Status: pending
+live on mock). Status: built 2026-12-04, group gate pending (`35364210`; inventory
+`docs/inventory/drafts/mx-mutate-remount.md`: MX-1, MX-3, MX-4, MX-6 confirmed and fixed, MX-5 confirmed only with a row
+card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests passed)
 
 ## Phase AG - Agronomy (Aqronomluq) (2026-12-03, group run order)
 
