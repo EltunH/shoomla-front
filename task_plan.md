@@ -1004,6 +1004,19 @@ the Audit log (Phase AU-L), then DS nits R2-1, R2-2.
   `docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md`, questions `docs/questions/ff.md`. Status: in_progress
 - Group gate (round 1 worker-medium, round 2 worker-deep, mock and real backend), push, wiki ingest. Status: pending
 
+## Phase LG - Audit log (Audit jurnalı, `/audit`) (2026-12-03, group run order)
+
+Owner 2026-12-03 (session prompt): Phase M map first, backend audit routes checked in the real repo and the real
+backend, then group run order (inventories + live prototype, one question file `docs/questions/lg.md`, slices, one group
+gate: round 1 worker-medium, round 2 worker-deep, mock and real backend), one push, wiki ingest. The backend requests go
+to backend document 2 (option C). Group name LG (the AU prefix is the older shell groups).
+
+- LG0 map `wiki/prototype/Audit Logic.md` (brief `scripts/parity/lg/MAP-BRIEF.md`; prototype P:2845-2900, modal
+  P:446-480, logic P:10120-10200, bindings P:17143-17152; backend `Shoomla Backend/src/modules/audit/`). Status: in_progress
+- Slices LG1.. cut from the map. Status: pending
+- Inventories, questions, build, group gate, push, wiki ingest. Status: pending
+- Backend document 2 part for Audit. Status: pending
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin

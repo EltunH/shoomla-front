@@ -106,6 +106,13 @@ current-season harvest lines: f4 / f5 have no season (`seedSeasons`, `src/mocks/
 against harvest, land history and season screens that 47 test files read for sezon@ / teskilat@; on f1 / f2 the harvest
 and journal figures are pinned by the finance and field-work tests. Both stay covered by tests «DS5-7, DS5-8 …» and the
 AN-343 note.
+DS gate R2-1 (closed in group FF, 2026-12-03, no seed added): an f2 Golden current-season harvest would make DS5-6 live,
+but what it shows is only the backend's rows as sent (two «Golden» rows, one per farm × variety id): DS5-6 is api-need
+AN-343 (the backend does not merge by name), so the live run could not show the prototype's merged row anyway, and the
+app part (rows by farm × variety as sent, order, first 7) is what the tests «DS5-5: the mock answers … by farm ×
+variety …» and «DS5-7, DS5-8 …» pin. The seed would move the f2
+harvest, Maya and season figures other tests pin, for no new evidence. Re-check DS5-6 live when the backend ships
+AN-343 (BR-115).
 
 ## Behaviour table
 

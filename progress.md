@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+**Group FF started (2026-12-03 evening). NEXT SESSION STARTS HERE.** task_plan «Phase FF». FF1 built: budget
+`3e2c4955` (app 741.0 KB; the pre-commit hook also took the task_plan Phase FF entry into that commit), code `ff01aeae`
+(Kassa «Təchizatçısız» line from `payableNoParty`, Q648 b; mock `payableExternal` + `payableNoParty`; alert
+`debt_due_today_in` balance branch on `balance < 0`, FF-h-1; tests ff1 8 + bf2b 5 seen red first; inventory
+`docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md`; questions `docs/questions/ff.md` Q674 a, Q675 a). DS nit R2-2
+closed in docs (`ds2-signals.md` «Measured on the real backend»); R2-1 (seed f2 Golden for DS5-6) next as FF2 if the test
+impact is small. Update 18:55: own live run done (`scripts/parity/ff/out/ff1-live.md`: B-rows pass on mock, real
+backend 422 on `/balances/summary` → no line; difference 1 amount alignment fixed `6512d632`, Menecer gap fixed with
+`display: contents` in the next commit, re-measured `ff1-rerun-contents.txt`); R2-1 closed in docs without a seed
+(`ds5-harvest-recent.md`, DS5-6 is api-need AN-343); e2e 42 / 42 (`scripts/parity/ff/out/e2e-pre-gate.txt`); FF gate
+round 1 started 18:53 (worker-medium, brief `scripts/parity/gates/ff/BRIEF.md`, report `docs/inventory/gates/ff-group.md`).
+Audit map LG0 done `511eb6af` (294 lines); questions `docs/questions/lg.md` Q676 .. Q679; LG1 .. LG4 inventories running
+(brief `scripts/parity/lg/INVENTORY-BRIEF.md`). Earlier: FF1 own live run (brief `scripts/parity/ff/LIVE-BRIEF.md`, out `scripts/parity/ff/out/`), Audit
+map LG0 (brief `scripts/parity/lg/MAP-BRIEF.md`, commit `docs(wiki): audit log prototype logic map`; group name LG, not
+AU). Then: e2e, FF group gate round 1 (worker-medium), push, wiki ingest; then Phase LG.
+
 **Group DS CLOSED and pushed; backend document 1 ready (2026-12-03). NEXT SESSION STARTS HERE.** DS gate round 2
 pass (`7d45b112`), pushed `2691255a..7d45b112` (pre-push 280 files / 4528 tests, e2e 42 / 42); wiki ingest
 `07b57e0b` and docs pushed (`395900cb`). Backend document 1 = `docs/backend/FINAL-2026-12.md` (BD1a + BD1b
