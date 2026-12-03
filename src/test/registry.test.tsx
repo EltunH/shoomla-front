@@ -12,7 +12,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
 import { cardLine, truncate } from '@/features/registry/partyFields';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests, slowDoubleClick } from './requests';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 const t = i18n.t.bind(i18n);
@@ -413,8 +413,12 @@ describe('S4 request buttons', () => {
       name: t('registry.toggleActive', { name }),
     });
     expect(toggle).not.toBeChecked();
+    // The answer is held until the busy state is seen (it used to rely on the mock answering after act's flush, which
+    // broke when the mock module graph changed in LG1).
+    const release = holdRequests('patch', '/v1/parties/:id');
     await slowDoubleClick(toggle);
     expect(toggle).toHaveAttribute('aria-busy', 'true');
+    release();
     expect(await screen.findByText(t('registry.toast.activated', { name }))).toBeInTheDocument();
     expect(patches).toHaveLength(1);
     await waitFor(() => expect(toggle).toBeEnabled());
