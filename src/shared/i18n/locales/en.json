@@ -5682,7 +5682,38 @@
     },
     "view": "View details",
     "detail": {
-      "title": "Audit entry details"
+      "title": "Audit entry details",
+      "record": "Entry",
+      "change": "Change — details",
+      "role": "Role",
+      "doc": "Document",
+      "reason": "Reason",
+      "rule": "Rule"
+    },
+    "refusals": {
+      "FORBIDDEN_SCOPE": "Attempt without permission — blocked"
+    },
+    "fields": {
+      "status": "Status",
+      "note": "Note",
+      "amount": "Amount",
+      "kind": "Kind",
+      "op": "Operation type",
+      "name": "Name",
+      "surname": "Surname",
+      "type": "Type",
+      "email": "Email",
+      "varietyId": "Variety",
+      "plantDate": "Planting date",
+      "taskTypeId": "Work type",
+      "businessDate": "Date",
+      "rowSpacingCm": "Row spacing",
+      "treeSpacingCm": "Tree spacing",
+      "farmId": "Orchard",
+      "productId": "Product",
+      "lastLoginAt": "Last sign-in",
+      "fileName": "File",
+      "rowCount": "Rows"
     },
     "actor": {
       "system": "System",

@@ -1,20 +1,27 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { CalendarX, Download, Lock, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { allowsToggle } from '@/features/auth';
+import { ExportDrawer } from '@/features/exports';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { farmScopeQuery } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Input, ListSkeleton, Modal, PageHeader } from '@/shared/ui';
+import { Button, ErrorState, Input, ListSkeleton, PageHeader } from '@/shared/ui';
 import {
   AUDIT_PAGE,
+  auditKeys,
   auditSearch,
   useAuditQuery,
   type AuditSort,
   type AuditSortKey,
 } from '../api/auditApi';
 import type { AuditEntry } from '../schemas';
-import { defaultWindow } from '../window';
+import { defaultWindow, instantOf } from '../window';
+import { AuditDetail } from './AuditDetail';
 import { AuditTable } from './AuditTable';
 
 // The bar's inputs (P:2850-2854): border `#e2e8f0`, radius 8, 12.5px.
@@ -45,6 +52,12 @@ export function AuditView() {
   // The head sort lives in the page: the filters and «× Təmizlə» keep it (LG2-11).
   const [sort, setSort] = useState<AuditSort | null>(null);
   const [detail, setDetail] = useState<AuditEntry | null>(null);
+  // The «Bax» of the open row, kept after the close: focus returns there once the card is gone (LG4-28).
+  const [view, setView] = useState<HTMLElement | null>(null);
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const access = useAccess();
+  const { farm, farmId } = useSelectedFarm();
+  const queryClient = useQueryClient();
   // The rows asked for (P:10178): 50, then 50 more per click; a new search starts at 50 again (P:17146), a date, the
   // sort and «× Təmizlə» keep them (P:17144, P:17145, live P).
   const [asked, setAsked] = useState({ q, rows: AUDIT_PAGE });
@@ -102,8 +115,8 @@ export function AuditView() {
         title={t('shell.nav.audit')}
         subtitle={t('audit.subtitle')}
         actions={
-          // P:16620: the export views show one green «İxrac»; its drawer is LG4.
-          <Button size="page">
+          // P:16620: the export views show one green «İxrac» (LG4-31).
+          <Button size="page" onClick={() => setIsExportOpen(true)}>
             <Download aria-hidden className="size-[15px]" />
             {t('audit.export')}
           </Button>
@@ -202,7 +215,15 @@ export function AuditView() {
           empty
         ) : (
           <>
-            <AuditTable rows={shown} sort={sort} onSort={sortBy} onOpen={setDetail} />
+            <AuditTable
+              rows={shown}
+              sort={sort}
+              onSort={sortBy}
+              onOpen={(row, opener) => {
+                setDetail(row);
+                setView(opener);
+              }}
+            />
             {isFetchNextPageError && !isFetchingNextPage ? (
               // The rows read stay; the failed page is offered again in the button's place.
               <div className="border-t border-divider p-4">
@@ -234,16 +255,30 @@ export function AuditView() {
           </>
         )}
       </section>
-      {/* «Audit qeydinin təfsilatı» (P:446-484): only × closes it (owner Q679 a); its parts are LG4. */}
-      <Modal
-        open={detail !== null}
-        onOpenChange={(open) => {
-          if (!open) setDetail(null);
-        }}
-        title={t('audit.detail.title')}
-        width="wide"
-        dismissible={false}
-      />
+      <AuditDetail row={detail} returnTo={view} onClose={() => setDetail(null)} />
+      {isExportOpen && (
+        <ExportDrawer
+          // No type asked: the drawer starts at `fin` (P:16620, P:14232-14233, live X).
+          initialType="fin"
+          farmName={farm?.name ?? null}
+          query={farmScopeQuery(farmId)}
+          // The journal file is the page's current filter (lg.md «sual olmayanlar», vault 3.15.3); the header orchard
+          // does not narrow it (Q678 a). A reversed range is sent as shown: the backend refuses it (count «—», B4-24).
+          typeQuery={{
+            audit: {
+              from: instantOf(range.from, 'start'),
+              to: instantOf(range.to, 'end'),
+              ...(q && { q }),
+            },
+          }}
+          seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}
+          onClose={() => {
+            setIsExportOpen(false);
+            // The file writes its own journal row (P:14284): the open journal reads it.
+            void queryClient.invalidateQueries({ queryKey: auditKeys.all });
+          }}
+        />
+      )}
     </>
   );
 }

@@ -230,11 +230,11 @@ test('B-3, B-5: `mayaiz` counts every split line of Xərc-izahat and writes one 
   }
 });
 
-test('B-6: `audit` keeps its need text and a disabled «İxrac et» (AN-174)', async () => {
+test('B-6: `cilame` keeps its need text and a disabled «İxrac et» (AN-175; `audit` is built in LG4)', async () => {
   const { drawer, type, user } = await openDrawer('sahib@shoomla.az');
-  await user.selectOptions(type, 'audit');
+  await user.selectOptions(type, 'cilame');
   expect(
-    drawer.getByText('Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir (AN-174).'),
+    drawer.getByText('Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir (AN-175).'),
   ).toBeVisible();
   expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
 });

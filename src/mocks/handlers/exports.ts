@@ -1,10 +1,14 @@
+import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import type { ModuleId } from '@/shared/config/routes';
+import { actorLabel, changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { todayIso } from '@/features/plantings';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
+import { logAudit } from '../audit';
 import { apiError, ok } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, seesMoney } from '../session';
+import { accountFromRequest, askedFarmId, guard, heldFarmsOf, seesMoney } from '../session';
+import { readerJournal } from './audit';
 import { defaultLevel, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
 import {
@@ -26,7 +30,7 @@ const v1 = `${env.apiBaseUrl}/v1`;
 
 // AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. `ziyan` (S3 B3, audit
 // F2-10), `anbar` (S3 B10a, AN-89), `fw` (S3 B20a, AN-144), `tabel` (S3 B20b, AN-164), `kvartal` (S3 B20c, AN-156)
-// and `fin` / `maya` / `mayaiz` (S3 FC3, AN-115) are mocked; `audit` and `cilame` answer 501 (AN-174, AN-175).
+// and `fin` / `maya` / `mayaiz` (S3 FC3, AN-115) and `audit` (LG4, AN-174) are mocked; `cilame` answers 501 (AN-175).
 /**
  * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
  * every type without money to every role, P:14231-14232); «Baxır» includes export (Müzakirə 1f), so on the farm the
@@ -106,6 +110,7 @@ const NAMES: Record<string, string> = {
   fw: 'sahe-isleri',
   anbar: 'anbar',
   tabel: 'davamiyyet-tabeli',
+  audit: 'audit',
 };
 const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
 /** The file text: a BOM, every value quoted, «;», CRLF, no line break after the last row (P:14280-14281, P:14317). */
@@ -115,7 +120,33 @@ export const csvText = (rows: readonly string[][]) =>
 export const formulaSafe = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
 const safeRow = (row: string[]) => row.map(formulaSafe);
 
+/**
+ * LG4 (AN-174): the audit journal file, the caller's journal in the page's filter (`from`, `to`, `q`; lg.md «sual
+ * olmayanlar», vault 3.15.3), newest first, worded as the journal shows it (P:14252: Kim, Modul, Əməliyyat, Dəyişiklik,
+ * Nə vaxt); the header orchard does not narrow it (Q678 a).
+ */
+function auditCsv(request: Request): Response | string[][] {
+  const journal = readerJournal(request);
+  if ('error' in journal) return journal.error;
+  const az = i18n.getFixedT('az');
+  const head = ['Kim', 'Modul', 'Əməliyyat', 'Dəyişiklik', 'Nə vaxt'];
+  const body = journal.rows.map((row) =>
+    [
+      actorLabel(row, az),
+      moduleLabel(row.sourceModule, az),
+      operationBadge(row.operation, az).label,
+      changeLine(row),
+      formatDateTime(row.occurredAt),
+    ].map(formulaSafe),
+  );
+  return [head, ...body];
+}
+
 function rowsOf(request: Request) {
+  if (params(request).get('type') === 'audit') {
+    const file = auditCsv(request);
+    return file instanceof Response ? { error: file } : { type: 'audit', rows: file };
+  }
   const scoped = heldFarmsOf(request);
   if (!scoped) return { error: outOfScope() };
   const type = params(request).get('type') ?? '';
@@ -180,10 +211,19 @@ export const exportHandlers = [
     if (result.error) return result.error;
     // The local day like `_todayIso()` (P:7977, gate G-9).
     const today = todayIso();
-    return ok({
-      fileName: `agri-${'name' in result ? result.name : (NAMES[result.type] ?? result.type)}-${today}.csv`,
-      content: csvText(result.rows),
-      rowCount: result.rows.length - 1,
-    });
+    const fileName = `agri-${'name' in result ? result.name : (NAMES[result.type] ?? result.type)}-${today}.csv`;
+    const rowCount = result.rows.length - 1;
+    const user = accountFromRequest(request);
+    // The audit file writes its own journal row «Hesabat · ixrac» (P:14284; the operation code is to come, AN-174).
+    if (result.type === 'audit' && user)
+      logAudit(user, {
+        sourceModule: 'report',
+        operation: 'audit_exported',
+        diff: [
+          { field: 'fileName', old: null, new: fileName },
+          { field: 'rowCount', old: null, new: rowCount },
+        ],
+      });
+    return ok({ fileName, content: csvText(result.rows), rowCount });
   }),
 ];

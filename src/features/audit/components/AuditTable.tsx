@@ -34,7 +34,8 @@ type AuditTableProps = {
   rows: AuditEntry[];
   sort: AuditSort | null;
   onSort: (key: AuditSortKey) => void;
-  onOpen: (row: AuditEntry) => void;
+  /** `view`: the row's «Bax», where focus returns when the detail closes (LG4-28). */
+  onOpen: (row: AuditEntry, view: HTMLElement | null) => void;
 };
 
 export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
@@ -84,7 +85,7 @@ export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
             return (
               <tr
                 key={row.id}
-                onClick={() => onOpen(row)}
+                onClick={(event) => onOpen(row, event.currentTarget.querySelector('button'))}
                 className="cursor-pointer border-t border-divider hover:bg-canvas"
               >
                 <td className="py-[10px] ps-5 pe-2">
@@ -125,7 +126,7 @@ export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
                     onClick={(event) => {
                       // The row's own click would open it a second time (P:10180).
                       event.stopPropagation();
-                      onOpen(row);
+                      onOpen(row, event.currentTarget);
                     }}
                     title={t('audit.view')}
                     aria-label={t('audit.view')}

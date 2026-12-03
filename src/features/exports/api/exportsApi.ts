@@ -13,7 +13,8 @@ export const EXPORT_TYPES = [
   { type: 'fw', money: false, need: 'AN-144', module: 'fieldWork' },
   { type: 'maya', money: true, need: 'AN-115', module: 'finance' },
   { type: 'mayaiz', money: true, need: 'AN-115', module: 'finance' },
-  { type: 'audit', money: true, need: 'AN-174', module: 'finance' },
+  // The journal readers (Q131 b, LG4-32); the money gate stays (P:14231).
+  { type: 'audit', money: true, need: 'AN-174', module: 'audit' },
   { type: 'anbar', money: false, need: 'AN-89', module: 'materials' },
   { type: 'cilame', money: false, need: 'AN-175', module: 'fieldWork' },
   { type: 'kvartal', money: false, need: 'AN-156', module: 'orchards' },
@@ -22,7 +23,7 @@ export const EXPORT_TYPES = [
 export type ExportType = (typeof EXPORT_TYPES)[number]['type'];
 /**
  * Types whose file the backend builds today (mocked): the rest show their need (S3 B3 `ziyan`, S3 B10a `anbar`, S3
- * B20a `fw`, S3 B20b `tabel`, S3 B20c `kvartal`, S3 FC3 `fin` / `maya` / `mayaiz`).
+ * B20a `fw`, S3 B20b `tabel`, S3 B20c `kvartal`, S3 FC3 `fin` / `maya` / `mayaiz`, LG4 `audit`).
  */
 export const BUILT_EXPORTS: readonly ExportType[] = [
   'ziyan',
@@ -30,6 +31,7 @@ export const BUILT_EXPORTS: readonly ExportType[] = [
   'fw',
   'maya',
   'mayaiz',
+  'audit',
   'anbar',
   'kvartal',
   'tabel',

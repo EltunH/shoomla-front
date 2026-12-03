@@ -1,8 +1,10 @@
+import type { TFunction } from 'i18next';
+import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/shared/lib/format';
 import type { AuditEntry } from './schemas';
 
 // «Köhnə → Yeni» (P:2881, map §5, §11): the backend sends the change raw (`diff[{field, old, new}]`, `docNo`, `reason`);
-// the app writes it on one line. Field words, units and names behind ids are LG4 (LG4-21 .. LG4-23); until then a value
-// is shown as sent (owner Q681 a; names behind ids AN-350).
+// the table writes it on one line as sent (owner Q681 a; names behind ids AN-350); the detail names what it can
+// (`detailParts`, LG4-17 .. LG4-23).
 
 /** A raw value as text: none «—», a text or number as is, anything else as JSON. */
 const valueText = (value: unknown) =>
@@ -25,4 +27,77 @@ export function changeLine(row: AuditEntry) {
   const reason = row.errorCode === null ? row.reason : null;
   const parts = [row.docNo, ...changes, reason].filter((part) => part !== null && part !== '');
   return parts.length ? parts.join(' · ') : '—';
+}
+
+/** The diff fields the app has a word for; any other is shown as sent (the field catalogue, AN-352). */
+const FIELD_KEYS = [
+  'status',
+  'note',
+  'amount',
+  'kind',
+  'op',
+  'name',
+  'surname',
+  'type',
+  'email',
+  'varietyId',
+  'plantDate',
+  'taskTypeId',
+  'businessDate',
+  'rowSpacingCm',
+  'treeSpacingCm',
+  'farmId',
+  'productId',
+  'lastLoginAt',
+  'fileName',
+  'rowCount',
+] as const;
+type FieldKey = (typeof FIELD_KEYS)[number];
+const isFieldKey = (value: string): value is FieldKey =>
+  (FIELD_KEYS as readonly string[]).includes(value);
+
+export type DetailPart = { key: string; value: string };
+
+/**
+ * «Dəyişiklik — təfərrüat» (P:10145-10168, map §7): `docNo` first as «Sənəd» (a refusal's text per `errorCode` in its
+ * place, LG4-24), then one part per diff field (a create its new value, else «old → new»; both empty: none), the
+ * `reason` as «Səbəb» (not a refusal's English one), the `rule` as «Qayda». Values the app can name are named (owner Q681
+ * a): a farm id of the reader, `…Cm` in metres, `amount` in ₼, a day or an instant as the app writes dates; the rest
+ * as sent (names behind ids AN-350, units and kinds AN-352).
+ */
+export function detailParts(
+  row: AuditEntry,
+  t: TFunction,
+  farms: readonly { id: string; name: string }[],
+): DetailPart[] {
+  const value = (field: string, raw: unknown) => {
+    if (typeof raw === 'number' && field.endsWith('Cm')) return `${formatNumber(raw / 100)} m`;
+    if (typeof raw === 'number' && field === 'amount') return formatMoney(raw);
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return formatDate(raw);
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/.test(raw))
+      return formatDateTime(raw);
+    return farms.find((farm) => farm.id === raw)?.name ?? valueText(raw);
+  };
+  const changes = row.diff
+    .filter((part) => part.old != null || part.new != null)
+    .map((part) => ({
+      key: isFieldKey(part.field) ? t(`audit.fields.${part.field}`) : part.field,
+      value:
+        part.old == null
+          ? value(part.field, part.new)
+          : `${value(part.field, part.old)} → ${value(part.field, part.new)}`,
+    }));
+  const refusal =
+    row.errorCode === null
+      ? null
+      : t(`audit.refusals.${row.errorCode}`, { defaultValue: row.errorCode });
+  return [
+    ...(row.docNo ? [{ key: t('audit.detail.doc'), value: row.docNo }] : []),
+    ...(refusal ? [{ key: t('audit.detail.doc'), value: refusal }] : []),
+    ...changes,
+    ...(row.reason && row.errorCode === null
+      ? [{ key: t('audit.detail.reason'), value: row.reason }]
+      : []),
+    ...(row.rule ? [{ key: t('audit.detail.rule'), value: row.rule }] : []),
+  ];
 }

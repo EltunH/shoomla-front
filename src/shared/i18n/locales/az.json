@@ -5682,7 +5682,38 @@
     },
     "view": "Ətraflı bax",
     "detail": {
-      "title": "Audit qeydinin təfsilatı"
+      "title": "Audit qeydinin təfsilatı",
+      "record": "Qeyd",
+      "change": "Dəyişiklik — təfərrüat",
+      "role": "Rol",
+      "doc": "Sənəd",
+      "reason": "Səbəb",
+      "rule": "Qayda"
+    },
+    "refusals": {
+      "FORBIDDEN_SCOPE": "İcazəsi olmayan əməliyyat cəhdi — bloklandı"
+    },
+    "fields": {
+      "status": "Status",
+      "note": "Qeyd",
+      "amount": "Məbləğ",
+      "kind": "Növ",
+      "op": "Əməliyyat növü",
+      "name": "Ad",
+      "surname": "Soyad",
+      "type": "Tip",
+      "email": "E-poçt",
+      "varietyId": "Sort",
+      "plantDate": "Əkin tarixi",
+      "taskTypeId": "İş növü",
+      "businessDate": "Tarix",
+      "rowSpacingCm": "Cərgə arası",
+      "treeSpacingCm": "Ağac arası",
+      "farmId": "Bağ",
+      "productId": "Məhsul",
+      "lastLoginAt": "Son giriş",
+      "fileName": "Fayl",
+      "rowCount": "Sətir sayı"
     },
     "actor": {
       "system": "Sistem",

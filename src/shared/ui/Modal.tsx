@@ -42,6 +42,8 @@ const WIDTHS = {
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
   // «Maaş uçotunun başlanğıc ayı» confirm (P:4043 `max-width:440px`).
   salaryStart: 'max-w-[440px]',
+  // «Audit qeydinin təfsilatı» (P:449 `max-width:880px` on every screen width).
+  audit: 'max-w-[880px]',
 } as const;
 
 /** The prototype widens a card with five or more children to min(880px, 92vw) from 960px up (L59). */
@@ -89,6 +91,8 @@ type ModalProps = {
   sections?: boolean;
   /** false: opening focuses the card itself, not its first field (a touch screen opens no keyboard, owner Q96 b). */
   focusField?: boolean;
+  /** Where focus goes on close (Radix `onCloseAutoFocus`); without it Radix focuses a `Dialog.Trigger`, here none. */
+  onCloseAutoFocus?: (event: Event) => void;
   children?: ReactNode;
 };
 
@@ -112,6 +116,7 @@ export function Modal({
   dismissible = true,
   sections = false,
   focusField = true,
+  onCloseAutoFocus,
   className,
   children,
 }: ModalProps) {
@@ -140,6 +145,7 @@ export function Modal({
               event.preventDefault();
               if (event.target instanceof HTMLElement) event.target.focus();
             }}
+            {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
             onInteractOutside={(event) => {
               if (!dismissible) event.preventDefault();
               else keepOpenOnToast(event);

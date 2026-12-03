@@ -250,12 +250,9 @@ test('J9-6 fin, maya, mayaiz, ziyan, fw and anbar stay on /exports?type= (pendin
   expect(files).toHaveLength(6);
 });
 
-test('J9-7 audit and cilame name their need; «İxrac et» stays off', async () => {
+test('J9-7 cilame names its need; «İxrac et» stays off (`audit` is built in LG4)', async () => {
   const view = await openDrawer('sahib@shoomla.az');
-  for (const [type, need] of [
-    ['audit', 'AN-174'],
-    ['cilame', 'AN-175'],
-  ] as const) {
+  for (const [type, need] of [['cilame', 'AN-175']] as const) {
     await view.user.selectOptions(typeBox(view.drawer), type);
     expect(
       view.drawer.getByText(

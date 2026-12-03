@@ -98,54 +98,68 @@ function matches(row: OrgAuditRow, q: string) {
   return text.includes(q.toLowerCase());
 }
 
-export const auditHandlers = [
-  http.get(`${v1}/audit`, async ({ request }) => {
-    const denied = await guard(request, READERS, { module: 'audit' });
-    if (denied) return denied;
-    const params = new URL(request.url).searchParams;
-    const failures = invalidFields(params);
-    if (failures.length)
-      return apiError(422, 'VALIDATION', 'Validation failed', { details: failures });
-    const fromText = params.get('from');
-    const toText = params.get('to');
-    // service :27-33: `to` defaults to now; a from after it (or still to come) is a range turned round.
-    const to = toText === null ? Date.now() : Date.parse(toText);
-    if (fromText !== null && Date.parse(fromText) > to)
-      return apiError(
+/**
+ * The caller's journal for the query's filter, sorted, before the page cut (the list and the audit export file, LG4);
+ * the caller's read right is checked before.
+ */
+export function readerJournal(request: Request): { error: Response } | { rows: OrgAuditRow[] } {
+  const params = new URL(request.url).searchParams;
+  const failures = invalidFields(params);
+  if (failures.length)
+    return { error: apiError(422, 'VALIDATION', 'Validation failed', { details: failures }) };
+  const fromText = params.get('from');
+  const toText = params.get('to');
+  // service :27-33: `to` defaults to now; a from after it (or still to come) is a range turned round.
+  const to = toText === null ? Date.now() : Date.parse(toText);
+  if (fromText !== null && Date.parse(fromText) > to)
+    return {
+      error: apiError(
         422,
         'VALIDATION',
         `The range is turned round: ${fromText} is after ${toText ?? 'now'}`,
         { rule: '3.15.5-range' },
-      );
-    // repo :40-41: the default window is the month before `to`.
-    const monthBefore = new Date(to);
-    monthBefore.setMonth(monthBefore.getMonth() - 1);
-    const from = fromText === null ? monthBefore.getTime() : Date.parse(fromText);
-    const modules = params.getAll('module');
-    const q = params.get('q');
-    const rejected = params.get('rejected');
-    const exact = (field: 'actorId' | 'operation' | 'farmId', value: string | null) =>
-      value === null ? () => true : (row: OrgAuditRow) => row[field] === value;
-    const user = accountFromRequest(request);
-    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    const rows = auditRows()
-      .filter(readableBy(user))
-      .filter((row) => {
-        const at = Date.parse(row.occurredAt);
-        return at >= from && at <= to;
-      })
-      .filter((row) => modules.length === 0 || modules.includes(row.sourceModule))
-      .filter(exact('actorId', params.get('actorId')))
-      .filter(exact('operation', params.get('operation')))
-      .filter(exact('farmId', params.get('farmId')))
-      .filter((row) => {
-        const entityId = params.get('entityId');
-        return entityId === null || row.sourceEntityId === entityId;
-      })
-      .filter((row) => rejected === null || (row.errorCode !== null) === (rejected === 'true'))
-      .filter((row) => q === null || matches(row, q))
-      // Before the page cut, as the backend request words it.
-      .sort(order(params.get('sort') as SortKey | null, params.get('dir')));
+      ),
+    };
+  // repo :40-41: the default window is the month before `to`.
+  const monthBefore = new Date(to);
+  monthBefore.setMonth(monthBefore.getMonth() - 1);
+  const from = fromText === null ? monthBefore.getTime() : Date.parse(fromText);
+  const modules = params.getAll('module');
+  const q = params.get('q');
+  const rejected = params.get('rejected');
+  const exact = (field: 'actorId' | 'operation' | 'farmId', value: string | null) =>
+    value === null ? () => true : (row: OrgAuditRow) => row[field] === value;
+  const user = accountFromRequest(request);
+  if (!user) return { error: apiError(401, 'UNAUTHORIZED', 'Not signed in') };
+  const rows = auditRows()
+    .filter(readableBy(user))
+    .filter((row) => {
+      const at = Date.parse(row.occurredAt);
+      return at >= from && at <= to;
+    })
+    .filter((row) => modules.length === 0 || modules.includes(row.sourceModule))
+    .filter(exact('actorId', params.get('actorId')))
+    .filter(exact('operation', params.get('operation')))
+    .filter(exact('farmId', params.get('farmId')))
+    .filter((row) => {
+      const entityId = params.get('entityId');
+      return entityId === null || row.sourceEntityId === entityId;
+    })
+    .filter((row) => rejected === null || (row.errorCode !== null) === (rejected === 'true'))
+    .filter((row) => q === null || matches(row, q))
+    // Before the page cut, as the backend request words it.
+    .sort(order(params.get('sort') as SortKey | null, params.get('dir')));
+  return { rows };
+}
+
+export const auditHandlers = [
+  http.get(`${v1}/audit`, async ({ request }) => {
+    const denied = await guard(request, READERS, { module: 'audit' });
+    if (denied) return denied;
+    const journal = readerJournal(request);
+    if ('error' in journal) return journal.error;
+    const { rows } = journal;
+    const params = new URL(request.url).searchParams;
     const page = Math.max(1, Number(params.get('page') ?? 1));
     const limit = Math.max(1, Number(params.get('limit') ?? 20));
     const start = (page - 1) * limit;

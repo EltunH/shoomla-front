@@ -55,7 +55,9 @@ export function ExportDrawer({
   const [type, setType] = useState<ExportType>(
     types.some((item) => item.type === initialType) ? initialType : (types[0]?.type ?? 'ziyan'),
   );
-  const query = { ...screenQuery, ...typeQuery?.[type] };
+  // The audit journal ignores the header orchard (owner Q678 a): no farm in its query, «bütün bağlar» in its hint.
+  const followsOrchard = type !== 'audit';
+  const query = { ...(followsOrchard && screenQuery), ...typeQuery?.[type] };
   const isBuilt = BUILT_EXPORTS.includes(type);
   const need = EXPORT_TYPES.find((item) => item.type === type)?.need ?? '';
   const preview = useQuery({
@@ -69,7 +71,10 @@ export function ExportDrawer({
   const inFlight = useInFlight();
   const hintOf = {
     type: t(`exports.types.${type}`, { term }),
-    scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
+    scope:
+      farmName && followsOrchard
+        ? t('exports.farmScope', { farm: farmName })
+        : t('exports.allFarms'),
   };
 
   const download = () =>
