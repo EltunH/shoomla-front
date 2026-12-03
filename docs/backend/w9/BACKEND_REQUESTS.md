@@ -1359,6 +1359,18 @@ the write (a snapshot label per diff field). Until then the app shows the raw va
 - Owner decision: Q681 a, R-25, rule 2026-11-30.
 - Source: `docs/inventory/drafts/lg2-audit-table.md` LG2-21 (and LG4-22).
 
+### BR-123 Audit journal: search by the words the journal shows
+
+The prototype finds a row by what the reader sees: the Azerbaijani module and operation words, the worded change and
+the «DD.MM.YYYY» time (P:10129, vault 3.15.8 #3). The backend `q` reads codes only (actor name, module code, operation
+code, diff JSON, role code; `audit_search_page`, repo :88-121): live `q=giriş` finds 0 rows, `q=login` 99
+(`scripts/parity/lg/out/lg3-audit-filters-paging-backend.txt`). Requested: `q` that also matches the shown labels (az
+and en) and the shown date, or a label → code list the frontend can expand into `q`. The 3-character minimum stays;
+the app sends `q` only from three letters or digits in a row and shows a hint otherwise (owner Q676 a).
+
+- Owner decision: Q676 a.
+- Source: `docs/inventory/drafts/lg3-audit-filters-paging.md` LG3-2, AN-351.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1495,3 +1507,4 @@ them without the backend.
 | BR-120 | Audit journal column sort                       | lg.md decision, Q682 a             |
 | BR-121 | Audit journal finance record kind               | rule 2026-11-30                    |
 | BR-122 | Audit journal names behind ids in a change      | Q681 a, R-25, rule 2026-11-30      |
+| BR-123 | Audit journal search by the shown words         | Q676 a                             |

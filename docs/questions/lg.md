@@ -35,7 +35,8 @@ Mənbə: xəritə §3, §11; vault 3.15.8 #3
 - b) yalnız yüklənmiş sətirlər arasında brauzerdə axtar (səhifələnən siyahıda natamam nəticə).
 - Tövsiyəm: a (nəticə bütün jurnaldan olur; b yalnız görünən 50 sətri tapır) [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (LG3, 2026-12-03: `q` yalnız ardıcıl 3 hərf / rəqəmdən göndərilir, azında sahənin altında ipucu; etiketlə
+  axtarış AN-351 / BR-123)
 
 Cavab:
 

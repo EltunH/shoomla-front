@@ -1019,6 +1019,10 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
 - LG2 journal table: heads and sort (`sort` / `dir`, Q682 a, BR-120), cells, code words (Q683 a), badge, change line,
   «Bax», detail shell, 390 layout (`docs/inventory/drafts/lg2-audit-table.md`). Status: built 2026-12-03, group gate
   pending (bf4853da budget, aebefe18)
+- LG3 search (`q` from three letters or digits, hint, Q676 a, AN-351 / BR-123), date range, «Aralıq tərsdir»,
+  «× Təmizlə», paging «Daha {n} göstər ({rest} qalıb)» with the rows asked for kept
+  (`docs/inventory/drafts/lg3-audit-filters-paging.md`). Status: built 2026-12-03, group gate pending (348eb433 budget,
+  630a4759)
 - Inventories, questions, build, group gate, push, wiki ingest. Status: pending
 - Backend document 2 part for Audit. Status: pending
 
