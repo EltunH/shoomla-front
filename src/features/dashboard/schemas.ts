@@ -31,3 +31,41 @@ export const dashboardSummarySchema = z.object({
 }) satisfies z.ZodType<ApiSchemas['DashboardSummaryResponseDTO']>;
 
 export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;
+
+/**
+ * `GET /v1/dashboard/signals?farmId=<uuid>|all&belowNormDays=0|1|7|30` (openapi:32299, DTO
+ * `dashboard-signals-response.dto.ts`): the strip S1 .. S5 (DS2). `attendanceMonth` only for a reader of the tabel.
+ */
+export const dashboardSignalsSchema = z.object({
+  overdueReceivables: z.object({
+    on: z.boolean(),
+    partyCount: z.number().int(),
+    amountOpen: money,
+  }),
+  belowNorm: z.object({ on: z.boolean(), count: z.number().int(), days: z.number().int() }),
+  serviceDue: z.object({ on: z.boolean(), machineCount: z.number().int() }),
+  employeeDebt: z.object({
+    on: z.boolean(),
+    amount: money,
+    employeeCount: z.number().int(),
+    wageRowCount: z.number().int(),
+  }),
+  attendanceMonth: z
+    .object({
+      month: z.string().nullable(),
+      workerDays: z.number().int(),
+      crewHeadDays: z.number().int(),
+      staffDays: z.number().int(),
+    })
+    .optional(),
+}) satisfies z.ZodType<ApiSchemas['DashboardSignalsResponseDTO']>;
+
+export type DashboardSignals = z.infer<typeof dashboardSignalsSchema>;
+
+/**
+ * `GET /v1/finance/payroll-today` (openapi `PayrollTodayResponseDTO`), only what S0 reads: whether a wage group is due
+ * on the farm's today (`wages[].today`, P:9264). Its total, group count and names are not fields (AN-335).
+ */
+export const payrollTodayFlagsSchema = z.object({
+  wages: z.array(z.object({ today: z.boolean() })),
+});

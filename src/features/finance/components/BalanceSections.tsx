@@ -60,10 +60,12 @@ export function BalanceSections({
       onClick={() => {
         setSection(id);
         // The link's section is a starting point only: another pick drops it, so a reload does not reopen it.
-        if (params.has('section')) {
+        if (params.has('section') || params.has('type')) {
           setParams(
             (current) => {
               current.delete('section');
+              // The dashboard's «İşçilərə borc» type filter belongs to the linked section (DS2-14).
+              current.delete('type');
               return current;
             },
             { replace: true },

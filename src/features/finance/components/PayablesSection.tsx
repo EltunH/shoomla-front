@@ -1,10 +1,12 @@
 import { ArrowUpRight, CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalancesQuery } from '../api/useFinanceQueries';
+import { balancePartyTypeSchema } from '../schemas';
 import type { BalancePartyType } from '../types';
 import { LateChip, PayButton, SECTION_CARD, TypeChip } from './BalanceBits';
 import { OpeningBalanceButton } from './OpeningBalanceDialog';
@@ -22,7 +24,24 @@ const SEPARATOR = <span aria-hidden className="mx-0.5 h-[18px] w-px bg-border" /
  */
 export function PayablesSection({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const [type, setType] = useState<BalancePartyType | null>(null);
+  // The dashboard's «İşçilərə borc» link starts on the «İşçi / briqada» type (`apType`, P:14373; DS2-14); like the
+  // section, a starting point only: another pick drops it from the link.
+  const [params, setParams] = useSearchParams();
+  const [type, setType] = useState<BalancePartyType | null>(
+    () => balancePartyTypeSchema.safeParse(params.get('type')).data ?? null,
+  );
+  const pickType = (next: BalancePartyType | null) => {
+    setType(next);
+    if (params.has('type')) {
+      setParams(
+        (current) => {
+          current.delete('type');
+          return current;
+        },
+        { replace: true },
+      );
+    }
+  };
   const [sort, setSort] = useState<'amount' | 'date'>('amount');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -50,7 +69,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
             key={item ?? 'all'}
             type="button"
             aria-pressed={type === item}
-            onClick={() => setType(item)}
+            onClick={() => pickType(item)}
             className={cn(
               FILTER_CHIP,
               type === item

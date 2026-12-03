@@ -204,6 +204,25 @@
       "profit": "Mənfəət",
       "profitYear": "Mənfəət — {{year}}",
       "profitSub": "gəlir − xərc · təsdiqlənmiş"
+    },
+    "signals": {
+      "region": "Siqnallar",
+      "none": "yoxdur",
+      "payday": "BU GÜN işçi ödəniş günüdür",
+      "paydayValue": "{{amount}} · {{count}} kateqoriya/briqada — «Bu gün» bölməsində «Ödə»",
+      "employeeDebt": "İşçilərə borc",
+      "employeeDebtValue": "{{amount}} · {{count}} nəfər/briqada",
+      "overdue": "Gecikmiş alacaq — nisyə",
+      "overdueValue": "{{amount}} · {{count}} tərəf",
+      "belowNorm": "Norma altı işlər",
+      "belowNormToday": "Norma altı işlər — bu gün",
+      "belowNormDays": "Norma altı işlər — son {{days}} gün",
+      "belowNormValue": "{{count}} qeyd",
+      "serviceDue": "Baxım vaxtı çatan texnika",
+      "serviceDueValue": "{{count}} maşın",
+      "attendance": "Davamiyyət — cari ay",
+      "attendanceValue": "{{total}} işçi-gün · günəmuzd {{crew}} · aylıq {{staff}}",
+      "attendanceNone": "bu ay hələ qeyd yoxdur"
     }
   },
   "registry": {

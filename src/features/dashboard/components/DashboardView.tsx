@@ -7,6 +7,7 @@ import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { Button, PageHeader } from '@/shared/ui';
 import { HeroCards } from './HeroCards';
+import { SignalStrip } from './SignalStrip';
 
 /**
  * İdarə paneli `/` (map `wiki/prototype/Dashboard Logic.md`): the page head with «İxrac» (P:262-283, P:16620), then the
@@ -33,7 +34,7 @@ export function DashboardView() {
         }
       />
       <HeroCards farmId={farmId} />
-      {/* DS2: the signal strip (map §3). */}
+      <SignalStrip farmId={farmId} />
       {/* DS3: «Borclar» and the year cards (map §4, §5). */}
       {/* DS4: «Gəlir və xərc» chart (map §6). */}
       {/* DS5: «Bu mövsüm yığım» and «Son əməliyyatlar» (map §7, §8). */}

@@ -1,12 +1,58 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest, farmScopeQuery, signalOption, type ApiQuery } from '@/shared/api';
-import { dashboardSummarySchema } from '../schemas';
+import {
+  dashboardSignalsSchema,
+  dashboardSummarySchema,
+  payrollTodayFlagsSchema,
+} from '../schemas';
 
 // The five blocks load on their own (vault `3.14-dashboard.md:191` №1): one query per route, DS2 .. DS5 add theirs here.
 export const dashboardKeys = {
   all: ['dashboard'] as const,
   summary: (farmId: string | null) => [...dashboardKeys.all, 'summary', farmId] as const,
+  signals: (farmId: string | null, belowNormDays: number | null) =>
+    [...dashboardKeys.all, 'signals', farmId, belowNormDays] as const,
+  payrollToday: (farmId: string | null) => [...dashboardKeys.all, 'payrollToday', farmId] as const,
 };
+
+/**
+ * `GET /v1/dashboard/signals`: the window is the farm's own below-norm setting (the alerts' period, map §3 S3); none
+ * under «Bütün bağlar» or before the setting is read, so the backend's default 7 holds (BR-92). The window is in the
+ * key: a pick on Xəbərdarlıqlar reads the strip again. `enabled` waits for the setting so one read is sent.
+ */
+export function useDashboardSignalsQuery(
+  farmId: string | null,
+  belowNormDays: number | null,
+  enabled: boolean,
+) {
+  return useQuery({
+    enabled,
+    queryKey: dashboardKeys.signals(farmId, belowNormDays),
+    queryFn: ({ signal }) =>
+      apiRequest('/dashboard/signals', dashboardSignalsSchema, {
+        // The farm setting is typed a number (its own schema); the alerts' reads send it the same way.
+        query: {
+          ...farmScopeQuery(farmId),
+          ...(belowNormDays === null ? {} : { belowNormDays }),
+        },
+        ...signalOption(signal),
+      }),
+    staleTime: 0,
+  });
+}
+
+/** `GET /v1/finance/payroll-today` for S0: is a wage due on the farm's today (P:9264-9265, map §3 S0). */
+export function usePayrollTodayFlagsQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: dashboardKeys.payrollToday(farmId),
+    queryFn: ({ signal }) =>
+      apiRequest('/finance/payroll-today', payrollTodayFlagsSchema, {
+        query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/finance/payroll-today', 'get'>,
+        ...signalOption(signal),
+      }),
+    staleTime: 0,
+  });
+}
 
 /**
  * `GET /v1/dashboard/summary` for the header farm, `all` under «Bütün bağlar». Every figure comes from other modules'

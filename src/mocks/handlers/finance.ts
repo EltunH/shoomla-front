@@ -648,7 +648,7 @@ export function nisyeRows(farmIds: string[]) {
 }
 
 /** The monthly employees of the farms with a non-zero balance (the mock books them as ledger parties, AN-126). */
-function employeeBalanceRows(farmIds: string[]) {
+export function employeeBalanceRows(farmIds: string[]) {
   const rows = balanceRows(farmIds);
   return EMPLOYEES.filter((person) => farmIds.includes(person.farmId))
     .flatMap((person) => {

@@ -204,6 +204,25 @@
       "profit": "Profit",
       "profitYear": "Profit — {{year}}",
       "profitSub": "income − expense · confirmed"
+    },
+    "signals": {
+      "region": "Signals",
+      "none": "none",
+      "payday": "TODAY is the workers’ pay day",
+      "paydayValue": "{{amount}} · {{count}} categories/crews — «Pay» in the «Today» section",
+      "employeeDebt": "Owed to workers",
+      "employeeDebtValue": "{{amount}} · {{count}} people/crews",
+      "overdue": "Overdue receivable — credit",
+      "overdueValue": "{{amount}} · {{count}} parties",
+      "belowNorm": "Work below the norm",
+      "belowNormToday": "Work below the norm — today",
+      "belowNormDays": "Work below the norm — last {{days}} days",
+      "belowNormValue": "{{count}} records",
+      "serviceDue": "Machines due a service",
+      "serviceDueValue": "{{count}} machines",
+      "attendance": "Attendance — this month",
+      "attendanceValue": "{{total}} worker-days · day-paid {{crew}} · monthly {{staff}}",
+      "attendanceNone": "no records this month yet"
     }
   },
   "registry": {

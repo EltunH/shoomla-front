@@ -33,6 +33,14 @@ const arrivalSchema = z.object({ openEntry: z.object({ id: z.string(), farmId: z
 const attendanceArrivalSchema = z.object({
   openAttendance: z.object({ farmId: z.string(), day: z.string().nullable() }),
 });
+/**
+ * The navigation state of a dashboard signal (DS2): S3 opens the journal with the «Norma altı» status
+ * (`fwStatusFilter '__norm'`, P:14375), S5 the tabel on the backend's month (`davAy`, P:14377; null: this month).
+ */
+const signalArrivalSchema = z.union([
+  z.object({ journalStatus: z.literal('BELOW_NORM') }),
+  z.object({ attendanceMonth: z.string().nullable() }),
+]);
 
 /**
  * A line's detail, read by id (`GET /v1/work-entries/{id}`): from the attendance sheet, which knows only the id, and
@@ -396,6 +404,23 @@ export function FieldWorkView() {
     });
     void navigate({ search: location.search }, { replace: true, state: null });
   }, [attendanceDay, location.search, navigate, setJournalView]);
+  // A dashboard signal arrives with its journal status or tabel month (DS2), read once like the alerts' arrival.
+  const signalArrival = signalArrivalSchema.safeParse(location.state).data;
+  const arrivalStatus =
+    signalArrival && 'journalStatus' in signalArrival ? signalArrival.journalStatus : undefined;
+  const arrivalMonth =
+    signalArrival && 'attendanceMonth' in signalArrival ? signalArrival.attendanceMonth : undefined;
+  useEffect(() => {
+    if (arrivalStatus === undefined && arrivalMonth === undefined) return;
+    // The other filters stay (the prototype sets only the status); read at arrival, not as a dependency.
+    const { filters } = useJournalViewStore.getState().view ?? defaultJournalView();
+    setJournalView(
+      arrivalStatus
+        ? { tab: 'journal', filters: { ...filters, status: arrivalStatus } }
+        : { tab: 'attendance', attendance: { day: null, month: arrivalMonth ?? null } },
+    );
+    void navigate({ search: location.search }, { replace: true, state: null });
+  }, [arrivalStatus, arrivalMonth, location.search, navigate, setJournalView]);
   const canPlan = permissions.canPlan;
   // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
   const isViewOnly =
