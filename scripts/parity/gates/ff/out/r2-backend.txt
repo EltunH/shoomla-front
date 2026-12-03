@@ -1,0 +1,14 @@
+(lock wait 0 s)
+R card: Verəcək — kənar —
+R 1280 rows: {"rows":["DS3 Təchizatçı | Təchizatçı | 800 ₼ | right 1156.2 | visibleBtn Ödə"],"line":null,"emptyText":false,"chips":["Hamısı*","Təchizatçı","Məbləğ ↓*","Tarix ↓"]}
+R 1280 line count: 0
+R 1280 error boundary: 0
+R 1280 overflow: 0
+R 390 rows: {"rows":["DS3 Təchizatçı | Təchizatçı | 800 ₼ | right 282.2 | visibleBtn Ödə"],"line":null,"emptyText":false,"chips":["Hamısı*","Təchizatçı","Məbləğ ↓*","Tarix ↓"]}
+R 390 line count: 0
+R 390 error boundary: 0
+R 390 overflow: 0
+R url: http://localhost:5180/finance?tab=cash
+R summary reads: ["422 /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed (uuid is expected)\",\"requestId\":\"7d0b8137-99c8-4a6c-acd9-e710b8845485\"}}","422 /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed (uuid is expected)\",\"requestId\":\"b2a48a7e-2785-4b8c-81a3-b1be633704d8\"}}","422 /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed (uuid is expected)\",\"requestId\":\"72223d61-e457-447b-ad3e-08d82e2ed90f\"}}"]
+R /v1>=400: ["422 POST /v1/auth/refresh","422 GET /v1/balances/summary","422 GET /v1/balances/summary","422 GET /v1/balances/today","404 GET /v1/balances/wages/categories","422 GET /v1/balances/summary"]
+R console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

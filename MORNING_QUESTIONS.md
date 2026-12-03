@@ -4650,3 +4650,13 @@ Mənbə: `ds4-income-expense-chart.md` DS4-9 (build zamanı çıxdı)
 - Built: a, DS4 (`911269b1`)
 
 Cavab:
+
+### Q674 .. Q684 - FF və LG qrupları (2026-12-03)
+
+Tam mətn qrup fayllarındadır (cavab orada yazılır):
+
+- `docs/questions/ff.md`: Q674 (İdarə paneli «Verəcək» təchizatçısız borcu saysın? Default a, Tövsiyəm b), Q675
+  («Təchizatçısız» sətrinin yeri, a), Q684 («Bütün bağlar»da bir sətir və ya hər bağa bir sətir? Default a, Tövsiyəm b).
+  Built: hamısı a (FF1).
+- `docs/questions/lg.md`: Q676 .. Q683 (Audit jurnalı: axtarış, süzgəclər, bağ seçimi, modalın bağlanması, səhifələmə,
+  dəyişiklik mətni, sıralama, modul adları). Built: hələ qurulmayıb (LG qrupu).

@@ -5,7 +5,7 @@ xəbərdarlıqda balans işarəsi (FF-h-1). İnventar `docs/inventory/drafts/ff1
 
 Necə cavablamalı:
 
-- «Cavab:» sətrinə hərf (a / b / c) və ya öz sözünüz. Boş qalan sual = «Tövsiyəm» qəbul olunub.
+- «Cavab:» sətrinə hərf (a / b / c) və ya öz sözünüz. Boş qalan sual = «Tövsiyəm» qəbul olunub; «Tövsiyəm» «Built»dən fərqlidirsə (məs. Q674, Q684, Q678, Q679), ona ayrıca fix slice açılır.
 - Builder cavab gözləmir: hər sual «Default» ilə qurulur; fərqli cavab üçün ayrıca fix slice açılır.
 
 Mənbələrin cavab verdiyi və sual olmayanlar: xəbərdarlıqda balans yalnız mənfi olanda (tərəf bağa borcludur) mütləq
