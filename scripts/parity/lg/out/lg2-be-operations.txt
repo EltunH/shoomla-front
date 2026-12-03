@@ -1,0 +1,203 @@
+codes 154
+agro_task_created
+agro_task_done
+attendance_day_approved
+attendance_day_recorded
+attendance_day_updated
+attendance_exported
+cash_counted
+cash_operation_recorded
+cash_operation_voided
+custom_role_created
+custom_role_deleted
+custom_role_updated
+damage_recorded
+damage_voided
+disposal_recorded
+employee_cash_permission_changed
+employee_created
+employee_deleted
+employee_imported
+employee_updated
+farm_created
+farm_settings_updated
+farm_updated
+fin_category_created
+fin_category_deleted
+fin_category_updated
+fin_event_recorded
+fin_event_voided
+fuel_count_recorded
+fuel_issue_recorded
+fuel_purchase_recorded
+fuel_purchase_voided
+fuel_return_recorded
+fuel_tank_created
+fuel_tank_deleted
+fuel_tank_updated
+initial_investment_changed
+irrigation_log_cancelled
+irrigation_log_created
+irrigation_plan_archived
+irrigation_plan_created
+irrigation_plan_ended
+lake_archived
+lake_created
+lake_deleted
+lake_restored
+lake_updated
+lease_register_exported
+loss_deleted
+loss_filled
+loss_reason_created
+loss_reason_deleted
+loss_reason_updated
+loss_recorded
+loss_reopened
+lot_recorded
+machine_created
+machine_deleted
+machine_serviced
+machine_type_created
+machine_updated
+material_created
+material_deleted
+material_updated
+maya_forecast_set
+opening_balance_imported
+opening_balance_recorded
+opening_balance_voided
+opening_stock_imported
+organization_created
+organization_farm_limit_changed
+organization_status_changed
+parcel_bearing_year_changed
+parcel_created
+parcel_deleted
+parcel_renumbered
+parcel_tenure_created
+parcel_tenure_updated
+parcel_updated
+parcels_exported
+party_created
+party_deleted
+party_imported
+party_updated
+payment_recorded
+payment_voided
+period_lock_delegated
+period_lock_notice_seen
+period_lock_undelegated
+period_locked
+period_unlocked
+planting_carved
+planting_created
+planting_deleted
+planting_updated
+platform_invite_reissued
+price_set
+product_category_created
+product_created
+product_deleted
+product_updated
+purchase_created
+purchase_voided
+role_permissions_changed
+salary_booked
+salary_start_set
+sale_recorded
+season_closed
+season_dates_changed
+season_harvest_done_cleared
+season_harvest_done_marked
+season_opened
+season_reopened
+seedlings_issued
+seedlings_returned
+shipment_closed
+shipment_reminder_set
+shipment_reopened
+stocktake_recorded
+tara_move_recorded
+tara_type_created
+tara_type_created_by_transfer
+tara_type_deleted
+tara_type_updated
+task_type_created
+task_type_deleted
+task_type_updated
+trees_moved
+unit_created
+unit_deleted
+unit_merged
+unit_org_level
+unit_updated
+user_activated
+user_cash_permission_changed
+user_created
+user_deactivated
+user_invite_resent
+user_reset_requested
+user_unlocked
+user_updated
+variety_created
+variety_deleted
+variety_updated
+work_entry_cancelled
+work_entry_completed
+work_entry_phi_flagged
+work_entry_phi_reopened
+work_entry_phi_resolved
+work_entry_planned
+work_entry_water_set
+worker_category_created
+worker_category_deleted
+worker_category_updated
+
+suffixes
+created 27
+updated 22
+deleted 18
+recorded 16
+changed 8
+voided 7
+set 5
+imported 4
+reopened 4
+exported 3
+cancelled 2
+archived 2
+unlocked 2
+closed 2
+done 1
+approved 1
+counted 1
+ended 1
+restored 1
+filled 1
+serviced 1
+renumbered 1
+delegated 1
+seen 1
+undelegated 1
+locked 1
+carved 1
+reissued 1
+booked 1
+cleared 1
+marked 1
+opened 1
+issued 1
+returned 1
+transfer 1
+moved 1
+merged 1
+level 1
+activated 1
+deactivated 1
+resent 1
+requested 1
+completed 1
+flagged 1
+resolved 1
+planned 1

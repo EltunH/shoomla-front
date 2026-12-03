@@ -1016,6 +1016,9 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
 - Slices LG1.. cut from the map. Status: in_progress
 - LG1 route, roles, page head, filter bar (static), count, empty / failed states, shared `/v1/audit` mock
   (`docs/inventory/drafts/lg1-audit-shell.md`). Status: built 2026-12-03, group gate pending (1d65d72d budget, 5724c829)
+- LG2 journal table: heads and sort (`sort` / `dir`, Q682 a, BR-120), cells, code words (Q683 a), badge, change line,
+  «Bax», detail shell, 390 layout (`docs/inventory/drafts/lg2-audit-table.md`). Status: built 2026-12-03, group gate
+  pending (bf4853da budget, aebefe18)
 - Inventories, questions, build, group gate, push, wiki ingest. Status: pending
 - Backend document 2 part for Audit. Status: pending
 

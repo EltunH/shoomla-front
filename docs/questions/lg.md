@@ -106,7 +106,7 @@ Mənbə: `lg4-audit-detail-export.md` LG4-22, LG4-23
 - c) belə sahələr backend adları göndərənə qədər göstərilməsin.
 - Tövsiyəm: a (məlumat itmir, oxunan hissə oxunur) [Subyektiv].
 - Default: a
-- Built: -
+- Built: a qismən (LG2, 2026-12-03: cədvəlin «Köhnə → Yeni» sətrində id və xam dəyər olduğu kimi; adlandırma LG4-də)
 
 Cavab:
 
@@ -124,7 +124,7 @@ Mənbə: `lg2-audit-table.md` LG2-7
 - c) a kimi, üstəlik BR backend-dən etiketə görə sıralama da istəsin.
 - Tövsiyəm: a (xəbərdarlıqlardakı `seen` presedenti, `src/mocks/contractDrift.ts:30-36`) [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (LG2, 2026-12-03: `sort` / `dir` göndərilir, mock cavab verir; real backend 422 → siyahı xətası; BR-120)
 
 Cavab:
 
@@ -138,6 +138,6 @@ Mənbə: `lg2-audit-table.md` (Modul sütunu)
 - b) `tenure` «İcarə», `platform` «Sistem», tanınmayan kod «—».
 - Tövsiyəm: a [Subyektiv].
 - Default: a
-- Built: -
+- Built: a (LG2, 2026-12-03)
 
 Cavab:

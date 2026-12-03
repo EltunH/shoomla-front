@@ -1326,6 +1326,39 @@ modules, 3.15.4 rule 7, W10 S3), capped like `total` (`totalAllCapped` when it s
 - Owner decision: `docs/questions/lg.md` «sual olmayanlar» (the count stays), rule 2026-11-30 (frontend logic first).
 - Source: `docs/inventory/drafts/lg1-audit-shell.md` LG1-24.
 
+### BR-120 Audit journal: column sort
+
+The «Audit jurnalı» table sorts by its heads «Kim», «Nə vaxt», «Modul», «Əməliyyat» (P:10172-10176): a click sorts the
+whole filtered journal ascending, a second click descending (P:9025-9031), and then the page is cut. `GET /v1/audit`
+always answers newest first (`audit.repo.ts:76`) and refuses an undeclared query key with 422
+(`app.module.ts:122-123`), so on today's backend a head click shows the list error. Requested on `GET /v1/audit`:
+`sort` = `occurredAt` | `actorName` | `sourceModule` | `operation` and `dir` = `asc` | `desc` (default `occurredAt`
+`desc`), applied before the page cut, ties by `occurred_at DESC, id DESC`. `sourceModule` and `operation` sort by the
+stored code (owner Q682 a; the prototype ordered by the Azerbaijani label). The app sends both keys today.
+
+- Owner decision: `docs/questions/lg.md` «sual olmayanlar» (the sort stays), Q682 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/lg2-audit-table.md` LG2-7.
+
+### BR-121 Audit journal: the finance record kind
+
+The prototype names a finance row by its record kind in «Modul»: Gəlir, Məsrəf, Sərmayə, Kassa & Balanslar, Maliyyə,
+Maya, Ziyan (map §9, P:16317). The backend writes one `finance` code, and `fin_event_recorded` does not say the kind,
+so every finance row reads «Maliyyə». Requested on each `finance` row of `GET /v1/audit`: the record kind (a sub-module
+such as `finance:income`, or a `kind` field: income, expense, capital, cash, cost, damage).
+
+- Owner decision: rule 2026-11-30 (frontend logic first).
+- Source: `docs/inventory/drafts/lg2-audit-table.md` LG2-17.
+
+### BR-122 Audit journal: names behind the ids in a change
+
+The prototype's change line names what changed («ödəyən: Elçin Şəfa · kassa: Quba Bağı», map §5). The backend stores
+raw ids in `diff` (live `parcel_created` `productId` uuid, `lg0-backend.txt` :18); a name looked up later is lost when
+the record is renamed or deleted (R-25). Requested on each `GET /v1/audit` row: the display name of each id value as at
+the write (a snapshot label per diff field). Until then the app shows the raw value (owner Q681 a).
+
+- Owner decision: Q681 a, R-25, rule 2026-11-30.
+- Source: `docs/inventory/drafts/lg2-audit-table.md` LG2-21 (and LG4-22).
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1459,3 +1492,6 @@ them without the backend.
 | BR-117 | Dashboard season yield sort name as written     | Q230 b, R-25, rule 2026-11-30      |
 | BR-118 | Kassa «Təchizatçısız» line last movement date   | Q648 b, Q646 a, rule 2026-11-30    |
 | BR-119 | Audit journal unfiltered total                  | lg.md decision, rule 2026-11-30    |
+| BR-120 | Audit journal column sort                       | lg.md decision, Q682 a             |
+| BR-121 | Audit journal finance record kind               | rule 2026-11-30                    |
+| BR-122 | Audit journal names behind ids in a change      | Q681 a, R-25, rule 2026-11-30      |

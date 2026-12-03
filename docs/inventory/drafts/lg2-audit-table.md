@@ -1,6 +1,6 @@
 # Inventory: audit - the journal table: head, sort, cells, action badge, «Bax», phone layout (group LG, slice LG2)
 
-Status: draft (inventory 2026-12-03, group LG; not built)
+Status: draft (built 2026-12-03, group LG; group gate pending)
 Scope: group LG (`task_plan.md` «Phase LG»), LG2: the table under the filter bar of `/audit` (LG1 builds the page and
 the card): the scroller with its top scrollbar, the head row, the four sortable heads and their arrows, a row and its
 click, the six cells (Kim with initials, Nə vaxt, Modul, Əməliyyat badge, Köhnə → Yeni one line, «Bax»), the labels of
@@ -174,6 +174,51 @@ value and one long diff.
   cost, damage) so the Modul cell can name it.
 - Names for referenced ids in `diff` (§5, §11): the display name of each id value as at the time of the write (a
   snapshot label per field), so a rename or delete does not lose it.
+
+## Build evidence (LG2, 2026-12-03)
+
+Endings as planned: built 24 (LG2-1 .. LG2-6, LG2-8 .. LG2-16, LG2-18 .. LG2-20, LG2-22 .. LG2-27), api-need 3 (LG2-7
+AN-348 / BR-120, LG2-17 AN-349 / BR-121, LG2-21 AN-350 / BR-122), deferred 0, n-a 0. Code:
+`src/features/audit/components/AuditTable.tsx`, `labels.ts` (module / operation words, badge tone, initials),
+`change.ts` (the one line), `api/auditApi.ts` (`sort` / `dir`), `AuditView.tsx` (sort state, the detail shell);
+mock `src/mocks/handlers/audit.ts` (sort before the cut, 422 on another value), `src/mocks/audit.ts` (approved
+attendance days → green rows), `src/mocks/contractDrift.ts` (`pending` `sort`, `dir`, BR-120).
+
+Built differently from the plan, with the reason:
+
+- LG2-12 / B2-11: the row opens the shell of «Audit qeydinin təfsilatı» (title and ×, only × closes it, owner Q679 a);
+  its parts are LG4.
+- LG2-18: the operation words go by the code's last part (`parcel_created` → «yaradıldı»), plus whole auth codes and
+  `forbidden_*` → «rədd edildi»: 154 backend codes have 46 distinct last parts
+  (`scripts/parity/lg/lg2-dump-be-operations.cjs`, out `lg2-be-operations.txt`); the module cell names the object, as
+  the prototype's «Bağlar & Torpaq · yaradıldı». An unknown last part shows the code as sent, grey (B2-7).
+- LG2-19: the backend writes no failed sign-in row (grep of `src/modules/auth`: only `login`, `logout`,
+  `password_reset`, `refresh_reuse_detected`), so «⛔ giriş cəhdi» has no code to label; it stays with LG4-25 (api-need).
+- LG2-20: a refusal row's English `reason` is left out of the line («—»); its Azerbaijani text per `errorCode` is LG4-24.
+  Field names are shown as sent (`rowSpacingCm: 400`); field words and units are LG4-23.
+- LG2-21: an id value shows raw, not «—»: owner Q681 a (written after this inventory) wins over the plan's «—».
+- LG2-16: the nav modules reuse the menu words `shell.nav.*`; `fuel`, `auth`, `report`, `settings:*`, `registry:users`,
+  `platform` have their own (`audit.modules.*`).
+- Head text: the app's `lang="az"` upper-cases «Kim» to «KİM» and «Əməliyyat» to «ƏMƏLİYYAT» (dotted İ, Azerbaijani
+  rule); the prototype showed «KIM». Not changed (every uppercase head of the app does the same).
+
+Tests: `src/test/lg2AuditTable.test.tsx` T1 .. T9, all 9 seen red before the code (2026-12-03), then green; T9's
+attendance part seen red with the attendance rows taken out. Out `scripts/parity/lg/out/lg2-vitest.txt` (with LG1 and
+the contract ratchet: 43 passed).
+
+Live (`scripts/parity/lg/lg2-audit-table-app.mjs`): mock 1280 `lg2-audit-table-app-1280.txt`, 390 `-390.txt` (Sahib,
+plus Baxış, Mühasib, «Bütün bağlar» teskilat); real backend `lg2-audit-table-backend.txt` (one Sahib login, 1280 then
+390 in the same session). Equal to the prototype measurements: scroller and table flip, 982 / min 900 / fixed, head
+row and cells (10.5px / 700 / .63px / `#94a3b8`, paddings, widths 180 / 140 / 120 / 132 / 346 / 64, «Bax» sticky
+`#f8fafc`), row 53 with the `#f1f5f9` border and `#f8fafc` hover, avatar 32 at 287 and the name at 328, «Nə vaxt» 12px
+`#64748b` tnum, «Modul» 12.5px ellipsis with title, badge 66×18 at 740 with the three colour pairs, the change cell
+12.5px ellipsis tnum with title, «Bax» cell and button 32×32 at 1201. Clicks: row, «Bax», double click, Enter, Space
+each one dialog; Escape keeps it. Sort: ↑ ↓ ↑ on Kim with `sort` / `dir` sent, the other heads do nothing, the sort
+kept after a range change and «× Təmizlə». 390: table 900 in the 360 box, page 390, «Bax» 311..375 at scrollLeft 0,
+200 and 540 (LG2-26 deviation). Real backend: every row parses, labels shown (`giriş etdi`, `tamamlandı`, `rədd
+edildi`, `yaradıldı`), a head click is a 422 `VALIDATION` and the list error (owner Q682 a).
+
+Left: focus after × goes to the page body, not back to «Bax» (focus return is the stated LG4 deviation).
 
 ## Map findings (measured)
 
