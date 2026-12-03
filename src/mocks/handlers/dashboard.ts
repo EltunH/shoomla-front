@@ -8,6 +8,7 @@ import { db } from '../db';
 import { apiError, ok } from '../respond';
 import { roleOn } from '../roles';
 import { accountFromRequest, guard, heldFarmsOf } from '../session';
+import { inJournalOrder } from './fieldWork';
 import { employeeBalanceRows, wageRows } from './finance';
 
 // The İdarə paneli reads of the mock backend (group DS) beside `/dashboard/summary` (in `./finance.ts`): each answer is
@@ -20,6 +21,19 @@ const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 /** The windows `belowNormDays` takes (BE `ALERTS_LIMIT.windowDays`) and its default (`defaultWindowDays`). */
 const WINDOWS = [0, 1, 7, 30];
 const DEFAULT_WINDOW = 7;
+/** The field-work readers of the default roles (BE `rbac-matrix.ts` FIELD_WORK READ; the mock's journal READERS). */
+const FIELD_WORK_READERS: readonly Role[] = [
+  'OWNER',
+  'MANAGER',
+  'ACCOUNTANT',
+  'OPERATOR',
+  'VIEWER',
+  'AGRONOMIST',
+];
+/** «Son əməliyyatlar» rows: 1 .. 20, default 5 (BE `DASHBOARD_LIMIT`). */
+const RECENT_MIN = 1;
+const RECENT_MAX = 20;
+const RECENT_DEFAULT = 5;
 
 export const dashboardHandlers = [
   // openapi `GET /v1/dashboard/monthly-chart` (DTO `dashboard-chart-response.dto.ts`, service :109-125): the year's
@@ -66,6 +80,88 @@ export const dashboardHandlers = [
       return { month, income, expense, cumulativeIncome, cumulativeExpense };
     });
     return ok({ year: Number(year), months });
+  }),
+
+  // openapi `GET /v1/dashboard/season-yield` (DTO `dashboard-season-yield-response.dto.ts`, BE `maya.repo.ts:102-121`):
+  // for each farm and product the season the farm's day falls in, its COMPLETED and PARTIAL harvest lines summed by
+  // variety (`season_harvest`), every parcel's; no season or no harvest, no row; most grams first.
+  http.get(`${v1}/dashboard/season-yield`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    const today = todayIso();
+    const sums = new Map<
+      string,
+      {
+        farmId: string;
+        productId: string;
+        seasonId: string;
+        varietyId: string;
+        harvestGram: number;
+      }
+    >();
+    for (const season of db.seasons) {
+      if (!scoped.some((farm) => farm.id === season.farmId)) continue;
+      if (season.startOn > today || (season.endOn !== null && season.endOn < today)) continue;
+      for (const entry of db.workEntries) {
+        if (entry.farmId !== season.farmId || !['COMPLETED', 'PARTIAL'].includes(entry.status))
+          continue;
+        const parcel = db.parcels.find((item) => item.id === entry.parcelId);
+        if (parcel?.productId !== season.productId) continue;
+        if (entry.businessDate < season.startOn) continue;
+        if (season.endOn !== null && entry.businessDate > season.endOn) continue;
+        for (const line of entry.harvest) {
+          const key = `${season.id}|${line.varietyId}`;
+          const row = sums.get(key) ?? {
+            farmId: season.farmId,
+            productId: season.productId,
+            seasonId: season.id,
+            varietyId: line.varietyId,
+            harvestGram: 0,
+          };
+          sums.set(key, { ...row, harvestGram: row.harvestGram + line.quantityGram });
+        }
+      }
+    }
+    const items = [...sums.values()].toSorted(
+      (a, b) =>
+        b.harvestGram - a.harvestGram ||
+        a.farmId.localeCompare(b.farmId) ||
+        a.productId.localeCompare(b.productId) ||
+        a.varietyId.localeCompare(b.varietyId),
+    );
+    return ok({ items });
+  }),
+
+  // openapi `GET /v1/dashboard/recent-operations` (DTO `dashboard-recent-response.dto.ts`, BE service :167-178, repo
+  // `work-entry.repo.ts:145-167`): the journal's latest `limit` rows of the farms in its order, cancelled ones too; a
+  // caller whose role does not read field work is refused (403 `FORBIDDEN_SCOPE`, as the journal's guard).
+  http.get(`${v1}/dashboard/recent-operations`, async ({ request }) => {
+    const denied =
+      (await guard(request, READERS)) ??
+      (await guard(request, FIELD_WORK_READERS, { module: 'fieldWork' }));
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    const asked = new URL(request.url).searchParams.get('limit');
+    const limit = asked === null ? RECENT_DEFAULT : Number(asked);
+    if (!Number.isInteger(limit) || limit < RECENT_MIN || limit > RECENT_MAX) {
+      return apiError(422, 'VALIDATION', 'limit must be an integer 1 .. 20');
+    }
+    const farmIds = scoped.map((farm) => farm.id);
+    const items = inJournalOrder(db.workEntries.filter((entry) => farmIds.includes(entry.farmId)))
+      .slice(0, limit)
+      .map((entry) => ({
+        workEntryId: entry.id,
+        farmId: entry.farmId,
+        docNo: entry.docNo,
+        businessDate: entry.businessDate,
+        taskTypeId: entry.taskTypeId,
+        parcelId: entry.parcelId,
+        status: entry.status,
+      }));
+    return ok({ items });
   }),
 
   // openapi `GET /v1/dashboard/signals` (DTO `dashboard-signals-response.dto.ts`, service :140-165): the alerts' own

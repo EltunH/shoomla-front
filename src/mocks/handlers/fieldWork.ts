@@ -371,6 +371,28 @@ const scopeOf = (request: Request) => {
   return farmId ? [farmId] : (userFromRequest(request)?.farms.map((farm) => farm.id) ?? []);
 };
 
+/**
+ * The backend's journal order (openapi list): the newest day first, a day's newer plan before its older one, a plan's
+ * rows in their order (owner Q539 a; no pending-first, BR-44). The dashboard's «Son əməliyyatlar» reads it too.
+ */
+export function inJournalOrder(rows: (typeof db.workEntries)[number][]) {
+  // A plan's place on its day: the later written plan first (its first number decides a tie of the same minute).
+  const planKey = new Map<string, string>();
+  for (const item of db.workEntries) {
+    const key = `${item.createdAt}|${item.docNo.replace(/\d+/, (digits) => digits.padStart(6, '0'))}`;
+    if (!planKey.has(item.planId) || key < (planKey.get(item.planId) ?? '')) {
+      planKey.set(item.planId, key);
+    }
+  }
+  const docOrder = (a: string, b: string) => a.localeCompare(b, 'az', { numeric: true });
+  return rows.toSorted(
+    (a, b) =>
+      b.businessDate.localeCompare(a.businessDate) ||
+      (planKey.get(b.planId) ?? '').localeCompare(planKey.get(a.planId) ?? '') ||
+      docOrder(a.docNo, b.docNo),
+  );
+}
+
 function paged(rows: unknown[], request: Request) {
   const pageNumber = Math.max(1, Number(params(request).get('page') ?? 1));
   const limit = Math.min(100, Math.max(1, Number(params(request).get('limit') ?? 20)));
@@ -1619,34 +1641,19 @@ export const fieldWorkHandlers = [
     const group = GROUP_OF_API[query.get('group') ?? ''];
     const parcelId = query.get('parcelId');
     const links = workEntryFinanceRecords(scope);
-    // A plan's place on its day: the later written plan first (its first number decides a tie of the same minute).
-    const planKey = new Map<string, string>();
-    for (const item of db.workEntries) {
-      const key = `${item.createdAt}|${item.docNo.replace(/\d+/, (digits) => digits.padStart(6, '0'))}`;
-      if (!planKey.has(item.planId) || key < (planKey.get(item.planId) ?? '')) {
-        planKey.set(item.planId, key);
-      }
-    }
-    const docOrder = (a: string, b: string) => a.localeCompare(b, 'az', { numeric: true });
-    const rows = db.workEntries
-      .filter((item) => scope.includes(item.farmId))
-      .filter((item) => (!from || item.businessDate >= from) && (!to || item.businessDate <= to))
-      .filter((item) => !parcelId || item.parcelId === parcelId)
-      .filter((item) => !query.get('status') || item.status === query.get('status'))
-      .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
-      .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
-      .filter(
-        (item) => !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
-      )
-      // The backend's order (openapi list): the newest day first, a day's newer plan before its older one, a plan's
-      // rows in their order (owner Q539 a; no pending-first, BR-44).
-      .sort(
-        (a, b) =>
-          b.businessDate.localeCompare(a.businessDate) ||
-          (planKey.get(b.planId) ?? '').localeCompare(planKey.get(a.planId) ?? '') ||
-          docOrder(a.docNo, b.docNo),
-      )
-      .map((item) => served(item, request, links, false));
+    const rows = inJournalOrder(
+      db.workEntries
+        .filter((item) => scope.includes(item.farmId))
+        .filter((item) => (!from || item.businessDate >= from) && (!to || item.businessDate <= to))
+        .filter((item) => !parcelId || item.parcelId === parcelId)
+        .filter((item) => !query.get('status') || item.status === query.get('status'))
+        .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
+        .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
+        .filter(
+          (item) =>
+            !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
+        ),
+    ).map((item) => served(item, request, links, false));
     return paged(rows, request);
   }),
 

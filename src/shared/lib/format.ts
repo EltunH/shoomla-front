@@ -72,6 +72,11 @@ export function formatKgExact(gram: number): string {
   return `${toPrototypeStyle(upToThreeDecimalsFormat, gram / GRAM_PER_KG)}${NBSP}kq`;
 }
 
+/** Kilograms with up to one decimal, never tons, e.g. 8035000 -> «8 035 kq», 1260 -> «1,3 kq» (`round1`, P:8807). */
+export function formatKgOneDecimal(gram: number): string {
+  return `${toPrototypeStyle(upToOneDecimalFormat, gram / GRAM_PER_KG)}${NBSP}kq`;
+}
+
 /** Integer grams from the API as tons with up to two decimals, e.g. 3500000 -> "3,5 t" (prototype `qty`, P:10040). */
 export function formatTons(gram: number): string {
   return `${toPrototypeStyle(upToTwoDecimalsFormat, gram / 1_000_000)}${NBSP}t`;

@@ -267,6 +267,21 @@
         "11": "Noy",
         "12": "Dek"
       }
+    },
+    "yield": {
+      "title": "Bu mövsüm yığım — fakt",
+      "sub": "Tamamlanmış yığım qeydlərindən (sort üzrə, sezon başlanğıcından)",
+      "emptyTitle": "Bu mövsüm hələ yığım faktı yoxdur.",
+      "emptyText": "Yığım «Sahə işləri»ndə tamamlananda burada sort üzrə görünəcək."
+    },
+    "recent": {
+      "title": "Son əməliyyatlar",
+      "columns": {
+        "date": "Tarix",
+        "type": "Tip",
+        "parcel": "{{Term}}",
+        "status": "Status"
+      }
     }
   },
   "registry": {

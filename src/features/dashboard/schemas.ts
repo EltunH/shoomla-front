@@ -60,6 +60,52 @@ export const dashboardChartSchema = z.object({
 export type DashboardChart = z.infer<typeof dashboardChartSchema>;
 
 /**
+ * `GET /v1/dashboard/season-yield?farmId=<uuid>|all` (openapi:32186, DTO `dashboard-season-yield-response.dto.ts`): the
+ * «Bu mövsüm yığım — fakt» card (DS5), one row per farm × current season × variety, most grams first. `totalGram` and
+ * the rows' `sharePct` are not backend fields yet (AN-342): the head total and the share show «—» until it sends them.
+ */
+export const dashboardSeasonYieldSchema = z.object({
+  items: z.array(
+    z.object({
+      farmId: z.string(),
+      productId: z.string(),
+      seasonId: z.string(),
+      varietyId: z.string(),
+      harvestGram: z.number().int(),
+      sharePct: z.number().int().optional(),
+    }),
+  ),
+  totalGram: z.number().int().optional(),
+}) satisfies z.ZodType<ApiSchemas['DashboardSeasonYieldResponseDTO']>;
+
+export type DashboardSeasonYield = z.infer<typeof dashboardSeasonYieldSchema>;
+
+/** The backend row with what the mock may send apart from it: a kvartal-less import (owner Q173 a, as the journal). */
+type DashboardRecentItemDto = Omit<ApiSchemas['DashboardRecentItemDTO'], 'parcelId'> & {
+  parcelId: string | null;
+};
+
+/**
+ * `GET /v1/dashboard/recent-operations?farmId=<uuid>|all&limit=1..20` (openapi:32428, DTO
+ * `dashboard-recent-response.dto.ts`): the «Son əməliyyatlar» table (DS5), the journal's own order, cancelled rows too.
+ */
+export const dashboardRecentSchema = z.object({
+  items: z.array(
+    z.object({
+      workEntryId: z.string(),
+      farmId: z.string(),
+      docNo: z.string(),
+      businessDate: z.string(),
+      taskTypeId: z.string(),
+      parcelId: z.string().nullable(),
+      status: z.enum(['PENDING', 'COMPLETED', 'PARTIAL', 'CANCELLED']),
+    }) satisfies z.ZodType<DashboardRecentItemDto>,
+  ),
+});
+
+export type DashboardRecentItem = z.infer<typeof dashboardRecentSchema>['items'][number];
+
+/**
  * The «bağlararası» lines of the debt cards (DS3, owner Q665 c): the inter-farm figures of the pending
  * `GET /v1/balances/summary` (BR-62, AN-104; the Kassa cards' read, `features/finance/schemas.ts`), nothing else of it.
  * The real backend has no such route yet (404): the lines show «—».

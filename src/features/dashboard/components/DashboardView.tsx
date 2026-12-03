@@ -9,6 +9,8 @@ import { Button, PageHeader } from '@/shared/ui';
 import { DebtsYearRow } from './DebtsYearRow';
 import { HeroCards } from './HeroCards';
 import { IncomeExpenseChart } from './IncomeExpenseChart';
+import { RecentOperations } from './RecentOperations';
+import { SeasonYieldCard } from './SeasonYieldCard';
 import { SignalStrip } from './SignalStrip';
 
 /**
@@ -41,9 +43,9 @@ export function DashboardView() {
       {/* `R.dashRow` (P:8557): margin-top 18, `1.55fr 1fr` gap 18, phone one column. */}
       <div className="mt-[18px] grid grid-cols-1 gap-[18px] md:grid-cols-[1.55fr_1fr]">
         <IncomeExpenseChart farmId={farmId} />
-        {/* DS5: «Bu mövsüm yığım» (map §7). */}
+        <SeasonYieldCard farmId={farmId} />
       </div>
-      {/* DS5: «Son əməliyyatlar» (map §8). */}
+      <RecentOperations farmId={farmId} />
       {isExportOpen && (
         <ExportDrawer
           // No type asked: the drawer starts at `fin` (P:14232-14233).

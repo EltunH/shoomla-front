@@ -3,6 +3,8 @@ import { apiRequest, farmScopeQuery, signalOption, type ApiQuery } from '@/share
 import {
   balanceInterFarmSchema,
   dashboardChartSchema,
+  dashboardRecentSchema,
+  dashboardSeasonYieldSchema,
   dashboardSignalsSchema,
   dashboardSummarySchema,
   payrollTodayFlagsSchema,
@@ -17,7 +19,41 @@ export const dashboardKeys = {
   payrollToday: (farmId: string | null) => [...dashboardKeys.all, 'payrollToday', farmId] as const,
   interFarm: (farmId: string | null) => [...dashboardKeys.all, 'interFarm', farmId] as const,
   chart: (farmId: string | null) => [...dashboardKeys.all, 'chart', farmId] as const,
+  seasonYield: (farmId: string | null) => [...dashboardKeys.all, 'seasonYield', farmId] as const,
+  recent: (farmId: string | null) => [...dashboardKeys.all, 'recent', farmId] as const,
 };
+
+/** «Son əməliyyatlar» shows the first 5 rows (P:8811); the backend's default is 5 too (`DASHBOARD_LIMIT.recentDefault`). */
+const RECENT_LIMIT = 5;
+
+/** `GET /v1/dashboard/season-yield` for «Bu mövsüm yığım — fakt» (DS5); read again on each visit, as the summary. */
+export function useSeasonYieldQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: dashboardKeys.seasonYield(farmId),
+    queryFn: ({ signal }) =>
+      apiRequest('/dashboard/season-yield', dashboardSeasonYieldSchema, {
+        query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/dashboard/season-yield', 'get'>,
+        ...signalOption(signal),
+      }),
+    staleTime: 0,
+  });
+}
+
+/** `GET /v1/dashboard/recent-operations` for «Son əməliyyatlar» (DS5): the journal's latest rows of the farm(s). */
+export function useRecentOperationsQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: dashboardKeys.recent(farmId),
+    queryFn: ({ signal }) =>
+      apiRequest('/dashboard/recent-operations', dashboardRecentSchema, {
+        query: {
+          ...farmScopeQuery(farmId),
+          limit: RECENT_LIMIT,
+        } satisfies ApiQuery<'/v1/dashboard/recent-operations', 'get'>,
+        ...signalOption(signal),
+      }),
+    staleTime: 0,
+  });
+}
 
 /** `GET /v1/dashboard/monthly-chart` for the «Gəlir və xərc» card (DS4); read again on each visit, as the summary. */
 export function useDashboardChartQuery(farmId: string | null) {

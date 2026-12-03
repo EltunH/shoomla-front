@@ -267,6 +267,21 @@
         "11": "Nov",
         "12": "Dec"
       }
+    },
+    "yield": {
+      "title": "This season's harvest — actual",
+      "sub": "From completed harvest records (by variety, since the season start)",
+      "emptyTitle": "No harvest recorded this season yet.",
+      "emptyText": "Once a harvest is completed in «Field work», it shows here by variety."
+    },
+    "recent": {
+      "title": "Recent operations",
+      "columns": {
+        "date": "Date",
+        "type": "Type",
+        "parcel": "{{Term}}",
+        "status": "Status"
+      }
     }
   },
   "registry": {
