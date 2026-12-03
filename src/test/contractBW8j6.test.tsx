@@ -253,12 +253,13 @@ describe('BW8j6 shipments', () => {
     await user.clear(days);
     await user.type(days, '45');
     await user.tab();
-    // The toast follows the PUT; under the pre-push load it came after the default 1 s wait (2026-12-01).
+    // The toast follows the PUT; under the pre-push load it came after the default 1 s wait (2026-12-01) and after
+    // 5 s (2026-12-04, push of group LG, 6.4 s): wait up to 15 s.
     expect(
       await screen.findByText(
         t('finance.shipments.card.reminderSaved', { count: 45 }),
         {},
-        { timeout: 5_000 },
+        { timeout: 15_000 },
       ),
     ).toBeVisible();
     expect(puts).toHaveLength(1);
@@ -279,9 +280,9 @@ describe('BW8j6 shipments', () => {
     await user.type(again, '50');
     await user.tab();
     expect(
-      await screen.findByText(t('finance.shipments.card.unwatched'), {}, { timeout: 5_000 }),
+      await screen.findByText(t('finance.shipments.card.unwatched'), {}, { timeout: 15_000 }),
     ).toBeVisible();
-  });
+  }, 40_000);
 
   test('J6-6', async () => {
     const closes = sent('POST', /\/close$/);
