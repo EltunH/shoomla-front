@@ -65,6 +65,15 @@ six demo users in org «Shoomla Demo»). Smoke `scripts/parity/backend/out/smoke
 irrigation, write-offs, all 14 registry tabs work on an empty DB; 13 missing routes, 4 parameter mismatches and the
 cookie refresh (reload logs out) fail, every one already requested in `docs/backend/FINAL-2026-12.md` (not yet sent
 by the owner). Those screens stay on MSW until the backend builds them; re-run the smoke after each backend pull.
+Inventories DS1 .. DS5 (`dc860f76`, `c8f87a81`, 134 rows), questions Q659 .. Q673 (`4f3cfcf4`, `5e4e0633`; all built
+on Default). Built (not pushed): DS1 `a8872b2d` (+ `85d3fc27` budget, `352ff00c`, `202fcd06`), DS2 `213cdda3`
+(`1a6126d7`, `f4486897`), DS3 `bf8bf454` (`308c9b4f`, `3ed1d468`), DS4 `911269b1` (`e34076e7`, `996214c8`), DS5
+`33f884cb` (`18663152`, `afcbf9c1`); tests ds1 15, ds2 17, ds3 12, ds4 21, ds5 18, all seen red first; each slice
+live on the mock (5173) and the real backend (5180, data seeded by `scripts/parity/ds/ds*-backend-seed.mjs`); budget
+app 740.8 / mock 322.4 KB; new AN-334 .. AN-344, BR-107 .. BR-116. e2e before round 1: 42 passed. Group gate round 1
+started 15:03 (two worker-medium checkers A: DS1-3, B: DS4-5, brief `scripts/parity/gates/ds/BRIEF.md`, sections
+`scripts/parity/gates/ds/out/section-{A,B}.md` → `docs/inventory/gates/ds-group.md`). Builder agents broke the
+no-heredoc / no-sed rule four times this group (harness-tune candidate).
 
 **Group FX5 CLOSED (2026-12-03).** Pushed `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests, e2e 42/42), wiki
 ingest `2691255a` pushed. Gate `docs/inventory/gates/fx5-group.md`: round 1

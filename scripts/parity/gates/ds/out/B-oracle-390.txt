@@ -1,0 +1,11 @@
+F sahib@shoomla.az Quba Bağı | oracle diff [] | legend want 3,3k/3k got 3,3k/3k | ticks want 0,1,5k,3k,4,5k got 0,1,5k,3k,4,5k | labels700 Dek
+F sahib@shoomla.az Şamaxı Bağı | oracle diff [] | legend want 3k/0 got 3k/0 | ticks want 0,1k,2k,3k got 0,1k,2k,3k | labels700 Dek
+F sahib@shoomla.az Bütün bağlar | oracle diff [] | legend want 6,3k/3k got 6,3k/3k | ticks want 0,2,5k,5k,7,5k got 0,2,5k,5k,7,5k | labels700 Dek
+F teskilat@shoomla.az own | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+F teskilat@shoomla.az Bütün bağlar | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+F bos@shoomla.az own | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+F bos@shoomla.az Bütün bağlar | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+F yeni@shoomla.az own | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+F sezon@shoomla.az own | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+F sezon@shoomla.az Böyük Bağ | oracle diff [] | legend want 0/0 got 0/0 | ticks want 0 got 0 | labels700 Dek
+Bütün = Quba + Şamaxı, months differing: []

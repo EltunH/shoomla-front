@@ -1,0 +1,36 @@
+(lock wait 4 s)
+R muhasib@shoomla.az landed: http://localhost:5173/
+R muhasib@shoomla.az after goto / url: http://localhost:5173/
+R muhasib@shoomla.az toasts: []
+R muhasib@shoomla.az chart: {"legend":["Gəlir\n3,3k 12px/400 rgb(100, 116, 139) b:12px/700 rgb(21, 128, 61)","Xərc\n3k 12px/400 rgb(100, 116, 139) b:12px/700 rgb(194, 65, 12)"],"tips":["İyl: xərc 0 ₼ · gəlir 180 ₼","Avq: xərc 0 ₼ · gəlir 210 ₼","Sen: xərc 2 870 ₼ · gəlir 2 460 ₼","Okt: xərc 0 ₼ · gəlir 450 ₼","Noy: xərc 0 ₼ · gəlir 0 ₼","Dek: xərc 0 ₼ · gəlir 0 ₼"]}
+R muhasib@shoomla.az yield: {"box":"379x369@871,681","scroll":"377/377","title":"Bu mövsüm yığım — fakt 15px/600 rgb(15, 23, 42)","total":"— 13px/600 rgb(51, 65, 85)","empty":null,"rows":["Golden | 5 000 kq · — | 100%","Redhaven | 4 000 kq · — | 80%","Fuji | 1 000 kq · — | 20%"]}
+R muhasib@shoomla.az recent: {"box":"984x313@266,1068","scroll":"982/982","th":["TARİX","TİP","KVARTAL","STATUS"],"rows":["27.10.2026 | Budama | Alma bağı · 1-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","27.10.2026 | Dərmanlama | Alma bağı · 3-cü kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","27.10.2026 | Məhsul yığımı | Alma bağı · 2-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","26.10.2026 | Dərmanlama | Alma bağı · 2-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","26.10.2026 | Məhsul yığımı | Alma bağı · 3-cü kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45"]}
+R muhasib@shoomla.az bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+R menecer@shoomla.az landed: http://localhost:5173/
+R menecer@shoomla.az after goto / url: http://localhost:5173/
+R menecer@shoomla.az toasts: []
+R menecer@shoomla.az chart: {"legend":["Gəlir\n3,3k 12px/400 rgb(100, 116, 139) b:12px/700 rgb(21, 128, 61)","Xərc\n3k 12px/400 rgb(100, 116, 139) b:12px/700 rgb(194, 65, 12)"],"tips":["İyl: xərc 0 ₼ · gəlir 180 ₼","Avq: xərc 0 ₼ · gəlir 210 ₼","Sen: xərc 2 870 ₼ · gəlir 2 460 ₼","Okt: xərc 0 ₼ · gəlir 450 ₼","Noy: xərc 0 ₼ · gəlir 0 ₼","Dek: xərc 0 ₼ · gəlir 0 ₼"]}
+R menecer@shoomla.az yield: {"box":"379x369@871,681","scroll":"377/377","title":"Bu mövsüm yığım — fakt 15px/600 rgb(15, 23, 42)","total":"— 13px/600 rgb(51, 65, 85)","empty":null,"rows":["Golden | 5 000 kq · — | 100%","Redhaven | 4 000 kq · — | 80%","Fuji | 1 000 kq · — | 20%"]}
+R menecer@shoomla.az recent: {"box":"984x313@266,1068","scroll":"982/982","th":["TARİX","TİP","KVARTAL","STATUS"],"rows":["27.10.2026 | Budama | Alma bağı · 1-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","27.10.2026 | Dərmanlama | Alma bağı · 3-cü kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","27.10.2026 | Məhsul yığımı | Alma bağı · 2-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","26.10.2026 | Dərmanlama | Alma bağı · 2-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","26.10.2026 | Məhsul yığımı | Alma bağı · 3-cü kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45"]}
+R menecer@shoomla.az bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+R baxis@shoomla.az landed: http://localhost:5173/
+R baxis@shoomla.az after goto / url: http://localhost:5173/
+R baxis@shoomla.az toasts: []
+R baxis@shoomla.az chart: {"legend":["Gəlir\n3,3k 12px/400 rgb(100, 116, 139) b:12px/700 rgb(21, 128, 61)","Xərc\n3k 12px/400 rgb(100, 116, 139) b:12px/700 rgb(194, 65, 12)"],"tips":["İyl: xərc 0 ₼ · gəlir 180 ₼","Avq: xərc 0 ₼ · gəlir 210 ₼","Sen: xərc 2 870 ₼ · gəlir 2 460 ₼","Okt: xərc 0 ₼ · gəlir 450 ₼","Noy: xərc 0 ₼ · gəlir 0 ₼","Dek: xərc 0 ₼ · gəlir 0 ₼"]}
+R baxis@shoomla.az yield: {"box":"379x369@871,681","scroll":"377/377","title":"Bu mövsüm yığım — fakt 15px/600 rgb(15, 23, 42)","total":"— 13px/600 rgb(51, 65, 85)","empty":null,"rows":["Golden | 5 000 kq · — | 100%","Redhaven | 4 000 kq · — | 80%","Fuji | 1 000 kq · — | 20%"]}
+R baxis@shoomla.az recent: {"box":"984x313@266,1068","scroll":"982/982","th":["TARİX","TİP","KVARTAL","STATUS"],"rows":["27.10.2026 | Budama | Alma bağı · 1-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","27.10.2026 | Dərmanlama | Alma bağı · 3-cü kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","27.10.2026 | Məhsul yığımı | Alma bağı · 2-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","26.10.2026 | Dərmanlama | Alma bağı · 2-ci kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45","26.10.2026 | Məhsul yığımı | Alma bağı · 3-cü kvartal | gözləyir [11.5px/600 rgb(71, 85, 105) bg rgb(241, 245, 249)] h45"]}
+R baxis@shoomla.az bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+R aqronom@shoomla.az landed: http://localhost:5173/orchards
+R aqronom@shoomla.az after goto / url: http://localhost:5173/orchards
+R aqronom@shoomla.az toasts: ["!\nBu modul rolunuza açıq deyil.\n×"]
+R aqronom@shoomla.az chart: null
+R aqronom@shoomla.az yield: null
+R aqronom@shoomla.az recent: NO recent card
+R aqronom@shoomla.az bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+R operator@shoomla.az landed: http://localhost:5173/field-work
+R operator@shoomla.az after goto / url: http://localhost:5173/field-work
+R operator@shoomla.az toasts: ["!\nBu modul rolunuza açıq deyil.\n×"]
+R operator@shoomla.az chart: null
+R operator@shoomla.az yield: null
+R operator@shoomla.az recent: NO recent card
+R operator@shoomla.az bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
