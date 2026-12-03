@@ -960,6 +960,26 @@ Dashboard and Audit log (need a Phase M map first; the Dashboard also the newest
   (a «Bütün bağlar» catalogue export imports back into one orchard). Status: complete 2026-12-03
 - Inventories, one question file `docs/questions/fx5.md`, build, one group gate, push, wiki ingest. Status: complete 2026-12-03
 
+## Phase DS - Dashboard (İdarə paneli, `/`) (2026-12-03, group run order)
+
+Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No newer owner export than 03.11 exists
+(`C:\Users\user\Documents\Projects` has only `Layihə analizi və hesabat export 03.11.26`), so `sources/` stays; the
+05.11 «Gəlir və xərc» card comes from `docs/design/changes/2026-11-05-dashboard-income-expense-chart.md`.
+
+- DS0 Prototype logic map `wiki/prototype/Dashboard Logic.md` (markup P:290-444, computed P:8689+, owner signal KPIs
+  P:14345-14360, bindings P:16950-17100; the 05.11 chart from the change file). Status: complete (`8f2adfc6`, 314
+  lines, live `scripts/parity/ds/ds0-dashboard-proto.mjs`; backend refs from the real repo `Desktop/Shoomla Backend`)
+- DS1 shell, head and «İxrac» drawer, 3 hero cards, grids 1280 / 390, roles and guard, empty state (map §1-§2, §10). Status: pending
+- DS2 signal strip S0-S5, card / chip rule, clicks, norm period (map §3). Status: pending
+- DS3 Borclar and the four year cards, bar segments, clicks (map §4-§5). Status: pending
+- DS4 «Gəlir və xərc» chart, 05.11 version (map §6, change file C:80-245). Status: pending
+- DS5 «Bu mövsüm yığım» and «Son əməliyyatlar», empty states (map §7-§8). Status: pending
+- Inventories `docs/inventory/drafts/ds1..ds5-*.md` (live prototype + real backend answer per figure), one question
+  file `docs/questions/ds.md` (map Q1-Q5 → Q659 .. Q663 plus inventory questions). Status: in_progress
+- Owner rule 2026-12-03: live checks, gate and e2e also against the real local backend (`docs/process/REAL_BACKEND.md`,
+  setup brief `scripts/parity/ds/BACKEND-SETUP-BRIEF.md`). Status: in_progress
+- Group gate, push, wiki ingest. Status: pending
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
