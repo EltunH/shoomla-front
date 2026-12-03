@@ -246,14 +246,13 @@ function ReminderLine({ card }: { card: Card }) {
       setDraft(String(days));
       return;
     }
-    save.mutate(
-      { id: card.id, farmId: card.farmId, days },
-      {
-        onSuccess: () => toast.success(t('finance.shipments.card.reminderSaved', { count: days })),
-        onError: (error) => {
-          setDraft(String(card.reminderDays));
-          toast.error(errorText(error));
-        },
+    // The promise, not mutate's callbacks: the card's new days remount this line (`key`) before the refetches end, and
+    // TanStack drops the callbacks of an unmounted observer (the toast was lost, J6-5).
+    void save.mutateAsync({ id: card.id, farmId: card.farmId, days }).then(
+      () => toast.success(t('finance.shipments.card.reminderSaved', { count: days })),
+      (error: unknown) => {
+        setDraft(String(card.reminderDays));
+        toast.error(errorText(error));
       },
     );
   };

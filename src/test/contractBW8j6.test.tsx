@@ -14,7 +14,7 @@ import {
   type queries,
 } from '@testing-library/react';
 import i18n from 'i18next';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
@@ -253,13 +253,12 @@ describe('BW8j6 shipments', () => {
     await user.clear(days);
     await user.type(days, '45');
     await user.tab();
-    // The toast follows the PUT; under the pre-push load it came after the default 1 s wait (2026-12-01) and after
-    // 5 s (2026-12-04, push of group LG, 6.4 s): wait up to 15 s.
+    // The toast follows the PUT; under the pre-push load it came after the default 1 s wait (2026-12-01).
     expect(
       await screen.findByText(
         t('finance.shipments.card.reminderSaved', { count: 45 }),
         {},
-        { timeout: 15_000 },
+        { timeout: 5_000 },
       ),
     ).toBeVisible();
     expect(puts).toHaveLength(1);
@@ -280,9 +279,35 @@ describe('BW8j6 shipments', () => {
     await user.type(again, '50');
     await user.tab();
     expect(
-      await screen.findByText(t('finance.shipments.card.unwatched'), {}, { timeout: 15_000 }),
+      await screen.findByText(t('finance.shipments.card.unwatched'), {}, { timeout: 5_000 }),
     ).toBeVisible();
-  }, 40_000);
+  });
+
+  // The saved toast does not hang on the order of the refetches: the card's new days remount the reminder line
+  // (`key={reminderDays}`) before the last refetch lands; the toast still comes (pre-push J6-5 failures, 2026-12-04).
+  test('J6-5 the saved toast comes when the card refetch lands before the list refetch', async () => {
+    let held = false;
+    server.use(
+      http.get(`${v1}/finance/shipments`, async () => {
+        if (held) await delay(800);
+      }),
+    );
+    const { user, dialog } = await openLoad('GS-002');
+    const days = dialog.getByRole('spinbutton', {
+      name: t('finance.shipments.card.reminderLabel'),
+    });
+    await user.clear(days);
+    await user.type(days, '45');
+    held = true;
+    await user.tab();
+    expect(
+      await screen.findByText(
+        t('finance.shipments.card.reminderSaved', { count: 45 }),
+        {},
+        { timeout: 5_000 },
+      ),
+    ).toBeVisible();
+  });
 
   test('J6-6', async () => {
     const closes = sent('POST', /\/close$/);
