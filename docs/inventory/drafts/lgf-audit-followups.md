@@ -139,5 +139,7 @@ None new: BR-119, BR-121, BR-123, BR-124, BR-125 (AN-347, AN-349, AN-351, AN-174
   («Son giriş: 04.12.2026 00:50 → 04.12.2026 02:46»); export hint «· — sətir» (preview 404, as LG4). The run showed two
   404 reads of the catalogue per visit: fixed with `retryOnMount: false` (T10b red → green); not re-run live (one login
   per session rule). Not run on the real backend at 390 (one login).
+- Full `npx vitest run` after the commit `427a732d`: 287 files, 4614 tests passed
+  (`scripts/parity/lg/out/lgf-full-vitest.txt`). Commits: `e11caa3a` budget (app 751.0, mock 328.3 KB), `427a732d` build.
 - Not built (stated in LGF2-2): kinds `m2`, `milli`, `gram`, `list` element words and `id` names (no mock field; the
   backend's catalogue names them, AN-350 / AN-352); enum words exist for `status` and `kind` only (others show the code).

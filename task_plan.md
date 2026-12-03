@@ -1039,16 +1039,26 @@ Document 2 (`docs/backend/DOC2-2026-12.md` «Open points») assumes frontend cha
 LG closes, before or between AG slices:
 
 - LGF1 search words → codes: the app expands typed words into `qModule` / `qOperation` / `qFrom` / `qTo` next to `q`
-  (BR-123 reshaped); mock follows. Status: pending
+  (BR-123 reshaped); mock follows. Status: built 2026-12-04, group gate pending (`427a732d`; keys on the mock only)
 - LGF2 finance kind words (`finance:<kind>` codes, BR-121), field catalogue read (BR-125), money diff parts masked in the
-  mock `/audit` for readers without money read. Status: pending
-- LGF3 «10 000+» and the over-cap 422 of the file, «+» after `totalAll` (BR-119, BR-124). Status: pending
+  mock `/audit` for readers without money read. Status: built 2026-12-04, group gate pending (`427a732d`)
+- LGF3 «10 000+» and the over-cap 422 of the file, «+» after `totalAll` (BR-119, BR-124). Status: built 2026-12-04,
+  group gate pending (`427a732d`, budget `e11caa3a`)
 - LGF4 LG gate round 2 nits (`docs/inventory/gates/lg-group.md` «Round 2»): R2-1 mock attendance seed stamps approvals
   at `${today}T09:00Z` (`src/mocks/attendance.ts:80`), a future journal row before 13:00 local; R2-2 mock `readableBy`
   shows `settings:farm` and `report` rows to the Sahib only (backend: `settings:farm` to every role, `report` to a
   Manager, `audit-reader.helper.ts`); R2-3 mock `party_deleted` diff empty and the derived create row disappears; R2-4
   the change line lists empty fields of a create, the detail does not (`change.ts:96`). Each fix + red/green test.
-  Status: pending
+  Status: built 2026-12-04, group gate pending (`427a732d`)
+- Inventory `docs/inventory/drafts/lgf-audit-followups.md`; tests `src/test/lgfAuditFollowups.test.tsx`; live
+  `scripts/parity/lg/lgf-app.mjs`.
+
+## Phase MX - Mutation callbacks lost on remount (2026-12-04)
+
+After the J6-5 root cause (`51c88c7a`). Findings `scripts/parity/mx/FINDINGS.md`: 5 high + 1 medium sites. One builder
+after LGF: per site a red test that holds one refetch (model `contractBW8j6` «J6-5 the saved toast comes …»), then the
+toast / close / navigate from the `mutateAsync` promise; full vitest once; a small gate (one round, worker-medium, code +
+live on mock). Status: pending
 
 ## Phase AG - Agronomy (Aqronomluq) (2026-12-03, group run order)
 
