@@ -1303,6 +1303,18 @@ deleted since therefore shows «—». Requested on each item: `varietyName`, th
 - Owner decision: Q230 b (soft delete), R-25 (records keep their names), rule 2026-11-30.
 - Source: `docs/inventory/drafts/ds5-harvest-recent.md` DS5-9b (DS gate G-6).
 
+### BR-118 Kassa «Təchizatçısız» line: the date of its last movement
+
+Owner Q648 b (OD-g-6, BR-98 Kassa) puts the open party-less credit debt into «Verəcək — kənar» as one line
+«Təchizatçısız — {Σ}» without «Ödə». The prototype row of that debt carries a date like every payable row
+(P:2153 «son ödəniş {last}», P:8325 `lastIso` = the latest record date; owner Q646 a: «son hərəkət {date}»). The
+summary key `payableNoParty` (OD-g-6) is a sum only, so the line shows «son hərəkət —». Requested on
+`GET /v1/balances/summary`: `payableNoPartyLastDate` (`YYYY-MM-DD` | null), the newest business date of the scope's open
+party-less OWED records; null when there are none.
+
+- Owner decision: Q648 b, Q646 a, rule 2026-11-30 (frontend logic first).
+- Source: `docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md` FF1-15 (FF gate G-1).
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1434,3 +1446,4 @@ them without the backend.
 | BR-115 | Dashboard season yield total, shares, name rows | rule 2026-11-30                    |
 | BR-116 | Dashboard recent operations names as written    | R-25, rule 2026-11-30              |
 | BR-117 | Dashboard season yield sort name as written     | Q230 b, R-25, rule 2026-11-30      |
+| BR-118 | Kassa «Təchizatçısız» line last movement date   | Q648 b, Q646 a, rule 2026-11-30    |

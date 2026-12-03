@@ -209,6 +209,8 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
                 <TypeChip type="SUPPLIER" />
+                {/* The backend gives only the Σ, no date (AN-346, BR-118; P:2153, Q646 a). */}
+                <span>{t('finance.balances.lastMovement', { date: '—' })}</span>
               </div>
             </div>
             <span className="flex-none text-control font-bold text-info tnum">

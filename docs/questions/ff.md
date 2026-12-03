@@ -12,7 +12,7 @@ Mənbələrin cavab verdiyi və sual olmayanlar: xəbərdarlıqda balans yalnız
 qiyməti ilə çap olunur (backend kodu `balance.service.ts:175`, FINAL AN-327); real backend bu gün `/balances/summary`
 qaytarmır, ona görə orada sətir görünmür (smoke `:21`).
 
-Cəmi: 2 sual (Q674, Q675).
+Cəmi: 3 sual (Q674, Q675; Q684 gate round 1-dən).
 
 ---
 
@@ -42,6 +42,21 @@ Mənbə: `ff1-kassa-noparty-alert-sign.md` FF1-6, FF1-8
 - a) sətir siyahının sonunda; «Hamısı» və «Təchizatçı» çipində görünür, başqa tip seçiləndə gizlənir.
 - b) sətir siyahının əvvəlində, hər çipdə görünür.
 - Tövsiyəm: a (prototipin tipinə uyğun, sıra backend-in sırasını pozmur) [Ehtimal].
+- Default: a
+- Built: a (FF1)
+
+Cavab:
+
+### Q684 - «Bütün bağlar»da «Təchizatçısız» bir sətir, yoxsa hər bağa bir sətir
+
+Mənbə: FF gate round 1 G-2 (`docs/inventory/gates/ff-group.md`), inventar FF1-16
+
+- Kontekst: prototip sətirləri «tərəf | bağ» üzrə yığır (P:8317), ona görə «Bütün bağlar»da hər bağın öz «—» sətri olur,
+  bağ adı ilə. App bir sətir göstərir, bütün bağların cəmi, bağ adı olmadan (backend `payableNoParty` tək cəmdir).
+  Tərəf sətirləri isə eyni görünüşdə bağ adı ilə gəlir.
+- a) bir sətir, cəm (indiki kimi).
+- b) prototip kimi hər bağa bir sətir, bağ adı ilə (backend-dən bağ üzrə bölgü lazımdır: backend sənədi 2-yə BR).
+- Tövsiyəm: b (tərəf sətirləri ilə eyni qayda, borcun hansı bağda olduğu görünür) [Ehtimal].
 - Default: a
 - Built: a (FF1)
 

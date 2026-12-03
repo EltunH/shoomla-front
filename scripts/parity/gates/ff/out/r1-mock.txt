@@ -1,0 +1,28 @@
+(lock wait 0 s)
+D0 dashboard Verəcək: Verəcək 10 425 ₼ kənar tərəflər — təchizatçı, işçi/briqada, müştəri avansı 10 425 ₼ bağlararası — öz bizneslərin 0 ₼
+K0 card: Verəcək — kənar 10 425 ₼
+K0 rows: {"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼ | right 1156.2 | visibleBtn Ödə","Kamran Əliyev | İşçi | 1 600 ₼ | right 1156.2 | visibleBtn Ödə","Box Pak MMC | Təchizatçı | 1 200 ₼ | right 1156.2 | visibleBtn Ödə","Yara Azerbaijan | Təchizatçı | 600 ₼ | right 1156.2 | visibleBtn Ödə","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼ | right 1156.2 | visibleBtn həftəlik · növbəti 04.12.2026+Ödə","Qonaqkənddən | İşçi / briqada | 100 ₼ | right 1156.2 | visibleBtn həftəlik · növbəti 10.12.2026+Ödə","Alətli işçi | İşçi / briqada | 70 ₼ | right 1156.2 | visibleBtn həftəlik · növbəti 04.12.2026+Ödə"],"line":null,"emptyText":false,"chips":["Hamısı*","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓*","Tarix ↓"]}
+K0 overflow: 0
+S1 seed: 18
+D1 dashboard Verəcək: Verəcək 10 425 ₼ kənar tərəflər — təchizatçı, işçi/briqada, müştəri avansı 10 425 ₼ bağlararası — öz bizneslərin 0 ₼
+K1-1280 card: Verəcək — kənar 10 434 ₼
+K1-1280 rows: {"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼ | right 1156.2 | visibleBtn Ödə","Kamran Əliyev | İşçi | 1 600 ₼ | right 1156.2 | visibleBtn Ödə","Box Pak MMC | Təchizatçı | 1 200 ₼ | right 1156.2 | visibleBtn Ödə","Yara Azerbaijan | Təchizatçı | 600 ₼ | right 1156.2 | visibleBtn Ödə","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼ | right 1156.2 | visibleBtn həftəlik · növbəti 04.12.2026+Ödə","Qonaqkənddən | İşçi / briqada | 100 ₼ | right 1156.2 | visibleBtn həftəlik · növbəti 10.12.2026+Ödə","Alətli işçi | İşçi / briqada | 70 ₼ | right 1156.2 | visibleBtn həftəlik · növbəti 04.12.2026+Ödə","Təchizatçısız | Təchizatçı | 9 ₼ | right 1156.2 | visibleBtn 0"],"line":{"index":"8 of 8","buttonsInDom":1,"btnVisibility":["hidden inertAncestor=true w=65"],"wrappers":["SPAN display=contents aria-hidden=true inert=true"],"lineBox":"982x59"},"emptyText":false,"chips":["Hamısı*","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓*","Tarix ↓"]}
+K1-1280 overflow: 0
+K1-1280 aria of line: - text: Təchizatçısız Təchizatçı 9 ₼
+K1-1280 tab stops: ["left section at «Kassanı say» after 21 tabs"]
+K1-1280 click hidden: DIV other; dialogs after click 0
+K1-390 card: Verəcək — kənar 10 434 ₼
+K1-390 rows: {"rows":["AgroKimya MMC | Təchizatçı | 6 390 ₼ | right 282.2 | visibleBtn Ödə","Kamran Əliyev | İşçi | 1 600 ₼ | right 282.2 | visibleBtn Ödə","Box Pak MMC | Təchizatçı | 1 200 ₼ | right 282.2 | visibleBtn Ödə","Yara Azerbaijan | Təchizatçı | 600 ₼ | right 282.2 | visibleBtn Ödə","Həmyəlidən gələnlər | İşçi / briqada | 465 ₼ | right 282.2 | visibleBtn həftəlik · növbəti 04.12.2026+Ödə","Qonaqkənddən | İşçi / briqada | 100 ₼ | right 282.2 | visibleBtn həftəlik · növbəti 10.12.2026+Ödə","Alətli işçi | İşçi / briqada | 70 ₼ | right 282.2 | visibleBtn həftəlik · növbəti 04.12.2026+Ödə","Təchizatçısız | Təchizatçı | 9 ₼ | right 282.2 | visibleBtn 0"],"line":{"index":"8 of 8","buttonsInDom":1,"btnVisibility":["hidden inertAncestor=true w=65"],"wrappers":["SPAN display=contents aria-hidden=true inert=true"],"lineBox":"360x59"},"emptyText":false,"chips":["Hamısı*","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓*","Tarix ↓"]}
+K1-390 overflow: 0
+K1-390 tab stops: ["left section at «Kassanı say» after 21 tabs"]
+K1-390 click hidden: DIV other; dialogs after click 0
+S2 change: 2500
+K2 card: Verəcək — kənar 10 450 ₼
+K2 line: ["Təchizatçısız | Təchizatçı | 25 ₼ | right 1156.2 | visibleBtn 0"]
+S3 void: VOID
+K3 card: Verəcək — kənar 10 425 ₼
+K3 line: []
+summary reads: ["/v1/balances/summary?farmId=f1 200 payableExternal=1042500 payableNoParty=0","/v1/dashboard/summary?farmId=f1 200 payable={\"total\":1042500,\"parties\":819000,\"employees\":160000,\"wages\":63500}","/v1/balances/summary?farmId=f1 200 payableExternal=1043400 payableNoParty=900","/v1/balances/summary?farmId=f1 200 payableExternal=1043400 payableNoParty=900","/v1/dashboard/summary?farmId=f1 200 payable={\"total\":1042500,\"parties\":819000,\"employees\":160000,\"wages\":63500}","/v1/balances/summary?farmId=f1 200 payableExternal=1045000 payableNoParty=2500","/v1/balances/summary?farmId=f1 200 payableExternal=1045000 payableNoParty=2500","/v1/dashboard/summary?farmId=f1 200 payable={\"total\":1042500,\"parties\":819000,\"employees\":160000,\"wages\":63500}","/v1/balances/summary?farmId=f1 200 payableExternal=1042500 payableNoParty=0","/v1/balances/summary?farmId=f1 200 payableExternal=1042500 payableNoParty=0"]
+/v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]

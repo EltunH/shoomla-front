@@ -1,0 +1,23 @@
+(lock wait 0 s)
+seed: 18
+F0 card: Verəcək — kənar 10 434 ₼
+F0 Yara + line: ["Yara Azerbaijan | Təchizatçı | 600 ₼ | right 1156.2 | visibleBtn Ödə","Təchizatçısız | Təchizatçı | 9 ₼ | right 1156.2 | visibleBtn 0"]
+F detail partyFix block: 1
+F toast: ["✓","Yara Azerbaijan bu qeydə yazıldı — borc onun «Verəcək» qalığındadır","×"]
+F1 card (no wait): Verəcək — kənar 10 434 ₼
+F1 Yara + line: ["Yara Azerbaijan | Təchizatçı | 609 ₼ | right 1156.2 | visibleBtn Ödə"]
+F writes: ["PATCH /v1/finance/events/ev-ta-921/party {\"farmId\":\"f1\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"partyId\":\"pty-s-02\"}"]
+F /v1>=400: []
+seed: 19
+ALL 1280 card: Verəcək — kənar 20 ₼
+ALL 1280 rows: {"rows":["Təchizatçısız | Təchizatçı | 20 ₼ | right 1231 | visibleBtn 0"],"line":{"index":"1 of 1","buttonsInDom":0,"btnVisibility":[],"wrappers":["SPAN display=contents aria-hidden=true inert=true"],"lineBox":"982x59"},"emptyText":false,"chips":["Hamısı*","Məbləğ ↓*","Tarix ↓"]}
+ALL 1280 overflow: 0
+ALL 390 card: Verəcək — kənar 20 ₼
+ALL 390 rows: {"rows":["Təchizatçısız | Təchizatçı | 20 ₼ | right 357 | visibleBtn 0"],"line":{"index":"1 of 1","buttonsInDom":0,"btnVisibility":[],"wrappers":["SPAN display=contents aria-hidden=true inert=true"],"lineBox":"360x59"},"emptyText":false,"chips":["Hamısı*","Məbləğ ↓*","Tarix ↓"]}
+ALL 390 overflow: 0
+ALL /v1>=400: []
+seed: 19
+SALL card: Verəcək — kənar 10 505 ₼
+SALL last 3 rows: ["Alətli işçi | İşçi / briqada | 70 ₼ | right 1231 | visibleBtn həftəlik · növbəti 04.12.2026","Göylərdən | İşçi / briqada | 60 ₼ | right 1231 | visibleBtn həftəlik · növbəti 04.12.2026","Təchizatçısız | Təchizatçı | 20 ₼ | right 1231 | visibleBtn 0"]
+SALL line: {"index":"9 of 9","buttonsInDom":0,"btnVisibility":[],"wrappers":["SPAN display=contents aria-hidden=true inert=true"],"lineBox":"982x59"}
+SALL party row sub sample: ["Təchizatçı | Quba Bağı · son hərəkət 06.10.2026","İşçi | Quba Bağı · son hərəkət —"]

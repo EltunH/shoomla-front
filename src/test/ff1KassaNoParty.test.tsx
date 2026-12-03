@@ -83,6 +83,9 @@ describe('FF1 the Kassa «Təchizatçısız» line', () => {
     const line = lineOf(section)!;
     expect(line).not.toBeNull();
     expect(within(line).getByText(t('finance.balances.types.SUPPLIER'))).toBeVisible();
+    // Gate FF G-1: the prototype sub line carries the date (P:2153 «son ödəniş», Q646 a «son hərəkət»); the backend
+    // gives only the Σ, so the date is «—» (AN-346, BR-118).
+    expect(within(line).getByText('son hərəkət —')).toBeVisible();
     const amount = within(line).getByText((_, node) => plain(node?.textContent ?? '') === '900 ₼');
     expect(amount).toHaveClass('text-info');
     expect(within(line).queryByRole('button')).toBeNull();
