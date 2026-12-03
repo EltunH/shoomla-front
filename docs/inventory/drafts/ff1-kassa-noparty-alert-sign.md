@@ -1,6 +1,6 @@
 # Inventory: Kassa party-less debt line (Q648 b) and the alert balance sign (group FF, slice FF1)
 
-Status: draft (2026-12-03)
+Status: draft (built 2026-12-03: `ff01aeae`, `6512d632`, budget `3e2c4955`; own live run `scripts/parity/ff/out/ff1-live.md`)
 Gate: docs/inventory/gates/ff-group.md
 Scope: group FF (`task_plan.md` «Phase FF», FF1): two app follow-ups of backend document 1
 (`docs/backend/FINAL-2026-12.md` «FF-g-7», «FF-h-1»).
@@ -43,24 +43,24 @@ App today:
   party-less OWED records (`takesParty`, `:841-848`) count nowhere.
 - `alertText.ts:116-124`, test `src/test/bf2bAlertsFinance.test.tsx:156-161` asserts the old sign (`balance: 1_240_000`).
 
-Element rows: 14.
+Element rows: 14 (built 14).
 
-| id     | element                                                                                                                                                   | prototype / source                         | status | ref |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------ | --- |
-| FF1-1  | Summary schema takes optional `payableNoParty` (int ≥ 0)                                                                                                  | FINAL `:5955-5956`                         | draft  |     |
-| FF1-2  | Kassa «Verəcək — kənar» list: line «Təchizatçısız» with `money(payableNoParty)` when > 0, after the rows                                                  | Q648 b; P:8325; P:2149-2158 row style      | draft  |     |
-| FF1-3  | The line has no «Ödə» button                                                                                                                              | Q648 b                                     | draft  |     |
-| FF1-4  | Sub line: type chip «Təchizatçı» (the prototype type of the «—» row)                                                                                      | P:8325 `'Təchizatçı'`                      | draft  |     |
-| FF1-5  | `payableNoParty` 0, absent or the summary failed → no line                                                                                                | FINAL `:445` (until the backend ships)     | draft  |     |
-| FF1-6  | Type chip «Hamısı» or «Təchizatçı» → line shown; any other type picked → hidden                                                                           | P:8325 type; Q675                          | draft  |     |
-| FF1-7  | No party rows but a line → the empty text «Seçilmiş bağda açıq verəcək yoxdur.» is not shown                                                              | P:2148 `apEmpty`                           | draft  |     |
-| FF1-8  | Sort «Məbləğ» / «Tarix» and the date range do not move or hide the line (last row)                                                                        | Q675 (backend list is paged by the server) | draft  |     |
-| FF1-9  | «Bütün bağlar»: one line, Σ over the scope, no orchard prefix                                                                                             | FINAL `:5956` «scope's»                    | draft  |     |
-| FF1-10 | Card «Verəcək — kənar» total = the backend `payableExternal` (the mock now includes the party-less Σ)                                                     | OD-g-6                                     | draft  |     |
-| FF1-11 | Mock: `payableExternal` += Σ party-less OWED, `payableNoParty` = that Σ; writing the party (PATCH) moves it to the party (`payableNoParty` 0, total same) | FINAL `:7696-7697`                         | draft  |     |
-| FF1-12 | i18n az / en for the line text                                                                                                                            | CLAUDE.md                                  | draft  |     |
-| FF1-13 | Alert `debt_due_today_in`: `amountOpen` 0 / null and `balance < 0` → «qalıq borc: {abs} (balans) — …»                                                     | P:14670; AN-327; FF-h-1                    | draft  |     |
-| FF1-14 | Alert `debt_due_today_in`: `balance ≥ 0` or null → the `amountOpen` text («alacaq: …»), as built                                                          | FINAL `:450-451`                           | draft  |     |
+| id     | element                                                                                                                                                   | prototype / source                         | status | ref                                                                                                      |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------- |
+| FF1-1  | Summary schema takes optional `payableNoParty` (int ≥ 0)                                                                                                  | FINAL `:5955-5956`                         | built  | `schemas.ts:441`; test «B-2, B-3»                                                                        |
+| FF1-2  | Kassa «Verəcək — kənar» list: line «Təchizatçısız» with `money(payableNoParty)` when > 0, after the rows                                                  | Q648 b; P:8325; P:2149-2158 row style      | built  | `PayablesSection.tsx:204-216`; test «B-1»; live mock B-1, B-8                                            |
+| FF1-3  | The line has no «Ödə» button                                                                                                                              | Q648 b                                     | built  | `PayablesSection.tsx:217-230` (inert, aria-hidden copy for width only, `6512d632`); test «B-1»           |
+| FF1-4  | Sub line: type chip «Təchizatçı» (the prototype type of the «—» row)                                                                                      | P:8325 `'Təchizatçı'`                      | built  | `PayablesSection.tsx:210-212`; test «B-1»                                                                |
+| FF1-5  | `payableNoParty` 0, absent or the summary failed → no line                                                                                                | FINAL `:445` (until the backend ships)     | built  | `PayablesSection.tsx:55-57`; test «B-2, B-3»; live real backend 422                                      |
+| FF1-6  | Type chip «Hamısı» or «Təchizatçı» → line shown; any other type picked → hidden                                                                           | P:8325 type; Q675                          | built  | `PayablesSection.tsx:57`; test «B-4, B-5»; live mock                                                     |
+| FF1-7  | No party rows but a line → the empty text «Seçilmiş bağda açıq verəcək yoxdur.» is not shown                                                              | P:2148 `apEmpty`                           | built  | `PayablesSection.tsx:154`; test «B-6» (not reachable live: the mock always has party rows)               |
+| FF1-8  | Sort «Məbləğ» / «Tarix» and the date range do not move or hide the line (last row)                                                                        | Q675 (backend list is paged by the server) | built  | `PayablesSection.tsx:204` (after the rows); test «B-7»; live mock                                        |
+| FF1-9  | «Bütün bağlar»: one line, Σ over the scope, no orchard prefix                                                                                             | FINAL `:5956` «scope's»                    | built  | mock `finance.ts:6866-6891`; test «B-10»; live mock 20 ₼                                                 |
+| FF1-10 | Card «Verəcək — kənar» total = the backend `payableExternal` (the mock now includes the party-less Σ)                                                     | OD-g-6                                     | built  | `BalanceSections.tsx:136-140` (unchanged, reads the backend figure); test «B-8»; live mock +9 ₼          |
+| FF1-11 | Mock: `payableExternal` += Σ party-less OWED, `payableNoParty` = that Σ; writing the party (PATCH) moves it to the party (`payableNoParty` 0, total same) | FINAL `:7696-7697`                         | built  | mock `handlers/finance.ts:6866-6891`; test «B-8, B-9»; live mock B-9                                     |
+| FF1-12 | i18n az / en for the line text                                                                                                                            | CLAUDE.md                                  | built  | `az.json:4242`, `en.json:4242`; test «FF1-12»; `npm run i18n:check` ok                                   |
+| FF1-13 | Alert `debt_due_today_in`: `amountOpen` 0 / null and `balance < 0` → «qalıq borc: {abs} (balans) — …»                                                     | P:14670; AN-327; FF-h-1                    | built  | `alertText.ts:117-124`; test bf2b «F-6 .. F-9»; not reachable live (no `balance` key on mock or backend) |
+| FF1-14 | Alert `debt_due_today_in`: `balance ≥ 0` or null → the `amountOpen` text («alacaq: …»), as built                                                          | FINAL `:450-451`                           | built  | `alertText.ts:119`; test bf2b «F-6 .. F-9»                                                               |
 
 ## Behaviour table
 

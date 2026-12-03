@@ -1,0 +1,49 @@
+(lock wait 0 s)
+A alert lines (alacaq / qalıq borc / bu gün): ["alacaq: 8 000 ₼ — «Ödəniş al» ilə bağla","Davamiyyət: 4 işçi bu gün heç bir işə təyin olunmayıb","Elşən Quliyev, Rauf Hüseynov, Elnur Məmmədov, Kamran Əliyev — gəlib işarələnib, amma bu günün heç bir iş faktında (Tamamlada) adı yoxdur"]
+A /v1/alerts answers: ["200 /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true debt_due_today_in=0 \"balance\"=0","200 /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20 debt_due_today_in=0 \"balance\"=0"]
+K0 card: Verəcək — kənar 10 425 ₼
+K0 line count: 0
+K0 rows (last 3): ["AgroKimya MMC | ödəniş gecikib 18 gün | Təchizatçı | son hərəkət 06.10.2026 | 6 390 ₼ | Ödə","Kamran Əliyev | İşçi | son hərəkət — | 1 600 ₼ | Ödə","Box Pak MMC | Təchizatçı | son hərəkət 15.09.2026 | 1 200 ₼ | Ödə","Yara Azerbaijan | Təchizatçı | son hərəkət 15.09.2026 | 600 ₼ | Ödə","Həmyəlidən gələnlər | ödəniş gecikib 62 gün | İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 25.10.2026 | 465 ₼ | Ödə","Qonaqkənddən | ödəniş gecikib 39 gün | İşçi / briqada | həftəlik · növbəti 10.12.2026 | Tezliklə | son hərəkət 19.10.2026 | 100 ₼ | Ödə","Alətli işçi | ödəniş gecikib 41 gün | İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 21.10.2026 | 70 ₼ | Ödə"]
+S seed: {"dbUrl":"http://localhost:5173/src/mocks/db.ts?t=1796307953291","finUrl":"http://localhost:5173/src/mocks/finance.ts?t=1796307953291","events":18}
+K1 card: Verəcək — kənar 10 434 ₼
+K1 line count: 1
+K1 card before → after: Verəcək — kənar 10 425 ₼ → Verəcək — kənar 10 434 ₼
+K1-1280 rows (last 4): ["Həmyəlidən gələnlər | ödəniş gecikib 62 gün | İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 25.10.2026 | 465 ₼ | Ödə","Qonaqkənddən | ödəniş gecikib 39 gün | İşçi / briqada | həftəlik · növbəti 10.12.2026 | Tezliklə | son hərəkət 19.10.2026 | 100 ₼ | Ödə","Alətli işçi | ödəniş gecikib 41 gün | İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 21.10.2026 | 70 ₼ | Ödə","Təchizatçısız | Təchizatçı | 9 ₼"]
+K1-1280 line: {"found":true,"candidates":1,"row":"982x59 pad 11px 18px gap 10px bt 1px solid rgb(248, 250, 252) align center","name":"Təchizatçısız | 913x16 fs 13px fw 600 col rgb(15, 23, 42) lh normal mt 0px","sub":"Təchizatçı | 913x18 fs 11px fw 400 col rgb(148, 163, 184) lh normal mt 2px gap 6px","chip":"Təchizatçı | fs 11px fw 600 col rgb(124, 58, 237) bg rgb(243, 232, 255) bd 0px rgb(124, 58, 237) r 6px pad 2px 9px","amount":"9 ₼ | 23x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px","buttons":[],"position":"8 of 8"}
+K1-1280 party row «Alətli işçi»: {"found":true,"candidates":1,"row":"982x61 pad 11px 18px gap 10px bt 1px solid rgb(248, 250, 252) align center","name":"Alətli işçi | 830x17 fs 13px fw 600 col rgb(15, 23, 42) lh normal mt 0px","sub":"İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 21.10.2026 | 830x19 fs 11px fw 400 col rgb(148, 163, 184) lh normal mt 2px gap 6px","chip":"İşçi / briqada | fs 11px fw 600 col rgb(124, 58, 237) bg rgb(243, 232, 255) bd 0px rgb(124, 58, 237) r 6px pad 2px 9px","amount":"70 ₼ | 31x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px","buttons":["həftəlik · növbəti 04.12.2026","Ödə"],"position":"7 of 8"}
+K1-1280 empty text shown: 0
+K1-1280 overflow: 0
+C chips: ["Hamısı","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓","Tarix ↓"]
+C «İşçi» line count: 0
+C «Təchizatçı» line count: 1
+C «Təchizatçı» line: 4 of 4
+C «Hamısı» line count: 1
+D sort date line position: 8 of 8
+D range line position: 8 of 8
+D range band: none
+K1-390 rows (last 4): ["Həmyəlidən gələnlər | ödəniş gecikib 62 gün | İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 25.10.2026 | 465 ₼ | Ödə","Qonaqkənddən | ödəniş gecikib 39 gün | İşçi / briqada | həftəlik · növbəti 10.12.2026 | Tezliklə | son hərəkət 19.10.2026 | 100 ₼ | Ödə","Alətli işçi | ödəniş gecikib 41 gün | İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 21.10.2026 | 70 ₼ | Ödə","Təchizatçısız | Təchizatçı | 9 ₼"]
+K1-390 line: {"found":true,"candidates":1,"row":"360x59 pad 11px 18px gap 10px bt 1px solid rgb(248, 250, 252) align center","name":"Təchizatçısız | 291x16 fs 13px fw 600 col rgb(15, 23, 42) lh normal mt 0px","sub":"Təchizatçı | 291x18 fs 11px fw 400 col rgb(148, 163, 184) lh normal mt 2px gap 6px","chip":"Təchizatçı | fs 11px fw 600 col rgb(124, 58, 237) bg rgb(243, 232, 255) bd 0px rgb(124, 58, 237) r 6px pad 2px 9px","amount":"9 ₼ | 23x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px","buttons":[],"position":"8 of 8"}
+K1-390 party row «Alətli işçi»: {"found":true,"candidates":1,"row":"360x105 pad 11px 18px gap 10px bt 1px solid rgb(248, 250, 252) align center","name":"Alətli işçi | 208x17 fs 13px fw 600 col rgb(15, 23, 42) lh normal mt 0px","sub":"İşçi / briqada | həftəlik · növbəti 04.12.2026 | Tezliklə | son hərəkət 21.10.2026 | 208x63 fs 11px fw 400 col rgb(148, 163, 184) lh normal mt 2px gap 6px","chip":"İşçi / briqada | fs 11px fw 600 col rgb(124, 58, 237) bg rgb(243, 232, 255) bd 0px rgb(124, 58, 237) r 6px pad 2px 9px","amount":"70 ₼ | 31x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px","buttons":["həftəlik · növbəti 04.12.2026","Ödə"],"position":"7 of 8"}
+K1-390 empty text shown: 0
+K1-390 overflow: 0
+F Kassa before: card: Verəcək — kənar 10 434 ₼
+F Box Pak MMC before: 1 200 ₼ | 52x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px
+F detail has picker: 1
+F picked: Box Pak MMC
+F toast: ["✓","Box Pak MMC bu qeydə yazıldı — borc onun «Verəcək» qalığındadır","×"]
+K2 card: Verəcək — kənar 10 434 ₼
+K2 line count: 0
+K2 «Box Pak MMC» row: 1 209 ₼ | 52x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px · 3 of 7
+K3 card: Verəcək — kənar 10 434 ₼
+K3 line count: 0
+K3 «Box Pak MMC» row: 1 209 ₼ | 52x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px · 3 of 7
+mock writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}","PATCH /v1/finance/events/ev-ta-201/party {\"farmId\":\"f1\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"partyId\":\"pty-s-03\"}"]
+mock /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+mock console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+B0 card: Verəcək — kənar 10 485 ₼
+B0 line count: 0
+B seed: {"dbUrl":"http://localhost:5173/src/mocks/db.ts?t=1796307953291","finUrl":"http://localhost:5173/src/mocks/finance.ts?t=1796307953291","events":19}
+B1 card: Verəcək — kənar 10 505 ₼
+B1 line count: 1
+B1 line: {"found":true,"candidates":1,"row":"982x59 pad 11px 18px gap 10px bt 1px solid rgb(248, 250, 252) align center","name":"Təchizatçısız | 905x16 fs 13px fw 600 col rgb(15, 23, 42) lh normal mt 0px","sub":"Təchizatçı | 905x18 fs 11px fw 400 col rgb(148, 163, 184) lh normal mt 2px gap 6px","chip":"Təchizatçı | fs 11px fw 600 col rgb(124, 58, 237) bg rgb(243, 232, 255) bd 0px rgb(124, 58, 237) r 6px pad 2px 9px","amount":"20 ₼ | 31x16 fs 13.5px fw 700 col rgb(3, 105, 161) lh normal mt 0px","buttons":[],"position":"9 of 9"}
+B /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]

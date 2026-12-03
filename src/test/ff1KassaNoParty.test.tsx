@@ -91,6 +91,9 @@ describe('FF1 the Kassa «Təchizatçısız» line', () => {
     const spacer = line.querySelector('[inert][aria-hidden="true"]');
     expect(spacer).not.toBeNull();
     expect(spacer).toHaveClass('invisible');
+    // No box of its own: a role without the supplier «Ödə» (Menecer) gets no empty flex item and no extra gap (own
+    // re-run after 6512d632: 10 px off).
+    expect(spacer).toHaveClass('contents');
     // Last: after every party row.
     const rows = [...line.parentElement!.querySelectorAll('[data-row]')];
     expect(rows.at(-1)).toBe(line);

@@ -159,4 +159,13 @@ G-3 (nit): the stale «Not verified» lines are removed; S5 with figures is seen
 ## Not verified
 
 - S0 live (no pay day on 2026-12-03), S3 «son 7 gün» live, terminology on the strip.
-- The S1 list adding up on the real backend: its crew read `/balances/wages/categories` is 404 (BR-78).
+
+## Measured on the real backend (DS gate R2-2, 2026-12-03; was listed as «not verified»)
+
+- S1 and its Kassa list do NOT add up on the real backend: S1 «40 ₼ · — nəfər/briqada» opens
+  `?section=payable&type=EMPLOYEE,WORKER`, but no «İşçi» / «İşçi / briqada» chip exists (the crew read
+  `/balances/wages/categories` answers 404 and is read as `[]`, `financeApi.ts:703-709`; no salaried employee is owed),
+  so no chip is pressed, «Hamısı» is off and the list says «Seçilmiş bağda açıq verəcək yoxdur.»: 0 ₼ listed vs 40 ₼
+  signalled (`scripts/parity/gates/ds/out/R2-kassa-real-1280.txt` lines 2-14, 38-50; `R2-kassa-real-390.txt`). Cause:
+  the missing backend read BR-78 (backend document 1); the app is right on the mock (2 235 ₼ = 2 235 ₼). Closes when the
+  backend ships BR-78; re-measure then.
