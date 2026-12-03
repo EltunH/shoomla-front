@@ -20,7 +20,7 @@ Mənbələrin cavab verdiyi və sual olmayanlar (qərar kimi tətbiq olunur):
   «frontend məntiqi əvvəl»); backend-də `sort` / `dir` və süzgəcsiz cəm yoxdur, BR yazılır, gələnə qədər çatmayan
   rəqəm «—». Demo hissəsi («o cümlədən 6 ilkin demo qeydi») n-a: backend boş başlayır.
 
-Cəmi: 4 sual (Q676 .. Q679).
+Cəmi: 8 sual (Q676 .. Q683; Q680 .. Q683 inventarlardan).
 
 ---
 
@@ -76,6 +76,67 @@ Mənbə: xəritə §7 (P:448, P:8394)
 - a) prototip kimi: yalnız ×.
 - b) Escape və kənara klik də bağlasın.
 - Tövsiyəm: b [Subyektiv].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q680 - Çıxışdan sonra jurnal neçə sətirlə başlayır
+
+Mənbə: `lg3-audit-filters-paging.md` LG3-18
+
+- Kontekst: prototip jurnalı 50 sətirlə açır (P:10178), amma çıxış (sign-out) həddi 100-ə qoyur (P:16735): eyni
+  tabda yenidən girəndə jurnal 100 sətirlə başlayır. Bu koddan oxunub, canlı yoxlanmayıb.
+- a) hər açılış 50 sətirlə başlasın.
+- b) prototip kimi: çıxışdan sonrakı giriş 100 ilə.
+- Tövsiyəm: a (b prototipin təsadüfi yan təsiridir) [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q681 - Dəyişiklik mətnində id və xam vahidlər (backend adları göndərənə qədər)
+
+Mənbə: `lg4-audit-detail-export.md` LG4-22, LG4-23
+
+- Kontekst: backend `diff` xam dəyər saxlayır (canlı: `productId` uuid, `rowSpacingCm` 400, `status` «ACTIVE»);
+  prototip hazır mətn yazırdı (P:10145-10168). Adlar üçün backend sənədi 2-yə BR yazılır.
+- a) app adlandıra bildiyini adlandırsın (bağlar, oxucunun öz siyahıları, bilinən vahidlər), qalanı xam dəyər.
+- b) adlandıra bilmədiyi id «—».
+- c) belə sahələr backend adları göndərənə qədər göstərilməsin.
+- Tövsiyəm: a (məlumat itmir, oxunan hissə oxunur) [Subyektiv].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q682 - Sütun sıralaması bugünkü backend-də
+
+Mənbə: `lg2-audit-table.md` LG2-7
+
+- Kontekst: dörd sıralanan başlıq qalır, backend-ə BR yazılır (sual olmayan qərar yuxarıda). Bugünkü backend tanımadığı
+  sorğu açarına 422 verir (`Shoomla Backend/src/app.module.ts:122-123` `forbidNonWhitelisted`), yəni `sort` göndərmək
+  bütün siyahını xətaya salır. Prototip Modul və Əməliyyatı azərbaycanca etiketə görə sıralayır (P:10171-10172),
+  backend isə kodla sıralayacaq.
+- a) `sort` / `dir` indidən göndərilsin (mock cavab verir); bugünkü backend-də başlığa klik siyahı xətası göstərir,
+  backend açarları əlavə edənə qədər; Modul / Əməliyyat kod sırası ilə.
+- b) backend `sort` verənə qədər yalnız yüklənmiş sətirlər brauzerdə sıralansın.
+- c) a kimi, üstəlik BR backend-dən etiketə görə sıralama da istəsin.
+- Tövsiyəm: a (xəbərdarlıqlardakı `seen` presedenti, `src/mocks/contractDrift.ts:30-36`) [Ehtimal].
+- Default: a
+- Built: -
+
+Cavab:
+
+### Q683 - Mənbələrdə olmayan modul adları
+
+Mənbə: `lg2-audit-table.md` (Modul sütunu)
+
+- Kontekst: backend modul kodlarından `tenure` və `platform`-un prototipdə adı yoxdur; backend sonra əlavə etdiyi kodun
+  da adı olmayacaq.
+- a) `tenure` «Bağlar & Torpaq», `platform` «Shoomla dəstək», tanınmayan kod olduğu kimi, boz.
+- b) `tenure` «İcarə», `platform` «Sistem», tanınmayan kod «—».
+- Tövsiyəm: a [Subyektiv].
 - Default: a
 - Built: -
 
