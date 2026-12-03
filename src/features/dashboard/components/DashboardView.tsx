@@ -6,6 +6,7 @@ import { ExportDrawer } from '@/features/exports';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { Button, PageHeader } from '@/shared/ui';
+import { DebtsYearRow } from './DebtsYearRow';
 import { HeroCards } from './HeroCards';
 import { SignalStrip } from './SignalStrip';
 
@@ -35,7 +36,7 @@ export function DashboardView() {
       />
       <HeroCards farmId={farmId} />
       <SignalStrip farmId={farmId} />
-      {/* DS3: «Borclar» and the year cards (map §4, §5). */}
+      <DebtsYearRow farmId={farmId} />
       {/* DS4: «Gəlir və xərc» chart (map §6). */}
       {/* DS5: «Bu mövsüm yığım» and «Son əməliyyatlar» (map §7, §8). */}
       {isExportOpen && (

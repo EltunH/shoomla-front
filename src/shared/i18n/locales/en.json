@@ -223,6 +223,26 @@
       "attendance": "Attendance — this month",
       "attendanceValue": "{{total}} worker-days · day-paid {{crew}} · monthly {{staff}}",
       "attendanceNone": "no records this month yet"
+    },
+    "debts": {
+      "title": "Debts",
+      "receivable": "Receivable",
+      "receivableExternal": "external parties · of which credit {{nisye}}",
+      "payable": "Payable",
+      "payableExternal": "external parties — suppliers, workers/crews, customer advances",
+      "interFarm": "inter-orchard — your own businesses"
+    },
+    "year": {
+      "title": "Income–expense · Capex · Losses",
+      "income": "Income",
+      "incomeSub": "confirmed · {{year}}",
+      "expense": "Expense — yearly cost",
+      "expenseSub": "confirmed · {{year}} · enters the cost price",
+      "capex": "Capex",
+      "capexSub": "one-off investment · all years",
+      "loss": "Losses",
+      "lossYear": "Losses — {{year}}",
+      "lossSub": "not in profit / cost price"
     }
   },
   "registry": {

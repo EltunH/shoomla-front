@@ -223,6 +223,26 @@
       "attendance": "Davamiyyət — cari ay",
       "attendanceValue": "{{total}} işçi-gün · günəmuzd {{crew}} · aylıq {{staff}}",
       "attendanceNone": "bu ay hələ qeyd yoxdur"
+    },
+    "debts": {
+      "title": "Borclar",
+      "receivable": "Alacaq",
+      "receivableExternal": "kənar tərəflər · o cüml. nisyə {{nisye}}",
+      "payable": "Verəcək",
+      "payableExternal": "kənar tərəflər — təchizatçı, işçi/briqada, müştəri avansı",
+      "interFarm": "bağlararası — öz bizneslərin"
+    },
+    "year": {
+      "title": "Gəlir–xərc · Sərmayə · Ziyan",
+      "income": "Gəlir",
+      "incomeSub": "təsdiqlənmiş · {{year}}",
+      "expense": "Xərc — illik məsrəf",
+      "expenseSub": "təsdiqlənmiş · {{year}} · maya dəyərinə girir",
+      "capex": "Sərmayə (capex)",
+      "capexSub": "birdəfəlik investisiya · bütün illər",
+      "loss": "Ziyan",
+      "lossYear": "Ziyan — {{year}}",
+      "lossSub": "mənfəətə/mayaya girmir"
     }
   },
   "registry": {

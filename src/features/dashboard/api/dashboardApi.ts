@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest, farmScopeQuery, signalOption, type ApiQuery } from '@/shared/api';
 import {
+  balanceInterFarmSchema,
   dashboardSignalsSchema,
   dashboardSummarySchema,
   payrollTodayFlagsSchema,
@@ -13,7 +14,24 @@ export const dashboardKeys = {
   signals: (farmId: string | null, belowNormDays: number | null) =>
     [...dashboardKeys.all, 'signals', farmId, belowNormDays] as const,
   payrollToday: (farmId: string | null) => [...dashboardKeys.all, 'payrollToday', farmId] as const,
+  interFarm: (farmId: string | null) => [...dashboardKeys.all, 'interFarm', farmId] as const,
 };
+
+/**
+ * The inter-farm debts for the «bağlararası» lines (owner Q665 c) from the pending `GET /v1/balances/summary` (BR-62).
+ * Any refusal (the real backend's 404 today) is no figure: the lines show «—», the cards stay; no retry of a 404.
+ */
+export function useInterFarmDebtsQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: dashboardKeys.interFarm(farmId),
+    queryFn: ({ signal }) =>
+      apiRequest('/balances/summary', balanceInterFarmSchema, {
+        query: farmScopeQuery(farmId),
+        ...signalOption(signal),
+      }),
+    staleTime: 0,
+  });
+}
 
 /**
  * `GET /v1/dashboard/signals`: the window is the farm's own below-norm setting (the alerts' period, map §3 S3); none

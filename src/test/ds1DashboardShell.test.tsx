@@ -235,7 +235,8 @@ describe('DS1 hero cards', () => {
       ),
     );
     open();
-    const alert = await screen.findByRole('alert');
+    // The DS3 block row reads the same summary and shows its own error below (B3-11): the hero's is the first.
+    const alert = (await screen.findAllByRole('alert'))[0]!;
     expect(screen.getByRole('button', { name: 'İxrac' })).toBeInTheDocument();
     fail = false;
     fireEvent.click(within(alert).getByRole('button', { name: t('common.actions.retry') }));

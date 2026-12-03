@@ -33,6 +33,16 @@ export const dashboardSummarySchema = z.object({
 export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;
 
 /**
+ * The «bağlararası» lines of the debt cards (DS3, owner Q665 c): the inter-farm figures of the pending
+ * `GET /v1/balances/summary` (BR-62, AN-104; the Kassa cards' read, `features/finance/schemas.ts`), nothing else of it.
+ * The real backend has no such route yet (404): the lines show «—».
+ */
+export const balanceInterFarmSchema = z.object({
+  receivableInterFarm: money,
+  payableInterFarm: money,
+});
+
+/**
  * `GET /v1/dashboard/signals?farmId=<uuid>|all&belowNormDays=0|1|7|30` (openapi:32299, DTO
  * `dashboard-signals-response.dto.ts`): the strip S1 .. S5 (DS2). `attendanceMonth` only for a reader of the tabel.
  */
