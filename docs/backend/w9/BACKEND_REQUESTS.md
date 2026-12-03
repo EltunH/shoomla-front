@@ -1371,6 +1371,32 @@ the app sends `q` only from three letters or digits in a row and shows a hint ot
 - Owner decision: Q676 a.
 - Source: `docs/inventory/drafts/lg3-audit-filters-paging.md` LG3-2, AN-351.
 
+### BR-124 Audit journal export file
+
+The prototype's «İxrac» offers «Audit jurnalı» (P:14232) and downloads it as CSV (P:14252, P:14280-14282), then writes
+its own journal row «Hesabat · ixrac · — → {file} ({n} sətir)» (P:14284). The backend has no export route for the
+journal (map §11; live `GET /v1/exports?type=audit` 404, `scripts/parity/lg/out/lg4-audit-detail-export-backend.txt`).
+Requested: `GET /v1/audit/export` (vault 3.15.3), or the shared export route, for the caller's journal in the page's
+filter (`from`, `to`, `q`; the header orchard does not narrow it, Q678 a): CSV UTF-8 with a BOM, `;`, every cell quoted,
+CRLF, header «Kim;Modul;Əməliyyat;Dəyişiklik;Nə vaxt», newest first, the words the journal shows, file
+`agri-audit-{YYYY-MM-DD}.csv`; a count for the drawer's hint; rights READ_EXPORT on `audit` plus «Pul məbləğlərini
+görür» (R-63, P:14231); its own row with `source_module` `report` and a named operation code (the mock uses
+`audit_exported`) with the file name and the row count.
+
+- Owner decision: Q131 b, Q678 a, lg.md «sual olmayanlar» (export = the current filter).
+- Source: `docs/inventory/drafts/lg4-audit-detail-export.md` LG4-34 .. LG4-36, AN-174.
+
+### BR-125 Audit journal: field words, units and kinds in a change
+
+The prototype's detail shows each part of a change as ready text («14 000 ₼», «sayğac 0 h», P:10145-10168). The backend
+stores raw field codes and values (live `rowSpacingCm` 400, `rowGroups` array, `status` «ACTIVE», `priority` «NORMAL»).
+Requested: the field catalogue in the contract (per field: its words az / en, unit, kind: qəpik, cm, enum with its
+words, list, date, id of what) or display values on each `GET /v1/audit` row. Until then the app words the fields it
+knows and shows the rest as sent (owner Q681 a).
+
+- Owner decision: Q681 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/lg4-audit-detail-export.md` LG4-23, AN-352.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1508,3 +1534,5 @@ them without the backend.
 | BR-121 | Audit journal finance record kind               | rule 2026-11-30                    |
 | BR-122 | Audit journal names behind ids in a change      | Q681 a, R-25, rule 2026-11-30      |
 | BR-123 | Audit journal search by the shown words         | Q676 a                             |
+| BR-124 | Audit journal export file                       | Q131 b, Q678 a, lg.md decision     |
+| BR-125 | Audit journal field words, units and kinds      | Q681 a, rule 2026-11-30            |

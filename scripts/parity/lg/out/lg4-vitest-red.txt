@@ -1,0 +1,3349 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/lg4AuditDetailExport.test.tsx (12 tests | 12 failed) 26661ms
+   ❯ LG4 detail fields (2)
+     × T1 B4-1, B4-3: a row click opens «Audit qeydinin təfsilatı» once with Kim, Rol, Modul, Əməliyyat, Nə vaxt 629ms
+     × T5 B4-14, B4-15: SYSTEM and PLATFORM rows name «Sistem» / «Shoomla dəstək» and show Rol «—» 184ms
+   ❯ LG4 detail parts (4)
+     × T3 B4-9 .. B4-12, B4-17: docNo first as «Sənəd», update «old → new», reason «Səbəb», a create the new value; field words, metres, the farm name, a raw id (Q681 a) 164ms
+     × T4 B4-13: a row without diff, docNo and reason shows no parts 147ms
+     × T6 B4-16: a refusal row shows the errorCode text and the rule, not the English reason 155ms
+     × T8 LG4-7: the card is two columns from 820px (md) and one column below; 880 wide at most, 85vh 138ms
+   ❯ LG4 close and focus (1)
+     × T2 B4-4 .. B4-8: Escape and an outside click keep it; Tab stays inside; the page is locked; × closes and focus returns to «Bax» 498ms
+   ❯ LG4 export (5)
+     × T9 B4-20, B4-26: «İxrac» starts at fin; the audit type counts the current filter (from, to, q; no farmId) and names «bütün bağlar» (Q678 a) 6131ms
+     × T10 B4-21: «İxrac et» downloads agri-audit-{day}.csv of the current filter, toasts, closes and the journal gains its own row 6109ms
+     × T11 B4-23: a failed file keeps the drawer and toasts the failure 6123ms
+     × T12 B4-27 .. B4-30: the audit type follows the audit module (Q131 b) and the money gate (R-63) 6110ms
+     × T13 B4-28, B4-29: a role that reads Maliyyə with money but not the journal gets the money files, not the audit type 265ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 detail fields > T1 B4-1, B4-3: a row click opens «Audit qeydinin təfsilatı» once with Kim, Rol, Modul, Əməliyyat, Nə vaxt
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Qeyd"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Audit qeydinin təfsilatı":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+    [33mid[39m=[32m"radix-_r_7_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_6_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+        [33mid[39m=[32m"radix-_r_7_"[39m
+      [36m>[39m
+        [0mAudit qeydinin təfsilatı[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-4 pb-4"[39m
+  [36m/>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ region src/test/lg4AuditDetailExport.test.tsx:123:70
+    121|     .queryAllByRole('term')
+    122|     .map((term) => [term.textContent, term.nextElementSibling?.textCon…
+    123| const region = (dialog: HTMLElement, name: string) => within(dialog).g…
+       |                                                                      ^
+    124|
+    125| async function openDetail(index: number) {
+ ❯ src/test/lg4AuditDetailExport.test.tsx:141:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 detail fields > T5 B4-14, B4-15: SYSTEM and PLATFORM rows name «Sistem» / «Shoomla dəstək» and show Rol «—»
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Qeyd"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Audit qeydinin təfsilatı":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+    [33mid[39m=[32m"radix-_r_d_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_d_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_c_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+        [33mid[39m=[32m"radix-_r_d_"[39m
+      [36m>[39m
+        [0mAudit qeydinin təfsilatı[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-4 pb-4"[39m
+  [36m/>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ region src/test/lg4AuditDetailExport.test.tsx:123:70
+    121|     .queryAllByRole('term')
+    122|     .map((term) => [term.textContent, term.nextElementSibling?.textCon…
+    123| const region = (dialog: HTMLElement, name: string) => within(dialog).g…
+       |                                                                      ^
+    124|
+    125| async function openDetail(index: number) {
+ ❯ src/test/lg4AuditDetailExport.test.tsx:155:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 detail parts > T3 B4-9 .. B4-12, B4-17: docNo first as «Sənəd», update «old → new», reason «Səbəb», a create the new value; field words, metres, the farm name, a raw id (Q681 a)
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Dəyişiklik — təfərrüat"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Audit qeydinin təfsilatı":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+    [33mid[39m=[32m"radix-_r_m_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_m_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_l_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+        [33mid[39m=[32m"radix-_r_m_"[39m
+      [36m>[39m
+        [0mAudit qeydinin təfsilatı[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-4 pb-4"[39m
+  [36m/>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ region src/test/lg4AuditDetailExport.test.tsx:123:70
+    121|     .queryAllByRole('term')
+    122|     .map((term) => [term.textContent, term.nextElementSibling?.textCon…
+    123| const region = (dialog: HTMLElement, name: string) => within(dialog).g…
+       |                                                                      ^
+    124|
+    125| async function openDetail(index: number) {
+ ❯ parts src/test/lg4AuditDetailExport.test.tsx:171:50
+ ❯ src/test/lg4AuditDetailExport.test.tsx:177:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 detail parts > T4 B4-13: a row without diff, docNo and reason shows no parts
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Dəyişiklik — təfərrüat"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Audit qeydinin təfsilatı":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+    [33mid[39m=[32m"radix-_r_v_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_v_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_u_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+        [33mid[39m=[32m"radix-_r_v_"[39m
+      [36m>[39m
+        [0mAudit qeydinin təfsilatı[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-4 pb-4"[39m
+  [36m/>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ region src/test/lg4AuditDetailExport.test.tsx:123:70
+    121|     .queryAllByRole('term')
+    122|     .map((term) => [term.textContent, term.nextElementSibling?.textCon…
+    123| const region = (dialog: HTMLElement, name: string) => within(dialog).g…
+       |                                                                      ^
+    124|
+    125| async function openDetail(index: number) {
+ ❯ parts src/test/lg4AuditDetailExport.test.tsx:171:50
+ ❯ src/test/lg4AuditDetailExport.test.tsx:198:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 detail parts > T6 B4-16: a refusal row shows the errorCode text and the rule, not the English reason
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Dəyişiklik — təfərrüat"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Audit qeydinin təfsilatı":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+    [33mid[39m=[32m"radix-_r_18_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_18_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_17_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-drawer-title"[39m
+        [33mid[39m=[32m"radix-_r_18_"[39m
+      [36m>[39m
+        [0mAudit qeydinin təfsilatı[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-4 pb-4"[39m
+  [36m/>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ region src/test/lg4AuditDetailExport.test.tsx:123:70
+    121|     .queryAllByRole('term')
+    122|     .map((term) => [term.textContent, term.nextElementSibling?.textCon…
+    123| const region = (dialog: HTMLElement, name: string) => within(dialog).g…
+       |                                                                      ^
+    124|
+    125| async function openDetail(index: number) {
+ ❯ parts src/test/lg4AuditDetailExport.test.tsx:171:50
+ ❯ src/test/lg4AuditDetailExport.test.tsx:205:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 detail parts > T8 LG4-7: the card is two columns from 820px (md) and one column below; 880 wide at most, 85vh
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"max-w-[880px] max-h-[85vh]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  max-w-[880px] max-h-[85vh][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)][39m
+ ❯ src/test/lg4AuditDetailExport.test.tsx:217:20
+    215|     open();
+    216|     const dialog = await openDetail(0);
+    217|     expect(dialog).toHaveClass('max-w-[880px]', 'max-h-[85vh]');
+       |                    ^
+    218|     const grid = region(dialog, 'Qeyd').parentElement!;
+    219|     expect(grid).toHaveClass('md:grid', 'md:grid-cols-[1fr_1.25fr]', '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 close and focus > T2 B4-4 .. B4-8: Escape and an outside click keep it; Tab stays inside; the page is locked; × closes and focus returns to «Bax»
+AssertionError: expected <body style><div>…(2)</div></body> to be <button type="button" …(3)>…(1)</button> // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,6 +1,1253 @@
++ <body
++   style=""
++ >
++   <div>
++     <div
++       class="min-h-screen bg-canvas"
++     >
++       <header
++         class="sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"
++       >
++         <button
++           aria-label="Menyunu aç"
++           class="inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"
++           title="Menyunu aç"
++           type="button"
++         >
++           <svg
++             aria-hidden="true"
++             class="lucide lucide-panel-left lucide-sidebar size-[19px]"
++             fill="none"
++             height="24"
++             stroke="currentColor"
++             stroke-linecap="round"
++             stroke-linejoin="round"
++             stroke-width="2"
++             viewBox="0 0 24 24"
++             width="24"
++             xmlns="http://www.w3.org/2000/svg"
++           >
++             <rect
++               height="18"
++               rx="2"
++               width="18"
++               x="3"
++               y="3"
++             />
++             <path
++               d="M9 3v18"
++             />
++           </svg>
++         </button>
++         <div
++           class="hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"
++         >
++           <button
++             aria-label="Menyunu yığ"
++             aria-pressed="false"
++             class="inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"
++             title="Menyunu yığ"
++             type="button"
++           >
++             <svg
++               aria-hidden="true"
++               class="lucide lucide-panel-left lucide-sidebar size-[19px]"
++               fill="none"
++               height="24"
++               stroke="currentColor"
++               stroke-linecap="round"
++               stroke-linejoin="round"
++               stroke-width="2"
++               viewBox="0 0 24 24"
++               width="24"
++               xmlns="http://www.w3.org/2000/svg"
++             >
++               <rect
++                 height="18"
++                 rx="2"
++                 width="18"
++                 x="3"
++                 y="3"
++               />
++               <path
++                 d="M9 3v18"
++               />
++             </svg>
++           </button>
++           <a
++             class="shrink-0"
++             data-discover="true"
++             href="/"
++           >
++             <img
++               alt="Shoomla"
++               class="w-auto h-7"
++               src="/src/shared/assets/brand/shoomla-loqo.svg"
++             />
++           </a>
++         </div>
++         <a
++           class="ms-1 shrink-0 md:hidden"
++           data-discover="true"
++           href="/"
++         >
++           <img
++             alt="Shoomla"
++             class="size-[30px]"
++             src="/src/shared/assets/brand/shoomla-isare.svg"
++           />
++         </a>
++         <button
++           aria-expanded="false"
++           aria-haspopup="menu"
++           aria-label="Bağ seçimi: Quba Bağı"
++           class="flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"
++           data-state="closed"
++           id="radix-_r_1m_"
++           type="button"
++         >
++           <svg
++             aria-hidden="true"
++             class="lucide lucide-warehouse size-4 shrink-0 text-brand-600"
++             fill="none"
++             height="24"
++             stroke="currentColor"
++             stroke-linecap="round"
++             stroke-linejoin="round"
++             stroke-width="2"
++             viewBox="0 0 24 24"
++             width="24"
++             xmlns="http://www.w3.org/2000/svg"
++           >
++             <path
++               d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"
++             />
++             <path
++               d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"
++             />
++             <path
++               d="M6 13h12"
++             />
++             <path
++               d="M6 17h12"
++             />
++           </svg>
++           <span
++             class="max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"
++           >
++             Quba Bağı
++           </span>
++           <svg
++             aria-hidden="true"
++             class="lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"
++             fill="none"
++             height="24"
++             stroke="currentColor"
++             stroke-linecap="round"
++             stroke-linejoin="round"
++             stroke-width="2"
++             viewBox="0 0 24 24"
++             width="24"
++             xmlns="http://www.w3.org/2000/svg"
++           >
++             <path
++               d="m6 9 6 6 6-6"
++             />
++           </svg>
++         </button>
++         <div
++           class="relative hidden max-w-[340px] flex-1 md:flex"
++         >
++           <label
++             class="flex flex-1 items-center gap-[9px] rounded-control border border-border bg-canvas px-3 py-2"
++           >
++             <svg
++               aria-hidden="true"
++               class="lucide lucide-search size-4 text-subtle"
++               fill="none"
++               height="24"
++               stroke="currentColor"
++               stroke-linecap="round"
++               stroke-linejoin="round"
++               stroke-width="2"
++               viewBox="0 0 24 24"
++               width="24"
++               xmlns="http://www.w3.org/2000/svg"
++             >
++               <path
++                 d="m21 21-4.34-4.34"
++               />
++               <circle
++                 cx="11"
++                 cy="11"
++                 r="8"
++               />
++             </svg>
++             <input
++               aria-autocomplete="list"
++               aria-controls="_r_1o_"
++               aria-expanded="false"
++               aria-label="Axtarış: müştəri, kvartal, sənəd №…"
++               autocomplete="off"
++               class="min-w-0 flex-1 bg-transparent text-control text-ink outline-none placeholder:text-subtle"
++               placeholder="Axtarış: müştəri, kvartal, sənəd №…"
++               role="combobox"
++               type="text"
++               value=""
++             />
++           </label>
++         </div>
++         <div
++           class="flex-1"
++         />
++         <button
++           aria-label="Dili dəyiş"
++           class="rounded-lg border border-border bg-surface px-[11px] py-1.5 text-compact font-bold text-ink-2 hover:bg-canvas pointer-coarse:min-h-11"
++           type="button"
++         >
++           EN
++         </button>
++         <a
++           aria-label="Xəbərdarlıqlar: 36 aktiv siqnal"
++           class="relative flex size-9 items-center justify-center rounded-control border border-border bg-surface text-ink-3 hover:bg-canvas"
++           data-discover="true"
++           href="/alerts"
++         >
++           <svg
++             aria-hidden="true"
++             class="lucide lucide-bell size-[18px]"
++             fill="none"
++             height="24"
++             stroke="currentColor"
++             stroke-linecap="round"
++             stroke-linejoin="round"
++             stroke-width="2"
++             viewBox="0 0 24 24"
++             width="24"
++             xmlns="http://www.w3.org/2000/svg"
++           >
++             <path
++               d="M10.268 21a2 2 0 0 0 3.464 0"
++             />
++             <path
++               d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
++             />
++           </svg>
++           <span
++             aria-hidden="true"
++             class="absolute -top-[3px] -end-[3px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-notify px-[3px] text-[10px] font-bold text-white"
++           >
++             36
++           </span>
++         </a>
++         <div
++           class="flex items-center gap-2.5 ps-1.5"
++           title="Elçin Şəfa · Sahib"
++         >
++           <span
++             aria-hidden="true"
++             class="flex size-9 items-center justify-center rounded-full bg-linear-135 from-brand-600 to-brand-700 text-body font-bold text-white"
++           >
++             EŞ
++           </span>
++           <span
++             class="hidden leading-tight xl:block"
++           >
++             <span
++               class="block text-body font-semibold text-ink"
++             >
++               Elçin Şəfa
++             </span>
++             <span
++               class="block text-badge font-semibold text-brand-600"
++             >
++               Sahib
++             </span>
++           </span>
++           <span
++             class="sr-only"
++           >
++             Elçin Şəfa, Sahib
++           </span>
++         </div>
++       </header>
++       <div
++         class="flex"
++       >
++         <aside
++           class="sticky top-[60px] hidden h-[calc(100vh-60px)] shrink-0 overflow-x-hidden overflow-y-auto border-e border-border bg-surface py-[14px] transition-[width] duration-[180ms] ease-[ease] md:block w-[236px] px-3"
++         >
++           <nav
++             aria-label="Əsas menyu"
++             class="flex flex-col"
++           >
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-layout-dashboard size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <rect
++                       height="9"
++                       rx="1"
++                       width="7"
++                       x="3"
++                       y="3"
++                     />
++                     <rect
++                       height="5"
++                       rx="1"
++                       width="7"
++                       x="14"
++                       y="3"
++                     />
++                     <rect
++                       height="9"
++                       rx="1"
++                       width="7"
++                       x="14"
++                       y="12"
++                     />
++                     <rect
++                       height="5"
++                       rx="1"
++                       width="7"
++                       x="3"
++                       y="16"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     İdarə paneli
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/orchards"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-trees size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"
++                     />
++                     <path
++                       d="M7 16v6"
++                     />
++                     <path
++                       d="M13 19v3"
++                     />
++                     <path
++                       d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Bağlar & Torpaq
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/plantings"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-sprout size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"
++                     />
++                     <path
++                       d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"
++                     />
++                     <path
++                       d="M5 21h14"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Əkmələr & Mövsümlər
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/field-work"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-clipboard-list size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <rect
++                       height="4"
++                       rx="1"
++                       ry="1"
++                       width="8"
++                       x="8"
++                       y="2"
++                     />
++                     <path
++                       d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
++                     />
++                     <path
++                       d="M12 11h4"
++                     />
++                     <path
++                       d="M12 16h4"
++                     />
++                     <path
++                       d="M8 11h.01"
++                     />
++                     <path
++                       d="M8 16h.01"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Sahə işləri
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/materials"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-package size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
++                     />
++                     <path
++                       d="M12 22V12"
++                     />
++                     <polyline
++                       points="3.29 7 12 12 20.71 7"
++                     />
++                     <path
++                       d="m7.5 4.27 9 5.15"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Materiallar & Anbar
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/finance"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-wallet size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
++                     />
++                     <path
++                       d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Maliyyə
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/agronomy"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-leaf size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20"
++                     />
++                     <path
++                       d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Aqronomluq
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/irrigation"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-waves-horizontal lucide-waves size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M2 12q2.5 2 5 0t5 0 5 0 5 0"
++                     />
++                     <path
++                       d="M2 19q2.5 2 5 0t5 0 5 0 5 0"
++                     />
++                     <path
++                       d="M2 5q2.5 2 5 0t5 0 5 0 5 0"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Suvarma & Göllər
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/machinery"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-tractor size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"
++                     />
++                     <path
++                       d="M16 18h-5"
++                     />
++                     <path
++                       d="M18 5a1 1 0 0 0-1 1v5.573"
++                     />
++                     <path
++                       d="M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"
++                     />
++                     <path
++                       d="M4 11V4"
++                     />
++                     <path
++                       d="M7 15h.01"
++                     />
++                     <path
++                       d="M8 10.1V4"
++                     />
++                     <circle
++                       cx="18"
++                       cy="18"
++                       r="2"
++                     />
++                     <circle
++                       cx="7"
++                       cy="15"
++                       r="5"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Texnika
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/registry"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-database size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <ellipse
++                       cx="12"
++                       cy="5"
++                       rx="9"
++                       ry="3"
++                     />
++                     <path
++                       d="M3 5V19A9 3 0 0 0 21 19V5"
++                     />
++                     <path
++                       d="M3 12A9 3 0 0 0 21 12"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Reyestr
++                   </span>
++                   <span
++                     aria-hidden="true"
++                     class="ms-auto size-6 shrink-0"
++                   />
++                 </a>
++                 <button
++                   aria-expanded="false"
++                   aria-label="Reyestr bölmələri"
++                   class="absolute top-1/2 end-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
++                   type="button"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-chevron-down size-4 transition-transform"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="m6 9 6 6 6-6"
++                     />
++                   </svg>
++                 </button>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700"
++                   data-discover="true"
++                   href="/alerts"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-bell-ring size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M10.268 21a2 2 0 0 0 3.464 0"
++                     />
++                     <path
++                       d="M22 8c0-2.3-.8-4.3-2-6"
++                     />
++                     <path
++                       d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
++                     />
++                     <path
++                       d="M4 2C2.8 3.7 2 5.7 2 8"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Xəbərdarlıqlar
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div>
++               <div
++                 class="relative"
++               >
++                 <a
++                   aria-current="page"
++                   class="mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px] bg-brand-50 font-semibold text-brand-700"
++                   data-discover="true"
++                   href="/audit"
++                 >
++                   <svg
++                     aria-hidden="true"
++                     class="lucide lucide-rotate-ccw-clock lucide-history size-[19px] shrink-0"
++                     fill="none"
++                     height="24"
++                     stroke="currentColor"
++                     stroke-linecap="round"
++                     stroke-linejoin="round"
++                     stroke-width="2"
++                     viewBox="0 0 24 24"
++                     width="24"
++                     xmlns="http://www.w3.org/2000/svg"
++                   >
++                     <path
++                       d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
++                     />
++                     <path
++                       d="M3 3v5h5"
++                     />
++                     <path
++                       d="M12 7v5l4 2"
++                     />
++                   </svg>
++                   <span
++                     class="overflow-hidden whitespace-nowrap"
++                   >
++                     Audit jurnalı
++                   </span>
++                 </a>
++               </div>
++             </div>
++             <div
++               class="mx-2 mt-3 mb-[14px] h-px bg-divider"
++             />
+              <button
++               class="relative flex items-center gap-3 rounded-control px-3 py-[10px] text-control font-medium text-muted hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed"
++               type="button"
++             >
++               <svg
++                 aria-hidden="true"
++                 class="lucide lucide-log-out size-[19px]"
++                 fill="none"
++                 height="24"
++                 stroke="currentColor"
++                 stroke-linecap="round"
++                 stroke-linejoin="round"
++                 stroke-width="2"
++                 viewBox="0 0 24 24"
++                 width="24"
++                 xmlns="http://www.w3.org/2000/svg"
++               >
++                 <path
++                   d="m16 17 5-5-5-5"
++                 />
++                 <path
++                   d="M21 12H9"
++                 />
++                 <path
++                   d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
++                 />
++               </svg>
++               <span
++                 class="overflow-hidden whitespace-nowrap"
++               >
++                 Çıxış
++               </span>
++             </button>
++           </nav>
++         </aside>
++         <main
++           class="min-w-0 flex-1 px-[14px] pt-4 pb-[88px] md:px-[30px] md:pt-[26px] md:pb-[60px]"
++         >
++           <div
++             class="mb-[18px] flex flex-col gap-[13px] md:mb-[22px] md:flex-row md:items-end md:justify-between"
++           >
++             <div>
++               <h1
++                 class="text-page-title font-bold tracking-[-0.02em] text-ink"
++               >
++                 Audit jurnalı
++               </h1>
++               <p
++                 class="mt-1 text-control text-muted"
++               >
++                 Dəyişməz əməliyyat izi
++               </p>
++             </div>
++             <div
++               class="flex flex-wrap gap-[10px] md:*:flex-none max-md:*:last:grow-2 max-md:*:last:basis-7"
++             >
++               <button
++                 class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-brand-600 text-white hover:bg-brand-700 disabled:bg-disabled disabled:hover:bg-disabled px-[14px] py-2 text-body max-md:py-[10px]"
++                 type="button"
++               >
++                 <svg
++                   aria-hidden="true"
++                   class="lucide lucide-download size-[15px]"
++                   fill="none"
++                   height="24"
++                   stroke="currentColor"
++                   stroke-linecap="round"
++                   stroke-linejoin="round"
++                   stroke-width="2"
++                   viewBox="0 0 24 24"
++                   width="24"
++                   xmlns="http://www.w3.org/2000/svg"
++                 >
++                   <path
++                     d="M12 15V3"
++                   />
++                   <path
++                     d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
++                   />
++                   <path
++                     d="m7 10 5 5 5-5"
++                   />
++                 </svg>
++                 İxrac
++               </button>
++             </div>
++           </div>
++           <section
++             class="overflow-hidden rounded-card border border-border bg-surface"
++           >
++             <div
++               class="flex flex-wrap items-center gap-[9px] border-b border-divider px-5 py-[14px] text-body text-muted"
++             >
++               <svg
++                 aria-hidden="true"
++                 class="lucide lucide-lock size-[15px] text-brand-600"
++                 fill="none"
++                 height="24"
++                 stroke="currentColor"
++                 stroke-linecap="round"
++                 stroke-linejoin="round"
++                 stroke-width="2"
++                 viewBox="0 0 24 24"
++                 width="24"
++                 xmlns="http://www.w3.org/2000/svg"
++               >
++                 <rect
++                   height="11"
++                   rx="2"
++                   ry="2"
++                   width="18"
++                   x="3"
++                   y="11"
++                 />
++                 <path
++                   d="M7 11V7a5 5 0 0 1 10 0v4"
++                 />
++               </svg>
++               <span>
++                 Dəyişməz jurnal — qeydlər silinmir, yalnız əlavə olunur
++               </span>
++               <div
++                 class="ms-auto flex flex-wrap items-center gap-2"
++               >
++                 <div
++                   class="flex flex-col gap-1"
++                 >
++                   <input
++                     aria-label="jurnalda axtar — kim / modul / dəyişiklik…"
++                     class="border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-[8px] py-[6px] text-compact w-[210px] px-[10px]"
++                     maxlength="100"
++                     placeholder="jurnalda axtar — kim / modul / dəyişiklik…"
++                     value=""
++                   />
++                 </div>
++                 <span
++                   class="text-label font-semibold text-muted"
++                 >
++                   Tarix:
++                 </span>
++                 <input
++                   aria-label="Başlanğıc tarix"
++                   class="border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-[8px] py-[6px] text-compact w-auto px-[9px]"
++                   type="date"
++                   value="2026-11-03"
++                 />
++                 <span
++                   aria-hidden="true"
++                   class="text-disabled"
++                 >
++                   —
++                 </span>
++                 <input
++                   aria-label="Son tarix"
++                   class="border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-[8px] py-[6px] text-compact w-auto px-[9px]"
++                   type="date"
++                   value="2026-12-03"
++                 />
++                 <span
++                   class="rounded-chip bg-brand-100 px-[10px] py-1 text-badge font-bold text-brand-700 tnum"
++                 >
++                   5 / — qeyd
++                 </span>
++                 <button
++                   class="cursor-pointer rounded-[8px] border border-border bg-surface px-[11px] py-[6px] text-label font-semibold text-ink-3"
++                   type="button"
++                 >
++                   × Təmizlə
++                 </button>
++               </div>
++             </div>
++             <div
++               class="-scale-y-100 overflow-x-auto"
++             >
++               <table
++                 class="w-full min-w-[900px] -scale-y-100 table-fixed border-collapse"
++               >
++                 <colgroup>
++                   <col
++                     class="w-[180px]"
++                   />
++                   <col
++                     class="w-[140px]"
++                   />
++                   <col
++                     class="w-[120px]"
++                   />
++                   <col
++                     class="w-[132px]"
++                   />
++                   <col />
++                   <col
++                     class="w-16"
++                   />
++                 </colgroup>
++                 <thead>
++                   <tr
++                     class="bg-canvas"
++                   >
++                     <th
++                       aria-sort="none"
++                       class="px-2 py-[9px] text-start text-caption font-bold tracking-[.06em] whitespace-nowrap text-subtle uppercase ps-5"
++                     >
++                       <button
++                         class="cursor-pointer font-[inherit] tracking-[inherit] uppercase select-none"
++                         type="button"
++                       >
++                         Kim
++                       </button>
++                     </th>
++                     <th
++                       aria-sort="none"
++                       class="px-2 py-[9px] text-start text-caption font-bold tracking-[.06em] whitespace-nowrap text-subtle uppercase"
++                     >
++                       <button
++                         class="cursor-pointer font-[inherit] tracking-[inherit] uppercase select-none"
++                         type="button"
++                       >
++                         Nə vaxt
++                       </button>
++                     </th>
++                     <th
++                       aria-sort="none"
++                       class="px-2 py-[9px] text-start text-caption font-bold tracking-[.06em] whitespace-nowrap text-subtle uppercase"
++                     >
++                       <button
++                         class="cursor-pointer font-[inherit] tracking-[inherit] uppercase select-none"
++                         type="button"
++                       >
++                         Modul
++                       </button>
++                     </th>
++                     <th
++                       aria-sort="none"
++                       class="px-2 py-[9px] text-caption font-bold tracking-[.06em] whitespace-nowrap text-subtle uppercase text-center"
++                     >
++                       <button
++                         class="cursor-pointer font-[inherit] tracking-[inherit] uppercase select-none"
++                         type="button"
++                       >
++                         Əməliyyat
++                       </button>
++                     </th>
++                     <th
++                       class="px-2 py-[9px] text-start text-caption font-bold tracking-[.06em] whitespace-nowrap text-subtle uppercase"
++                     >
++                       Köhnə → Yeni
++                     </th>
++                     <th
++                       class="px-2 py-[9px] text-caption font-bold tracking-[.06em] whitespace-nowrap text-subtle uppercase sticky end-0 bg-canvas pe-4 text-end"
++                     >
++                       Bax
++                     </th>
++                   </tr>
++                 </thead>
++                 <tbody>
++                   <tr
++                     class="cursor-pointer border-t border-divider hover:bg-canvas"
++                   >
++                     <td
++                       class="py-[10px] ps-5 pe-2"
++                     >
++                       <div
++                         class="flex items-center gap-[9px]"
++                       >
++                         <span
++                           aria-hidden="true"
++                           class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-divider text-[10px] font-bold text-ink-3"
++                         >
++                           EŞ
++                         </span>
++                         <span
++                           class="truncate text-body font-semibold text-ink"
++                           title="Elçin Şəfa"
++                         >
++                           Elçin Şəfa
++                         </span>
++                       </div>
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-label whitespace-nowrap text-muted tnum"
++                     >
++                       03.12.2026 18:30
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3"
++                       title="Maliyyə"
++                     >
++                       Maliyyə
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-center"
++                     >
++                       <span
++                         class="inline-block rounded-[6px] px-[9px] py-[2px] text-badge font-semibold bg-danger-soft text-danger-strong"
++                       >
++                         ləğv edildi
++                       </span>
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3 tnum"
++                       title="ÖD-066 · status: CONFIRMED → VOID · note: — → — · səhv yazılıb"
++                     >
++                       ÖD-066 · status: CONFIRMED → VOID · note: — → — · səhv yazılıb
++                     </td>
++                     <td
++                       class="sticky end-0 border-s border-divider bg-surface py-2 ps-2 pe-4 text-end"
++                     >
++                       <button
++                         aria-label="Ətraflı bax"
++                         class="inline-flex size-8 cursor-pointer items-center justify-center rounded-chip border border-view-border bg-selected text-view"
++                         title="Ətraflı bax"
++                         type="button"
++                       >
++                         <svg
++                           aria-hidden="true"
++                           class="lucide lucide-eye size-[13px]"
++                           fill="none"
++                           height="24"
++                           stroke="currentColor"
++                           stroke-linecap="round"
++                           stroke-linejoin="round"
++                           stroke-width="2"
++                           viewBox="0 0 24 24"
++                           width="24"
++                           xmlns="http://www.w3.org/2000/svg"
++                         >
++                           <path
++                             d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
++                           />
++                           <circle
++                             cx="12"
++                             cy="12"
++                             r="3"
++                           />
++                         </svg>
++                       </button>
++                     </td>
++                   </tr>
++                   <tr
++                     class="cursor-pointer border-t border-divider hover:bg-canvas"
++                   >
++                     <td
++                       class="py-[10px] ps-5 pe-2"
++                     >
++                       <div
++                         class="flex items-center gap-[9px]"
++                       >
++                         <span
++                           aria-hidden="true"
++                           class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-divider text-[10px] font-bold text-ink-3"
++                         >
++                           r
++                         </span>
++                         <span
++                           class="truncate text-body font-semibold text-ink"
++                           title="resadd@agroshefa.az"
++                         >
++                           resadd@agroshefa.az
++                         </span>
++                       </div>
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-label whitespace-nowrap text-muted tnum"
++                     >
++                       01.12.2026 12:00
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3"
++                       title="Bağlar & Torpaq"
++                     >
++                       Bağlar & Torpaq
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-center"
++                     >
++                       <span
++                         class="inline-block rounded-[6px] px-[9px] py-[2px] text-badge font-semibold bg-divider text-ink-3"
++                       >
++                         yaradıldı
++                       </span>
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3 tnum"
++                       title="— → rowSpacingCm: 400 · productId: 7f0c1e52-3a4b-4c5d-8e6f-112233445566 · farmId: f1"
++                     >
++                       — → rowSpacingCm: 400 · productId: 7f0c1e52-3a4b-4c5d-8e6f-112233445566 · farmId: f1
++                     </td>
++                     <td
++                       class="sticky end-0 border-s border-divider bg-surface py-2 ps-2 pe-4 text-end"
++                     >
++                       <button
+                          aria-label="Ətraflı bax"
+                          class="inline-flex size-8 cursor-pointer items-center justify-center rounded-chip border border-view-border bg-selected text-view"
+                          title="Ətraflı bax"
+                          type="button"
+                        >
+@@ -25,5 +1272,270 @@
+                              cy="12"
+                              r="3"
+                            />
+                          </svg>
+                        </button>
++                     </td>
++                   </tr>
++                   <tr
++                     class="cursor-pointer border-t border-divider hover:bg-canvas"
++                   >
++                     <td
++                       class="py-[10px] ps-5 pe-2"
++                     >
++                       <div
++                         class="flex items-center gap-[9px]"
++                       >
++                         <span
++                           aria-hidden="true"
++                           class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-divider text-[10px] font-bold text-ink-3"
++                         >
++                           S
++                         </span>
++                         <span
++                           class="truncate text-body font-semibold text-ink"
++                           title="Sistem"
++                         >
++                           Sistem
++                         </span>
++                       </div>
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-label whitespace-nowrap text-muted tnum"
++                     >
++                       01.12.2026 12:00
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3"
++                       title="Maliyyə"
++                     >
++                       Maliyyə
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-center"
++                     >
++                       <span
++                         class="inline-block rounded-[6px] px-[9px] py-[2px] text-badge font-semibold bg-divider text-ink-3"
++                       >
++                         yazıldı
++                       </span>
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3 tnum"
++                       title="—"
++                     >
++                       —
++                     </td>
++                     <td
++                       class="sticky end-0 border-s border-divider bg-surface py-2 ps-2 pe-4 text-end"
++                     >
++                       <button
++                         aria-label="Ətraflı bax"
++                         class="inline-flex size-8 cursor-pointer items-center justify-center rounded-chip border border-view-border bg-selected text-view"
++                         title="Ətraflı bax"
++                         type="button"
++                       >
++                         <svg
++                           aria-hidden="true"
++                           class="lucide lucide-eye size-[13px]"
++                           fill="none"
++                           height="24"
++                           stroke="currentColor"
++                           stroke-linecap="round"
++                           stroke-linejoin="round"
++                           stroke-width="2"
++                           viewBox="0 0 24 24"
++                           width="24"
++                           xmlns="http://www.w3.org/2000/svg"
++                         >
++                           <path
++                             d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
++                           />
++                           <circle
++                             cx="12"
++                             cy="12"
++                             r="3"
++                           />
++                         </svg>
++                       </button>
++                     </td>
++                   </tr>
++                   <tr
++                     class="cursor-pointer border-t border-divider hover:bg-canvas"
++                   >
++                     <td
++                       class="py-[10px] ps-5 pe-2"
++                     >
++                       <div
++                         class="flex items-center gap-[9px]"
++                       >
++                         <span
++                           aria-hidden="true"
++                           class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-divider text-[10px] font-bold text-ink-3"
++                         >
++                           Sd
++                         </span>
++                         <span
++                           class="truncate text-body font-semibold text-ink"
++                           title="Shoomla dəstək"
++                         >
++                           Shoomla dəstək
++                         </span>
++                       </div>
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-label whitespace-nowrap text-muted tnum"
++                     >
++                       01.12.2026 12:00
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3"
++                       title="Shoomla dəstək"
++                     >
++                       Shoomla dəstək
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-center"
++                     >
++                       <span
++                         class="inline-block rounded-[6px] px-[9px] py-[2px] text-badge font-semibold bg-divider text-ink-3"
++                       >
++                         dəyişdi
++                       </span>
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3 tnum"
++                       title="—"
++                     >
++                       —
++                     </td>
++                     <td
++                       class="sticky end-0 border-s border-divider bg-surface py-2 ps-2 pe-4 text-end"
++                     >
++                       <button
++                         aria-label="Ətraflı bax"
++                         class="inline-flex size-8 cursor-pointer items-center justify-center rounded-chip border border-view-border bg-selected text-view"
++                         title="Ətraflı bax"
++                         type="button"
++                       >
++                         <svg
++                           aria-hidden="true"
++                           class="lucide lucide-eye size-[13px]"
++                           fill="none"
++                           height="24"
++                           stroke="currentColor"
++                           stroke-linecap="round"
++                           stroke-linejoin="round"
++                           stroke-width="2"
++                           viewBox="0 0 24 24"
++                           width="24"
++                           xmlns="http://www.w3.org/2000/svg"
++                         >
++                           <path
++                             d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
++                           />
++                           <circle
++                             cx="12"
++                             cy="12"
++                             r="3"
++                           />
++                         </svg>
++                       </button>
++                     </td>
++                   </tr>
++                   <tr
++                     class="cursor-pointer border-t border-divider hover:bg-canvas"
++                   >
++                     <td
++                       class="py-[10px] ps-5 pe-2"
++                     >
++                       <div
++                         class="flex items-center gap-[9px]"
++                       >
++                         <span
++                           aria-hidden="true"
++                           class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-divider text-[10px] font-bold text-ink-3"
++                         >
++                           EŞ
++                         </span>
++                         <span
++                           class="truncate text-body font-semibold text-ink"
++                           title="Elçin Şəfa"
++                         >
++                           Elçin Şəfa
++                         </span>
++                       </div>
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-label whitespace-nowrap text-muted tnum"
++                     >
++                       01.12.2026 12:00
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3"
++                       title="Maliyyə"
++                     >
++                       Maliyyə
++                     </td>
++                     <td
++                       class="px-2 py-[10px] text-center"
++                     >
++                       <span
++                         class="inline-block rounded-[6px] px-[9px] py-[2px] text-badge font-semibold bg-divider text-ink-3"
++                       >
++                         rədd edildi
++                       </span>
++                     </td>
++                     <td
++                       class="truncate px-2 py-[10px] text-compact text-ink-3 tnum"
++                       title="—"
++                     >
++                       —
++                     </td>
++                     <td
++                       class="sticky end-0 border-s border-divider bg-surface py-2 ps-2 pe-4 text-end"
++                     >
++                       <button
++                         aria-label="Ətraflı bax"
++                         class="inline-flex size-8 cursor-pointer items-center justify-center rounded-chip border border-view-border bg-selected text-view"
++                         title="Ətraflı bax"
++                         type="button"
++                       >
++                         <svg
++                           aria-hidden="true"
++                           class="lucide lucide-eye size-[13px]"
++                           fill="none"
++                           height="24"
++                           stroke="currentColor"
++                           stroke-linecap="round"
++                           stroke-linejoin="round"
++                           stroke-width="2"
++                           viewBox="0 0 24 24"
++                           width="24"
++                           xmlns="http://www.w3.org/2000/svg"
++                         >
++                           <path
++                             d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
++                           />
++                           <circle
++                             cx="12"
++                             cy="12"
++                             r="3"
++                           />
++                         </svg>
++                       </button>
++                     </td>
++                   </tr>
++                 </tbody>
++               </table>
++             </div>
++           </section>
++         </main>
++       </div>
++     </div>
++     <div
++       aria-live="polite"
++       class="pointer-events-none fixed top-4 end-4 z-[130] flex w-[min(360px,calc(100vw-32px))] flex-col gap-[10px]"
++       data-toaster="true"
++     />
++   </div>
++ </body>
+
+ ❯ src/test/lg4AuditDetailExport.test.tsx:242:36
+    240|     await user.click(within(dialog).getByRole('button', { name: t('com…
+    241|     await waitFor(() => expect(dialogs()).toHaveLength(0));
+    242|     expect(document.activeElement).toBe(viewOf((await bodyRows())[1]!)…
+       |                                    ^
+    243|     expect(document.body).not.toHaveAttribute('data-scroll-locked');
+    244|     // A row click (the row is not focusable): focus lands on that row…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 export > T9 B4-20, B4-26: «İxrac» starts at fin; the audit type counts the current filter (from, to, q; no farmId) and names «bütün bağlar» (Q678 a)
+TestingLibraryElementError: Unable to find role="dialog" and name "Hesabat ixracı"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_1v_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_1v_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openExport src/test/lg4AuditDetailExport.test.tsx:292:31
+    290| async function openExport(user: ReturnType<typeof renderApp>['user']) {
+    291|   await user.click(await screen.findByRole('button', { name: t('audit.…
+    292|   const drawer = await screen.findByRole('dialog', { name: t('exports.…
+       |                               ^
+    293|   return within(drawer);
+    294| }
+ ❯ src/test/lg4AuditDetailExport.test.tsx:306:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 export > T10 B4-21: «İxrac et» downloads agri-audit-{day}.csv of the current filter, toasts, closes and the journal gains its own row
+TestingLibraryElementError: Unable to find role="dialog" and name "Hesabat ixracı"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_28_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_28_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openExport src/test/lg4AuditDetailExport.test.tsx:292:31
+    290| async function openExport(user: ReturnType<typeof renderApp>['user']) {
+    291|   await user.click(await screen.findByRole('button', { name: t('audit.…
+    292|   const drawer = await screen.findByRole('dialog', { name: t('exports.…
+       |                               ^
+    293|   return within(drawer);
+    294| }
+ ❯ src/test/lg4AuditDetailExport.test.tsx:334:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 export > T11 B4-23: a failed file keeps the drawer and toasts the failure
+TestingLibraryElementError: Unable to find role="dialog" and name "Hesabat ixracı"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_2h_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_2h_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openExport src/test/lg4AuditDetailExport.test.tsx:292:31
+    290| async function openExport(user: ReturnType<typeof renderApp>['user']) {
+    291|   await user.click(await screen.findByRole('button', { name: t('audit.…
+    292|   const drawer = await screen.findByRole('dialog', { name: t('exports.…
+       |                               ^
+    293|   return within(drawer);
+    294| }
+ ❯ src/test/lg4AuditDetailExport.test.tsx:369:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 export > T12 B4-27 .. B4-30: the audit type follows the audit module (Q131 b) and the money gate (R-63)
+TestingLibraryElementError: Unable to find role="dialog" and name "Hesabat ixracı"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_2q_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_2q_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openExport src/test/lg4AuditDetailExport.test.tsx:292:31
+    290| async function openExport(user: ReturnType<typeof renderApp>['user']) {
+    291|   await user.click(await screen.findByRole('button', { name: t('audit.…
+    292|   const drawer = await screen.findByRole('dialog', { name: t('exports.…
+       |                               ^
+    293|   return within(drawer);
+    294| }
+ ❯ src/test/lg4AuditDetailExport.test.tsx:382:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/test/lg4AuditDetailExport.test.tsx > LG4 export > T13 B4-28, B4-29: a role that reads Maliyyə with money but not the journal gets the money files, not the audit type
+AssertionError: expected [ 'ziyan', 'fin', 'fw', 'maya', …(5) ] to not include 'audit'
+ ❯ src/test/lg4AuditDetailExport.test.tsx:430:23
+    428|     const types = typesOf(drawer);
+    429|     expect(types).toContain('fin');
+    430|     expect(types).not.toContain('audit');
+       |                       ^
+    431|   });
+    432| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed (12)
+   Start at  22:21:06
+   Duration  32.87s (tests 82%, setup 8%, transform 5%, environment 5%, import 1%)
+

@@ -1023,6 +1023,10 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
   «× Təmizlə», paging «Daha {n} göstər ({rest} qalıb)» with the rows asked for kept
   (`docs/inventory/drafts/lg3-audit-filters-paging.md`). Status: built 2026-12-03, group gate pending (348eb433 budget,
   630a4759)
+- LG4 detail modal «Audit qeydinin təfsilatı» (fields, worded parts, 880 / one column, only ×, focus back on «Bax»,
+  Q679 a) and the «Audit jurnalı» export (journal readers + money, the page's filter, own row; AN-174 / BR-124,
+  AN-352 / BR-125, AN-353) (`docs/inventory/drafts/lg4-audit-detail-export.md`). Status: built 2026-12-03, group gate
+  pending (1863a52f budget, 977e3a19, 2f1c5f91)
 - Inventories, questions, build, group gate, push, wiki ingest. Status: pending
 - Backend document 2 part for Audit. Status: pending
 

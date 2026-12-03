@@ -1,6 +1,6 @@
 # Inventory: audit - detail modal «Audit qeydinin təfsilatı» and the «İxrac» export (group LG, slice LG4)
 
-Status: draft (inventory 2026-12-03, group LG; not built)
+Status: draft (built 2026-12-03, group LG; group gate pending)
 Scope: group LG (`task_plan.md` «Phase LG»), LG4: the detail modal (open, overlay, card, header, the «Qeyd» fields, the
 «Dəyişiklik — təfərrüat» parts, phone layout, close, focus, scroll lock) and the page's «İxrac»: the shared «Hesabat
 ixracı» drawer on the «Audit jurnalı» type (hint, rows, file, the export's own journal row, toast, roles). The row click
@@ -162,4 +162,67 @@ Element rows: 38. Planned ending: built 27, api-need 6, n-a 5.
 - PLATFORM (support) rows A / B (P:7557-7563): needs a Super Admin session (map §7 «Not verified»).
 - The inner scroll of the card past 85vh: no owner row is that long (L: scrollH = clientH).
 - The money gate of the audit type: no audit-reading role without money in the owner data (map).
-- Which `Modal` width key gives 880 (`grows` vs a new key).
+- Which `Modal` width key gives 880 (`grows` vs a new key). Answered by the build: a new key `audit` (`max-w-[880px]`
+  at every width; `grows` / `wide` give 420 below 960px).
+
+## Build evidence (LG4, 2026-12-03)
+
+Endings: built 27 (LG4-1 .. LG4-11, LG4-13, LG4-15 .. LG4-19, LG4-21, LG4-24, LG4-28, LG4-29, LG4-31 .. LG4-33,
+LG4-36 .. LG4-38), api-need 6 (LG4-14 AN-349 / BR-121, LG4-22 AN-350 / BR-122, LG4-23 AN-352 / BR-125, LG4-25 AN-353,
+LG4-34 and LG4-35 AN-174 / BR-124: mocked, no backend route), deferred 0, n-a 5 (LG4-12, LG4-20, LG4-26, LG4-27,
+LG4-30). Commits: 1863a52f (budget: app 749.4 KB, mock 325.2 KB measured; limits 749.5 / 325.3), 977e3a19 (code;
+its pre-commit build measured app 749.5 / 749.5 after the date formatting was added). Code:
+`src/features/audit/components/AuditDetail.tsx` (the card), `change.ts` `detailParts`,
+`components/AuditTable.tsx` (`onOpen(row, «Bax»)`), `components/AuditView.tsx` («İxrac» → `ExportDrawer` at `fin`,
+`typeQuery.audit` = `from` / `to` / `q`, the journal read again on close); `src/shared/ui/Modal.tsx` (width `audit`,
+`onCloseAutoFocus`); `src/features/exports/api/exportsApi.ts` (`audit` module `audit`, money kept, built),
+`components/ExportDrawer.tsx` (the `audit` type takes no header farm, hint «bütün bağlar»); mock
+`src/mocks/handlers/audit.ts` `readerJournal` (shared by the list and the file), `src/mocks/handlers/exports.ts` (the
+CSV from the reader's journal, the own row `report` / `audit_exported`).
+
+Built differently from the plan, with the reason:
+
+- LG4-5: a new `Modal` width key `audit` (880 at every width); `grows` gives 420 between 820 and 960px, where the
+  two-column grid already starts.
+- LG4-17 / LG4-23: besides farm ids, `…Cm` and `amount`, a `YYYY-MM-DD` day and an instant are written as the app's
+  dates (the live run showed `lastLoginAt` as a raw ISO instant; test T3 extended, seen red, then green).
+- LG4-28: Radix focuses a `Dialog.Trigger` on close and there is none here, so focus went to `body`; the opener is kept
+  in the view's state (not cleared on close) and `Modal` passes `onCloseAutoFocus` (test T2 seen red on this).
+- LG4-33: the hint says «bütün bağlar» under any header orchard (Q678 a: the file is not narrowed by it); the prototype
+  names the orchard («Quba Bağı (yuxarıda seçilmiş bağ)») while exporting every row.
+- LG4-36: the open journal is read again when the drawer closes (also after «Ləğv et»), so the export's own row shows
+  at once as in the prototype (live X «newest row»).
+- A reversed range is sent as shown: the backend refuses it, the hint says «— sətir» and the file fails with the toast
+  (the page shows its empty block, B4-24).
+- The `report` row is read by the Sahib only in the mock (`READ_MODULE` has no `report`); the backend reads it with
+  ATTENDANCE_DAYS and LAND (`audit-reader.helper.ts:30`), not mirrored: not verified for an audit export row.
+
+Tests: `src/test/lg4AuditDetailExport.test.tsx` T1 .. T13 (12 tests). Red run before the code
+(`scripts/parity/lg/out/lg4-vitest-red.txt`): 12 failed (T2 only at the focus return: Escape, outside click, Tab trap
+and scroll lock already held with LG2's `Modal`). Green with LG2: `lg4-vitest.txt` (21 passed). Updated:
+`financeExportsFc3.test.tsx` B-6 and `contractBW8j9.test.tsx` J9-7 pinned `audit` as not built, now `cilame`. Related
+files (LG1 .. LG3, export, BG1b, security audit) `lg4-related-vitest.txt` 102 passed; full vitest `lg4-full-vitest.txt`
+(1 failed, 4583 passed): `financeZiyanExport.test.tsx` I-9 also pinned `audit` as not built; it now pins `cilame`
+(2f1c5f91, `lg4-ziyan-export-vitest.txt` 9 passed).
+
+Live (`scripts/parity/lg/lg4-audit-detail-export-app.mjs`):
+
+- Mock 1280 `lg4-audit-detail-export-app-1280.txt`: card 880×305 (prototype 880×308 for a five-field row; 3px less,
+  not resolved), padding 26px 34px, overlay rgba(15,23,42,.5) p 20, `maxHeight` 765px; grid `347.547px 434.438px`
+  (= prototype); icon 36 r10 `#f0fdf4` with `history` 17 `#16a34a`; heads, lines, keys and values as P:457-461;
+  Escape / outside click keep it, × closes; Tab stays on × (the one control); scroll lock on, off after; focus after
+  close on «Bax» (also after a row click); double click 1 overlay. Export: start `fin`, 10 types, hint «Audit jurnalı —
+  bütün bağlar · 26 sətir.» for search «fin» = the page's «26 / — qeyd», file `agri-audit-2026-12-03.csv` BOM CRLF 27
+  lines with the prototype's head, toast «CSV yükləndi — Excel-də açılır», drawer closed, newest row «Hesabat · ixrac ·
+  — → fileName: agri-audit-2026-12-03.csv · rowCount: 26»; preview / file without `farmId`. Roles: teskilat, baxis,
+  menecer, muhasib get the type with «bütün bağlar».
+- Mock 390 `-390.txt`: card 350 wide, one column, right part margin-top 14px, padding 16px 24px.
+- Real backend `lg4-audit-detail-export-backend.txt` (one Sahib login, 1280 then 390 in the session): a create
+  (`AG0 probe`: `parcelId` null skipped, `text` / `priority` / `taskDate` as sent, the day as 03.12.2026), the refusal
+  (Sənəd «İcazəsi olmayan əməliyyat cəhdi — bloklandı», Qayda 4.3, no English reason), a sign-in («Son giriş» as two
+  local times); focus back on «Bax»; no contract error. Export: preview and file 404 NOT_FOUND (AN-174), hint «— sətir»,
+  the drawer stays open; the failure toast was not captured (the script looked for the wrong toast attribute, fixed to
+  `[data-toast]` after the run; no second login) — covered by test T11.
+
+Differences left: the card's 3px height (above); the uppercase keys follow `<html lang="az">` («KİM») where the
+prototype shows «KIM» (app-wide, as LG2's heads); unknown field codes show as sent (AN-352).

@@ -64,7 +64,8 @@ Mənbə: xəritə §2, §10
 - b) seçilmiş bağın sətirləri (`farmId`); «Bütün bağlar»da hamısı.
 - Tövsiyəm: b (digər bütün ekranlar seçilmiş bağa görədir, jurnal da eyni olsun) [Təxmin edirəm].
 - Default: a
-- Built: a (LG1, 2026-12-03: sorğuda `farmId` yoxdur, bağ dəyişəndə yenidən oxunmur)
+- Built: a (LG1, 2026-12-03: sorğuda `farmId` yoxdur, bağ dəyişəndə yenidən oxunmur; LG4: «Audit jurnalı» ixracı da
+  `farmId` göndərmir, ipucu «bütün bağlar» deyir)
 
 Cavab:
 
@@ -78,7 +79,8 @@ Mənbə: xəritə §7 (P:448, P:8394)
 - b) Escape və kənara klik də bağlasın.
 - Tövsiyəm: b [Subyektiv].
 - Default: a
-- Built: -
+- Built: a (LG4, 2026-12-03: Escape və kənara klik modalı açıq saxlayır, yalnız × bağlayır; bağlananda fokus sətrin
+  «Bax» düyməsinə qayıdır)
 
 Cavab:
 
@@ -107,7 +109,9 @@ Mənbə: `lg4-audit-detail-export.md` LG4-22, LG4-23
 - c) belə sahələr backend adları göndərənə qədər göstərilməsin.
 - Tövsiyəm: a (məlumat itmir, oxunan hissə oxunur) [Subyektiv].
 - Default: a
-- Built: a qismən (LG2, 2026-12-03: cədvəlin «Köhnə → Yeni» sətrində id və xam dəyər olduğu kimi; adlandırma LG4-də)
+- Built: a (LG2, 2026-12-03: cədvəlin «Köhnə → Yeni» sətrində id və xam dəyər olduğu kimi; LG4, 2026-12-03:
+  təfsilatda bilinən sahə adları, oxucunun bağ id-si → bağın adı, `…Cm` → metr, `amount` → ₼, tarix və vaxt; qalanı
+  xam, AN-350 / BR-122, AN-352 / BR-125)
 
 Cavab:
 
