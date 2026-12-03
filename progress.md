@@ -74,6 +74,13 @@ app 740.8 / mock 322.4 KB; new AN-334 .. AN-344, BR-107 .. BR-116. e2e before ro
 started 15:03 (two worker-medium checkers A: DS1-3, B: DS4-5, brief `scripts/parity/gates/ds/BRIEF.md`, sections
 `scripts/parity/gates/ds/out/section-{A,B}.md` → `docs/inventory/gates/ds-group.md`). Builder agents broke the
 no-heredoc / no-sed rule four times this group (harness-tune candidate).
+Round 1 (15:04-15:17): fail, 1 bug / 2 risk / 5 nit (`3f60dd8a`, `docs/inventory/gates/ds-group.md`). Fixes
+`4d4af12a` (G-2: S1 opens Kassa with `type=EMPLOYEE,WORKER`), `c979afc4` (G-6 optional `varietyName` AN-345 / BR-117,
+G-7 archived parcels in recent rows, G-8 seed Sİ-020 PARTIAL / Sİ-021 CANCELLED on f4), `2332a7d3` (docs nits); full
+vitest 4528 green after the FW-01a seed count fix. Not seeded (reason in DS5): > 7 yield rows, one sort on two farms.
+**STOPPED HERE by the owner (2026-12-03: «işini bitirəndən sonra dayan»). NEXT:** gate round 2 (worker-deep, only the
+round 1 fixes and the controls that read `?type=`, the yield names, recent labels, the f4 seed), then one push (27+
+commits, pre-push verify + e2e), wiki ingest of group DS. Not pushed yet.
 
 **Group FX5 CLOSED (2026-12-03).** Pushed `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests, e2e 42/42), wiki
 ingest `2691255a` pushed. Gate `docs/inventory/gates/fx5-group.md`: round 1
