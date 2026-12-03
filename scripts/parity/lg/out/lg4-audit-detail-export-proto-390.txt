@@ -1,0 +1,27 @@
+K row tabIndex / role: {"tabIndex":-1,"role":null}
+K tab walk to «Bax»: ["input||inModal=false","input||inModal=false","input||inModal=false","input||inModal=false","input||inModal=false","input||inModal=false","input||inModal=false","input||inModal=false","button|× Təmizlə|inModal=false","button|Ətraflı bax|inModal=false"]
+K Enter on «Bax» opens: true
+K focus after open: "button|Ətraflı bax|inModal=false"
+K Tab x4 while open: ["body","button||inModal=false","button|Quba Bağı|inModal=false","button|EN|inModal=false"]
+K scroll lock while open: {"html":"visible","body":"hidden","main":"visible"}
+K Enter on × closes: true
+K focus after close: "body"
+K scroll lock after close: {"html":"visible","body":"visible","main":"visible"}
+D overlays after a double click: 1
+D overlays after ×: 0
+L «QS-022» modal: {"box":"350x551","parts":["QS-022 SAHIB QƏRARI 25.10","Mühasib","SƏNƏD","Maliyyə → tam","MƏLUMAT","Aqronom","MƏLUMAT","Bağlar & Torpaq → baxır","MƏLUMAT","Aqronom","MƏLUMAT","Sahə işləri → baxır"],"scroll":{"clientH":519,"scrollH":519,"overflowY":"auto","maxH":"765px"}}
+L «ÖD-066» modal: {"box":"350x518","parts":["SƏNƏD","ÖD-066 QA-S Təchizatçı Texnika Servis 10 000 ₼","QEYDƏ BAĞLI","SR-007","ÖDƏNIŞI TAPŞIRAN","QA-S Vəli Quliyev","ÖDƏYƏN","Elçin Şəfa","KASSA","QA-SEZON"],"scroll":{"clientH":486,"scrollH":486,"overflowY":"auto","maxH":"765px"}}
+L «avto-qeyd: sahə işi jurnalı» modal: {"box":"350x402","parts":["AVTO-QEYD","sahə işi jurnalı, confirmPieceRate, confirmPieceMode, confirmPieceRows"],"scroll":{"clientH":370,"scrollH":370,"overflowY":"auto","maxH":"765px"}}
+L «Reyestr» modal: {"box":"350x387","parts":["MÜŞTƏRI","Bakı Marketləri ASC","SƏNƏD","Quba Bağı"],"scroll":{"clientH":355,"scrollH":355,"overflowY":"auto","maxH":"765px"}}
+X journal «ixrac» before: "29 / 1882 qeyd (o cümlədən 6 ilkin demo qeydi)"
+X drawer audit (filter «ixrac» on the page): {"value":"audit","text":["Hesabat ixracı","Sistem mövcud datadan hesabatı özü çıxarır","Hesabat tipi","Audit jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 1882 sətir. «İxrac et» faylı yükləyir.","Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.","Ləğv et","İxrac et"]}
+X drawer after Escape: true
+X drawer after an outside click: true
+X file: {"name":"agri-audit-2026-12-03.csv","bytes":237963,"bom":true,"crlf":true,"lines":1883,"head":["\"Kim\";\"Modul\";\"Əməliyyat\";\"Dəyişiklik\";\"Nə vaxt\"","\"Elçin Şəfa\";\"Giriş\";\"giriş etdi\";\"sahib@agroshefa.az\";\"03.12.2026 18:58\"","\"Elçin Şəfa\";\"Giriş\";\"giriş etdi\";\"sahib@agroshefa.az\";\"03.11.2026 12:51\""]}
+X toasts: ["✓\nCSV yükləndi — Excel-də açılır\n×"]
+X drawer closed after download: true
+X journal «ixrac» after: "30 / 1883 qeyd (o cümlədən 6 ilkin demo qeydi)"
+X newest row: "EŞ / Elçin Şəfa | 03.12.2026 18:58 | Hesabat | ixrac | — → agri-audit-2026-12-03.csv (1882 sətir)"
+X «Hesabat» rows: "20 / 1883 qeyd (o cümlədən 6 ilkin demo qeydi)"
+F drawer audit under «Bütün bağlar»: {"value":"audit","text":["Hesabat ixracı","Sistem mövcud datadan hesabatı özü çıxarır","Hesabat tipi","Audit jurnalı — bütün bağlar · 1883 sətir. «İxrac et» faylı yükləyir.","Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.","Ləğv et","İxrac et"]}
+F drawer after «Ləğv et»: false
