@@ -971,7 +971,7 @@ Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No ne
   lines, live `scripts/parity/ds/ds0-dashboard-proto.mjs`; backend refs from the real repo `Desktop/Shoomla Backend`)
 - DS1 shell, head and «İxrac» drawer, 3 hero cards, grids 1280 / 390, roles and guard, empty state (map §1-§2, §10). Status: built 2026-12-03, group gate pending (`85d3fc27` budget, `a8872b2d`, `352ff00c`)
 - DS2 signal strip S0-S5, card / chip rule, clicks, norm period (map §3). Status: built 2026-12-03, group gate pending (`1a6126d7` budget, `213cdda3`)
-- DS3 Borclar and the four year cards, bar segments, clicks (map §4-§5). Status: pending
+- DS3 Borclar and the four year cards, bar segments, clicks (map §4-§5). Status: built 2026-12-03, group gate pending (`308c9b4f` budget, `bf8bf454`)
 - DS4 «Gəlir və xərc» chart, 05.11 version (map §6, change file C:80-245). Status: pending
 - DS5 «Bu mövsüm yığım» and «Son əməliyyatlar», empty states (map §7-§8). Status: pending
 - Inventories `docs/inventory/drafts/ds1..ds5-*.md` (live prototype + real backend answer per figure), one question

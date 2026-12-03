@@ -113,7 +113,8 @@ Mənbə: `ds3-debts-year-cards.md`; xəritə §4
 - c) gözlənilən `/balances/summary` `receivableInterFarm` / `payableInterFarm` sahələrini (BR-62) oxumaq; yoxdursa «—».
 - Tövsiyəm: c [Ehtimal].
 - Default: c
-- Built: -
+- Built: c, DS3 2026-12-03 (`bf8bf454`): sətirlər `/balances/summary`-dən, cavab yoxdursa «—» (real backend 422); kart
+  cəmləri backend-in (AN-337, BR-110).
 
 Cavab:
 

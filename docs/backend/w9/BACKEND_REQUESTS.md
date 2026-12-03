@@ -1198,6 +1198,44 @@ and crew categories with a debt (per farm under `farmId=all`). Until then the ap
 - Owner decision: Q660 b.
 - Source: `docs/inventory/drafts/ds2-signals.md` DS2-6.
 
+### BR-110 Dashboard debt cards with the inter-farm part
+
+The prototype's «Borclar» cards (P:8736-8744) put «bağlararası — öz bizneslərin» under each card, add it into the card
+value (B1 «Alacaq» = kənar + nisyə + bağlararası, B2 «Verəcək» = kənar + bağlararası) and split the bar between kənar
+and bağlararası. `GET /v1/dashboard/summary` has no inter-farm part (DTO `dashboard-summary-response.dto.ts:47-50`,
+vault `3.14-dashboard.md:197` №7). Requested, with BR-107: `receivable.interFarm` and `payable.interFarm` (the AN-102
+NET pairs summed by side, `farmId=all` included) and the card totals with them, the kənar figures kept apart. Until
+then the app (owner Q665 c) shows the backend's totals on the cards, reads the pending `/balances/summary`
+`receivableInterFarm` / `payableInterFarm` (BR-62) for the lines and shows «—» when it does not answer (AN-337).
+
+- Owner decision: Q665 c, Q455 note (all calculations in the backend).
+- Source: `docs/inventory/drafts/ds3-debts-year-cards.md` DS3-5, DS3-7, DS3-9, DS3-11.
+
+### BR-111 Dashboard «Sərmayə (capex)» with the initial investment
+
+The prototype's I3 card (P:10961-10962, P:10973) is the capex records of every year plus «İlkin sərmayə» (summed over
+the farms under «Bütün bağlar»), with the sub «ilkin {X} + qeydlər {Y}» when the initial investment is above 0.
+`GET /v1/dashboard/summary` gives `capexAllYears` (the records) only; `GET /v1/farm-settings/initial-investment` is
+closed to the Viewer (`rbac-matrix.ts:365`) and adding the two is a frontend formula. Requested: `initialInvestment`
+(Σ under `all`) and `capexTotal` (= `capexAllYears` + `initialInvestment`) on the summary. Until then the app shows
+`capexAllYears` with «birdəfəlik investisiya · bütün illər» (AN-338).
+
+- Owner decision: Q455 note (all calculations in the backend); DS3 question on the interim (DS3-QB, default a, in
+  the inventory).
+- Source: `docs/inventory/drafts/ds3-debts-year-cards.md` DS3-19.
+
+### BR-112 Dashboard «Ziyan — {il}»: the year's losses
+
+The prototype's I4 card (P:10977-10980) shows the year's Ziyan value, «{n} qeyd[ · {t} ağac itki] · mənfəətə/mayaya
+girmir», or «—» with «bu il qeyd yoxdur — ayrıca uçot». The dashboard has no such figure and
+`GET /v1/finance/damage-journal` is a uuid-only page of rows (`openapi.json:15170`). Requested: `lossYear {count, value,
+trees}` on `GET /v1/dashboard/summary` (tree losses of the year not moved + Ziyan records dated in the year, `farmId=all`
+included). Until then the app shows «—» with «mənfəətə/mayaya girmir» (AN-339).
+
+- Owner decision: rule 2026-11-30 (frontend logic first), Q455 note; DS3 question on the interim (DS3-QC, default a,
+  in the inventory).
+- Source: `docs/inventory/drafts/ds3-debts-year-cards.md` DS3-20.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1321,3 +1359,6 @@ them without the backend.
 | BR-107 | Dashboard «Olacaq pul» with inter-farm          | Q455 note, Q665 c                  |
 | BR-108 | Dashboard pay-day signal: today's wages         | rule 2026-11-30, Q455 note         |
 | BR-109 | Dashboard «İşçilərə borc» people / crews count  | Q660 b                             |
+| BR-110 | Dashboard debt cards with the inter-farm part   | Q665 c, Q455 note                  |
+| BR-111 | Dashboard «Sərmayə» with the initial investment | Q455 note, DS3 question            |
+| BR-112 | Dashboard «Ziyan — {il}» the year's losses      | rule 2026-11-30, Q455 note         |
