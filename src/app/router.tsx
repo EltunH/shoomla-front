@@ -13,6 +13,7 @@ const hydrateFallbackElement = <ListSkeleton />;
 
 // Modules with a real screen; every other module renders the placeholder until it is built.
 const BUILT_MODULES = new Set<ModuleId>([
+  'dashboard',
   'orchards',
   'plantings',
   'fieldWork',
@@ -84,6 +85,9 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       ...placeholderRoutes,
+      moduleRoute('dashboard', MODULE_PATHS.dashboard, async () => {
+        return (await import('@/pages/DashboardPage')).DashboardPage;
+      }),
       {
         path: MODULE_PATHS.registry,
         element: <Navigate to={ROUTES.registryTab('customers')} replace />,

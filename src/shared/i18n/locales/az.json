@@ -136,6 +136,7 @@
       "audit": "Audit jurnalı"
     },
     "mainNav": "Əsas menyu",
+    "moduleDenied": "Bu modul rolunuza açıq deyil.",
     "openMenu": "Menyunu aç",
     "closeMenu": "Menyunu bağla",
     "allFarms": "Bütün bağlar",
@@ -190,6 +191,19 @@
         "CUSTOMER": "Müştəri · Reyestr",
         "SUPPLIER": "Təchizatçı · Reyestr"
       }
+    }
+  },
+  "dashboard": {
+    "subtitle": "Təşkilat üzrə ümumi göstəricilər",
+    "export": "İxrac",
+    "hero": {
+      "cash": "Əldə olan pul",
+      "cashSub": "indi kassada real",
+      "expected": "Olacaq pul",
+      "expectedSub": "əldə + alacaq − verəcək · hamısı yığılandan sonra",
+      "profit": "Mənfəət",
+      "profitYear": "Mənfəət — {{year}}",
+      "profitSub": "gəlir − xərc · təsdiqlənmiş"
     }
   },
   "registry": {

@@ -136,6 +136,7 @@
       "audit": "Audit Log"
     },
     "mainNav": "Main menu",
+    "moduleDenied": "This module is not open to your role.",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "allFarms": "All orchards",
@@ -190,6 +191,19 @@
         "CUSTOMER": "Customer · Registry",
         "SUPPLIER": "Supplier · Registry"
       }
+    }
+  },
+  "dashboard": {
+    "subtitle": "Organisation-wide figures",
+    "export": "Export",
+    "hero": {
+      "cash": "Money on hand",
+      "cashSub": "real cash in the box now",
+      "expected": "Money to come",
+      "expectedSub": "on hand + receivable − payable · once all is collected",
+      "profit": "Profit",
+      "profitYear": "Profit — {{year}}",
+      "profitSub": "income − expense · confirmed"
     }
   },
   "registry": {

@@ -1,0 +1,53 @@
+import { Download } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { allowsToggle } from '@/features/auth';
+import { ExportDrawer } from '@/features/exports';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { farmScopeQuery } from '@/shared/api';
+import { Button, PageHeader } from '@/shared/ui';
+import { HeroCards } from './HeroCards';
+
+/**
+ * İdarə paneli `/` (map `wiki/prototype/Dashboard Logic.md`): the page head with «İxrac» (P:262-283, P:16620), then the
+ * blocks top to bottom. Each block reads its own route and fails on its own. No read-only banner here, not even for
+ * the Baxış (P:16791 `roBannerHas`).
+ */
+export function DashboardView() {
+  const { t } = useTranslation();
+  const access = useAccess();
+  const { farm, farmId } = useSelectedFarm();
+  const [isExportOpen, setIsExportOpen] = useState(false);
+
+  return (
+    <>
+      <PageHeader
+        title={t('shell.nav.dashboard')}
+        subtitle={t('dashboard.subtitle')}
+        actions={
+          // P:277-279: the export views show one green «İxrac» (R.pagePrimaryBtn); «Hesabat» is dead code (P:8672).
+          <Button size="page" onClick={() => setIsExportOpen(true)}>
+            <Download aria-hidden className="size-[15px]" />
+            {t('dashboard.export')}
+          </Button>
+        }
+      />
+      <HeroCards farmId={farmId} />
+      {/* DS2: the signal strip (map §3). */}
+      {/* DS3: «Borclar» and the year cards (map §4, §5). */}
+      {/* DS4: «Gəlir və xərc» chart (map §6). */}
+      {/* DS5: «Bu mövsüm yığım» and «Son əməliyyatlar» (map §7, §8). */}
+      {isExportOpen && (
+        <ExportDrawer
+          // No type asked: the drawer starts at `fin` (P:14232-14233).
+          initialType="fin"
+          farmName={farm?.name ?? null}
+          query={farmScopeQuery(farmId)}
+          // Q131 b: the money files only with «Pul məbləğlərini görür» (P:14231), as on Maliyyə.
+          seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}
+          onClose={() => setIsExportOpen(false)}
+        />
+      )}
+    </>
+  );
+}
