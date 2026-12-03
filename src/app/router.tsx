@@ -22,6 +22,7 @@ const BUILT_MODULES = new Set<ModuleId>([
   'irrigation',
   'registry',
   'alerts',
+  'audit',
 ]);
 
 const placeholderRoutes: RouteObject[] = MODULES.filter((module) => !BUILT_MODULES.has(module)).map(
@@ -119,6 +120,9 @@ export const routes: RouteObject[] = [
       // No page module: the feature hands its screen as a lazy chunk (the bell keeps the feature index in the shell).
       moduleRoute('alerts', MODULE_PATHS.alerts, async () => {
         return (await import('@/features/alerts')).loadAlertsView();
+      }),
+      moduleRoute('audit', MODULE_PATHS.audit, async () => {
+        return (await import('@/pages/AuditPage')).AuditPage;
       }),
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -7,6 +7,8 @@ export const queryRoots = {
   auth: ['auth'],
   /** The alerts are derived from every module's data (P:14765): any write reads them again (BF gate G-9). */
   alerts: ['alerts'],
+  /** The audit journal: every write adds a row (group LG). */
+  audit: ['audit'],
   land: ['land'],
   plantings: ['plantings'],
   fieldWork: ['field-work'],

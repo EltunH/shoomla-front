@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import { isSystemRole } from '@/features/auth';
 import { env } from '@/shared/config/env';
+import { logAudit } from '../audit';
 import { answersBackendMe, BACKEND_ME_CELLS } from '../backendMe';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
@@ -48,7 +49,14 @@ export const authHandlers = [
         details: { roles: roles.map((role) => ({ role, name: customRoleName(role) })) },
       });
     }
+    const previous = meta.lastLoginAt ?? null;
     meta.lastLoginAt = new Date().toISOString();
+    // The journal's sign-in row (lg0-backend :2: `auth` `login`, the diff of `lastLoginAt`).
+    logAudit(user, {
+      sourceModule: 'auth',
+      operation: 'login',
+      diff: [{ field: 'lastLoginAt', old: previous, new: meta.lastLoginAt }],
+    });
     return ok(issueSession(user.id));
   }),
 

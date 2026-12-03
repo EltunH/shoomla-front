@@ -1315,6 +1315,17 @@ party-less OWED records; null when there are none.
 - Owner decision: Q648 b, Q646 a, rule 2026-11-30 (frontend logic first).
 - Source: `docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md` FF1-15 (FF gate G-1).
 
+### BR-119 Audit journal: the unfiltered total of the reader's journal
+
+The «Audit jurnalı» count reads «{n} / {hamısı} qeyd» (P:2858, P:17147): the rows that match the filters over every
+row the reader may see. `GET /v1/audit` sends `meta.total` (filtered, capped at 10 000) only, so the app shows
+«{n} / — qeyd». Requested on its `meta`: `totalAll`, the count of the reader's rows with no filter (its farms and
+modules, 3.15.4 rule 7, W10 S3), capped like `total` (`totalAllCapped` when it stops at 10 000). The app reads
+`totalAll` when present.
+
+- Owner decision: `docs/questions/lg.md` «sual olmayanlar» (the count stays), rule 2026-11-30 (frontend logic first).
+- Source: `docs/inventory/drafts/lg1-audit-shell.md` LG1-24.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1447,3 +1458,4 @@ them without the backend.
 | BR-116 | Dashboard recent operations names as written    | R-25, rule 2026-11-30              |
 | BR-117 | Dashboard season yield sort name as written     | Q230 b, R-25, rule 2026-11-30      |
 | BR-118 | Kassa «Təchizatçısız» line last movement date   | Q648 b, Q646 a, rule 2026-11-30    |
+| BR-119 | Audit journal unfiltered total                  | lg.md decision, rule 2026-11-30    |

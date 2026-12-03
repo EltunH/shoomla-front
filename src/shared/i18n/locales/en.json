@@ -5657,6 +5657,19 @@
     },
     "exportTitle": "Export this tab's report as CSV"
   },
+  "audit": {
+    "subtitle": "Immutable activity trail",
+    "export": "Export",
+    "immutable": "Immutable log — entries are never deleted, only added",
+    "search": "search the log — who / module / change…",
+    "dateLabel": "Date:",
+    "from": "Start date",
+    "to": "End date",
+    "count": "{{shown}} / {{all}} entries",
+    "shown": " · showing {{n}}",
+    "clear": "× Clear",
+    "empty": "No entries in the selected range"
+  },
   "exports": {
     "title": "Report export",
     "subtitle": "The system builds the report from the data it has",

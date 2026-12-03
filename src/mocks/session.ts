@@ -2,6 +2,7 @@ import { allowsOn, toggleOn, type Role, type ToggleId } from '@/features/auth';
 import { ALL_FARMS_ID } from '@/shared/api';
 import type { ModuleId } from '@/shared/config/routes';
 import { apiError } from './respond';
+import { logAudit, SUBJECT_CODE } from './audit';
 import { db } from './db';
 import { EMPLOYEES } from './fieldWork';
 import { USERS, type MockRoleId, type MockUser } from './fixtures';
@@ -247,7 +248,19 @@ export async function guard(
       : write && !farmId
         ? passed.length === farms.length
         : passed.length > 0;
-  if (!isAllowed) return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+  if (!isAllowed) {
+    // The journal's refusal row of a read (lg0-backend :24: `forbidden_read`, the route's subject, rule 4.3).
+    if (!write && module)
+      logAudit(user, {
+        sourceModule: SUBJECT_CODE[module],
+        operation: 'forbidden_read',
+        diff: [],
+        farmId,
+        errorCode: 'FORBIDDEN_SCOPE',
+        rule: '4.3',
+      });
+    return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+  }
   if (write && farmId && isArchivedFarm(farmId) && !takesArchived(request)) {
     return apiError(422, 'VALIDATION', 'The farm is archived: it takes settlement only', {
       rule: 'F09-1',

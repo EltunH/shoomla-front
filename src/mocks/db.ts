@@ -17,6 +17,7 @@ import {
 import { parcelFigures } from './land';
 import { createdNote } from './parcelNotes';
 import { similarTo } from './names';
+import type { OrgAuditRow } from './audit';
 import { apiError } from './respond';
 import { seedAttendanceDays } from './attendance';
 import {
@@ -176,6 +177,8 @@ export const db = {
   productCategories: seedProductCategories(),
   /** «Görüldü» alert keys per user id, with the day of the mark (BR-90, owner Q632 a); the seed has none. */
   alertSeen: new Map<string, Map<string, string>>(),
+  /** The journal's written rows: sign-ins and refused reads (group LG); the business rows derive from the records. */
+  auditLog: [] as OrgAuditRow[],
 };
 
 export type FieldMaterial = {
@@ -336,6 +339,7 @@ export function resetMockDb() {
   resetProducts();
   db.productCategories = seedProductCategories();
   db.alertSeen.clear();
+  db.auditLog = [];
   Object.assign(FARM_SETTINGS, seedFarmSettings());
   resetUsers();
   resetAccounts();

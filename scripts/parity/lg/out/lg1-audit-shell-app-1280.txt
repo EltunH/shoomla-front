@@ -1,0 +1,27 @@
+N nav items: ["İdarə paneli|layout-dashboard","Bağlar & Torpaq|trees","Əkmələr & Mövsümlər|sprout","Sahə işləri|clipboard-list","Materiallar & Anbar|package","Maliyyə|wallet","Aqronomluq|leaf","Suvarma & Göllər|waves-horizontal","Texnika|tractor","Reyestr|database","Xəbərdarlıqlar|bell-ring","Audit jurnalı|rotate-ccw-clock","Çıxış|log-out"]
+H path: /audit
+H main lines: ["Audit jurnalı","Dəyişməz əməliyyat izi","İxrac","Dəyişməz jurnal — qeydlər silinmir, yalnız əlavə olunur","Tarix:"]
+H shell: {"head":{"title":"146x26@266,86 | fontSize=22px fontWeight=700 letterSpacing=-0.44px color=rgb(15, 23, 42)","sub":"146x16@266,116 | fontSize=13.5px color=rgb(100, 116, 139) marginTop=4px","ixrac":"81x32@1169,100 | backgroundColor=rgb(22, 163, 74) color=rgb(255, 255, 255) borderRadius=9px padding=8px 14px fontSize=13px fontWeight=600 flexGrow=0","ixracIcon":"15x15@1183,109 | width=15px","banner":false},"view":"984x87@266,154 | backgroundColor=rgb(255, 255, 255) border=1px solid rgb(226, 232, 240) borderRadius=14px overflow=hidden","bar":"982x85@267,155 | padding=14px 20px borderBottom=1px solid rgb(241, 245, 249) display=flex alignItems=center gap=9px fontSize=13px color=rgb(100, 116, 139) flexWrap=wrap","lock":{"icon":"15x15@287,170 | color=rgb(22, 163, 74) width=15px","text":"333x16@311,169 | fontSize=13px color=rgb(100, 116, 139) fontWeight=400"},"rightGroup":"734x31@495,194 | marginLeft=207.797px display=flex gap=8px flexWrap=wrap","search":"210x29@495,195 | border=1px solid rgb(226, 232, 240) borderRadius=8px padding=6px 10px fontSize=12.5px width=210px","placeholder":"jurnalda axtar — kim / modul / dəyişiklik…","tarix":"33x15@713,202 | fontSize=12px color=rgb(100, 116, 139) fontWeight=600","from":"135x31@753,194 | border=1px solid rgb(226, 232, 240) borderRadius=8px padding=6px 9px fontSize=12.5px","dash":"13x16@896,201 | color=rgb(203, 213, 225) fontSize=13px","to":"135x31@917,194 | border=1px solid rgb(226, 232, 240) borderRadius=8px padding=6px 9px fontSize=12.5px","count":"81x22@1059,198 | backgroundColor=rgb(220, 252, 231) color=rgb(21, 128, 61) borderRadius=7px padding=4px 10px fontSize=11.5px fontWeight=700 fontVariantNumeric=tabular-nums","countText":"1 / — qeyd","clear":"81x29@1148,195 | border=1px solid rgb(226, 232, 240) backgroundColor=rgb(255, 255, 255) borderRadius=8px padding=6px 11px fontSize=12px fontWeight=600 color=rgb(71, 85, 105) cursor=pointer","dates":["2026-11-03","2026-12-03"],"docW":1280}
+T tab order from İxrac: ["BUTTON:İxrac","input[text]:jurnalda axtar — kim / modul /","input[date]:2026-11-03","input[date]:2026-11-03","input[date]:2026-11-03","input[date]:2026-11-03","input[date]:2026-12-03","input[date]:2026-12-03","input[date]:2026-12-03","input[date]:2026-12-03","button[button]:× Təmizlə","body[]:Quba Bağı\nEN\n36\nEŞ\nElçin Şəfa\n"]
+E empty: {"block":"982x129@267,240 | display=flex flexDirection=column alignItems=center gap=9px padding=36px 20px","icon":"32x32@742,276 | color=rgb(203, 213, 225)","text":"188x16@664,317 | fontSize=13px color=rgb(100, 116, 139) fontWeight=600","count":"0 / — qeyd"}
+C count wide range: 122 / — qeyd · göstərilir 50
+X after Təmizlə dates: ["2026-11-03","2026-12-03"]
+F requests before farm switch: 5
+F requests after farm switch: 5
+Q audit requests: ["200 ?from=2026-11-03T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=1 total=1 capped=false","200 ?from=2020-01-01T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=50 total=122 capped=false","200 ?from=2020-01-01T00:00:00+04:00&to=2020-01-02T23:59:59.999+04:00&page=1&limit=50 n=0 total=0 capped=false","200 ?from=2017-01-01T00:00:00+04:00&to=2020-01-02T23:59:59.999+04:00&page=1&limit=50 n=0 total=0 capped=false","200 ?from=2017-01-01T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=50 total=122 capped=false"]
+Q other failures: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+Q contract: []
+R muhasib@shoomla.az nav has audit: true
+R muhasib@shoomla.az head: {"lines":["Audit jurnalı","Dəyişməz əməliyyat izi"],"banner":false,"count":"0 / — qeyd"}
+R muhasib@shoomla.az requests: ["200 ?from=2026-11-03T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=0 total=0 capped=false"]
+R menecer@shoomla.az nav has audit: true
+R menecer@shoomla.az head: {"lines":["Audit jurnalı","Dəyişməz əməliyyat izi"],"banner":false,"count":"0 / — qeyd"}
+R menecer@shoomla.az requests: ["200 ?from=2026-11-03T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=0 total=0 capped=false"]
+R baxis@shoomla.az nav has audit: true
+R baxis@shoomla.az head: {"lines":["Audit jurnalı","Dəyişməz əməliyyat izi"],"banner":false,"count":"0 / — qeyd"}
+R baxis@shoomla.az requests: ["200 ?from=2026-11-03T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=0 total=0 capped=false"]
+R aqronom@shoomla.az nav has audit: false
+R aqronom@shoomla.az typed /audit: {"path":"/orchards","toasts":["!","Bu modul rolunuza açıq deyil.","×"],"calls":[]}
+R operator@shoomla.az nav has audit: false
+R operator@shoomla.az typed /audit: {"path":"/field-work","toasts":["!","Bu modul rolunuza açıq deyil.","×"],"calls":[]}
+A teskilat «Bütün bağlar» requests: ["200 ?from=2026-11-03T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00&page=1&limit=50 n=4 total=4 capped=false"]

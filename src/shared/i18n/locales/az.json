@@ -5657,6 +5657,19 @@
     },
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar"
   },
+  "audit": {
+    "subtitle": "Dəyişməz əməliyyat izi",
+    "export": "İxrac",
+    "immutable": "Dəyişməz jurnal — qeydlər silinmir, yalnız əlavə olunur",
+    "search": "jurnalda axtar — kim / modul / dəyişiklik…",
+    "dateLabel": "Tarix:",
+    "from": "Başlanğıc tarix",
+    "to": "Son tarix",
+    "count": "{{shown}} / {{all}} qeyd",
+    "shown": " · göstərilir {{n}}",
+    "clear": "× Təmizlə",
+    "empty": "Seçilmiş aralıqda qeyd yoxdur"
+  },
   "exports": {
     "title": "Hesabat ixracı",
     "subtitle": "Sistem mövcud datadan hesabatı özü çıxarır",

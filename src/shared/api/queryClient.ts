@@ -27,6 +27,8 @@ export function createQueryClient() {
       onSuccess: (_data, _variables, _context, mutation) => {
         if (mutation.options.mutationKey?.[0] === queryRoots.auth[0]) return;
         void client.invalidateQueries({ queryKey: queryRoots.alerts });
+        // Every write is a journal row (group LG): the open «Audit jurnalı» reads it again.
+        void client.invalidateQueries({ queryKey: queryRoots.audit });
       },
     }),
     defaultOptions: {
