@@ -1,0 +1,51 @@
+## login: issues
+  - POST /v1/auth/refresh -> 422 VALIDATION Validation failed [{"field":"refreshToken","constraints":["refreshToken should not be empty","refreshToken must be a string"]}]
+## /: works (no API error, no contract error)
+## /orchards: issues
+  - GET /v1/parcels/groups -> 422 VALIDATION Validation failed (uuid is expected)
+## /plantings: issues
+  - GET /v1/plantings/parcel-summary -> 422 VALIDATION Validation failed [{"field":"page","constraints":["property page should not exist"]},{"field":"limit","constraints":["property limit should not exist"]}]
+  - GET /v1/plantings/kpis -> 422 VALIDATION Validation failed (uuid is expected)
+## /field-work: works (no API error, no contract error)
+## /materials: issues
+  - GET /v1/materials/stock-summary -> 404 NOT_FOUND Cannot GET /v1/materials/stock-summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20
+  - GET /v1/materials/field -> 404 NOT_FOUND Cannot GET /v1/materials/field?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=100
+## /finance?tab=income: issues
+  - GET /v1/finance/income-summary -> 422 VALIDATION Validation failed [{"field":"seasonId","constraints":["seasonId must be a UUID"]}]
+  - GET /v1/finance/other-income -> 404 NOT_FOUND Cannot GET /v1/finance/other-income?farmId=014d4396-037e-499c-b91e-5e6270d42d20
+## /finance?tab=opex: issues
+  - GET /v1/finance/summary -> 404 NOT_FOUND Cannot GET /v1/finance/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&kind=EXPENSE&year=2026
+  - GET /v1/finance/events -> 422 VALIDATION Validation failed [{"field":"group","constraints":["property group should not exist"]}]
+  - GET /v1/balances/wages/categories -> 404 NOT_FOUND Cannot GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20
+## /finance?tab=cash: issues
+  - GET /v1/balances/summary -> 422 VALIDATION Validation failed (uuid is expected)
+  - GET /v1/balances/today -> 422 VALIDATION Validation failed (uuid is expected)
+## /finance?tab=cost-price: issues
+  - GET /v1/finance/maya/overview -> 404 NOT_FOUND Cannot GET /v1/finance/maya/overview?farmId=014d4396-037e-499c-b91e-5e6270d42d20
+## /finance?tab=capex: issues
+  - GET /v1/finance/capex-summary -> 404 NOT_FOUND Cannot GET /v1/finance/capex-summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20
+## /finance?tab=shipments: issues
+  - GET /v1/finance/shipments -> 404 NOT_FOUND Cannot GET /v1/finance/shipments?farmId=014d4396-037e-499c-b91e-5e6270d42d20&status=OPEN&limit=20
+## /finance?tab=storage-lots: issues
+  - GET /v1/finance/storage-lots -> 404 NOT_FOUND Cannot GET /v1/finance/storage-lots?farmId=014d4396-037e-499c-b91e-5e6270d42d20
+## /finance?tab=write-offs: works (no API error, no contract error)
+## /irrigation: works (no API error, no contract error)
+## /registry/customers: works (no API error, no contract error)
+## /registry/suppliers: works (no API error, no contract error)
+## /registry/landowners: works (no API error, no contract error)
+## /registry/products: works (no API error, no contract error)
+## /registry/varieties: works (no API error, no contract error)
+## /registry/tasks: works (no API error, no contract error)
+## /registry/materials: works (no API error, no contract error)
+## /registry/units: works (no API error, no contract error)
+## /registry/losses: works (no API error, no contract error)
+## /registry/categories: works (no API error, no contract error)
+## /registry/staff: works (no API error, no contract error)
+## /registry/workers: works (no API error, no contract error)
+## /registry/users: works (no API error, no contract error)
+## /registry/config: works (no API error, no contract error)
+## /alerts: issues
+  - GET /v1/alerts/summary -> 422 VALIDATION Validation failed [{"field":"seen","constraints":["property seen should not exist"]}]
+## reload: issues
+  - POST /v1/auth/refresh -> 422 VALIDATION Validation failed [{"field":"refreshToken","constraints":["refreshToken should not be empty","refreshToken must be a string"]}]
+  - after reload: /login
