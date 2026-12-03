@@ -63,7 +63,7 @@ Mənbə: xəritə §2, §10
 - b) seçilmiş bağın sətirləri (`farmId`); «Bütün bağlar»da hamısı.
 - Tövsiyəm: b (digər bütün ekranlar seçilmiş bağa görədir, jurnal da eyni olsun) [Təxmin edirəm].
 - Default: a
-- Built: -
+- Built: a (LG1, 2026-12-03: sorğuda `farmId` yoxdur, bağ dəyişəndə yenidən oxunmur)
 
 Cavab:
 

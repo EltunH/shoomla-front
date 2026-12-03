@@ -1013,7 +1013,9 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
 
 - LG0 map `wiki/prototype/Audit Logic.md` (brief `scripts/parity/lg/MAP-BRIEF.md`; prototype P:2845-2900, modal
   P:446-480, logic P:10120-10200, bindings P:17143-17152; backend `Shoomla Backend/src/modules/audit/`). Status: in_progress
-- Slices LG1.. cut from the map. Status: pending
+- Slices LG1.. cut from the map. Status: in_progress
+- LG1 route, roles, page head, filter bar (static), count, empty / failed states, shared `/v1/audit` mock
+  (`docs/inventory/drafts/lg1-audit-shell.md`). Status: built 2026-12-03, group gate pending (1d65d72d budget, 5724c829)
 - Inventories, questions, build, group gate, push, wiki ingest. Status: pending
 - Backend document 2 part for Audit. Status: pending
 

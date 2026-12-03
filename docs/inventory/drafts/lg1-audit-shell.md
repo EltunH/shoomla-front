@@ -1,6 +1,6 @@
 # Inventory: audit - route, nav, roles, page head, filter bar (static), count, empty state (group LG, slice LG1)
 
-Status: draft (inventory 2026-12-03, group LG; not built)
+Status: draft (built 2026-12-03, group LG; group gate pending)
 Scope: group LG (`task_plan.md` «Phase LG»), LG1: the `/audit` route (today `ModulePlaceholderPage`: `audit` is not in
 `BUILT_MODULES`, `src/app/router.tsx:15-36`), the nav item, the role guard and rows per reader, the page head with
 «İxrac» (the drawer itself is LG4), the filter bar's static parts (look of the lock line, search, «Tarix:», the two
@@ -196,3 +196,49 @@ None for LG1 (the map's Q3 / Q4 / Q6 are filed or decided in `docs/questions/lg.
   DS1-5.
 - qa-baxis at 390 opened the page in this run (B), so the map's «qa-baxis at 390 not verified» is closed for the head;
   its rows were not read at 390.
+
+## Build evidence (LG1, 2026-12-03)
+
+Code: `src/features/audit/` (`schemas.ts`, `window.ts`, `api/auditApi.ts`, `components/AuditView.tsx`),
+`src/pages/AuditPage.tsx`, `src/app/router.tsx` (lazy `moduleRoute('audit', …)`), keys `audit.*` in `az.json` / `en.json`;
+mock `src/mocks/audit.ts` + `src/mocks/handlers/audit.ts` (sign-in row in `handlers/auth.ts`, refused-read row in
+`session.ts` `guard`, `db.auditLog`); `queryRoots.audit`, read again after every write (`queryClient.ts`). Tests
+`src/test/lg1AuditShell.test.tsx` T1 .. T9, all seen red first (9 failed), then 9 passed. Live: app
+`scripts/parity/lg/lg1-audit-shell-app.mjs`, out `lg1-audit-shell-app-1280.txt`, `-390.txt` (mock 5173, every role) and
+`lg1-audit-shell-backend-1280.txt`, `-390.txt` (real backend 5180, one Sahib login each: every `/v1/audit` 200, no
+contract error, 144 / 145 rows).
+
+| id     | ending   | evidence                                                                                                                                                                                                                    |
+| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LG1-1  | built    | app N: 12th module before «Çıxış»; icon `rotate-ccw-clock` = lucide `History` (`lucide-react/dist/esm/icons/history.mjs` re-exports it), the prototype's `history` glyph                                                    |
+| LG1-2  | built    | T1; app H path `/audit`, main lines equal to the prototype's H                                                                                                                                                              |
+| LG1-3  | built    | T2, T3; app R: Mühasib, Menecer, Baxış have the item, Aqronom, Operator not. B1-4 (custom role at «Görmür») not tested here: the same `canSee` / `RequireModule` path as every module (DS1)                                 |
+| LG1-4  | built    | T3; app R Aqronom → `/orchards`, Operator → `/field-work`, toast «Bu modul rolunuza açıq deyil.», 0 `/v1/audit` calls                                                                                                       |
+| LG1-5  | built    | T2 (mock: no `auth` row for Mühasib / Menecer / Baxış, the Sahib reads its sign-in); app R: the three read 0 rows in the default window (their modules' rows are older than a month in the mock)                            |
+| LG1-6  | built    | T8; app F: 5 requests before and after the switch to «Şamaxı Bağı», none with `farmId`; A teskilat «Bütün bağlar»: no `farmId`                                                                                              |
+| LG1-7  | built    | no mask in `AuditView.tsx`                                                                                                                                                                                                  |
+| LG1-8  | built    | `schemas.ts` `auditEntrySchema` `satisfies` the generated DTO; real backend Q contract `[]`                                                                                                                                 |
+| LG1-9  | built    | mock `ORDER BY occurredAt DESC, id DESC`; rows shown by LG2                                                                                                                                                                 |
+| LG1-10 | built    | no write control (H, T)                                                                                                                                                                                                     |
+| LG1-11 | built    | `actorRole` in the schema; shown by LG4                                                                                                                                                                                     |
+| LG1-12 | built    | app H: title 22px / 700 / -0.44px `rgb(15,23,42)` at 266,86 (box 146 wide: the shared `PageHeader` h1 takes its column's width, the text is the prototype's 125); sub 13.5px `rgb(100,116,139)` at 266,116 as the prototype |
+| LG1-13 | built    | app H: 81×32 at 1169,100, 390: 362×36 flex-grow 2, `download` 15 icon; the click opens nothing until LG4 builds the drawer                                                                                                  |
+| LG1-14 | built    | T2; app H / R `banner:false`                                                                                                                                                                                                |
+| LG1-15 | built    | app H view 984 at 266 (1280), 362 at 14 (390), white, border, r 14, overflow hidden                                                                                                                                         |
+| LG1-16 | built    | app bar 982×85 at 267,155 = prototype                                                                                                                                                                                       |
+| LG1-17 | built    | T9; app lock icon 15×15 at 287,170 `rgb(22,163,74)` = prototype; text 13px `rgb(100,116,139)`                                                                                                                               |
+| LG1-18 | built    | app right group gap 8, wrap, under the lock line; 734 wide aligned to the end (prototype 936 from the start: its count chip is 282 wide with the demo part, ours 81, LG1-24 / LG1-25)                                       |
+| LG1-19 | built    | T9; app search 210×29, border, r 8, pad 6px 10px, 12.5px, placeholder as written                                                                                                                                            |
+| LG1-20 | built    | T9; app «Tarix:» 33×15 12px / 600 `rgb(100,116,139)`                                                                                                                                                                        |
+| LG1-21 | built    | T9; app from / to 135×31 r 8 pad 6px 9px 12.5px; dash 13×16 `rgb(203,213,225)` (y 201, prototype 202: half-pixel centring in the 31 high line)                                                                              |
+| LG1-22 | built    | T1, T4; app requests `from=2026-11-03T00:00:00+04:00&to=2026-12-03T23:59:59.999+04:00`, inputs 2026-11-03 / 2026-12-03 (mock and real backend)                                                                              |
+| LG1-23 | built    | app count 22 high `rgb(220,252,231)` / `rgb(21,128,61)` r 7 pad 4px 10px 11.5px / 700 tabular-nums                                                                                                                          |
+| LG1-24 | api-need | T5, T7; app «1 / — qeyd», «122 / — qeyd · göstərilir 50» (mock), «144 / — qeyd · göstərilir 50» (real); AN-347, BR-119 (`meta.totalAll` read when sent)                                                                     |
+| LG1-25 | n-a      | not shown                                                                                                                                                                                                                   |
+| LG1-26 | built    | T9; app 81×29 at 1148,195 = prototype, shown on the default window; resets the window (X after Təmizlə 2026-11-03 / 2026-12-03)                                                                                             |
+| LG1-27 | built    | T5; app E block 982×129 at 267,240, icon 32 `rgb(203,213,225)` at 742,276, text 188×16 at 664,317 = prototype (390: 360×129, 188×16 at 101,466). The table head under it comes with the table (LG2)                         |
+| LG1-28 | built    | `ListSkeleton` in the card while the read is pending                                                                                                                                                                        |
+| LG1-29 | built    | T6 (500 and 403: alert, retry sends a new read, head and search stay)                                                                                                                                                       |
+| LG1-30 | built    | app 390: search 35,269, «Tarix:» 253,276, from 35,306, to 199,306 = prototype; count and «Təmizlə» share a line (the short count, LG1-24); docW 390                                                                         |
+| LG1-31 | built    | T9; app T: İxrac, search, from (4 stops), to (4 stops), «× Təmizlə» (1280, 390, real backend) as the prototype's T                                                                                                          |
+| LG1-32 | n-a      | backend starts empty                                                                                                                                                                                                        |
