@@ -59,6 +59,12 @@ from `docs/design/changes/2026-11-05-dashboard-income-expense-chart.md`. DS0 map
 given to a worker-deep agent with brief `scripts/parity/ds/MAP-BRIEF.md` (live script `scripts/parity/ds/ds0-*.mjs`);
 if the commit `docs(wiki): dashboard prototype logic map` is missing, re-run that brief. Next: slices cut from the
 map, inventories `docs/inventory/drafts/ds*.md`, questions `docs/questions/ds.md`, task plan Phase DS.
+DS0 map done `8f2adfc6`. Real backend (owner rule 2026-12-03) set up `1c7a7267`: `docs/process/REAL_BACKEND.md`
+(Docker `shoomla-postgres` 127.0.0.1:5433, API :5000, frontend `npx vite --mode backend --port 5180`, `/v1` proxy,
+six demo users in org «Shoomla Demo»). Smoke `scripts/parity/backend/out/smoke.txt`: dashboard, field work,
+irrigation, write-offs, all 14 registry tabs work on an empty DB; 13 missing routes, 4 parameter mismatches and the
+cookie refresh (reload logs out) fail, every one already requested in `docs/backend/FINAL-2026-12.md` (not yet sent
+by the owner). Those screens stay on MSW until the backend builds them; re-run the smoke after each backend pull.
 
 **Group FX5 CLOSED (2026-12-03).** Pushed `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests, e2e 42/42), wiki
 ingest `2691255a` pushed. Gate `docs/inventory/gates/fx5-group.md`: round 1
