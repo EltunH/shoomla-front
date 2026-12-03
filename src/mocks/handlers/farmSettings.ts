@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http } from '../journal';
 import { z } from 'zod';
 import { isSystemRole, type Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';

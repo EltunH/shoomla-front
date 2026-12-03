@@ -5681,6 +5681,7 @@
       "view": "Bax"
     },
     "view": "Ətraflı bax",
+    "exportedFile": "{{file}} ({{count}} sətir)",
     "detail": {
       "title": "Audit qeydinin təfsilatı",
       "record": "Qeyd",

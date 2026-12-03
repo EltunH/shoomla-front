@@ -59,6 +59,8 @@ export function AuditDetail({ row, onClose, returnTo }: AuditDetailProps) {
       variant="list"
       width="audit"
       maxHeight="85vh"
+      // P:449 `padding: … 26px`, from 960px `0 34px` (P:57): sides 26 / 34 (gate LG G-2).
+      className="px-[26px] lg:px-[34px]"
       dismissible={false}
       onCloseAutoFocus={(event) => {
         if (!returnTo?.isConnected) return;
@@ -67,8 +69,10 @@ export function AuditDetail({ row, onClose, returnTo }: AuditDetailProps) {
       }}
     >
       {row && (
-        // P:455, P:465: `1fr 1.25fr`, gap 0 30, from the phone break (820) up; below one column, 14 between.
-        <div className="items-start md:grid md:grid-cols-[1fr_1.25fr] md:gap-x-[30px]">
+        // P:455, P:465: `1fr 1.25fr`, gap 0 30, from the phone break (820) up; below one column, 14 between. The body
+        // is the card's last child (P:40): a `#eef2f7` line and 10px over it, 14px under the header (P:450), and no
+        // space under it but the card's own (gate LG G-2): `mt-2` and `-mb-4` offset the list body's 6px / 16px.
+        <div className="mt-2 -mb-4 items-start border-t border-hairline pt-[10px] md:grid md:grid-cols-[1fr_1.25fr] md:gap-x-[30px]">
           <section aria-labelledby={recordId}>
             <h3 id={recordId} className={HEAD}>
               {t('audit.detail.record')}

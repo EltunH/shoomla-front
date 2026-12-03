@@ -1,4 +1,5 @@
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
+import { http } from '../journal';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { WorkEntryRecord as WorkEntry } from '../fieldWork';

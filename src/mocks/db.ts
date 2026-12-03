@@ -179,6 +179,8 @@ export const db = {
   alertSeen: new Map<string, Map<string, string>>(),
   /** The journal's written rows: sign-ins and refused reads (group LG); the business rows derive from the records. */
   auditLog: [] as OrgAuditRow[],
+  /** The writer (user id) of a record made in the session whose kind keeps no author (gate LG G-4, `journal.ts`). */
+  auditAuthors: new Map<string, string>(),
 };
 
 export type FieldMaterial = {
@@ -340,6 +342,7 @@ export function resetMockDb() {
   db.productCategories = seedProductCategories();
   db.alertSeen.clear();
   db.auditLog = [];
+  db.auditAuthors.clear();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
   resetUsers();
   resetAccounts();

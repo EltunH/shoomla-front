@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http } from '../journal';
 import { z } from 'zod';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';

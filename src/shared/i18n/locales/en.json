@@ -5681,6 +5681,7 @@
       "view": "View"
     },
     "view": "View details",
+    "exportedFile": "{{file}} ({{count}} rows)",
     "detail": {
       "title": "Audit entry details",
       "record": "Entry",

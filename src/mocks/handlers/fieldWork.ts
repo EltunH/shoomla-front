@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import { http } from 'msw';
+import { http } from '../journal';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import { factText, needsWaterFact, WATER_HOURS_MAX_MILLI } from '@/features/field-work';

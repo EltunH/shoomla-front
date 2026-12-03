@@ -1,5 +1,6 @@
 import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime } from '@/shared/lib/format';
 import type { AuditSort, AuditSortKey } from '../api/auditApi';
@@ -40,6 +41,7 @@ type AuditTableProps = {
 
 export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
   const { t } = useTranslation();
+  const { farms } = useSelectedFarm();
   const ariaSort = (key: AuditSortKey) =>
     sort?.key !== key ? 'none' : sort.dir === 'asc' ? 'ascending' : 'descending';
 
@@ -81,7 +83,7 @@ export function AuditTable({ rows, sort, onSort, onOpen }: AuditTableProps) {
             const who = actorLabel(row, t);
             const module = moduleLabel(row.sourceModule, t);
             const badge = operationBadge(row.operation, t);
-            const change = changeLine(row);
+            const change = changeLine(row, t, farms);
             return (
               <tr
                 key={row.id}

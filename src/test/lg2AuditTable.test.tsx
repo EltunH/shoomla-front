@@ -190,16 +190,16 @@ describe('LG2 rows and cells', () => {
     for (const grey of [1, 5, 6, 8]) expect(badge(grey)).toHaveClass('bg-divider', 'text-ink-3');
   });
 
-  test('T5 B2-8 .. B2-10: the change line puts docNo first, a change as «field: old → new», a create as «— → …», the raw id (Q681 a), «—» when empty; the title is the line', async () => {
+  test('T5 B2-8 .. B2-10: the change line puts docNo first, a change as «Field: old → new», a create as «— → …», named as the detail names (gate LG G-1), the raw id (Q681 a), «—» when empty; the title is the line', async () => {
     serve();
     open();
     const rows = await bodyRows();
     const change = (index: number) => cellsOf(rows[index]!)[4]!;
-    expect(change(0)).toHaveTextContent('ÖD-066 · status: CONFIRMED → VOID · səhv yazılıb');
-    expect(change(0)).toHaveAttribute('title', 'ÖD-066 · status: CONFIRMED → VOID · səhv yazılıb');
-    expect(change(1)).toHaveTextContent(`— → rowSpacingCm: 400 · productId: ${UUID}`);
+    expect(change(0)).toHaveTextContent('ÖD-066 · Status: CONFIRMED → VOID · səhv yazılıb');
+    expect(change(0)).toHaveAttribute('title', 'ÖD-066 · Status: CONFIRMED → VOID · səhv yazılıb');
+    expect(change(1)).toHaveTextContent(`— → Cərgə arası: 4 m · Məhsul: ${UUID}`);
     expect(change(2)).toHaveTextContent(/^—$/);
-    expect(change(5)).toHaveTextContent('— → email: sahib@agroshefa.az');
+    expect(change(5)).toHaveTextContent('— → E-poçt: sahib@agroshefa.az');
     // A refusal's English reason is not shown (its Azerbaijani text per errorCode is LG4-24).
     expect(change(6)).toHaveTextContent(/^—$/);
   });

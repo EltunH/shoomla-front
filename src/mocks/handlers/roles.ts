@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http } from '../journal';
 import { z } from 'zod';
 import { roleSchema, type Role } from '@/features/auth';
 import { env } from '@/shared/config/env';

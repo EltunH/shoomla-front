@@ -129,13 +129,15 @@ function auditCsv(request: Request): Response | string[][] {
   const journal = readerJournal(request);
   if ('error' in journal) return journal.error;
   const az = i18n.getFixedT('az');
+  // The reader's farms name a farm id, as the screen does (gate LG G-1).
+  const farms = accountFromRequest(request)?.farms ?? [];
   const head = ['Kim', 'Modul', 'Əməliyyat', 'Dəyişiklik', 'Nə vaxt'];
   const body = journal.rows.map((row) =>
     [
       actorLabel(row, az),
       moduleLabel(row.sourceModule, az),
       operationBadge(row.operation, az).label,
-      changeLine(row),
+      changeLine(row, az, farms),
       formatDateTime(row.occurredAt),
     ].map(formulaSafe),
   );

@@ -35,6 +35,12 @@ function actorNamed(name: string | null | undefined, farmId: string): Actor {
   return user ? actorOf(user) : SYSTEM;
 }
 
+/** The writer stamped on a record made in this session (`journal.ts` `AUTHORED`), else as `actorNamed` (gate LG G-4). */
+function writerOf(entityId: string, farmId: string): Actor {
+  const user = USERS.find((item) => item.id === db.auditAuthors.get(entityId));
+  return user ? actorOf(user) : actorNamed(null, farmId);
+}
+
 /** The organisation a farm belongs to: the organisation of an account that holds it. */
 function orgOfFarm(farmId: string) {
   const holder = USERS.find((user) => user.farms.some((farm) => farm.id === farmId));
@@ -45,7 +51,9 @@ function orgOfFarm(farmId: string) {
 export function logAudit(
   user: MockUser,
   row: Pick<AuditRow, 'sourceModule' | 'operation' | 'diff'> &
-    Partial<Pick<AuditRow, 'farmId' | 'errorCode' | 'rule'>>,
+    Partial<
+      Pick<AuditRow, 'farmId' | 'errorCode' | 'rule' | 'sourceEntityId' | 'docNo' | 'reason'>
+    >,
 ) {
   db.auditLog.push({
     id: crypto.randomUUID(),
@@ -122,7 +130,7 @@ export function auditRows(): OrgAuditRow[] {
           recordRow(
             farmId,
             planting.createdAt,
-            actorNamed(null, farmId),
+            writerOf(planting.id, farmId),
             'plantings',
             'planting_created',
             planting.id,
@@ -224,7 +232,7 @@ export function auditRows(): OrgAuditRow[] {
     recordRow(
       operation.farmId,
       operation.createdAt,
-      operation.op === 'OPENING' ? SYSTEM : actorNamed(null, operation.farmId),
+      operation.op === 'OPENING' ? SYSTEM : writerOf(operation.id, operation.farmId),
       'finance',
       'cash_operation_recorded',
       operation.id,
@@ -236,7 +244,7 @@ export function auditRows(): OrgAuditRow[] {
     recordRow(
       party.farmId,
       party.createdAt,
-      actorNamed(null, party.farmId),
+      writerOf(party.id, party.farmId),
       'registry:parties',
       'party_created',
       party.id,
@@ -247,7 +255,7 @@ export function auditRows(): OrgAuditRow[] {
     recordRow(
       person.farmId,
       person.createdAt ?? STAMP,
-      actorNamed(null, person.farmId),
+      writerOf(person.id, person.farmId),
       'registry:employees',
       'employee_created',
       person.id,
@@ -319,7 +327,12 @@ export function readableBy(user: MockUser) {
     if (row.orgId !== orgId) return false;
     if (row.farmId !== null && !farmIds.includes(row.farmId)) return false;
     if (isOwner) return true;
-    const module = READ_MODULE[row.sourceModule];
+    // Every registry catalogue but the users tab is read with Reyestr (backend `registry:*` subjects, G-4 writes).
+    const module =
+      READ_MODULE[row.sourceModule] ??
+      (row.sourceModule.startsWith('registry:') && row.sourceModule !== 'registry:users'
+        ? 'registry'
+        : undefined);
     if (!module) return false;
     if (row.farmId === null)
       return allFarms && farmIds.some((id) => canSee([accessOn(user, id)], module));

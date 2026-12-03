@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http } from '../journal';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Parcel } from '@/features/land';
