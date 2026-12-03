@@ -1162,6 +1162,18 @@ salary month without its record (`src/mocks/handlers/finance.ts` `isOwedSalary`)
 
 - Owner decisions: Q656 a, Q657 a.
 
+### BR-107 Dashboard «Olacaq pul» with the inter-farm debts
+
+`GET /v1/dashboard/summary` `expected` = cash + receivable.total − payable.total leaves the inter-farm debts out
+(DTO `dashboard-summary-response.dto.ts:13-14`, vault `3.14-dashboard.md:197` №7). The prototype nets them in
+(P:8708: «Olacaq pul» = cash + alacaq − verəcək, each with its bağlararası part). Requested: the summary carries the
+inter-farm receivable and payable of the scope (the AN-102 NET pairs summed by side, `farmId=all` included) and
+`expected` adds them in; DS3 shows the same two figures on the debt cards (Q665 c). Until then the app shows
+`expected` as given (AN-334).
+
+- Owner decision: Q455 note (all calculations in the backend), Q665 c (DS3).
+- Source: `docs/inventory/drafts/ds1-shell-hero.md` DS1-13.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1282,3 +1294,4 @@ them without the backend.
 | BR-104 | Task types catalogue export                     | Q250 a, Q131 b, Q645 a             |
 | BR-105 | Amount caps named in the contract               | Q655 a                             |
 | BR-106 | Geometry amount and delete salary refusals      | Q656 a, Q657 a                     |
+| BR-107 | Dashboard «Olacaq pul» with inter-farm          | Q455 note, Q665 c                  |

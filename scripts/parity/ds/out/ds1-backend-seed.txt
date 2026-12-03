@@ -1,0 +1,8 @@
+farm, user: ["014d4396-037e-499c-b91e-5e6270d42d20","a45b24cb-32e5-4061-a177-03a762e79ac6"]
+summary before: {"status":200,"cash":500000,"expected":500000,"year":2026,"income":0,"expense":0,"profit":0}
+CASH_IN: {"status":201,"error":null}
+expense category: {"id":"fd14587d-0159-40f8-9823-c279b640bd84","name":"Fuel"}
+cash person: {"id":"a45b24cb-32e5-4061-a177-03a762e79ac6","name":"Sahib Əliyev"}
+employee: {"status":201,"id":"bc6b47a0-9787-4936-921d-5e4303cc391c","error":null}
+EXPENSE: {"status":201,"error":null}
+summary after: {"status":200,"cash":376550,"expected":376550,"year":2026,"income":0,"expense":123450,"profit":-123450}

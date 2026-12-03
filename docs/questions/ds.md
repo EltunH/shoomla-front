@@ -97,7 +97,7 @@ Mənbə: `ds1-shell-hero.md` DS1-20; gate fw19 G-5
 - c) toast yoxdur.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a, DS1 2026-12-03 (`a8872b2d`): `RequireModule` toasts «Bu modul rolunuza açıq deyil.» on every module.
 
 Cavab:
 
