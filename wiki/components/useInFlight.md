@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-09
+updated: 2026-12-04
 tags: [component, hook, request-buttons]
 ---
 # useInFlight
@@ -30,6 +30,9 @@ task throws).
 5. [[ConfirmDialog]] holds its own guard: pass `onConfirm={() => x.mutateAsync(...)}`.
 6. A quick add that mints a `clientUuid` per call (`useQuickParty`, the purchase supplier row) must run through it:
    a second click would create a second record.
+7. The answer (toast, close, navigate) hangs on that same promise, `.then(ok, err)` / `.finally(...)`, never on
+   per-call `mutate` callbacks, which TanStack drops after a remount (group MX 2026-12-04, [[Code Conventions]]).
+   `run` swallows a rejection, so a resolving `.then(ok, err)` changes nothing for the guard.
 
 ## Tests
 `src/test/requests.ts`: `recordRequests(method, path)`, `slowDoubleClick(element)` (two clicks with microtasks between

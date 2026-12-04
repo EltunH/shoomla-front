@@ -10,7 +10,19 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-04): group LG (Audit log, `/audit`) built and its group gate passed — LG1 .. LG4 (`5724c829`,
+**Latest (2026-12-04 morning): groups LGF (Audit follow-ups) and MX (mutation callbacks lost on remount) closed and
+pushed `51c88c7a..36b51e52` (pre-push 288 files / 4629 tests, e2e 42 / 42).** LGF `427a732d`: search words → mock-only
+`qModule` / `qOperation` / `qField` / `qValue` / `qFrom` / `qTo` (BR-123), finance kind words, field catalogue, «10 000+»,
+file cap toast, mock money mask before search / file ([[Audit]] «LGF follow-ups»). MX `35364210`: six sites now answer
+from the `mutateAsync` promise ([[Code Conventions]] «The answer comes from the `mutateAsync` promise»; root cause J6-5
+`51c88c7a`). One group gate `docs/inventory/gates/lgf-mx-group.md`: round 1 fail 0 bug / 3 risk / 3 nit, round 2 two new
+risks, closeout `Result: closed` (`d2ce8961`, `36b51e52`).
+NEXT: (1) AG1 .. AG6 one after another on `scripts/parity/ag/BUILD-BRIEF.md` (inventories AG1 .. AG6, map
+[[Agronomy Logic]], questions Q686 .. Q700 on Default), full vitest after each; (2) e2e, then the AG group gate, push,
+wiki ingest; (3) backend document 2 Part M Agronomy + backend-developer read, then document 2 goes out. Details in
+[[log]] 2026-12-04 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-04): group LG (Audit log, `/audit`) built and its group gate passed — LG1 .. LG4 (`5724c829`,
 `aebefe18`, `630a4759`, `977e3a19`), gate `docs/inventory/gates/lg-group.md` round 1 fail 0 bug / 2 risk / 3 nit / 1 q,
 fixes `7c58debb`, round 2 pass `8c8c5213`; backend document 2 Part L Audit written (`d2e36cbb`, `b29201e2`), not sent.**
 New module page [[Audit]]; AN-347 .. AN-353 / BR-119 .. BR-125 ([[API Needs]]); Q676 .. Q683, Q685 built on Default,
@@ -393,7 +405,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17q, 17r-1..17r-3b done, 17r-4 next.
 - [[Alerts]] - «Xəbərdarlıqlar» `/alerts` and the header bell: chips, period row, «Görüldü» per user, paging, 36 kinds worded from `GET /v1/alerts`; built 2026-12-02 (BF2a .. BF2d), gate closed.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
-- [[Audit]] - «Audit jurnalı» `/audit`: readers, search / dates / paging, table and head sort, change line, detail modal, «Audit jurnalı» export, writer-true mock journal; built 2026-12-03 (LG1 .. LG4), gate passed 2026-12-04; follow-ups Phase LGF.
+- [[Audit]] - «Audit jurnalı» `/audit`: readers, search / dates / paging, table and head sort, change line, detail modal, «Audit jurnalı» export, writer-true mock journal; built 2026-12-03 (LG1 .. LG4), gate passed 2026-12-04; follow-ups LGF (search codes, catalogue, counts, money mask) closed 2026-12-04.
 
 ## Prototype logic maps
 - [[Planting Drawer Logic]] - planting drawer from «Cərgələr» to the save (P:5019-5128, P:13288-13551): ranges, per-range overrides, parsing, R-15 row classes, banners, strip, date / age, save gate and groups.

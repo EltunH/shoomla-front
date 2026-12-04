@@ -1910,3 +1910,33 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Push: running at ingest time (`scripts/parity/lg/out/push-lg.txt`, result not yet seen).
 - New AN-347 .. AN-353, BR-119 .. BR-125; questions Q676 .. Q683, Q685, Q686 .. Q700. Pages: [[Audit]] (new),
   [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].
+
+## [2026-12-04] build | groups LGF (Audit follow-ups) and MX (mutation callbacks lost on remount), one group gate
+
+- J6-5 root cause `51c88c7a`: `ReminderLine` (`ShipmentCard.tsx`, `key={data.reminderDays}`) remounted before its save
+  settled and TanStack dropped the per-call `onSuccess` toast (callbacks run only while the observer has listeners);
+  fix: toast from the `mutateAsync` promise, regression test holds the list refetch 800 ms (red then green). Not load:
+  the earlier 15 s wait bump was reverted.
+- LGF (`task_plan.md` «Phase LGF», inventory `docs/inventory/drafts/lgf-audit-followups.md`): budget `e11caa3a` (app
+  751.0 / mock 328.3 KB), build `427a732d`, docs `e86f16fc`. LGF1 search words → `qModule` / `qOperation` / `qFrom` /
+  `qTo` (gate G-3 added `qField` / `qValue`), sent on the mock only (the real backend refuses undeclared keys,
+  `forbidNonWhitelisted`); LGF2 `finance:<kind>` words, field catalogue `GET /v1/audit/fields` read once per session,
+  mock money mask; LGF3 «/ totalAll», «10 000+», file cap 422 toast; LGF4 LG round 2 nits R2-1 .. R2-4. Tests 22 (19
+  red first); full vitest 287 / 4614. Real backend run Sahib 1280: `q` alone, catalogue 404, lines as before.
+- MX (`task_plan.md` «Phase MX», audit `scripts/parity/mx/FINDINGS.md`: 87 per-call sites, 5 high + 1 medium,
+  inventory `docs/inventory/drafts/mx-mutate-remount.md`): `35364210` moves toast / close / navigate to the promise in
+  `ArchivedParcels`, `PaymentDialog`, `VoidExpenseDialog`, `FieldOrphanDialog`, `SidebarNav` logout (`.finally`);
+  MX-2 `TaskNormCell` refuted in the test, moved anyway after gate G-4. Helper `delayOtherReads` in
+  `src/test/requests.ts`; red `scripts/parity/mx/out/mx-red.txt` (5 failed), green 6 / 6; full vitest 287 / 4620.
+- Group gate `docs/inventory/gates/lgf-mx-group.md`: e2e before round 1 42 / 42; round 1 (03:47 - 04:05, worker-medium)
+  fail 0 bug / 3 risk / 3 nit, artefacts `911cd239`, fixes `27a63da8` / `236b0b87` (catalogue key outside the audit
+  root, catalogue words in the mock file, `qField` / `qValue`, anchored dates, MX-2 to the promise, «Gate:» lines; DOC2
+  BR-123 amended), full vitest 288 / 4627; round 2 (04:31 - 04:46, worker-deep) `e0a2c157`: G-1 .. G-6 fixed, new risks
+  R2-1 (search matched raw rows, a hidden amount was found) and R2-2 (the file had no per-row money mask), nits R2-3 /
+  R2-4; closeout `d2ce8961` (mock `readerJournal` masks money before search, count, preview and file; T11b / T11c red
+  then green) and `36b51e52` (`Result: closed`, DOC2 BR-123 / 124 / 125, document 1 money table; R2-3, R2-4 closed with
+  reasons). Full vitest 288 / 4629. Gate effort trial: round 2 (deep) found two risks round 1 (medium) missed, both
+  opened by the G-3 fix or behind a mixed-money setup.
+- Push `51c88c7a..36b51e52`: pre-push 288 files / 4629 tests, e2e 42 / 42.
+- Pages: [[Audit]] «LGF follow-ups», [[Code Conventions]] «The answer comes from the `mutateAsync` promise» (rule and
+  the six sites), [[Toast]], [[useInFlight]], [[Module Status]], [[index]]. NEXT: AG1 .. AG6, AG group gate, DOC2 Part M.

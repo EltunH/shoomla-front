@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-10-28
+updated: 2026-12-04
 tags: [component, feedback]
 ---
 # Toast
@@ -28,9 +28,15 @@ Mounted once in `src/app/App.tsx` and in `renderApp` for tests; unmounting clear
 ## Usage
 
 ```tsx
-onSuccess: (saved) => { toast.success(t('registry.toast.created', { name: saved.name })); onOpenChange(false); },
-onError: (error) => { if (!applyServerError(error, form.setError, ...)) toast.error(t(errorMessageKey(error))); },
+x.mutateAsync(body).then(
+  (saved) => { toast.success(t('registry.toast.created', { name: saved.name })); onOpenChange(false); },
+  (error) => { if (!applyServerError(error, form.setError, ...)) toast.error(t(errorMessageKey(error))); },
+);
 ```
+
+The toast follows the `mutateAsync` promise, not per-call `mutate(vars, { onSuccess })` callbacks: TanStack drops
+those when the caller unmounts or remounts before the mutation settles (group MX 2026-12-04, [[Code Conventions]] «The
+answer comes from the `mutateAsync` promise»).
 
 Rule of thumb: an error that belongs to a field goes on the field ([[Field]]); a whole-request error or a success
 goes to a toast. Messages are already translated strings.

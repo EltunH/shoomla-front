@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-10-28
+updated: 2026-12-04
 tags: [overview, conventions, architecture, code]
 ---
 # Code Conventions
@@ -162,6 +162,34 @@ useMutation({ mutationFn: ..., onSettled: refreshAfter(invalidate) });
 
 QueryClient defaults (`createQueryClient`): retry only `NETWORK` / `UNAVAILABLE`, max 2; `staleTime` 30 s;
 `refetchOnWindowFocus: false`; mutations never retry.
+
+#### The answer comes from the `mutateAsync` promise, not per-call callbacks (group MX, 2026-12-04)
+
+Rule: a caller's toast, dialog close and navigate follow the promise:
+`x.mutateAsync(vars).then(ok, err)` (or `.finally(navigate)`), never `x.mutate(vars, { onSuccess, onError, onSettled })`
+or `mutateAsync(vars, { onSuccess })`. Why (J6-5 root cause, `51c88c7a`): TanStack Query 5.105.0 runs per-call
+callbacks only while the calling observer still has listeners (`@tanstack/query-core` `mutationObserver.js` ~:158). Our
+hooks' `onSettled` awaits the invalidated refetches, so when the host's own read lands first and unmounts or remounts
+the caller (a row that leaves the list, a `key` that changes, a card that renders null when empty, a logout guard),
+the callbacks are dropped: no toast, no close, also in the real app. Hook-level `onSuccess` / `onSettled` (cache work)
+stay in the hook. A resolving `.then(ok, err)` keeps the dialog contract: `useInFlight().run` and [[ConfirmDialog]]
+swallow a rejection, and a dialog stays open by not calling `onClose` (repo `docs/inventory/drafts/mx-mutate-remount.md`).
+
+The six sites fixed in MX (`35364210`; MX-2 after gate G-4 in `27a63da8`), model `ShipmentCard.tsx` `ReminderLine`:
+
+| id | site | what was lost |
+|---|---|---|
+| MX-1 | `src/features/land/components/ArchivedParcels.tsx:25` «Geri qaytar» | restored toast (the row leaves the archive list) |
+| MX-2 | `src/features/registry/components/TaskNormCell.tsx:72` norm input | «Yadda saxlanıldı» (refuted in the test, moved anyway: the hook also invalidates field work) |
+| MX-3 | `src/features/finance/components/PaymentDialog.tsx:246` from a row «Ödə» | saved toast + close (the party leaves the payables list) |
+| MX-4 | `src/features/finance/components/VoidExpenseDialog.tsx:77` other-income card | done toast + close (the card is null after the last row) |
+| MX-5 | `src/features/materials/components/FieldOrphanDialog.tsx:90` kvartal field record | saved toast + close (with a row card open) |
+| MX-6 | `src/app/layout/SidebarNav.tsx:120` «Çıxış» | navigate to a plain login (the login page kept the last user's `from`) |
+
+Test pattern: `delayOtherReads(host)` (`src/test/requests.ts`) answers every `/v1` GET except the host's own read
+800 ms late, so the host read lands first, as in J6-5; each site's test was red before the fix
+(`scripts/parity/mx/out/mx-red.txt`). The audit `scripts/parity/mx/FINDINGS.md` lists 81 more per-call sites ranked
+low (the caller stays mounted until the mutation settles): move them to the promise when touched.
 
 ### hooks/, components/, permissions.ts, index.ts
 Components render; fetching and effects live in hooks. Screen-local dialog state is `useState` per dialog
