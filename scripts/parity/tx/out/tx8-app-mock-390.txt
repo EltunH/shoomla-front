@@ -1,0 +1,122 @@
+tanks: ["Ehtiyat çən","Əsas çən"]
+journal kvartal rows: ["YN-010Verilmə20.10.2026Ehtiyat çən20 L → Belarus MTZ-82 · FIFO 23 ₼ · iş qeydinə bağlı · Alma bağı · 1-ci kvartal","YN-006Verilmə15.09.2026Əsas çən30 L → Generator · FIFO 33 ₼ · Alma bağı · 1-ci kvartal"]
+I1 chips: ["Texnika|true|95x50","Digər obyekt|false|95x50","Kənar şəxs|false|95x50"]
+I1 left: qalıq: 1 780 L
+I1 tanks: ["Ehtiyat çən (Quba Bağı)","Əsas çən (Quba Bağı)"]
+I1 machines: ["Belarus MTZ-82","MTZ-80"]
+I1 link options: ["— bağlama","Sİ-014 · Dərmanlama · 27.10.2026","Sİ-011 · Budama · 26.10.2026","Sİ-007 · Məhsul yığımı · 20.10.2026"]
+I1 note: 302x52
+I1 card: 350x762|borderRadius 16px; maxWidth 440px
+I1 tile: 34x34|backgroundColor rgb(240, 249, 255)|color rgb(3, 105, 161)
+I1 title: Yanacaq verilməsi|fontSize 16px; fontWeight 700
+I1 labels: ["Çən *","Tarix *","Litr *","Texnika *","İş qeydinə bağla — l/motor-saat norması bundan çıxır","Kvartal — seçilsə maya bu kvartala düşür, seçilməsə bağ üzrə bölünür"]
+I1 controls: ["SELECT:select-one=tk-f1-reserve|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=|ph=məs. 40","SELECT:select-one=mc-f1-mtz82|ph=","SELECT:select-one=|ph=","INPUT:text=|ph=kvartal axtar… (boş = ümumi bağ xərci)"]
+I1 focus: BUTTON|Texnika
+I1 Tab walk: ["BUTTON|Digər obyekt|in","BUTTON|Kənar şəxs|in","SELECT|Ehtiyat çən (Qub|in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT|məs. 40|in","SELECT|Belarus MTZ-82MT|in","SELECT|— bağlamaSİ-014 |in"]
+I1 open after Escape / outside: true
+I3 L 0: Verilməni yaz|disabled=true|over=0
+I3 L -1: Verilməni yaz|disabled=true|over=0
+I3 L 0.5: Verilməni yaz|disabled=false|over=0
+I3 L 999999: Verilməni yaz|disabled=true|over=1
+I3 date 2099: Verilməni yaz|disabled=true
+I3 date empty: Verilməni yaz|disabled=true
+I2 box: Kvartal: Alma bağı · 3-cü kvartal — iş qeydindən avtomatik götürülür, maya bu kvartala düşür.
+I2 kvartal picker: 0
+I2 after machine change box: 0
+I2 kvartal options: ["Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]
+I2 zzz: 1
+I2 Escape list / dialog: 0|true
+I4 object «A»: Verilməni yaz|disabled=true
+I4 object « AB »: Verilməni yaz|disabled=false
+I4 person kvartal picker: 0
+I4 person options: ["Aaf Meyvə MMC","AgroKimya MMC","Araz Market ASC","Bakı Marketləri ASC","Box Pak MMC"]
+I4 quick add row: ["+ «Qonşu TX8» — yeni müştəri kimi əlavə et"]
+C1 card: 350x577|borderRadius 16px; maxWidth 440px
+C1 tile: 34x34|backgroundColor rgb(255, 251, 235)|color rgb(180, 83, 9)
+C1 title: Çən sayımı|fontSize 16px; fontWeight 700
+C1 labels: ["Çən *","Tarix *","Faktiki qalıq (L) *","Səbəb / qeyd"]
+C1 controls: ["SELECT:select-one=tk-f1-reserve|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=|ph=ölçülən","INPUT:text=|ph=məs. buxarlanma, ölçü xətası, naməlum"]
+C1 focus: SELECT|Ehtiyat çən (Quba 
+C1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT|ölçülən|in","INPUT|məs. buxarlanma, ölçü xətası, naməlum|in","BUTTON|İmtina|in","SELECT|Ehtiyat çən (Qub|in","INPUT||in","INPUT||in"]
+C1 open after Escape / outside: true
+C1 tank: (no «TX0 çən 2026-12-04», kept tk-f1-reserve)
+C1 expected: 1 780 L
+C1 fact «»: Sayımı yaz|disabled=true|msg=0|diff=Çən *
+Ehtiyat çən (Quba Bağı)
+Əsas çən (Quba Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Gözlənilən
+
+1 780 L
+
+Səbəb / qeyd
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 fact «-1»: Sayımı yaz|disabled=true|msg=1|diff=Çən *
+Ehtiyat çən (Quba Bağı)
+Əsas çən (Quba Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Mənfi ola bilməz.
+
+Gözlənilən
+
+1 780 L
+
+Səbəb / qeyd
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 fact «0»: Sayımı yaz|disabled=true|msg=0|diff=Çən *
+Ehtiyat çən (Quba Bağı)
+Əsas çən (Quba Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Gözlənilən
+
+1 780 L
+
+Fərq
+-1 780 L
+
+Səbəb / qeyd *
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 fact 0 reason «ab»: Sayımı yaz|disabled=true
+C1 fact 0 reason «abc»: Sayımı yaz|disabled=false
+C1 fact = expected «1780»: Sayımı yaz|disabled=false|diff=Çən *
+Ehtiyat çən (Quba Bağı)
+Əsas çən (Quba Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Gözlənilən
+
+1 780 L
+
+Fərq
+0 L
+
+Səbəb / qeyd
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+R1 card: 350x407|borderRadius 16px; maxWidth 440px
+R1 title: Kənardan qayıdış — Aaf Meyvə MMC|fontSize 16px; fontWeight 700
+R1 labels: ["Çən *","Tarix *","Litr *"]
+R1 controls: ["SELECT:select-one=tk-f1-reserve|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=40|ph="]
+R1 focus: SELECT|Ehtiyat çən (Quba 
+R1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","BUTTON|İmtina|in","BUTTON|Qayıdışı yaz|in","SELECT|Ehtiyat çən (Qub|in","INPUT||in","INPUT||in"]
+R1 open after Escape / outside: true
+R1 owed: kənarda: 40 L
+R1 L «0»: Qayıdışı yaz|disabled=true
+R1 L «0.5»: Qayıdışı yaz|disabled=false
+R1 L «40»: Qayıdışı yaz|disabled=false
+R1 L «40.01»: Qayıdışı yaz|disabled=true
+R1 L «»: Qayıdışı yaz|disabled=true
+journal top: ["YN-013Alış05.11.2026Əsas çən25 L × 1,30 ₼/L = 32,50 ₼ · Yara Azerbaijan","YN-012Sayım01.11.2026Əsas çənfakt 475 L · gözlənilən 470 L · fərq +5 L · Ölçü xətası","YN-011Alış22.10.2026Əsas çən100 L × 1,25 ₼/L = 125 ₼ · Yara Azerbaijan","YN-010Verilmə20.10.2026Ehtiyat çən20 L → Belarus MTZ-82 · FIFO 23 ₼ · iş qeydinə bağlı · Alma bağı · 1-ci kvartal"]
+tanks after: ["Ehtiyat çən |  | Quba Bağı · tutum yazılmayıb · min hədd 100 L |  | 1 780 L | dəyəri 2 071 ₼ |  | PARTİYA BÖLGÜSÜ — FIFO","Əsas çən |  | Quba Bağı · tutum 2 000 L · min hədd 200 L |  | 500 L | dəyəri 590,75 ₼ |  | PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖ"]
+end requests: ["POST /v1/fuel-moves/counts/preview 200 sent={\"farmId\":\"f1\",\"tankId\":\"tk-f1-reserve\",\"countedMilli\":0} id=- docNo=- answer={\"expectedMilli\":1780000,\"differenceMilli\":-1780000}","POST /v1/fuel-moves/counts/preview 200 sent={\"farmId\":\"f1\",\"tankId\":\"tk-f1-reserve\",\"countedMilli\":1780000} id=- docNo=- answer={\"expectedMilli\":1780000,\"differenceMilli\":0}"]
+end errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

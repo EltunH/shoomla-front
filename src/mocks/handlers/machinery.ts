@@ -7,7 +7,7 @@ import { nameKey } from '@/shared/lib/nameKeys';
 import { similarKey } from '@/shared/lib/nameKeys';
 import { logAudit } from '../audit';
 import { db } from '../db';
-import { entryFuel } from '../fuel';
+import { entryFuel, takenOf } from '../fuel';
 import { EMPLOYEES } from '../fieldWork';
 import { FINANCE_CATEGORIES } from '../finance';
 import { PRODUCTS } from '../fixtures';
@@ -81,7 +81,13 @@ function figuresOf(machine: MachineRecord) {
   const usedMilli = self ? sum(done, (entry) => entry.machineHoursMilli ?? 0) : 0;
   const counterMilli = self ? machine.baseHoursMilli + usedMilli : null;
   const fuel = entries.map((entry) => ({ entry, lines: entryFuel(db, entry.id) }));
-  const lines = fuel.flatMap((item) => item.lines);
+  // Every YN- issue to the machine, a direct one too (SplitMachineCounters.ts:110-116 `fuel`); L/h only from work rows.
+  const lines = db.fuelMoves
+    .filter((move) => move.kind === 'ISSUE' && move.machineId === machine.id)
+    .map((move) => ({
+      litresMilli: move.litresMilli ?? 0,
+      value: takenOf(db, move.id).takenValue,
+    }));
   const rated = fuel.filter(
     (item) => item.lines.length > 0 && (item.entry.machineHoursMilli ?? 0) > 0,
   );

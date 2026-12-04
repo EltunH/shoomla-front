@@ -95,6 +95,21 @@ export const fuelPurchasePreviewSchema = z.object({
   overdraft: z.object({ kind: z.enum(['BALANCE', 'PAST_DATE']), balance: int }).nullable(),
 });
 
+/**
+ * NOT IN BACKEND YET (AN-376 / BR-147, TX8-29; as AN-85): `POST /v1/fuel-moves/counts/preview`, what the tank holds and
+ * the count's difference, so the form shows «Fərq» from the backend.
+ */
+export const fuelCountPreviewSchema = z.object({
+  expectedMilli: int,
+  differenceMilli: int.nullable(),
+});
+
+/** `CreateFuelIssueRequestDTO` / `CreateFuelCountRequestDTO` / `CreateFuelReturnRequestDTO` (TX8). */
+export type CreateFuelIssueBody = ApiSchemas['CreateFuelIssueRequestDTO'];
+export type CreateFuelCountBody = ApiSchemas['CreateFuelCountRequestDTO'];
+export type CreateFuelReturnBody = ApiSchemas['CreateFuelReturnRequestDTO'];
+export type FuelCountPreviewBody = { farmId: string; tankId: string; countedMilli: number };
+
 /** `CreateFuelTankRequestDTO` / `UpdateFuelTankRequestDTO` (create / update-fuel-tank-request.dto.ts). */
 export type CreateFuelTankBody = ApiSchemas['CreateFuelTankRequestDTO'];
 export type UpdateFuelTankBody = ApiSchemas['UpdateFuelTankRequestDTO'];

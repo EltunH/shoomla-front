@@ -6181,6 +6181,73 @@
         "diffLoss": "{{diff}} L — itki dəyəri {{value}} (mayaya girmir)",
         "reason": "Səbəb",
         "from": "Kimdən"
+      },
+      "parcel": "{{product}} bağı · {{label}}",
+      "issue": {
+        "title": "Yanacaq verilməsi",
+        "to": "Kimə / nəyə",
+        "targets": {
+          "MACHINE": "Texnika",
+          "OBJECT": "Digər obyekt",
+          "EXTERNAL": "Kənar şəxs"
+        },
+        "left": "qalıq: {{litres}} L",
+        "litresPlaceholder": "məs. 40",
+        "machine": "Texnika",
+        "link": "İş qeydinə bağla — l/motor-saat norması bundan çıxır",
+        "noLink": "— bağlama",
+        "linkOption": "{{docNo}} · {{task}} · {{date}}",
+        "fromEntry": "Kvartal: {{parcel}} — iş qeydindən avtomatik götürülür, maya bu kvartala düşür.",
+        "kvartal": "Kvartal — seçilsə maya bu kvartala düşür, seçilməsə bağ üzrə bölünür",
+        "kvartalPlaceholder": "kvartal axtar… (boş = ümumi bağ xərci)",
+        "notFound": "Tapılmadı.",
+        "object": "Obyekt",
+        "objectPlaceholder": "məs. Generator, su nasosu",
+        "person": "Kənar şəxs",
+        "personPlaceholder": "məs. Qonşu Rasim",
+        "addPerson": "+ Yeni müştəri",
+        "quickPerson": "+ «{{name}}» — yeni müştəri kimi əlavə et",
+        "over": "Çəndə bu qədər yanacaq yoxdur — mənfi qalıq yazılmır. Əvvəl alışı/sayımı qeyd edin.",
+        "lateReason": "Gecikmə səbəbi",
+        "latePlaceholder": "bağlı mövsümə niyə yazılır (ən azı 3 simvol)",
+        "note": "Verilmə PUL hərəkəti deyil (pul alışda çıxıb) — FIFO partiya dəyəri maya hovuzuna düşür. Kənar şəxsə verilən litr-borc kimi izlənir, mayaya girmir.",
+        "save": "Verilməni yaz",
+        "created": "Yanacaq verilməsi yazıldı",
+        "errors": {
+          "machineId": "Texnika bu bağın işlək özügedən texnikası olmalıdır.",
+          "workEntryId": "İş qeydi bu texnikaya uyğun deyil.",
+          "parcelId": "Kvartal bu bağın aktiv kvartalı olmalıdır.",
+          "partyId": "Tərəf bu bağın aktiv tərəfi olmalıdır.",
+          "objectName": "Obyekt adı ən azı 2 simvol olmalıdır.",
+          "lateReason": "Səbəb ən azı 3 simvol olmalıdır."
+        }
+      },
+      "count": {
+        "title": "Çən sayımı",
+        "fact": "Faktiki qalıq (L)",
+        "factPlaceholder": "ölçülən",
+        "expected": "Gözlənilən",
+        "diff": "Fərq",
+        "litres": "{{litres}} L",
+        "reason": "Səbəb / qeyd",
+        "reasonPlaceholder": "məs. buxarlanma, ölçü xətası, naməlum",
+        "note": "Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.",
+        "save": "Sayımı yaz",
+        "created": "Sayım yazıldı",
+        "stale": "Qalıq dəyişib — yenidən baxın.",
+        "errors": {
+          "negative": "Mənfi ola bilməz.",
+          "reason": "Fərq var: səbəb ən azı 3 simvol olmalıdır.",
+          "cutoff": "Çəndə {{date}} tarixində hərəkət var — sayım ondan əvvələ yazılmır."
+        }
+      },
+      "return": {
+        "title": "Kənardan qayıdış — {{party}}",
+        "owed": "kənarda: {{litres}} L",
+        "note": "Qayıdan litr eyni orta qiymətlə çənə mədaxil olur — kənarda qalan borc azalır.",
+        "save": "Qayıdışı yaz",
+        "created": "Qayıdış yazıldı",
+        "less": "Borc azalıb — yenidən baxın."
       }
     }
   },

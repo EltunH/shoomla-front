@@ -1,7 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { useEmployeesQuery } from '@/features/field-work';
-import { allParcelsQueryOptions, useParcelLabel } from '@/features/land';
+import { useTranslation } from 'react-i18next';
+import { MILLI, toScaled, useEmployeesQuery } from '@/features/field-work';
+import {
+  allParcelsQueryOptions,
+  useParcelLabel,
+  useProductName,
+  type Parcel,
+} from '@/features/land';
 import { partyNamesQuery } from '@/features/registry';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { machineryApi, machineryKeys } from '../api/machineryApi';
@@ -10,6 +16,26 @@ import type { FuelMove } from '../fuelSchemas';
 
 /** Litres × 1000 → «72,5» (the app's number format, TX6-12). */
 export const litres = (milli: number) => formatNumber(milli / 1000);
+
+/** Typed litres as the API's milli (TX8 forms), null when not a positive decimal. */
+export function litresMilliOf(value: string) {
+  const trimmed = value.trim();
+  if (!/^\d+([.,]\d+)?$/.test(trimmed)) return null;
+  const result = toScaled(trimmed, MILLI);
+  return result > 0 ? result : null;
+}
+
+/** «{product} bağı · 1-ci kvartal» (P:11368, the other screens' kvartal label, e.g. `useParcelPlace`). */
+export function useKvartalLabel(farmId: string) {
+  const { t } = useTranslation();
+  const parcelLabel = useParcelLabel(farmId);
+  const productName = useProductName(farmId);
+  return (parcel: Pick<Parcel, 'position' | 'productId' | 'productName'>) =>
+    t('machinery.fuel.parcel', {
+      product: productName(parcel.productId, parcel.productName),
+      label: parcelLabel(parcel),
+    });
+}
 
 /**
  * The names a movement points at, read from the orchard's own lists (cached per orchard): machines (a deleted one by its
@@ -28,7 +54,7 @@ export function useMoveNames(move: FuelMove) {
   const employees = useEmployeesQuery(farmId).data;
   const parties = useQuery(partyNamesQuery(farmId)).data;
   const parcels = useQuery({ ...allParcelsQueryOptions(farmId, 'ACTIVE'), select: undefined }).data;
-  const parcelLabel = useParcelLabel(farmId);
+  const parcelLabel = useKvartalLabel(farmId);
   const employee = (id: string | null) =>
     (id && employees?.find((item) => item.id === id)?.name) || null;
   const parcel = parcelId ? parcels?.find((item) => item.id === parcelId) : undefined;

@@ -7,8 +7,10 @@ import { logAudit } from '../audit';
 import { db } from '../db';
 import { EMPLOYEES } from '../fieldWork';
 import { event } from '../finance';
+import { MACHINES } from '../machinery';
 import {
   externalDebts,
+  leftOf,
   proportionalValue,
   takenOf,
   tankFigures,
@@ -26,7 +28,7 @@ import { isLocked, kassaOf, locked } from './finance';
 // /v1/fuel/external-debts` (fuel-debt.controller.ts:24-25); the TX7 writes: the tank create / edit / delete
 // (fuel-tank.service.ts) and the purchase (fuel-purchase.service.ts) with their journal rows written here as the backend
 // writes them (not the journal's request-body WRITES table, like the machine writes). `/fuel-tanks/options` stays in
-// ./fieldWork (its pickers). The issue, count and return come with TX8.
+// ./fieldWork (its pickers). TX8: the issue, the count (with the mock-only preview, AN-376) and the return.
 
 const v1 = `${env.apiBaseUrl}/v1`;
 /** MACHINERY READ (rbac-matrix.ts:145-383): the Agronomist and the Operator 403. */
@@ -584,4 +586,422 @@ export const fuelHandlers = [
     });
     return ok(moveItem(move), 201);
   }),
+
+  // `POST /v1/fuel-moves/issues` (fuel-move.controller.ts:88-100, fuel-issue.service.ts:72-150): the retry key, R-52, the
+  // future day, the target shape, the work row (its parcel used), R-07f, the machine (self-propelled, its driver), the
+  // parcel, the party, the tank, the count cut-off, the FIFO takes (409 R-47).
+  http.post(`${v1}/fuel-moves/issues`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const farmId = String(body.farmId);
+    const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(moveItem(earlier), 201);
+    const dto = extraKey(body, ISSUE_KEYS) ?? issueDtoRefusal(body);
+    if (dto) return dto;
+    const businessDate = String(body.businessDate);
+    if (isLocked(farmId, businessDate)) return locked([farmId], businessDate);
+    const refused = futureRefusal(businessDate) ?? targetRefusal(body);
+    if (refused) return refused;
+    let parcelId = (body.parcelId as string | undefined) ?? null;
+    if (body.workEntryId !== undefined) {
+      const row = db.workEntries.find(
+        (entry) => entry.id === body.workEntryId && entry.farmId === farmId,
+      );
+      if (!row) return reference('workEntryId');
+      if (row.status === 'CANCELLED' || row.machineId !== body.machineId)
+        return shapeRefusal('3.12.5-target', 'The work row does not fit the issue', 'workEntryId');
+      parcelId = row.parcelId;
+    }
+    if (
+      body.target !== 'EXTERNAL' &&
+      lateSeasonOf(farmId, businessDate, parcelId) &&
+      !body.lateReason
+    )
+      return apiError(
+        422,
+        'VALIDATION',
+        'The day is in a closed season: say why it is written late',
+        {
+          rule: 'R-07f',
+          details: { field: 'lateReason' },
+        },
+      );
+    let driverId = (body.driverId as string | undefined) ?? null;
+    if (
+      driverId !== null &&
+      !EMPLOYEES.some((item) => item.id === driverId && item.farmId === farmId && item.active)
+    )
+      return reference('driverId');
+    if (body.machineId !== undefined) {
+      const machine = MACHINES.find(
+        (item) => item.id === body.machineId && item.farmId === farmId && item.deletedAt === null,
+      );
+      if (machine?.class !== 'SELF_PROPELLED') return reference('machineId');
+      driverId ??= machine.driverId;
+    }
+    if (
+      parcelId !== null &&
+      !db.parcels.some(
+        (item) => item.id === parcelId && item.farmId === farmId && item.status === 'ACTIVE',
+      )
+    )
+      return reference(body.workEntryId === undefined ? 'parcelId' : 'workEntryId');
+    if (
+      body.partyId !== undefined &&
+      !db.parties.some(
+        (party) => party.id === body.partyId && party.farmId === farmId && party.active,
+      )
+    )
+      return reference('partyId');
+    const tank = db.fuelTanks.find(
+      (item) => item.id === body.tankId && item.farmId === farmId && !item.deletedAt,
+    );
+    if (!tank) return reference('tankId');
+    const cutoff = cutoffRefusal(tank.id, businessDate);
+    if (cutoff) return cutoff;
+    const litresMilli = Number(body.litresMilli);
+    const move = writeMove(db, {
+      farmId,
+      tankId: tank.id,
+      kind: 'ISSUE',
+      businessDate,
+      litresMilli,
+      target: body.target as FuelMoveRecord['target'],
+      machineId: (body.machineId as string | undefined) ?? null,
+      driverId,
+      objectName: typeof body.objectName === 'string' ? body.objectName.trim() : null,
+      partyId: (body.partyId as string | undefined) ?? null,
+      workEntryId: (body.workEntryId as string | undefined) ?? null,
+      parcelId,
+      lateReason: (body.lateReason as string | undefined) ?? null,
+      createdByName: accountFromRequest(request)?.name ?? '',
+    });
+    if (!move) return shortOf(tank.id, litresMilli, 'R-47');
+    return recorded(request, move, body, 'fuel_issue_recorded', [
+      'docNo',
+      'businessDate',
+      'tankId',
+      'litresMilli',
+      'target',
+      'machineId',
+      'objectName',
+      'partyId',
+      'parcelId',
+    ]);
+  }),
+
+  // NOT IN BACKEND YET (TX8-29; AN-376 / BR-147, as AN-85): what the tank holds and the count's difference; nothing written.
+  http.post(`${v1}/fuel-moves/counts/preview`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const tank = db.fuelTanks.find(
+      (item) => item.id === body.tankId && item.farmId === body.farmId && !item.deletedAt,
+    );
+    if (!tank) return reference('tankId');
+    const expectedMilli = leftOf(db, tank.id);
+    const differenceMilli = isInt(body.countedMilli, 0)
+      ? Number(body.countedMilli) - expectedMilli
+      : null;
+    return ok({ expectedMilli, differenceMilli });
+  }),
+
+  // `POST /v1/fuel-moves/counts` (:102-114, fuel-count.service.ts:50-92): R-52, the future day, R-12, the tank, the
+  // cut-off (no count before the tank's latest movement), the stale expected (409), the shortfall takes or the surplus.
+  http.post(`${v1}/fuel-moves/counts`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const farmId = String(body.farmId);
+    const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(moveItem(earlier), 201);
+    const dto =
+      extraKey(body, COUNT_KEYS) ??
+      commonDtoRefusal(body) ??
+      (isInt(body.expectedMilli, 0)
+        ? null
+        : refusal('expectedMilli', 'expectedMilli must not be less than 0')) ??
+      (isInt(body.countedMilli, 0)
+        ? null
+        : refusal('countedMilli', 'countedMilli must not be less than 0')) ??
+      reasonRefusal(body.reason, 'reason');
+    if (dto) return dto;
+    const businessDate = String(body.businessDate);
+    if (isLocked(farmId, businessDate)) return locked([farmId], businessDate);
+    const future = futureRefusal(businessDate);
+    if (future) return future;
+    const differenceMilli = Number(body.countedMilli) - Number(body.expectedMilli);
+    if (differenceMilli !== 0 && body.reason === undefined)
+      return apiError(422, 'VALIDATION', 'The count differs from what was expected: say why', {
+        rule: 'R-12',
+        details: { field: 'reason', differenceMilli },
+      });
+    const tank = db.fuelTanks.find(
+      (item) => item.id === body.tankId && item.farmId === farmId && !item.deletedAt,
+    );
+    if (!tank) return reference('tankId');
+    const lastOn = lastMoveDay(tank.id);
+    if (lastOn !== null && businessDate < lastOn)
+      return apiError(
+        422,
+        'VALIDATION',
+        `The tank moved on ${lastOn}: a count is not dated before that day`,
+        { rule: 'R-47-cutoff', details: { field: 'businessDate', lastOn } },
+      );
+    const held = leftOf(db, tank.id);
+    if (held !== body.expectedMilli)
+      return apiError(
+        409,
+        'STALE_UPDATE',
+        'The tank holds another amount than the count expected; read it again',
+        { rule: 'R-47', details: { expectedMilli: body.expectedMilli, availableMilli: held } },
+      );
+    const move = writeMove(db, {
+      farmId,
+      tankId: tank.id,
+      kind: 'COUNT',
+      businessDate,
+      expectedMilli: held,
+      countedMilli: Number(body.countedMilli),
+      reason: typeof body.reason === 'string' ? body.reason.trim() : null,
+      createdByName: accountFromRequest(request)?.name ?? '',
+    });
+    if (!move) return shortOf(tank.id, -differenceMilli, 'R-47');
+    return recorded(request, move, body, 'fuel_count_recorded', [
+      'docNo',
+      'businessDate',
+      'tankId',
+      'expectedMilli',
+      'countedMilli',
+      'reason',
+    ]);
+  }),
+
+  // `POST /v1/fuel-moves/returns` (:116-128, fuel-return.service.ts:45-95): R-52, the future day, the party, the tank, the
+  // count cut-off, over the open debt 409 R-48; the value at the debt's share (F-12).
+  http.post(`${v1}/fuel-moves/returns`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const farmId = String(body.farmId);
+    const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(moveItem(earlier), 201);
+    const dto =
+      extraKey(body, RETURN_KEYS) ??
+      commonDtoRefusal(body) ??
+      (typeof body.partyId === 'string' ? null : refusal('partyId', 'partyId must be a UUID'));
+    if (dto) return dto;
+    const businessDate = String(body.businessDate);
+    if (isLocked(farmId, businessDate)) return locked([farmId], businessDate);
+    const future = futureRefusal(businessDate);
+    if (future) return future;
+    if (!db.parties.some((party) => party.id === body.partyId && party.farmId === farmId))
+      return reference('partyId');
+    const tank = db.fuelTanks.find(
+      (item) => item.id === body.tankId && item.farmId === farmId && !item.deletedAt,
+    );
+    if (!tank) return reference('tankId');
+    const cutoff = cutoffRefusal(tank.id, businessDate);
+    if (cutoff) return cutoff;
+    const litresMilli = Number(body.litresMilli);
+    const openMilli =
+      externalDebts(db, farmId).find((debt) => debt.partyId === body.partyId)?.openMilli ?? 0;
+    if (litresMilli > openMilli)
+      return apiError(409, 'STOCK_INSUFFICIENT', 'The party owes less fuel than it gives back', {
+        rule: 'R-48',
+        details: { partyId: body.partyId, requestedMilli: litresMilli, availableMilli: openMilli },
+      });
+    const move = writeMove(db, {
+      farmId,
+      tankId: tank.id,
+      kind: 'RETURN',
+      businessDate,
+      litresMilli,
+      partyId: String(body.partyId),
+      createdByName: accountFromRequest(request)?.name ?? '',
+    });
+    // A return only adds a batch: `writeMove` is null for a take that does not fit, never here.
+    if (!move) throw new Error('A fuel return is always written');
+    return recorded(request, move, body, 'fuel_return_recorded', [
+      'docNo',
+      'businessDate',
+      'tankId',
+      'partyId',
+      'litresMilli',
+      'batchCost',
+    ]);
+  }),
 ];
+
+/** `CreateFuelIssueRequestDTO` (create-fuel-issue-request.dto.ts:14-85). */
+const ISSUE_KEYS = [
+  'clientUuid',
+  'farmId',
+  'tankId',
+  'businessDate',
+  'litresMilli',
+  'target',
+  'machineId',
+  'driverId',
+  'objectName',
+  'partyId',
+  'workEntryId',
+  'parcelId',
+  'lateReason',
+] as const;
+/** `CreateFuelCountRequestDTO` (create-fuel-count-request.dto.ts:13-50). */
+const COUNT_KEYS = [
+  'clientUuid',
+  'farmId',
+  'tankId',
+  'businessDate',
+  'expectedMilli',
+  'countedMilli',
+  'reason',
+] as const;
+/** `CreateFuelReturnRequestDTO` (create-fuel-return-request.dto.ts:9-42). */
+const RETURN_KEYS = [
+  'clientUuid',
+  'farmId',
+  'tankId',
+  'partyId',
+  'businessDate',
+  'litresMilli',
+] as const;
+const TARGETS = ['MACHINE', 'OBJECT', 'EXTERNAL'] as const;
+
+/** 3.10.5-fk: an id that names no live record of the farm. */
+const reference = (field: string) =>
+  apiError(422, 'VALIDATION', `${field} must name a live record of this farm`, {
+    rule: '3.10.5-fk',
+    details: { field },
+  });
+
+/** A text 3..200 when sent (`MinLength` / `MaxLength`). */
+function reasonRefusal(value: unknown, field: string) {
+  if (value === undefined) return null;
+  const length = typeof value === 'string' ? Array.from(value.trim()).length : 0;
+  return length < REASON_MIN || length > REASON_MAX
+    ? refusal(field, `${field} must be longer than or equal to ${String(REASON_MIN)} characters`)
+    : null;
+}
+
+/** The DTO checks every fuel write shares: the key, the tank, the day, the litres (≥ 1 where sent). */
+function commonDtoRefusal(body: Body) {
+  if (typeof body.clientUuid !== 'string')
+    return refusal('clientUuid', 'clientUuid must be a UUID');
+  if (typeof body.tankId !== 'string') return refusal('tankId', 'tankId must be a UUID');
+  if (typeof body.businessDate !== 'string' || !isDay(body.businessDate))
+    return refusal('businessDate', 'businessDate must be a valid ISO 8601 date string');
+  if ('litresMilli' in body && !isInt(body.litresMilli, 1))
+    return refusal('litresMilli', 'litresMilli must not be less than 1');
+  return null;
+}
+
+function issueDtoRefusal(body: Body) {
+  return (
+    commonDtoRefusal(body) ??
+    (isInt(body.litresMilli, 1)
+      ? null
+      : refusal('litresMilli', 'litresMilli must not be less than 1')) ??
+    (TARGETS.includes(body.target as (typeof TARGETS)[number])
+      ? null
+      : refusal('target', `target must be one of the following values: ${TARGETS.join(', ')}`)) ??
+    reasonRefusal(body.lateReason, 'lateReason')
+  );
+}
+
+/** «The day … has not come yet» (FUEL_RULE.date). */
+const futureRefusal = (businessDate: string) => {
+  const today = todayIso();
+  return businessDate > today
+    ? apiError(422, 'VALIDATION', `The day ${businessDate} has not come yet`, {
+        rule: '3.0.9-3',
+        details: { field: 'businessDate', today },
+      })
+    : null;
+};
+
+/** F-5 `assertTargetShape` (fuel-issue.service.ts:262-284): what each target needs and must not carry. */
+function targetRefusal(body: Body) {
+  const target = body.target as (typeof TARGETS)[number];
+  const required = { MACHINE: 'machineId', OBJECT: 'objectName', EXTERNAL: 'partyId' }[target];
+  const forbidden = {
+    MACHINE: ['objectName', 'partyId'],
+    OBJECT: ['machineId', 'driverId', 'partyId', 'workEntryId'],
+    EXTERNAL: ['machineId', 'driverId', 'objectName', 'workEntryId', 'parcelId', 'lateReason'],
+  }[target];
+  if (body[required] === undefined)
+    return shapeRefusal('3.12.5-target', `A ${target} issue names its ${required}`, required);
+  const extra = forbidden.find((field) => body[field] !== undefined);
+  if (extra) return shapeRefusal('3.12.5-target', `A ${target} issue carries no ${extra}`, extra);
+  if (typeof body.objectName === 'string' && Array.from(body.objectName.trim()).length < 2)
+    return shapeRefusal('3.12.5-target', 'An object is named in 2 letters at least', 'objectName');
+  return null;
+}
+
+/** R-07f: a closed season of the products the cost lands on (the parcel's, or the farm's) holds the day. */
+function lateSeasonOf(farmId: string, date: string, parcelId: string | null) {
+  const products = parcelId
+    ? [db.parcels.find((item) => item.id === parcelId)?.productId]
+    : db.parcels.filter((item) => item.farmId === farmId).map((item) => item.productId);
+  return db.seasons.some(
+    (season) =>
+      season.farmId === farmId &&
+      season.status === 'CLOSED' &&
+      products.includes(season.productId) &&
+      season.startOn <= date &&
+      season.endOn !== null &&
+      date <= season.endOn,
+  );
+}
+
+/** F-11: nothing is written before the tank's latest count (422 R-47-cutoff). */
+function cutoffRefusal(tankId: string, businessDate: string) {
+  const lastOn = lastCountDay(tankId);
+  return lastOn !== null && businessDate < lastOn
+    ? apiError(
+        422,
+        'VALIDATION',
+        `The tank was counted on ${lastOn}: nothing is written for it before that day`,
+        { rule: 'R-47-cutoff', details: { field: 'businessDate', lastOn } },
+      )
+    : null;
+}
+
+/** F-11: the tank's latest standing movement day (a count is not dated before it). */
+const lastMoveDay = (tankId: string) =>
+  db.fuelMoves
+    .filter((move) => move.tankId === tankId && move.status === 'CONFIRMED')
+    .map((move) => move.businessDate)
+    .sort()
+    .at(-1) ?? null;
+
+/** 409 STOCK_INSUFFICIENT (fuel-ledger.service.ts:43-47): what was asked and what the tank holds. */
+const shortOf = (tankId: string, requestedMilli: number, rule: string) =>
+  apiError(409, 'STOCK_INSUFFICIENT', 'The tank holds less fuel than asked for', {
+    rule,
+    details: { tankId, requestedMilli, availableMilli: leftOf(db, tankId) },
+  });
+
+/** The 201 of a YN- write: the retry key kept, the journal row the backend writes, the move with its takes. */
+function recorded(
+  request: Request,
+  move: FuelMoveRecord,
+  body: Body,
+  operation: string,
+  fields: readonly (keyof FuelMoveRecord)[],
+) {
+  replays.set(String(body.clientUuid), move.id);
+  audit(request, {
+    sourceModule: 'machinery',
+    operation,
+    farmId: move.farmId,
+    sourceEntityId: move.id,
+    docNo: move.docNo,
+    ...(move.lateReason ? { reason: move.lateReason } : {}),
+    diff: fields.map((field) => ({ field, old: null, new: move[field] })),
+  });
+  return ok(moveItem(move), 201);
+}

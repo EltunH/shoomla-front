@@ -1,0 +1,124 @@
+tanks: ["TX0 çən 2026-12-04"]
+journal kvartal rows: []
+I1 chips: ["Texnika|true|265x35","Digər obyekt|false|265x35","Kənar şəxs|false|265x35"]
+I1 left: qalıq: 86 L
+I1 tanks: ["TX0 çən 2026-12-04 (Demo Bağı)"]
+I1 machines: ["TX0 MTZ-82"]
+I1 link options: []
+I1 note: 812x17
+I1 card: 880x492|borderRadius 16px; maxWidth 880px
+I1 tile: 34x34|backgroundColor rgb(240, 249, 255)|color rgb(3, 105, 161)
+I1 title: Yanacaq verilməsi|fontSize 16px; fontWeight 700
+I1 labels: ["Çən *","Tarix *","Litr *","Texnika *","Kvartal — seçilsə maya bu kvartala düşür, seçilməsə bağ üzrə bölünür"]
+I1 controls: ["SELECT:select-one=f35ec6ac-3314-4ae1-8e05-c176f4ff4833|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=|ph=məs. 40","SELECT:select-one=aa4c0631-e146-4172-8c6d-a372ff25f20e|ph=","INPUT:text=|ph=kvartal axtar… (boş = ümumi bağ xərci)"]
+I1 focus: BUTTON|Texnika
+I1 Tab walk: ["BUTTON|Digər obyekt|in","BUTTON|Kənar şəxs|in","SELECT|TX0 çən 2026-12-|in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT|məs. 40|in","SELECT|TX0 MTZ-82|in","INPUT|kvartal axtar… (boş = ümumi bağ xərci)|in"]
+I1 open after Escape / outside: true
+I3 L 0: Verilməni yaz|disabled=true|over=0
+I3 L -1: Verilməni yaz|disabled=true|over=0
+I3 L 0.5: Verilməni yaz|disabled=false|over=0
+I3 L 999999: Verilməni yaz|disabled=true|over=1
+I3 date 2099: Verilməni yaz|disabled=true
+I3 date empty: Verilməni yaz|disabled=true
+I2 link: not shown (no entries read)
+I2 kvartal options: ["Alma bağı · 1-ci kvartal"]
+I2 zzz: 1
+I2 Escape list / dialog: 0|true
+I4 object «A»: Verilməni yaz|disabled=true
+I4 object « AB »: Verilməni yaz|disabled=false
+I4 person kvartal picker: 0
+I4 person options: ["DS3 Təchizatçı","DS4 Müştəri"]
+I4 quick add row: ["+ «Qonşu TX8» — yeni müştəri kimi əlavə et"]
+I5 tank: TX0 çən 2026-12-04 (Demo Bağı)
+I5 machine: TX0 MTZ-82
+I5 before: Verilməni yaz|disabled=false
+I5 dialog open: false
+I5 requests: ["POST /v1/fuel-moves/issues 201 sent={\"clientUuid\":\"206f8df3-81b7-4b3d-b460-16b55ecef939\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"litresMilli\":1000,\"target\":\"MACHINE\",\"machineId\":\"aa4c0631-e146-4172-8c6d-a372ff25f20e\"} id=20fc01d9-6b58-49cf-bd1c-b09e1f67a41d docNo=YN-007 answer={\"id\":\"20fc01d9-6b58-49cf-bd1c-b09e1f67a41d\",\"createdAt\":\"2026-12-04T12:33:35.490Z\",\"updatedAt\":\"2026-12-04T12:33:35.490Z\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"docNo\":\"YN-007\",\"businessDat"]
+I5 errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","404 GET /v1/machines/aa4c0631-e146-4172-8c6d-a372ff25f20e/work-entries","Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/machines/aa4c0631-e146-4172-8c6d-a372ff25f20e/work-entries","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+I5 toasts: ["✓Yanacaq verilməsi yazıldı×"]
+C1 card: 880x423|borderRadius 16px; maxWidth 880px
+C1 tile: 34x34|backgroundColor rgb(255, 251, 235)|color rgb(180, 83, 9)
+C1 title: Çən sayımı|fontSize 16px; fontWeight 700
+C1 labels: ["Çən *","Tarix *","Faktiki qalıq (L) *","Səbəb / qeyd"]
+C1 controls: ["SELECT:select-one=f35ec6ac-3314-4ae1-8e05-c176f4ff4833|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=|ph=ölçülən","INPUT:text=|ph=məs. buxarlanma, ölçü xətası, naməlum"]
+C1 focus: SELECT|TX0 çən 2026-12-04
+C1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT|ölçülən|in","INPUT|məs. buxarlanma, ölçü xətası, naməlum|in","BUTTON|İmtina|in","SELECT|TX0 çən 2026-12-|in","INPUT||in","INPUT||in"]
+C1 open after Escape / outside: true
+C1 tank: TX0 çən 2026-12-04 (Demo Bağı)
+C1 expected: 85 L
+C1 fact «»: Sayımı yaz|disabled=true|msg=0|diff=Çən *
+TX0 çən 2026-12-04 (Demo Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Gözlənilən
+
+85 L
+
+Səbəb / qeyd
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 fact «-1»: Sayımı yaz|disabled=true|msg=1|diff=Çən *
+TX0 çən 2026-12-04 (Demo Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Mənfi ola bilməz.
+
+Gözlənilən
+
+85 L
+
+Səbəb / qeyd
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 fact «0»: Sayımı yaz|disabled=true|msg=0|diff=Çən *
+TX0 çən 2026-12-04 (Demo Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Gözlənilən
+
+85 L
+
+Səbəb / qeyd *
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 fact 0 reason «ab»: Sayımı yaz|disabled=true
+C1 fact 0 reason «abc»: Sayımı yaz|disabled=false
+C1 fact = expected «85»: Sayımı yaz|disabled=false|diff=Çən *
+TX0 çən 2026-12-04 (Demo Bağı)
+Tarix *
+Faktiki qalıq (L) *
+
+Gözlənilən
+
+85 L
+
+Səbəb / qeyd
+
+Sayım pula toxunmur — əskik fərqin FIFO dəyəri itki sayılır (mayaya girmir), artıq fərq partiya kimi qayıdır. Fərq toleransdan böyükdürsə Xəbərdarlıqlarda siqnal yanır.
+C1 dialog open: false
+C1 requests: ["POST /v1/fuel-moves/counts/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"countedMilli\":0} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/counts/preview\",\"requestId\":\"78306a39-afb1-4405-bc58-56e435e12c9e\"}","POST /v1/fuel-moves/counts/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"countedMilli\":85000} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/counts/preview\",\"requestId\":\"b40b4779-36ca-4f7b-b360-6dcc3234a29b\"}","POST /v1/fuel-moves/counts 201 sent={\"clientUuid\":\"432bc5c4-cea7-4928-a2b6-21c642f98e8a\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"expectedMilli\":85000,\"countedMilli\":85000} id=75454b5f-18b1-4850-a3c8-2fce1a270107 docNo=YN-008 answer={\"id\":\"75454b5f-18b1-4850-a3c8-2fce1a270107\",\"createdAt\":\"2026-12-04T12:33:40.345Z\",\"updatedAt\":\"2026-12-04T12:33:40.345Z\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"docNo\":\"YN-008\",\"businessDat"]
+C1 errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+C1 toasts: ["✓Sayım yazıldı×"]
+R1 card: 880x270|borderRadius 16px; maxWidth 880px
+R1 title: Kənardan qayıdış — DS3 Təchizatçı|fontSize 16px; fontWeight 700
+R1 labels: ["Çən *","Tarix *","Litr *"]
+R1 controls: ["SELECT:select-one=f35ec6ac-3314-4ae1-8e05-c176f4ff4833|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=3|ph="]
+R1 focus: SELECT|TX0 çən 2026-12-04
+R1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","BUTTON|İmtina|in","BUTTON|Qayıdışı yaz|in","SELECT|TX0 çən 2026-12-|in","INPUT||in","INPUT||in"]
+R1 open after Escape / outside: true
+R1 owed: kənarda: 3 L
+R1 L «0»: Qayıdışı yaz|disabled=true
+R1 L «0.5»: Qayıdışı yaz|disabled=false
+R1 L «3»: Qayıdışı yaz|disabled=false
+R1 L «3.01»: Qayıdışı yaz|disabled=true
+R1 L «»: Qayıdışı yaz|disabled=true
+R1 tank: TX0 çən 2026-12-04 (Demo Bağı)
+R1 dialog open: false
+R1 requests: ["POST /v1/fuel-moves/returns 201 sent={\"clientUuid\":\"23e1ade2-6487-42be-84bf-3d5a2a22c7df\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"partyId\":\"759199a1-bf01-4154-a3d2-582f96be308d\",\"businessDate\":\"2026-12-04\",\"litresMilli\":500} id=0247b36c-d75a-45c6-8b1d-709f34d84b79 docNo=YN-009 answer={\"id\":\"0247b36c-d75a-45c6-8b1d-709f34d84b79\",\"createdAt\":\"2026-12-04T12:33:44.846Z\",\"updatedAt\":\"2026-12-04T12:33:44.846Z\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"docNo\":\"YN-009\",\"businessDat"]
+R1 toasts: ["✓Qayıdış yazıldı×"]
+journal top: ["YN-009Qayıdış04.12.2026TX0 çən 2026-12-040,50 L geri — DS3 Təchizatçı","YN-008Sayım04.12.2026TX0 çən 2026-12-04fakt 85 L · gözlənilən 85 L · fərq 0 L","YN-007Verilmə04.12.2026TX0 çən 2026-12-041 L → TX0 MTZ-82 · FIFO 1,15 ₼","YN-006Alış04.12.2026TX0 çən 2026-12-041 L × 1 ₼/L = 1 ₼ · DS3 Təchizatçı"]
+tanks after: ["TX0 çən 2026-12-04 |  | Demo Bağı · tutum 5 000 L · min hədd 1 000 L |  | 85,50 L | dəyəri 98,18 ₼ |  | MİNİMUM HƏDDƏN A"]
+end requests: []

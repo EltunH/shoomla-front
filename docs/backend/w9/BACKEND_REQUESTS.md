@@ -1640,6 +1640,17 @@ payMethod, retro}` answering `amount` (F-3, half up; null without litres and pri
 - Owner decision: none (the prototype's own control; rule 2026-11-30, front logic first).
 - Source: `docs/inventory/drafts/tx7-fuel-tank-purchase.md` TX7-33, TX7-35; AN-375; extends BR-08 / AN-81.
 
+### BR-147 Fuel count preview
+
+The tank count modal shows «Fərq» (`{±diff} L`, red when short) as soon as the fact is typed (P:11386). The backend
+tells the difference only inside the save's 422 R-12 (`details.differenceMilli`, `fuel-count.service.ts:66-72`). Add
+`POST /v1/fuel-moves/counts/preview` (MACHINERY create right, nothing written) with `{farmId, tankId, countedMilli}`
+answering `expectedMilli` (the tank now), `differenceMilli` (counted − expected) and, if cheap, the shortfall's FIFO
+`lossValue` (the take the save would make), as the stocktake preview of BR-08 / AN-85.
+
+- Owner decision: none (the prototype's own control; rule 2026-11-30, front logic first).
+- Source: `docs/inventory/drafts/tx8-fuel-issue-count-return.md` TX8-26, TX8-29; AN-376; as BR-08 / AN-85.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1800,3 +1811,4 @@ them without the backend.
 | BR-144 | Fuel tank open batches on the tank read         | none (read shape)                  |
 | BR-145 | Fuel movement author                            | none (read shape)                  |
 | BR-146 | Fuel purchase preview                           | none (prototype control)           |
+| BR-147 | Fuel count preview                              | none (prototype control)           |

@@ -760,6 +760,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: '«CƏM», the over block of the fuel purchase (TX7-33, TX7-35, AN-375, extends AN-81); without it they stay «—» and the save’s 409 OVERDRAFT shows the block: BR-146',
   },
   {
+    op: 'POST /v1/fuel-moves/counts/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Fərq» of the tank count (TX8-29, AN-376, as AN-85); without it the line does not show, the reason follows the equality check and the save’s 422 R-12 asks it: BR-147',
+  },
+  {
     op: 'POST /v1/stocktakes/preview',
     kind: 'route',
     slice: 'pending',

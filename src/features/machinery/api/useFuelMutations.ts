@@ -8,9 +8,14 @@ import {
 import { financeKeys } from '@/features/finance';
 import { apiRequest, signalOption } from '@/shared/api';
 import {
+  fuelCountPreviewSchema,
   fuelMoveSchema,
   fuelPurchasePreviewSchema,
   fuelTankSavedSchema,
+  type CreateFuelCountBody,
+  type CreateFuelIssueBody,
+  type CreateFuelReturnBody,
+  type FuelCountPreviewBody,
   type CreateFuelPurchaseBody,
   type CreateFuelTankBody,
   type FuelPurchasePreviewBody,
@@ -74,6 +79,39 @@ export function useFuelPurchaseMutation() {
       void queryClient.invalidateQueries({ queryKey: machineryKeys.farm(farmId) });
       void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
+  });
+}
+
+/** «Verilmə» / «Sayım» / «Qayıdış» (TX8): `POST /v1/fuel-moves/{issues|counts|returns}`; the farm's fuel reads move. */
+function useFuelMoveMutation<B extends { farmId: string }>(path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: B) =>
+      apiRequest(`/fuel-moves/${path}`, fuelMoveSchema, { method: 'POST', body }),
+    onSettled: (_move, _error, { farmId }) => {
+      void queryClient.invalidateQueries({ queryKey: machineryKeys.farm(farmId) });
+    },
+  });
+}
+
+export const useFuelIssueMutation = () => useFuelMoveMutation<CreateFuelIssueBody>('issues');
+export const useFuelCountMutation = () => useFuelMoveMutation<CreateFuelCountBody>('counts');
+export const useFuelReturnMutation = () => useFuelMoveMutation<CreateFuelReturnBody>('returns');
+
+/** AN-376 / BR-147 (mock only): the count's «Fərq»; null body = nothing to ask. */
+export function useFuelCountPreviewQuery(body: FuelCountPreviewBody | null) {
+  return useQuery({
+    queryKey: [...machineryKeys.farm(body?.farmId ?? ''), 'fuel', 'count-preview', body],
+    queryFn: body
+      ? ({ signal }) =>
+          apiRequest('/fuel-moves/counts/preview', fuelCountPreviewSchema, {
+            method: 'POST',
+            body,
+            ...signalOption(signal),
+          })
+      : skipToken,
+    placeholderData: keepPreviousData,
+    retry: false,
   });
 }
 

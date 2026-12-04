@@ -1,6 +1,7 @@
 import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiPage, apiPageWith, apiRequest, signalOption } from '@/shared/api';
 import { fuelDebtSchema, fuelMoveSchema, fuelTankSchema } from '../fuelSchemas';
+import { machineWorkMetaSchema, machineWorkSchema } from '../schemas';
 import { machineryKeys } from './machineryApi';
 
 /** The journal's window (P:11303 «son 60 qeyd»): one page of 60, newest first. */
@@ -31,7 +32,32 @@ export const fuelApi = {
     }),
   debts: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/fuel/external-debts', fuelDebtSchema, { farmId }, signal),
+  /**
+   * The issue's «İş qeydinə bağla» (TX8-10, P:11363): the machine's newest 25 work rows, CANCELLED left out, from the
+   * TX3 history route (AN-372 / BR-143: mock only, 404 on the backend, then the link does not show).
+   */
+  machineEntries: async (farmId: string, machineId: string, signal?: AbortSignal) =>
+    (
+      await apiPageWith(
+        `/machines/${encodeURIComponent(machineId)}/work-entries`,
+        machineWorkSchema,
+        machineWorkMetaSchema,
+        { query: { farmId, page: 1, limit: LINK_LIMIT }, ...signalOption(signal) },
+      )
+    ).items.filter((row) => row.machineId === machineId),
 };
+
+const LINK_LIMIT = 25;
+
+/** The machine's work rows the issue can link (TX8-10); off until a machine is chosen. */
+export function useMachineEntries(farmId: string, machineId: string) {
+  return useQuery({
+    queryKey: [...machineryKeys.farm(farmId), 'fuel', 'entries', machineId],
+    queryFn: ({ signal }) => fuelApi.machineEntries(farmId, machineId, signal),
+    enabled: machineId !== '',
+    retry: false,
+  });
+}
 
 /** One read per orchard; the data once every read is in, the first error, a retry of the failed reads. */
 function merged<T>(results: UseQueryResult<T[]>[]) {

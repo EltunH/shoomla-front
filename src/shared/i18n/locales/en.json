@@ -6181,6 +6181,73 @@
         "diffLoss": "{{diff}} L — loss value {{value}} (does not enter cost)",
         "reason": "Reason",
         "from": "From"
+      },
+      "parcel": "{{product}} orchard · {{label}}",
+      "issue": {
+        "title": "Fuel issue",
+        "to": "To whom / what",
+        "targets": {
+          "MACHINE": "Machinery",
+          "OBJECT": "Other object",
+          "EXTERNAL": "Outside person"
+        },
+        "left": "left: {{litres}} L",
+        "litresPlaceholder": "e.g. 40",
+        "machine": "Machine",
+        "link": "Link to a work entry — the l/engine-hour rate comes from it",
+        "noLink": "— no link",
+        "linkOption": "{{docNo}} · {{task}} · {{date}}",
+        "fromEntry": "Block: {{parcel}} — taken from the work entry, the cost goes to this block.",
+        "kvartal": "Block — if chosen the cost goes to it, if not it is spread over the orchard",
+        "kvartalPlaceholder": "search a block… (empty = general orchard cost)",
+        "notFound": "Not found.",
+        "object": "Object",
+        "objectPlaceholder": "e.g. Generator, water pump",
+        "person": "Outside person",
+        "personPlaceholder": "e.g. Neighbour Rasim",
+        "addPerson": "+ New customer",
+        "quickPerson": "+ «{{name}}» — add as a new customer",
+        "over": "The tank does not hold this much fuel — a negative balance is not written. Record the purchase/count first.",
+        "lateReason": "Late reason",
+        "latePlaceholder": "why it is written into a closed season (3+ characters)",
+        "note": "An issue is not a MONEY movement (the money left at the purchase) — the FIFO batch value goes to the cost pool. Litres given to an outside person are tracked as a debt and stay out of the cost.",
+        "save": "Record the issue",
+        "created": "Fuel issue recorded",
+        "errors": {
+          "machineId": "The machine must be a working self-propelled machine of this orchard.",
+          "workEntryId": "The work entry does not fit this machine.",
+          "parcelId": "The block must be an active block of this orchard.",
+          "partyId": "The party must be an active party of this orchard.",
+          "objectName": "The object name needs at least 2 characters.",
+          "lateReason": "The reason needs at least 3 characters."
+        }
+      },
+      "count": {
+        "title": "Tank count",
+        "fact": "Actual level (L)",
+        "factPlaceholder": "measured",
+        "expected": "Expected",
+        "diff": "Difference",
+        "litres": "{{litres}} L",
+        "reason": "Reason / note",
+        "reasonPlaceholder": "e.g. evaporation, measuring error, unknown",
+        "note": "A count does not touch money — the FIFO value of a shortfall is a loss (not crop cost), a surplus comes back as a batch. A difference above the tolerance raises a signal in Alerts.",
+        "save": "Record the count",
+        "created": "Count recorded",
+        "stale": "The level has changed — look again.",
+        "errors": {
+          "negative": "Cannot be negative.",
+          "reason": "There is a difference: the reason needs at least 3 characters.",
+          "cutoff": "The tank moved on {{date}} — a count is not dated before it."
+        }
+      },
+      "return": {
+        "title": "Return from outside — {{party}}",
+        "owed": "outside: {{litres}} L",
+        "note": "The returned litres come into the tank at the same average price — the outside debt goes down.",
+        "save": "Record the return",
+        "created": "Return recorded",
+        "less": "The debt has gone down — look again."
       }
     }
   },

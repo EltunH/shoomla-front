@@ -18,7 +18,10 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton, toast } from '@/shared/ui';
 import { useFuelDebts, useFuelMoves, useFuelTanks } from '../api/fuelApi';
 import type { FuelDebt, FuelMove, FuelTank } from '../fuelSchemas';
+import { FuelCountDialog } from './FuelCountDialog';
+import { FuelIssueDialog } from './FuelIssueDialog';
 import { FuelMoveDetail } from './FuelMoveDetail';
+import { FuelReturnDialog } from './FuelReturnDialog';
 import { FuelPurchaseDialog } from './FuelPurchaseDialog';
 import { FuelTankDeleteDialog } from './FuelTankDeleteDialog';
 import { FuelTankDialog } from './FuelTankDialog';
@@ -31,7 +34,10 @@ type Props = { farmIds: readonly string[]; farms: readonly Farm[]; canWrite: boo
 type Dialog =
   | { kind: 'tank'; tank: FuelTank | null }
   | { kind: 'delete'; tank: FuelTank }
-  | { kind: 'purchase' };
+  | { kind: 'purchase' }
+  | { kind: 'issue' }
+  | { kind: 'count' }
+  | { kind: 'return'; debt: FuelDebt };
 
 const ACTION =
   'inline-flex cursor-pointer items-center gap-1.5 rounded-[9px] px-4 py-2.5 text-[13px] font-semibold';
@@ -40,7 +46,7 @@ const ACTION =
  * The «Yanacaq» tab (P:2600-2670, map wiki/prototype/Machinery Fuel Logic.md §3): the no-tank box, the action row, the
  * tank cards, the litre debts per orchard, the YN journal (60 newest) with its detail, the footer. Loaded on first open:
  * the machinery barrel sits in the finance chunk (the ExpenseDrawer imports it). TX7 opens the tank form, the tank delete
- * and the purchase; «Verilmə», «Sayım» and «Qayıdış» are TX8. «Bütün bağlar» reads every orchard and writes nothing
+ * and the purchase; TX8 «Verilmə», «Sayım» and «Qayıdış». «Bütün bağlar» reads every orchard and writes nothing
  * (OQ-2 c).
  */
 export function FuelTab({ farmIds, farms, canWrite }: Props) {
@@ -59,6 +65,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const closeDialog = useCallback(() => setDialog(null), []);
   const writeFarmId = farmIds[0] ?? '';
+  const farmTanks = all.filter((tank) => tank.farmId === writeFarmId);
   // TX7-19 (P:11291): a tank its journal names keeps its records; the toast without a request (else the backend's 422).
   const askDelete = (tank: FuelTank) =>
     moves.data?.some((move) => move.tankId === tank.id)
@@ -82,7 +89,32 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
         <FuelPurchaseDialog
           farmId={writeFarmId}
           farmName={farmName(writeFarmId)}
-          tanks={all.filter((tank) => tank.farmId === writeFarmId)}
+          tanks={farmTanks}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog.kind === 'issue' && (
+        <FuelIssueDialog
+          farmId={writeFarmId}
+          farmName={farmName(writeFarmId)}
+          tanks={farmTanks}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog.kind === 'count' && (
+        <FuelCountDialog
+          farmId={writeFarmId}
+          farmName={farmName(writeFarmId)}
+          tanks={farmTanks}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog.kind === 'return' && (
+        <FuelReturnDialog
+          farmId={writeFarmId}
+          farmName={farmName(writeFarmId)}
+          tanks={farmTanks}
+          debt={dialog.debt}
           onClose={closeDialog}
         />
       )}
@@ -121,7 +153,6 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
   return (
     <>
       {canWrite && (
-        // TX8 opens «Verilmə» and «Sayım».
         <div className="mb-[14px] flex flex-wrap gap-2">
           <button
             type="button"
@@ -133,6 +164,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           </button>
           <button
             type="button"
+            onClick={() => setDialog({ kind: 'issue' })}
             className={cn(ACTION, 'border border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]')}
           >
             <Fuel aria-hidden className="size-[15px]" />
@@ -140,6 +172,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           </button>
           <button
             type="button"
+            onClick={() => setDialog({ kind: 'count' })}
             className={cn(ACTION, 'border border-[#fde68a] bg-[#fffbeb] text-[#92400e]')}
           >
             <ClipboardCheck aria-hidden className="size-[15px]" />
@@ -186,7 +219,12 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
                 </p>
               )}
               {group.rows.map((debt) => (
-                <DebtRow key={debt.partyId} debt={debt} canWrite={canWrite} />
+                <DebtRow
+                  key={debt.partyId}
+                  debt={debt}
+                  canWrite={canWrite}
+                  onReturn={() => setDialog({ kind: 'return', debt })}
+                />
               ))}
             </div>
           ))}
@@ -342,7 +380,15 @@ function TankCard({
   );
 }
 
-function DebtRow({ debt, canWrite }: { debt: FuelDebt; canWrite: boolean }) {
+function DebtRow({
+  debt,
+  canWrite,
+  onReturn,
+}: {
+  debt: FuelDebt;
+  canWrite: boolean;
+  onReturn: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-t border-[#f1f5f9] py-2 first:border-t-0">
@@ -352,9 +398,9 @@ function DebtRow({ debt, canWrite }: { debt: FuelDebt; canWrite: boolean }) {
       </span>
       <span className="text-[11px] text-[#94a3b8]">{formatMoney(debt.openValue)}</span>
       {canWrite && (
-        // TX8 opens the return here.
         <button
           type="button"
+          onClick={onReturn}
           className="cursor-pointer rounded-[8px] border border-[#e2e8f0] bg-surface px-3 py-1.5 text-[11.5px] font-semibold"
         >
           {t('machinery.fuel.debts.return')}

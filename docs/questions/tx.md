@@ -51,7 +51,9 @@ Mənbə: TX8-14 (`docs/inventory/drafts/tx8-fuel-issue-count-return.md`), P:3849
 - c) sürətli əlavə olmasın: yalnız mövcud tərəflər; «+ Yeni tərəf» tam formanı açır, tipi istifadəçi seçir.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built:
+- Built: TX8 (2026-12-04) on the default a: «Kənar şəxs» is the picker over the orchard's active parties of every type;
+  a typed new name is quick-added as a Müştəri (`useQuickParty(farmId, 'CUSTOMER')`), «+ Yeni müştəri» opens the full
+  party form (`FuelIssueDialog.tsx`; test tx8FuelIssueCountReturn T4).
 
 Cavab:
 
