@@ -5666,7 +5666,59 @@
       "title": "No recommendations yet",
       "text": "The agronomist walks the field and writes what must be done — the orchard head carries it out from here."
     },
-    "footer": "The agronomist writes recommendations and reads the observation feed; carrying them out («Turn into a work entry» / «Done») is the orchard head's."
+    "footer": "The agronomist writes recommendations and reads the observation feed; carrying them out («Turn into a work entry» / «Done») is the orchard head's.",
+    "priority": {
+      "NORMAL": "normal",
+      "IMPORTANT": "important",
+      "URGENT": "urgent"
+    },
+    "state": {
+      "OPEN": "open",
+      "IN_WORK": "in a work entry",
+      "EXECUTED": "carried out",
+      "DONE": "done"
+    },
+    "method": {
+      "SPRAY": "spraying",
+      "FERTIGATION": "fertigation",
+      "ROOT": "at the root"
+    },
+    "doseUnit": {
+      "L_PER_HA": "L/ha",
+      "KG_PER_HA": "kg/ha",
+      "ML_PER_100L": "ml/100L",
+      "G_PER_100L": "g/100L"
+    },
+    "result": {
+      "EFFECTIVE": "effective",
+      "REPEAT": "needs a repeat"
+    },
+    "card": {
+      "meta": "{{date}} · {{where}} · by: {{name}}",
+      "place": "{{product}} orchard · {{label}}",
+      "materials": "Preparation:",
+      "method": "Method:",
+      "due": "Due:",
+      "late": "{{n}} days late — it was due {{date}}",
+      "inWork": "In a work entry: {{links}}",
+      "executed": "✓ carried out — {{links}}",
+      "link": "{{no}} · {{date}} · {{status}}",
+      "fact": "Fact: {{items}}",
+      "factEntry": "{{no}}: {{materials}}",
+      "factNone": "no material use written",
+      "factDose": "{{used}} → {{dose}} ({{pct}}%)",
+      "diffReason": "difference reason: {{reason}}",
+      "doseReason": "dose reason: {{reason}}",
+      "result": "Result: {{result}} — {{name}} · {{when}}",
+      "resultRepeat": "Result: {{result}} → {{no}} — {{name}} · {{when}}",
+      "evaluationDue": "{{n}} days since it was carried out — evaluate the result",
+      "effective": "Effective",
+      "repeat": "Needs a repeat",
+      "toWork": "Turn into a work entry",
+      "done": "Done",
+      "closed": "✓ done — {{name}} · {{when}}",
+      "closedNote": "✓ done — {{name}} · {{when}} · {{note}}"
+    }
   },
   "audit": {
     "subtitle": "Immutable activity trail",

@@ -4,16 +4,17 @@ import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { Button, Callout, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useAgronomyLists } from '../api/agronomyApi';
 import { agronomyPermissions } from '../permissions';
+import { AgronomyCard } from './AgronomyCard';
 
 /**
  * «Aqronomluq» (P:2232-2308, map wiki/prototype/Agronomy Logic.md §1, §2, §5, §11): no shell head; the view's own head
  * «Aqronom tövsiyələri», «Açıq: N», «N gecikmiş», «+ Tövsiyə yaz»; the list of the orchard(s) on screen, the empty block,
- * the footer. AG1 builds the shell; the cards come with AG2, search and the feed with AG3, the form with AG4 / AG5.
+ * the footer. AG1 builds the shell, AG2 the cards; search and the feed come with AG3, the form with AG4 / AG5.
  */
 export function AgronomyView() {
   const { t } = useTranslation();
   const { farmId, farms } = useSelectedFarm();
-  const { canAdd, isViewOnly, readsOn } = agronomyPermissions(useAccess());
+  const { canAdd, canEvaluate, canExecute, isViewOnly, readsOn } = agronomyPermissions(useAccess());
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id).filter(readsOn);
   const list = useAgronomyLists(farmIds);
   const late = list.lateCount ?? 0;
@@ -59,15 +60,16 @@ export function AgronomyView() {
           <p className="mt-1 text-xs leading-normal text-muted">{t('agronomy.empty.text')}</p>
         </div>
       ) : (
-        // AG2 turns each row into its card.
-        <ul aria-label={t('agronomy.title')} className="flex flex-col gap-2">
+        // P:2254: the cards, gap 10, in the order of `useAgronomyLists`.
+        <ul aria-label={t('agronomy.title')} className="flex flex-col gap-2.5">
           {list.items.map((item) => (
-            <li
+            <AgronomyCard
               key={item.id}
-              className="rounded-card border border-border bg-surface px-4 py-3 text-compact text-ink-2"
-            >
-              {item.docNo ?? '—'} · {item.text}
-            </li>
+              task={item}
+              farmName={farms.find((farm) => farm.id === item.farmId)?.name ?? '—'}
+              canExecute={canExecute(item.farmId)}
+              canEvaluate={canEvaluate(item.farmId)}
+            />
           ))}
         </ul>
       )}

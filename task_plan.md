@@ -1073,7 +1073,9 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
 - Questions `docs/questions/ag.md` Q686 .. Q700. Status: filed (build on Default)
 - AG1 route, nav, roles, head, empty state, list fetch, the shared `/v1/agro-tasks` mock. Status: built 2026-12-04,
   group gate pending (`2c5eb3bd` budget, the `feat(agronomy): AG1 …` commit after it)
-- AG2 cards. Status: pending
+- AG2 cards (chips, meta, structured lines, late line, text, links, fact, result, evaluation block, buttons, closed
+  line, order). Status: built 2026-12-04, group gate pending (the `chore(budget): … AG2` commit and the
+  `feat(agronomy): AG2 …` commit after it)
 - AG3 search and the observation feed. Status: pending
 - AG4 «Yeni tövsiyə» fields. Status: pending
 - AG5 validation, save, «Görülüb». Status: pending

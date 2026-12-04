@@ -1,6 +1,6 @@
 # Inventory: agronomy - recommendation cards: chips, meta, structured lines, late line, text, linked work, fact, result, evaluation block, buttons, closed line, order (group AG, slice AG2)
 
-Status: draft (inventory 2026-12-03, group AG; not built)
+Status: draft (built 2026-12-04, group AG; group gate pending)
 Scope: group AG, AG2: one recommendation card and the list order. The card's buttons are listed here (who sees them,
 look); what they do is AG4 / AG5 («Görülüb» modal), AG6 («İş qeydinə çevir», «Təsirli oldu», «Təkrar lazımdır»). The
 list read, counts and rights helpers are AG1; search and the feed AG3.
@@ -176,6 +176,70 @@ None. The open points are the map's Q1 (structured fields), Q2 (AQ-№), Q5 (eva
 - Structured fields `docNo`, `target`, `materials`, `method`, `dueDate`, `varietyIds` (AG2-1, AG2-11, AG2-14 .. AG2-17;
   map Q1, Q2).
 - List order by late, state rank, then `taskDate` (AG2-42): today executed rows sort among the open ones.
+
+## Build result (2026-12-04)
+
+Endings as planned: built 28, api-need 17, n-a 1. Code: `src/features/agronomy/components/AgronomyCard.tsx` (the card),
+`AgronomyView.tsx` (the list, gap 10), `api/agronomyApi.ts` (`byCardOrder`), `permissions.ts` (`canExecute`,
+`canEvaluate` per orchard), `schemas.ts` (the optional mock-only keys), `az.json` / `en.json` `agronomy.priority`,
+`.state`, `.method`, `.doseUnit`, `.result`, `.card.*`. Tests: `src/test/ag2AgronomyCards.test.tsx` T1 .. T9 (T7 three
+roles) and `src/test/ag2AgroTasksMock.test.ts` M1 .. M4; 14 of 15 seen red first (`scripts/parity/ag/out/ag2-red.txt`;
+the Viewer case of T7 passed before the code: no button existed yet), then green with AG1's 17 and `fieldWork.test.tsx`;
+full vitest after the shared mock change `scripts/parity/ag/out/ag2-full-vitest.txt`. Live:
+`scripts/parity/ag/ag2-agronomy-cards-app.mjs`, outputs `ag2-agronomy-cards-app-all-1280.txt`, `-all-390.txt` (mock:
+O seed, I injected states, A roles) and `-backend.txt` (real backend, one Sahib login, «Demo Bağı», 1280 then 390).
+
+Per row:
+
+- AG2-1: mock «AQ-001» .. 49×15 12px/700 tnum (prototype 49×15); real backend «—» (owner Q687 a, BR-129; the prompt's
+  Q687 rule «—» instead of the planned «no number»).
+- AG2-2, AG2-3, AG2-8, AG2-13, AG2-46: live card 984 wide, border `rgb(226,232,240)` / late `rgb(253,230,138)`, r 12, pad
+  13px 15px, gap 7, opacity 0.7 for executed and closed, list gap 10; 390 cards 362 at x 14, line 1 55 high (prototype
+  the same); T3, T5, T9.
+- AG2-5, AG2-6: chips 10.5px/700 pad 2px 9px r 6, priority 45×19 with border, status 40×17 without, the exact rgb values
+  of the inventory; T1 .. T5.
+- AG2-7: the row's `state` (mock BR-128); the real backend's rows show their `status` chip («açıq», «görülüb»); T1, T2.
+- AG2-9, AG2-10, AG2-12: meta 11.5px `rgb(100,116,139)` tnum, «{date} · {orchard}[ · {product} bağı · {kvartal}][ ·
+  {sorts}] · yazdı: {name}», live on the real backend «03.12.2026 · Demo Bağı · Alma bağı · 1-ci kvartal · yazdı:
+  Aqronom»; T1, T6.
+- AG2-11, AG2-14 .. AG2-17: mock `target`, `materials`, `method`, `varieties`, `dueDate` (BR-129); target 14px/700 17 high,
+  row 12.5px `rgb(51,65,85)` lh 18.75 gap 4px 16px, label 600 `rgb(100,116,139)` (prototype the same); T6.
+- AG2-18: built with AG2-14 (look as measured).
+- AG2-19 .. AG2-21: mock `isLate` / `lateDays` (BR-127); late line 952×29 12px/600 (prototype 952×29); executed rows past
+  due show none (AQ-005 due 25.10); T3, T9.
+- AG2-22 .. AG2-25: text 13.5px/500 lh 20.925 (text-only), 12.5px `rgb(71,85,105)` lh 18.75 under a structured part, none
+  when empty; T6.
+- AG2-26, AG2-27: mock `links` without cancelled entries (AQ-001 names the cancelled Sİ-006: not shown, still «iş
+  qeydində»); 12px/600 `rgb(3,105,161)`; status words from `fieldWork.status`; T2, T3, M1.
+- AG2-28, AG2-29: mock `fact` (BR-132, AN-360) from the linked entries' material lines and dose check; «Fakt: Sİ-019: Topaz
+  100 EC 1 L → 400 ml/100L (+900%) · doza səbəbi: …»; look 12px `rgb(51,65,85)` on `rgb(248,250,252)` r 8 pad 6px 10px
+  lh 18; T3, M2.
+- AG2-30: mock `evaluation` (BR-131); green `rgb(21,128,61)` / amber `rgb(180,83,9)` with «→ AQ-008»; T4, M3.
+- AG2-31 .. AG2-34: mock `evaluationDueDays` (BR-133, AN-361): AQ-005 «İcradan 42 gün keçib …» on the day of the run,
+  the injected AQ-003 executed today shows the buttons without the line; buttons 98×44 / 122×44 12.5px/700 r 8 pad 0 14
+  (prototype the same); T3, M3.
+- AG2-35 .. AG2-40: «İş qeydinə çevir» 146×44 (`clipboard-list`) and «Görülüb» 98×44 (`check`), gap 6 (prototype the same);
+  live Aqronom only AQ-005 evaluation, Viewer none, Menecer execution only, `teskilat@` buttons on both orchards; the
+  buttons do nothing yet (AG5, AG6); T1, T2, T7.
+- AG2-41: «✓ görülüb — Elçin Şəfa · 30.10.2026 14:00 · Görüldü» 11.5px/600 15 high; without the note part when null;
+  real backend «✓ görülüb — Menecer · 03.12.2026 21:02 · …»; T5.
+- AG2-42 .. AG2-44: the app sorts the merged list (`byCardOrder`: late, state else status, `taskDate`, `createdAt`, id);
+  the mock keeps the real backend's order (status, day) so the page reads like the real one; BR-134 / AN-362; live O order
+  AQ-004 (late), AQ-002, AQ-003, AQ-008, AQ-001, then AQ-009, AQ-010 (closed), AQ-007, AQ-006, AQ-005 (executed); T8.
+- AG2-45: `li` without a handler; only the buttons take focus.
+- AG2-4: n-a.
+
+Mock (shared, AG1 .. AG6): `src/mocks/agroTasks.ts` record gains `target`, `materials`, `method`, `varieties`,
+`evaluation.repeatId`; derivations `linksOf`, `factOf`, `evaluationDueDaysOf`; the f1 seed has every card shape (AQ-001
+in work on Sİ-031 + the cancelled Sİ-006, AQ-002 text-only whole orchard, AQ-003 two preparations / no dose / no target,
+AQ-004 late, AQ-005 executed 42+ days with Sİ-019's dose check, AQ-006 «təsirli oldu», AQ-007 «təkrar lazımdır» → AQ-008,
+AQ-009 / AQ-010 closed with / without a note, AQ-010 without an author). `src/mocks/agronomy.ts` reads `db.agroTasks`
+(its own `RECOMMENDATIONS` list is gone); the field-work diff test still names AQ-001 / Topaz. Not in the seed (no recent
+completed or partial work entry exists): an executed card under five days and a partial link; the live run injects them
+(I), tests serve them.
+
+Differences left: none measured at 1280 / 390 on the elements above. The fact numbers use the app's comma format («2,5»),
+the prototype prints the raw number («1.84»).
 
 ## Not verified
 

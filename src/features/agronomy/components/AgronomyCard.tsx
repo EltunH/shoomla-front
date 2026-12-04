@@ -1,0 +1,265 @@
+import { useQuery } from '@tanstack/react-query';
+import { Check, ClipboardList } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { allParcelsQueryOptions, useParcelLabel, useProductName } from '@/features/land';
+import { cn } from '@/shared/lib/cn';
+import { formatDate, formatDateTime, formatUpTo } from '@/shared/lib/format';
+import { Button } from '@/shared/ui';
+import type { AgroTask, DoseUnit } from '../schemas';
+
+// Prototype colours as measured (ag2-agronomy-cards-proto-1280 / -390; map §5 «Card», P:11822, P:11833).
+const PRIORITY_TONE = {
+  URGENT: 'border-danger-border bg-danger-tint text-danger',
+  IMPORTANT: 'border-warning-border bg-warning-tint text-warning',
+  NORMAL: 'border-border bg-canvas text-ink-3',
+} as const;
+const STATE_TONE = {
+  OPEN: 'bg-divider text-ink-3',
+  IN_WORK: 'bg-selected text-progress',
+  EXECUTED: 'bg-brand-50 text-brand-700',
+  DONE: 'bg-brand-50 text-brand-700',
+} as const;
+const CHIP = 'rounded-md px-[9px] py-0.5 text-[10.5px] font-bold';
+const ACTION = 'min-h-11 gap-1.5 rounded-lg px-[14px] py-0 text-[12.5px]';
+// The prototype's lines keep the browser's normal line height (ag2 proto: AQ-№ 15, target 17, link and result 15 high).
+const LINE = 'leading-[normal]';
+const GREEN_ACTION = 'border-brand-200 bg-brand-50 font-bold text-brand-700';
+
+type Props = { task: AgroTask; farmName: string; canExecute: boolean; canEvaluate: boolean };
+
+/** Milli units with up to two decimals and the unit («1 L», «400 ml/100L»). */
+const milli = (value: number, unit: string) => `${formatUpTo(value / 1000, 2)} ${unit}`;
+
+/**
+ * One recommendation (P:2256-2297, P:11849-11870, map §5 «Card»): the number, the chips, the meta line, the structured
+ * part, the late line, the text, the linked work, the fact, the result, the evaluation block, the execution buttons and
+ * the closed line. Every value comes from the row; a key the backend does not send yet shows «—» or nothing (BR-127 ..
+ * BR-133). The buttons' actions come with AG5 («Görülüb») and AG6 (the others).
+ */
+export function AgronomyCard({ task, farmName, canExecute, canEvaluate }: Props) {
+  const { t } = useTranslation();
+  const parcelLabel = useParcelLabel(task.farmId);
+  const productName = useProductName(task.farmId);
+  // Every parcel of the orchard (both statuses: an archived kvartal keeps its name on an old card).
+  const { queryKey, queryFn } = allParcelsQueryOptions(task.farmId, 'ACTIVE');
+  const parcels = useQuery({ queryKey, queryFn, enabled: task.parcelId !== null });
+  const parcel = parcels.data?.find((item) => item.id === task.parcelId);
+
+  // The real backend has `status` only (BR-128): OPEN / DONE name the same chip.
+  const state = task.state ?? task.status;
+  const isLate = task.isLate === true;
+  const materials = task.materials ?? [];
+  const structured = Boolean(task.target) || materials.length > 0;
+  const links = task.links ?? [];
+  const fact = task.fact ?? [];
+  const { evaluation } = task;
+  const doseUnit = (unit: DoseUnit): string => t(`agronomy.doseUnit.${unit}`);
+
+  const where = [
+    farmName,
+    task.parcelId === null
+      ? null
+      : parcel
+        ? t('agronomy.card.place', {
+            product: productName(parcel.productId, parcel.productName),
+            label: parcelLabel(parcel),
+          })
+        : '—',
+    (task.varieties ?? []).map((item) => item.name).join(', ') || null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const linkText = links
+    .map((link) =>
+      t('agronomy.card.link', {
+        no: link.docNo,
+        date: formatDate(link.workDate),
+        status: t(`fieldWork.status.${link.status}`),
+      }),
+    )
+    .join(' · ');
+  const factText = fact
+    .map((entry) => {
+      const used = entry.materials.length
+        ? entry.materials
+            .map((line) => {
+              const amount = milli(line.usedMilli, line.unit);
+              const value =
+                line.actualDoseMilli !== null &&
+                line.doseUnit !== null &&
+                line.deviationPct !== null
+                  ? t('agronomy.card.factDose', {
+                      used: amount,
+                      dose: milli(line.actualDoseMilli, doseUnit(line.doseUnit)),
+                      pct: `${line.deviationPct > 0 ? '+' : ''}${formatUpTo(line.deviationPct, 1)}`,
+                    })
+                  : amount;
+              return `${line.name} ${value}`;
+            })
+            .join(' + ')
+        : t('agronomy.card.factNone');
+      return [
+        t('agronomy.card.factEntry', { no: entry.docNo, materials: used }),
+        entry.diffReason && t('agronomy.card.diffReason', { reason: entry.diffReason }),
+        entry.doseReason && t('agronomy.card.doseReason', { reason: entry.doseReason }),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    })
+    .join(' · ');
+  const executable = (state === 'OPEN' || state === 'IN_WORK') && canExecute;
+  const evaluable = state === 'EXECUTED' && !evaluation && canEvaluate;
+  const dueDays = task.evaluationDueDays ?? 0;
+
+  return (
+    // P:11859: the card has no click; executed and closed ones are dimmed.
+    <li
+      className={cn(
+        'flex flex-col gap-[7px] rounded-xl border bg-surface px-[15px] py-[13px]',
+        isLate ? 'border-warning-border' : 'border-border',
+        (state === 'EXECUTED' || state === 'DONE') && 'opacity-70',
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span data-docno className={cn('text-xs font-bold text-ink tabular-nums', LINE)}>
+          {task.docNo ?? '—'}
+        </span>
+        <span className={cn(CHIP, 'border', PRIORITY_TONE[task.priority])}>
+          {t(`agronomy.priority.${task.priority}`)}
+        </span>
+        <span className={cn(CHIP, STATE_TONE[state])}>{t(`agronomy.state.${state}`)}</span>
+        <span className="text-[11.5px] text-muted tabular-nums">
+          {t('agronomy.card.meta', {
+            date: formatDate(task.taskDate),
+            where,
+            name: task.authorName ?? '—',
+          })}
+        </span>
+      </div>
+      {structured && (
+        <>
+          <p data-target className={cn('text-sm font-bold text-ink', LINE)}>
+            {task.target || '—'}
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] leading-normal text-ink-2">
+            <span>
+              <b className="font-semibold text-muted">{t('agronomy.card.materials')}</b>{' '}
+              {materials
+                .map((line) =>
+                  line.dose !== null && line.dose > 0
+                    ? `${line.name} ${formatUpTo(line.dose, 2)} ${doseUnit(line.doseUnit)}`
+                    : line.name,
+                )
+                .join(' + ')}
+            </span>
+            <span>
+              <b className="font-semibold text-muted">{t('agronomy.card.method')}</b>{' '}
+              {task.method ? t(`agronomy.method.${task.method}`) : '—'}
+            </span>
+            <span>
+              <b className="font-semibold text-muted">{t('agronomy.card.due')}</b>{' '}
+              {task.dueDate ? formatDate(task.dueDate) : '—'}
+            </span>
+          </div>
+        </>
+      )}
+      {isLate && task.dueDate && (
+        <p
+          className={cn(
+            'rounded-lg border border-warning-border bg-warning-tint px-2.5 py-1.5 text-xs font-semibold text-warning-strong',
+            LINE,
+          )}
+        >
+          {t('agronomy.card.late', { n: task.lateDays ?? '—', date: formatDate(task.dueDate) })}
+        </p>
+      )}
+      {task.text !== '' && (
+        <p
+          data-text
+          className={cn(
+            'break-words',
+            structured
+              ? 'text-[12.5px] leading-normal text-ink-3'
+              : 'text-[13.5px] leading-[1.55] font-medium text-ink',
+          )}
+        >
+          {task.text}
+        </p>
+      )}
+      {links.length > 0 && (
+        <p className={cn('text-xs font-semibold text-info tabular-nums', LINE)}>
+          {t(state === 'EXECUTED' ? 'agronomy.card.executed' : 'agronomy.card.inWork', {
+            links: linkText,
+          })}
+        </p>
+      )}
+      {fact.length > 0 && (
+        <p className="rounded-lg bg-canvas px-2.5 py-1.5 text-xs leading-normal text-ink-2 tabular-nums">
+          {t('agronomy.card.fact', { items: factText })}
+        </p>
+      )}
+      {evaluation && (
+        <p
+          className={cn(
+            'text-xs font-bold',
+            LINE,
+            evaluation.result === 'EFFECTIVE' ? 'text-brand-700' : 'text-warning',
+          )}
+        >
+          {t(evaluation.repeatDocNo ? 'agronomy.card.resultRepeat' : 'agronomy.card.result', {
+            result: t(`agronomy.result.${evaluation.result}`),
+            no: evaluation.repeatDocNo,
+            name: evaluation.byName ?? '—',
+            when: formatDateTime(evaluation.at),
+          })}
+        </p>
+      )}
+      {evaluable && (
+        <div className="flex flex-col gap-[7px]">
+          {dueDays > 0 && (
+            <p className={cn('text-xs font-semibold text-warning-strong', LINE)}>
+              {t('agronomy.card.evaluationDue', { n: dueDays })}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" className={cn(ACTION, GREEN_ACTION)}>
+              {t('agronomy.card.effective')}
+            </Button>
+            <Button
+              variant="secondary"
+              className={cn(
+                ACTION,
+                'border-warning-border bg-warning-tint font-bold text-warning-strong',
+              )}
+            >
+              {t('agronomy.card.repeat')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {executable && (
+        <div className="flex flex-wrap gap-2">
+          {state === 'OPEN' && (
+            <Button variant="secondary" className={cn(ACTION, GREEN_ACTION)}>
+              <ClipboardList aria-hidden className="size-3.5" />
+              {t('agronomy.card.toWork')}
+            </Button>
+          )}
+          <Button variant="secondary" className={ACTION}>
+            <Check aria-hidden className="size-3.5" />
+            {t('agronomy.card.done')}
+          </Button>
+        </div>
+      )}
+      {state === 'DONE' && task.doneAt && (
+        <p className="text-[11.5px] font-semibold text-brand-700">
+          {t(task.doneNote ? 'agronomy.card.closedNote' : 'agronomy.card.closed', {
+            name: task.doneByName ?? '—',
+            when: formatDateTime(task.doneAt),
+            note: task.doneNote,
+          })}
+        </p>
+      )}
+    </li>
+  );
+}

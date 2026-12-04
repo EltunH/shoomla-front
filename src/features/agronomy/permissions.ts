@@ -23,6 +23,12 @@ export function agronomyPermissions(access: Access) {
     canAdd,
     /** The orchards whose list the screen reads under «Bütün bağlar». */
     readsOn: (farmId: string) => on(farmId).some((entry) => allowsOn(entry, rule(false, READERS))),
+    /** «İş qeydinə çevir» / «Görülüb» on a card of this orchard (AG2-35 .. AG2-40). */
+    canExecute: (farmId: string) =>
+      on(farmId).some((entry) => allowsOn(entry, rule(true, EXECUTORS))),
+    /** «Təsirli oldu» / «Təkrar lazımdır» on a card of this orchard (AG2-31, AG2-37). */
+    canEvaluate: (farmId: string) =>
+      on(farmId).some((entry) => allowsOn(entry, rule(true, WRITERS))),
     /**
      * The read-only banner (P:285-287): the page offers the role no write at all (no add, no execution, no evaluation:
      * the evaluators are the writers); an archived farm's notice gives its own reason (owner decision 6a).

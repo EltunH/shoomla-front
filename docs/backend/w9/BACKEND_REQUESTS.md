@@ -1460,6 +1460,38 @@ at, repeatDocNo}` and the right on the agronomy subject (Owner, Agronomist).
 - Owner decision: Q690 a.
 - Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-8, AN-359 (the action: AG6 inventory).
 
+### BR-132 Agronomy: the fact of an executed recommendation
+
+The card of an executed recommendation shows what its work entries used (P:2275, P:11840-11842): «Fakt: {Sİ-№}:
+{material} {used} {unit}[ → {actual dose} {dose unit} ({±%})] + … · fərq səbəbi: … · doza səbəbi: …», or «material
+sərfi yazılmayıb». The work entry holds the material lines, the dose check and the reasons; nothing links them to the
+recommendation. Requested on the agro-task row (with BR-128's link): `fact[{workEntryId, docNo, materials[{name,
+usedMilli, unit, actualDoseMilli, doseUnit, deviationPct}], diffReason, doseReason}]` for each COMPLETED / PARTIAL linked
+entry. The figures are the backend's (the completion's dose check); the app only formats them.
+
+- Owner decision: `docs/questions/ag.md` «sual olmayanlar», rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag2-agronomy-cards.md` AG2-28, AG2-29, AN-360.
+
+### BR-133 Agronomy: the evaluation due days
+
+An executed recommendation that is not evaluated asks for it after five days: «İcradan {N} gün keçib — nəticəni
+qiymətləndirin» (P:2278, P:11838-11839), counted from the latest COMPLETED / PARTIAL linked entry's day to the farm's
+day (K-16); under five days no line. Requested: `evaluationDueDays` on the row (0 = no line), with BR-128 and BR-131.
+
+- Owner decision: Q690 a.
+- Source: `docs/inventory/drafts/ag2-agronomy-cards.md` AG2-32, AG2-33, AN-361.
+
+### BR-134 Agronomy: the list order
+
+The page lists late recommendations first, then the other open / in-work ones, then executed and closed ones, each
+group by the newest day (P:11848). `GET /v1/agro-tasks` orders by `status`, then `task_date` DESC
+(agro-task.repo.ts:51-58), so an executed recommendation (still OPEN) sorts among the open ones. Requested: that order
+(late, state rank, `taskDate` DESC, `createdAt` DESC, id DESC) with BR-127 and BR-128. The app sorts the merged list by
+the same keys meanwhile (sort only).
+
+- Owner decision: `docs/questions/ag.md` «sual olmayanlar».
+- Source: `docs/inventory/drafts/ag2-agronomy-cards.md` AG2-42 .. AG2-44, AN-362.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1605,3 +1637,6 @@ them without the backend.
 | BR-129 | Agronomy structured recommendation, number      | Q686 a, Q687 a, Q689 a             |
 | BR-130 | Agronomy list over the caller's farms           | Q693 a                             |
 | BR-131 | Agronomy evaluation of an executed one          | Q690 a                             |
+| BR-132 | Agronomy fact of an executed recommendation     | ag.md decisions, rule 2026-11-30   |
+| BR-133 | Agronomy evaluation due days                    | Q690 a                             |
+| BR-134 | Agronomy list order (late, state, day)          | ag.md decisions                    |

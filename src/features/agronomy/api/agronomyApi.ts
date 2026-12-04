@@ -43,6 +43,23 @@ async function list(farmId: string, signal?: AbortSignal): Promise<AgronomyList>
 
 export const agronomyApi = { list };
 
+/** Late first, then open / in work, then executed / closed (P:11848); the row's own `status` while the backend has no `state`. */
+const rankOf = (task: AgroTask) => {
+  if (task.isLate) return 0;
+  const state = task.state ?? task.status;
+  return state === 'OPEN' || state === 'IN_WORK' ? 1 : 2;
+};
+
+/**
+ * The card order (AG2-42 .. AG2-44): the rank, then the newest day, the newest written, the highest id (the backend's own
+ * keys, agro-task.repo.ts:51-58). Sort only, over the merged orchards; the rank the backend is asked to apply (BR-134).
+ */
+const byCardOrder = (a: AgroTask, b: AgroTask) =>
+  rankOf(a) - rankOf(b) ||
+  b.taskDate.localeCompare(a.taskDate) ||
+  b.createdAt.localeCompare(a.createdAt) ||
+  b.id.localeCompare(a.id);
+
 /**
  * The recommendations of the orchards on screen: one read per orchard, merged (under «Bütün bağlar» too, until the
  * backend lists the caller's scope without `farmId`, owner Q693 a, BR-130). One failed orchard fails the list.
@@ -64,7 +81,7 @@ export function useAgronomyLists(farmIds: readonly string[]) {
         refetch: () => {
           for (const result of results) if (result.error) void result.refetch();
         },
-        items: lists.flatMap((item) => item.items),
+        items: lists.flatMap((item) => item.items).sort(byCardOrder),
         openCount: loaded ? lists.reduce((sum, item) => sum + item.openCount, 0) : null,
         // No pill while one orchard's count is unknown.
         lateCount:

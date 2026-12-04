@@ -34,7 +34,7 @@ Mənbə: xəritə Q1; P:3564-3591; canlı POST `ag0-backend.txt`
 - b) backend kimi yalnız mətn.
 - Tövsiyəm: a (modulun əsas dəyəri strukturlu tövsiyədir; mətn ilə «İş qeydinə çevir» və gecikmə işləmir) [Ehtimal].
 - Default: a
-- Built: -
+- Built: a qismən (AG2 2026-12-04: kartda hədəf, preparat + doza, üsul, son tarix, sortlar göstərilir; forma AG4-də; BR-129)
 
 Cavab:
 
@@ -47,7 +47,7 @@ Mənbə: xəritə Q2; P:11825-11827; vault 3.11.2 «Sənəd № YOXDUR»
 - b) nömrə olmasın.
 - Tövsiyəm: a (axtarış, «Təkrar: AQ-…» və iş qeydi əlaqəsi nömrəyə söykənir) [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG2 2026-12-04: kartda AQ-№; real backend-də «—»; BR-129)
 
 Cavab:
 
@@ -86,7 +86,7 @@ Mənbə: xəritə Q5; P:11843-11845
 - b) çıxar.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a qismən (AG2 2026-12-04: «Nəticə: …» sətri, «İcradan N gün keçib», düymələr Sahib / Aqronom üçün görünür; əməl AG6-da; BR-131, BR-133)
 
 Cavab:
 

@@ -2,7 +2,14 @@ import { HttpResponse } from 'msw';
 import type { Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
-import { lateDaysOf, stateOf, type AgroTaskRecord } from '../agroTasks';
+import {
+  evaluationDueDaysOf,
+  factOf,
+  lateDaysOf,
+  linksOf,
+  stateOf,
+  type AgroTaskRecord,
+} from '../agroTasks';
 import { db } from '../db';
 import { USERS } from '../fixtures';
 import { http } from '../journal';
@@ -13,8 +20,9 @@ import { guard, userFromRequest } from '../session';
 // scripts/parity/ag/out/ag0-backend.txt): the list of one farm, the create and «Görülüb». Rights are the backend's
 // (rbac-matrix.ts: AGRONOMY read Owner / Manager / Agronomist / Viewer, create Owner / Agronomist; EXECUTION update
 // Owner / Manager), narrowed or widened by the farm's levels as every guarded route (session.ts `guard`). The answer
-// carries the mock-only extensions the screen reads (BR-126 .. BR-131): `docNo`, `dueDate`, `state`, `isLate`,
-// `lateDays`, and `meta.openCount` / `meta.lateCount`.
+// carries the mock-only extensions the screen reads (BR-126 .. BR-133): `docNo`, the structured fields, `dueDate`,
+// `state`, `isLate`, `lateDays`, `links`, `fact`, `evaluation`, `evaluationDueDays`, and `meta.openCount` /
+// `meta.lateCount`.
 
 const v1 = `${env.apiBaseUrl}/v1`;
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'AGRONOMIST', 'VIEWER'];
@@ -32,8 +40,10 @@ const nameOf = (userId: string | null) => USERS.find((user) => user.id === userI
 
 /** The row as the backend answers it (`AgroTaskResponseDTO`) with the mock's extensions. */
 function answerOf(record: AgroTaskRecord) {
+  const today = todayIso();
   const state = stateOf(record, db.workEntries);
-  const lateDays = lateDaysOf(state, record.dueDate, todayIso());
+  const lateDays = lateDaysOf(state, record.dueDate, today);
+  const { evaluation } = record;
   return {
     id: record.id,
     createdAt: record.createdAt,
@@ -49,10 +59,28 @@ function answerOf(record: AgroTaskRecord) {
     doneAt: record.doneAt,
     doneNote: record.doneNote,
     docNo: record.docNo,
+    target: record.target,
+    materials: record.materials,
+    method: record.method,
+    varieties: record.varieties,
     dueDate: record.dueDate,
     state,
     isLate: lateDays !== null,
     lateDays,
+    links: linksOf(record, db.workEntries).map((entry) => ({
+      workEntryId: entry.id,
+      docNo: entry.docNo,
+      workDate: entry.businessDate,
+      status: entry.status,
+    })),
+    fact: factOf(record, db.workEntries),
+    evaluation: evaluation && {
+      result: evaluation.result,
+      byName: nameOf(evaluation.byId),
+      at: evaluation.at,
+      repeatDocNo: db.agroTasks.find((item) => item.id === evaluation.repeatId)?.docNo ?? null,
+    },
+    evaluationDueDays: evaluationDueDaysOf(record, db.workEntries, today),
   };
 }
 
@@ -159,6 +187,11 @@ export const agroTasksHandlers = [
       doneAt: null,
       doneNote: null,
       docNo: `AQ-${String(highest + 1).padStart(3, '0')}`,
+      // The structured keys come with the form (AG4).
+      target: null,
+      materials: [],
+      method: null,
+      varieties: [],
       dueDate: null,
       entryIds: [],
       evaluation: null,

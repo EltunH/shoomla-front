@@ -5666,7 +5666,59 @@
       "title": "Hələ tövsiyə yoxdur",
       "text": "Aqronom sahəni gəzib nə edilməli olduğunu yazır — bağ rəhbəri buradan icra edir."
     },
-    "footer": "Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ rəhbərindədir."
+    "footer": "Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ rəhbərindədir.",
+    "priority": {
+      "NORMAL": "adi",
+      "IMPORTANT": "vacib",
+      "URGENT": "təcili"
+    },
+    "state": {
+      "OPEN": "açıq",
+      "IN_WORK": "iş qeydində",
+      "EXECUTED": "icra olunub",
+      "DONE": "görülüb"
+    },
+    "method": {
+      "SPRAY": "çiləmə",
+      "FERTIGATION": "fertiqasiya",
+      "ROOT": "kök altı"
+    },
+    "doseUnit": {
+      "L_PER_HA": "L/ha",
+      "KG_PER_HA": "kq/ha",
+      "ML_PER_100L": "ml/100L",
+      "G_PER_100L": "q/100L"
+    },
+    "result": {
+      "EFFECTIVE": "təsirli oldu",
+      "REPEAT": "təkrar lazımdır"
+    },
+    "card": {
+      "meta": "{{date}} · {{where}} · yazdı: {{name}}",
+      "place": "{{product}} bağı · {{label}}",
+      "materials": "Preparat:",
+      "method": "Üsul:",
+      "due": "Son tarix:",
+      "late": "Gecikib {{n}} gün — son tarix {{date}} idi",
+      "inWork": "İş qeydində: {{links}}",
+      "executed": "✓ icra olunub — {{links}}",
+      "link": "{{no}} · {{date}} · {{status}}",
+      "fact": "Fakt: {{items}}",
+      "factEntry": "{{no}}: {{materials}}",
+      "factNone": "material sərfi yazılmayıb",
+      "factDose": "{{used}} → {{dose}} ({{pct}}%)",
+      "diffReason": "fərq səbəbi: {{reason}}",
+      "doseReason": "doza səbəbi: {{reason}}",
+      "result": "Nəticə: {{result}} — {{name}} · {{when}}",
+      "resultRepeat": "Nəticə: {{result}} → {{no}} — {{name}} · {{when}}",
+      "evaluationDue": "İcradan {{n}} gün keçib — nəticəni qiymətləndirin",
+      "effective": "Təsirli oldu",
+      "repeat": "Təkrar lazımdır",
+      "toWork": "İş qeydinə çevir",
+      "done": "Görülüb",
+      "closed": "✓ görülüb — {{name}} · {{when}}",
+      "closedNote": "✓ görülüb — {{name}} · {{when}} · {{note}}"
+    }
   },
   "audit": {
     "subtitle": "Dəyişməz əməliyyat izi",
