@@ -439,8 +439,9 @@ test('T11 B4-20: Tab order inside the add modal', async () => {
     inside.getByLabelText(/^Müayinə/),
     field(dialog, /^Çiləyici baraban tutumu/),
     inside.getByRole('combobox', { name: /^Sürücü/ }),
-    // Not asserted: «İmtina», «Əlavə et». The shared SearchSelect opens its list on focus, so the next Tab stop is its
-    // add row, which unmounts on the input's blur (open finding for the group gate, hand-back TX4).
+    // The open driver list's add row is no Tab stop (SS1, TX gate G-3): Tab leaves «Sürücü» for the footer.
+    inside.getByRole('button', { name: 'İmtina' }),
+    saveOf(dialog),
   ];
   order[0]!.focus();
   for (const [index, element] of order.entries()) {

@@ -95,6 +95,10 @@ export function SearchSelect({
     isQuick && showAdd ? options.filter((option) => looksAlike(option.label, typed)) : [];
   const addLabel = isQuick && add?.quickLabel ? add.quickLabel(typed) : add?.fullLabel;
   const addHandler = isQuick ? () => add?.onQuick?.(typed) : add?.onFull;
+  // The add row is no Tab stop (TX gate G-3): the arrows reach it as the row after the options, Enter runs it.
+  const addIndex = showAdd && addHandler ? items.length : -1;
+  const addId = `${listId}-add`;
+  const isAddActive = addIndex >= 0 && active === addIndex;
   const current = options.find((option) => option.value === value);
 
   // Every close drops the arrow mark, so a reopened list starts from its first row (gate G-17).
@@ -117,15 +121,22 @@ export function SearchSelect({
       event.preventDefault();
       event.stopPropagation();
       close();
+    } else if (event.key === 'Tab' && isOpen) {
+      // Closed before the focus moves (no pick): a list removed on the blur, with the focus on body, made the dialog's
+      // focus trap take the Tab (TX gate G-3).
+      close();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!isOpen) setQuery('');
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      setActive((index) => Math.min(Math.max(index + step, 0), items.length - 1));
+      setActive((index) =>
+        Math.min(Math.max(index + step, 0), Math.max(items.length - 1, addIndex)),
+      );
     } else if (event.key === 'Enter' && isOpen) {
       event.preventDefault();
       const item = items[active];
       if (item) pick(item.value);
+      else if (isAddActive) runAdd();
     }
   };
 
@@ -139,7 +150,13 @@ export function SearchSelect({
         aria-expanded={isOpen}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={isOpen && items[active] ? `${listId}-${String(active)}` : undefined}
+        aria-activedescendant={
+          isOpen && items[active]
+            ? `${listId}-${String(active)}`
+            : isOpen && isAddActive
+              ? addId
+              : undefined
+        }
         autoComplete="off"
         disabled={disabled}
         aria-busy={loading || undefined}
@@ -238,11 +255,16 @@ export function SearchSelect({
               )}
               <button
                 type="button"
+                id={addId}
+                tabIndex={-1}
                 disabled={!addHandler}
                 title={addHandler ? undefined : t('common.soon')}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={runAdd}
-                className="w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed"
+                className={cn(
+                  'w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed',
+                  isAddActive && 'bg-brand-100',
+                )}
               >
                 {addLabel}
                 {!addHandler && <span className="sr-only"> {t('common.soon')}</span>}

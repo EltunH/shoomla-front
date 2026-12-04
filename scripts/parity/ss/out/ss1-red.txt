@@ -1,0 +1,133 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/ss1SearchSelectKeyboard.test.tsx (8 tests | 4 failed) 1449ms
+   × SS1-8: Tab from the open list (no text) goes to the next control, the list closes, nothing is picked 205ms
+   × SS1-6: the options and the add row are no Tab stops 73ms
+   × SS1-5: ArrowDown past the last option marks the add row; Enter runs it and closes the list 140ms
+   × SS1-5b: typed text with no match: ArrowDown marks the quick add row, Enter adds the typed name 307ms
+ ❯ src/test/tx4MachineryForm.test.tsx (20 tests | 1 failed | 19 skipped) 1588ms
+   × T11 B4-20: Tab order inside the add modal 1580ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/ss1SearchSelectKeyboard.test.tsx > SS1-8: Tab from the open list (no text) goes to the next control, the list closes, nothing is picked
+Error: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<button
+  type="button"
+>
+  Sonra
+</button>[39m
+Received element with focus:
+  [31m<body>
+  <div>
+    <input
+      aria-label="Əvvəl"
+    />
+    <div
+      class="relative"
+    >
+      <input
+        aria-autocomplete="list"
+        aria-controls="_r_0_"
+        aria-expanded="false"
+        aria-label="Təchizatçı"
+        autocomplete="off"
+        class="min-h-11 w-full rounded-input border border-border bg-surface px-[13px] py-[11px] text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] pe-[34px]"
+        role="combobox"
+        value=""
+      />
+    </div>
+    <button
+      type="button"
+    >
+      Sonra
+    </button>
+  </div>
+</body>[39m
+ ❯ src/test/ss1SearchSelectKeyboard.test.tsx:48:57
+     46|   expect(screen.getByRole('listbox')).toBeInTheDocument();
+     47|   await user.tab();
+     48|   expect(screen.getByRole('button', { name: 'Sonra' })).toHaveFocus();
+       |                                                         ^
+     49|   expect(screen.queryByRole('listbox')).toBeNull();
+     50|   expect(input).toHaveValue('');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/test/ss1SearchSelectKeyboard.test.tsx > SS1-6: the options and the add row are no Tab stops
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"tabindex"[32m[39m[2m, [22m[32m[32m"-1"[32m[39m[2m) // element.getAttribute("tabindex") === "-1"[22m
+
+Expected the element to have attribute:
+[32m  tabindex="-1"[39m
+Received:
+[31m  null[39m
+ ❯ src/test/ss1SearchSelectKeyboard.test.tsx:92:79
+     90|   await user.click(input);
+     91|   for (const option of screen.getAllByRole('option')) expect(option).t…
+     92|   expect(screen.getByRole('button', { name: '+ Yeni təchizatçı əlavə e…
+       |                                                                               ^
+     93|     'tabindex',
+     94|     '-1',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/test/ss1SearchSelectKeyboard.test.tsx > SS1-5: ArrowDown past the last option marks the add row; Enter runs it and closes the list
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-activedescendant"[32m[39m[2m, [22m[32m[32m""[32m[39m[2m) // element.getAttribute("aria-activedescendant") === ""[22m
+
+Expected the element to have attribute:
+[32m  aria-activedescendant=""[39m
+Received:
+[31m  aria-activedescendant="_r_5_-1"[39m
+ ❯ src/test/ss1SearchSelectKeyboard.test.tsx:104:17
+    102|   await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    103|   const addRow = screen.getByRole('button', { name: '+ Yeni təchizatçı…
+    104|   expect(input).toHaveAttribute('aria-activedescendant', addRow.id);
+       |                 ^
+    105|   // The arrows stop at the add row.
+    106|   await user.keyboard('{ArrowDown}');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/test/ss1SearchSelectKeyboard.test.tsx > SS1-5b: typed text with no match: ArrowDown marks the quick add row, Enter adds the typed name
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'Yeni Firma' ]
+
+Number of calls: 0
+
+ ❯ src/test/ss1SearchSelectKeyboard.test.tsx:124:19
+    122|   await user.type(input, 'Yeni Firma');
+    123|   await user.keyboard('{ArrowDown}{Enter}');
+    124|   expect(onQuick).toHaveBeenCalledWith('Yeni Firma');
+       |                   ^
+    125| });
+    126|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/test/tx4MachineryForm.test.tsx > T11 B4-20: Tab order inside the add modal
+AssertionError: expected 'stop 16 missed' to be 16 // Object.is equality
+
+- Expected:
+16
+
++ Received:
+"stop 16 missed"
+
+ ❯ src/test/tx4MachineryForm.test.tsx:450:89
+    448|     if (index === 0) continue;
+    449|     await user.tab();
+    450|     expect(document.activeElement === element ? index : `stop ${String…
+       |                                                                                         ^
+    451|   }
+    452| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 4 passed | 19 skipped (28)
+   Start at  18:13:28
+   Duration  8.81s (setup 38%, environment 23%, transform 19%, tests 18%, import 2%)
+

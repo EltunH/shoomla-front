@@ -1,0 +1,31 @@
+(lock wait 0 s)
+A K1 focus(): {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K2 ArrowDown: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K3 ArrowDown x2: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K4 ArrowUp: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K5 Enter: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K6 Escape: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K7 Tab no text: {"focus":"BUTTON|İmtina|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K8 Shift+Tab back: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K9 typed zzq: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"zzq","list":1,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K10 ArrowDown on add only: {"focus":"INPUT|sürücü axtar… (Reyestr → İşç|in","value":"zzq","list":1,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K11 Tab with text: {"focus":"BUTTON|İmtina|in","value":"zzq","list":1,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K12 Shift+Tab open list: {"focus":"INPUT|çiləyicidirsə — məs. 2000|in","value":"","list":2,"marked":["+ Yeni işçi əlavə et… (tam for@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni işçi əlavə et… (tam forma)»"],"cardOpen":true}
+A K13 outside click: {"focus":"BODY|agri|OUT","value":"","list":0,"marked":[],"add":[],"cardOpen":true}
+A K14 Tab with a chosen value: {"picked":"Mirzə Hüseynli · 2 ₼/motor-saat","x":"BUTTON tabIndex=0 title=Təmizlə","focus":"BUTTON|×|in","value":"Mirzə Hüseynli · 2 ₼/motor-saat","list":0,"marked":[],"add":[],"cardOpen":true}
+B kind: "INPUT text list=null data-selbox=false"
+B Tab from Təchizatçı: {"focus":"SELECT|Nağd|in","value":"","list":0,"marked":[],"add":[],"cardOpen":true}
+C K1 focus(): {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K2 ArrowDown: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K3 ArrowDown x2: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K4 ArrowUp: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K5 Enter: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K6 Escape: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K7 Tab no text: {"focus":"DIV|AgroKimya MMC|in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K8 Shift+Tab back: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K9 typed zzq: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"zzq","list":1,"marked":["+ «zzq» — yeni təchizatçı kimi@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ «zzq» — yeni təchizatçı kimi əlavə et»"],"cardOpen":true}
+C K10 ArrowDown on add only: {"focus":"INPUT|təchizatçı axtar və ya yeni |in","value":"zzq","list":1,"marked":["+ «zzq» — yeni təchizatçı kimi@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ «zzq» — yeni təchizatçı kimi əlavə et»"],"cardOpen":true}
+C K11 Tab with text: {"focus":"INPUT|2026-12-04|in","value":"zzq","list":1,"marked":["+ «zzq» — yeni təchizatçı kimi@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ «zzq» — yeni təchizatçı kimi əlavə et»"],"cardOpen":true}
+C K12 Shift+Tab open list: {"focus":"SELECT|Nağd|in","value":"","list":13,"marked":["+ Yeni təchizatçı əlavə et… (t@rgb(240, 253, 244)"],"add":["SPAN tabIndex=-1 «+ Yeni təchizatçı əlavə et… (tam forma)»"],"cardOpen":true}
+C K13 outside click: {"focus":"BODY|agri|OUT","value":"","list":0,"marked":[],"add":[],"cardOpen":true}
+C K14 Tab with a chosen value: {"picked":"AgroKimya MMC","x":"BUTTON tabIndex=0 title=Seçimi təmizlə","focus":"BUTTON|×|in","value":"AgroKimya MMC","list":0,"marked":[],"add":[],"cardOpen":true}
