@@ -49,6 +49,8 @@ export function CopyRolesDialog({
       isBlocked={!source}
       // A field inside: the content-rich card, 880 from 960px up (owner Q709 a).
       grows
+      // A picked orchard is input: like a reason, Escape and an outside click keep it (Q710, gate CF1 G-4).
+      dismissible={false}
       icon={<Copy aria-hidden className="size-4" />}
     >
       <Field label={t('registry.roles.copyFrom')} required>

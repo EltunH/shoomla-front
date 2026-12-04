@@ -110,8 +110,8 @@ type ConfirmDialogProps = {
   /** The confirm button's own extra classes (the plan delete «Sil» `padding:0 16px`, P:2421). */
   confirmClassName?: string;
   /**
-   * false only for a confirm with a typed reason (a form, owner Q691 a): Escape and an outside click keep it open. A
-   * plain confirm closes on both (OQ-18 / OQ-24, owner Q710 a).
+   * false only for a confirm with a typed reason or another input field (a form, owner Q691 a; gate CF1 G-4): Escape
+   * and an outside click keep it open. A plain confirm closes on both (OQ-18 / OQ-24, owner Q710 a).
    */
   dismissible?: boolean;
 };

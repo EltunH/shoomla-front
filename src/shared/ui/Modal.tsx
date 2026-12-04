@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { keepOpenOnToast } from './toast';
@@ -48,11 +48,34 @@ const WIDTHS = {
   doneAsk: 'max-w-[400px]',
 } as const;
 
+// Both below live only until the current task ends, so a later modal never reads a stale element (gate CF1 G-1).
+
 /**
- * The opener of the last modal that opened with one. A confirm that replaces another modal (the registry detail's «Sil»
- * opens the delete confirm in its place) opens with focus on the body; on close it goes back to that modal's opener.
+ * The control of the click being handled. A click that does not focus its button (Safari / Firefox on macOS, a
+ * dispatched click) leaves the focus on the body, so a modal it opens takes its opener from here.
  */
-let lastOpener: HTMLElement | null = null;
+let clicked: HTMLElement | null = null;
+if (typeof document !== 'undefined')
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const control =
+        target?.closest<HTMLElement>('button, a[href], input, select, textarea, [tabindex]') ??
+        null;
+      clicked = control;
+      setTimeout(() => {
+        if (clicked === control) clicked = null;
+      }, 0);
+    },
+    true,
+  );
+
+/**
+ * The opener of a modal that closed in this task. A confirm that replaces another modal in the same update (the registry
+ * detail's «Sil» opens the delete confirm in its place) goes back to that modal's opener when its own is gone.
+ */
+let replaced: HTMLElement | null = null;
 
 /** The prototype widens a card with five or more children to min(880px, 92vw) from 960px up (L59). */
 const GROWS = 'lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]';
@@ -148,6 +171,21 @@ export function Modal({
   const isCard = variant === 'card';
   const { t } = useTranslation();
   const opener = useRef<HTMLElement | null>(null);
+  /** The opener of the modal this one replaced, when one closed in the same update. */
+  const replacedOpener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    // Closing (or unmounting): runs before the effects that open a modal in its place in the same update. Only a real
+    // opener is handed on: the StrictMode re-run of a just-mounted modal (none yet) must not wipe it.
+    return () => {
+      const mine = opener.current;
+      if (!mine) return;
+      replaced = mine;
+      setTimeout(() => {
+        if (replaced === mine) replaced = null;
+      }, 0);
+    };
+  }, [open]);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -165,11 +203,15 @@ export function Modal({
         >
           <Dialog.Content
             onOpenAutoFocus={(event) => {
-              // Focus has not moved yet: this is the opener (none when the modal replaced another).
+              // Focus has not moved yet: the opener is the clicked control, else the focused one (none when the modal
+              // replaced another or opened by itself).
               const active = document.activeElement;
-              opener.current =
-                active instanceof HTMLElement && active !== document.body ? active : null;
-              if (opener.current) lastOpener = opener.current;
+              opener.current = clicked?.isConnected
+                ? clicked
+                : active instanceof HTMLElement && active !== document.body
+                  ? active
+                  : null;
+              replacedOpener.current = replaced;
               if (focusField) return;
               event.preventDefault();
               if (event.target instanceof HTMLElement) event.target.focus();
@@ -182,8 +224,8 @@ export function Modal({
                       event.preventDefault();
                       const target = opener.current?.isConnected
                         ? opener.current
-                        : lastOpener?.isConnected
-                          ? lastOpener
+                        : replacedOpener.current?.isConnected
+                          ? replacedOpener.current
                           : null;
                       target?.focus();
                     },

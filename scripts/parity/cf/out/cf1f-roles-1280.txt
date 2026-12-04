@@ -1,0 +1,24 @@
+(lock wait 0 s)
+ROLE baxis@shoomla.az /registry/products: {"url":"/registry/products","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":6}
+ROLE baxis@shoomla.az /registry/customers: {"url":"/registry/customers","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":4}
+ROLE baxis@shoomla.az detail buttons: ["","8 000 ₼"]
+ROLE baxis@shoomla.az /registry/staff: {"url":"/registry/staff","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":4}
+ROLE baxis@shoomla.az /registry/users: {"url":"/registry/customers","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":4}
+ROLE baxis@shoomla.az /finance?tab=storage-lots: {"url":"/finance?tab=storage-lots","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":2}
+ROLE baxis@shoomla.az /finance?tab=shipments: {"url":"/finance?tab=shipments","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":3}
+ROLE sezonbaxis@shoomla.az /registry/products: {"url":"/registry/products","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":6}
+ROLE sezonbaxis@shoomla.az /registry/customers: {"url":"/registry/customers","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":0}
+ROLE sezonbaxis@shoomla.az /registry/staff: {"url":"/registry/staff","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":0}
+ROLE sezonbaxis@shoomla.az /registry/users: {"url":"/registry/customers","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":0}
+ROLE sezonbaxis@shoomla.az /finance?tab=storage-lots: {"url":"/finance?tab=storage-lots","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":0}
+ROLE sezonbaxis@shoomla.az /finance?tab=shipments: {"url":"/finance?tab=shipments","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":0}
+ROLE muhasib@shoomla.az /registry/products: {"url":"/registry/products","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":6}
+ROLE muhasib@shoomla.az /registry/customers: {"url":"/registry/customers","switchesEnabled":4,"switchesAll":4,"sil":0,"xDelete":0,"rows":4}
+ROLE muhasib@shoomla.az /registry/customers switch click: {"dialog":1}
+ROLE muhasib@shoomla.az /registry/customers FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+ROLE muhasib@shoomla.az /registry/staff: {"url":"/registry/staff","switchesEnabled":4,"switchesAll":4,"sil":0,"xDelete":0,"rows":4}
+ROLE muhasib@shoomla.az /registry/staff switch click: {"dialog":1}
+ROLE muhasib@shoomla.az /registry/users: {"url":"/registry/customers","switchesEnabled":4,"switchesAll":4,"sil":0,"xDelete":0,"rows":4}
+ROLE muhasib@shoomla.az /registry/users switch click: {"dialog":1}
+ROLE muhasib@shoomla.az /finance?tab=storage-lots: {"url":"/finance?tab=storage-lots","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":2}
+ROLE muhasib@shoomla.az /finance?tab=shipments: {"url":"/finance?tab=shipments","switchesEnabled":0,"switchesAll":0,"sil":0,"xDelete":0,"rows":3}

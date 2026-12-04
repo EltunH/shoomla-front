@@ -66,6 +66,9 @@ DEACT, SAL, LOT, SHIP bağlanır)
   C16, the plan delete C11 and the lake delete C8); a confirm with a typed reason stays open (`dismissible={false}`: plan
   end C10, log cancel C7, Ziyan delete C6; lake archive C8, lot reopen C5, shipment reopen C4 by their reopen / archive
   state). Never while the request runs (unchanged). Tests `src/test/cf1ConfirmFrame.test.tsx`, G-7 in
-  `registryGateRp.test.tsx`; live `cf1b-app-*.txt`, real backend `cf1b-real-1280.txt`.
+  `registryGateRp.test.tsx`; live `cf1b-app-*.txt`, real backend `cf1b-real-1280.txt`. CF1F (gate CF1 G-4): a confirm
+  with a reason or an input field stays open; so the role copy (C15, the orchard select) and the staff leave (C22, the
+  leave date) stay open too (`dismissible={false}`), the picked value is not lost; tests `src/test/cf1fFixes.test.tsx`
+  CF1F-5 / CF1F-6.
 
 Cavab:
