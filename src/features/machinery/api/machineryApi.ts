@@ -2,7 +2,11 @@ import { addDaysIso } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { apiAllPages, apiPage, apiPageWith, apiRequest, signalOption } from '@/shared/api';
 import {
+  machineCardSchema,
   machineDetailSchema,
+  type CreateMachineBody,
+  type CreateMachineTypeBody,
+  type UpdateMachineBody,
   machineServiceSchema,
   machineOptionSchema,
   machineSchema,
@@ -107,4 +111,16 @@ export const machineryApi = {
         ...signalOption(signal),
       },
     ),
+  /** `POST /v1/machines` (TX4): a retry with the same `clientUuid` returns the card it created. */
+  create: (body: CreateMachineBody) =>
+    apiRequest('/machines', machineCardSchema, { method: 'POST', body }),
+  /** `PATCH /v1/machines/{id}`: the changed keys, `null` clears, under the `updatedAt` read. */
+  update: (machineId: string, body: UpdateMachineBody) =>
+    apiRequest(`/machines/${encodeURIComponent(machineId)}`, machineCardSchema, {
+      method: 'PATCH',
+      body,
+    }),
+  /** `POST /v1/machine-types`: a farm's own type of one class (unique by the catalogue key, 422 3.10.5-unique). */
+  createType: (body: CreateMachineTypeBody) =>
+    apiRequest('/machine-types', machineTypeSchema, { method: 'POST', body }),
 };

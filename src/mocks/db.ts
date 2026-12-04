@@ -28,7 +28,7 @@ import {
 } from './fieldWork';
 import { seedAgroTasks, type AgroTargetRecord } from './agroTasks';
 import { seedIrrigationLogs, seedIrrigationPlans } from './irrigation';
-import { seedFuelIssues } from './machinery';
+import { resetMachines, seedFuelIssues } from './machinery';
 import {
   seedCashOperations,
   seedFinanceEvents,
@@ -327,6 +327,8 @@ export function resetMockDb() {
   db.docSequence = 36;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
+  // TX4: the register and the farms' own machine types are written.
+  resetMachines();
   db.mayaForecasts.clear();
   db.shipmentClosures.clear();
   db.storageLots = seedStorageLots();

@@ -1,0 +1,18 @@
+F1 title: Yeni özügedən texnika
+F1 card: 880x595
+F1 focus: Özügedənöz mühərriki var
+F1 type: mt-f1-TRACTOR
+F1 year / life: ["2026","10"]
+F1 save: ["true","rgb(203, 213, 225)"]
+F1 open after Escape / outside: true
+F1 implement title: Yeni aqreqat
+F1 implement card: 880x524
+F1 implement type: mt-f1-PLOUGH
+F2 writes: ["POST /v1/machines 201 sent={\"clientUuid\":\"84369cd8-cf27-416b-81e2-65007631f150\",\"farmId\":\"f1\",\"name\":\"TX4 Canlı 10:16:03\",\"machineClass\":\"SELF_PROPELLED\",\"typeId\":\"mt-f1-TRACTOR\",\"buyYear\":2026,\"buyPrice\":45000,\"lifeYears\":10,\"baseHoursMilli\":12000} id=mc-66bea166-bb11-48aa-94f5-ba5ef49787ec error=null"]
+F2 errors: ["401 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+F2 row: 1
+E1 title: TX4 Canlı 10:16:03 — redaktə
+E1 card: 440x434
+E1 no change closes: true
+E1 writes: ["PATCH /v1/machines/mc-66bea166-bb11-48aa-94f5-ba5ef49787ec 200 sent={\"farmId\":\"f1\",\"updatedAt\":\"2026-12-04T10:16:04.025Z\",\"nextServiceMilli\":250000} id=mc-66bea166-bb11-48aa-94f5-ba5ef49787ec error=null"]
+end writes: []

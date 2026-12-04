@@ -4755,6 +4755,7 @@
       "machine": "Texnika",
       "machineHint": "— yanacaq/təmir xərcini texnikaya bağla (istəyə bağlı)",
       "noMachine": "— texnikaya bağlı deyil",
+      "newMachine": "+ Yeni texnika əlavə et…",
       "overdraft": "Kassada bu məbləğ yoxdur (qalıq {{amount}}) — nağd ödəniş BLOKLANIB, kassa mənfiyə düşə bilməz. Ya ödənişi «Veriləcək (borc)» seçin, ya da əvvəlcə Kassa & Balanslar → «Bağlararası köçürmə» ilə pul gətirin.",
       "topUp": "Sahibkar qoyuluşu yaz (mədaxil)",
       "topUpNote": "Sahibkar qoyuluşu",
@@ -5810,6 +5811,69 @@
     }
   },
   "machinery": {
+    "form": {
+      "titleMachine": "Yeni özügedən texnika",
+      "titleImplement": "Yeni aqreqat",
+      "titleEdit": "{{name}} — redaktə",
+      "editNote": "Ad, sinif, alış qiyməti və başlanğıc sayğac dəyişmir (amortizasiya və motor-saat tarixçəsi qorunur). Dəyişiklik auditə yazılır; keçmiş iş qeydləri öz sürücüsünü saxlayır.",
+      "class": "Sinif",
+      "classes": {
+        "SELF_PROPELLED": {
+          "title": "Özügedən",
+          "sub": "öz mühərriki var"
+        },
+        "IMPLEMENT": {
+          "title": "Aqreqat",
+          "sub": "traktora qoşulur"
+        }
+      },
+      "name": "Ad",
+      "type": "Növ",
+      "newType": "+ yeni növ əlavə et",
+      "newTypeAdd": "Əlavə",
+      "typeSaved": "Yadda saxlanıldı",
+      "model": "Model / qeyd",
+      "buyYear": "Alış ili",
+      "buyPrice": "Alış qiyməti (₼)",
+      "lifeYears": "Faydalı ömür (il)",
+      "baseHours": "Cari sayğac (m/saat)",
+      "nextService": "Növbəti baxım (saatda)",
+      "fuelNorm": "Yanacaq norması (L/m-saat)",
+      "inspection": "Müayinə/sığorta bitmə tarixi",
+      "sprayerTank": "Çiləyici baraban tutumu (L)",
+      "driver": "Sürücü",
+      "driverHint": "bu texnikanı idarə edən; iş qeydinə avto-doldurulur",
+      "driverHourly": "{{name}} · {{rate}} ₼/motor-saat",
+      "driverHourlyMasked": "{{name}} · motor-saat",
+      "driverDaily": "{{name}} · günəmuzd {{rate}} ₼/gün",
+      "driverDailyMasked": "{{name}} · günəmuzd",
+      "driverMonthly": "{{name}} · aylıq maaşlı",
+      "driverEmpty": "— siyahı boşdur: Reyestr → İşçilər-də «Sürücü» işarəsi qoyun",
+      "driverNoMatch": "Tapılmadı.",
+      "placeholders": {
+        "name": "məs. Belarus MTZ-82",
+        "model": "istəyə görə",
+        "buyPrice": "məs. 45000",
+        "baseHours": "məs. 3200",
+        "nextService": "məs. 3450",
+        "fuelNorm": "boş = yoxlamasız",
+        "sprayerTank": "çiləyicidirsə — məs. 2000",
+        "driver": "sürücü axtar… (Reyestr → İşçilər-də «Sürücü» işarəlilər)"
+      },
+      "cancel": "İmtina",
+      "add": "Əlavə et",
+      "save": "Yadda saxla",
+      "created": "Texnika əlavə olundu",
+      "updated": "Texnika yeniləndi",
+      "noChange": "Dəyişiklik yoxdur",
+      "errors": {
+        "buyYear": "Alış ili 1900 – {{thisYear}} arasında olmalıdır",
+        "lifeYears": "Faydalı ömür 1 – 100 arası tam il olmalıdır",
+        "number": "Düzgün rəqəm yazın",
+        "driver": "Seçilən işçi bu bağın aktiv sürücüsü deyil",
+        "type": "Növ bu sinfə aid deyil — siyahıdan seçin"
+      }
+    },
     "tabs": {
       "machines": "Özügedən",
       "implements": "Aqreqat",

@@ -32,6 +32,14 @@ export function useMachineDetail(farmId: string, machineId: string) {
   });
 }
 
+/** The farm's machine types, both classes (the add form's «Növ», TX4). */
+export function useMachineTypes(farmId: string) {
+  return useQuery({
+    queryKey: machineryKeys.types(farmId),
+    queryFn: ({ signal }) => machineryApi.types(farmId, signal),
+  });
+}
+
 /** The card's «Baxım» tab: the journal, read when the tab is open. */
 export function useMachineServices(farmId: string, machineId: string, enabled: boolean) {
   return useQuery({

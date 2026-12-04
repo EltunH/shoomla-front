@@ -16,6 +16,8 @@ type Props = {
   farms: readonly FarmSummary[];
   counts: Record<MachineClass, number | null>;
   canWrite: boolean;
+  /** The empty box's add button opens the add modal (TX4). */
+  onAdd: () => void;
   openId: string | null;
   onToggle: (id: string) => void;
   /** The opened card's props (TX2): the page-wide detail tab and the close a deleted card asks for. */
@@ -29,6 +31,7 @@ export function MachineList({
   farms,
   counts,
   canWrite,
+  onAdd,
   openId,
   onToggle,
   card,
@@ -51,8 +54,8 @@ export function MachineList({
           {t('machinery.empty.text')}
         </p>
         {canWrite && (
-          // `mxCanAdd` (P:2533); the add modal comes with TX4.
-          <Button className="mt-[14px] px-[18px] py-2.5 text-control">
+          // `mxCanAdd` (P:2533): the add modal (TX4).
+          <Button className="mt-[14px] px-[18px] py-2.5 text-control" onClick={onAdd}>
             {t(`machinery.emptyAdd.${tab}`)}
           </Button>
         )}

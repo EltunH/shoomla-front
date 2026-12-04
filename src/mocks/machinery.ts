@@ -35,9 +35,30 @@ const MACHINE_TYPE_SEED: readonly {
   { systemKey: 'OTHER_IMPLEMENT', name: 'Other implement', machineClass: 'IMPLEMENT' },
 ];
 
-/** `GET /v1/machine-types?farmId` (BW8g4): the farm's system types, self-propelled first (openapi summary). */
-export const machineTypesOf = (farmId: string): ApiSchemas['MachineTypeResponseDTO'][] =>
-  MACHINE_TYPE_SEED.map((type) => ({
+type MachineType = ApiSchemas['MachineTypeResponseDTO'];
+
+/** The farms' own types (`POST /v1/machine-types`, TX4); emptied by `resetMachines`. */
+const ADDED_TYPES: MachineType[] = [];
+
+/** A farm's own type (machine-type.service.ts:40-65; the handler checks the name first). */
+export function addMachineType(farmId: string, machineClass: MachineClass, name: string) {
+  const at = new Date().toISOString();
+  const type: MachineType = {
+    id: `mt-${crypto.randomUUID()}`,
+    createdAt: at,
+    updatedAt: at,
+    farmId,
+    systemKey: null,
+    machineClass,
+    name,
+  };
+  ADDED_TYPES.push(type);
+  return type;
+}
+
+/** `GET /v1/machine-types?farmId` (BW8g4): the farm's system types, self-propelled first (openapi summary), then its own. */
+export const machineTypesOf = (farmId: string): MachineType[] => [
+  ...MACHINE_TYPE_SEED.map((type) => ({
     id: `mt-${farmId}-${type.systemKey}`,
     createdAt: '2026-09-01T08:00:00.000Z',
     updatedAt: '2026-09-01T08:00:00.000Z',
@@ -45,7 +66,9 @@ export const machineTypesOf = (farmId: string): ApiSchemas['MachineTypeResponseD
     systemKey: type.systemKey,
     machineClass: type.machineClass,
     name: type.name,
-  }));
+  })),
+  ...ADDED_TYPES.filter((type) => type.farmId === farmId),
+];
 
 /** The mock's local day plus `days`, ISO (a seed date stays past / near whatever day the mock runs). */
 const dayFromNow = (days: number) => {
@@ -77,6 +100,8 @@ export type MachineRecord = {
   fuelNormMilli: number | null;
   sprayerTankMilli: number | null;
   inspectionDueOn: string | null;
+  /** The optimistic-lock stamp `PATCH` compares (3.0.4); a seed card keeps the fixtures' one. */
+  updatedAt: string;
 };
 
 const card = (
@@ -93,114 +118,128 @@ const card = (
   fuelNormMilli: null,
   sprayerTankMilli: null,
   inspectionDueOn: null,
+  updatedAt: '2026-09-01T08:00:00.000Z',
   ...record,
 });
 
-export const MACHINES: MachineRecord[] = [
-  // P:3637 «Belarus MTZ-82» Traktor; card driver «Elnur Məmmədov» (FIELD_WORK_SPEC 11.6, AN-63). (mock) base and
-  // target put its counter near the service target (prototype S1 «3 208,5 saat» / «3 250 saat»).
-  card({
-    id: 'mc-f1-mtz82',
-    farmId: 'f1',
-    name: 'Belarus MTZ-82',
-    class: 'SELF_PROPELLED',
-    typeId: 'mt-f1-TRACTOR',
-    typeName: 'Traktor',
-    driverId: 'emp-f1-3',
-    // (mock) the owner's live register text for this tractor (Materials Stock Logic §6).
-    model: 'Trl-45',
-    buyYear: 2019,
-    buyPrice: 4_500_000,
-    baseHoursMilli: 3_200_000,
-    nextServiceMilli: 3_250_000,
-    fuelNormMilli: 8_000,
-  }),
-  card({
-    id: 'mc-f1-sprayer',
-    farmId: 'f1',
-    name: 'Çiləyici',
-    class: 'IMPLEMENT',
-    typeId: 'mt-f1-SPRAYER',
-    typeName: 'Çiləyici',
-    buyYear: 2021,
-    buyPrice: 1_400_000,
-    sprayerTankMilli: 600_000,
-  }),
-  // (mock) a tractor with no use and no buy year (prototype S1 «dwadwwq»: «0 saat», «—»).
-  card({
-    id: 'mc-f1-mtz80',
-    farmId: 'f1',
-    name: 'MTZ-80',
-    class: 'SELF_PROPELLED',
-    typeId: 'mt-f1-TRACTOR',
-    typeName: 'Traktor',
-  }),
-  // (mock) one tractor on the second orchard (golden M1, PM:374), driven by a monthly-paid driver.
-  card({
-    id: 'mc-f2-mtz892',
-    farmId: 'f2',
-    name: 'Belarus MTZ-892',
-    class: 'SELF_PROPELLED',
-    typeId: 'mt-f2-TRACTOR',
-    typeName: 'Traktor',
-    driverId: 'emp-f2-2',
-    buyYear: 2020,
-    buyPrice: 5_200_000,
-  }),
-  // (mock) «Sezon Bağı» (sezon@, teskilat@): one past its service target (prototype S4 QA-Traktor 106 ≥ 105), a truck
-  // whose inspection day is past, an implement.
-  card({
-    id: 'mc-f4-deere',
-    farmId: 'f4',
-    name: 'QA-Traktor',
-    class: 'SELF_PROPELLED',
-    typeId: 'mt-f4-TRACTOR',
-    typeName: 'Traktor',
-    baseHoursMilli: 106_000,
-    nextServiceMilli: 105_000,
-  }),
-  card({
-    id: 'mc-f4-kamaz',
-    farmId: 'f4',
-    name: 'Kamaz 5511',
-    class: 'SELF_PROPELLED',
-    typeId: 'mt-f4-TRUCK',
-    typeName: 'Yük maşını',
-    buyYear: 2018,
-    buyPrice: 6_000_000,
-    lifeYears: 15,
-    baseHoursMilli: 12_400_000,
-    inspectionDueOn: dayFromNow(-10),
-  }),
-  card({
-    id: 'mc-f4-plough',
-    farmId: 'f4',
-    name: 'Kotan PLN-3',
-    class: 'IMPLEMENT',
-    typeId: 'mt-f4-PLOUGH',
-    typeName: 'Kotan',
-  }),
-  // (mock) «Böyük Bağ»: one of each class, so «Bütün bağlar» of teskilat@ reads two orchards.
-  card({
-    id: 'mc-f5-mtz1221',
-    farmId: 'f5',
-    name: 'Belarus MTZ-1221',
-    class: 'SELF_PROPELLED',
-    typeId: 'mt-f5-TRACTOR',
-    typeName: 'Traktor',
-    baseHoursMilli: 540_000,
-    nextServiceMilli: 600_000,
-  }),
-  card({
-    id: 'mc-f5-trailer',
-    farmId: 'f5',
-    name: 'Qoşqu 2PTS-4',
-    class: 'IMPLEMENT',
-    typeId: 'mt-f5-TRAILER',
-    typeName: 'Qoşqu',
-    model: 't-722',
-  }),
-];
+/**
+ * The register is written by TX4 (`POST` / `PATCH /v1/machines`): one array the other mock modules read, back to the
+ * seed after every test (`resetMockDb`), like the materials catalogue.
+ */
+export const MACHINES: MachineRecord[] = seedMachines();
+
+export function resetMachines() {
+  MACHINES.splice(0, MACHINES.length, ...seedMachines());
+  ADDED_TYPES.length = 0;
+}
+
+function seedMachines(): MachineRecord[] {
+  return [
+    // P:3637 «Belarus MTZ-82» Traktor; card driver «Elnur Məmmədov» (FIELD_WORK_SPEC 11.6, AN-63). (mock) base and
+    // target put its counter near the service target (prototype S1 «3 208,5 saat» / «3 250 saat»).
+    card({
+      id: 'mc-f1-mtz82',
+      farmId: 'f1',
+      name: 'Belarus MTZ-82',
+      class: 'SELF_PROPELLED',
+      typeId: 'mt-f1-TRACTOR',
+      typeName: 'Traktor',
+      driverId: 'emp-f1-3',
+      // (mock) the owner's live register text for this tractor (Materials Stock Logic §6).
+      model: 'Trl-45',
+      buyYear: 2019,
+      buyPrice: 4_500_000,
+      baseHoursMilli: 3_200_000,
+      nextServiceMilli: 3_250_000,
+      fuelNormMilli: 8_000,
+    }),
+    card({
+      id: 'mc-f1-sprayer',
+      farmId: 'f1',
+      name: 'Çiləyici',
+      class: 'IMPLEMENT',
+      typeId: 'mt-f1-SPRAYER',
+      typeName: 'Çiləyici',
+      buyYear: 2021,
+      buyPrice: 1_400_000,
+      sprayerTankMilli: 600_000,
+    }),
+    // (mock) a tractor with no use and no buy year (prototype S1 «dwadwwq»: «0 saat», «—»).
+    card({
+      id: 'mc-f1-mtz80',
+      farmId: 'f1',
+      name: 'MTZ-80',
+      class: 'SELF_PROPELLED',
+      typeId: 'mt-f1-TRACTOR',
+      typeName: 'Traktor',
+    }),
+    // (mock) one tractor on the second orchard (golden M1, PM:374), driven by a monthly-paid driver.
+    card({
+      id: 'mc-f2-mtz892',
+      farmId: 'f2',
+      name: 'Belarus MTZ-892',
+      class: 'SELF_PROPELLED',
+      typeId: 'mt-f2-TRACTOR',
+      typeName: 'Traktor',
+      driverId: 'emp-f2-2',
+      buyYear: 2020,
+      buyPrice: 5_200_000,
+    }),
+    // (mock) «Sezon Bağı» (sezon@, teskilat@): one past its service target (prototype S4 QA-Traktor 106 ≥ 105), a truck
+    // whose inspection day is past, an implement.
+    card({
+      id: 'mc-f4-deere',
+      farmId: 'f4',
+      name: 'QA-Traktor',
+      class: 'SELF_PROPELLED',
+      typeId: 'mt-f4-TRACTOR',
+      typeName: 'Traktor',
+      baseHoursMilli: 106_000,
+      nextServiceMilli: 105_000,
+    }),
+    card({
+      id: 'mc-f4-kamaz',
+      farmId: 'f4',
+      name: 'Kamaz 5511',
+      class: 'SELF_PROPELLED',
+      typeId: 'mt-f4-TRUCK',
+      typeName: 'Yük maşını',
+      buyYear: 2018,
+      buyPrice: 6_000_000,
+      lifeYears: 15,
+      baseHoursMilli: 12_400_000,
+      inspectionDueOn: dayFromNow(-10),
+    }),
+    card({
+      id: 'mc-f4-plough',
+      farmId: 'f4',
+      name: 'Kotan PLN-3',
+      class: 'IMPLEMENT',
+      typeId: 'mt-f4-PLOUGH',
+      typeName: 'Kotan',
+    }),
+    // (mock) «Böyük Bağ»: one of each class, so «Bütün bağlar» of teskilat@ reads two orchards.
+    card({
+      id: 'mc-f5-mtz1221',
+      farmId: 'f5',
+      name: 'Belarus MTZ-1221',
+      class: 'SELF_PROPELLED',
+      typeId: 'mt-f5-TRACTOR',
+      typeName: 'Traktor',
+      baseHoursMilli: 540_000,
+      nextServiceMilli: 600_000,
+    }),
+    card({
+      id: 'mc-f5-trailer',
+      farmId: 'f5',
+      name: 'Qoşqu 2PTS-4',
+      class: 'IMPLEMENT',
+      typeId: 'mt-f5-TRAILER',
+      typeName: 'Qoşqu',
+      model: 't-722',
+    }),
+  ];
+}
 
 /**
  * A machine's service journal line (`MachineServiceResponseDTO`, machine-service-response.dto.ts): append-only; TX5 adds

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Fuel, Pencil, Trash2, Wrench } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { isOwner } from '@/features/auth';
@@ -13,6 +13,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatUpTo } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton, LoadingLabel } from '@/shared/ui';
 import { HISTORY_PAGE, machineryKeys } from '../api/machineryApi';
+import { MachineFormDialog } from './MachineFormDialog';
 import {
   useMachineDetail,
   useMachineHistory,
@@ -70,6 +71,7 @@ export function MachineCard({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const detail = useMachineDetail(machine.farmId, machine.id);
+  const [isEditing, setEditing] = useState(false);
   const self = machine.machineClass === 'SELF_PROPELLED';
   // Deleted elsewhere (TX2-44): the list is read again and the card closes.
   const isGone = isApiError(detail.error) && detail.error.status === 404;
@@ -146,8 +148,13 @@ export function MachineCard({
               </button>
             )}
             {canEdit && (
-              // The edit modal comes with TX4.
-              <button type="button" className={GHOST}>
+              // The edit modal (TX4) on the card read: its five fields and `updatedAt`.
+              <button
+                type="button"
+                className={GHOST}
+                disabled={!detail.data}
+                onClick={() => setEditing(true)}
+              >
                 <Pencil aria-hidden className="size-[14px]" />
                 {t('machinery.actions.edit')}
               </button>
@@ -192,6 +199,14 @@ export function MachineCard({
           </div>
         )}
       </div>
+      {isEditing && detail.data && (
+        <MachineFormDialog
+          farmId={machine.farmId}
+          machineClass={machine.machineClass}
+          machine={detail.data}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </div>
   );
 }

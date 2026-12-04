@@ -7,7 +7,8 @@ import { cn } from '@/shared/lib/cn';
 import { Button, Callout } from '@/shared/ui';
 import { useMachineCounts } from '../api/useMachineryQueries';
 import { machineryPermissions } from '../permissions';
-import { CLASS_OF, type DetailTab, type HistoryPeriod } from '../schemas';
+import { CLASS_OF, type DetailTab, type HistoryPeriod, type MachineClass } from '../schemas';
+import { MachineFormDialog } from './MachineFormDialog';
 import { MachineList } from './MachineList';
 
 const TABS = ['machines', 'implements', 'fuel'] as const;
@@ -19,7 +20,7 @@ const tabOf = (value: string | null): Tab => TABS.find((tab) => tab === value) ?
 /**
  * «Texnika» (P:2521-2598, map wiki/prototype/Machinery Logic.md §1 .. §5): the read-only banner, the tab chips with
  * their counts, the add button, the machine list and the footer. No page title (no `titleMap` entry, P:8656-8670).
- * TX1 built the shell and the list; the card is TX2, the add modal TX4, the «Yanacaq» body TX6 .. TX8.
+ * TX1 built the shell and the list; the card is TX2, the add modal TX4 (`MachineFormDialog`), the «Yanacaq» body TX6 .. TX8.
  */
 export function MachineryView() {
   const { t } = useTranslation();
@@ -34,6 +35,8 @@ export function MachineryView() {
   // «İş tarixçəsi»'s period is page-wide too (P:11258 `s.mxHistPer`, TX3-11), default «Hamısı».
   const [historyPeriod, setHistoryPeriod] = useState<HistoryPeriod>('all');
   const closeCard = useCallback(() => setOpenId(null), []);
+  // The add modal's class (TX4); null while closed.
+  const [adding, setAdding] = useState<MachineClass | null>(null);
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id);
   const counts = useMachineCounts(farmIds);
   const hasMachines = (counts.SELF_PROPELLED ?? 0) + (counts.IMPLEMENT ?? 0) > 0;
@@ -83,8 +86,12 @@ export function MachineryView() {
           ))}
         </div>
         {tab !== 'fuel' && canWrite && hasMachines && (
-          // P:2526 `mxAddTopHas`; the add modal comes with TX4.
-          <Button size="page" className="min-h-10 gap-1.5 px-4">
+          // P:2526 `mxAddTopHas`: the add modal on the tab's class (TX4).
+          <Button
+            size="page"
+            className="min-h-10 gap-1.5 px-4"
+            onClick={() => setAdding(CLASS_OF[tab])}
+          >
             <Plus aria-hidden className="size-[15px]" />
             {t(`machinery.add.${tab}`)}
           </Button>
@@ -98,6 +105,7 @@ export function MachineryView() {
             farms={farms}
             counts={counts}
             canWrite={canWrite}
+            onAdd={() => setAdding(CLASS_OF[tab])}
             openId={openId}
             onToggle={(id) => setOpenId((open) => (open === id ? null : id))}
             card={{
@@ -115,6 +123,9 @@ export function MachineryView() {
             {t('machinery.footer')}
           </p>
         </>
+      )}
+      {adding && farmId && (
+        <MachineFormDialog farmId={farmId} machineClass={adding} onClose={() => setAdding(null)} />
       )}
     </>
   );

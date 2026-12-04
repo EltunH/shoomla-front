@@ -1,6 +1,6 @@
 # Inventory: machinery - add / edit machine modal and machine types (group TX, slice TX4)
 
-Status: draft (inventory 2026-12-04, group TX; not built)
+Status: draft (built 2026-12-04, group TX; group gate pending)
 Scope: group TX (Texnika, `/machinery`), TX4: the add modal «Yeni özügedən texnika» / «Yeni aqreqat» (class chips, every
 field, the type select and «+ yeni növ əlavə et», the driver picker and its «+ Yeni işçi əlavə et…» footer, the save rule),
 the edit modal «{ad} — redaktə» (five fields), the open from the expense drawer's «+ Yeni texnika əlavə et…», what each save
@@ -158,6 +158,35 @@ OQ-18 / OQ-24 had dialogs close on Escape; Q691 a and Q679 a are the newer answe
 ## API needs to file
 
 None in TX4 (every field and rule is in the backend).
+
+## Built (2026-12-04)
+
+Code: `src/features/machinery/components/MachineFormDialog.tsx` (add / edit), `api/useMachineryMutations.ts`, the add
+buttons in `MachineryView.tsx` / `MachineList.tsx`, «Redaktə» in `MachineCard.tsx`, the expense drawer option
+(`src/features/finance/components/ExpenseDrawer.tsx`). Mock: `src/mocks/machinery.ts` (`MACHINES` is the register,
+`resetMachines` in `resetMockDb`, `addMachineType`), `src/mocks/handlers/machinery.ts` (`POST` / `PATCH /v1/machines`,
+`POST /v1/machine-types` with the backend's checks; their journal rows written by the handler: create `FIELDS`, update the
+changed fields with old values, type `machineClass` / `name`; a retried `clientUuid` writes none).
+
+Evidence per row: tests `src/test/tx4MachineryForm.test.tsx` (20, seen red: `scripts/parity/tx/out/tx4-red-names.txt`;
+green: `tx4-tests.txt`) - T1 TX4-2/4/6/8/10/15/17, T2 TX4-11/16/29/30, T3 TX4-1/3, T4 TX4-9/10/33, T5 TX4-12/13, T6
+TX4-15/17, T7 TX4-23..26, T8 TX4-31/32/39, T9 TX4-7/34/35/36, T10 TX4-37/38, T11 TX4-5, T12 the mock. Live
+(`tx4-machinery-form-app.mjs`): mock 1280 `tx4-app-mock-1280.txt` (add 880×595, aqreqat 880×524, edit 440×434, focus on
+the first chip, Escape / outside click keep it open, one POST on a double click, edit no-change closes, one PATCH), mock
+390 `tx4-app-mock-390.txt` (350×765 both classes); real backend 1280 `tx4-app-real-1280.txt`: create 201 machine
+`a9c125d9-322d-47c8-9cab-d16dafd2931d` «TX4 Canlı 10:16:37» on farm `014d4396-037e-499c-b91e-5e6270d42d20`, edit 200
+(`nextServiceMilli` 250000) of the same machine.
+
+Differences left for the group gate:
+
+- TX4-5: after «Sürücü» the next Tab stop is the shared `SearchSelect`'s add row (the list opens on focus); its blur
+  closes the list, so focus falls to the dialog card instead of «İmtina» (shared component, every picker with an add
+  row; T11 asserts the order up to «Sürücü»). Not changed in TX4.
+- TX4-24: the empty-driver text shows as the field's hint under «Sürücü» (the shared list shows only its add row when
+  nothing matches, as the prototype's «zzz»); with no match among drivers the list says «Tapılmadı.» only when the role
+  has no add row.
+- Card heights differ by 6-8 px from the prototype (595 / 524 / 434 vs 589 / 516 / 440): label 12px with the app's
+  compact control (36 px) instead of 38 px.
 
 ## Not verified
 

@@ -50,6 +50,10 @@ export const machineServiceSchema = z.object({
  * it, the real backend leaves it out and the card shows «—».
  */
 export const machineDetailSchema = machineSchema.extend({
+  /** The stamp the edit sends back (TX4, `PATCH` 409 when stale). */
+  updatedAt: z.string(),
+  sprayerTankMilli: z.number().int().nullable(),
+  inspectionDueOn: z.string().nullable(),
   buyYear: z.number().int().nullable(),
   buyPrice: z.number().int(),
   lifeYears: z.number().int(),
@@ -78,8 +82,27 @@ export const machineOptionSchema = z.object({
 export const machineTypeSchema = z.object({
   id: z.string(),
   systemKey: z.string().nullable(),
+  machineClass: machineClassSchema,
   name: z.string(),
-}) satisfies z.ZodType<Pick<ApiSchemas['MachineTypeResponseDTO'], 'id' | 'systemKey' | 'name'>>;
+}) satisfies z.ZodType<
+  Pick<ApiSchemas['MachineTypeResponseDTO'], 'id' | 'systemKey' | 'machineClass' | 'name'>
+>;
+export type MachineType = z.infer<typeof machineTypeSchema>;
+
+/** `POST /v1/machines` / `PATCH /v1/machines/{id}` answer (`MachineResponseDTO`): the card; the app reads its id. */
+export const machineCardSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+  machineClass: machineClassSchema,
+}) satisfies z.ZodType<Partial<ApiSchemas['MachineResponseDTO']>>;
+
+/** `CreateMachineRequestDTO` (create-machine-request.dto.ts:15-104): money in qəpik, hours and litres × 1000. */
+export type CreateMachineBody = Omit<ApiSchemas['CreateMachineRequestDTO'], 'baseHoursMilli'> &
+  Partial<Pick<ApiSchemas['CreateMachineRequestDTO'], 'baseHoursMilli'>>;
+/** `UpdateMachineRequestDTO`: a key left out is kept, `null` clears; `updatedAt` the stamp read (409 when stale). */
+export type UpdateMachineBody = ApiSchemas['UpdateMachineRequestDTO'];
+export type CreateMachineTypeBody = ApiSchemas['CreateMachineTypeRequestDTO'];
 
 /**
  * One row of a machine's work history (TX3). The backend has no such read yet (AN-372 / BR-143): this is the shape the

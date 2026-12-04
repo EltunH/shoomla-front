@@ -2,7 +2,7 @@ import { CalendarX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useAccess, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import {
   QEPIK_PER_MANAT,
   toScaled,
@@ -10,6 +10,7 @@ import {
   useMachineOptionsQuery,
 } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
+import { MachineFormDialog, machineryPermissions } from '@/features/machinery';
 import {
   distinctVarietyIds,
   todayIso,
@@ -223,6 +224,9 @@ export function ExpenseDrawer({
   const quickSupplier = useQuickParty(farmId, 'SUPPLIER', pickParty);
   const employees = useEmployeesQuery(farmId);
   const machines = useMachineOptionsQuery(farmId);
+  // «+ Yeni texnika əlavə et…» (P:6021-6023, TX4-37): the machinery add modal for a machinery writer.
+  const canAddMachine = machineryPermissions(useAccess(), farmId || null).canWrite;
+  const [isAddingMachine, setIsAddingMachine] = useState(false);
   const parcels = useActiveParcels(farmId);
   const archivedParcels = useArchivedParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
@@ -978,6 +982,10 @@ export function ExpenseDrawer({
                 {...control}
                 value={machineId}
                 onChange={(event) => {
+                  if (event.target.value === NEW_MACHINE) {
+                    setIsAddingMachine(true);
+                    return;
+                  }
                   setMachineId(event.target.value);
                   touch();
                 }}
@@ -989,6 +997,9 @@ export function ExpenseDrawer({
                     {`${machine.name} (${farmName(farmId)})`}
                   </option>
                 ))}
+                {canAddMachine && (
+                  <option value={NEW_MACHINE}>{t('finance.expenseForm.newMachine')}</option>
+                )}
               </Select>
             )}
           </Field>
@@ -1057,6 +1068,23 @@ export function ExpenseDrawer({
         />
       )}
       {staff.dialog}
+      {isAddingMachine && (
+        <MachineFormDialog
+          farmId={farmId}
+          machineClass="SELF_PROPELLED"
+          onClose={() => setIsAddingMachine(false)}
+          // P:11173 `mxFromXc`: the drawer's select holds the new machine once its list has it.
+          onCreated={(id) =>
+            void machines.refetch().then(() => {
+              setMachineId(id);
+              touch();
+            })
+          }
+        />
+      )}
     </Drawer>
   );
 }
+
+/** The «Texnika» select's add row (not a machine id). */
+const NEW_MACHINE = '__new-machine';

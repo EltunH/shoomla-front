@@ -3,10 +3,14 @@ import { http } from '../journal';
 import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { nameKey } from '@/shared/lib/nameKeys';
+import { similarKey } from '@/shared/lib/nameKeys';
+import { logAudit } from '../audit';
 import { db } from '../db';
+import { EMPLOYEES } from '../fieldWork';
 import { FINANCE_CATEGORIES } from '../finance';
 import { PRODUCTS } from '../fixtures';
 import {
+  addMachineType,
   entryFuel,
   MACHINE_SERVICES,
   MACHINES,
@@ -15,7 +19,7 @@ import {
   type MachineServiceRecord,
 } from '../machinery';
 import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, holdsFarm } from '../session';
+import { accountFromRequest, askedFarmId, guard, holdsFarm } from '../session';
 
 // «Texnika» reads of the mock backend (TX1), as backend `src/modules/machinery/` answers them: the register list with
 // its figures (machine.controller.ts:36-48, machine-figures.dto.ts), the option list and the machine types (moved here
@@ -214,11 +218,11 @@ function historyOf(request: Request, machine: MachineRecord) {
   };
 }
 
-/** `MachineListItemResponseDTO`: the card and its figures. */
-const listItem = (machine: MachineRecord) => ({
+/** `MachineResponseDTO` (machine.converter.ts): the card. */
+const cardOf = (machine: MachineRecord) => ({
   id: machine.id,
   createdAt: STAMP,
-  updatedAt: STAMP,
+  updatedAt: machine.updatedAt,
   farmId: machine.farmId,
   name: machine.name,
   machineClass: machine.class,
@@ -233,8 +237,184 @@ const listItem = (machine: MachineRecord) => ({
   fuelNormMilli: machine.fuelNormMilli,
   sprayerTankMilli: machine.sprayerTankMilli,
   inspectionDueOn: machine.inspectionDueOn,
-  figures: figuresOf(machine),
 });
+
+/** `MachineListItemResponseDTO`: the card and its figures. */
+const listItem = (machine: MachineRecord) => ({ ...cardOf(machine), figures: figuresOf(machine) });
+
+// Writes (TX4): `POST /v1/machines`, `PATCH /v1/machines/{id}`, `POST /v1/machine-types` as machine.service.ts:115-232
+// and machine-type.service.ts:40-90 answer them. MACHINERY CREATE / UPDATE: Owner, Manager (rbac-matrix.ts).
+const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+/** MACHINERY_LIMIT (machinery.constant.ts:43-53). */
+const LIMIT = { nameMax: 120, textMax: 200, buyYearMin: 1900, milliMax: 1_000_000_000_000 };
+/** The fields a card's journal rows carry (machine.service.ts FIELDS). */
+const FIELDS = [
+  'name',
+  'machineClass',
+  'typeId',
+  'model',
+  'buyYear',
+  'buyPrice',
+  'lifeYears',
+  'baseHoursMilli',
+  'nextServiceMilli',
+  'driverId',
+  'fuelNormMilli',
+  'sprayerTankMilli',
+  'inspectionDueOn',
+] as const;
+const ENGINE = ['baseHoursMilli', 'nextServiceMilli', 'driverId', 'fuelNormMilli'] as const;
+type Body = Record<string, unknown>;
+
+/** The validation pipe's 422 (app.module.ts:51-57): `details: [{field, constraints}]`. */
+const invalid = (field: string, constraint: string) =>
+  apiError(422, 'VALIDATION', 'Validation failed', {
+    details: [{ field, constraints: [constraint] }],
+  });
+const isInt = (value: unknown, min: number, max: number) =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+const nullable = (value: unknown, check: (value: unknown) => boolean) =>
+  value === null || check(value);
+
+/**
+ * The DTO checks of the keys present (create-machine-request.dto.ts:15-104, update-machine-request.dto.ts): on a
+ * PATCH the nullable fields take `null`; on a create the required keys must be there.
+ */
+function dtoRefusal(body: Body, isPatch: boolean) {
+  const has = (key: string) => key in body;
+  const opt = (key: string, check: (value: unknown) => boolean) =>
+    !has(key) || (isPatch ? nullable(body[key], check) : check(body[key]));
+  const milli = (min: number) => (value: unknown) => isInt(value, min, LIMIT.milliMax);
+  const text = (max: number) => (value: unknown) =>
+    typeof value === 'string' && value.trim() !== '' && Array.from(value.trim()).length <= max;
+  const rules: [string, boolean][] = [
+    [
+      'name',
+      isPatch ? !has('name') || text(LIMIT.nameMax)(body.name) : text(LIMIT.nameMax)(body.name),
+    ],
+    [
+      'machineClass',
+      (isPatch && !has('machineClass')) || CLASSES.includes(String(body.machineClass)),
+    ],
+    ['typeId', (isPatch && !has('typeId')) || typeof body.typeId === 'string'],
+    [
+      'model',
+      !has('model') ||
+        body.model === null ||
+        (typeof body.model === 'string' && body.model.trim().length <= LIMIT.textMax),
+    ],
+    ['buyYear', opt('buyYear', (value) => isInt(value, LIMIT.buyYearMin, 9999))],
+    ['buyPrice', (isPatch && !has('buyPrice')) || isInt(body.buyPrice, 1, Number.MAX_SAFE_INTEGER)],
+    ['lifeYears', opt('lifeYears', (value) => isInt(value, 1, 100))],
+    ['baseHoursMilli', !has('baseHoursMilli') || milli(0)(body.baseHoursMilli)],
+    ['nextServiceMilli', opt('nextServiceMilli', milli(1))],
+    ['driverId', opt('driverId', (value) => typeof value === 'string')],
+    ['fuelNormMilli', opt('fuelNormMilli', milli(1))],
+    ['sprayerTankMilli', opt('sprayerTankMilli', milli(1))],
+    [
+      'inspectionDueOn',
+      opt(
+        'inspectionDueOn',
+        (value) =>
+          typeof value === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          !Number.isNaN(Date.parse(value)),
+      ),
+    ],
+  ];
+  const failed = rules.find(([, passes]) => !passes);
+  return failed ? invalid(failed[0], `${failed[0]} is not valid`) : null;
+}
+
+/** D-06 (assertEngine): an implement has no hours, service target, driver or fuel norm. */
+function engineRefusal(machine: Pick<MachineRecord, 'class' | (typeof ENGINE)[number]>) {
+  if (machine.class !== 'IMPLEMENT') return null;
+  const fields = ENGINE.filter((field) =>
+    field === 'baseHoursMilli' ? machine.baseHoursMilli !== 0 : machine[field] !== null,
+  );
+  return fields.length > 0
+    ? apiError(
+        422,
+        'VALIDATION',
+        'An implement has no engine: no hours, service target, driver or fuel norm',
+        {
+          rule: '3.12.5-implement',
+          details: { fields },
+        },
+      )
+    : null;
+}
+
+/** assertBuyYear, assertType, lockDriver (machine.service.ts:383-415): the checks a new value goes through. */
+function referenceRefusal(farmId: string, machineClass: string, values: Body) {
+  const thisYear = new Date().getFullYear();
+  if (typeof values.buyYear === 'number' && values.buyYear > thisYear)
+    return apiError(
+      422,
+      'VALIDATION',
+      `The purchase year ${String(values.buyYear)} has not come yet`,
+      {
+        rule: '3.12.5-card',
+        details: { field: 'buyYear', thisYear },
+      },
+    );
+  if (
+    typeof values.typeId === 'string' &&
+    !machineTypesOf(farmId).some(
+      (type) => type.id === values.typeId && type.machineClass === machineClass,
+    )
+  )
+    return apiError(
+      422,
+      'VALIDATION',
+      'typeId must name a type of this farm and of the machine’s class',
+      {
+        rule: '3.10.5-fk',
+        details: { field: 'typeId' },
+      },
+    );
+  if (
+    typeof values.driverId === 'string' &&
+    !EMPLOYEES.some(
+      (person) =>
+        person.id === values.driverId &&
+        person.farmId === farmId &&
+        person.active &&
+        person.isDriver,
+    )
+  )
+    return apiError(
+      422,
+      'VALIDATION',
+      'driverId must name a live, active employee of this farm marked a driver',
+      {
+        rule: '3.10.5-fk',
+        details: { field: 'driverId' },
+      },
+    );
+  return null;
+}
+
+/** The writer's 403 or the farm's FORBIDDEN_SCOPE. */
+async function writerRefusal(request: Request, farmId: unknown) {
+  const denied = await guard(request, WRITERS, typeof farmId === 'string' ? { farmId } : {});
+  if (denied) return denied;
+  return typeof farmId === 'string' && holdsFarm(request, farmId)
+    ? null
+    : apiError(403, 'FORBIDDEN_SCOPE', 'You have no access to this farm');
+}
+
+/** A retry key's record (3.0.5): sending it again returns what it created. */
+const replays = new Map<string, string>();
+
+/** The journal row of a write, its actor the signed-in writer (the guard has passed). */
+function audit(request: Request, row: Parameters<typeof logAudit>[1]) {
+  const user = accountFromRequest(request);
+  if (user) logAudit(user, row);
+}
+
+const trimmed = (value: unknown) => (typeof value === 'string' ? value.trim() : value);
+const blankToNull = (value: unknown) => (value === '' ? null : value);
 
 /** The farm's machines of the asked class (`machineClass` optional), by the catalogue name key, then id (repo :171). */
 function machinesOf(request: Request, farmId: string) {
@@ -335,5 +515,176 @@ export const machineryHandlers = [
       lastService: last ? serviceItem(last) : null,
       deletedAt: null,
     });
+  }),
+
+  // The journal rows of these three are written here, as the backend writes them (`created` only, the update's old
+  // values from the card before it): the journal's request-body diff (journal.ts) has no old values and would repeat a
+  // retried create, so they are not in its WRITES table.
+  http.post(`${v1}/machines`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const refused = await writerRefusal(request, body.farmId);
+    if (refused) return refused;
+    const earlier = MACHINES.find((machine) => machine.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(cardOf(earlier), 201);
+    const values: Body = {
+      ...body,
+      name: trimmed(body.name),
+      ...('model' in body && { model: blankToNull(trimmed(body.model)) }),
+    };
+    const farmId = String(body.farmId);
+    const draft: MachineRecord = {
+      id: `mc-${crypto.randomUUID()}`,
+      farmId,
+      name: String(values.name),
+      class: body.machineClass as MachineRecord['class'],
+      typeId: String(body.typeId),
+      typeName: '',
+      driverId: (body.driverId as string | undefined) ?? null,
+      model: (values.model as string | null | undefined) ?? null,
+      buyYear: (body.buyYear as number | undefined) ?? null,
+      buyPrice: body.buyPrice as number,
+      lifeYears: (body.lifeYears as number | undefined) ?? 10,
+      baseHoursMilli: (body.baseHoursMilli as number | undefined) ?? 0,
+      nextServiceMilli: (body.nextServiceMilli as number | undefined) ?? null,
+      fuelNormMilli: (body.fuelNormMilli as number | undefined) ?? null,
+      sprayerTankMilli: (body.sprayerTankMilli as number | undefined) ?? null,
+      inspectionDueOn: (body.inspectionDueOn as string | undefined) ?? null,
+      updatedAt: new Date().toISOString(),
+    };
+    const refusal =
+      (typeof body.clientUuid === 'string'
+        ? null
+        : invalid('clientUuid', 'clientUuid must be a UUID')) ??
+      dtoRefusal(values, false) ??
+      engineRefusal(draft) ??
+      referenceRefusal(farmId, draft.class, values);
+    if (refusal) return refusal;
+    const type = machineTypesOf(farmId).find((item) => item.id === draft.typeId);
+    draft.typeName = type?.name ?? '';
+    MACHINES.push(draft);
+    replays.set(String(body.clientUuid), draft.id);
+    const card = cardOf(draft);
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'machine_created',
+      farmId,
+      sourceEntityId: draft.id,
+      diff: FIELDS.map((field) => ({ field, old: null, new: card[field] })),
+    });
+    return ok(card, 201);
+  }),
+
+  http.patch(`${v1}/machines/:id`, async ({ request, params }) => {
+    const body = (await request.json()) as Body;
+    const refused = await writerRefusal(request, body.farmId);
+    if (refused) return refused;
+    const machine = MACHINES.find((item) => item.id === params.id && item.farmId === body.farmId);
+    if (!machine) return apiError(404, 'NOT_FOUND', 'Machine not found');
+    const values: Body = {
+      ...body,
+      ...('name' in body && { name: trimmed(body.name) }),
+      ...('model' in body && { model: blankToNull(trimmed(body.model)) }),
+    };
+    const refusal =
+      (typeof body.updatedAt === 'string' && !Number.isNaN(Date.parse(body.updatedAt))
+        ? null
+        : invalid('updatedAt', 'updatedAt must be a Date instance')) ?? dtoRefusal(values, true);
+    if (refusal) return refusal;
+    if ('machineClass' in body && body.machineClass !== machine.class)
+      return apiError(
+        422,
+        'VALIDATION',
+        'A machine keeps its class; delete it and create it anew',
+        {
+          rule: '3.12.5-class',
+          details: { field: 'machineClass' },
+        },
+      );
+    const patch = Object.fromEntries(
+      FIELDS.filter((field) => field !== 'machineClass' && field in values).map((field) => [
+        field,
+        values[field],
+      ]),
+    ) as Partial<MachineRecord>;
+    const next = { ...machine, ...patch };
+    const engine = engineRefusal(next);
+    if (engine) return engine;
+    const changed = Object.fromEntries(
+      Object.entries(patch).filter(
+        ([field, value]) => machine[field as keyof MachineRecord] !== value,
+      ),
+    );
+    const reference = referenceRefusal(machine.farmId, machine.class, changed);
+    if (reference) return reference;
+    if (Date.parse(String(body.updatedAt)) !== Date.parse(machine.updatedAt))
+      return apiError(409, 'STALE_UPDATE', 'The machine was changed after you read it', {
+        rule: '3.0.4',
+      });
+    const before = cardOf(machine);
+    Object.assign(machine, patch, { updatedAt: new Date().toISOString() });
+    if (patch.typeId)
+      machine.typeName =
+        machineTypesOf(machine.farmId).find((item) => item.id === patch.typeId)?.name ?? '';
+    const after = cardOf(machine);
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'machine_updated',
+      farmId: machine.farmId,
+      sourceEntityId: machine.id,
+      diff: FIELDS.filter((field) => before[field] !== after[field]).map((field) => ({
+        field,
+        old: before[field],
+        new: after[field],
+      })),
+    });
+    return ok(after);
+  }),
+
+  http.post(`${v1}/machine-types`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const refused = await writerRefusal(request, body.farmId);
+    if (refused) return refused;
+    const name = trimmed(body.name);
+    if (typeof body.clientUuid !== 'string')
+      return invalid('clientUuid', 'clientUuid must be a UUID');
+    if (!CLASSES.includes(String(body.machineClass)))
+      return invalid(
+        'machineClass',
+        'machineClass must be one of the following values: SELF_PROPELLED, IMPLEMENT',
+      );
+    if (typeof name !== 'string' || name === '' || Array.from(name).length > LIMIT.nameMax)
+      return invalid('name', 'name should not be empty');
+    const farmId = String(body.farmId);
+    const types = machineTypesOf(farmId);
+    const earlier = types.find((type) => type.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(earlier, 201);
+    if (
+      types.some(
+        (type) =>
+          type.machineClass === body.machineClass && similarKey(type.name) === similarKey(name),
+      )
+    )
+      return apiError(
+        422,
+        'VALIDATION',
+        'This farm already has a type of this class with this name',
+        {
+          rule: '3.10.5-unique',
+          details: { field: 'name' },
+        },
+      );
+    const type = addMachineType(farmId, body.machineClass as MachineRecord['class'], name);
+    replays.set(body.clientUuid, type.id);
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'machine_type_created',
+      farmId,
+      sourceEntityId: type.id,
+      diff: [
+        { field: 'machineClass', old: null, new: type.machineClass },
+        { field: 'name', old: null, new: type.name },
+      ],
+    });
+    return ok(type, 201);
   }),
 ];
