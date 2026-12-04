@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+
+ Test Files  2 passed (2)
+      Tests  63 passed (63)
+   Start at  11:24:20
+   Duration  86.48s (tests 86%, setup 7%, transform 4%, environment 3%)
+

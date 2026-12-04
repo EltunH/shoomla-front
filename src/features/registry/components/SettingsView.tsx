@@ -116,8 +116,10 @@ export function SettingsView() {
         subtitle={t('registry.settings.subtitle')}
       />
       <RegistrySectionSelect segment="config" />
+      {/* The shell's view-only banner frame (P:286, shown on this tab too: P:16791; gate NT G-1); its own text names the
+          settings-only rule (Q468 a). */}
       {!canWrite && !archived && (
-        <Callout className="mb-[14px]">{t('registry.settings.readOnly')}</Callout>
+        <Callout tone="readOnly">{t('registry.settings.readOnly')}</Callout>
       )}
       {farmId === null ? (
         <SettingsSections data={null} canWrite={false} isOwner={false} />

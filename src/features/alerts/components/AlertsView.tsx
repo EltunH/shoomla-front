@@ -2,14 +2,14 @@ import { BellRing, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { isArchived, isOwner, useCurrentUser } from '@/features/auth';
+import { isArchived, isOwner, levelIn, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm, useUpdateFarmSettingsMutation } from '@/features/farm-scope';
 import { SalaryFlow, useFinancePermissions } from '@/features/finance';
 import { errorMessageKey } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { ErrorState, ListSkeleton, LoadingLabel, PageHeader, toast } from '@/shared/ui';
+import { Callout, ErrorState, ListSkeleton, LoadingLabel, PageHeader, toast } from '@/shared/ui';
 import { alertTarget } from '../alertRoutes';
 import {
   useAlertsQuery,
@@ -75,10 +75,14 @@ export function AlertsView() {
     setCategory((current) => (current === item ? null : item));
   const seenTotal = seenCounts.data?.total ?? 0;
   const isError = list.isError || active.isError;
+  // The shell's view-only banner on every view a «Baxır» reader opens (P:286, P:16791 `!_cwCur`; gate NT G-2); on an
+  // archived farm the shell's notice gives the reason (owner decision 6a).
+  const isViewOnly = levelIn(access, 'alerts') === 'view' && !isArchived(access);
 
   return (
     <>
       <PageHeader title={t('shell.nav.alerts')} subtitle={t('alerts.subtitle')} />
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {salary && (
         <SalaryFlow farmId={salary.farmId} month={salary.month} onClose={() => setSalary(null)} />
       )}

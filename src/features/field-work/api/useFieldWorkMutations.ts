@@ -55,13 +55,18 @@ export function useCreatePlanMutation(farmId: string) {
   });
 }
 
-/** The journal import (AN-201): new completed lines in the journal, its count and the kvartal «Tarixçə». */
+/**
+ * The journal import (AN-201): new completed lines in the journal, its count and the kvartal «Tarixçə». The refresh is
+ * started, not awaited: the toast and the close follow the write's answer (gate NT G-3, as NT-9).
+ */
 export function useImportJournalMutation(farmId: string) {
   const invalidate = useInvalidateFarm(farmId);
   return useMutation({
     mutationFn: (body: Omit<JournalImportRequest, 'farmId'>) =>
       fieldWorkApi.importWrite({ ...body, farmId }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      void invalidate();
+    },
   });
 }
 

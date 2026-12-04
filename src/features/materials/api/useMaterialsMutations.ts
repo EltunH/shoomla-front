@@ -125,12 +125,15 @@ export function useFieldMoveMutation(
 /**
  * The opening stock import write (`POST /v1/imports/opening-stock`, the template CSV): new batches change the farm's
  * stock, summary and batches and the «Bütün bağlar» total; no money moves (P:9558-9561). Also after a 422 (the rows
- * turned out to have errors: the data changed).
+ * turned out to have errors: the data changed). The refresh is started, not awaited: the toast and the close follow the
+ * write's answer (gate NT G-3, as NT-9); the modal re-reads its own dry run after a refusal.
  */
 export function useImportStockMutation(farmId: string) {
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
     mutationFn: (csv: string) => materialsApi.importOpeningStock({ farmId, csv, dryRun: false }),
-    onSettled: (_data, error) => refreshAfter(error, 422),
+    onSettled: (_data, error) => {
+      void refreshAfter(error, 422);
+    },
   });
 }

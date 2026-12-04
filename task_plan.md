@@ -1098,6 +1098,8 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - NT3 stale gate-nit texts. Status: built (`16e92b05`)
 - NT1 read-only banner frame, supplier save text, archived notice. Status: built (`381c46c7`)
 - NT2 off product text, gap refusal, preview cap, import toast. Status: built (`0cdcf0de`)
+- NTF gate nits G-1 .. G-4 (rows NT-34 .. NT-38): settings banner frame, alerts banner, refresh not awaited. Status:
+  built 2026-12-04 (`fix: NTF gate nits G-1 .. G-4`; budget `981ce572`), not on origin yet
 - Group gate, fix or closeout, push, wiki ingest. Status: in_progress (group gate running; NT1 / NT2 not on origin yet)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

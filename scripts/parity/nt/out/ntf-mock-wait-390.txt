@@ -1,0 +1,18 @@
+== width: 390
+W message ms after click: 179
+W step: ["Kvartal redaktəsi","Addım 3 / 4 · Alma bağı · 2-ci kvartal — Quba Bağı","1"]
+W requests (ms after click): ["PATCH /v1/parcels/f1k2 start 50 end 57 -> 422","GET /v1/parcels/f1k2 start 64 end 111 -> 200","GET /v1/parcels/f1k2/tenure start 66 end 112 -> 200","GET /v1/irrigation/parcels/f1k2/season-water start 66 end 112 -> 200","GET /v1/parcels/f1k2/row-list start 66 end 112 -> 200","GET /v1/parcels/f1k2/timeline start 66 end 112 -> 200","GET /v1/parcels/f1k2/lease-schedule start 66 end 116 -> 200","POST /v1/parcels/preview start 66 end 154 -> 200","GET /v1/parcels/f1k2/field-records start 66 end 116 -> 200","GET /v1/varieties start 66 end 4113 -> 200"]
+W docW: 390
+W2 drawer closed ms after click: 244
+W2 requests (ms after click): ["PATCH /v1/parcels/f1k2 start 47 end 62 -> 200","GET /v1/parcels/f1k2 start 72 end 138 -> 200","GET /v1/parcels/f1k2/tenure start 72 end 138 -> 200","GET /v1/irrigation/parcels/f1k2/season-water start 72 end 138 -> 200","GET /v1/parcels/f1k2/row-list start 72 end 139 -> 200","GET /v1/parcels/f1k2/timeline start 72 end 139 -> 200","GET /v1/parcels/f1k2/lease-schedule start 72 end 139 -> 200","GET /v1/parcels/f1k2/field-records start 72 end 140 -> 200","GET /v1/varieties start 72 end 4140 -> 200"]
+W3 drawer closed ms after click: 4454
+W3 requests (ms after click): ["PATCH /v1/parcels/f1k2 start 31 end 37 -> 200","GET /v1/parcels/f1k2 start 41 end 4067 -> 200","GET /v1/parcels/f1k2/tenure start 41 end 71 -> 200","GET /v1/irrigation/parcels/f1k2/season-water start 41 end 71 -> 200","GET /v1/parcels/f1k2/row-list start 41 end 71 -> 200","GET /v1/parcels/f1k2/timeline start 41 end 73 -> 200","GET /v1/parcels/f1k2/lease-schedule start 41 end 76 -> 200","GET /v1/parcels/f1k2/field-records start 42 end 76 -> 200","GET /v1/varieties start 42 end 77 -> 200"]
+J counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+J toast ms after click: 84
+J modal closed ms after click: 920
+J requests (ms after click): ["POST /v1/imports/work-entries start 22 end 41 -> 200","GET /v1/work-entries start 47 end 4095 -> 200","GET /v1/work-entries start 47 end 4095 -> 200","GET /v1/work-entries start 47 end 4095 -> 200","GET /v1/work-entries start 47 end 4095 -> 200"]
+S counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+S toast ms after click: 73
+S modal closed ms after click: 893
+S requests (ms after click): ["POST /v1/imports/opening-stock start 25 end 44 -> 200","GET /v1/materials/stock-summary start 46 end 73 -> 200","GET /v1/materials/stock start 46 end 4071 -> 200"]
+console errors / warnings: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

@@ -962,8 +962,11 @@ describe('S4 request buttons', () => {
       name: t('land.archived.restoreTitle', { label: '2-ci kvartal' }),
     });
     const confirm = within(dialog).getByRole('button', { name: t('land.archived.restore') });
+    // Held, not timed: since gate NT G-3 the restore no longer waits for the list refetches.
+    const release = holdRequests('patch', '/v1/parcels/f1k2');
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
+    release();
     expect(
       await screen.findByText(t('land.archived.restored', { name: 'Alma bağı · 2-ci kvartal' })),
     ).toBeInTheDocument();

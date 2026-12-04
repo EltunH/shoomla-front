@@ -56,12 +56,19 @@ export function useUpdateParcelMutation(farmId: string) {
       body: Omit<UpdateParcelRequest, 'farmId' | 'updatedAt'>;
     }) => landApi.update(parcel.id, { ...body, farmId, updatedAt: parcel.updatedAt }),
     // Also after a failure: a 409 STALE_UPDATE means what is on screen is out of date. A confirmed impact clips or
-    // deletes plantings, so their cache goes too (`plantingKeys.farm`, spelled out: plantings imports land).
-    onSettled: () =>
-      Promise.all([
-        invalidate(),
-        queryClient.invalidateQueries({ queryKey: ['plantings', farmId] }),
-      ]),
+    // deletes plantings, so their cache goes too (`plantingKeys.farm`, spelled out: plantings imports land). TanStack
+    // holds `mutateAsync` until the returned promise ends, so only the parcel's own detail (and its tenure, under it) is
+    // awaited: the wizard opens again on fresh tokens. The rest refreshes on its own (gate NT G-3: the full plantings
+    // read held the wizard's answer for seconds).
+    onSettled: (_data, _error, { parcel }) => {
+      void invalidate();
+      void queryClient.invalidateQueries({ queryKey: ['plantings', farmId] });
+      // The fetch the farm refresh started, not a second one (`cancelRefetch: false` joins it).
+      return queryClient.invalidateQueries(
+        { queryKey: landKeys.parcel(parcel.farmId, parcel.id) },
+        { cancelRefetch: false },
+      );
+    },
   });
 }
 

@@ -1,0 +1,38 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/land.test.tsx (53 tests | 1 failed) 136205ms
+   ❯ S4 request buttons (4)
+     × RB-11: the restore confirm sends one PATCH 1052ms
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/land.test.tsx > S4 request buttons > RB-11: the restore confirm sends one PATCH
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-busy"[32m[39m[2m, [22m[32m[32m"true"[32m[39m[2m) // element.getAttribute("aria-busy") === "true"[22m
+
+Expected the element to have attribute:
+[32m  aria-busy="true"[39m
+Received:
+[31m  null[39m
+ ❯ src/test/land.test.tsx:966:21
+    964|     const confirm = within(dialog).getByRole('button', { name: t('land…
+    965|     await slowDoubleClick(confirm);
+    966|     expect(confirm).toHaveAttribute('aria-busy', 'true');
+       |                     ^
+    967|     expect(
+    968|       await screen.findByText(t('land.archived.restored', { name: 'Alm…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 300 passed (301)
+      Tests  1 failed | 4745 passed (4746)
+   Start at  11:09:40
+   Duration  860.07s (tests 56%, setup 25%, environment 17%, import 2%)
+
+    Isolate  301 workers spawned · ~7.61s startup each (spawn + environment, per file)
+             at least ~145.06s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 1
