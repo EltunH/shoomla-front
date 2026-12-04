@@ -341,6 +341,22 @@ describe('header search box', () => {
     await view.user.unhover(options[1]!);
     expect(selected()).toEqual([]);
   });
+
+  // AU5 gate G-12 (backlog row 51): a key that changes the text clears the mark; the row under a resting pointer stays
+  // tinted as the prototype's CSS `:hover` (P:210), and only while no row is marked (one tinted row, G-4).
+  test('B-7d: the row under the pointer keeps its tint while typing, only with no mark', async () => {
+    const view = await search('bak');
+    const hoverTint = () =>
+      within(screen.getByRole('listbox', { name: 'Axtarış nəticələri' }))
+        .getAllByRole('option')
+        .map((option) => option.classList.contains('hover:bg-canvas'));
+    await view.user.hover(within(await list()).getAllByRole('option')[1]!);
+    await view.user.type(view.input, 'ı');
+    await waitFor(() => expect(hoverTint().length).toBeGreaterThan(1));
+    expect(hoverTint().every(Boolean)).toBe(true);
+    await view.user.keyboard('{ArrowDown}');
+    expect(hoverTint().some(Boolean)).toBe(false);
+  });
 });
 
 describe('hit clicks (B-8)', () => {

@@ -104,12 +104,15 @@ function HitOption({
   hit,
   id,
   isActive,
+  isMarked,
   onPick,
   onHover,
 }: {
   hit: SearchHit;
   id: string;
   isActive: boolean;
+  /** Some row carries the mark: then only that row is tinted (G-4); with none, the row under the pointer (G-12). */
+  isMarked: boolean;
   onPick: () => void;
   /** true on enter, false on leave: the pointer and the arrows share one mark (one tinted row, P:210). */
   onHover: (isIn: boolean) => void;
@@ -134,7 +137,8 @@ function HitOption({
       onKeyDown={(event) => event.key === 'Enter' && onPick()}
       className={cn(
         'flex cursor-pointer items-center gap-[10px] border-t border-canvas px-[13px] py-[10px]',
-        isActive && 'bg-canvas',
+        // A key that changes the text clears the mark; the resting pointer's row keeps the prototype's `:hover` tint.
+        isActive ? 'bg-canvas' : !isMarked && 'hover:bg-canvas',
       )}
     >
       <Icon aria-hidden className="size-[14px] shrink-0 text-brand-600" />
@@ -284,6 +288,7 @@ export function GlobalSearch() {
                 hit={hit}
                 id={`${listId}-${String(index)}`}
                 isActive={index === active}
+                isMarked={active >= 0}
                 onPick={() => pick(hit)}
                 onHover={(isIn) =>
                   setActive((current) => (isIn ? index : current === index ? -1 : current))

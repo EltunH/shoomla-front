@@ -1,0 +1,36 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/au5GlobalSearch.test.tsx (34 tests | 1 failed) 23508ms
+   ❯ hit clicks (B-8) (10)
+     × a hit of another farm on a detail screen does not read that screen with the new farm 1133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/au5GlobalSearch.test.tsx > hit clicks (B-8) > a hit of another farm on a detail screen does not read that screen with the new farm
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "http://localhost:3000/v1/parcels/f2k1?farmId=f1",
++ ]
+
+ ❯ src/test/au5GlobalSearch.test.tsx:424:62
+    422|     expect(useFarmScopeStore.getState().selection).toBe('f1');
+    423|     await screen.findByRole('dialog');
+    424|     expect(reads.filter((url) => url.includes('farmId=f1'))).toEqual([…
+       |                                                              ^
+    425|   });
+    426|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  03:30:27
+   Duration  31.63s (tests 75%, setup 10%, environment 7%, transform 7%, import 1%)
+

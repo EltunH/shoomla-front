@@ -1,0 +1,5 @@
+(lock wait 58 s)
+after hover row 1: 0:rgba(0, 0, 0, 0) 1:rgb(248, 250, 252)* 2:rgba(0, 0, 0, 0) 3:rgba(0, 0, 0, 0) 4:rgba(0, 0, 0, 0)
+after key, pointer resting: 0:rgba(0, 0, 0, 0) 1:rgb(248, 250, 252) 2:rgba(0, 0, 0, 0) 3:rgba(0, 0, 0, 0) 4:rgba(0, 0, 0, 0) 5:rgba(0, 0, 0, 0) 6:rgba(0, 0, 0, 0) 7:rgba(0, 0, 0, 0)
+after ArrowDown: 0:rgb(248, 250, 252)* 1:rgba(0, 0, 0, 0) 2:rgba(0, 0, 0, 0) 3:rgba(0, 0, 0, 0) 4:rgba(0, 0, 0, 0) 5:rgba(0, 0, 0, 0) 6:rgba(0, 0, 0, 0) 7:rgba(0, 0, 0, 0)
+after a move inside row 1: 0:rgb(248, 250, 252)* 1:rgba(0, 0, 0, 0) 2:rgba(0, 0, 0, 0) 3:rgba(0, 0, 0, 0) 4:rgba(0, 0, 0, 0) 5:rgba(0, 0, 0, 0) 6:rgba(0, 0, 0, 0) 7:rgba(0, 0, 0, 0)
