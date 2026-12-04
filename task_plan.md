@@ -1124,6 +1124,18 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   `71c6f473`), round 2 pass (~12 min); nits G-3 (SearchSelect Tab -> own slice), G-5, G-6 left as reported. Backend
   document 2 Part N `513dbcac`. Status: complete 2026-12-04 (push `2bea94dc..184b4737`, wiki `67a3f864`, `91ee0d27`)
 
+## Phase AM - audit rows the mock can carry + Texnika leftovers (2026-12-04, backlog row 47 / 48, group run order)
+
+- Inventories AM1 .. AM5 (`docs/inventory/drafts/am1..am5-*.md`) and questions `docs/questions/am.md` Q707 .. Q708.
+  Status: complete (`381daf4f`)
+- AM1 Kassa: F-3 salary months on the employee row, F-4 crew pay schedule chip (Q707 Default a). Status: pending
+- AM2 M-18 void pre-save block (OVERDRAFT / HARD_CAP_RETRO), Y-8 «Tam qeydə bax» by source (Q708 Default a). Status: pending
+- AM3 F-7 «qeyddə köhnə ad». Status: pending
+- AM4 LND-32 lake tiles. Status: pending
+- AM5 fuel tolerance setting (Q339 b now buildable) + the Texnika alert kinds from the mock data
+  (`fuel_recount_due` n-a). Status: pending
+- Group gate, push, wiki ingest; backend requests (BR-148+) into document 2. Status: pending
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:

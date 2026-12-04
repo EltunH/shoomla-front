@@ -1,0 +1,14 @@
+(lock wait 0 s)
+Y2 «YN-» rows: {"n":4,"first":"27.08.2026 · YN-012 | yanacaq sərfi | Yanacaq sərfi — 15 L · Belarus MTZ-82 | ▸ | 3 sorta bölünüb · Elçin Şəfa | 19,50 ₼"}
+Y2 «YN-» modal: {"title":["YN-012 · Yanacaq sərfi — 15 L · Belarus MTZ-82","Tarix"],"buttons":[" rgb(248, 250, 252) rgb(0, 0, 0) pointer","Tam qeydə bax rgb(239, 246, 255) rgb(37, 99, 235) pointer","Bağla rgb(255, 255, 255) rgb(51, 65, 85) pointer"]}
+Y2 «YN-» after full: {"nav":["Texnika"],"main":["Özügedən · 2","Aqreqat · 1","Yanacaq","Alış (mədaxil)","Verilmə","Sayım","Çən","Əsas çən","Quba Bağı · tutum 2000 L · min hədd 200 L","75 L"],"modal":null}
+Y2 «TAM-» rows: {"n":15,"first":"15.12.2026 · TAM-2026-12 | tara amortizasiyası | Tara amortizasiyası — Plastik yeşik · 2026-12 | ▸ | 3 sorta bölünüb · — | 3,25 ₼ | mayaya düşən: 0,59 ₼"}
+Y2 «TAM-» modal: {"title":["TAM-2026-12 · Tara amortizasiyası — Plastik yeşik · 2026-12","Tarix"],"buttons":[" rgb(248, 250, 252) rgb(0, 0, 0) pointer","Tam qeydə bax rgb(239, 246, 255) rgb(37, 99, 235) pointer","Bağla rgb(255, 255, 255) rgb(51, 65, 85) pointer"]}
+Y2 «TAM-» after full: {"nav":["Materiallar & Anbar"],"main":["Materiallar & Anbar","3 vəziyyətli material inventarı: sahədə / anbarda / yararsız","İmport","İxrac","Yeni tara qəbzi","Anbar","Tara","Sayım","Tara növü","Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır."],"modal":null}
+Y2 «TA-» rows: {"n":0,"first":null}
+Y2 «ZY» rows: {"n":0,"first":null}
+Y2 «keçən sezon» rows: {"n":0,"first":null}
+Y2 «növbəti sezon» rows: {"n":0,"first":null}
+Y2 «MS-0» rows: {"n":21,"first":"19.10.2026 · MS-079 | ortaq — çəki payı | Əmək (avto — iş haqqı) | ▸ | 3 sorta bölünüb · Həmyəlidən gələnlər 4 nəfər | verən: Rəşad Hüseynov · ödəyən: Elçin Şəf"}
+Y2 «MS-0» modal: {"title":["MS-079 · Əmək (avto — iş haqqı)","Tarix"],"buttons":[" rgb(248, 250, 252) rgb(0, 0, 0) pointer","Tam qeydə bax rgb(239, 246, 255) rgb(37, 99, 235) pointer","Bağla rgb(255, 255, 255) rgb(51, 65, 85) pointer"]}
+Y2 «MS-0» after full: {"nav":["Maliyyə"],"main":["Maliyyə","İxrac","Gəlir","Məsrəf","Kassa","Maya","Daha çox ▾","Dövr kilidi","Maya dəyəri — canlı, sezon üzrə","Bütün sezonlar cari · 3 (bağ · məhsul)"],"modal":["MS-079 · Əmək","Tərəf","Həmyəlidən gələnlər 4 nəfər","Yaranma tarixi","19.10.2026 · Elçin Şəfa"]}

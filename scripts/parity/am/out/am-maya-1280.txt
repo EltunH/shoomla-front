@@ -1,0 +1,10 @@
+(lock wait 0 s)
+Y0 tip options: ["=Bütün tiplər","hədəfli=Hədəfli","ortaq — çəki payı=Ortaq (kvartal)","ümumi bağ — çəki payı=Ümumi bağ","material sərfi=Material sərfi"]
+Y yanacaq: "no such tip"
+Y material sərfi modal: {"title":["Sİ-058 · Parsinka (stolba) — 1 ədəd × 7 ₼ · Dərmanlama","Tarix","27.08.2026"],"buttons":[" rgb(248, 250, 252) rgb(0, 0, 0) pointer","Tam qeydə bax rgb(239, 246, 255) rgb(37, 99, 235) pointer","Bağla rgb(255, 255, 255) rgb(51, 65, 85) pointer"]}
+Y material sərfi after full: {"nav":["Maliyyə"],"main":["Maliyyə","İxrac","Gəlir","Məsrəf","Kassa","Maya","Daha çox ▾","Dövr kilidi"],"modal":["Sİ-058 · 27.08.2026 · Dərmanlama","Alma bağı · 1-ci kvartal","tamamlandı","Səhər: plan","—","Axşam: fakt"],"drawer":null}
+Y tara amortizasiyası: "no such tip"
+Y tara: "no such tip"
+Y silinmə: "no such tip"
+Y keçid: "no such tip"
+Y əmək: "no such tip"

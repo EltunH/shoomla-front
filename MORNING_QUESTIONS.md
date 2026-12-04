@@ -4739,3 +4739,9 @@ Cavab:
 Tam mətn `docs/questions/tx.md`-dədir (cavab orada yazılır): aqreqat iş tarixçəsində «traktor:» sətri telefonda (Q704),
 yanacaq verilişində yeni kənar şəxsin tərəf tipi (Q705). Qalan 11 məsələni mənbələr (backend, vault, əvvəlki cavablar)
 həll edir; siyahı faylın başındadır.
+
+### Q707 .. Q708 - AM qrupu, açıq audit sətirləri (2026-12-04)
+
+Tam mətn `docs/questions/am.md`-dədir (cavab orada yazılır): Kassa-da işçi qrupunun ödəniş qrafiki çipi backend-in
+kateqoriya qrafikinə necə bağlanır (Q707), mövsüm keçid (CARRY) Maya sətrində «Tam qeydə bax» hara aparır (Q708).
+Builder cavab gözləmir, «Default» ilə qurur.

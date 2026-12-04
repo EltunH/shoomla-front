@@ -304,6 +304,11 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     close); G-6 invisible add-row mark (opened by the r1 G-3 fix) fixed by me: one inset brand-600 ring on the arrow row
     (land row ring), SS1-5d red then green, live 3 places 1280 / 390; closeout `ss1-searchselect-tab.closeout.md` (Result
     closed), commit after `b5ddd875`. Next: push, then the backlog (`docs/process/BACKLOG-2026-12-04.md`).
+    SS1 pushed `91ee0d27..80f5183d` (vitest 317 / 4938, e2e 42 / 42); wiki `712c405c` pushed.
+    Group AM inventories `381daf4f`: all six audit rows still open (M-18, Y-8, F-3, F-4, F-7, LND-32) + Texnika fuel
+    tolerance and alert kinds now buildable; slices AM1 16 rows, AM2 17 (AM2-16 deferred Q708), AM3 11, AM4 13, AM5 16
+    (AM5-15 n-a `fuel_recount_due`); questions Q707 / Q708 (`docs/questions/am.md`, Default a). Building AM1 .. AM5 in
+    order (worker-deep each).
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
