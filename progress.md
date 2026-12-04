@@ -53,6 +53,159 @@
 
 ## RESUME HERE (next session)
 
+**Group LG (Audit log) CLOSED 2026-12-04 ~01:00. NEXT: Phase LGF (task_plan.md), then AG1 .. AG6.** Report:
+built LG1 .. LG4 (worker-deep builders, one after another; full vitest after each: green); gate round 1 23:05-23:20
+(worker-medium, ~15 min) fail 0 bug / 2 risk / 3 nit / 1 q; fixes `705c47ed` `7c58debb` `daaef18d` (G-1 named change
+line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full vitest then showed RB-48 + bfGateR1 G-16/17
++ lg4 T10 failing: not regressions but order / clock fragile tests (RB-48 raced the salary query; G-16/17 fail every
+Friday through `wage_payday_today`; T10 vs a future attendance seed stamp), fixed `5b70ca10`, full vitest 286 / 4591
+green; round 2 00:44-00:53 (worker-deep, ~9 min) pass, 4 nits → LGF4, G-6 = Q685 (owner should answer first). Gate
+effort trial: round 1 medium found both risks, round 2 deep found nits only (same as FF). Push 1
+(`scripts/parity/lg/out/push-lg.txt`) failed only J6-5 `contractBW8j6` (known load flake, 6.4 s > 5 s toast wait;
+passes alone 21/21; a wiki agent ran during the push): wait raised to 15 s (`test(finance): J6-5 …`); push 2
+`push-lg2.txt` failed J6-5 again with 15 s on an idle machine: not load but order / state; debug agent running
+(root cause, then two full vitest runs, then push 3). Not pushed yet: everything since `955ad008`.
+J6-5 root cause: a real app race, not load. `ReminderLine` (`ShipmentCard.tsx:226`, `key={data.reminderDays}`) saved
+with `save.mutate(vars, { onSuccess: toast })`; the card refetch remounts the line before the mutation settles (its
+`onSettled` awaits every finance refetch), and TanStack drops per-call callbacks of an observer without listeners
+(`mutationObserver.js:158`): no toast, also in the real app. Fix `51c88c7a`: toast from the `mutateAsync` promise; the
+15 s bump reverted; regression test holds the list refetch 800 ms (red then green); full vitest twice 4592 / 4592.
+Follow-up (nits backlog): grep other keyed components that toast from per-call `mutate` / `mutateAsync` callbacks.
+Push 3 ok: `955ad008..51c88c7a` (pre-push 286 files / 4592 tests, e2e 42 / 42, `push-lg3.txt` exit 0). LGF builder running
+(`scripts/parity/lg/LGF-BRIEF.md`); in parallel a read-only search for other per-call mutate toast callbacks.
+Search done: 87 per-call callback sites, 5 high + 1 medium (`scripts/parity/mx/FINDINGS.md`) → new Phase MX after LGF,
+before AG (task_plan.md).
+LGF built: `e11caa3a` budget (app 751.0, mock 328.3), `427a732d` code (one commit, files shared by slices), `e86f16fc`
+docs; 19 / 19 built; 22 tests (19 red first); new keys go to the mock only (real backend refuses unknown keys); full
+vitest 287 / 4614. Real backend run at 1280 only, not re-run after the catalogue re-read fix. MX builder running; one
+gate for LGF + MX after it (`scripts/parity/gates/lgf-mx/BRIEF.md`), e2e once before.
+MX built: `35364210` code + docs(mx) commit; MX-1, 3, 4, 5 (row card open), 6 confirmed red then fixed (toast / close /
+navigate from the promise); MX-2 TaskNormCell refuted (only one awaited read); helper `delayOtherReads` in
+`src/test/requests.ts`; full vitest 287 / 4620. e2e pre-gate 42 / 42 (03:46). LGF + MX gate round 1 running (worker-medium).
+Note: MX inventory «Gate:» line names `mx-group.md`; the gate writes `lgf-mx-group.md`: align both inventories after.
+LGF + MX gate round 1 (03:47-04:05, worker-medium, ~18 min): fail 0 bug / 3 risk / 3 nit. G-1 field catalogue re-read
+(key under `auditKeys.all`), G-2 mock file writes enum codes, G-3 search misses value / field words («Gözləyir» 26
+shown, 0 found) → app expands them to codes too, BR-123 amended; G-4 MX-2 toast to the promise, G-5 Gate lines, G-6
+date patterns anchored. Fix agent running (writes BRIEF-R2).
+Round 1 fixes `911cd239` (r1 artefacts), `27a63da8` code, `236b0b87` docs (+ DOC2 BR-123 `qField` / `qValue`); full vitest
+288 / 4627. Round 2 (04:31-04:46, worker-deep, ~15 min): all six fixed, but 2 new risks: R2-1 search matches raw rows,
+so «Məbləğ» / a typed amount finds rows whose amount is masked for that reader; R2-2 the audit file shows amounts of a
+farm where the reader lacks money read (file had no per-row mask); nits R2-3 (en words not loaded in az, found = shown)
+and R2-4 (global reset re-reads the catalogue on the mock). No round 3: closeout agent running (fix + test, DOC2 BR-123 /
+BR-124 / BR-125 and document 1 money table amended, `lgf-mx-group.closeout.md` Result: closed). Gate effort trial note:
+here round 2 (deep) found 2 risks round 1 (medium) missed — both opened by the round 1 G-3 fix itself (R2-1) or hidden
+behind a mixed-permission setup round 1 did not build (R2-2).
+Closeout: `e0a2c157` r2 artefacts, `d2ce8961` mock journal masks money before search / count / preview / file (R2-1,
+R2-2; tests T11b / T11c red then green), `36b51e52` closeout `Result: closed` + DOC2 BR-123 / 124 / 125 + document 1
+money table; R2-3 / R2-4 closed with reasons; full vitest 288 / 4629. Push of LG-follow-ups running
+(`scripts/parity/gates/lgf-mx/out/push-lgf-mx.txt`). Then wiki ingest (Audit page LGF + MX), then AG1.
+**Groups LGF + MX CLOSED and pushed** `51c88c7a..36b51e52` (pre-push 288 / 4629, e2e 42 / 42). Running: wiki ingest
+LGF + MX (worker-medium) and AG1 builder (worker-deep, `scripts/parity/ag/BUILD-BRIEF.md`). NEXT: AG2 .. AG6 one after
+another, full vitest after each, then e2e, AG group gate, push, wiki ingest, DOC2 Part M Agronomy + backend-dev read.
+Wiki LGF + MX `1d6fe5fe`. AG1 built: `2c5eb3bd` budget (app 753.6, mock 330.3), `542a062b` (route, roles, head, list,
+`/v1/agro-tasks` mock `src/mocks/agroTasks.ts` + journal WRITES); 30 built / 9 api-need (AN-354..359, BR-126..131) / 1 n-a;
+17 tests red then green; full vitest 290 / 4646. Left: empty block 4 px shorter; view top margin 26 / 35 px added to
+match positions (gate: check it is not a hack); shared `Callout` neutral tone differs from the prototype banner P:285-287
+(overridden on agronomy only; nits backlog for other modules). AG2 builder running.
+AG2 built: `473471b7` budget (app 756.5, mock 330.8), `d1cf783d` cards; 28 built / 17 api-need (AN-360..362,
+BR-132..134) / 1 n-a; 15 tests (14 red first); full vitest 292 / 4661; `src/mocks/agronomy.ts` now reads `db.agroTasks`.
+Gate items to judge: the app sorts the merged per-orchard list itself (late, state, date; BR-134); fact numbers in the
+app's comma format vs the prototype's raw «1.84». AG3 builder running.
+AG3 built: `64e7fc3d` budget (app 757.7, mock 331.0), `153d42b4` search (folding via `nameKey`, `?q=`) + observation feed
+(task types with `unitId` null, work entries COMPLETED / PARTIAL per type, merged, 8); 27 built / 2 api-need (AN-363) /
+1 n-a; 12 tests (10 red first); full vitest 293 / 4673. Feed rows on the real backend not verified (no observation data,
+no writes allowed). AG4 builder running.
+AG4 built: `6e7d36e8` budget (app 761.4; mock 331.0 at limit, unchanged), `0e7f51b1` «Yeni tövsiyə» fields; 44 built /
+8 api-need (new AN-364 / BR-135 target list, AN-365 / BR-136 Aqronom plantings read; rest AN-357); 16 tests red first;
+full vitest 294 / 4689. Gate items: mock keeps Aqronom plantings 200 (LND-27) while real backend 403 (BR-136); shared
+`Modal` 1 px head line, 12 / 20 px body gaps vs prototype 14 / 16, card 682 vs 704 px tall; amber «no preparations»
+note not measured on the real backend. AG5 builder running.
+AG5 built: `c6919263` budget (app 763.1, mock 331.5), `9531cb52` validation + save + «Görülüb» (`DoneDialog`, 409 / 404
+close + re-read); 33 built / 7 api-need (AN-366, BR-137); 16 tests (15 red first; T3b real-backend keys written after the
+code, never red); full vitest 296 / 4705. Real backend: create not exercised (no preparation in the catalogue, form never
+ok); one write «Görülüb» on probe id `9eff3ded…` 200. Second login on 5180 after a crashed run (rule break, no throttle).
+Left: done modal 246 vs 242 px (shared confirm modal gaps); mock journal order target row before tövsiyə row (BR-137);
+BR index lacks BR-135 / BR-136 rows (fix in docs). AG6 builder running.
+AG6 built: `ffba60f6` budget (app 764.1, mock 332.0), `d266ed50` «İş qeydinə çevir» (`PlanDrawer` `prefill`, nav state),
+«Təsirli oldu», «Təkrar lazımdır»; 19 built / 11 api-need (AN-367, BR-138; BR-135 / 136 index rows added); 12 tests red
+first; full vitest 297 / 4717. Shared change: every field-work write invalidates `['agronomy']`. Real backend: no AG6
+button reachable (both rows closed), reads 200, no writes; two logins again (390 sidebar hidden). Gate items:
+`recommendationId` on every plan line (builder choice, not checked vs prototype); repeat journal order (BR-138).
+Builders AG4 187 / AG5 151 / AG6 171 tool calls by harness count (agents self-reported 95-110). e2e by hand 42 / 42
+(`scripts/parity/ag/out/e2e-pre-gate.txt`). AG group gate round 1 running (worker-medium, brief
+`scripts/parity/gates/ag/BRIEF.md`); in parallel doc 2 Part M Agronomy (brief `scripts/parity/backend/BD2-AGRO-BRIEF.md`).
+Doc 2 Part M written `2814eb61` (11 sections: BR-128 first P1, BR-129+137 P1, BR-131+133+138 evaluation P2, BR-126/127
+P2, rest P3; BR-136 -> document 1 BR-39; OD-m-1..9; not verified: same `occurred_at` in one transaction, target name
+max length, `fact` unit shape). Pending: BRs the AG gate adds, then the backend-developer read of Parts L+M and its fixes.
+AG gate round 1 (worker-medium, ~15 min, 65 calls): fail, 1 bug / 1 risk / 6 nit / 1 q (`docs/inventory/gates/ag-group.md`).
+G-1 bug: write buttons under «Bütün bağlar» (AG1 read Q397 b backwards; OQ-2 c view only). G-2 risk: real backend
+drops structured picks silently -> new Q701 (Default a: fold into `text`). G-7 nit `?q=++`. Kept: G-3 modal px, G-5
+journal order (BR-137/138), G-6 Callout override, G-8 comma format; G-9 = Q688 rule (blank = Tövsiyəm b, Built a ->
+fix slice when the owner returns). Round 1 fix builder running.
+Round 1 fixes: `a2c4aafa` budget (app 764.4), `60755611` G-1 (`writes = farmId !== null`, new «Bütün bağlar» notice;
+ag6 T2 had used `selection: null` = first orchard, never «Bütün bağlar»), G-2 fold into `text` (target · sorts · preps ·
+method · Son tarix · note; > 200 chars blocks, backend 5..200), G-7 trimmed `q`; 190 tests green. Real backend 390 not
+reached (script clicked an aria-disabled button without `force`). Round 2 (worker-deep) running.
+Round 2 (~8 min, 46 calls): fail, R2-1 risk (folded dose rounded by `formatUpTo(dose, 2)`, 0,125 -> 0,13), R2-2 nit
+(over-200 wording). Closeout by me: `0aacb2f6` (dose as typed, T3d red -> green, 191 tests; real backend 1280 / 390 text
+«… 0,125 kq/ha …», POSTs aborted), docs `ag-group.closeout.md` Result: closed. Group AG CLOSED 2026-12-04. Gate trial
+data: AG r1 medium 1 bug + 1 risk ~15 min, r2 deep 1 NEW risk (opened by the r1 fix) ~8 min. Push running
+(`scripts/parity/ag/out/push-ag.txt`); wiki ingest agent running.
+Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
+heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
+`scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
+`b29201e2`, document 1 aligned `6e0a00ba`. Agronomy prep: map, 6 inventories, questions Q686 .. Q700, build brief.
+
+**Session 2026-12-03 late (owner away, never-stop mode).** LG1 push confirmed (`push-lg1.txt` exit 0). Servers were
+down; restarted API :5000, mock 5173, real 5180, prototype 8090. Running: LG2 builder (worker-deep,
+`scripts/parity/lg/BUILD-BRIEF.md`) and, in parallel (no `src/`), the Agronomy map AG0 (`scripts/parity/ag/MAP-BRIEF.md`
+→ `wiki/prototype/Agronomy Logic.md`). Next: full vitest after LG2, then LG3, LG4.
+AG0 done: map `80801778` (330 lines, 8 open questions Q1..Q8 in the map, slices AG1..AG6, probe wrote 2 records on
+«Demo Bağı»). Its scripts `scripts/parity/ag/*.mjs` + `out/` are uncommitted (the hook's bundle check ran against the
+LG2 builder's unfinished `src/`): commit them after LG2's budget commit. AG1..AG3 inventories running
+(`scripts/parity/ag/INVENTORY-BRIEF.md`); AG4..AG6 next.
+LG2 built: `bf4853da` budget (app 748.3 / mock 325.1 KB), `aebefe18` feature, `24ba17be` docs; 24 built / 3 api-need
+(AN-348..350 / BR-120..122); 9 tests red then green; live mock + real at 1280/390 equal except: focus return after ×
+(LG4), «KİM» dotted İ (app-wide, kept), real-backend sort 422 hides the heads (filed Q685, Default a, Tövsiyəm b). Full
+vitest after LG2: 283 files / 4554 tests exit 0 (`scripts/parity/lg/out/lg2-full-vitest.txt`). LG3 builder running.
+AG1..AG3 inventories `e84f75a7` (41 / 46 / 30 rows; 3 new unnumbered questions: footer, feed order, search in URL;
+api-needs listed in the files). For the AG3 build: the planned `toLocaleLowerCase('az')` search breaks «MONILIOZ»
+(prototype finds AQ-006): fold İ / I / ı → i on both sides instead. AG4..AG6 inventories running.
+AG4..AG6 inventories `7357a79e` (52 / 40 / 30 rows). AG question file `docs/questions/ag.md` Q686 .. Q700 + Q685
+(`docs(questions)` commit; Q688 Default a, Tövsiyəm b). AG build brief `scripts/parity/ag/BUILD-BRIEF.md` ready
+(uncommitted with the other `scripts/parity/ag/` files: commit them in a moment when no builder has `src/` open).
+LG3 built: `348eb433` budget (app 749.1), `630a4759` feature, `3086a5ae` docs; 19 built / 1 api-need (AN-351 / BR-123,
+Azerbaijani-word search) / 2 n-a; 18 tests (15 red first). LG3-18 was filed by the builder as a new question but is
+Q680: fixed in the docs commit. Full vitest after LG3: 284 files / 4572 tests exit 0. AG scripts committed
+(`chore(parity)`). LG4 builder running; LG gate round 1 brief ready `scripts/parity/gates/lg/BRIEF.md` (uncommitted).
+LG4 built: `1863a52f` budget (app 749.5 no headroom, mock 325.3), `977e3a19` feature (AuditDetail, Modal width `audit` +
+`onCloseAutoFocus`, export type `audit` under module audit Q131 b), `2f1c5f91` old export test, `42c9a9b8` docs; 27 built /
+6 api-need (AN-352, AN-353, BR-124, BR-125 new) / 5 n-a; 12 tests red first. Left: card 3 px shorter, export sends a
+reversed range (LG3 sends nothing), real-backend export 404 toast not seen live. Running: full vitest + e2e pre-gate.
+Full vitest after LG4 285 files / 4584 tests exit 0; e2e pre-gate 42 / 42 (`scripts/parity/lg/out/e2e-pre-gate.txt`).
+LG gate round 1 started 23:05 (worker-medium, `scripts/parity/gates/lg/BRIEF.md` → `docs/inventory/gates/lg-group.md`).
+In parallel: backend document 2 frame + Audit part (`scripts/parity/backend/BD2-AUDIT-BRIEF.md` →
+`docs/backend/DOC2-2026-12.md`).
+Document 2 frame + Part L Audit committed `d2e36cbb` (399 lines; BR-119 .. BR-125, AN-353 item, BR-118 left over from
+document 1; 14-row «checked» table; OD-l-1 .. OD-l-5, OD-x-1, OD-x-2). Backend-developer read running →
+`docs/backend/DOC2-2026-12.review.md`; fixes after it (and re-grep BRs after the LG gate).
+Doc 2 read: 5 blocking / 14 minor; all 19 fixed `b29201e2` (Resolution in the review; «Words» rule = backend sends
+data, Appendix A for the export words). TODO from it: (a) document 1 has 5 stale places (BR-09 audit row, FF-g-7 /
+OD-g-6 «payableNoParty», money-fields table, display strings, BR-04 → AN-353; DOC2 «Open points»): small docs fix to
+FINAL before the owner sends it; (b) frontend follow-ups the doc assumes (search words → `qModule` / `qOperation` /
+`qFrom` / `qTo` codes, finance kind words, field catalogue, money mask in mock `/audit` for readers without money,
+«10 000+» and over-cap 422, «+» after `totalAll`): a small LGF group after the LG gate.
+LG gate round 1 (23:05-23:20, worker-medium, ~15 min): fail 0 bug / 2 risk / 3 nit / 1 q. G-1 table line + CSV raw values
+(fix: `changeLine` reuses `detailParts` naming), G-2 detail card geometry (fix), G-3 z-index (fix only if audit-only),
+G-4 mock actor always Sahib + missing module writers (fix), G-5 / G-6 closeout reasons (G-6 = Q685, MORNING_QUESTIONS
+note added). Round 1 fix agent running; it writes `scripts/parity/gates/lg/BRIEF-R2.md`.
+Round 1 fixes: `518d3232` gate r1 artefacts, `705c47ed` budget (app 749.7, mock 327.1), `7c58debb` code (G-1 named
+change line shared with the detail, G-2 card frame, G-4 `src/mocks/journal.ts` journals 106 write routes with the
+writer), `daaef18d` docs + `BRIEF-R2.md`; G-3 / G-5 / G-6 kept with reasons; R1-1 .. R1-7 red then green. Full vitest
+after: 2 failed: RB-48 `financeRequestButtons` («Maaş hesabla» not found; passed at 22:55 after LG4, my probe of
+reverting the finance `http` import did not fix it) and ds2 S5 once (passed alone). Debug agent running; round 2 waits.
+Doc 1 aligned with doc 2 `6e0a00ba`; one DOC2 line (BR-124 «not edited here») fixed, uncommitted.
+
 **Group LG (Audit log) in progress: LG1 built, LG2 next (2026-12-03 ~20:40, owner away two days). NEXT SESSION STARTS
 HERE.** Done: Audit map `511eb6af`; inventories LG1 `d3b9adc3`, LG3 + LG4 `77795d6c` (LG2 in `d3b9adc3`); questions
 `docs/questions/lg.md` Q676 .. Q683 (build on Default; a blank «Cavab:» = «Tövsiyəm», where it differs from «Built» a
