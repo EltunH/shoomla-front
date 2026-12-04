@@ -26,6 +26,7 @@ import {
   resetWorkerCategories,
   seedWorkEntries,
 } from './fieldWork';
+import { seedAgroTasks } from './agroTasks';
 import { seedIrrigationLogs, seedIrrigationPlans } from './irrigation';
 import { seedFuelIssues } from './machinery';
 import {
@@ -102,6 +103,8 @@ export const db = {
   /** «Yığım bitdi» marks and harvest windows written by the sort modal (AN-141). */
   seasonMarks: seedSeasonMarks(),
   workEntries: seedWorkEntries(),
+  /** Agronomist recommendations (group AG, `agro_tasks`); state, late and counts are derived on each read. */
+  agroTasks: seedAgroTasks(seedWorkEntries()),
   /** «Suvarma & Göllər» logs (IR1, `irrigation_logs`); the work facts are `workEntries` with water. */
   irrigationLogs: seedIrrigationLogs(),
   /** «Suvarma & Göllər» schedules (IR2, `irrigation_plans`); their state is derived on each read, as the backend. */
@@ -296,6 +299,7 @@ export function resetMockDb() {
   db.maturityOverrides = seedMaturityOverrides();
   db.seasonMarks = seedSeasonMarks();
   db.workEntries = seedWorkEntries();
+  db.agroTasks = seedAgroTasks(db.workEntries);
   db.irrigationLogs = seedIrrigationLogs();
   db.irrigationPlans = seedIrrigationPlans();
   // IR3: the irrigation module writes the lakes.

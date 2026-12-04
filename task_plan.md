@@ -1071,7 +1071,8 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
 - AG0 map `wiki/prototype/Agronomy Logic.md`. Status: complete (`80801778`; scripts committed `chore(parity)`)
 - Inventories AG1 .. AG6 (`docs/inventory/drafts/ag1..ag6-*.md`). Status: complete (`e84f75a7`, `7357a79e`)
 - Questions `docs/questions/ag.md` Q686 .. Q700. Status: filed (build on Default)
-- AG1 route, nav, roles, head, empty state, list fetch, the shared `/v1/agro-tasks` mock. Status: pending
+- AG1 route, nav, roles, head, empty state, list fetch, the shared `/v1/agro-tasks` mock. Status: built 2026-12-04,
+  group gate pending (`2c5eb3bd` budget, the `feat(agronomy): AG1 …` commit after it)
 - AG2 cards. Status: pending
 - AG3 search and the observation feed. Status: pending
 - AG4 «Yeni tövsiyə» fields. Status: pending

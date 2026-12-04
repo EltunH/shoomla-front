@@ -1,6 +1,6 @@
 # Inventory: agronomy - route, nav, roles, banner, page head, list fetch, empty state, footer (group AG, slice AG1)
 
-Status: draft (inventory 2026-12-03, group AG; not built)
+Status: draft (built 2026-12-04, group AG; group gate pending)
 Scope: group AG (Aqronomluq, `/agronomy`), AG1: the route (today `ModulePlaceholderPage`: `agronomy` is not in
 `BUILT_MODULES`, `src/app/router.tsx:15-26`), the nav item, the role gates (add / execute / evaluate / read-only), the
 read-only banner, the view's own head («Açıq: N», «N gecikmiş», «+ Tövsiyə yaz»), the list read per orchard and under
@@ -217,6 +217,56 @@ diffReason, doseReason}]`, `evaluation {result, byName, at, repeatDocNo}`, `eval
 - Structured recommendation fields (AG1-28): `docNo`, `target`, `materials`, `method`, `dueDate`, `varietyIds` (map Q1, Q2).
 - The list over the caller's scope without `farmId` (AG1-24, map Q8).
 - Evaluation right and route (AG1-8, map Q5).
+
+## Build result (2026-12-04)
+
+Endings as planned: built 30, api-need 9, n-a 1, built on Q694 a 1 (AG1-38). Tests: `src/test/ag1AgronomyShell.test.tsx`
+T1 .. T9 (T1 B1-1/15, T2 B1-2/17, T3 B1-3, T4 B1-4/5, T5 B1-6..8, T6 B1-9/10, T7 B1-12/13, T8 B1-14, T9 B1-19) and
+`src/test/ag1AgroTasksMock.test.ts` M1 .. M8 (state, late, order, counts, rights, 422, 409, 404, replay, journal); all
+17 seen red first (`scripts/parity/ag/out/ag1-red.txt`), then green; full vitest after the shared mock change 290 files /
+4646 tests green (`ag1-full-vitest.txt`). Live: `scripts/parity/ag/ag1-agronomy-shell-app.mjs`, outputs
+`ag1-agronomy-shell-app-all-1280.txt`, `-all-390.txt` (mock, every role of B1-1 .. B1-10) and
+`-backend-1280.txt` (real backend, one Sahib login, 1280 then 390 in the same session).
+
+Per row:
+
+- AG1-1, AG1-3, AG1-4: live N / R lines (item 7th with `leaf`; Mühasib and Operator no item, typed `/agronomy` → their
+  landing + toast «Bu modul rolunuza açıq deyil.», no list call), T6.
+- AG1-2, AG1-10, AG1-12 .. AG1-15, AG1-20, AG1-22, AG1-25, AG1-37: T1, T5; live S: head 984×65 @266,112 with the pill
+  (prototype 984×65 @266,112), title 15px/700, sub 12px 15 high mt 2, button 119×44 13px/600 r 9 pad 10px 16px; 390 head
+  362×136 @14,111, sub 30 high, button @14,203 (prototype the same). Real backend: head 984×44 @266,112, button 1131,112;
+  390 362×107 @14,111, button 14,174 (prototype the same).
+- AG1-5, AG1-23, AG1-24: T3; live `teskilat@` «Bütün bağlar» one read per orchard (f4, f5), counts summed, button shown.
+- AG1-6, AG1-7, AG1-9, AG1-22: T5, T6; live banner 984×35 @266,106, pad 9px 12px, border `rgb(226,232,240)`, r 10, mt −6,
+  mb 14, text 12.5px `rgb(71,85,105)`, icon `eye` (390: 362×50) as the prototype; Menecer no banner, no button. The
+  execution gate reads the role rule (`OWNER`, `MANAGER` with agronomy write); the `/me` backend shape's
+  `agronomy:execution` cell is not read separately (the default matrix gives the same answer).
+- AG1-8, AG1-16, AG1-17, AG1-19, AG1-24, AG1-28 .. AG1-31: api-need AN-354 .. AN-359, BR-126 .. BR-131. The mock answers
+  `meta.openCount` / `meta.lateCount`, the row `docNo`, `dueDate`, `state`, `isLate`, `lateDays`; on the real backend
+  «Açıq: N» is the `meta.total` of a second read `status=OPEN&limit=1` (live backend: `n=2 total=2`, then `status=OPEN`
+  `total=1` → «Açıq: 1») and no pill.
+- AG1-18: T2; live pill 83×23 @266,154, 12px/700 `rgb(146,64,14)` on `rgb(255,251,235)`, border `rgb(253,230,138)`, pad
+  3px 10px, mt 6 (prototype the same).
+- AG1-21: the button is there; its click opens nothing until AG4 builds «Yeni tövsiyə».
+- AG1-26, AG1-27: T7 (500 and 403: `ErrorState` with retry, head with «Açıq: —» and the button stay).
+- AG1-32 .. AG1-36: T4; live Şamaxı / Test: block white, `1px dashed rgb(203,213,225)`, r 14, pad 30, icon `leaf` 32
+  `rgb(148,163,184)`, title 14px/700 17 high mt 8, text 12px lh 18 mt 4. There is no search box yet (AG3).
+- AG1-38: footer per Q694 a; it is one line at 1280 (984×17) and two at 390 (362×33), the prototype's longer text two /
+  four.
+- AG1-39: docW 1280 / 390 on every run.
+- AG1-40: T9; live Tab: «+ Tövsiyə yaz» → out of the view (search and card buttons come with AG3 / AG2).
+- AG1-41: n-a.
+
+Differences left: the empty block is 141 high at 1280 (prototype 145) and 159 at 390 (prototype 163): the prototype's
+inline icon line box, 4px; the footer height follows the shorter Q694 a text.
+
+Mock built for AG1 .. AG6 (`src/mocks/agroTasks.ts`, `src/mocks/handlers/agroTasks.ts`, `db.agroTasks`, journal rows
+`agronomy` `agro_task_created` / `agro_task_done` through `src/mocks/journal.ts` `WRITES`): list, create, «Görülüb» with
+the backend's rights, 422s, 404, 409 and `clientUuid` replay; seed derived from the parcels, users and work entries (f1
+one of each state, f4 25 rows with one late, f5 3, f2 / f3 empty). Not yet in the mock (later slices): `target`,
+`materials`, `method`, `varietyIds`, `links`, `fact`, `evaluation` on the answer, the structured create keys and their
+drift entries (AG4), the evaluation route (AG6), the list without `farmId`; `src/mocks/agronomy.ts` (`RECOMMENDATIONS`,
+the field-work completion's diff) still reads its own row until the seed carries materials (AG2 / AG4).
 
 ## Not verified
 

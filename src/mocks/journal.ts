@@ -116,6 +116,9 @@ export const WRITES: Record<string, readonly [string, string]> = {
   'PATCH /employees/:id': ['registry:employees', 'employee_updated'],
   'DELETE /employees/:id': ['registry:employees', 'employee_deleted'],
   'PUT /employees/:id/cash-permission': ['registry:employees', 'employee_cash_permission_changed'],
+  // Agronomy (`AGRONOMY_AUDIT_MODULE`, `AGRONOMY_OPERATION`, agronomy.constant.ts; agro-task.service.ts:87-127).
+  'POST /agro-tasks': ['agronomy', 'agro_task_created'],
+  'POST /agro-tasks/:id/done': ['agronomy', 'agro_task_done'],
   // Farm settings.
   'PATCH /farm-settings': ['settings:farm', 'farm_settings_updated'],
   'PUT /farm-settings/salary-start': ['settings:farm', 'salary_start_set'],

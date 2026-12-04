@@ -124,7 +124,7 @@ Mənbə: xəritə Q8; backend `farmId` məcburi (yoxsa 403)
 - b) həmişə hər bağa bir sorğu.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG1 2026-12-04: hər bağa bir sorğu, birləşdirilir; BR-130)
 
 Cavab:
 
@@ -140,7 +140,7 @@ Mənbə: `ag1-agronomy-shell.md` AG1-38; P:2308, P:7859-7866
 - c) alt mətn olmasın.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG1 2026-12-04: yalnız rol cümləsi, `agronomy.footer`)
 
 Cavab:
 

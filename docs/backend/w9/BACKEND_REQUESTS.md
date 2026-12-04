@@ -1397,6 +1397,69 @@ knows and shows the rest as sent (owner Q681 a).
 - Owner decision: Q681 a, rule 2026-11-30.
 - Source: `docs/inventory/drafts/lg4-audit-detail-export.md` LG4-23, AN-352.
 
+### BR-126 Agronomy: the open count without executed recommendations
+
+The «Aqronomluq» head reads «Açıq: {N}» (P:2236): the recommendations still to be carried out, open or in work; an
+executed one (its work entry done) and a closed one are out (P:11871). `GET /v1/agro-tasks` documents `meta.total` of
+`status=OPEN` as this counter (agro-task-list-query.dto.ts:9), but an OPEN row whose work entry is already done counts
+there too. Requested on the list's `meta`: `openCount`, the farm's open + in-work recommendations whatever the
+`status` / `priority` filter (or the row `state` of BR-128 with a `state` filter). The app reads `openCount` when
+present and the `status=OPEN` total until then.
+
+- Owner decision: `docs/questions/ag.md` «sual olmayanlar» (prototype features stay), rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-16, AN-354.
+
+### BR-127 Agronomy: due day and late recommendations
+
+A recommendation carries a day it must be done by; one open or in work past it is late: the head shows «{N} gecikmiş»
+(P:2236) and the card its late days (P:11831); a due of today is not late. `agro_tasks` has no due day. Requested:
+`dueDate` (date, optional) on the create and the row, the row's `isLate` and `lateDays` from the farm's day (K-16), and
+`meta.lateCount` on `GET /v1/agro-tasks`. Until then the app shows no pill and no late mark.
+
+- Owner decision: `docs/questions/ag.md` «sual olmayanlar», Q686 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-17, AG1-19, AN-355.
+
+### BR-128 Agronomy: the state from the work entries
+
+The prototype's card has four states: open, «iş qeydində» (a work entry made with «İş qeydinə çevir»), «icra olunub»
+(that entry done) and closed («görülüb») (P:11829). The backend has `status` OPEN / DONE only. Requested: the work
+entry's `recommendationId` (AN-75) and the row's derived `state` OPEN / IN_WORK / EXECUTED / DONE (cancelled entries
+do not count) with the linked entries (`id`, `docNo`, `workDate`, `status`).
+
+- Owner decision: `docs/questions/ag.md` «sual olmayanlar», Q537 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-29, AN-356.
+
+### BR-129 Agronomy: the structured recommendation and its number
+
+The prototype's recommendation names its kvartal, target, materials with dose and unit, method (spray, fertigation, root),
+due day and sorts, and carries a number «AQ-nnn», one series per organisation (P:3564-3591, P:11825-11827). The create
+takes `text`, `priority` and `parcelId` only and refuses any other key (422 «property … should not exist», live
+`ag0-backend.txt` :20); the vault gives no number (3.11.2). Requested: those fields on the create and the row, `text`
+optional when the structured fields are given (Q689 a), and `docNo`. The app sends only the backend's keys until then.
+
+- Owner decision: Q686 a, Q687 a, Q689 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-28, AN-357 (the field rules: AG4 / AG5 inventories).
+
+### BR-130 Agronomy: the list over the caller's farms
+
+«Bütün bağlar» shows every covered orchard's recommendations in one list (P:11821). `GET /v1/agro-tasks` requires
+`farmId` (403 without, live :9). Requested: the list without `farmId` over the caller's farms (or `farmId=all`, BR-05),
+in the same order, with the counts of BR-126 / BR-127 over all of them. Until then the app reads one list per orchard and
+merges them.
+
+- Owner decision: Q693 a.
+- Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-24, AN-358.
+
+### BR-131 Agronomy: the evaluation of an executed recommendation
+
+An executed recommendation is evaluated «Təsirli oldu» or «Təkrar lazımdır» by the Owner or the Agronomist (P:11837,
+P:11843-11845); «Təkrar» opens a new recommendation linked to it. The backend has no route. Requested:
+`POST /v1/agro-tasks/{id}/evaluation` `{farmId, result: EFFECTIVE | REPEAT}`, the row's `evaluation {result, byName,
+at, repeatDocNo}` and the right on the agronomy subject (Owner, Agronomist).
+
+- Owner decision: Q690 a.
+- Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-8, AN-359 (the action: AG6 inventory).
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1536,3 +1599,9 @@ them without the backend.
 | BR-123 | Audit journal search by the shown words         | Q676 a                             |
 | BR-124 | Audit journal export file                       | Q131 b, Q678 a, lg.md decision     |
 | BR-125 | Audit journal field words, units and kinds      | Q681 a, rule 2026-11-30            |
+| BR-126 | Agronomy open count without executed ones       | ag.md decisions, rule 2026-11-30   |
+| BR-127 | Agronomy due day and late recommendations       | Q686 a, rule 2026-11-30            |
+| BR-128 | Agronomy state from the work entries            | Q537 a, rule 2026-11-30            |
+| BR-129 | Agronomy structured recommendation, number      | Q686 a, Q687 a, Q689 a             |
+| BR-130 | Agronomy list over the caller's farms           | Q693 a                             |
+| BR-131 | Agronomy evaluation of an executed one          | Q690 a                             |

@@ -5657,6 +5657,17 @@
     },
     "exportTitle": "Export this tab's report as CSV"
   },
+  "agronomy": {
+    "title": "Agronomist recommendations",
+    "openCount": "Open: {{n}} — the orchard head carries them out: «Turn into a work entry» or «Done»",
+    "lateCount": "{{n}} overdue",
+    "add": "+ Write a recommendation",
+    "empty": {
+      "title": "No recommendations yet",
+      "text": "The agronomist walks the field and writes what must be done — the orchard head carries it out from here."
+    },
+    "footer": "The agronomist writes recommendations and reads the observation feed; carrying them out («Turn into a work entry» / «Done») is the orchard head's."
+  },
   "audit": {
     "subtitle": "Immutable activity trail",
     "export": "Export",

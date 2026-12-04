@@ -1,0 +1,32 @@
+import { allowsOn, isArchived, type Access, type Role } from '@/features/auth';
+
+// UX only, mirrors the backend (rbac-matrix.ts at cdf4568, live scripts/parity/ag/out/ag0-backend.txt): AGRONOMY read
+// Owner / Manager / Agronomist / Viewer; create Owner / Agronomist (the Manager does not write one, D26③); the
+// execution («İş qeydinə çevir», «Görülüb», `agronomy:execution` UPDATE) Owner / Manager; the evaluation (no backend
+// route, BR-131, owner Q690 a) Owner / Agronomist, as the prototype (P:11837). The farm's levels narrow or widen each.
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'AGRONOMIST', 'VIEWER'];
+const WRITERS: readonly Role[] = ['OWNER', 'AGRONOMIST'];
+const EXECUTORS: readonly Role[] = ['OWNER', 'MANAGER'];
+
+const rule = (write: boolean, roles: readonly Role[]) =>
+  ({ module: 'agronomy', write, roles }) as const;
+
+export function agronomyPermissions(access: Access) {
+  // The Sahib's access is one entry for every farm ('all').
+  const on = (farmId: string) =>
+    access.filter((entry) => entry.farmId === farmId || entry.farmId === 'all');
+  const anyFarm = (roles: readonly Role[]) =>
+    access.some((entry) => allowsOn(entry, rule(true, roles)));
+  // «+ Tövsiyə yaz» also under «Bütün bağlar» (Q397 b): when the role writes on one covered orchard (AG1-23).
+  const canAdd = anyFarm(WRITERS);
+  return {
+    canAdd,
+    /** The orchards whose list the screen reads under «Bütün bağlar». */
+    readsOn: (farmId: string) => on(farmId).some((entry) => allowsOn(entry, rule(false, READERS))),
+    /**
+     * The read-only banner (P:285-287): the page offers the role no write at all (no add, no execution, no evaluation:
+     * the evaluators are the writers); an archived farm's notice gives its own reason (owner decision 6a).
+     */
+    isViewOnly: !canAdd && !anyFarm(EXECUTORS) && !isArchived(access),
+  };
+}

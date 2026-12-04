@@ -19,6 +19,7 @@ const BUILT_MODULES = new Set<ModuleId>([
   'fieldWork',
   'materials',
   'finance',
+  'agronomy',
   'irrigation',
   'registry',
   'alerts',
@@ -113,6 +114,9 @@ export const routes: RouteObject[] = [
       }),
       moduleRoute('finance', MODULE_PATHS.finance, async () => {
         return (await import('@/pages/FinancePage')).FinancePage;
+      }),
+      moduleRoute('agronomy', MODULE_PATHS.agronomy, async () => {
+        return (await import('@/pages/AgronomyPage')).AgronomyPage;
       }),
       moduleRoute('irrigation', MODULE_PATHS.irrigation, async () => {
         return (await import('@/pages/IrrigationPage')).IrrigationPage;

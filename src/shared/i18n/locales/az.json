@@ -5657,6 +5657,17 @@
     },
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar"
   },
+  "agronomy": {
+    "title": "Aqronom tövsiyələri",
+    "openCount": "Açıq: {{n}} — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»",
+    "lateCount": "{{n}} gecikmiş",
+    "add": "+ Tövsiyə yaz",
+    "empty": {
+      "title": "Hələ tövsiyə yoxdur",
+      "text": "Aqronom sahəni gəzib nə edilməli olduğunu yazır — bağ rəhbəri buradan icra edir."
+    },
+    "footer": "Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ rəhbərindədir."
+  },
   "audit": {
     "subtitle": "Dəyişməz əməliyyat izi",
     "export": "İxrac",
