@@ -64,6 +64,26 @@ export const contractDrift: readonly ContractDrift[] = [
     }),
   ),
   {
+    op: 'POST /v1/agro-tasks',
+    key: 'repeatOfId',
+    kind: 'body',
+    slice: 'pending',
+    note: '«Təkrar lazımdır»: the new recommendation evaluates the old executed one in the same write, 409 when it is evaluated meanwhile (AG6, owner Q690 a, AN-367), sent to the mock only: BR-138',
+  },
+  {
+    op: 'POST /v1/agro-tasks/{id}/evaluation',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Təsirli oldu» of an executed recommendation by the Owner or the Agronomist, its journal row; the buttons show only on an executed row, which the real backend never sends (AG6, owner Q690 a, AN-367): BR-131',
+  },
+  {
+    op: 'POST /v1/work-entries',
+    key: 'recommendationId',
+    kind: 'body',
+    slice: 'pending',
+    note: 'a plan line made with «İş qeydinə çevir» names its recommendation, so the recommendation’s state and links follow (AG6, `entries[].recommendationId`, AN-75), sent to the mock only: BR-128',
+  },
+  {
     op: 'GET /v1/audit',
     key: 'sort',
     kind: 'query',

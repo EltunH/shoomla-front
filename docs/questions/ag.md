@@ -90,7 +90,9 @@ Mənbə: xəritə Q5; P:11843-11845
 - b) çıxar.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: a qismən (AG2 2026-12-04: «Nəticə: …» sətri, «İcradan N gün keçib», düymələr Sahib / Aqronom üçün görünür; əməl AG6-da; BR-131, BR-133)
+- Built: a (AG2 2026-12-04: «Nəticə: …» sətri, «İcradan N gün keçib», düymələr Sahib / Aqronom üçün görünür; AG6
+  2026-12-04: «Təsirli oldu» nəticəni yazır, «Təkrar lazımdır» doldurulmuş «Yeni tövsiyə» açır və onun yazılışı köhnəni
+  qiymətləndirir; yalnız mock-da, real backend-də icra olunmuş sətir gəlmir; BR-131, BR-133, BR-138)
 
 Cavab:
 
@@ -103,7 +105,8 @@ Mənbə: xəritə Q6 (canlı: prototipdə heç biri bağlamır)
 - Tövsiyəm: a (yarımçıq forma təsadüfən itmir; Audit Q679 ilə eyni) [Subyektiv].
 - Default: a
 - Built: a (AG4 2026-12-04: «Yeni tövsiyə» Escape və kənara kliklə bağlanmır; AG5 2026-12-04: «Tövsiyə görülüb?» də
-  bağlanmır; qalan modallar AG6-da)
+  bağlanmır; AG6 2026-12-04: «Təkrar» forması da bağlanmır, «Təsirli oldu»nun modalı yoxdur; «İş qeydinə çevir»in
+  açdığı sahə işi paneli sahə işlərinin öz davranışındadır)
 
 Cavab:
 
@@ -228,6 +231,6 @@ Mənbə: `ag6-agronomy-worklog-eval.md` AG6-26
 - b) qeyd boş qalsın.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG6 2026-12-04: nömrəsiz tövsiyənin təkrarında Qeyd «Təkrar: {GG.AA.İİİİ} tövsiyəsi», `agronomy.repeat.noteNoNumber`)
 
 Cavab:

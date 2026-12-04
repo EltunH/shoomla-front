@@ -110,6 +110,8 @@ const planBody = z.object({
           parcelId: z.string(),
           taskTypeId: z.string(),
           planText: z.string().optional(),
+          // Mock only (AN-75, BR-128): the recommendation the line is planned from (contractDrift).
+          recommendationId: z.string().optional(),
           varietyId: z.string().optional(),
           varietyIds: z.array(z.string()).min(2).optional(),
           rowRanges: z
@@ -172,6 +174,7 @@ function planOf(body: PlanBody, request: Request) {
       varietyKey: line.varietyId === undefined ? 'varietyIds' : 'varietyId',
       rowRanges: line.rowRanges ?? null,
       planText: line.planText ?? '',
+      recommendationId: line.recommendationId,
       machineId: line.machineId,
       implementId: line.implementId,
       driverId: line.driverId,
@@ -1879,6 +1882,15 @@ export const fieldWorkHandlers = [
     });
     db.createdByClient.set(clientUuid, planId);
     db.workEntries = [...db.workEntries, ...created];
+    // Mock only (AN-75, BR-128): a line planned with «İş qeydinə çevir» names its recommendation of the same farm; the
+    // recommendation's state and links derive from it.
+    for (const [index, line] of plan.entries.entries()) {
+      const recommendation = db.agroTasks.find(
+        (item) => item.id === line.recommendationId && item.farmId === plan.farmId,
+      );
+      const entry = created[index];
+      if (recommendation && entry) recommendation.entryIds.push(entry.id);
+    }
     // R-62 (Z-26 b): the rows planned inside a completed spray's re-entry wait; amber only, the plan is written.
     const reiWarnings = created.flatMap((entry) => {
       const wait = reEntryOf(

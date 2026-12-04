@@ -1529,6 +1529,21 @@ unit), `method`, `dueDate`, `varietyIds`; the rows of one save in one transactio
 - Owner decision: Q686 a, Q699 a, rule 2026-11-30.
 - Source: `docs/inventory/drafts/ag5-agronomy-save-done.md` AG5-3, AG5-21, AG5-22, AN-366.
 
+### BR-138 Agronomy: the repeat in one write and the evaluation journal rows
+
+«Təkrar lazımdır» opens «Yeni tövsiyə» prefilled from the executed recommendation; its save writes the new one and
+evaluates the old one «təkrar lazımdır → {new AQ}» (P:11845, P:11925-11926); İmtina writes nothing (P:11919).
+«Təsirli oldu» writes the evaluation at once (P:11844). Each evaluation adds the journal row «nəticə · {AQ} · {target
+or text} → {result}» (the repeat's: «→ təkrar lazımdır ({new AQ})»), newest first before the «hədəf siyahısı» and
+«tövsiyə» rows of the same save. The backend has no evaluation (BR-131) and the create refuses any unknown key (422).
+Requested with BR-131: `repeatOfId` on `POST /v1/agro-tasks`, which sets the old row's `evaluation {result: REPEAT,
+byName, at, repeatDocNo}` in the same transaction and answers 409 when the old one is already evaluated or not
+executed (nothing written); an `agro_task_evaluated` journal operation for both. The app sends `repeatOfId` to the mock
+only until then.
+
+- Owner decision: Q690 a, Q700 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag6-agronomy-worklog-eval.md` AG6-19, AG6-28, AG6-30, AN-367.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1677,4 +1692,7 @@ them without the backend.
 | BR-132 | Agronomy fact of an executed recommendation     | ag.md decisions, rule 2026-11-30   |
 | BR-133 | Agronomy evaluation due days                    | Q690 a                             |
 | BR-134 | Agronomy list order (late, state, day)          | ag.md decisions                    |
+| BR-135 | Agronomy target list of the organisation        | Q686 a, Q699 a, rule 2026-11-30    |
+| BR-136 | Agronomy planted varieties for the Agronomist   | Q686 a, LND-27                     |
 | BR-137 | Agronomy create checks and journal rows         | Q686 a, Q699 a                     |
+| BR-138 | Agronomy repeat in one write, evaluation rows   | Q690 a, Q700 a                     |

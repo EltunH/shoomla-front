@@ -1,10 +1,17 @@
 import { Check, ClipboardList } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useWriteErrorText } from '@/features/farm-scope';
+import type { PlanPrefill } from '@/features/field-work';
+import { isApiError } from '@/shared/api';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatUpTo } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
-import { Button } from '@/shared/ui';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, toast } from '@/shared/ui';
+import { useEvaluateAgroTask } from '../api/agronomyApi';
 import type { AgroTask, DoseUnit } from '../schemas';
 import { DoneDialog } from './DoneDialog';
 import { useParcelPlace } from './useParcelPlace';
@@ -31,11 +38,15 @@ type Props = {
   task: AgroTask;
   farmName: string;
   canExecute: boolean;
+  /** The field-work plan right on the card's orchard: the drawer «İş qeydinə çevir» opens saves a plan (AG6-16). */
+  canPlan: boolean;
   canEvaluate: boolean;
   /** The trimmed, folded search text; '' shows the card. */
   query: string;
   /** Whether the card holds the query (the view's no-hit line). */
   onMatch: (id: string, hit: boolean) => void;
+  /** «Təkrar lazımdır»: the view opens «Yeni tövsiyə» prefilled from it (AG6-23). */
+  onRepeat: (task: AgroTask) => void;
 };
 
 /** Milli units with up to two decimals and the unit («1 L», «400 ml/100L»). */
@@ -45,13 +56,27 @@ const milli = (value: number, unit: string) => `${formatUpTo(value / 1000, 2)} $
  * One recommendation (P:2256-2297, P:11849-11870, map §5 «Card»): the number, the chips, the meta line, the structured
  * part, the late line, the text, the linked work, the fact, the result, the evaluation block, the execution buttons and
  * the closed line. Every value comes from the row; a key the backend does not send yet shows «—» or nothing (BR-127 ..
- * BR-133). «Görülüb» opens its modal (AG5); the other buttons' actions come with AG6.
+ * BR-133). «Görülüb» opens its modal (AG5); «İş qeydinə çevir» the field-work plan drawer, «Təsirli oldu» writes the
+ * evaluation, «Təkrar lazımdır» asks the view for the prefilled form (AG6).
  */
-export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, onMatch }: Props) {
+export function AgronomyCard({
+  task,
+  farmName,
+  canExecute,
+  canPlan,
+  canEvaluate,
+  query,
+  onMatch,
+  onRepeat,
+}: Props) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const place = useParcelPlace(task.farmId, task.parcelId);
   // «Tövsiyə görülüb?» of this card (AG5).
   const [asking, setAsking] = useState(false);
+  const evaluateTask = useEvaluateAgroTask();
+  const evaluating = useInFlight();
+  const writeErrorText = useWriteErrorText();
 
   // The real backend has `status` only (BR-128): OPEN / DONE name the same chip.
   const state = task.state ?? task.status;
@@ -147,6 +172,47 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, o
   const executable = (state === 'OPEN' || state === 'IN_WORK') && canExecute;
   const evaluable = state === 'EXECUTED' && !evaluation && canEvaluate;
   const dueDays = task.evaluationDueDays ?? 0;
+
+  // «İş qeydinə çevir» (map §8, P:11860-11865): nothing is written; the plan drawer opens on the card's orchard with its
+  // kvartal, the task by the method (fertigation is the «Fertiqasiya» task, owner Q537 a), the sorts and the plan text.
+  const toWork = () => {
+    const parts = structured
+      ? [task.target, materialsText, methodText, task.text].filter(Boolean).join(' · ')
+      : task.text;
+    const openPlan: PlanPrefill = {
+      recommendationId: task.id,
+      farmId: task.farmId,
+      parcelId: task.parcelId,
+      taskKey: structured ? (task.method === 'FERTIGATION' ? 'FERTIGATION' : 'SPRAYING') : null,
+      varietyIds: (task.varieties ?? []).map((item) => item.id),
+      planText:
+        structured && task.docNo
+          ? t('agronomy.toWork.planTextStructured', { no: task.docNo, parts })
+          : t('agronomy.toWork.planText', { text: parts }),
+    };
+    void navigate(MODULE_PATHS.fieldWork, { state: { openPlan } });
+  };
+  // «Təsirli oldu» (map §9, P:11844): one write, no confirm; a 409 / 404 means someone evaluated or removed it meanwhile.
+  const evaluate = () => {
+    evaluating.run(() =>
+      evaluateTask.mutateAsync(task).then(
+        () => {
+          toast.success(
+            task.docNo
+              ? t('agronomy.toast.evaluated', { no: task.docNo })
+              : t('agronomy.toast.evaluatedNoNumber'),
+          );
+        },
+        (error: unknown) => {
+          toast.error(
+            isApiError(error) && (error.status === 409 || error.status === 404)
+              ? t('agronomy.evaluation.stale')
+              : writeErrorText(error),
+          );
+        },
+      ),
+    );
+  };
   if (!hit) return null;
 
   return (
@@ -253,7 +319,12 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, o
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" className={cn(ACTION, GREEN_ACTION)}>
+            <Button
+              variant="secondary"
+              className={cn(ACTION, GREEN_ACTION)}
+              loading={evaluating.pending}
+              onClick={evaluate}
+            >
               {t('agronomy.card.effective')}
             </Button>
             <Button
@@ -262,6 +333,8 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, o
                 ACTION,
                 'border-warning-border bg-warning-tint font-bold text-warning-strong',
               )}
+              disabled={evaluating.pending}
+              onClick={() => onRepeat(task)}
             >
               {t('agronomy.card.repeat')}
             </Button>
@@ -270,8 +343,8 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, o
       )}
       {executable && (
         <div className="flex flex-wrap gap-2">
-          {state === 'OPEN' && (
-            <Button variant="secondary" className={cn(ACTION, GREEN_ACTION)}>
+          {state === 'OPEN' && canPlan && (
+            <Button variant="secondary" className={cn(ACTION, GREEN_ACTION)} onClick={toWork}>
               <ClipboardList aria-hidden className="size-3.5" />
               {t('agronomy.card.toWork')}
             </Button>

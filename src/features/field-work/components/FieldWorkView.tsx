@@ -37,6 +37,17 @@ const attendanceArrivalSchema = z.object({
  * The navigation state of a dashboard signal (DS2): S3 opens the journal with the «Norma altı» status
  * (`fwStatusFilter '__norm'`, P:14375), S5 the tabel on the backend's month (`davAy`, P:14377; null: this month).
  */
+/** The navigation state of «İş qeydinə çevir» (agronomy AG6, map §8): the plan drawer opens prefilled. */
+const planArrivalSchema = z.object({
+  openPlan: z.object({
+    recommendationId: z.string(),
+    farmId: z.string(),
+    parcelId: z.string().nullable(),
+    taskKey: z.string().nullable(),
+    varietyIds: z.array(z.string()),
+    planText: z.string(),
+  }),
+});
 const signalArrivalSchema = z.union([
   z.object({ journalStatus: z.literal('BELOW_NORM') }),
   z.object({ attendanceMonth: z.string().nullable() }),
@@ -421,6 +432,14 @@ export function FieldWorkView() {
     );
     void navigate({ search: location.search }, { replace: true, state: null });
   }, [arrivalStatus, arrivalMonth, location.search, navigate, setJournalView]);
+  // «İş qeydinə çevir» (AG6): the drawer on the card's orchard, also under «Bütün bağlar» (the header stays); read once.
+  const [planFrom, setPlanFrom] = useState(
+    () => planArrivalSchema.safeParse(location.state).data?.openPlan ?? null,
+  );
+  const hasPlanArrival = planArrivalSchema.safeParse(location.state).success;
+  useEffect(() => {
+    if (hasPlanArrival) void navigate({ search: location.search }, { replace: true, state: null });
+  }, [hasPlanArrival, location.search, navigate]);
   const canPlan = permissions.canPlan;
   // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
   const isViewOnly =
@@ -507,6 +526,9 @@ export function FieldWorkView() {
           onPlanClose={() => setPlanOpen(false)}
         />
       }
+      {planFrom && (
+        <PlanDrawer farmId={planFrom.farmId} prefill={planFrom} onClose={() => setPlanFrom(null)} />
+      )}
       {isImportOpen && farmId && (
         <JournalImportDialog farmId={farmId} onClose={() => setImportOpen(false)} />
       )}

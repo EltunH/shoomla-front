@@ -1082,7 +1082,8 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
   `feat(agronomy): AG4 …` commit after it)
 - AG5 validation, save, «Görülüb». Status: built 2026-12-04, group gate pending (`c6919263` budget and the
   `feat(agronomy): AG5 …` commit after it)
-- AG6 «İş qeydinə çevir» and evaluation. Status: pending
+- AG6 «İş qeydinə çevir» and evaluation. Status: built 2026-12-04, group gate pending (`ffba60f6` budget and the
+  `feat(agronomy): AG6 …` commit after it)
 - Group gate, push, wiki ingest; backend document 2 Part M Agronomy. Status: pending
 - Build brief `scripts/parity/ag/BUILD-BRIEF.md`.
 

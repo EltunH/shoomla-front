@@ -5743,7 +5743,20 @@
     "toast": {
       "created": "Recommendation written — {{no}}",
       "createdNoNumber": "Recommendation written",
-      "done": "Recommendation closed"
+      "done": "Recommendation closed",
+      "evaluated": "Result recorded — {{no}}",
+      "evaluatedNoNumber": "Result recorded"
+    },
+    "evaluation": {
+      "stale": "The result of this recommendation is already recorded."
+    },
+    "toWork": {
+      "planText": "Agronomist recommendation: {{text}}",
+      "planTextStructured": "Agronomist recommendation {{no}}: {{parts}}"
+    },
+    "repeat": {
+      "note": "Repeat: {{no}}",
+      "noteNoNumber": "Repeat: recommendation of {{date}}"
     },
     "done": {
       "title": "Recommendation done?",

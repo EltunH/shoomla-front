@@ -119,9 +119,19 @@ export type AgroTaskCreate = {
   method?: NonNullable<AgroTask['method']>;
   dueDate?: string;
   varietyIds?: string[];
+  /** «Təkrar lazımdır» (AG6): the executed recommendation the save evaluates (BR-138, mock only). */
+  repeatOf?: Pick<AgroTask, 'id' | 'farmId'>;
 };
 
-function create({ clientUuid, farmId, parcelId, text, priority, ...structured }: AgroTaskCreate) {
+function create({
+  clientUuid,
+  farmId,
+  parcelId,
+  text,
+  priority,
+  repeatOf,
+  ...structured
+}: AgroTaskCreate) {
   return apiRequest('/agro-tasks', agroTaskSchema, {
     method: 'POST',
     body: {
@@ -130,10 +140,19 @@ function create({ clientUuid, farmId, parcelId, text, priority, ...structured }:
       parcelId,
       text,
       priority,
-      ...(env.isApiMocking ? structured : {}),
+      ...(env.isApiMocking
+        ? { ...structured, ...(repeatOf ? { repeatOfId: repeatOf.id } : {}) }
+        : {}),
     },
   });
 }
+
+/** `POST /v1/agro-tasks/{id}/evaluation` «Təsirli oldu» (BR-131, owner Q690 a; the mock only). */
+const evaluate = (task: Pick<AgroTask, 'id' | 'farmId'>) =>
+  apiRequest(`/agro-tasks/${task.id}/evaluation`, agroTaskSchema, {
+    method: 'POST',
+    body: { farmId: task.farmId, result: 'EFFECTIVE' },
+  });
 
 /** `POST /v1/agro-tasks/{id}/done` (200); a blank note is left out. */
 const done = (task: Pick<AgroTask, 'id' | 'farmId'>, doneNote: string) =>
@@ -142,9 +161,12 @@ const done = (task: Pick<AgroTask, 'id' | 'farmId'>, doneNote: string) =>
     body: { farmId: task.farmId, ...(doneNote ? { doneNote } : {}) },
   });
 
-export const agronomyApi = { list, feed, preparations, targets, create, done };
+export const agronomyApi = { list, feed, preparations, targets, create, done, evaluate };
 
-/** The save of «Yeni tövsiyə»: its orchard's list and the target list read again (a new «Başqa» target). */
+/**
+ * The save of «Yeni tövsiyə»: its orchard's list and the target list read again (a new «Başqa» target); a repeat's old
+ * orchard too, also after a 409 (someone evaluated it meanwhile).
+ */
 export function useCreateAgroTask() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -154,6 +176,19 @@ export function useCreateAgroTask() {
         queryClient.invalidateQueries({ queryKey: agronomyKeys.list(body.farmId) }),
         queryClient.invalidateQueries({ queryKey: agronomyKeys.targets }),
       ]),
+    onSettled: (_task, _error, body) =>
+      body.repeatOf &&
+      queryClient.invalidateQueries({ queryKey: agronomyKeys.list(body.repeatOf.farmId) }),
+  });
+}
+
+/** «Təsirli oldu»: the card's orchard read again, whatever the answer (a 409 / 404 means the list is stale). */
+export function useEvaluateAgroTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: evaluate,
+    onSettled: (_answer, _error, task) =>
+      queryClient.invalidateQueries({ queryKey: agronomyKeys.list(task.farmId) }),
   });
 }
 

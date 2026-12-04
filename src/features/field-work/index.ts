@@ -1,4 +1,5 @@
 export { FieldWorkEntryDetail, FieldWorkView } from './components/FieldWorkView';
+export type { PlanPrefill } from './components/PlanDrawer';
 export { fieldWorkPermissions } from './permissions';
 export {
   useEmployeesQuery,

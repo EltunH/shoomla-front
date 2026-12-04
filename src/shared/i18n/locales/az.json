@@ -5743,7 +5743,20 @@
     "toast": {
       "created": "Tövsiyə yazıldı — {{no}}",
       "createdNoNumber": "Tövsiyə yazıldı",
-      "done": "Tövsiyə bağlandı"
+      "done": "Tövsiyə bağlandı",
+      "evaluated": "Nəticə yazıldı — {{no}}",
+      "evaluatedNoNumber": "Nəticə yazıldı"
+    },
+    "evaluation": {
+      "stale": "Bu tövsiyənin nəticəsi artıq yazılıb."
+    },
+    "toWork": {
+      "planText": "Aqronom tövsiyəsi: {{text}}",
+      "planTextStructured": "Aqronom tövsiyəsi {{no}}: {{parts}}"
+    },
+    "repeat": {
+      "note": "Təkrar: {{no}}",
+      "noteNoNumber": "Təkrar: {{date}} tövsiyəsi"
     },
     "done": {
       "title": "Tövsiyə görülüb?",

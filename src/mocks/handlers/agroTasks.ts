@@ -25,7 +25,8 @@ import { guard, userFromRequest } from '../session';
 // «Aqronomluq» of the mock backend (group AG), as backend `main` cdf4568 answers it (`src/modules/agronomy/`, live
 // scripts/parity/ag/out/ag0-backend.txt): the list of one farm, the create and «Görülüb». Rights are the backend's
 // (rbac-matrix.ts: AGRONOMY read Owner / Manager / Agronomist / Viewer, create Owner / Agronomist; EXECUTION update
-// Owner / Manager), narrowed or widened by the farm's levels as every guarded route (session.ts `guard`). The answer
+// Owner / Manager), narrowed or widened by the farm's levels as every guarded route (session.ts `guard`); the
+// evaluation (BR-131, mock only) Owner / Agronomist, as the create. The answer
 // carries the mock-only extensions the screen reads (BR-126 .. BR-133): `docNo`, the structured fields, `dueDate`,
 // `state`, `isLate`, `lateDays`, `links`, `fact`, `evaluation`, `evaluationDueDays`, and `meta.openCount` /
 // `meta.lateCount`.
@@ -96,6 +97,27 @@ const invalid = (field: string, constraint: string) =>
   apiError(422, 'VALIDATION', 'Validation failed', {
     details: [{ field, constraints: { [constraint]: `${field} is not valid` } }],
   });
+
+/** The evaluation and its journal row «nəticə» (AG6-19, AG6-30; the backend is asked for both, BR-131). */
+function evaluate(
+  record: AgroTaskRecord,
+  result: 'EFFECTIVE' | 'REPEAT',
+  user: ReturnType<typeof userFromRequest>,
+  repeatId: string | null,
+) {
+  const now = new Date().toISOString();
+  record.evaluation = { result, byId: user?.id ?? null, at: now, repeatId };
+  record.updatedAt = now;
+  if (!user) return;
+  logAudit(user, {
+    sourceModule: 'agronomy',
+    operation: 'agro_task_evaluated',
+    farmId: record.farmId,
+    sourceEntityId: record.id,
+    docNo: record.docNo,
+    diff: [{ field: 'evaluation', old: null, new: result }],
+  });
+}
 
 const oneOf = <T extends string>(values: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (values as readonly string[]).includes(value);
@@ -196,6 +218,16 @@ export const agroTasksHandlers = [
     const user = userFromRequest(request);
     // One series per organisation (BR-129): the caller's orchards are its organisation's.
     const farms = new Set(user?.farms.map((farm) => farm.id));
+    // Mock only (AG6, BR-131): «Təkrar lazımdır» saves the new one and evaluates the old one in one write; the old one
+    // must still be executed and not evaluated (409 otherwise, nothing written).
+    const repeatOf =
+      body.repeatOfId === undefined
+        ? null
+        : db.agroTasks.find((item) => item.id === body.repeatOfId && farms.has(item.farmId));
+    if (repeatOf === undefined) return apiError(404, 'NOT_FOUND', 'Recommendation not found');
+    if (repeatOf && (repeatOf.evaluation || stateOf(repeatOf, db.workEntries) !== 'EXECUTED')) {
+      return apiError(409, 'STALE_UPDATE', 'The recommendation is already evaluated');
+    }
     const highest = Math.max(
       0,
       ...db.agroTasks
@@ -249,7 +281,26 @@ export const agroTasksHandlers = [
       evaluation: null,
     };
     db.agroTasks.push(record);
+    if (repeatOf) evaluate(repeatOf, 'REPEAT', user, record.id);
     return ok(answerOf(record), 201);
+  }),
+
+  // Mock only (BR-131, owner Q690 a): «Təsirli oldu» of an executed recommendation by the Owner or the Agronomist; a
+  // second evaluation, or one of a recommendation not executed, is a 409. «Təkrar lazımdır» goes with the create.
+  http.post(`${v1}/agro-tasks/:id/evaluation`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS, module);
+    if (denied) return denied;
+    const body = (await request.json()) as { farmId?: unknown; result?: unknown };
+    if (body.result !== 'EFFECTIVE') return invalid('result', 'isEnum');
+    const record = db.agroTasks.find(
+      (item) => item.id === params.id && item.farmId === body.farmId,
+    );
+    if (!record) return apiError(404, 'NOT_FOUND', 'Recommendation not found');
+    if (record.evaluation || stateOf(record, db.workEntries) !== 'EXECUTED') {
+      return apiError(409, 'STALE_UPDATE', 'The recommendation is already evaluated');
+    }
+    evaluate(record, 'EFFECTIVE', userFromRequest(request), null);
+    return ok(answerOf(record));
   }),
 
   http.post(`${v1}/agro-tasks/:id/done`, async ({ request, params }) => {

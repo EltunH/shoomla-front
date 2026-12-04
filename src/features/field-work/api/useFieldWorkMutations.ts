@@ -36,6 +36,9 @@ function useInvalidateFarm(farmId: string) {
       // «Bütün bağlar» detail reads the parcel under the organisation key.
       queryClient.invalidateQueries({ queryKey: landKeys.parcels(farmId) }),
       queryClient.invalidateQueries({ queryKey: landKeys.org() }),
+      // A recommendation's state follows the lines made from it (AG6, BR-128): `agronomyKeys.all` (agronomy reads
+      // field work, so the key is written here, not imported).
+      queryClient.invalidateQueries({ queryKey: ['agronomy'] }),
     ]);
 }
 

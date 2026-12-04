@@ -26,6 +26,7 @@ import {
 } from '@/features/farm-scope';
 import { catalogPermissions, NewWorkerDialog, TaskTypeFormDialog } from '@/features/registry';
 import { isApiError } from '@/shared/api';
+import { env } from '@/shared/config/env';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -57,9 +58,23 @@ import { isDecimal, planFormSchema } from '../schemas';
 import type { PlanDayOver, PlanFormValues, PlanRequest, TaskType, WorkPlan } from '../types';
 import { MachineFields } from './MachineFields';
 
+/** «İş qeydinə çevir» (agronomy AG6, map §8): the recommendation the drawer plans and its first line. */
+export type PlanPrefill = {
+  recommendationId: string;
+  farmId: string;
+  /** Null: the whole orchard, the drawer's first kvartal. */
+  parcelId: string | null;
+  /** The task type's `systemKey` (SPRAYING / FERTIGATION); null: no task. */
+  taskKey: string | null;
+  varietyIds: string[];
+  planText: string;
+};
+
 type PlanDrawerProps = {
   /** The header orchard: the drawer opens on it; «Bağ» may pick another of the user's orchards. */
   farmId: string;
+  /** Opened from a recommendation card: its line on its own orchard (another «Bağ» starts empty). */
+  prefill?: PlanPrefill;
   onClose: () => void;
 };
 
@@ -85,6 +100,7 @@ const planDefaults = (
   meId: string,
   lookups: FieldWorkLookups | null,
   kept: Pick<PlanFormValues, 'date' | 'payMode'>,
+  prefill?: PlanPrefill,
 ): PlanFormValues => ({
   farmId,
   payMode: kept.payMode,
@@ -104,7 +120,19 @@ const planDefaults = (
       staffIds: [],
     },
   ],
-  lines: [emptyLine(lookups?.parcels[0]?.id ?? '')],
+  lines: [
+    prefill?.farmId === farmId
+      ? {
+          ...emptyLine(prefill.parcelId ?? lookups?.parcels[0]?.id ?? ''),
+          taskTypeId:
+            (prefill.taskKey &&
+              lookups?.taskTypes.find((item) => item.systemKey === prefill.taskKey)?.id) ||
+            '',
+          varietyIds: prefill.varietyIds,
+          planText: prefill.planText,
+        }
+      : emptyLine(lookups?.parcels[0]?.id ?? ''),
+  ],
 });
 
 // The attendance gate's answers (`3.6.5-N2`, BE work-plan.service.ts:409-428): no record (`field: businessDate`), more
@@ -255,7 +283,7 @@ function toRequest(
  * F1 «Yeni əməliyyat» (FIELD_WORK_SPEC 3.1), iteration 1. Head count, line totals, day wage and per-parcel share come
  * from `POST /v1/work-entries/preview` (AN-52); nothing is summed here.
  */
-export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
+export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
   // «Bağ» picks the orchard the plan is for (P:5216, audit FW-22): everything below reads the chosen one (P:14122).
   const [farmId, setFarmId] = useState(entryFarmId);
@@ -320,14 +348,21 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
 
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
-    defaultValues: planDefaults(farmId, lookups.me.id, lookups, { date: today, payMode: 'DAILY' }),
+    defaultValues: planDefaults(
+      farmId,
+      lookups.me.id,
+      lookups,
+      { date: today, payMode: 'DAILY' },
+      prefill,
+    ),
   });
   // Another orchard: its kvartal, machines, drivers, categories and staff are its own (3.10-registry.md:18, OQ-10 a),
-  // so the lines start again from its defaults (owner Q396 a). Once more when its catalogues have loaded.
-  const refill = useRef(false);
+  // so the lines start again from its defaults (owner Q396 a). Once more when its catalogues have loaded; a drawer
+  // opened from a recommendation on arrival waits for them too (AG6).
+  const refill = useRef(prefill !== undefined && lookups.isPending);
   const resetToFarm = (next: string, loaded: FieldWorkLookups | null) => {
     const { date, payMode } = form.getValues();
-    form.reset(planDefaults(next, lookups.me.id, loaded, { date, payMode }));
+    form.reset(planDefaults(next, lookups.me.id, loaded, { date, payMode }, prefill));
   };
   const refillLoaded = useEffectEvent(() => resetToFarm(farmId, lookups));
   const isLoaded = !lookups.isPending;
@@ -657,9 +692,17 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
       return;
     }
     const body = toRequest(farmId, formValues, canSetRate, lookups.taskType);
+    // Mock only (AN-75, BR-128): the lines planned from a recommendation name it; the real work plan refuses the key.
+    const recommendationId =
+      env.isApiMocking && prefill?.farmId === farmId ? prefill.recommendationId : null;
     return create.mutateAsync(
       {
         ...body,
+        ...(recommendationId
+          ? {
+              entries: body.entries.map((entry) => Object.assign(entry, { recommendationId })),
+            }
+          : {}),
         clientUuid,
         // Sent only at the save: typing the reason does not refetch the preview.
         // A typed reason always goes: the backend keeps it only with a day-over (P:14207); the box may be waiting for

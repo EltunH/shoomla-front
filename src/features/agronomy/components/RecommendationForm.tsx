@@ -11,8 +11,9 @@ import {
   useActiveParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
-import { isFieldRefusal } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { formatDate } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -90,32 +91,57 @@ type Props = {
   onClose: () => void;
   /** Focus back on the page's «+ Tövsiyə yaz» (the dialog has no Radix trigger to return to). */
   onCloseAutoFocus: (event: Event) => void;
+  /** «Təkrar lazımdır» (AG6, P:11845): the executed recommendation the form starts from and its save evaluates. */
+  repeatOf?: AgroTask | null;
 };
 
 /**
  * «Yeni tövsiyə» (P:3560-3599, map §6): the form's fields, their options, defaults, prefill and the way a field clears
- * another. Mounted per open, so İmtina and a new open start fresh (P:11919). The validation line, the save, its toast and
- * the refused fields (AG5); the journal rows are the backend's.
+ * another. Mounted per open, so İmtina and a new open start fresh (P:11919): İmtina also drops a pending repeat. The
+ * validation line, the save, its toast and the refused fields (AG5); the journal rows are the backend's. A repeat starts
+ * from the old one: orchard, kvartal, sorts, target, preparations, method (none: «çiləmə»), «vacib», «Təkrar: {AQ}».
  */
 export function RecommendationForm({
   farms,
   farmId: initialFarmId,
   onClose,
   onCloseAutoFocus,
+  repeatOf = null,
 }: Props) {
   const { t } = useTranslation();
   const [farmId, setFarmId] = useState(initialFarmId);
-  const [parcelId, setParcelId] = useState('');
-  const [varietyIds, setVarietyIds] = useState<string[]>([]);
+  const [parcelId, setParcelId] = useState(repeatOf?.parcelId ?? '');
+  const [varietyIds, setVarietyIds] = useState<string[]>(() =>
+    (repeatOf?.varieties ?? []).map((item) => item.id),
+  );
   const [sortsOpen, setSortsOpen] = useState(false);
+  // The repeat's target waits for the list: a list name, else «Başqa» with it (P:11845).
+  const [pendingTarget, setPendingTarget] = useState(repeatOf?.target ?? null);
   const [target, setTarget] = useState('');
   const [other, setOther] = useState('');
-  const [rows, setRows] = useState<Row[]>(() => [emptyRow()]);
-  const [method, setMethod] = useState<Method | null>('SPRAY');
+  const [rows, setRows] = useState<Row[]>(() =>
+    repeatOf?.materials?.length
+      ? repeatOf.materials.map((line) => ({
+          key: (lastRowKey += 1),
+          materialId: line.materialId,
+          // Back to the typed text the dose box parses («1,5»); none: an empty box.
+          dose: line.dose === null ? '' : String(line.dose).replace('.', ','),
+          unit: line.doseUnit,
+        }))
+      : [emptyRow()],
+  );
+  const [method, setMethod] = useState<Method | null>(repeatOf?.method ?? 'SPRAY');
   // A form default, not a business figure: the day + 5 (P:11917).
   const [due, setDue] = useState(() => addDaysIso(todayIso(), 5));
-  const [priority, setPriority] = useState<Priority>('NORMAL');
-  const [note, setNote] = useState('');
+  const [priority, setPriority] = useState<Priority>(repeatOf ? 'IMPORTANT' : 'NORMAL');
+  // Without a number (the real backend, Q687) the old one's date names it (owner Q700 a).
+  const [note, setNote] = useState(() =>
+    !repeatOf
+      ? ''
+      : repeatOf.docNo
+        ? t('agronomy.repeat.note', { no: repeatOf.docNo })
+        : t('agronomy.repeat.noteNoNumber', { date: formatDate(repeatOf.taskDate) }),
+  );
   // The backend's refusal of a field (422): the Kvartal or the Qeyd field shows it until the next save.
   const [refused, setRefused] = useState<{ parcelId?: string; text?: string }>({});
   // One retry key per open form: a retry after a failed answer returns the record it made (P:11927, B5-10).
@@ -132,6 +158,12 @@ export function RecommendationForm({
   const preparations = usePreparations(farmId);
   const targets = useAgroTargets();
   const preps = preparations.data ?? [];
+  if (pendingTarget !== null && targets.data) {
+    const listed = targets.data.find((item) => nameKey(item.name) === nameKey(pendingTarget));
+    setPendingTarget(null);
+    setTarget(listed ? listed.name : OTHER);
+    if (!listed) setOther(pendingTarget);
+  }
   const sortLabelId = useId();
   const prepLabelId = useId();
   const methodLabelId = useId();
@@ -190,6 +222,7 @@ export function RecommendationForm({
           ...(method ? { method } : {}),
           ...(due ? { dueDate: due } : {}),
           ...(sorts ? { varietyIds } : {}),
+          ...(repeatOf ? { repeatOf } : {}),
         })
         .then(
           (task) => {
@@ -201,7 +234,10 @@ export function RecommendationForm({
             onClose();
           },
           (error: unknown) => {
-            if (isFieldRefusal(error) && error.field === 'parcelId')
+            // The old one was evaluated or removed meanwhile: nothing was made, the form stays (B6-15).
+            if (repeatOf && isApiError(error) && (error.status === 409 || error.status === 404))
+              toast.error(t('agronomy.evaluation.stale'));
+            else if (isFieldRefusal(error) && error.field === 'parcelId')
               setRefused({ parcelId: t('agronomy.form.parcelGone', term) });
             else if (isFieldRefusal(error) && error.field === 'text')
               setRefused({ text: t('agronomy.form.textInvalid') });

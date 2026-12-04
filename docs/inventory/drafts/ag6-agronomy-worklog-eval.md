@@ -1,6 +1,6 @@
 # Inventory: agronomy - «İş qeydinə çevir» and the evaluation «Təsirli oldu» / «Təkrar lazımdır» (group AG, slice AG6)
 
-Status: draft (inventory 2026-12-03, group AG; not built)
+Status: draft (built 2026-12-04, group AG; group gate pending)
 Scope: group AG, AG6: what «İş qeydinə çevir» opens and prefills in the field-work plan drawer, what it writes (only
 the saved work line's link), the card after the line is saved; «Təsirli oldu» (write, toast, journal) and «Təkrar
 lazımdır» (the prefilled «Yeni tövsiyə», its İmtina, its save with the evaluation of the old recommendation and the
@@ -143,6 +143,54 @@ byName, at, repeatDocNo}` on the row, its journal operation, rights OWNER + AGRO
 - Repeat in one write (AG6-28, AG6-30): `repeatOfId` on create.
 - AN-75 extended (AG6-13): `recommendationId` on the plan entry and the work entry, so the row's state and links follow.
 - Sorts and structured plan text read the structured fields (AG6-6, AG6-8, AG6-23, AG6-24): AG1's structured need.
+
+## Endings (built 2026-12-04)
+
+Tests: `src/test/ag6AgronomyWorkEval.test.tsx` T1 .. T7b (12, all seen red before the code on 2026-12-04; T3 guards
+today's page-button line: its red run failed only on its own wrong button name, it was not rerun before the code). Live:
+`scripts/parity/ag/ag6-agronomy-worklog-eval-app.mjs`, outputs `scripts/parity/ag/out/ag6-agronomy-worklog-eval-app-all-1280.txt`,
+`-all-390.txt`, `-backend-1280.txt` (its 390 step failed on the script's hidden-sidebar link) and `-backend-390.txt`
+(the phone part again, a second Sahib login): no AG6 button on the real backend (its two rows are closed, none
+executed), 200 reads, no write, no contract or parse error; full vitest `scripts/parity/ag/out/ag6-full-vitest.txt`
+(297 files, 4717 tests passed). At 390 the buttons are 146×44 / 98×44 and 98×44 / 122×44, the drawer 390 wide.
+
+| row    | ending   | evidence                                                                                                                                                       |
+| ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AG6-1  | built    | T1; live M 1280 «B6-1 page /field-work h1 Sahə işləri», drawer «Yeni əməliyyat»                                                                                |
+| AG6-2  | built    | T2; live M 1280 «A switcher: Bütün bağlar», drawer farm f1, «A switcher after: Bütün bağlar»                                                                   |
+| AG6-3  | built    | the drawer's own date (body `businessDate` today, live M 1280 B6-3 writes)                                                                                     |
+| AG6-4  | built    | T1 (a kvartal on the whole-orchard one), T1b f1k1; live «kvartal Alma bağı · 1-ci kvartal»                                                                     |
+| AG6-5  | built    | T1 (no task), T1b SPRAYING, T1c FERTIGATION; live «task Dərmanlama» / «Fertiqasiya» / ''                                                                       |
+| AG6-6  | api-need | T1b `varietyId`, T1c `varietyIds` (mock keys, AN-357 / BR-129); live body `varietyIds [golden, fuji]`                                                          |
+| AG6-7  | built    | T1; live «Aqronom tövsiyəsi: Yarpaq biti çoxalıb, çiləmə lazımdır»                                                                                             |
+| AG6-8  | api-need | T1b, T1c (mock `docNo` and structured keys); live «Aqronom tövsiyəsi AQ-008: Qidalanma çatışmazlığı · Karbamid 50 kq/ha · fertiqasiya · Təkrar: AQ-007»        |
+| AG6-9  | built    | the drawer's defaults; live body `wc-f1-hemyeli` 4 MALE, responsible `u-owner`                                                                                 |
+| AG6-10 | built    | T2 (no request); live «B6-5 AQ-003 after close … açıq … [İş qeydinə çevir, Görülüb]»                                                                           |
+| AG6-11 | built    | the field-work drawer as built (not changed by AG6)                                                                                                            |
+| AG6-12 | built    | the field-work 422 `3.6.5-N2` (existing tests in `fieldWork.test.tsx` FW-12)                                                                                   |
+| AG6-13 | api-need | T1c (`recommendationId` in the body, record IN_WORK); live «AQ-008 … iş qeydində … İş qeydində: Sİ-037 · 04.12.2026 …», buttons «Görülüb» only; AN-367, BR-128 |
+| AG6-14 | built    | T3, T3b (no key from the page button, nor on the real backend)                                                                                                 |
+| AG6-15 | built    | live «Açıq: 5» before and after the saved line, «1 gecikmiş» unchanged                                                                                         |
+| AG6-16 | built    | live R aqronom «AQ-005: Təsirli oldu, Təkrar lazımdır» (no «İş qeydinə çevir»), menecer «İş qeydinə çevir, Görülüb»; `canPlan` from the field-work plan right  |
+| AG6-17 | api-need | T4; live E3 «200 POST /v1/agro-tasks/ag-f1-4/evaluation {farmId, result EFFECTIVE}», no button after; BR-131, AN-367                                           |
+| AG6-18 | api-need | T4; live E3 toast «Nəticə yazıldı — AQ-005» (without the number on a row without one)                                                                          |
+| AG6-19 | api-need | mock `agro_task_evaluated` journal row (handler `evaluate`); BR-138                                                                                            |
+| AG6-20 | built    | T4 (double click: one body, the button disabled); live E3 one write for a double click                                                                         |
+| AG6-21 | built    | T5 (403, 500 the write error; 409 the stale toast and a re-read)                                                                                               |
+| AG6-22 | built    | the card's `farmId` in the body (T4)                                                                                                                           |
+| AG6-23 | api-need | T6 AQ-005; live E1 AQ-093 form (f1, f1k1, target, Topaz 40 ml/100L, «fertiqasiya» pressed)                                                                     |
+| AG6-24 | api-need | T6 AQ-091 «Başqa» + «Xüsusi zərər», dose '', ml/100L, «çiləmə»; live J1 the same                                                                               |
+| AG6-25 | built    | T6 text-only (kvartal kept, target '', one empty row, L/ha); live J2                                                                                           |
+| AG6-26 | built    | T6 «vacib», «Təkrar: AQ-005», due today + 5; without a number «Təkrar: {date} tövsiyəsi» (owner Q700 a)                                                        |
+| AG6-27 | built    | T7 (İmtina, then a plain save: no `repeatOfId`, the old one not evaluated); live E1 writes without `repeatOfId`                                                |
+| AG6-28 | api-need | T7 (one POST with `repeatOfId` for a double click, the edits kept), T7b (409 keeps the form); live E2 «Tövsiyə yazıldı — AQ-095»; BR-138                       |
+| AG6-29 | built    | T7 «Nəticə: təkrar lazımdır → AQ-…»; live E2 old card without buttons, head «Açıq: 7»                                                                          |
+| AG6-30 | api-need | BR-138; the mock writes «hədəf siyahısı», «nəticə», then the wrapper's «tövsiyə» (newest first: tövsiyə, nəticə, hədəf), not the prototype's order             |
+
+Deviations from the plan above: the seed has no new rows (tests and the live run add the executed text-only and the
+not-listed-target records), so the AG1 .. AG5 counts stay; the plan line link goes on every line of the drawer's plan,
+not only the first (the prototype's choice not verified); the evaluation route takes `EFFECTIVE` only, the repeat goes
+with the create (`repeatOfId`).
 
 ## Not verified
 

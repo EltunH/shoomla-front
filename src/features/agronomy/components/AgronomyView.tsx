@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { accessOf, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { fieldWorkPermissions } from '@/features/field-work';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { Button, Callout, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useAgronomyLists } from '../api/agronomyApi';
 import { agronomyPermissions } from '../permissions';
+import type { AgroTask } from '../schemas';
 import { AgronomyCard } from './AgronomyCard';
 import { ObservationFeed } from './ObservationFeed';
 import { RecommendationForm } from './RecommendationForm';
@@ -24,9 +26,11 @@ export function AgronomyView() {
   const { canAdd, canEvaluate, canExecute, isViewOnly, readsOn } = agronomyPermissions(useAccess());
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id).filter(readsOn);
   // «Bağ» of the form: every orchard of the user the role writes on, whatever the header shows (AG4-10).
-  const { canAddOn } = agronomyPermissions(accessOf(useCurrentUser(), null));
+  const user = useCurrentUser();
+  const { canAddOn } = agronomyPermissions(accessOf(user, null));
   const writable = farms.filter((farm) => canAddOn(farm.id));
-  const [adding, setAdding] = useState(false);
+  // The open «Yeni tövsiyə»: a plain one, or the repeat of an executed one («Təkrar lazımdır», AG6).
+  const [adding, setAdding] = useState<{ repeatOf: AgroTask | null } | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const list = useAgronomyLists(farmIds);
   const late = list.lateCount ?? 0;
@@ -87,7 +91,7 @@ export function AgronomyView() {
           <Button
             ref={addButton}
             className="min-h-11 px-4 py-2.5 text-[13px]"
-            onClick={() => setAdding(true)}
+            onClick={() => setAdding({ repeatOf: null })}
           >
             {t('agronomy.add')}
           </Button>
@@ -96,9 +100,14 @@ export function AgronomyView() {
       {adding && writable[0] && (
         <RecommendationForm
           farms={writable}
-          // The orchard on screen; under «Bütün bağlar» the first one (P:11917).
-          farmId={writable.find((farm) => farm.id === farmId)?.id ?? writable[0].id}
-          onClose={() => setAdding(false)}
+          // The repeat's own orchard; else the orchard on screen, under «Bütün bağlar» the first one (P:11917).
+          farmId={
+            adding.repeatOf?.farmId ??
+            writable.find((farm) => farm.id === farmId)?.id ??
+            writable[0].id
+          }
+          repeatOf={adding.repeatOf}
+          onClose={() => setAdding(null)}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             addButton.current?.focus();
@@ -158,9 +167,11 @@ export function AgronomyView() {
                 task={item}
                 farmName={farms.find((farm) => farm.id === item.farmId)?.name ?? '—'}
                 canExecute={canExecute(item.farmId)}
+                canPlan={fieldWorkPermissions(accessOf(user, item.farmId)).canPlan}
                 canEvaluate={canEvaluate(item.farmId)}
                 query={query}
                 onMatch={onMatch}
+                onRepeat={(repeatOf) => setAdding({ repeatOf })}
               />
             ))}
           </ul>
