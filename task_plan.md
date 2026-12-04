@@ -219,7 +219,7 @@ sub-phase, each with green `npm run verify`, `/code-review` high on multi-file c
 
 ## Phase 16 - Materials & Stock module (Materiallar & Anbar)
 
-Status: in_progress (owner 2026-10-29: «davam edək» on the recommendation Materials first, MVP-1, feeds Finance)
+Status: complete (backlog audit 2026-12-04 row 1: 16a-16i done; iteration 3 = spec §8.3 built as S3 B9a, B9b, B10a, B11a .. B11e2b; gate BG5 closeout `134f3253`) (owner 2026-10-29: «davam edək» on the recommendation Materials first, MVP-1, feeds Finance)
 
 Owner rule: prototype features, backend figures (missing backend parts mocked, listed as API needs). One commit per
 sub-phase with green `npm run verify`, `/code-review` high on multi-file changes, prototype check at 1280 / 390, wiki
@@ -244,11 +244,11 @@ ingest after each.
   button «Transfer» live, e2e transfer. Ported from the cloud branch `claude/materials-16h` onto Finance.
 - 16i (done 2026-10-30): beh on credit purchases (AN-83) and cash-permitted payers (AN-91). Ported from
   `claude/materials-16i`; the beh is now a real `ÖD-` receipt in `db.payments` (kassa and supplier debt follow).
-- Iteration 2 done. Left: the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3.
+- Iteration 2 done. Left: the V2 machinery mirror behind the Texnika / Aqreqat cards (no slot in the spec); iteration 3 = spec 8.3. Status: done (backlog 2026-12-04 row 2: machine mirror S3 B10b 2026-11-11; §8.3 see the phase status).
 
 ## Phase 17 - Finance module (Maliyyə)
 
-Status: in_progress (owner 2026-10-30, «Düzgün struktur nədisə onla davam edək»: Finance before Materials 16h / 16i.
+Status: complete (backlog audit 2026-12-04 row 3: 17a .. 17r-4 done, 17s superseded; gate BG6 closeout `134f3253`) (owner 2026-10-30, «Düzgün struktur nədisə onla davam edək»: Finance before Materials 16h / 16i.
 Why: purchases, stocktake shortages and wages already write finance events; 16h transfer and 16i beh have no backend
 (AN-86, AN-83) and would be mock-only. 16h / 16i stay pending in Phase 16.)
 
@@ -284,7 +284,7 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17l-1 (done 2026-10-30, 0c60ac4): Maya season line, fruit and kvartal tables (AN-123). Left: 17l-2 Xərc-izahat, 17l-3 attention list and forecast.
 - 17l-2 (done 2026-10-30, e9e427e): Xərc-izahat (AN-124). Left: 17l-3 attention list and forecast.
 - 17l-3 (done 2026-10-30, 5a66efd): Maya attention and forecast (AN-125). Maya tab done.
-- 17m (done 2026-10-30, 50a9562): salary F10 (AN-126). Left for later: start-month confirm, «Bu gün» pending rows (AN-109).
+- 17m (done 2026-10-30, 50a9562): salary F10 (AN-126). Left for later: start-month confirm, «Bu gün» pending rows (AN-109). Status of the leftovers: done (`7b8bd69d` S3 B2 Kassa pending salaries; RS4b `2f1ff5c` salary start month).
 - 17n (done 2026-11-02, 5f84e1a): period lock F9 + one 423 R-52 mapper (`useWriteErrorText`); open items mocked (AN-107).
 - 17o-1 (done 2026-11-02, 014a088): kassa count F8 (AN-101 mocked).
 - 17o-2 (done 2026-11-02, 7fa662b): inter-farm debts + «Qaytar» (AN-102 mocked).
@@ -301,8 +301,8 @@ Why: purchases, stocktake shortages and wages already write finance events; 16h 
 - 17r-2 (done 2026-11-03): «Yeni saxlama lotu» (own harvest / purchase with payment, free remainder, warn days).
 - 17r-3a (done 2026-11-03): Yekunlaşdır / Yenidən aç (Sahib, auto Ziyan row, R-42).
 - 17r-3b (done 2026-11-03): «Lota bağla» in the Məsrəf drawer (R-41a) + «+ Xərc əlavə et» from the lot card.
-- 17r-4 (pending): sale «Lotdan götür» (`lotTake`, R-43) + lot rows on the load card.
-- Next after 17r: 17s export / date edit; iteration 2 (mocked) 17o kassa
+- 17r-4 (done: S3 B8a `6b8ca986` + `e2352797`, `07f0dbe0`; S3 B8b `40ebaf6a` + `9f53606a`, `369f8d57`): sale «Lotdan götür» (`lotTake`, R-43) + lot rows on the load card.
+- Next after 17r (17s superseded: date edit FC1 `571724a`, exports FC3 `6dba261` + `26cb335`, forecast 17l-3 `5a66efd`): 17s export / date edit; iteration 2 (mocked) 17o kassa
   count + inter-farm, 17p Ziyan, 17q Göndərmələr, 17r Saxlama lotları, 17s export / date edit / forecast (spec 8).
 
 ## Phase P - Process guards so builds match the prototype (owner 2026-11-03)
@@ -328,7 +328,7 @@ else.
 
 ## Phase A - Full audit of built modules against the prototype (owner 2026-11-03)
 
-Status: in_progress (owner answered OQ-1..OQ-13 on 2026-11-03, see `docs/OWNER_QUESTIONS_2026-11-03.md`; A3 next)
+Status: complete except M-7 (blocked on backend AN-149, owner Q63 b) (backlog audit 2026-12-04 row 7: A0-A2 and every A3 slice complete) (owner answered OQ-1..OQ-13 on 2026-11-03, see `docs/OWNER_QUESTIONS_2026-11-03.md`; A3 next)
 
 Owner: after the lot mistake (claimed «no demo lots» without opening the prototype; the owner's data has LT-001,
 LT-007, LT-008) everything built so far is suspect. Audit against `sources/agri FMS.dc.html` (29.10 copy = what the
@@ -346,7 +346,7 @@ the owner reviews the report.
   plus every «default applied» / «kept» decision re-checked against the source. Report `audit/<area>.md` in the
   scratchpad with file:line + P:line evidence and severity (bug / risk / nit / q).
 - A2 (complete): merged report `docs/AUDIT_2026-11-03.md` (groups A frontend now 26, B backend 80, C owner 53, D nits 82; checked by script: every finding once).
-- A3 (pending): fixes in owner-approved order, each with verify.
+- A3 (superseded: split into A3-PL, A3-sys, A3-PLL, A3-PD, A3-SZ, A3-PR, A3-rest below): fixes in owner-approved order, each with verify.
 - A3-PL (complete 2026-11-04, 7e99525): Əkmələr parcel panel + loss dialog, inventories `docs/inventory/plantings-parcel-panel.md`
   and `plantings-loss-dialog.md` (moved out of drafts). OQ-1 a: every «(to fix)» row is built against the MSW mock,
   each new figure with its AN in `docs/API_NEEDS.md`; OQ-14 a Sil with ConfirmDialog; OQ-15 tons from 1 000 kq;
@@ -381,7 +381,7 @@ the owner reviews the report.
   - L3 (complete 2026-11-04) row trees line, maturity chip, yield, empty row chip, search (case, «əkmə yoxdur»), empty text.
     Verify: tests from the table, live both sides, «Bütün bağlar».
   - L4 (complete 2026-11-05: round 1 fail, fixes with tests, OQ-27 b / OQ-28 a / OQ-29 a, round 2 fail, closeout) own edge run, gate round 1, fix or closeout, verify, commit, wiki ingest, push.
-- A3-PD (in_progress 2026-11-05, D1 + D2 done, D3 next; OQ-17 a): Əkmələr planting drawer (P:4987-5144, logic P:13267-13549), in slices.
+- A3-PD (complete: D1 `481a7f2`, D2 `14a1edf`, D3 `88080f9`, D4 `59f64e6`, D5 `555a875`; OQ-17 a): Əkmələr planting drawer (P:4987-5144, logic P:13267-13549), in slices.
   OQ-30 a (draft kept, never from an edit), OQ-31 (place read-only on edit, research in OWNER_QUESTIONS), OQ-32 a
   (Escape closes the list, then the drawer). Scripts `scripts/parity/a3-pd/`.
   - D1 (complete 2026-11-05: gate 2 rounds + closeout G-17) frame + place fields (Bağ, Kvartal, Hara əkilib, Məhsul, Sort, «Digər sort…», entries, draft),
@@ -390,7 +390,7 @@ the owner reviews the report.
   - D2 (complete 2026-11-05: gate 2 rounds + closeout G-15) mode cards + «Canlı hesablama» + NEW sapling stock (AN-26, AN-32), inventory
     `docs/inventory/plantings-drawer-calc.md`. D3-D5 scope:
     `docs/inventory/drafts/plantings-drawer-next.md`.
-  - D2b (pending, first task of the next session, owner 2026-11-05) prototype logic map
+  - D2b (done 2026-11-05, see the next line; first task of the next session, owner 2026-11-05) prototype logic map
     `wiki/prototype/Planting Drawer Logic.md` (P:5019-5128, P:13288-13545): complete enough that D3-D5 never re-read
     the prototype code. Verify: every D3-D5 element of `docs/inventory/drafts/plantings-drawer-next.md` is in the map
     with its P:line.
@@ -398,10 +398,10 @@ the owner reviews the report.
   - D5 (complete 2026-11-06, `555a875`, gate 2 rounds + closeout G-10) date / age / lifespan, geometry box, save gate, save.
   - D4 (complete 2026-11-05, `59f64e6`, gate round 2 pass) pre-save banners.
   - D3 (complete 2026-11-05, `88080f9`, gate 2 rounds + closeout, OQ-34 a) row ranges, per-range «sort/tarix fərqləndir», strip (P:5020-5061, PL-33).
-  - D4 (pending) pre-save banners + live calc via preview (P:5062-5135, AN-26, PL-34).
-  - D5 (pending) date / age / lifespan, old-date warning, geometry, save state and save (P:5119-5128, P:13427, PL-05).
+  - D4 (superseded: duplicate of the complete D4 above) pre-save banners + live calc via preview (P:5062-5135, AN-26, PL-34).
+  - D5 (superseded: duplicate of the complete D5 above) date / age / lifespan, old-date warning, geometry, save state and save (P:5119-5128, P:13427, PL-05).
 - Verify: every finding has prototype and code evidence; no claim without a tool result.
-- A3-SZ (in_progress 2026-11-06; OQ-17 a): the season dialogs, from `wiki/prototype/Season Dialogs Logic.md`
+- A3-SZ (complete: S1 `c61ebc2`, S2 gate round 2 pass, S3 `63a03f4`, A3-PR D `291eabc`, R `42539d1`, V; OQ-17 a): the season dialogs, from `wiki/prototype/Season Dialogs Logic.md`
   (`35643e5`, live-checked). Scripts `scripts/parity/a3-sz/`.
   - S1 (complete 2026-11-06, `c61ebc2`, gate 2 rounds + closeout) «Sezonu bağla» with the checks on open (AN-140, PL-06..PL-09, PL-39).
   - Paused 2026-11-06 for Phase M (maps first, owner).
@@ -413,7 +413,7 @@ the owner reviews the report.
     - D (complete 2026-11-07, `291eabc`, gate 2 rounds + closeout) delete confirm content.
     - R (complete 2026-11-07, `42539d1`, gate round 2 pass) replant; land row-detail entry deferred (Q57 / OQ-36).
     - V (complete 2026-11-07, gate 2 rounds + closeout) loss void dialog (PL-25, AN-38, Q58 / OQ-37).
-- A3-rest (pending, planned 2026-11-07 after A3-PR): the 19 group A rows still open (status scan 2026-11-07: closed
+- A3-rest (complete except M-7, blocked on backend AN-149 / owner Q63 b; G-7 = owner Q68 a; planned 2026-11-07 after A3-PR): the 19 group A rows still open (status scan 2026-11-07: closed
   LND-02, PL-01..PL-06; nothing partly). Each as a slice from its map (`wiki/prototype/*Logic.md`), behaviour table,
   red tests, own live run, gate (max 2 rounds + closeout). Order = audit §7:
   1. Wrong figures / data loss: FW-07 fertigation fact (complete 2026-11-08, `0207ef5`, gate 2 rounds + closeout), FW-02 + FW-03 journal fact cell (complete 2026-11-08) (harvest split,
@@ -435,11 +435,11 @@ the owner reviews the report.
 
 ## Phase S - Stabilise 2026-11-07/08 work, then owner answers, then audit group B (owner 2026-11-08)
 
-Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUESTIONS.md` «Owner answers 2026-11-08»;
+Status: complete (backlog audit 2026-12-04 rows 15-18: S1, S2, S4 complete 2026-11-09; S3 superseded by groups FC / LF / AU, gates BG1-BG6) (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUESTIONS.md` «Owner answers 2026-11-08»;
 «tövsiyə etdiyin kimi işə başla»: stabilise first, then the answer changes, then group B)
 
 1. S1 regression: full `npm run e2e`; a live pass over every slice of 2026-11-07/08 at 1280 and 390 with the saved
-   `scripts/parity/` scripts; each difference fixed with a red/green test. Status: in_progress (e2e: 3 stale specs ×
+   `scripts/parity/` scripts; each difference fixed with a red/green test. Status: complete 2026-11-09 (see the end of this item) (e2e: 3 stale specs ×
    2 viewports fixed 2026-11-08, app behaviour unchanged; flaky unit tests under load: three full runs gave 4, 2 and
    0 failures, each set different, all green alone: plantingDrawer, attendance, plantingDrawerRanges, registry R1;
    cause found: the first lazy-route heading passed the 3 s `asyncUtilTimeout` on a busy machine (3.5 s, 5.3 s);
@@ -459,7 +459,7 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    re-enables after the answer (success or error); never two requests from one button. Plan: list every request
    button of the app first (inventory), then one shared `Button` loading mode (spinner, `disabled`, `aria-busy`) and
    a synchronous in-flight guard, then move every button onto it, each with a red/green test (double click on a slow
-   clock) and a live check; gate. Done before S3. Status: in_progress. Done: base `dce4afb` (`Button loading`, `src/shared/lib/useInFlight.ts`, ConfirmDialog
+   clock) and a live check; gate. Done before S3. Status: complete 2026-11-09 (gate `docs/inventory/gates/request-buttons.md` round 2 pass). Done: base `dce4afb` (`Button loading`, `src/shared/lib/useInFlight.ts`, ConfirmDialog
    uses both; tests `src/shared/ui/requestButton.test.tsx`). Inventory `docs/inventory/drafts/request-buttons.md` (61
    rows RB-1..RB-61, guard and gap per row). Next: move every row onto `useInFlight` + `loading`, module by module
    (registry → auth → land → materials → plantings → field-work → finance), each with a slow-clock double-click test seen
@@ -471,7 +471,7 @@ Status: in_progress (owner 2026-11-08 answered Q25-Q69 and N1-N6, `MORNING_QUEST
    the guard reopens at once; four rows mint a new `clientUuid` per call (RB-6, RB-18, RB-31, RB-32).
 4. S3 group B (`docs/inventory/drafts/A4-group-b-status.md`): B0 AN rows, then B1.., with N2 a (registry import /
    export on the mock), N3 a (bell hidden, check the prototype matrix first), N4 a (live trees next to capacity), N5 a
-   (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: in_progress (started 2026-11-09)
+   (term per farm), N6 a (M-04 / FW-14 imports on the mock); N1 a waits for Phase SA. Status: superseded (B0 .. B20 done; the 2026-11-19 scan `A4-open-2026-11-19.md` moved the rest into groups FC / LF / AU, gated in BG1-BG6) (started 2026-11-09)
    Done through B10 (2026-11-11, `a58ee33`). B11 Tara (M-02, AN-90; owner Q49 a, maps `wiki/prototype/Materials Tara
 Logic.md`, `Materials Tara Modals Logic.md`), one inventory + gate per slice:
    - B11a model, mock seed, segment «Tara», intro / empty, «Tara növləri» table (Logic §1-§6, §9). Status: complete (`docs/inventory/materials-tara-types.md`)
@@ -682,7 +682,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      Step 1 (inventories + live runs): complete (session 38, `a6fdfad`; element rows RC1 63, RC2 28, RC3 38, RC4 35,
      RC5 55, RC6 43, RC7 48; 73 open questions). RC0: complete (`fd3503d` per-language lazy chunks, entry 229.2 → 110.9
      KB gzip; `e8ded67` entry limit 125). Step 2 question file `docs/questions/registry-catalog-rc.md` (Q197 split
-     proposal RC-A = RC1-RC4 / RC-B = RC5-RC7, Q198 ..): in_progress, owner answers pending (Q198 .. Q277, Q180, Q181).
+     proposal RC-A = RC1-RC4 / RC-B = RC5-RC7, Q198 ..): superseded (`docs/questions/open-2026-11-23.md:10` empty answer = recommendation accepted; owner answers 2026-11-30 Phase OA; RC gated BG1a, closeout `950367ad`) (Q198 .. Q277, Q180, Q181).
      Step 3 build on the recommendations while answers are pending (owner 2026-11-18): RC1 `5ad5e9d`, RC2 `f9776f6`,
      RC3 `542e273` + fixes `1253cad` / `e0cdcda`, RC4 `2e2862c`, RC5 `7d79a3e` (RC1-RC5 tests 192/192); owner stopped
      after RC5, then (owner: never stop until «dayan», build on recommendations) RC6 `d2f1cc0` (+ Q275 a `62aba18`,
@@ -718,7 +718,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      (`dfba61a`), RS1b built (`f478ced`), RS2a built (`3dc31a9`), RS2b built (`17273f7`), RS3a kassa modal built
      (`90ab49c`); RS-B: RS3a users built (`99c3182` budget, `3ea9e16`), RS3b role matrix built (`d1747b9`, read-only,
      editor «tezliklə» / deferred by owner Dəq 5 a), RS4a settings tab built (`cde0198` budget, `1d2136f`), RS4b pay
-     settings + salary start month built (`2f1ff5c`). All eight RS slices built; Status: gate pending the owner's
+     settings + salary start month built (`2f1ff5c`). All eight RS slices built; Status: done (gate `bg1b-registry-people.md` + closeout `59908e26`); was: gate pending the owner's
      answers (Q300 .. Q344, Q348 .. Q360). Build status per row in each draft's «Build» section; AN-245 .. AN-273,
      Q348 .. Q360. Pre-gate reader checks 2026-11-19: three defects fixed test-first (`f0edf06` attendance keeps
      leavers, `038dc39` kassa / payment payers need the kassa permission R-53, `e32de2f` complete wage payer), full
@@ -736,7 +736,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      cells, LT-002 seed 1 500 kq), FC5 built (`5521bf8`, F-9 red margin, F-13, F-14, M-21, Y-6, F2-03, F2-09; F-6 /
      C-2 / C-3 as built by Q376 a / Q377 a / Q378 a; D-18 wiki fixed). All five FC slices built; new question Q384;
      not pushed. Next: the owner's answers to Q371 .. Q378 and Q379 .. Q384, then the one group gate (not run).
-     Status: in_progress.
+     Status: done (gate `bg6-finance.md` + closeout `134f3253`).
    - Group LF (land, field-work and materials leftovers, 2026-11-19): LF1 LND-13 terminology toggle, LF2 LND-11 live
      trees, LF3 FW-15 / FW-16 / FW-20, LF4 FW-22, LF5 M-10 / M-11 / M-12 / M-17. Step 1 inventories + prototype live
      runs (`docs/inventory/drafts/*-lf*.md`, `scripts/parity/s3-lf/`) and step 2 question file
@@ -749,7 +749,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      AN-277, Q398 a, Q399 a, Q400 a, new Q406). All five LF slices built. LF6 built (`13b2903`, pre-gate reader
      item 4: «Bütün bağlar» Sahə işləri view only, no row «Tamamla» / cancel, no water / PHI write, no «Davamiyyət yaz»,
      the notice; Q407 b). Next: the owner's answers to Q391 .. Q407, then the one group gate (not run).
-     Status: in_progress.
+     Status: done (gates `bg3-land-plantings.md` round 2 pass `3303f0bf`, `bg4-field-work-irrigation.closeout.md`, `bg5-materials-tara.closeout.md`).
    - Group AU (registry parties leftovers, farm switcher, auth / shell, 2026-11-19): AU1 AR-07 / AR-08, AU2 AR-12 ..
      AR-15, AU3 AR-19 / AR-01 form, AU4 AR-25 / AR-26, AU5 AR-17. Step 1 drafts + prototype live runs
      (`docs/inventory/drafts/*-au[1-5].md`, `scripts/parity/s3-au/`, `63733b1`) and step 2 question file
@@ -760,7 +760,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      AN-155; Q423 a .. Q427 a), AU4 built (`bf65487`, forgot from the login e-mail, deactivated text after the right
      password, generic text for the rest; AN-279; Q428 a .. Q431 a); AN numbers in code `4d58c69`. New questions Q435
      (built a), Q436 (not built). AU5 (global search) later with its own group and gate (Q421 b). Next: the owner's
-     answers to Q421 .. Q436, then the one group gate AU1 .. AU4 (not run). Status: in_progress.
+     answers to Q421 .. Q436, then the one group gate AU1 .. AU4 (not run). Status: done (gate `bg2-auth-shell-settings.closeout.md` `a4d6b600`; AU5 gate `au5-global-search.md` round 2 pass `4eba44ab`).
 
    - Group BW (backend alignment, 2026-11-19; owner answers `docs/questions/backend-w9.md`, reports
      `docs/backend/w9/`): slices that need no further owner answer, one commit each, test-first, own live run:
@@ -778,7 +778,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      «Müzakirə» section), Z-20 owner notice UI, irrigation module (Z-25 b, needs a logic map), AU pre-gate reader checks.
      Progress: BW0 built (`0dafe8d`, 72 requests); BW1 built (`06ec792`, Z-18 note on nine forms, new Q462); BW2 reader
      map `docs/inventory/drafts/bw2-readers.md`; BW2a field work built (`ed82fe4`, AN-280, names on the record);
-     BW2b plantings + land built (`60bc400`, Q463 new); drafts BW3 / BW4 / BW5 in `docs/inventory/drafts/`, questions Q464 .. Q472. BW3a (`9dee912`), BW5 (`23e173c`), BW4 (`e750c82`), BW7 (`fd2fde3`) built; BW6 draft ready (Q473 .. Q477); BW3b waits on Q467 or its defaults. No gate. Status: in_progress.
+     BW2b plantings + land built (`60bc400`, Q463 new); drafts BW3 / BW4 / BW5 in `docs/inventory/drafts/`, questions Q464 .. Q472. BW3a (`9dee912`), BW5 (`23e173c`), BW4 (`e750c82`), BW7 (`fd2fde3`) built; BW6 draft ready (Q473 .. Q477); BW3b waits on Q467 or its defaults. No gate. Status: done (BW8h2 `53dfa23f`, BW8h6 / group closed `7a0791f0`, BW8j9 / group closed `6ffc9ef1`; gates BG1-BG6).
      Progress 2026-11-21: BW8a .. BW8d built (drafts in `docs/inventory/drafts/bw8*.md`); role editor RE1 .. RE5 built
      (`docs/inventory/drafts/registry-role-editor-re.md`); BW8e1 .. BW8e4 built (group done); BW8f1 .. BW8f4 built (group done); BW8g1 .. g5 built (group done 2026-11-22); BW8h1 built, BW8h2 next; was: BW8g4
      next; then BW8g5, BW8h1 .. h6, BW8j1 .. j9 (BW8i: no drift), then ONE BW group gate with RC / RS / FC / LF / AU.
@@ -792,8 +792,8 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - OA0 docs: BR updates for Q543 (tara deposit, BR-50), Q548 (beh on a credit purchase: `BACKEND_REQUESTS.md:805`
   said «the frontend hides the field», now the backend must add `advance`), Q585 b (stock line carries its category,
   BR-56), and the recommendations re-checked under the new rule (open questions whose «Tövsiyəm» hid or deferred a
-  front feature). Status: in_progress
-- OA1 Q472 b: «Subicarə» counterparty label «İcarəyə verən» (same landowner list). Status: pending
+  front feature). Status: done (`BACKEND_REQUESTS.md:599` BR-50, `:663` BR-56, `:816-823` purchase `advance`; commit not traced)
+- OA1 Q472 b: «Subicarə» counterparty label «İcarəyə verən» (same landowner list). Status: complete (`4d68943a`)
 - OA2 Q462 b + Q436 a: `SearchSelect` quick add for every name not equal under the backend key (case, İ/I/ı) with the
   amber «Oxşar ad var» note; `useQuickParty` answers a used name like the full form (AN-278). Status: complete
   (`38218ff` Q462 b; Q436 a was already built in AU-R2 `0fb7f57`, tests added; OA2b `2a3a048` the Alış drawer's quick
@@ -801,7 +801,7 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - OA3 Q463 b: kvartal and season show the product's current name while it exists (`useProductName` order), plantings
   / work lines / finance keep the written name; RC3 R-5 back. Status: complete (`a260329`; live `oa3-app-*`)
 - OA4 complete (`ef96ad5`, confirmation: the code already counted every pay mode; tests). Q395 a + owner note: a driver can be monthly or day / hour paid; the tabel counts both (test with the seed's
-  DAILY / HOURLY drivers, `src/mocks/fieldWork.ts:494`, `:509`). Status: pending
+  DAILY / HOURLY drivers, `src/mocks/fieldWork.ts:494`, `:509`). Status: complete (`ef96ad59`)
 - OA5 Q500 a: `scripts/check-bundle.mjs` counts the MSW mock chunks under their own limit; the total limit is reset to
   the real code (own commit for `bundle-budget.json`). Status: complete (`c0b2a3b`, `a4264d8`: app 660.2 / 670 KB,
   mock 286 / 300 KB)
@@ -818,7 +818,7 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - OA10 Q499 b: «bağ üzrə dəyişdirilib» marker back, fed by a backend flag `overridesBase` (BR-75; mock sends it). complete (`6ade742`)
 - OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71; an emptied note sends `null`). complete (`006b929`)
 - OA12 Q538 b (+ Q584): the water fact goes inside the completion again (`fieldWorkApi.ts:236`); `PUT …/water` stays
-  for the correction; a failed lake read blocks «Tamamla» of a fertigation line with a retry. pending
+  for the correction; a failed lake read blocks «Tamamla» of a fertigation line with a retry. superseded (FX2 `ab3ae823`, «= OA12, Q538 b»)
 - OA13 Q542 b: the party import preview keeps the prototype row rules (BR-76). complete (`7860685`)
 - Not built yet, build to the new recommendation: Q544, Q546, Q551, Q552, Q554, Q556, Q558, Q559, Q561 .. Q566, Q569
   (BW8h / BW8j slices).
@@ -836,9 +836,9 @@ OA7, OA8, OA10, OA12, OA13 wait for this review (the new backend may change them
 - BX1 done (`docs/backend/main-2026-11/bx1-*.md`). Was: research, 3 worker-deep agents in parallel: A core (auth, users, roles,
   custom roles, permissions, platform, settings, cash permissions), B field work + irrigation + water, C registry,
   land, plantings, materials, tara, finance. Each: the BR status (done / partial / not / contrary, with backend
-  evidence), new conflicts with the built frontend, frontend changes needed. Status: in_progress
+  evidence), new conflicts with the built frontend, frontend changes needed. Status: complete (`docs/backend/main-2026-11/bx1-a-core.md`, `bx1-b-fieldwork.md`, `bx1-c-registry-land-finance.md`)
 - BX2 the session runs the new contract against our tests (vendor `main` openapi in a scratch copy, `api:gen`,
-  typecheck + the contract tests) to get the real breakages. Status: pending
+  typecheck + the contract tests) to get the real breakages. Status: complete (`docs/backend/main-2026-11/bx2-typecheck.txt`; breaks fixed by FX2 `ab3ae823`)
 - BX3 one document `docs/backend/REQUESTS-2026-12.md` (English): P0 security / data loss, P1 blocks real use, P2 figures
   and previews, P3 rest; each item what / why (owner decision) / exact endpoint, field, rule, error / acceptance check;
   a reply table (done / will not, why). Plus a frontend fix list. Owner reviews before it is sent. Status: complete (draft `4cfc836`)
@@ -848,7 +848,7 @@ OA7, OA8, OA10, OA12, OA13 wait for this review (the new backend may change them
   hand — every BR-08 preview included; (2) the whole document read end to end, contradictions and duplicates removed;
   (3) a fresh agent reads it as a backend developer and lists every place it could not build from; (4) fixes; then one
   file to the owner. Audit 2026-12-01: 33 detailed items all have Why / Now / Request / Done when, every drift BR is
-  in the document; weak spots: P2 / P3 compressed, BR-08 shapes «your choice». Status: pending
+  in the document; weak spots: P2 / P3 compressed, BR-08 shapes «your choice». Status: superseded (written `d56cc5c0` .. `da0a0cfd`, wiki `d13edf13`, `docs/backend/FINAL-2026-12.md`; then replaced by Phase BD1 option C)
 
 ## Phase FX - Frontend follows backend `main` (owner 2026-11-30: never stop until «dayan»)
 
@@ -867,8 +867,8 @@ Source: `docs/backend/main-2026-11/FRONTEND_FIXES.md` (39 lines). Owner's seven 
   hours ≤ 24 h. Status: complete (FX3a `bb4cf8e`, FX3b `4c144b1` .. `92e2148`; deferred: toggles / wage cells BR-10c,
   salary drafts read -> finance slice)
 - FX4 the irrigation module: map `wiki/prototype/Irrigation Logic.md` `645c543`, BR-81, Q590; IR1 page + Jurnal
-  (in_progress), IR2 Qrafik, IR3 Göllər; then the P2 mappings and bounds of FRONTEND_FIXES. Status: in_progress
-- Then OA7, OA8, OA10, OA13 (re-checked against the new contract), BW8h1 leftover, BW8h2 ..
+  (in_progress), IR2 Qrafik, IR3 Göllər; then the P2 mappings and bounds of FRONTEND_FIXES. Status: complete (IR1 `da9f65e5`, IR2 `9da760b9`, IR3 `925ba2fa`; gate BG4 closeout; P2 mappings and bounds in Phase FX5)
+- Then OA7, OA8, OA10, OA13 (re-checked against the new contract), BW8h1 leftover, BW8h2 .. Status: done (OA7 `0301385`, OA8 `275a8ba`, OA10 `6ade742`, OA13 `7860685`)
 
 ## Phase BG - The BW group parity gate (after BW8j9)
 
@@ -936,7 +936,7 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
 - Group gate, push, wiki ingest. Status: gate closed 2026-12-02 (`docs/inventory/gates/bf-group.md` round 1 32 min
   4 bug / 6 risk, round 2 20 min 0 bug / 2 risk, closeout `bf-group.closeout.md`; fixes `64c8c2eb`, `85e9eee8`,
   `79385f95`, `eb39c89c`, `10242f6d`; owner Q646 .. Q648, Q649 withdrawn: vault 3.13 #15 / #22); push and wiki ingest
-  in progress
+  done (wiki `24359ada` «ingest group BF … gate closed»; BF1x wiki `e84fbe6c`)
 - BF1x Q250 a rest: worker categories, varieties, task types import / export (drafts `bf1b..d-*.md`, questions
   `docs/questions/bf1x.md` Q641 .. Q645, `bdbe9fdf`). Status: complete 2026-12-02 (gate `bf1x-group.md`: round 1
   34 min 1 bug / 4 risk, fixes `fa6021af` `a599bf9f` `09a0e523` `39a66bda` `d9f5b40a`, round 2 6 min pass; nit G-11 →
@@ -990,7 +990,7 @@ Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No ne
   file `docs/questions/ds.md` (map Q1-Q5 → Q659 .. Q663 plus inventory questions). Status: complete 2026-12-03
 - Owner rule 2026-12-03: live checks, gate and e2e also against the real local backend (`docs/process/REAL_BACKEND.md`,
   setup brief `scripts/parity/ds/BACKEND-SETUP-BRIEF.md`). Status: complete 2026-12-03
-- Group gate, push, wiki ingest. Status: gate passed 2026-12-03 (round 1 13 min fail 1 bug / 2 risk / 5 nit, round 2 20 min pass); push and wiki ingest next
+- Group gate, push, wiki ingest. Status: gate passed 2026-12-03 (round 1 13 min fail 1 bug / 2 risk / 5 nit, round 2 20 min pass); push and wiki ingest done (wiki `07b57e0b`; pushed, all commits up to `16e92b05` on origin)
 
 ## Phase FF - Small fix group after backend document 1 (2026-12-03, group run order)
 
@@ -1012,8 +1012,8 @@ gate: round 1 worker-medium, round 2 worker-deep, mock and real backend), one pu
 to backend document 2 (option C). Group name LG (the AU prefix is the older shell groups).
 
 - LG0 map `wiki/prototype/Audit Logic.md` (brief `scripts/parity/lg/MAP-BRIEF.md`; prototype P:2845-2900, modal
-  P:446-480, logic P:10120-10200, bindings P:17143-17152; backend `Shoomla Backend/src/modules/audit/`). Status: in_progress
-- Slices LG1.. cut from the map. Status: in_progress
+  P:446-480, logic P:10120-10200, bindings P:17143-17152; backend `Shoomla Backend/src/modules/audit/`). Status: complete (`wiki/prototype/Audit Logic.md`; gate `lg-group.md` round 2 pass `8c8c5213`)
+- Slices LG1.. cut from the map. Status: complete (LG1 `5724c829`, LG2 `aebefe18`, LG3 `630a4759`, LG4 `977e3a19`)
 - LG1 route, roles, page head, filter bar (static), count, empty / failed states, shared `/v1/audit` mock
   (`docs/inventory/drafts/lg1-audit-shell.md`). Status: built 2026-12-03, group gate pending (1d65d72d budget, 5724c829)
 - LG2 journal table: heads and sort (`sort` / `dir`, Q682 a, BR-120), cells, code words (Q683 a), badge, change line,
@@ -1029,7 +1029,7 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
   pending (1863a52f budget, 977e3a19, 2f1c5f91)
 - Inventories, questions, build, group gate, push, wiki ingest. Status: built; gate round 1 fail (0 bug / 2 risk / 3 nit
   / 1 q), fixes `705c47ed`, `7c58debb`, `daaef18d`, test fix `5b70ca10`; round 2 2026-12-04 00:44-00:53 pass (4 nits →
-  LGF4, G-6 = Q685 for the owner); push and wiki ingest next
+  LGF4, G-6 = Q685 for the owner); push and wiki ingest done (wiki `90ad175b`; push 3 `955ad008..51c88c7a`)
 - Backend document 2 part for Audit. Status: complete 2026-12-03 (`d2e36cbb`, backend-developer read 5 blocking / 14
   minor fixed `b29201e2`, document 1 aligned `6e0a00ba`); waits for Agronomy (Part M) before the owner sends it
 
@@ -1086,9 +1086,19 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
   `feat(agronomy): AG6 …` commit after it)
 - Group gate `docs/inventory/gates/ag-group.md`: round 1 fail (G-1 bug, G-2 risk, G-7 fixed `60755611`), round 2
   fail (R2-1 risk, R2-2 nit), closeout `ag-group.closeout.md` Result: closed (`0aacb2f6`). Status: complete 2026-12-04
-- Backend document 2 Part M Agronomy `2814eb61`. Status: written; backend-developer read pending
-- Push, wiki ingest (new `wiki/modules/Agronomy.md`). Status: pending
+- Backend document 2 Part M Agronomy `2814eb61`. Status: written; backend-developer read done (`ea623c50`, 25 findings, 23 fixed; open R-9, R-24)
+- Push, wiki ingest (new `wiki/modules/Agronomy.md`). Status: done (wiki `1ab769dd`; push 2 `36b51e52..880d30a5`)
 - Build brief `scripts/parity/ag/BUILD-BRIEF.md`.
+
+## Phase NT - gate nits (2026-12-04, group run order)
+
+Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. Inventory
+`docs/inventory/drafts/nt-gate-nits.md` (31 rows).
+
+- NT3 stale gate-nit texts. Status: built (`16e92b05`)
+- NT1 read-only banner frame, supplier save text, archived notice. Status: built (`381c46c7`)
+- NT2 off product text, gap refusal, preview cap, import toast. Status: built (`0cdcf0de`)
+- Group gate, fix or closeout, push, wiki ingest. Status: in_progress (group gate running; NT1 / NT2 not on origin yet)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
