@@ -129,6 +129,20 @@ test('SS1-5: ArrowDown past the last option marks the add row; Enter runs it and
   expect(input).toHaveValue('');
 });
 
+test('SS1-5d: the arrow mark is one visible inset ring on an option and on the add row (SS1 gate G-6)', async () => {
+  const ring = 'shadow-[inset_0_0_0_1.5px_var(--color-brand-600)]';
+  const { user, input } = setup({ add: fullAdd(vi.fn()) });
+  await user.click(input);
+  await user.keyboard('{ArrowDown}');
+  const marked = document.getElementById(input.getAttribute('aria-activedescendant') ?? '');
+  expect(marked).toHaveClass(ring);
+  await user.keyboard('{ArrowDown}{ArrowDown}');
+  const addRow = screen.getByRole('button', { name: '+ Yeni təchizatçı əlavə et…' });
+  expect(input).toHaveAttribute('aria-activedescendant', addRow.id);
+  expect(addRow).toHaveClass(ring);
+  expect(marked).not.toHaveClass(ring);
+});
+
 test('SS1-5b: typed text with no match: ArrowDown marks the quick add row, Enter adds the typed name', async () => {
   const onQuick = vi.fn();
   const { user, input } = setup({

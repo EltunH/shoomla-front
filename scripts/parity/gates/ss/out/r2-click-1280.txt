@@ -1,0 +1,35 @@
+(lock wait 0 s)
+A machinery add «Sürücü» (Modal) targets: {"plain":"INPUT|Ad *","button":"BUTTON|Özügedənöz mühərriki var"}
+A SS1-14 list open -> click plain field: {"focus":"INPUT|Ad *","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+A SS1-15: no second picker
+A SS1-16 list open -> click button: {"focus":"BUTTON|Özügedənöz mühərriki var","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+C materials purchase «Təchizatçı» (Drawer) targets: {"plain":"INPUT|Miqdar *","other":"INPUT|Material — Reyestrdən"}
+C SS1-14 list open -> click plain field: {"focus":"INPUT|Miqdar *","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+C SS1-15 list open -> click second picker: {"focus":"INPUT|Material — Reyestrdən","onTarget":true,"gateExpanded":"false","targetExpanded":"true","listboxes":1,"dialogs":1}
+C SS1-15 then Escape (second list closes, dialog stays): {"focus":"INPUT|Material — Reyestrdən","onTarget":true,"gateExpanded":"false","targetExpanded":"false","listboxes":0,"dialogs":1}
+C SS1-16: no plain button
+P1 finance expense drawer, first picker targets: {"plain":"INPUT|Tarix *","other":"INPUT|Tərəf — «veriləcək»də məcb","button":"BUTTON|Kvartal üzrə bölgü"}
+P1 SS1-14 list open -> click plain field: {"focus":"INPUT|Tarix *","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P1 SS1-15 list open -> click second picker: {"focus":"INPUT|Tərəf — «veriləcək»də məcb","onTarget":true,"gateExpanded":"false","targetExpanded":"true","listboxes":1,"dialogs":1}
+P1 SS1-15 then Escape (second list closes, dialog stays): {"focus":"INPUT|Tərəf — «veriləcək»də məcb","onTarget":true,"gateExpanded":"false","targetExpanded":"false","listboxes":0,"dialogs":1}
+P1 SS1-16 list open -> click button: {"focus":"BUTTON|Kvartal üzrə bölgü","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P2 finance payment dialog, first picker targets: {"plain":"INPUT|Məbləğ (₼) *","other":"INPUT|Ödəyən *","button":"BUTTON|Seç"}
+P2 SS1-14 list open -> click plain field: {"focus":"INPUT|Məbləğ (₼) *","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P2 SS1-15 list open -> click second picker: {"focus":"INPUT|Ödəyən *","onTarget":true,"gateExpanded":"false","targetExpanded":"true","listboxes":1,"dialogs":1}
+P2 SS1-15 then Escape (second list closes, dialog stays): {"focus":"INPUT|Ödəyən *","onTarget":true,"gateExpanded":"false","targetExpanded":"false","listboxes":0,"dialogs":1}
+P2 SS1-16 list open -> click button: {"focus":"BUTTON|Çıxar","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P3 field-work plan drawer, work type targets: {"plain":"INPUT|Tarix *","other":"INPUT|kateqoriya seçin","button":"BUTTON|Günəmuzd"}
+P3 SS1-14 list open -> click plain field: {"focus":"INPUT|Tarix *","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P3 SS1-15 list open -> click second picker: {"focus":"INPUT|kateqoriya seçin","onTarget":true,"gateExpanded":"false","targetExpanded":"true","listboxes":1,"dialogs":1}
+P3 SS1-15 then Escape (second list closes, dialog stays): {"focus":"INPUT|kateqoriya seçin","onTarget":true,"gateExpanded":"false","targetExpanded":"false","listboxes":0,"dialogs":1}
+P3 SS1-16 list open -> click button: {"focus":"BUTTON|Günəmuzd","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P4 materials transfer dialog, first picker targets: {"plain":"INPUT|Miqdar (L) *","other":"INPUT|Təhvil verən * — göndərən "}
+P4 SS1-14 list open -> click plain field: {"focus":"INPUT|Miqdar (L) *","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P4 SS1-15 list open -> click second picker: {"focus":"INPUT|Təhvil verən * — göndərən ","onTarget":true,"gateExpanded":"false","targetExpanded":"true","listboxes":1,"dialogs":1}
+P4 SS1-15 then Escape (second list closes, dialog stays): {"focus":"INPUT|Təhvil verən * — göndərən ","onTarget":true,"gateExpanded":"false","targetExpanded":"false","listboxes":0,"dialogs":1}
+P4 SS1-16: no plain button
+P5 land wizard «Meyvə» (no add row, not clearable) targets: {"plain":"INPUT|Cərgə arası (m)"}
+P5 SS1-14 list open -> click plain field: {"focus":"INPUT|Cərgə arası (m)","onTarget":true,"gateExpanded":"false","listboxes":0,"dialogs":1}
+P5 SS1-15: no second picker
+P5 SS1-16: no plain button
+errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

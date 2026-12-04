@@ -1,0 +1,9 @@
+(lock wait 0 s)
+A machinery add «Sürücü» (Modal) targets: {"gate":"INPUT|Sürücü — bu texnikanı idar","plain":"INPUT|Ad *","close":"BUTTON|İmtina"}
+A S6-control focus on plain field -> click «BUTTON|İmtina»: {"focus":"BODY|Quba BağıEN36EŞElçin Şəf","gate":"gone","lists":0,"dialogs":0}
+C materials purchase «Təchizatçı» (Drawer, debounced preview) targets: {"gate":"INPUT|Təchizatçı — nisyədə məcbu","plain":"INPUT|Miqdar *","other":"INPUT|Material — Reyestrdən","close":"BUTTON|Bağla"}
+C S6-control focus on plain field -> click «BUTTON|Bağla»: {"focus":"BODY|Quba BağıEN36EŞElçin Şəf","gate":"gone","lists":0,"dialogs":0}
+P2 finance payment dialog, first picker targets: {"gate":"INPUT|Ödənişi tapşıran *","plain":"INPUT|Məbləğ (₼) *","other":"INPUT|Ödəyən *","close":"BUTTON|İmtina"}
+P2 S6-control focus on plain field -> click «BUTTON|İmtina»: {"focus":"BODY|Quba BağıEN36EŞElçin Şəf","gate":"gone","lists":0,"dialogs":0}
+F fuel purchase «Təchizatçı» (Modal, debounced preview) targets: {"gate":"INPUT|Təchizatçı *","plain":"INPUT|Litr *","other":"INPUT|Ödəyən *","close":"BUTTON|İmtina"}
+F S6-control focus on plain field -> click «BUTTON|İmtina»: {"focus":"BODY|Quba BağıEN36EŞElçin Şəf","gate":"gone","lists":0,"dialogs":0}

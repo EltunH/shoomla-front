@@ -228,6 +228,8 @@ export function SearchSelect({
                   'cursor-pointer border-t border-canvas px-3 py-[9px] text-[13px]',
                   item.value === value ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink',
                   index === active && item.value !== value && 'bg-canvas',
+                  // One visible arrow mark for options and the add row (SS1 gate G-6; the land row ring).
+                  index === active && 'shadow-[inset_0_0_0_1.5px_var(--color-brand-600)]',
                 )}
               >
                 {item.label}
@@ -266,8 +268,8 @@ export function SearchSelect({
                 onClick={runAdd}
                 className={cn(
                   'w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed',
-                  // The option rows' arrow mark (SS1 gate G-3: one look).
-                  isAddActive && 'bg-canvas',
+                  // The option rows' arrow mark (SS1 gate G-3 / G-6: one look, visible on the green row).
+                  isAddActive && 'shadow-[inset_0_0_0_1.5px_var(--color-brand-600)]',
                 )}
               >
                 {addLabel}

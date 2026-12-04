@@ -1,0 +1,11 @@
+(lock wait 0 s)
+R-C list open: {"focus":"INPUT|Təchizatçı — nisyədə məcbu","gate":"true","lists":1,"dialogs":1}
+R-C -> click plain field: {"focus":"INPUT|Miqdar *","gate":"false","lists":0,"dialogs":1}
+R-C -> click second picker: {"focus":"INPUT|Material — Reyestrdən","gate":"false","lists":1,"dialogs":1,"twoListFrames":1}
+R-C -> click close (unmount): {"focus":"BODY|Demo BağıEN3SƏSahib Əliyev","gate":"gone","lists":0,"dialogs":0}
+R-F list open: {"focus":"INPUT|Təchizatçı *","gate":"true","lists":1,"dialogs":1}
+R-F -> click plain field: {"focus":"INPUT|Litr *","gate":"false","lists":0,"dialogs":1}
+R-F -> click second picker: {"focus":"INPUT|Ödəyən *","gate":"false","lists":1,"dialogs":1,"twoListFrames":1}
+R-F -> click close (unmount): {"focus":"BODY|Demo BağıEN3SƏSahib Əliyev","gate":"gone","lists":0,"dialogs":0}
+writes (non-GET, not auth / preview): []
+errors: ["422 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary","404 GET /v1/materials/stock-summary","Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/materials/field","404 POST /v1/purchases/preview","404 POST /v1/fuel-moves/purchases/preview"]
