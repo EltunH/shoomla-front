@@ -18,7 +18,8 @@
 - root cause: e2e relied on «today» falling within a month of fixed seed dates
 - proposed lesson: an e2e step that checks a date-filtered list sets the filter to a fixed date when the data has fixed dates
 - target: project-only
-- seen: 1 (2026-11-30); fixed in `0bc04bc`
+- seen: 2 (2026-11-30; fixed in `0bc04bc`) (2026-12-04: `bfGateR1AlertsField` G-16 / G-17 fail every Friday through
+  `wage_payday_today`; lg4 T10 vs the attendance seed stamped `${today}T09:00Z`, a future row before 13:00; `5b70ca10`)
 
 ## L-20261201-1: Synchronous getBy after a debounced preview passed alone, failed under load
 
@@ -28,4 +29,32 @@
 - root cause: no await on UI driven by a debounced request
 - proposed lesson: anything a debounced / async preview drives is awaited with `findBy*` / `waitFor`; to prove it, add an artificial delay to the mock once and see the test still pass
 - target: project-only (now in every BW8j brief)
-- seen: 2 (2026-12-01: J4-11 / J4-15 `07127dc`; G3-19 two POSTs when the dose preview was late `ff12999`)
+- seen: 3 (2026-12-01: J4-11 / J4-15 `07127dc`; G3-19 two POSTs when the dose preview was late `ff12999`)
+  (2026-12-04: RB-48 read «Maaş hesabla» with `getByRole` before its own salary query answered; `5b70ca10`)
+
+## L-20261204-1: Called a reproducible app race a load flake and raised the timeout
+
+- status: candidate
+- task: pre-push of group LG 2026-12-04, `contractBW8j6` J6-5 «Xatırlatma: 45 gün» toast missing in the full run
+- mistake: I raised the wait 5 s → 15 s as a «known load flake» (`test(finance): J6-5 …`); push 2 failed again on an idle
+  machine. Root cause (debug agent, `51c88c7a`): `ReminderLine` is keyed by the saved value, the card refetch remounts it
+  before the mutation settles, and TanStack drops per-call `mutate` callbacks of an observer without listeners: the toast
+  was lost in the real app too.
+- root cause: «known flake» label taken as a diagnosis; no attempt to make it fail deterministically first
+- proposed lesson: a test that fails in the full run but passes alone gets a deterministic reproducer (hold one request,
+  delay the others) before any timeout change; a timeout bump is never the first fix
+- target: project-only (systematic-debugging skill already says it; compliance)
+- seen: 1 (2026-12-04); follow-up audit found 5 more sites, fixed in group MX `35364210`
+
+## L-20261204-2: Subagents used heredoc / stdin forms despite the brief ban
+
+- status: candidate
+- task: every builder / gate / debug brief of 2026-12-03/04 repeats «never heredoc, python -c, node -e, sed -i, printf >>»
+- mistake: about six no-op breaks: empty heredocs, `python -` (hung 120 s in the REPL), `<<< ""`, `node -e ""`; I made
+  one empty heredoc myself
+- root cause: the ban listed write forms; empty / stdin forms were not named; the agents reached for them as probes
+- proposed lesson: the brief ban names stdin forms too: «no heredoc (not even empty), no `python -`, no `<<<`, nothing
+  that reads stdin»
+- target: project-only (brief template wording; added to briefs from LGF on)
+- seen: 2 (2026-12-04) (2026-12-04 later: I appended Q701 to `MORNING_QUESTIONS.md` with `cat >> <<'EOF'` myself; it
+  worked, but it breaks the same rule: use Edit)

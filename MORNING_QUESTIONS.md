@@ -4674,6 +4674,9 @@ Mənbə: `docs/inventory/drafts/lg2-audit-table.md` LG2-7, canlı ölçmə `scri
 - Tövsiyəm: b (istifadəçi ilişib qalmamalıdır; kiçik dəyişiklikdir) [Ehtimal].
 - Default: a
 - Built: a, LG2 (`aebefe18`)
+- Gate ölçməsi (LG gate round 1 G-6, `docs/inventory/gates/lg-group.md`): bir başlıq klikindən sonra bütün `/v1/audit`
+  oxunuşları 422 verir, sıralama axtarış, tarix və «× Təmizlə»dən sonra da qalır, başlıq sətri yoxdur. Real backend-də
+  istifadəçi jurnalı yalnız səhifəni tərk edib qayıdanda görür. Ona görə bu sualı ilk cavablamağı tövsiyə edirəm.
 
 Cavab:
 
@@ -4681,4 +4684,52 @@ Cavab:
 
 Tam mətn `docs/questions/ag.md`-dədir (cavab orada yazılır): strukturlu tövsiyə, AQ-№, kvartal məcburiliyi (Q688
 Default a, Tövsiyəm b), mətn, qiymətləndirmə, modalların bağlanması, axtarış, «Bütün bağlar», alt mətn, lent sırası,
-axtarış URL-də, bağ dəyişəndə preparatlar, doza yoxlaması, «Başqa» hədəf, «Təkrar» qeydi. Built: hələ qurulmayıb.
+axtarış URL-də, bağ dəyişəndə preparatlar, doza yoxlaması, «Başqa» hədəf, «Təkrar» qeydi. Built: hamısı Default ilə
+qurulub (AG1 .. AG6, gate bağlandı `0aacb2f6`); hər sualın «Built:» sətri `docs/questions/ag.md`-dədir.
+
+### Q701 - Aqronomluq: real backend-də strukturlu sahələr hara gedir
+
+Mənbə: AG gate round 1 G-2 (`docs/inventory/gates/ag-group.md`), Q686 a, BR-129
+
+- Kontekst: forma hədəf, preparat, üsul və son tarix istəyir (prototip). Bugünkü backend yalnız mətn qəbul edir
+  (`clientUuid, farmId, parcelId, text, priority`); qalan açarlara 422 verir. Əvvəl app bu seçimləri real backend-də səssiz
+  atırdı.
+- a) real backend-də seçilən hissələr bir oxunaqlı sətir kimi `text`-ə qatılır (heç nə itmir); mock strukturlu açarları
+  alır; BR-129 gələndə strukturlu göndərilir. Mətn backend limitini aşsa, forma xəbərdarlıq edir, göndərmir.
+- b) real backend-də strukturlu sahələr məcburi olmasın, yalnız mətn yazılsın.
+- Tövsiyəm: a (frontend məntiqi qalır, istifadəçinin seçimi itmir) [Ehtimal].
+- Default: a
+- Built: a, AG gate round 1 fix (`60755611`)
+
+Cavab:
+
+### Q702 - Sortlar importu: söndürülmüş məhsul
+
+Mənbə: NT2 NT-6 (`docs/inventory/drafts/nt-gate-nits.md`), canlı prototip `scripts/parity/nt/out/nt2-proto-1280.txt`
+
+- Kontekst: prototipdə «Məhsullar»da söndürülmüş məhsulun sortu importda «YENİ» kimi qəbul olunur (P:9512, `regOff` yoxlaması
+  yoxdur). Real backend isə aktiv olmayan məhsulu rədd edir (`catalogue-check.service.ts:47-62`). Seçicilər də söndürülmüş
+  məhsulu göstərmir (P:7956-7959). Əvvəl app bu sətri «naməlum məhsul» kimi rədd edirdi (yanlış mətn).
+- a) rədd edilsin, amma düz mətnlə: «məhsul «Nar» deaktivdir» (backend və seçicilərlə eyni).
+- b) prototip kimi qəbul edilsin (backend-ə BR lazım olacaq).
+- Tövsiyəm: a (söndürülmüş məhsula yeni sort yazmaq çox güman ki, səhvdir; seçicilər də onu gizlədir) [Ehtimal].
+- Default: a
+- Built: a, NT2 (`0cdcf0de`)
+
+Cavab:
+
+### Q703 - `feat/finance-17i` branch-ı nə vaxt `main`-ə keçsin
+
+Mənbə: backlog auditi `docs/process/BACKLOG-2026-12-04.md` (sətir 55)
+
+- Kontekst: `origin/main` hələ `f2a02ca5`-dədir (Materiallar 16h / 16i). O vaxtdan bütün iş (Maliyyə, BW, FX, BF, DS, LG, AG,
+  NT ...) `feat/finance-17i`-dədir və push olunub. Heç bir plan bəndi `main`-ə keçidin vaxtını demir.
+- a) indi PR açılsın (`feat/finance-17i` → `main`), sahib baxıb birləşdirsin.
+- b) Super Admin və backend sənədi göndərilənə qədər branch-da qalsın.
+- c) başqa vaxt (sahib deyir).
+- Tövsiyəm: a (branch çox böyüyüb; `main` 3 həftəlik işdən geridə qalıb, birləşdirmə nə qədər gec olsa, bir o qədər çətin
+  olar) [Ehtimal]. Birləşdirmə sahibin işidir; mən birləşdirmirəm.
+- Default: b (sahib cavab verənə qədər heç nə dəyişmir)
+- Built: b
+
+Cavab:
