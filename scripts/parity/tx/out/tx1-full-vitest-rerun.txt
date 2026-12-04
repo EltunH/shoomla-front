@@ -1,0 +1,5 @@
+TX1 full vitest (tx1-full-vitest.txt, 2026-12-04): Test Files 1 failed | 302 passed (303); Tests 3 failed | 4766 passed (4769).
+The 3 failures were src/test/materialsMachineMirror.test.tsx I-6 .. I-9, I-10, I-13: they read the machine seed (f1 now
+has two self-propelled machines), the old placeholder heading of /machinery, and the Operator's mirror read (the
+Operator has no MACHINERY read: /machines/options, no model). Tests updated (+1 Operator case); re-run of
+materialsMachineMirror + tx1MachineryShell + tx1MachinesMock: Tests 37 passed (37).

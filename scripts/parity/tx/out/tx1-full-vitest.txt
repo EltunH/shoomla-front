@@ -1,0 +1,912 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+ ❯ src/test/materialsMachineMirror.test.tsx (13 tests | 3 failed) 28272ms
+   × I-6 .. I-9: a row per machine of the kind: name, badge, «{type}[ · {model}] · {farm}», «Reyestrdə bax» 957ms
+   × I-10: a row opens the Texnika view 7054ms
+   × I-13: a role without money sees the same rows 6541ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/materialsMachineMirror.test.tsx > I-6 .. I-9: a row per machine of the kind: name, badge, «{type}[ · {model}] · {farm}», «Reyestrdə bax»
+AssertionError: expected [ <a …(3)>…(3)</a>, <a …(3)>…(3)</a> ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/test/materialsMachineMirror.test.tsx:55:16
+     53|   const box = within(await mirror());
+     54|   // TX1 seed: Quba Bağı has «Belarus MTZ-82» and «MTZ-80», in the bac…
+     55|   const rows = await box.findAllByRole('link');
+       |                ^
+     56|   expect(rows).toHaveLength(2);
+     57|   expect(within(rows[0]!).getByText('Belarus MTZ-82')).toBeVisible();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/test/materialsMachineMirror.test.tsx > I-10: a row opens the Texnika view
+TestingLibraryElementError: Unable to find role="heading" and name "Texnika"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_49_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_49_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/materialsMachineMirror.test.tsx:108:18
+    106|   const box = within(await mirror());
+    107|   await user.click(await box.findByRole('link', { name: /^Belarus MTZ-…
+    108|   // The Texnika page (TX1) has no title; it opens on «Özügedən».
+       |                  ^
+    109|   expect(await screen.findByRole('tab', { name: /^Özügedən/ })).toHave…
+    110|     'aria-selected',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/test/materialsMachineMirror.test.tsx > I-13: a role without money sees the same rows
+TestingLibraryElementError: Unable to find an element with the text: Traktor · Trl-45 · Quba Bağı. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"_r_74_"[39m
+  [33mclass[39m=[32m"mb-4 overflow-hidden rounded-card border border-border bg-surface"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center gap-[10px] border-b border-divider bg-warning-tint px-[18px] py-[13px]"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-tractor size-[17px] flex-none text-warning"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M16 18h-5"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M18 5a1 1 0 0 0-1 1v5.573"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M4 11V4"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M7 15h.01"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M8 10.1V4"[39m
+      [36m/>[39m
+      [36m<circle[39m
+        [33mcx[39m=[32m"18"[39m
+        [33mcy[39m=[32m"18"[39m
+        [33mr[39m=[32m"2"[39m
+      [36m/>[39m
+      [36m<circle[39m
+        [33mcx[39m=[32m"7"[39m
+        [33mcy[39m=[32m"15"[39m
+        [33mr[39m=[32m"5"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-input font-bold text-ink"[39m
+        [33mid[39m=[32m"_r_74_"[39m
+      [36m>[39m
+        [0mTexnika[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-[11px] text-subtle"[39m
+      [36m>[39m
+        [0mReyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<a[39m
+    [33mclass[39m=[32m"flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas focus-visible:-outline-offset-2"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/machinery"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-tractor size-[17px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 18h-5"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 5a1 1 0 0 0-1 1v5.573"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 11V4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 15h.01"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M8 10.1V4"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"18"[39m
+          [33mcy[39m=[32m"18"[39m
+          [33mr[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"7"[39m
+          [33mcy[39m=[32m"15"[39m
+          [33mr[39m=[32m"5"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-[7px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-control font-semibold text-ink"[39m
+        [36m>[39m
+          [0mBelarus MTZ-82[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex flex-none items-center gap-1 rounded-full px-[9px] py-0.5 text-caption font-bold bg-brand-100 text-brand-700"[39m
+        [36m>[39m
+          [0mÖzügedən[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"block text-[11px] text-subtle"[39m
+      [36m>[39m
+        [0mTraktor · Quba Bağı[0m
+      [36m</span>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info"[39m
+    [36m>[39m
+      [0mReyestrdə bax[0m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-right size-[14px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 18 6-6-6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+  [36m</a>[39m
+  [36m<a[39m
+    [33mclass[39m=[32m"flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas focus-visible:-outline-offset-2"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/machinery"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-tractor size-[17px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 18h-5"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 5a1 1 0 0 0-1 1v5.573"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 11V4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 15h.01"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M8 10.1V4"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"18"[39m
+          [33mcy[39m=[32m"18"[39m
+          [33mr[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"7"[39m
+          [33mcy[39m=[32m"15"[39m
+          [33mr[39m=[32m"5"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-[7px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-control font-semibold text-ink"[39m
+        [36m>[39m
+          [0mMTZ-80[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex flex-none items-center gap-1 rounded-full px-[9px] py-0.5 text-caption font-bold bg-brand-100 text-brand-700"[39m
+        [36m>[39m
+          [0mÖzügedən[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"block text-[11px] text-subtle"[39m
+      [36m>[39m
+        [0mTraktor · Quba Bağı[0m
+      [36m</span>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info"[39m
+    [36m>[39m
+      [0mReyestrdə bax[0m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-right size-[14px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 18 6-6-6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+  [36m</a>[39m
+[36m</section>[39m
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"_r_74_"[39m
+  [33mclass[39m=[32m"mb-4 overflow-hidden rounded-card border border-border bg-surface"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center gap-[10px] border-b border-divider bg-warning-tint px-[18px] py-[13px]"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-tractor size-[17px] flex-none text-warning"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M16 18h-5"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M18 5a1 1 0 0 0-1 1v5.573"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M4 11V4"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M7 15h.01"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M8 10.1V4"[39m
+      [36m/>[39m
+      [36m<circle[39m
+        [33mcx[39m=[32m"18"[39m
+        [33mcy[39m=[32m"18"[39m
+        [33mr[39m=[32m"2"[39m
+      [36m/>[39m
+      [36m<circle[39m
+        [33mcx[39m=[32m"7"[39m
+        [33mcy[39m=[32m"15"[39m
+        [33mr[39m=[32m"5"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-input font-bold text-ink"[39m
+        [33mid[39m=[32m"_r_74_"[39m
+      [36m>[39m
+        [0mTexnika[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-[11px] text-subtle"[39m
+      [36m>[39m
+        [0mReyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<a[39m
+    [33mclass[39m=[32m"flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas focus-visible:-outline-offset-2"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/machinery"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-tractor size-[17px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 18h-5"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 5a1 1 0 0 0-1 1v5.573"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 11V4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 15h.01"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M8 10.1V4"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"18"[39m
+          [33mcy[39m=[32m"18"[39m
+          [33mr[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"7"[39m
+          [33mcy[39m=[32m"15"[39m
+          [33mr[39m=[32m"5"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-[7px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-control font-semibold text-ink"[39m
+        [36m>[39m
+          [0mBelarus MTZ-82[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex flex-none items-center gap-1 rounded-full px-[9px] py-0.5 text-caption font-bold bg-brand-100 text-brand-700"[39m
+        [36m>[39m
+          [0mÖzügedən[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"block text-[11px] text-subtle"[39m
+      [36m>[39m
+        [0mTraktor · Quba Bağı[0m
+      [36m</span>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info"[39m
+    [36m>[39m
+      [0mReyestrdə bax[0m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-right size-[14px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 18 6-6-6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+  [36m</a>[39m
+  [36m<a[39m
+    [33mclass[39m=[32m"flex items-center gap-3 border-t border-divider px-[18px] py-[13px] hover:bg-canvas focus-visible:-outline-offset-2"[39m
+    [33mdata-discover[39m=[32m"true"[39m
+    [33mhref[39m=[32m"/machinery"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] flex-none items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-tractor size-[17px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 18h-5"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 5a1 1 0 0 0-1 1v5.573"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 11V4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 15h.01"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M8 10.1V4"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"18"[39m
+          [33mcy[39m=[32m"18"[39m
+          [33mr[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"7"[39m
+          [33mcy[39m=[32m"15"[39m
+          [33mr[39m=[32m"5"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-[7px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-control font-semibold text-ink"[39m
+        [36m>[39m
+          [0mMTZ-80[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex flex-none items-center gap-1 rounded-full px-[9px] py-0.5 text-caption font-bold bg-brand-100 text-brand-700"[39m
+        [36m>[39m
+          [0mÖzügedən[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"block text-[11px] text-subtle"[39m
+      [36m>[39m
+        [0mTraktor · Quba Bağı[0m
+      [36m</span>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info"[39m
+    [36m>[39m
+      [0mReyestrdə bax[0m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-right size-[14px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 18 6-6-6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+  [36m</a>[39m
+[36m</section>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/materialsMachineMirror.test.tsx:134:20
+    132|
+    133| test('I-13: a role without money sees the same rows', async () => {
+    134|   const { user } = await openStock('baxis@shoomla.az');
+       |                    ^
+    135|   await user.click(card('Texnika'));
+    136|   const box = within(await mirror());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 302 passed (303)
+      Tests  3 failed | 4766 passed (4769)
+   Start at  12:40:34
+   Duration  885.51s (tests 56%, setup 25%, environment 17%, import 2%, transform 1%)
+
+    Isolate  303 workers spawned · ~7.98s startup each (spawn + environment, per file)
+             at least ~153.20s faster with isolate: false — reuses workers across files instead of one per file
+

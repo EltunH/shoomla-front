@@ -1108,7 +1108,8 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - TX0 maps `wiki/prototype/Machinery Logic.md`, `Machinery Fuel Logic.md`. Status: complete (`98827076`)
 - Inventories TX1 .. TX8 (`docs/inventory/drafts/tx1..tx8-*.md`). Status: complete (`2bea94dc`, `786a0325`)
 - Questions `docs/questions/tx.md` Q704 .. Q705. Status: filed (build on Default)
-- TX1 page, tabs, roles, list, shared `/v1/machines*` mock. Status: pending
+- TX1 page, tabs, roles, list, shared `/v1/machines*` mock. Status: built 2026-12-04, group gate pending (`4000ecff`
+  budget, `36324745`)
 - TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: pending
 - TX3 «İş tarixçəsi». Status: pending
 - TX4 add / edit modal. Status: pending
