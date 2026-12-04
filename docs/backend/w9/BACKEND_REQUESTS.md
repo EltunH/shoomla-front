@@ -1492,6 +1492,29 @@ the same keys meanwhile (sort only).
 - Owner decision: `docs/questions/ag.md` «sual olmayanlar».
 - Source: `docs/inventory/drafts/ag2-agronomy-cards.md` AG2-42 .. AG2-44, AN-362.
 
+### BR-135 Agronomy: the target list of the organisation
+
+The recommendation form picks its target from a list: nine base targets («Alma meyvə qurdu» … «Alaq otu», P:11884-11886)
+and the targets the organisation added with «Başqa (yaz)», one list for every orchard; a new target typed in «Başqa» is
+added to it on save with its own journal row (P:11920-11927). The backend has no target catalogue and the create refuses
+`target` (422, live `ag0-backend.txt` :20). Requested: `GET /v1/agro-targets` (`[{name}]`, base first, then the
+additions; read by the agronomy readers), the addition on the create when `target` is not yet listed (a name once under
+the catalogue name fold, `catalogue_name_key`, owner Q699 a) and its journal row. Until then the app offers «Başqa» only
+on the real backend (the mock serves the list).
+
+- Owner decision: Q686 a, Q699 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag4-agronomy-new-fields.md` AG4-25, AN-364 (the addition on save: AG5 inventory).
+
+### BR-136 Agronomy: the planted varieties of a parcel for the Agronomist
+
+The recommendation form offers the kvartal's planted varieties («Sort — bir neçəsini seçmək olar…», P:3568,
+P:11900-11907); a recommendation for some varieties only stores them (BR-129). AGRONOMIST has `NavModule.PLANTINGS` NONE
+(`rbac-matrix.ts:274`), so `GET /v1/plantings` answers 403 and the Aqronom's form has no Sort field. Requested: the
+list read of plantings for the Agronomist (view only, as `LandSubject.PARCEL_LIST`), or `varietyIds` on the parcel row.
+
+- Owner decision: Q686 a; LND-27 (the Aqronom reads land fully, AN-178).
+- Source: `docs/inventory/drafts/ag4-agronomy-new-fields.md` AG4-16, AG4-17, AN-365.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve

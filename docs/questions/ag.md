@@ -34,7 +34,8 @@ Mənbə: xəritə Q1; P:3564-3591; canlı POST `ag0-backend.txt`
 - b) backend kimi yalnız mətn.
 - Tövsiyəm: a (modulun əsas dəyəri strukturlu tövsiyədir; mətn ilə «İş qeydinə çevir» və gecikmə işləmir) [Ehtimal].
 - Default: a
-- Built: a qismən (AG2 2026-12-04: kartda hədəf, preparat + doza, üsul, son tarix, sortlar göstərilir; forma AG4-də; BR-129)
+- Built: a qismən (AG2 2026-12-04: kartda hədəf, preparat + doza, üsul, son tarix, sortlar göstərilir; AG4 2026-12-04:
+  formanın bütün sahələri; yadda saxlama AG5-də; BR-129, BR-135, BR-136)
 
 Cavab:
 
@@ -60,7 +61,7 @@ Mənbə: xəritə Q3
 - b) istəyə bağlı, «— bütün bağ» seçimi ilə.
 - Tövsiyəm: b (bütün bağa verilən tövsiyə real haldır, backend də buna icazə verir) [Təxmin edirəm].
 - Default: a
-- Built: -
+- Built: a (AG4 2026-12-04: «bütün bağ» seçimi yoxdur, kvartal məcburi işarəlidir; yoxlama sətri AG5-də)
 
 Cavab:
 
@@ -98,7 +99,7 @@ Mənbə: xəritə Q6 (canlı: prototipdə heç biri bağlamır)
 - b) Escape bağlasın.
 - Tövsiyəm: a (yarımçıq forma təsadüfən itmir; Audit Q679 ilə eyni) [Subyektiv].
 - Default: a
-- Built: -
+- Built: a (AG4 2026-12-04: «Yeni tövsiyə» Escape və kənara kliklə bağlanmır; qalan modallar AG5 / AG6-da)
 
 Cavab:
 
@@ -182,7 +183,7 @@ Mənbə: `ag4-agronomy-new-fields.md` AG4-12; P:11908; canlı AG5 S4
 - b) yalnız adlar silinsin.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG4 2026-12-04: Bağ dəyişəndə kvartal, sortlar və preparat sətirləri bir boş sətrə qayıdır)
 
 Cavab:
 
@@ -208,7 +209,7 @@ Mənbə: `ag5-agronomy-save-done.md` AG5-19 (canlı S2)
 - b) prototip kimi hərf ölçüsünə həssas.
 - Tövsiyəm: a [Əminəm].
 - Default: a
-- Built: -
+- Built: a qismən (AG4 2026-12-04: hədəf siyahısında bir ad bir dəfə, `nameKey` qatlaması ilə; yeni hədəfin əlavəsi AG5-də)
 
 Cavab:
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageMetaSchema } from '@/shared/api';
+import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
 
 // `AgroTaskResponseDTO` of backend `main` cdf4568 (src/modules/agronomy/models/agro-task/agro-task-response.dto.ts:9-39).
 // The optional keys are the prototype's that the backend lacks (owner Q686 a, Q687 a): the mock fills them, the real
@@ -90,6 +90,27 @@ export const agroTaskSchema = z.object({
   evaluationDueDays: z.number().int().optional(),
 });
 
+/**
+ * A preparation of the orchard's catalogue, `GET /v1/materials/catalog?farmId&isPreparation=true` (`MaterialResponseDTO`):
+ * the keys the form reads, its dose prefill and its safety line (map §6, P:11888-11898).
+ */
+export const preparationSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  active: z.boolean(),
+  phiDays: z.number().int().nullable(),
+  doseNormMilli: z.number().int().nullable(),
+  doseUnit: doseUnitSchema.nullable(),
+  reiHandDays: z.number().int().nullable(),
+  reiMachineDays: z.number().int().nullable(),
+  washHours: z.number().int().nullable(),
+} satisfies Partial<Record<keyof ApiSchemas['MaterialResponseDTO'], z.ZodType>>);
+
+/** `GET /v1/agro-targets` (mock only, BR-135): the organisation's targets, the base list and its additions. */
+export const agroTargetSchema = z.object({ name: z.string() });
+
 /** The page's `meta` with the orchard's counts the backend is asked for (BR-126 «Açıq: N», BR-127 «N gecikmiş»). */
 export const agroTaskMetaSchema = pageMetaSchema.extend({
   openCount: z.number().int().optional(),
@@ -98,3 +119,4 @@ export const agroTaskMetaSchema = pageMetaSchema.extend({
 
 export type AgroTask = z.infer<typeof agroTaskSchema>;
 export type DoseUnit = z.infer<typeof doseUnitSchema>;
+export type Preparation = z.infer<typeof preparationSchema>;

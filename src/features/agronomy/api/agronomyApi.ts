@@ -1,7 +1,25 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { taskTypeSchema, workEntrySchema, type WorkEntry } from '@/features/field-work';
-import { apiAllPages, apiPage, apiPageWith, signalOption } from '@/shared/api';
-import { agroTaskMetaSchema, agroTaskSchema, type AgroTask } from '../schemas';
+import { materialName } from '@/features/registry';
+import {
+  apiAllPages,
+  apiPage,
+  apiPageWith,
+  apiRequest,
+  isApiError,
+  signalOption,
+} from '@/shared/api';
+import {
+  agroTargetSchema,
+  agroTaskMetaSchema,
+  agroTaskSchema,
+  preparationSchema,
+  type AgroTask,
+  type Preparation,
+} from '../schemas';
 
 /** The backend's page maximum (`limit` ≤ 100): the screen shows every recommendation, the prototype has no pager. */
 const LIMIT = 100;
@@ -11,6 +29,8 @@ export const agronomyKeys = {
   // The farm is part of the key: a header switch reads the other orchard.
   list: (farmId: string) => [...agronomyKeys.all, farmId, 'list'] as const,
   feed: (farmId: string) => [...agronomyKeys.all, farmId, 'feed'] as const,
+  preparations: (farmId: string) => [...agronomyKeys.all, farmId, 'preparations'] as const,
+  targets: ['agronomy', 'targets'] as const,
 };
 
 /** One orchard's recommendations and its counts; `lateCount` null while the backend does not send it (BR-127). */
@@ -68,7 +88,46 @@ async function feed(farmId: string, signal?: AbortSignal): Promise<WorkEntry[]> 
   return pages.flatMap((page) => page.items).map((row) => ({ ...row, farmId }));
 }
 
-export const agronomyApi = { list, feed };
+/** The orchard's preparations (the form's names, dose prefill and safety line). */
+const preparations = (farmId: string, signal?: AbortSignal) =>
+  apiAllPages('/materials/catalog', preparationSchema, { farmId, isPreparation: 'true' }, signal);
+
+/** The organisation's targets (BR-135); the backend has no such route yet: its 404 is an empty list («Başqa» only). */
+async function targets(signal?: AbortSignal) {
+  try {
+    return await apiRequest('/agro-targets', z.array(agroTargetSchema), signalOption(signal));
+  } catch (error) {
+    if (isApiError(error) && error.status === 404) return [];
+    throw error;
+  }
+}
+
+export const agronomyApi = { list, feed, preparations, targets };
+
+/** Active preparations, a base row by its label, sorted by name (P:11888-11898). */
+export function usePreparations(farmId: string) {
+  const { t } = useTranslation();
+  const select = useCallback(
+    (rows: Preparation[]) =>
+      rows
+        .filter((row) => row.active)
+        .map((row) => ({ ...row, name: materialName(row, t) }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'az')),
+    [t],
+  );
+  return useQuery({
+    queryKey: agronomyKeys.preparations(farmId),
+    queryFn: ({ signal }) => agronomyApi.preparations(farmId, signal),
+    select,
+  });
+}
+
+export function useAgroTargets() {
+  return useQuery({
+    queryKey: agronomyKeys.targets,
+    queryFn: ({ signal }) => agronomyApi.targets(signal),
+  });
+}
 
 /** Late first, then open / in work, then executed / closed (P:11848); the row's own `status` while the backend has no `state`. */
 const rankOf = (task: AgroTask) => {

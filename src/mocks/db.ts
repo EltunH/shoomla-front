@@ -26,7 +26,7 @@ import {
   resetWorkerCategories,
   seedWorkEntries,
 } from './fieldWork';
-import { seedAgroTasks } from './agroTasks';
+import { seedAgroTasks, type AgroTargetRecord } from './agroTasks';
 import { seedIrrigationLogs, seedIrrigationPlans } from './irrigation';
 import { seedFuelIssues } from './machinery';
 import {
@@ -105,6 +105,8 @@ export const db = {
   workEntries: seedWorkEntries(),
   /** Agronomist recommendations (group AG, `agro_tasks`); state, late and counts are derived on each read. */
   agroTasks: seedAgroTasks(seedWorkEntries()),
+  /** The targets organisations added to the base list (BR-135); none in the seed. */
+  agroTargets: [] as AgroTargetRecord[],
   /** «Suvarma & Göllər» logs (IR1, `irrigation_logs`); the work facts are `workEntries` with water. */
   irrigationLogs: seedIrrigationLogs(),
   /** «Suvarma & Göllər» schedules (IR2, `irrigation_plans`); their state is derived on each read, as the backend. */
@@ -300,6 +302,7 @@ export function resetMockDb() {
   db.seasonMarks = seedSeasonMarks();
   db.workEntries = seedWorkEntries();
   db.agroTasks = seedAgroTasks(db.workEntries);
+  db.agroTargets = [];
   db.irrigationLogs = seedIrrigationLogs();
   db.irrigationPlans = seedIrrigationPlans();
   // IR3: the irrigation module writes the lakes.

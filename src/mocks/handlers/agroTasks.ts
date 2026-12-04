@@ -2,7 +2,9 @@ import { HttpResponse } from 'msw';
 import type { Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
+import { nameKey } from '@/shared/lib/nameKeys';
 import {
+  BASE_AGRO_TARGETS,
   evaluationDueDaysOf,
   factOf,
   lateDaysOf,
@@ -101,6 +103,22 @@ const byBackendOrder = (a: AgroTaskRecord, b: AgroTaskRecord) =>
   b.id.localeCompare(a.id);
 
 export const agroTasksHandlers = [
+  // Mock only (BR-135): the organisation's target list, the base targets then its additions, one name once (the name
+  // fold, owner Q699 a). The caller's orchards are its organisation's (as the AQ series).
+  http.get(`${v1}/agro-targets`, async ({ request }) => {
+    const denied = await guard(request, READERS, module);
+    if (denied) return denied;
+    const farms = new Set(userFromRequest(request)?.farms.map((farm) => farm.id));
+    const names = new Map<string, string>();
+    for (const name of [
+      ...BASE_AGRO_TARGETS,
+      ...db.agroTargets.filter((item) => farms.has(item.farmId)).map((item) => item.name),
+    ]) {
+      if (!names.has(nameKey(name))) names.set(nameKey(name), name);
+    }
+    return ok([...names.values()].map((name) => ({ name })));
+  }),
+
   http.get(`${v1}/agro-tasks`, async ({ request }) => {
     const denied = await guard(request, READERS, module);
     if (denied) return denied;

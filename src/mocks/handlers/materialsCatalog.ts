@@ -25,6 +25,8 @@ import { isSimilar } from './tara';
 const v1 = `${env.apiBaseUrl}/v1`;
 /** The catalogue is read with FINANCE READ (PMt:47) and written by the registry writers (owner Q201 a). */
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
+/** The list also by the Aqronom: the recommendation's preparations (backend `AGRONOMIST_NAME_READS` MATERIALS, AG4). */
+const LIST_READERS: readonly Role[] = [...READERS, 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 // Only the Owner deletes (backend vault 3.10-registry.md footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
@@ -531,11 +533,15 @@ export const materialsCatalogHandlers = [
 
   // The orchard's materials (purchase drawer: PMt:47; registry); `farmId=all` = the registry merge.
   http.get(`${v1}/materials/catalog`, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    const denied = await guard(request, LIST_READERS);
     if (denied) return denied;
     const asked = askedFarmId(request);
+    // `isPreparation` (material-list-query.dto.ts:6-12): the agronomy form asks for the preparations only (AG4).
+    const prep = new URL(request.url).searchParams.get('isPreparation');
+    const kept = (item: MaterialSeed) =>
+      prep === null || (item.category === 'AGROCHEMICAL') === (prep === 'true');
     if (asked) {
-      const rows = ordered(MATERIALS.filter((item) => item.farmId === asked));
+      const rows = ordered(MATERIALS.filter((item) => item.farmId === asked && kept(item)));
       return paged(listed(request, rows, materialApiName).map(view), request);
     }
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));

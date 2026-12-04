@@ -1,6 +1,6 @@
 # Inventory: agronomy - «Yeni tövsiyə» modal fields: Bağ, Kvartal, Sort list, Hədəf with «Başqa», preparation rows, safety line, Üsul, due date, priority, note (group AG, slice AG4)
 
-Status: draft (inventory 2026-12-03, group AG; not built)
+Status: draft (built 2026-12-04, group AG; group gate pending)
 Scope: group AG, AG4: the «Yeni tövsiyə» modal as a form: frame, head, every field, its options, defaults, prefill and
 the way one field clears another, the Tab order, «Bütün bağlar», the roles that open it, 1280 / 390. The validation
 line, the save, the toast, the journal rows and the new target are AG5; the «Təkrar» prefill of the same form is AG6.
@@ -202,3 +202,81 @@ parcels so some parcels have varieties and one has none; the Aqronom's plantings
 - The safety line box (background, border, padding) was not re-measured; its text span was (map P:3581 values used).
 - A wash-time part and a machine-only re-entry part (no such preparation in the owner data).
 - The modal at 390 with the Sort list open past the card height (the list scrolls inside the card; not measured).
+
+## Build result (2026-12-04)
+
+Endings as planned: built 44 (AG4-12 on owner Q697 a), api-need 8 (AG4-17 AN-365 / BR-136; AG4-25 AN-364 / BR-135;
+AG4-22, AG4-31, AG4-32, AG4-43 .. AG4-45 AN-357 / BR-129). Code: `src/features/agronomy/components/RecommendationForm.tsx`
+(the form), `AgronomyView.tsx` («+ Tövsiyə yaz» opens it; «Bağ» = the user's orchards the role writes on, from
+`accessOf(user, null)`; focus back on the button on close), `permissions.ts` (`canAddOn`), `api/agronomyApi.ts`
+(`usePreparations`: `GET /v1/materials/catalog?farmId&isPreparation=true`; `useAgroTargets`: `GET /v1/agro-targets`, a 404
+= no list), `schemas.ts` (`preparationSchema`, `agroTargetSchema`), `az.json` / `en.json` `agronomy.form.*`,
+`agronomy.safety.*`. Mock: `src/mocks/handlers/agroTasks.ts` `GET /v1/agro-targets` (base 9 + the organisation's
+additions `db.agroTargets`, one name once under `nameKey`), `src/mocks/agroTasks.ts` `BASE_AGRO_TARGETS`, `src/mocks/db.ts`
+`agroTargets`, `src/mocks/handlers/materialsCatalog.ts` (the list read also for AGRONOMIST, as the backend's
+`AGRONOMIST_NAME_READS`; the `isPreparation` filter of the real DTO), `src/mocks/contractDrift.ts` (`GET /v1/agro-targets`
+route, `pending`, BR-135). Tests: `src/test/ag4AgronomyForm.test.tsx` T1 .. T10 (16 cases), all seen red first
+(`scripts/parity/ag/out/ag4-red.txt`), green with AG1 .. AG3 (`ag4-green.txt`). Live:
+`scripts/parity/ag/ag4-agronomy-new-fields-app.mjs`, outputs `ag4-agronomy-new-fields-app-all-1280.txt`, `-all-390.txt`
+(mock: Sahib on Quba Bağı with three injected preparations, «Bütün bağlar», `aqronom@`, `yeni@`, `sezon@`) and
+`-backend.txt` (real backend, one Sahib login on Demo Bağı, 1280 then 390; no write).
+
+Deviations from the plan:
+
+- MSW: no seed rows were added. The hand-only, machine-only and wash-time preparations are pushed into `MATERIALS` by
+  the tests and by the live run (`?t=` module URL); the kvartal without plantings and an archived kvartal are pushed into
+  `db.parcels` by the tests. The Aqronom's plantings read was NOT turned into a 403: the mock opens it on purpose for the
+  land «Sortlar» cell (owner LND-27, AN-178); the real backend's 403 is filed as AN-365 / BR-136, and the form hides the
+  Sort field when no planting is read.
+- AG4-38: P:11893 makes the machine part its own part («PHI … · maşın 12 gün»), not «sahəyə çıxış: maşın …»; built as
+  P:11893 (live injected «İnj maşın»: «PHI yazılmayıb · maşın 12 gün»).
+- AG4-7: focus on open in «Bağ», Tab trapped in the card (as planned); on close the focus goes back to «+ Tövsiyə yaz»
+  (the first live run found it on `body`; T1 now checks it).
+- AG4-49: «Tövsiyəni yaz» has the not-ok look only (`aria-disabled`, `#cbd5e1`, `not-allowed`, no `disabled`, no click
+  handler): the ok look and the save are AG5.
+- AG4-5: the shared `Modal` draws a 1px `#eef2f7` line under the head and has no close button in the `confirm` variant
+  (prototype: no line); the body starts 12px under the head (prototype 14px) and ends 20px above the buttons (prototype
+  16px). Card 880×682 at 1280 against the prototype's 880×704 (content spacing). Recorded, not changed (no change to the
+  other modals).
+
+Per row:
+
+- AG4-1, AG4-50, AG4-51: T1, T1b; live `D values on open` / `F fresh values` / `A values`: Quba Bağı, '', '', '', '',
+  `L_PER_HA`, today + 5 (2026-12-09 on 2026-12-04), `NORMAL`, ''; «çiləmə» pressed; «Bütün bağlar» → Quba Bağı.
+- AG4-2 .. AG4-4, AG4-6: live overlay `rgba(15,23,42,0.42)` pad 20px z 60; card 880 wide at 1280, 350×765 at 390, r 16px,
+  pad 26px 34px / 16px 24px, max-height 765px, shadow `rgba(15,23,42,0.28) 0 24px 70px`; body `overflow: hidden` open,
+  `visible` after İmtina.
+- AG4-3: T1; live «open after Escape + outside click: 1».
+- AG4-5: live leaf 18×18 `rgb(22,163,74)` on the 34 tile, title 16px / 700.
+- AG4-8, AG4-9: live labels 12px / 600 `rgb(51,65,85)` mb 6px, « *» on Kvartal, Hədəf, Preparat; controls 44 high, 1px
+  `rgb(226,232,240)`, r 9px, 13.5px; Qeyd and «Başqa» pad 0 12px, dose pad 0 9px, unit pad 0 6px.
+- AG4-10: T2 (`sezon@`: Sezon Bağı, Böyük Bağ); live Sahib Quba Bağı, Şamaxı Bağı; `yeni@` Test Bağı; real backend Demo
+  Bağı.
+- AG4-11, AG4-45, AG4-47: live grid `400px 400px` at 1280, one column 302px at 390.
+- AG4-12: T5; live «B after Bağ Şamaxı»: kvartal '', one empty row `L_PER_HA`, target, method, note kept.
+- AG4-13, AG4-14: T3, T3b; live Quba «Alma bağı · 1-ci kvartal» .. «Şaftalı bağı · 1-ci kvartal», `sezon@` 38 + the
+  placeholder, `yeni@` the placeholder only; Şamaxı's own term («— parsel seçin», owner Q132 b).
+- AG4-15 .. AG4-24: T4; live sort button 812×44 r 8px pad 8px 10px 12.5px `rgb(100,116,139)`; list mt 6px r 10px shadow
+  `rgba(15,23,42,0.25) 0 10px 24px -12px`, rows 810×44 13px, picked `rgb(240,253,244)` / `rgb(21,128,61)` 700; every sort
+  «Golden, Fuji, Rozblov»; Escape and a label click keep the list, «Bağla» closes it; a kvartal change → «Bütün sortlar
+  (bütün kvartal)»; the placeholder → no field. Real backend Demo Bağı kvartal 1: the field shows (Sahib reads plantings).
+- AG4-25, AG4-26: T6, T6b; live mock 9 base targets + «Başqa» last; real backend `404 /v1/agro-targets` → «— hədəf
+  seçin», «Başqa» only, no error; «Başqa» input 812×44 mt 8px, its text kept across a list pick.
+- AG4-27 .. AG4-40: T7, T7b, T7c; live names sorted az (with «İnj …» injected), Topaz → 40 `ML_PER_100L` and «PHI 14 gün
+  (yığıma qədər) · sahəyə çıxış: əl 7 gün · maşın 3 gün · suvarma gözləməsi 6 saat» 11.5px `rgb(71,85,105)` on
+  `rgb(248,250,252)` r 8px pad 6px 9px, icon 13×13 `rgb(180,83,9)`; typed 7 kept; Karbamid keeps the unit; `yeni@` amber
+  note; the Aqronom reads 3 names. Real backend Demo Bağı: `isPreparation=true` 200, 0 rows, options «— preparat seçin» only (the amber note
+  there not measured).
+- AG4-30, AG4-41, AG4-42: T8; live 626 / 76 / 92 (one row), 582 / 76 / 92 / 44 (three rows) at 1280, 72 / 76 / 92 / 44
+  at 390; «+ preparat» 93×44 dashed `rgb(203,213,225)` mt 8px; × 44×44 `rgb(254,202,202)` / `rgb(220,38,38)`; back to one
+  row: no ×.
+- AG4-31: T8; live «abc», «-3», «1.5», «1,5», «0», « » kept.
+- AG4-43, AG4-44: T9; live chips 71 / 97 / 75 × 44, picked `rgb(22,163,74)` border on `rgb(240,253,244)`; the picked chip
+  again → none; «kök altı» moves the pick.
+- AG4-46: T9; live yesterday → the line 12px `rgb(146,64,14)` mt 6px; today, tomorrow, empty → none.
+- AG4-48: live 812×44 pad 0 12px, `maxlength` 200.
+- AG4-49: live footer `justify-content: flex-end`, border `rgb(238,242,247)`, pad 10px 0 0, gap 10px; İmtina 80×39,
+  «Tövsiyəni yaz» 129×39 `rgb(203,213,225)` `not-allowed`, `aria-disabled` true, not `disabled`.
+- AG4-52: T10; live Tab Bağ → Kvartal → Hədəf → Preparat → Doza → unit → «+ preparat» → three chips → date (4 stops) →
+  Prioritet → Qeyd → İmtina → «Tövsiyəni yaz» → Bağ (trapped).
+- Requests: mock and real backend, no contract or Zod message (live «Q contract» / «Q parse» empty).

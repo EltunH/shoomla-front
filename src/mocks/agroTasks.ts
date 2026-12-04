@@ -60,6 +60,22 @@ export type AgroTaskRecord = {
 
 export type AgroTaskState = 'OPEN' | 'IN_WORK' | 'EXECUTED' | 'DONE';
 
+/** Mock only (BR-135): the prototype's base targets (P:11884-11886, map §3), one list for every organisation. */
+export const BASE_AGRO_TARGETS = [
+  'Alma meyvə qurdu',
+  'Unlu şeh',
+  'Qotur (parsha)',
+  'Yarpaq biti',
+  'Gənə',
+  'Monilioz',
+  'Mildiu (üzüm)',
+  'Qidalanma çatışmazlığı',
+  'Alaq otu',
+] as const;
+
+/** Mock only (BR-135): a target an organisation added with «Başqa» (AG5); the farm it was written on names the organisation. */
+export type AgroTargetRecord = { name: string; farmId: string };
+
 const DAY_MS = 86_400_000;
 const isDone = (entry: Pick<Entry, 'status'>) =>
   entry.status === 'COMPLETED' || entry.status === 'PARTIAL';

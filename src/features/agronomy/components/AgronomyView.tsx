@@ -2,6 +2,7 @@ import { Info, Leaf, Search } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { Button, Callout, ErrorState, ListSkeleton } from '@/shared/ui';
@@ -9,18 +10,24 @@ import { useAgronomyLists } from '../api/agronomyApi';
 import { agronomyPermissions } from '../permissions';
 import { AgronomyCard } from './AgronomyCard';
 import { ObservationFeed } from './ObservationFeed';
+import { RecommendationForm } from './RecommendationForm';
 
 /**
  * «Aqronomluq» (P:2232-2308, map wiki/prototype/Agronomy Logic.md §1, §2, §5, §11): no shell head; the view's own head
  * «Aqronom tövsiyələri», «Açıq: N», «N gecikmiş», «+ Tövsiyə yaz»; the search, the list of the orchard(s) on screen, the
- * empty block, the observation feed, the footer. AG1 builds the shell, AG2 the cards, AG3 the search and the feed; the
- * form comes with AG4 / AG5.
+ * empty block, the observation feed, the footer. AG1 builds the shell, AG2 the cards, AG3 the search and the feed, AG4
+ * the form's fields; its save comes with AG5.
  */
 export function AgronomyView() {
   const { t } = useTranslation();
   const { farmId, farms } = useSelectedFarm();
   const { canAdd, canEvaluate, canExecute, isViewOnly, readsOn } = agronomyPermissions(useAccess());
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id).filter(readsOn);
+  // «Bağ» of the form: every orchard of the user the role writes on, whatever the header shows (AG4-10).
+  const { canAddOn } = agronomyPermissions(accessOf(useCurrentUser(), null));
+  const writable = farms.filter((farm) => canAddOn(farm.id));
+  const [adding, setAdding] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
   const list = useAgronomyLists(farmIds);
   const late = list.lateCount ?? 0;
   // The search text lives in the URL (owner Q696 a): an orchard switch, a reload and «back» keep it.
@@ -76,11 +83,28 @@ export function AgronomyView() {
             </span>
           )}
         </div>
-        {/* The «Yeni tövsiyə» form comes with AG4. */}
         {canAdd && (
-          <Button className="min-h-11 px-4 py-2.5 text-[13px]">{t('agronomy.add')}</Button>
+          <Button
+            ref={addButton}
+            className="min-h-11 px-4 py-2.5 text-[13px]"
+            onClick={() => setAdding(true)}
+          >
+            {t('agronomy.add')}
+          </Button>
         )}
       </div>
+      {adding && writable[0] && (
+        <RecommendationForm
+          farms={writable}
+          // The orchard on screen; under «Bütün bağlar» the first one (P:11917).
+          farmId={writable.find((farm) => farm.id === farmId)?.id ?? writable[0].id}
+          onClose={() => setAdding(false)}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            addButton.current?.focus();
+          }}
+        />
+      )}
       {list.isPending ? (
         <ListSkeleton />
       ) : list.error ? (

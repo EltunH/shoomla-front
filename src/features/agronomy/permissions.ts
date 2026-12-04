@@ -19,16 +19,19 @@ export function agronomyPermissions(access: Access) {
     access.some((entry) => allowsOn(entry, rule(true, roles)));
   // «+ Tövsiyə yaz» also under «Bütün bağlar» (Q397 b): when the role writes on one covered orchard (AG1-23).
   const canAdd = anyFarm(WRITERS);
+  const writesOn = (farmId: string) =>
+    on(farmId).some((entry) => allowsOn(entry, rule(true, WRITERS)));
   return {
     canAdd,
+    /** The orchards the «Yeni tövsiyə» form offers in «Bağ» (AG4-10). */
+    canAddOn: writesOn,
     /** The orchards whose list the screen reads under «Bütün bağlar». */
     readsOn: (farmId: string) => on(farmId).some((entry) => allowsOn(entry, rule(false, READERS))),
     /** «İş qeydinə çevir» / «Görülüb» on a card of this orchard (AG2-35 .. AG2-40). */
     canExecute: (farmId: string) =>
       on(farmId).some((entry) => allowsOn(entry, rule(true, EXECUTORS))),
     /** «Təsirli oldu» / «Təkrar lazımdır» on a card of this orchard (AG2-31, AG2-37). */
-    canEvaluate: (farmId: string) =>
-      on(farmId).some((entry) => allowsOn(entry, rule(true, WRITERS))),
+    canEvaluate: writesOn,
     /**
      * The read-only banner (P:285-287): the page offers the role no write at all (no add, no execution, no evaluation:
      * the evaluators are the writers); an archived farm's notice gives its own reason (owner decision 6a).

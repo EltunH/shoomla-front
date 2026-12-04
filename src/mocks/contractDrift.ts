@@ -49,6 +49,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'mark one alert seen for the caller or take the mark back (BF2a, owner Q632 a): BR-90',
   },
   {
+    op: 'GET /v1/agro-targets',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the organisation’s recommendation targets, the base list and its additions (AG4, AN-364); a 404 leaves the «Hədəf» select with «Başqa» only: BR-135',
+  },
+  {
     op: 'GET /v1/audit',
     key: 'sort',
     kind: 'query',
