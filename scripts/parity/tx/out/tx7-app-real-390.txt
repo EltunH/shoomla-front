@@ -1,0 +1,49 @@
+tanks: ["TX0 çən 2026-12-04"]
+T1 overlay: backgroundColor rgba(15, 23, 42, 0.42); zIndex 60; padding 20px
+T1 card: 350x418|borderRadius 16px; maxWidth 400px
+T1 tile: 34x34|backgroundColor rgb(240, 253, 244); borderRadius 9px|color rgb(22, 163, 74)
+T1 title: Yeni çən / depo|fontSize 16px; fontWeight 700
+T1 labels: ["Ad *","Tutum (L)","Minimum hədd (L)"]
+T1 controls: ["INPUT:text=|ph=məs. Əsas çən","INPUT:text=|ph=məs. 2000","INPUT:text=|ph=siqnal həddi"]
+T1 focus: INPUT|məs. Əsas çən
+T1 Tab walk: ["INPUT|məs. 2000|in","INPUT|siqnal həddi|in","BUTTON|İmtina|in","INPUT|məs. Əsas çən|in","INPUT|məs. 2000|in","INPUT|siqnal həddi|in","BUTTON|İmtina|in","INPUT|məs. Əsas çən|in","INPUT|məs. 2000|in","INPUT|siqnal həddi|in","BUTTON|İmtina|in"]
+T1 open after Escape / outside: true
+T1 name « A » cap «» min «»: Yarat|disabled=true|backgroundColor rgb(203, 213, 225); cursor not-allowed|msgs=[]
+T1 name «AB» cap «» min «»: Yarat|disabled=false|backgroundColor rgb(22, 163, 74); cursor pointer|msgs=[]
+T1 name «AB» cap «0» min «»: Yarat|disabled=false|backgroundColor rgb(22, 163, 74); cursor pointer|msgs=[]
+T1 name «AB» cap «-5» min «»: Yarat|disabled=true|backgroundColor rgb(203, 213, 225); cursor not-allowed|msgs=["Mənfi ola bilməz."]
+T1 name «AB» cap «1.5» min «-3»: Yarat|disabled=true|backgroundColor rgb(203, 213, 225); cursor not-allowed|msgs=["Mənfi ola bilməz."]
+T1 name «AB» cap «100» min «500»: Yarat|disabled=false|backgroundColor rgb(22, 163, 74); cursor pointer|msgs=[]
+T1 note: 302x52|fontSize 11.5px; color rgb(100, 116, 139)
+T1 İmtina: 80x39|backgroundColor rgb(255, 255, 255); borderRadius 9px; fontSize 14px; fontWeight 600
+T1 Yarat: 71x39|backgroundColor rgb(22, 163, 74); borderRadius 9px; fontSize 14px; fontWeight 600
+P1 overlay: backgroundColor rgba(15, 23, 42, 0.42); zIndex 60; padding 20px
+P1 card: 350x565|borderRadius 16px; maxWidth 440px
+P1 tile: 34x34|backgroundColor rgb(240, 253, 244); borderRadius 9px|color rgb(22, 163, 74)
+P1 title: Yanacaq alışı — çənə mədaxil|fontSize 16px; fontWeight 700
+P1 labels: ["Çən *","Tarix *","Litr *","Qiymət (₼/L) *","Təchizatçı *","Ödəniş","Tapşırıq verən *","Ödəyən *"]
+P1 controls: ["SELECT:select-one=f35ec6ac-3314-4ae1-8e05-c176f4ff4833|ph=","INPUT:date=2026-12-04|ph=","INPUT:text=|ph=məs. 500","INPUT:text=|ph=məs. 1.10","INPUT:text=|ph=məs. SOCAR YB","SELECT:select-one=CASH|ph=","INPUT:text=|ph=Axtar…","INPUT:text=Sahib Əliyev|ph=Axtar…"]
+P1 focus: SELECT|
+P1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT|məs. 500|in","INPUT|məs. 1.10|in","INPUT|məs. SOCAR YB|in","DIV|Yanacaq alışı — çə|in","SELECT|TX0 çən 2026-12-04|in","INPUT||in","INPUT||in"]
+P1 open after Escape / outside: true
+P1 tank options: ["TX0 çən 2026-12-04 (Demo Bağı)"]
+P1 total: CƏM
+—
+P1 kassa: Demo Bağı kassası · qalıq 3 314,50 ₼
+P1 note: 1
+P1 save: Mədaxil et|disabled=true|backgroundColor rgb(203, 213, 225); cursor not-allowed
+P2 supplier first: DS3 Təchizatçı
+P2 persons: ["DS1 Sifarişçi"]
+P2 list closed / dialog open: 0|true
+P2 payer: Sahib Əliyev
+P2 L 0 × 1.2: Mədaxil et|disabled=true|backgroundColor rgb(203, 213, 225); cursor not-allowed|total=CƏM
+—|over=0
+P2 L 0.5 × 0: Mədaxil et|disabled=true|backgroundColor rgb(203, 213, 225); cursor not-allowed|total=CƏM
+—|over=0
+P2 L 0.5 × 1.2: Mədaxil et|disabled=false|backgroundColor rgb(22, 163, 74); cursor pointer|total=CƏM
+—|over=0
+P2 L 100000 × 2: Mədaxil et|disabled=false|backgroundColor rgb(22, 163, 74); cursor pointer|total=CƏM
+—|over=0
+P2 Nisyə payer fields: 0
+end writes: ["POST /v1/fuel-moves/purchases/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"payMethod\":\"CASH\"} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/purchases/preview\",\"requestId\":\"8b084a6b-7852-4f05-8c86-93ec88bedd27\"}","POST /v1/fuel-moves/purchases/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"unitPrice\":120,\"payMethod\":\"CASH\"} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/purchases/preview\",\"requestId\":\"321cdf0e-68b7-4a83-88a6-d090918971f9\"}","POST /v1/fuel-moves/purchases/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"litresMilli\":500,\"payMethod\":\"CASH\"} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/purchases/preview\",\"requestId\":\"8a7d3434-2ded-4a1f-9832-e61e73d5b7ee\"}","POST /v1/fuel-moves/purchases/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"litresMilli\":500,\"unitPrice\":120,\"payMethod\":\"CASH\"} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/purchases/preview\",\"requestId\":\"143bc25c-19c7-4752-910e-ddbb79409df4\"}","POST /v1/fuel-moves/purchases/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"litresMilli\":100000000,\"unitPrice\":200,\"payMethod\":\"CASH\"} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/purchases/preview\",\"requestId\":\"932f5b3d-52c4-4d12-85a5-91f65f3c7b85\"}","POST /v1/fuel-moves/purchases/preview 404 sent={\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"tankId\":\"f35ec6ac-3314-4ae1-8e05-c176f4ff4833\",\"businessDate\":\"2026-12-04\",\"litresMilli\":1000,\"unitPrice\":100,\"payMethod\":\"CASH\"} id=- docNo=- answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot POST /v1/fuel-moves/purchases/preview\",\"requestId\":\"8e966545-bc5a-4494-af0f-3be828848e22\"}"]
+end errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]

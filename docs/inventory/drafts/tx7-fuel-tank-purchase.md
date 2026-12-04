@@ -1,6 +1,6 @@
 # Inventory: machinery fuel - tank create / edit / delete and fuel purchase (group TX, slice TX7)
 
-Status: draft (inventory 2026-12-04, group TX; not built)
+Status: draft (built 2026-12-04, group TX; group gate pending)
 Scope: group TX (`/machinery?tab=fuel`), TX7: the shared fuel dialog frame, the tank create modal «Yeni çən / depo», the tank
 edit modal «Çəni redaktə et — {ad}», the tank delete (the refusal toast with moves, the confirm without), the purchase modal
 «Yanacaq alışı — çənə mədaxil» (every field, the supplier, payment, «Tapşırıq verən», «Ödəyən», CƏM, the kassa line, the over
@@ -185,6 +185,50 @@ with the quick add; the backend needs a SUPPLIER party).
 - Fuel purchase preview (TX7-33, TX7-35; extends AN-81): `POST /v1/fuel-moves/purchases/preview {farmId, tankId, businessDate,
 litresMilli, unitPrice, payMethod}` → `amount`, the farm kassa balance, `overdraft` (incl. the low point after a past date,
   `HARD_CAP_RETRO`).
+
+## Built (2026-12-04)
+
+Endings as planned: built 43, api-need 2 (TX7-33, TX7-35: AN-375 / BR-146, mock-only `POST
+/v1/fuel-moves/purchases/preview`, contract drift `pending`), n-a 2 (TX7-28, TX7-45). Code: `src/features/machinery/components/
+FuelTankDialog.tsx`, `FuelTankDeleteDialog.tsx`, `FuelPurchaseDialog.tsx`, `api/useFuelMutations.ts`, `FuelTab.tsx` (wiring),
+`fuelSchemas.ts` (`updatedAt`, write bodies, preview); mock `src/mocks/handlers/fuel.ts` (tank POST / PATCH / DELETE, purchase,
+preview; journal rows `fuel_tank_created` / `_updated` / `_deleted` / `fuel_purchase_recorded` written by the handler; the
+expense in `db.financeEvents` under the YN number, category `fc-{farm}-fuel`, PAID / OWED).
+
+Evidence per row:
+
+| rows                             | test (`src/test/tx7FuelTankPurchase.test.tsx` unless named)       | live (`scripts/parity/tx/out/`)                                                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TX7-1, TX7-46                    | -                                                                 | `tx7-app-mock-1280-fix.txt` T1 880×334 (P 880×332), P1 880×550 (P 880×548); `tx7-app-mock-390.txt` / `tx7-app-real-390.txt` T1 350×349 (P 350×347), P1 350×565 (P 350×563) |
+| TX7-2, TX7-31                    | T3, T8                                                            | T1 / T3 / P1 «open after Escape / outside: true», P2 list closed                                                                                                           |
+| TX7-3                            | T1, T7                                                            | T1 / P2 main button #cbd5e1 not-allowed / #16a34a pointer                                                                                                                  |
+| TX7-4, TX7-13, TX7-22            | T1 (focus on «Ad»), T5 (focus on the reason)                      | T1 / T3 focus; the dialog keeps focus (Radix)                                                                                                                              |
+| TX7-5, TX7-24                    | T7 («Ehtiyat çən (Quba Bağı)», today, «Nağd», payer «Elçin Şəfa») | P1 tank options, P2 payer (real: «Sahib Əliyev»)                                                                                                                           |
+| TX7-6 .. TX7-12                  | T1                                                                | T1 rule rows                                                                                                                                                               |
+| TX7-9, TX7-14                    | T2; `tx7FuelMock.test.ts` «tank create»                           | T1 save (mock + real 201, toast)                                                                                                                                           |
+| TX7-15 .. TX7-18                 | T4; mock «tank edit»                                              | T2 (no change: no request; PATCH `name`, `capacityMilli: null`)                                                                                                            |
+| TX7-19 .. TX7-23                 | T5; mock «tank delete»                                            | T3, T4 (refusal toast, no request)                                                                                                                                         |
+| TX7-25 .. TX7-27, TX7-32, TX7-37 | T7                                                                | P2                                                                                                                                                                         |
+| TX7-26, TX7-29, TX7-30           | T8, T10                                                           | P2 supplier / persons lists                                                                                                                                                |
+| TX7-33 .. TX7-35 (api-need)      | T7 «0,60 ₼», T9; mock «preview»                                   | P1 / P2 (mock «0 ₼», over block; real 404 → «—», no block)                                                                                                                 |
+| TX7-36                           | T7                                                                | P1 note                                                                                                                                                                    |
+| TX7-38                           | -                                                                 | P1 Tab walk: see «Left» below                                                                                                                                              |
+| TX7-39, TX7-42                   | T11; mock «locked period 423», «purchase refusal» ×10             | -                                                                                                                                                                          |
+| TX7-40, TX7-41, TX7-44           | T10; mock «purchase»                                              | P3 (mock YN-014; real YN-006 201, card 86 L)                                                                                                                               |
+| TX7-43                           | T6                                                                | -                                                                                                                                                                          |
+| TX7-47                           | `npm run i18n:check` ok                                           | -                                                                                                                                                                          |
+
+Real backend writes (sahib@, Demo Bağı): tank `ebe55d54-b779-4b98-afa9-670a955a4653` «TX7 çən 115954» created, edited («… 2»,
+capacity emptied) and deleted (reason «TX7 canlı yoxlama»); purchase `5001b88a-b1db-446f-9cf5-a4bf5a09ef65` YN-006 1 L × 1 ₼
+CASH into «TX0 çən 2026-12-04» (its earlier moves untouched).
+
+Left (not fixed in TX7):
+
+- TX7-38 Tab order: in the purchase, Tab from «Təchizatçı» leaves the field order (focus lands on the dialog) because the
+  shared `SearchSelect` add row (`src/shared/ui/SearchSelect.tsx:239`) takes the Tab and unmounts on blur; the same holds in
+  every picker with an add row (materials purchase). A shared fix (`tabIndex={-1}` on the add row) is left to the gate.
+- The prototype code was opened once (P:3781-3797) to measure the tank form's two-column «Tutum» / «Minimum» row after the
+  live run showed 880×403 against 880×332; fixed to 880×334.
 
 ## Not verified
 

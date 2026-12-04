@@ -754,6 +754,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: '«Xərc», the kassa line, the overdraft box and the beh check of the purchase drawer (BW8h2, AN-81); a failed or slow preview leaves them «—» and the save goes on (the backend refuses on save): BR-08',
   },
   {
+    op: 'POST /v1/fuel-moves/purchases/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: '«CƏM», the over block of the fuel purchase (TX7-33, TX7-35, AN-375, extends AN-81); without it they stay «—» and the save’s 409 OVERDRAFT shows the block: BR-146',
+  },
+  {
     op: 'POST /v1/stocktakes/preview',
     kind: 'route',
     slice: 'pending',

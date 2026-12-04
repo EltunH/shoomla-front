@@ -15,14 +15,23 @@ import { isOwner } from '@/features/auth';
 import { useAccess } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, ListSkeleton, toast } from '@/shared/ui';
 import { useFuelDebts, useFuelMoves, useFuelTanks } from '../api/fuelApi';
 import type { FuelDebt, FuelMove, FuelTank } from '../fuelSchemas';
 import { FuelMoveDetail } from './FuelMoveDetail';
+import { FuelPurchaseDialog } from './FuelPurchaseDialog';
+import { FuelTankDeleteDialog } from './FuelTankDeleteDialog';
+import { FuelTankDialog } from './FuelTankDialog';
 import { litres, moveText, useMoveNames } from './fuelNames';
 
 type Farm = { id: string; name: string };
 type Props = { farmIds: readonly string[]; farms: readonly Farm[]; canWrite: boolean };
+
+/** The TX7 dialog open on the tab; the writes run on the one orchard chosen (`canWrite`, OQ-2 c). */
+type Dialog =
+  | { kind: 'tank'; tank: FuelTank | null }
+  | { kind: 'delete'; tank: FuelTank }
+  | { kind: 'purchase' };
 
 const ACTION =
   'inline-flex cursor-pointer items-center gap-1.5 rounded-[9px] px-4 py-2.5 text-[13px] font-semibold';
@@ -30,8 +39,9 @@ const ACTION =
 /**
  * The «Yanacaq» tab (P:2600-2670, map wiki/prototype/Machinery Fuel Logic.md §3): the no-tank box, the action row, the
  * tank cards, the litre debts per orchard, the YN journal (60 newest) with its detail, the footer. Loaded on first open:
- * the machinery barrel sits in the finance chunk (the ExpenseDrawer imports it). The dialogs the buttons open are TX7 /
- * TX8; «Bütün bağlar» reads every orchard and writes nothing (OQ-2 c).
+ * the machinery barrel sits in the finance chunk (the ExpenseDrawer imports it). TX7 opens the tank form, the tank delete
+ * and the purchase; «Verilmə», «Sayım» and «Qayıdış» are TX8. «Bütün bağlar» reads every orchard and writes nothing
+ * (OQ-2 c).
  */
 export function FuelTab({ farmIds, farms, canWrite }: Props) {
   const { t } = useTranslation();
@@ -46,6 +56,38 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
   const close = useCallback(() => setOpen(null), []);
   const farmName = (id: string) => farms.find((farm) => farm.id === id)?.name ?? '';
   const tankName = (id: string) => all.find((tank) => tank.id === id)?.name ?? '—';
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const closeDialog = useCallback(() => setDialog(null), []);
+  const writeFarmId = farmIds[0] ?? '';
+  // TX7-19 (P:11291): a tank its journal names keeps its records; the toast without a request (else the backend's 422).
+  const askDelete = (tank: FuelTank) =>
+    moves.data?.some((move) => move.tankId === tank.id)
+      ? toast.error(t('machinery.fuel.tankDelete.used'))
+      : setDialog({ kind: 'delete', tank });
+  const dialogs = canWrite && dialog && (
+    <>
+      {dialog.kind === 'tank' && (
+        <FuelTankDialog
+          farmId={writeFarmId}
+          tank={dialog.tank}
+          // P:11313: the first tank of an orchard starts as «Əsas çən».
+          defaultName={all.length === 0 ? t('machinery.fuel.tankForm.firstName') : ''}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog.kind === 'delete' && (
+        <FuelTankDeleteDialog tank={dialog.tank} onClose={closeDialog} />
+      )}
+      {dialog.kind === 'purchase' && (
+        <FuelPurchaseDialog
+          farmId={writeFarmId}
+          farmName={farmName(writeFarmId)}
+          tanks={all.filter((tank) => tank.farmId === writeFarmId)}
+          onClose={closeDialog}
+        />
+      )}
+    </>
+  );
 
   if (tanks.isError) return <ErrorState error={tanks.error} onRetry={tanks.refetch} />;
   if (!tanks.data) return <ListSkeleton />;
@@ -60,14 +102,15 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           {t('machinery.fuel.noTank.text')}
         </p>
         {canWrite && (
-          // TX7 opens the tank form here.
           <button
             type="button"
+            onClick={() => setDialog({ kind: 'tank', tank: null })}
             className="mt-3.5 cursor-pointer rounded-[9px] bg-[#16a34a] px-[18px] py-2.5 text-[13.5px] font-semibold text-white"
           >
             {t('machinery.fuel.noTank.create')}
           </button>
         )}
+        {dialogs}
       </div>
     );
   }
@@ -78,9 +121,13 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
   return (
     <>
       {canWrite && (
-        // TX7 / TX8 open their dialogs from these buttons.
+        // TX8 opens «Verilmə» and «Sayım».
         <div className="mb-[14px] flex flex-wrap gap-2">
-          <button type="button" className={cn(ACTION, 'bg-[#16a34a] text-white')}>
+          <button
+            type="button"
+            onClick={() => setDialog({ kind: 'purchase' })}
+            className={cn(ACTION, 'bg-[#16a34a] text-white')}
+          >
             <Plus aria-hidden className="size-[15px]" />
             {t('machinery.fuel.actions.purchase')}
           </button>
@@ -100,6 +147,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           </button>
           <button
             type="button"
+            onClick={() => setDialog({ kind: 'tank', tank: null })}
             className={cn(
               ACTION,
               'ms-auto border border-dashed border-[#cbd5e1] bg-surface text-[#334155]',
@@ -118,6 +166,8 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
             farmName={farmName(tank.farmId)}
             canWrite={canWrite}
             canDelete={canDelete}
+            onEdit={() => setDialog({ kind: 'tank', tank })}
+            onDelete={() => askDelete(tank)}
           />
         ))}
       </div>
@@ -179,6 +229,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           onClose={close}
         />
       )}
+      {dialogs}
     </>
   );
 }
@@ -188,11 +239,15 @@ function TankCard({
   farmName,
   canWrite,
   canDelete,
+  onEdit,
+  onDelete,
 }: {
   tank: FuelTank;
   farmName: string;
   canWrite: boolean;
   canDelete: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
 }) {
   const { t } = useTranslation();
   const sub =
@@ -213,9 +268,9 @@ function TankCard({
           <p className="text-[11.5px] text-[#94a3b8]">{sub}</p>
         </div>
         {canWrite && (
-          // TX7: the tank form and the delete confirm.
           <button
             type="button"
+            onClick={onEdit}
             aria-label={t('machinery.fuel.tank.edit')}
             title={t('machinery.fuel.tank.edit')}
             className="grid size-8 cursor-pointer place-items-center rounded-[7px] text-[#94a3b8]"
@@ -226,6 +281,7 @@ function TankCard({
         {canDelete && (
           <button
             type="button"
+            onClick={onDelete}
             aria-label={t('machinery.fuel.tank.delete')}
             title={t('machinery.fuel.tank.delete')}
             className="grid size-8 cursor-pointer place-items-center rounded-[7px] text-[#94a3b8]"

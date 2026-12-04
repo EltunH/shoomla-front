@@ -1116,7 +1116,8 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - TX4 add / edit modal. Status: built 2026-12-04, group gate pending (`54b9508b` budget, code commit after it)
 - TX5 service and delete. Status: built 2026-12-04, group gate pending (`e06e6056` budget, code commit after it)
 - TX6 fuel tab layout, fuel mock. Status: built 2026-12-04, group gate pending (`0a46a919` budget, code commit after it)
-- TX7 tank create / edit / delete, purchase. Status: pending
+- TX7 tank create / edit / delete, purchase. Status: built 2026-12-04, group gate pending (budget and code commits on
+  `feat/finance-17i` after `814a018e`; AN-375 / BR-146)
 - TX8 issue, count, return. Status: pending
 - Group gate, push, wiki ingest; backend document 2 Part N Machinery. Status: pending
 - Build brief `scripts/parity/tx/BUILD-BRIEF.md`.

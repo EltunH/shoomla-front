@@ -23,6 +23,8 @@ export const fuelTankSchema = z.object({
   name: z.string(),
   capacityMilli: int.nullable(),
   minMilli: int.nullable(),
+  /** The edit's optimistic lock (3.0.4, TX7-18). */
+  updatedAt: z.string(),
   leftMilli: int,
   leftValue: int,
   fillPct: int.nullable(),
@@ -75,6 +77,37 @@ export const fuelDebtSchema = z.object({
   openMilli: int,
   openValue: int,
 });
+
+/** `FuelTankResponseDTO`: what the tank writes answer (TX7). */
+export const fuelTankSavedSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+}) satisfies z.ZodType<Partial<ApiSchemas['FuelTankResponseDTO']>>;
+
+/**
+ * NOT IN BACKEND YET (AN-375 / BR-146, TX7-33, TX7-35; extends AN-81): `POST /v1/fuel-moves/purchases/preview`, the
+ * purchase's amount, the farm kassa and the overdraft of a cash purchase.
+ */
+export const fuelPurchasePreviewSchema = z.object({
+  amount: int.nullable(),
+  kassaBalance: int,
+  overdraft: z.object({ kind: z.enum(['BALANCE', 'PAST_DATE']), balance: int }).nullable(),
+});
+
+/** `CreateFuelTankRequestDTO` / `UpdateFuelTankRequestDTO` (create / update-fuel-tank-request.dto.ts). */
+export type CreateFuelTankBody = ApiSchemas['CreateFuelTankRequestDTO'];
+export type UpdateFuelTankBody = ApiSchemas['UpdateFuelTankRequestDTO'];
+/** `CreateFuelPurchaseRequestDTO` (create-fuel-purchase-request.dto.ts:12-72); `retro` is optional there (`?? false`). */
+export type CreateFuelPurchaseBody = Omit<ApiSchemas['CreateFuelPurchaseRequestDTO'], 'retro'> & {
+  retro?: boolean;
+};
+export type FuelPurchasePreviewBody = Partial<
+  Pick<
+    CreateFuelPurchaseBody,
+    'tankId' | 'businessDate' | 'litresMilli' | 'unitPrice' | 'payMethod'
+  >
+> & { farmId: string };
 
 export type FuelTank = z.infer<typeof fuelTankSchema>;
 export type FuelMove = z.infer<typeof fuelMoveSchema>;

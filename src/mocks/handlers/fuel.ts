@@ -1,20 +1,42 @@
 import { http } from '../journal';
 import type { Role } from '@/features/auth';
+import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { nameKey } from '@/shared/lib/nameKeys';
+import { logAudit } from '../audit';
 import { db } from '../db';
-import { externalDebts, takenOf, tankFigures, type FuelMoveRecord } from '../fuel';
-import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, holdsFarm } from '../session';
+import { EMPLOYEES } from '../fieldWork';
+import { event } from '../finance';
+import {
+  externalDebts,
+  proportionalValue,
+  takenOf,
+  tankFigures,
+  writeMove,
+  type FuelMoveRecord,
+  type FuelTankRecord,
+} from '../fuel';
+import { apiError, noCashGrant, ok, paged } from '../respond';
+import { accountFromRequest, askedFarmId, guard, holdsFarm } from '../session';
+import { cashUsersOf } from '../users';
+import { isLocked, kassaOf, locked } from './finance';
 
-// «Yanacaq» reads of the mock backend (TX6), as backend `src/modules/machinery/` answers them: `GET /v1/fuel-tanks`
+// «Yanacaq» of the mock backend, as backend `src/modules/machinery/` answers it: the TX6 reads `GET /v1/fuel-tanks`
 // (fuel-tank.controller.ts:31-32), `GET /v1/fuel-moves` and `/{id}` (fuel-move.controller.ts:42-57), `GET
-// /v1/fuel/external-debts` (fuel-debt.controller.ts:24-25). `/fuel-tanks/options` stays in ./fieldWork (its pickers).
-// The writes come with TX7 / TX8.
+// /v1/fuel/external-debts` (fuel-debt.controller.ts:24-25); the TX7 writes: the tank create / edit / delete
+// (fuel-tank.service.ts) and the purchase (fuel-purchase.service.ts) with their journal rows written here as the backend
+// writes them (not the journal's request-body WRITES table, like the machine writes). `/fuel-tanks/options` stays in
+// ./fieldWork (its pickers). The issue, count and return come with TX8.
 
 const v1 = `${env.apiBaseUrl}/v1`;
 /** MACHINERY READ (rbac-matrix.ts:145-383): the Agronomist and the Operator 403. */
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
+/** MACHINERY CREATE / UPDATE; VOID (the tank delete) is the Owner's. */
+const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+/** MACHINERY_LIMIT (machinery.constant.ts): a name 1..120, a reason 3..200. */
+const NAME_MAX = 120;
+const REASON_MIN = 3;
+const REASON_MAX = 200;
 const KINDS = ['PURCHASE', 'ISSUE', 'COUNT', 'RETURN'];
 
 /** `@FarmScoped(query)`: the role's read, then the asked farm one of the caller's. */
@@ -53,6 +75,195 @@ function queryRefusal(params: URLSearchParams) {
 
 /** `FuelMoveResponseDTO` (fuel-move.converter.ts) + the mock-only `createdByName` (AN-374, TX6-43). */
 const moveItem = (move: FuelMoveRecord) => ({ ...move, ...takenOf(db, move.id) });
+
+type Body = Record<string, unknown>;
+
+/** MACHINERY write right, then the body's farm one of the caller's (`@FarmScoped(body)`). */
+async function writerRefusal(request: Request, farmId: unknown, roles = WRITERS) {
+  const denied = await guard(request, roles, typeof farmId === 'string' ? { farmId } : {});
+  if (denied) return denied;
+  return typeof farmId === 'string' && holdsFarm(request, farmId)
+    ? null
+    : apiError(403, 'FORBIDDEN_SCOPE', 'You have no access to this farm');
+}
+
+/** `forbidNonWhitelisted` (app.module.ts): an unknown key of the DTO is a 422. */
+function extraKey(body: Body | URLSearchParams, allowed: readonly string[]) {
+  const keys = body instanceof URLSearchParams ? [...body.keys()] : Object.keys(body);
+  const extra = keys.find((key) => !allowed.includes(key));
+  return extra ? refusal(extra, `property ${extra} should not exist`) : null;
+}
+
+const isInt = (value: unknown, min: number) =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= 1e12;
+
+/** The tank DTOs' name and litres (create / update-fuel-tank-request.dto.ts): name trimmed 1..120, capacity ≥ 1, min ≥ 0. */
+function tankRefusal(body: Body, nullable: boolean) {
+  if ('name' in body) {
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (name === '' || Array.from(name).length > NAME_MAX)
+      return refusal('name', 'name should not be empty');
+  }
+  for (const [field, min] of [
+    ['capacityMilli', 1],
+    ['minMilli', 0],
+  ] as const) {
+    const value = body[field];
+    if (value === undefined || (nullable && value === null)) continue;
+    if (!isInt(value, min)) return refusal(field, `${field} must not be less than ${String(min)}`);
+  }
+  return null;
+}
+
+/** One live name a farm (`UQ_fuel_tanks_org_id_farm_id_name`, by the catalogue key) → 422 3.10.5-unique. */
+const nameTaken = (farmId: string, name: string, id?: string) =>
+  db.fuelTanks.some(
+    (tank) =>
+      tank.farmId === farmId &&
+      !tank.deletedAt &&
+      tank.id !== id &&
+      nameKey(tank.name) === nameKey(name),
+  )
+    ? apiError(422, 'VALIDATION', 'This farm already has a live tank with this name', {
+        rule: '3.10.5-unique',
+        details: { field: 'name' },
+      })
+    : null;
+
+const TANK_FIELDS = ['name', 'capacityMilli', 'minMilli'] as const;
+
+/** `FuelTankResponseDTO`: the tank as stored. */
+const tankItem = ({ deletedAt: _deleted, ...tank }: FuelTankRecord) => tank;
+
+/** The journal row of a write, its actor the signed-in writer (the guard has passed). */
+function audit(request: Request, row: Parameters<typeof logAudit>[1]) {
+  const user = accountFromRequest(request);
+  if (user) logAudit(user, row);
+}
+
+/** A retry key's record (3.0.5): sending it again returns what it created. */
+const replays = new Map<string, string>();
+
+/** `CreateFuelPurchaseRequestDTO` (create-fuel-purchase-request.dto.ts:12-72). */
+const PURCHASE_KEYS = [
+  'clientUuid',
+  'farmId',
+  'tankId',
+  'businessDate',
+  'litresMilli',
+  'unitPrice',
+  'retro',
+  'payMethod',
+  'partyId',
+  'dueDate',
+  'assignedById',
+  'paidById',
+] as const;
+const PAY_METHODS = ['CASH', 'BANK_TRANSFER', 'CREDIT'];
+
+const shapeRefusal = (rule: string, message: string, field?: string) =>
+  apiError(422, 'VALIDATION', message, { rule, ...(field ? { details: { field } } : {}) });
+
+/** `assertPurchaseShape` (purchase-shape.helper.ts:15-52), the same rule ids as the MA- purchase. */
+function purchaseShape(body: Body, today: string) {
+  if (String(body.businessDate) > today)
+    return shapeRefusal(
+      '3.0.9-3',
+      `The purchase date ${String(body.businessDate)} is in the future`,
+    );
+  if (body.retro === true) return null;
+  if (body.unitPrice === undefined || body.payMethod === undefined)
+    return shapeRefusal(
+      'R-04',
+      'A purchase that is not an old record has a price and a payment method',
+    );
+  if (body.assignedById === undefined)
+    return shapeRefusal('R-26', 'A purchase names who ordered it', 'assignedById');
+  if (body.payMethod === 'CREDIT') {
+    if (body.partyId === undefined)
+      return shapeRefusal('R-04', 'A credit purchase names its supplier', 'partyId');
+    if (body.paidById !== undefined)
+      return shapeRefusal('R-26', 'Nobody pays a credit purchase yet', 'paidById');
+    return null;
+  }
+  if (body.paidById === undefined)
+    return shapeRefusal('R-26', 'Money that leaves the cash names who paid it', 'paidById');
+  return null;
+}
+
+/** The DTO's own checks (class-validator): ids, the day, the litres and the price, the method. */
+function purchaseDtoRefusal(body: Body) {
+  if (typeof body.clientUuid !== 'string')
+    return refusal('clientUuid', 'clientUuid must be a UUID');
+  if (typeof body.tankId !== 'string') return refusal('tankId', 'tankId must be a UUID');
+  if (typeof body.businessDate !== 'string' || !isDay(body.businessDate))
+    return refusal('businessDate', 'businessDate must be a valid ISO 8601 date string');
+  if (!isInt(body.litresMilli, 1))
+    return refusal('litresMilli', 'litresMilli must not be less than 1');
+  if (body.unitPrice !== undefined && !isInt(body.unitPrice, 1))
+    return refusal('unitPrice', 'unitPrice must not be less than 1');
+  if (
+    body.payMethod !== undefined &&
+    !(typeof body.payMethod === 'string' && PAY_METHODS.includes(body.payMethod))
+  )
+    return refusal(
+      'payMethod',
+      `payMethod must be one of the following values: ${PAY_METHODS.join(', ')}`,
+    );
+  return null;
+}
+
+/**
+ * R-26 / R-53 and the supplier (fuel-purchase.service.ts `assertPeople`): the orderer a live, active employee of the farm;
+ * the payer an employee with the cash grant (else 403 R-53) or a system user of the farm's cash list; the supplier a
+ * live, active SUPPLIER of the farm.
+ */
+function peopleRefusal(request: Request, body: Body, farmId: string) {
+  const employee = (id: unknown) =>
+    EMPLOYEES.find((item) => item.id === id && item.farmId === farmId && item.active);
+  const unusable = (field: string) =>
+    apiError(422, 'VALIDATION', `${field} must name a live, active record of this farm`, {
+      rule: '3.10.5-fk',
+      details: { field },
+    });
+  if (body.assignedById !== undefined && !employee(body.assignedById))
+    return unusable('assignedById');
+  if (body.paidById !== undefined) {
+    const payer = employee(body.paidById);
+    if (payer && !payer.canPayOut) return noCashGrant('paidById', payer.id, 'OUT');
+    const caller = accountFromRequest(request)?.id ?? '';
+    if (!payer && !cashUsersOf(caller, farmId, 'OUT').some((user) => user.id === body.paidById))
+      return unusable('paidById');
+  }
+  if (
+    body.partyId !== undefined &&
+    !db.parties.some(
+      (party) =>
+        party.id === body.partyId &&
+        party.farmId === farmId &&
+        party.active &&
+        party.type === 'SUPPLIER',
+    )
+  )
+    return apiError(422, 'VALIDATION', 'partyId must name a live, active supplier of this farm', {
+      rule: '3.10.5-fk',
+      details: { field: 'partyId' },
+    });
+  return null;
+}
+
+/** F-11: the tank's latest count day; nothing is written before it (fuel-ledger.service.ts:66-71). */
+const lastCountDay = (tankId: string) =>
+  db.fuelMoves
+    .filter(
+      (move) => move.tankId === tankId && move.kind === 'COUNT' && move.status === 'CONFIRMED',
+    )
+    .map((move) => move.businessDate)
+    .sort()
+    .at(-1) ?? null;
+
+/** Cash and transfer leave the farm's box now; a credit or an old record does not (fuel-purchase.service.ts:96). */
+const isPaid = (body: Body) => body.retro !== true && body.payMethod !== 'CREDIT';
 
 export const fuelHandlers = [
   // `GET /v1/fuel-tanks?farmId`: live tanks by the catalogue name key, then id (fuel-tank.repo.ts:37), each with its
@@ -143,5 +354,234 @@ export const fuelHandlers = [
         .sort((a, b) => nameKey(a.partyName).localeCompare(nameKey(b.partyName))),
       request,
     );
+  }),
+
+  // `POST /v1/fuel-tanks` (fuel-tank.controller.ts:59-60, MACHINERY CREATE): a retried key answers its tank.
+  http.post(`${v1}/fuel-tanks`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const farmId = String(body.farmId);
+    const earlier = db.fuelTanks.find((tank) => tank.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(tankItem(earlier), 201);
+    const refused =
+      extraKey(body, ['clientUuid', 'farmId', 'name', 'capacityMilli', 'minMilli']) ??
+      (typeof body.clientUuid === 'string'
+        ? null
+        : refusal('clientUuid', 'clientUuid must be a UUID')) ??
+      tankRefusal({ name: body.name, ...body }, false);
+    if (refused) return refused;
+    const name = String(body.name).trim();
+    const clash = nameTaken(farmId, name);
+    if (clash) return clash;
+    const at = new Date().toISOString();
+    const tank: FuelTankRecord = {
+      id: `tk-${crypto.randomUUID()}`,
+      farmId,
+      name,
+      capacityMilli: (body.capacityMilli as number | undefined) ?? null,
+      minMilli: (body.minMilli as number | undefined) ?? null,
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: null,
+    };
+    db.fuelTanks.push(tank);
+    replays.set(String(body.clientUuid), tank.id);
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'fuel_tank_created',
+      farmId,
+      sourceEntityId: tank.id,
+      diff: TANK_FIELDS.map((field) => ({ field, old: null, new: tank[field] })),
+    });
+    return ok(tankItem(tank), 201);
+  }),
+
+  // `PATCH /v1/fuel-tanks/{id}` (:72-73, MACHINERY UPDATE): the sent keys, `null` clears; stale `updatedAt` 409.
+  http.patch(`${v1}/fuel-tanks/:id`, async ({ request, params }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const refused =
+      extraKey(body, ['farmId', 'updatedAt', 'name', 'capacityMilli', 'minMilli']) ??
+      (typeof body.updatedAt === 'string' && !Number.isNaN(Date.parse(body.updatedAt))
+        ? null
+        : refusal('updatedAt', 'updatedAt must be a Date instance')) ??
+      tankRefusal(body, true);
+    if (refused) return refused;
+    const tank = db.fuelTanks.find(
+      (item) => item.id === params.id && item.farmId === body.farmId && !item.deletedAt,
+    );
+    if (!tank) return apiError(404, 'NOT_FOUND', 'Fuel tank not found');
+    if (Date.parse(String(body.updatedAt)) !== Date.parse(tank.updatedAt))
+      return apiError(409, 'STALE_UPDATE', 'The tank was changed after you read it', {
+        rule: '3.0.4',
+      });
+    const name = typeof body.name === 'string' ? body.name.trim() : undefined;
+    const clash = name === undefined ? null : nameTaken(tank.farmId, name, tank.id);
+    if (clash) return clash;
+    const before = { ...tank };
+    Object.assign(tank, {
+      ...(name === undefined ? {} : { name }),
+      ...('capacityMilli' in body ? { capacityMilli: body.capacityMilli } : {}),
+      ...('minMilli' in body ? { minMilli: body.minMilli } : {}),
+      updatedAt: new Date().toISOString(),
+    });
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'fuel_tank_updated',
+      farmId: tank.farmId,
+      sourceEntityId: tank.id,
+      diff: TANK_FIELDS.filter((field) => before[field] !== tank[field]).map((field) => ({
+        field,
+        old: before[field],
+        new: tank[field],
+      })),
+    });
+    return ok(tankItem(tank));
+  }),
+
+  // `DELETE /v1/fuel-tanks/{id}?farmId&reason` (:90-91, MACHINERY VOID = the Owner): soft; a tank with any movement stays.
+  http.delete(`${v1}/fuel-tanks/:id`, async ({ request, params }) => {
+    const query = new URL(request.url).searchParams;
+    const farmId = query.get('farmId');
+    const denied = await writerRefusal(request, farmId, ['OWNER']);
+    if (denied) return denied;
+    const reason = (query.get('reason') ?? '').trim();
+    const refused =
+      extraKey(query, ['farmId', 'reason']) ??
+      (Array.from(reason).length < REASON_MIN || Array.from(reason).length > REASON_MAX
+        ? refusal(
+            'reason',
+            `reason must be longer than or equal to ${String(REASON_MIN)} characters`,
+          )
+        : null);
+    if (refused) return refused;
+    const tank = db.fuelTanks.find(
+      (item) => item.id === params.id && item.farmId === farmId && !item.deletedAt,
+    );
+    if (!tank) return apiError(404, 'NOT_FOUND', 'Fuel tank not found');
+    if (db.fuelMoves.some((move) => move.tankId === tank.id))
+      return apiError(422, 'VALIDATION', 'The tank has movements; it stays', {
+        rule: '3.12.5-tank-used',
+      });
+    const before = tankItem(tank);
+    tank.deletedAt = new Date().toISOString();
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'fuel_tank_deleted',
+      farmId: tank.farmId,
+      sourceEntityId: tank.id,
+      reason,
+      diff: TANK_FIELDS.map((field) => ({ field, old: before[field], new: null })),
+    });
+    return ok(before);
+  }),
+
+  // NOT IN BACKEND YET (TX7-33, TX7-35; AN-375 / BR-146, extends AN-81): the purchase's amount (F-3, half up), the
+  // farm's kassa and whether a cash purchase would take it below zero; nothing is written.
+  http.post(`${v1}/fuel-moves/purchases/preview`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const farmId = String(body.farmId);
+    const amount =
+      isInt(body.litresMilli, 1) && isInt(body.unitPrice, 1)
+        ? proportionalValue(Number(body.unitPrice), 1000, Number(body.litresMilli))
+        : null;
+    const kassaBalance = kassaOf(farmId);
+    const isOver = amount !== null && isPaid(body) && amount > kassaBalance;
+    return ok({
+      amount,
+      kassaBalance,
+      overdraft: isOver ? { kind: 'BALANCE', balance: kassaBalance } : null,
+    });
+  }),
+
+  // `POST /v1/fuel-moves/purchases` (fuel-move.controller.ts:74-86, F-3): the YN- move (the new batch) and its
+  // expense under the same number in the farm's FUEL category (no MS-), in the backend's order: the retry key, the
+  // farm, R-52, the shape, the people, the tank, the count cut-off, the cash.
+  http.post(`${v1}/fuel-moves/purchases`, async ({ request }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId);
+    if (denied) return denied;
+    const farmId = String(body.farmId);
+    const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
+    if (earlier) return ok(moveItem(earlier), 201);
+    const dto = extraKey(body, PURCHASE_KEYS) ?? purchaseDtoRefusal(body);
+    if (dto) return dto;
+    const businessDate = String(body.businessDate);
+    if (isLocked(farmId, businessDate)) return locked([farmId], businessDate);
+    const refused = purchaseShape(body, todayIso()) ?? peopleRefusal(request, body, farmId);
+    if (refused) return refused;
+    const tank = db.fuelTanks.find(
+      (item) => item.id === body.tankId && item.farmId === farmId && !item.deletedAt,
+    );
+    if (!tank) return apiError(404, 'NOT_FOUND', 'Fuel tank not found');
+    const lastOn = lastCountDay(tank.id);
+    if (lastOn !== null && businessDate < lastOn)
+      return apiError(
+        422,
+        'VALIDATION',
+        `The tank was counted on ${lastOn}: nothing is written for it before that day`,
+        { rule: 'R-47-cutoff', details: { field: 'businessDate', lastOn } },
+      );
+    const amount = proportionalValue(Number(body.unitPrice), 1000, Number(body.litresMilli));
+    const balance = kassaOf(farmId);
+    if (isPaid(body) && amount > balance)
+      return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
+        rule: 'R-01',
+        details: { balance },
+      });
+    const user = accountFromRequest(request);
+    const isUser = (id: unknown) => !EMPLOYEES.some((item) => item.id === id);
+    const move = writeMove(db, {
+      farmId,
+      tankId: tank.id,
+      kind: 'PURCHASE',
+      businessDate,
+      litresMilli: Number(body.litresMilli),
+      unitPrice: Number(body.unitPrice),
+      payMethod: body.payMethod as FuelMoveRecord['payMethod'],
+      isRetro: body.retro === true,
+      partyId: (body.partyId as string | undefined) ?? null,
+      dueDate: (body.dueDate as string | undefined) ?? null,
+      assignedById: (body.assignedById as string | undefined) ?? null,
+      paidById: (body.paidById as string | undefined) ?? null,
+      paidByUser: body.paidById !== undefined && isUser(body.paidById),
+      createdByName: user?.name ?? '',
+    });
+    // A purchase only adds a batch: `writeMove` is null for a take that does not fit, never here.
+    if (!move) throw new Error('A fuel purchase is always written');
+    db.financeEvents.push(
+      event({
+        id: `ev-fuel-${move.id}`,
+        farmId,
+        docNo: move.docNo,
+        kind: 'EXPENSE',
+        categoryId: `fc-${farmId}-fuel`,
+        amount,
+        payment: body.retro === true ? 'RETRO' : isPaid(body) ? 'PAID' : 'OWED',
+        businessDate,
+        partyId: move.partyId,
+        dueDate: move.dueDate,
+        assignedById: move.assignedById,
+        paidById: move.paidById,
+        createdAt: move.createdAt,
+        createdById: user?.id ?? null,
+      }),
+    );
+    replays.set(String(body.clientUuid), move.id);
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'fuel_purchase_recorded',
+      farmId,
+      sourceEntityId: move.id,
+      docNo: move.docNo,
+      diff: (
+        ['docNo', 'businessDate', 'tankId', 'litresMilli', 'unitPrice', 'amount'] as const
+      ).map((field) => ({ field, old: null, new: move[field] })),
+    });
+    return ok(moveItem(move), 201);
   }),
 ];

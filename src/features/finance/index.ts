@@ -9,7 +9,11 @@ export { financePermissions, useFinancePermissions } from './permissions';
 export { SalaryFlow } from './components/SalaryFlow';
 export { useQuickParty } from './hooks/useQuickParty';
 export { useMayaSeasonViewStore } from './store/useMayaSeasonViewStore';
-export { useSeasonMayaQuery } from './api/useFinanceQueries';
+export {
+  useCashAccountsQuery,
+  useCashPayerOptions,
+  useSeasonMayaQuery,
+} from './api/useFinanceQueries';
 export { cashbookKindOf } from './cashbook';
 export type {
   CashbookKind,

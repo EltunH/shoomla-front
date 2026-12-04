@@ -1627,6 +1627,19 @@ keeps it) to the list item and the detail.
 - Owner decision: none (a read shape; rule 2026-11-30, front logic first).
 - Source: `docs/inventory/drafts/tx6-fuel-layout.md` TX6-43; AN-374.
 
+### BR-146 Fuel purchase preview
+
+The fuel purchase modal shows «CƏM» (litres × price, two decimals) while typing and, for a cash purchase over the farm's
+kassa, the red block «Kassada bu qədər nağd yoxdur — BLOKLANIB. Nisyə seçin və ya kassaya mədaxil edin.» with the save off
+(P:3814-3818, P:11335, P:11345). The backend prices the purchase and checks the kassa only on save (`fuel-purchase.service.ts`
+`priced`, `cash.lockAndCheck`; 409 `OVERDRAFT` / `HARD_CAP_RETRO`). Add `POST /v1/fuel-moves/purchases/preview` (MACHINERY
+create right, nothing written) with the purchase's own keys `{farmId, tankId, businessDate, litresMilli, unitPrice,
+payMethod, retro}` answering `amount` (F-3, half up; null without litres and price), the farm kassa balance and `overdraft`
+(null, or `{kind: BALANCE | PAST_DATE, balance}` as the materials purchase preview of BR-08).
+
+- Owner decision: none (the prototype's own control; rule 2026-11-30, front logic first).
+- Source: `docs/inventory/drafts/tx7-fuel-tank-purchase.md` TX7-33, TX7-35; AN-375; extends BR-08 / AN-81.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1786,3 +1799,4 @@ them without the backend.
 | BR-143 | Machine work history rows and sum per machine   | none (read shape)                  |
 | BR-144 | Fuel tank open batches on the tank read         | none (read shape)                  |
 | BR-145 | Fuel movement author                            | none (read shape)                  |
+| BR-146 | Fuel purchase preview                           | none (prototype control)           |

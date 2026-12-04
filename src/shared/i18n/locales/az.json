@@ -6038,6 +6038,76 @@
         "count": "Sayım",
         "tank": "Çən"
       },
+      "tankForm": {
+        "titleNew": "Yeni çən / depo",
+        "titleEdit": "Çəni redaktə et — {{name}}",
+        "firstName": "Əsas çən",
+        "name": "Ad",
+        "namePlaceholder": "məs. Əsas çən",
+        "capacity": "Tutum (L)",
+        "capacityPlaceholder": "məs. 2000",
+        "min": "Minimum hədd (L)",
+        "minPlaceholder": "siqnal həddi",
+        "note": "Çən aktiv bağa yazılır (kassa=bağ prinsipi). Qalıq minimum həddən aşağı düşəndə Xəbərdarlıqlarda siqnal yanır.",
+        "editNote": "Qeydlər çənə ada görə yox, İD-yə görə bağlıdır — ad dəyişəndə köhnə YN-qeydlər də avtomatik yeni adla görünür; köhnə ad audit jurnalında qalır.",
+        "cancel": "İmtina",
+        "create": "Yarat",
+        "save": "Yadda saxla",
+        "created": "Çən əlavə olundu",
+        "updated": "Çən yeniləndi",
+        "errors": {
+          "nameUsed": "Bu bağda bu adla çən artıq var.",
+          "negative": "Mənfi ola bilməz.",
+          "stale": "Çən siz oxuyandan sonra dəyişib — yenidən açıb yoxlayın."
+        }
+      },
+      "tankDelete": {
+        "title": "«{{name}}» silinsin?",
+        "text": "Bu çənin heç bir qeydi yoxdur — silmək təhlükəsizdir. Qeydi olan çən silinmir (kağız-dəftər prinsipi).",
+        "used": "Bu çəndə qeydlər var — silinmir (kağız-dəftər).",
+        "reason": "Silmə səbəbi",
+        "reasonPlaceholder": "məs. səhv yaradılıb",
+        "reasonError": "Səbəb ən azı 3 simvol olmalıdır.",
+        "confirm": "Sil",
+        "done": "Çən silindi"
+      },
+      "purchase": {
+        "title": "Yanacaq alışı — çənə mədaxil",
+        "tank": "Çən",
+        "tankOption": "{{name}} ({{farm}})",
+        "date": "Tarix",
+        "litres": "Litr",
+        "litresPlaceholder": "məs. 500",
+        "price": "Qiymət (₼/L)",
+        "pricePlaceholder": "məs. 1.10",
+        "supplier": "Təchizatçı",
+        "supplierPlaceholder": "məs. SOCAR YB",
+        "noSupplier": "Təchizatçı tapılmadı",
+        "addSupplier": "+ Yeni təchizatçı (tam forma)",
+        "quickSupplier": "+ «{{name}}» — yeni təchizatçı kimi əlavə et",
+        "pay": "Ödəniş",
+        "pays": {
+          "CASH": "Nağd",
+          "CREDIT": "Nisyə (veriləcək)"
+        },
+        "assignedBy": "Tapşırıq verən",
+        "paidBy": "Ödəyən",
+        "personPlaceholder": "Axtar…",
+        "noPerson": "Heç kim tapılmadı",
+        "total": "CƏM",
+        "kassa": "{{farm}} kassası · qalıq {{balance}}",
+        "over": "Kassada bu qədər nağd yoxdur — BLOKLANIB. Nisyə seçin və ya kassaya mədaxil edin.",
+        "note": "Pul tərəfi avtomatik MS-qeydi ilə yazılır (nisyədə tərəfin verəcəyinə düşür). Maya İSƏ sərfdə hesablanır — bu alış maya hovuzuna girmir (R-46).",
+        "cancel": "İmtina",
+        "save": "Mədaxil et",
+        "created": "Yanacaq alışı yazıldı",
+        "errors": {
+          "cutoff": "Çən {{date}} tarixində sayılıb — ondan əvvələ qeyd yazılmır.",
+          "future": "Gələcək tarix seçilə bilməz.",
+          "supplier": "Təchizatçı bu bağın aktiv təchizatçısı olmalıdır.",
+          "person": "Bu şəxs bu bağda aktiv deyil."
+        }
+      },
       "tank": {
         "sub": "{{farm}} · tutum {{capacity}} L",
         "subNoCapacity": "{{farm}} · tutum yazılmayıb",

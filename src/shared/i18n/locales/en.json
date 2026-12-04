@@ -6038,6 +6038,76 @@
         "count": "Count",
         "tank": "Tank"
       },
+      "tankForm": {
+        "titleNew": "New tank / depot",
+        "titleEdit": "Edit tank — {{name}}",
+        "firstName": "Main tank",
+        "name": "Name",
+        "namePlaceholder": "e.g. Main tank",
+        "capacity": "Capacity (L)",
+        "capacityPlaceholder": "e.g. 2000",
+        "min": "Minimum level (L)",
+        "minPlaceholder": "alert level",
+        "note": "The tank belongs to the active orchard (cash box = orchard). When the balance drops below the minimum, Alerts show a signal.",
+        "editNote": "Records are linked to the tank by ID, not by name — after a rename the old YN records show the new name too; the old name stays in the audit log.",
+        "cancel": "Cancel",
+        "create": "Create",
+        "save": "Save",
+        "created": "Tank added",
+        "updated": "Tank updated",
+        "errors": {
+          "nameUsed": "This orchard already has a tank with this name.",
+          "negative": "Cannot be negative.",
+          "stale": "The tank changed after you opened it — reopen it and check."
+        }
+      },
+      "tankDelete": {
+        "title": "Delete «{{name}}»?",
+        "text": "This tank has no records — deleting it is safe. A tank with records is never deleted (paper-ledger principle).",
+        "used": "This tank has records — it is not deleted (paper ledger).",
+        "reason": "Reason for deletion",
+        "reasonPlaceholder": "e.g. created by mistake",
+        "reasonError": "The reason must be at least 3 characters.",
+        "confirm": "Delete",
+        "done": "Tank deleted"
+      },
+      "purchase": {
+        "title": "Fuel purchase — into the tank",
+        "tank": "Tank",
+        "tankOption": "{{name}} ({{farm}})",
+        "date": "Date",
+        "litres": "Litres",
+        "litresPlaceholder": "e.g. 500",
+        "price": "Price (₼/L)",
+        "pricePlaceholder": "e.g. 1.10",
+        "supplier": "Supplier",
+        "supplierPlaceholder": "e.g. SOCAR YB",
+        "noSupplier": "No supplier found",
+        "addSupplier": "+ New supplier (full form)",
+        "quickSupplier": "+ Add «{{name}}» as a new supplier",
+        "pay": "Payment",
+        "pays": {
+          "CASH": "Cash",
+          "CREDIT": "On credit (payable)"
+        },
+        "assignedBy": "Ordered by",
+        "paidBy": "Paid by",
+        "personPlaceholder": "Search…",
+        "noPerson": "Nobody found",
+        "total": "TOTAL",
+        "kassa": "{{farm}} cash box · balance {{balance}}",
+        "over": "There is not this much cash in the box — BLOCKED. Choose credit or add cash to the box.",
+        "note": "The money side is written automatically with an MS record (on credit it goes to what we owe the party). Cost is counted ON USE — this purchase does not enter the cost pool (R-46).",
+        "cancel": "Cancel",
+        "save": "Receive",
+        "created": "Fuel purchase recorded",
+        "errors": {
+          "cutoff": "The tank was counted on {{date}} — nothing is written before that day.",
+          "future": "A future date cannot be chosen.",
+          "supplier": "The supplier must be an active supplier of this orchard.",
+          "person": "This person is not active in this orchard."
+        }
+      },
       "tank": {
         "sub": "{{farm}} · capacity {{capacity}} L",
         "subNoCapacity": "{{farm}} · capacity not set",
