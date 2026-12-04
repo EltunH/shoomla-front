@@ -143,7 +143,7 @@
     "allFarmsKind": "Təşkilat",
     "farmKind": "Bağ",
     "archivedFarm": "arxiv",
-    "archivedFarmNotice": "Bu bağ arxivdədir — yalnız baxış. Burada yalnız hesablaşma yazılır: ödənişlər, kassa əməliyyatları, ləğvlər, maaş hesablanması və dövr kilidi.",
+    "archivedFarmNotice": "Bu bağ arxivdədir — yalnız baxış. Burada yalnız hesablaşma yazılır: ödənişlər, kassa əməliyyatları, ləğvlər, maaş hesablanması, dövr kilidi və təchizatçının sonradan yazılması.",
     "farmSwitcher": "Bağ seçimi",
     "farmCreate": {
       "open": "Yeni bağ yarat",
@@ -5334,7 +5334,7 @@
         "title": "TƏCHİZATÇI YAZ",
         "label": "Təchizatçı",
         "placeholder": "təchizatçı axtar…",
-        "save": "Təchizatçını yaz",
+        "save": "Yadda saxla",
         "hint": "Nisyə alış təchizatçısız yazılıb — borc bu qeydin üzərində «veriləcək» qalır. Təchizatçı bir dəfə yazılır, sonra dəyişmir: borc onun «Verəcək» qalığına düşür və «Ödə» ilə ödənir.",
         "done": "{{name}} bu qeydə yazıldı — borc onun «Verəcək» qalığındadır",
         "notLive": "Bu tərəf artıq aktiv deyil — başqasını seçin."

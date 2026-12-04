@@ -279,7 +279,7 @@ export function FinanceView() {
           </>
         }
       />
-      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       <FinanceTabs
         tab={tab}
         onSelect={(next) => setParams(next === 'income' ? {} : { tab: next }, { replace: true })}

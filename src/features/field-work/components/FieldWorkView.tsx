@@ -488,7 +488,7 @@ export function FieldWorkView() {
           </>
         }
       />
-      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {/* Not in the prototype: why a writer finds no write here (Q407 b; as Materiallar and the land list). */}
       {farmId === null && !isViewOnly && (
         <Callout tone="info" className="mb-[14px]">

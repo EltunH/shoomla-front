@@ -72,12 +72,7 @@ export function AgronomyView() {
     // The prototype's empty shell head still takes its room: the view starts 26px (phone 35px) below where a page title
     // would (ag1-agronomy-shell-proto-1280 / -390: shell title 0x0 at y 86 / 76, the head row at y 112 / 111).
     <div className="mt-[35px] md:mt-[26px]">
-      {/* P:285-287 as measured (ag1 R): pad 9px 12px, border #e2e8f0, text #475569, pulled up 6px. */}
-      {isViewOnly && (
-        <Callout className="-mt-1.5 mb-[14px] border-border px-3 py-[9px] leading-[normal] text-ink-3">
-          {t('common.readOnlyRole')}
-        </Callout>
-      )}
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {/* Not in the prototype: why a writer finds no write here (OQ-2 c; as Sahə işləri, Suvarma, Materiallar). */}
       {!writes && !isViewOnly && (
         <Callout tone="info" className="mb-[14px]">

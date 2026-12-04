@@ -143,7 +143,7 @@
     "allFarmsKind": "Organisation",
     "farmKind": "Orchard",
     "archivedFarm": "archived",
-    "archivedFarmNotice": "This orchard is archived — view only. Only settlement is written here: payments, cash operations, voids, the salary calculation and the period lock.",
+    "archivedFarmNotice": "This orchard is archived — view only. Only settlement is written here: payments, cash operations, voids, the salary calculation, the period lock and setting the supplier later.",
     "farmSwitcher": "Select orchard",
     "farmCreate": {
       "open": "Create a new orchard",
@@ -5334,7 +5334,7 @@
         "title": "SET THE SUPPLIER",
         "label": "Supplier",
         "placeholder": "search supplier…",
-        "save": "Set the supplier",
+        "save": "Save",
         "hint": "This credit purchase was written without a supplier — its debt stays on this record as «payable». The supplier is set once and never changes: the debt joins its «Payable» balance and is paid with «Pay».",
         "done": "{{name}} set on this record — the debt is in its «Payable» balance",
         "notLive": "This party is no longer active — pick another one."

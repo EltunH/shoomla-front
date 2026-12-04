@@ -1,0 +1,120 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/nt1ReadOnlyBanner.test.tsx (10 tests | 10 failed) 2628ms
+   × baxis@ on Bağlar & Torpaq: the banner has the P:286 frame 525ms
+   × baxis@ on kvartal detail: the banner has the P:286 frame 209ms
+   × baxis@ on Əkmələr: the banner has the P:286 frame 108ms
+   × baxis@ on Sahə işləri: the banner has the P:286 frame 118ms
+   × baxis@ on Materiallar: the banner has the P:286 frame 105ms
+   × baxis@ on Maliyyə: the banner has the P:286 frame 378ms
+   × baxis@ on Aqronomluq: the banner has the P:286 frame 282ms
+   × baxis@ on Suvarma: the banner has the P:286 frame 449ms
+   × baxis@ on Reyestr müştərilər: the banner has the P:286 frame 295ms
+   × baxis@ on Reyestr məhsullar: the banner has the P:286 frame 151ms
+ ❯ src/test/fx3bP1Fixes.test.tsx (14 tests | 1 failed) 3827ms
+   ❯ an archived farm takes settlement only (owner 6a, F09-1) (8)
+     × FX3b-7 / FX3b-8: the shell notice on the archived farm, no plan button, no role notice; none on an active farm 352ms
+ ❯ src/test/bf3TaraCreditParty.test.tsx (11 tests | 1 failed) 7178ms
+   × T-6, T-7, B-2, B-3: the detail: «Tərəf —», «veriləcək», the remaining, the supplier picker, save off until a pick 509ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/bf3TaraCreditParty.test.tsx > T-6, T-7, B-2, B-3: the detail: «Tərəf —», «veriləcək», the remaining, the supplier picker, save off until a pick
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAccessibleName()[22m
+
+Expected element to have accessible name:
+[32m  Yadda saxla[39m
+Received:
+[31m  Təchizatçını yaz[39m
+ ❯ src/test/bf3TaraCreditParty.test.tsx:97:30
+     95|   expect(saveButton(dialog)).toBeDisabled();
+     96|   // Q639 a names the button «Yadda saxla» (gate BF G-7, NT-2).
+     97|   expect(saveButton(dialog)).toHaveAccessibleName('Yadda saxla');
+       |                              ^
+     98| });
+     99|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/test/fx3bP1Fixes.test.tsx > an archived farm takes settlement only (owner 6a, F09-1) > FX3b-7 / FX3b-8: the shell notice on the archived farm, no plan button, no role notice; none on an active farm
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  təchizatçının sonradan yazılması[39m
+Received:
+[31m  Bu bağ arxivdədir — yalnız baxış. Burada yalnız hesablaşma yazılır: ödənişlər, kassa əməliyyatları, ləğvlər, maaş hesablanması və dövr kilidi.[39m
+ ❯ src/test/fx3bP1Fixes.test.tsx:256:61
+    254|     expect(await screen.findByText(t('shell.archivedFarmNotice'))).toB…
+    255|     // The supplier write of a party-less credit record is a settlemen…
+    256|     expect(screen.getByText(t('shell.archivedFarmNotice'))).toHaveText…
+       |                                                             ^
+    257|       'təchizatçının sonradan yazılması',
+    258|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Bağlar & Torpaq: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on kvartal detail: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Əkmələr: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Sahə işləri: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Materiallar: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Maliyyə: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Reyestr məhsullar: the banner has the P:286 frame
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"items-center"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  items-center[39m
+Received:
+[31m  flex items-start gap-2 rounded-callout border px-[13px] py-[10px] text-compact leading-normal border-divider bg-canvas text-muted mb-[14px][39m
+ ❯ src/test/nt1ReadOnlyBanner.test.tsx:44:20
+     42|     'mb-[14px]',
+     43|   ])
+     44|     expect(banner).toHaveClass(name);
+       |                    ^
+     45|   expect(banner).not.toHaveClass('items-start');
+     46|   expect(banner.querySelector('svg')).toHaveClass('size-[15px]', 'text…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Aqronomluq: the banner has the P:286 frame
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"items-center"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  items-center[39m
+Received:
+[31m  flex items-start gap-2 rounded-callout border text-compact bg-canvas -mt-1.5 mb-[14px] border-border px-3 py-[9px] leading-[normal] text-ink-3[39m
+ ❯ src/test/nt1ReadOnlyBanner.test.tsx:44:20
+     42|     'mb-[14px]',
+     43|   ])
+     44|     expect(banner).toHaveClass(name);
+       |                    ^
+     45|   expect(banner).not.toHaveClass('items-start');
+     46|   expect(banner.querySelector('svg')).toHaveClass('size-[15px]', 'text…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Suvarma: the banner has the P:286 frame
+ FAIL  src/test/nt1ReadOnlyBanner.test.tsx > baxis@ on Reyestr müştərilər: the banner has the P:286 frame
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"items-center"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  items-center[39m
+Received:
+[31m  flex items-start gap-2 rounded-callout border px-[13px] py-[10px] text-compact leading-normal border-divider bg-canvas text-muted mb-[14px][39m
+ ❯ src/test/nt1ReadOnlyBanner.test.tsx:44:20
+     42|     'mb-[14px]',
+     43|   ])
+     44|     expect(banner).toHaveClass(name);
+       |                    ^
+     45|   expect(banner).not.toHaveClass('items-start');
+     46|   expect(banner.querySelector('svg')).toHaveClass('size-[15px]', 'text…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  12 failed | 23 passed (35)
+   Start at  09:56:27
+   Duration  14.86s (tests 38%, setup 29%, environment 18%, transform 13%, import 2%)
+

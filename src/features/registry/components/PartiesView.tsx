@@ -113,7 +113,7 @@ export function PartiesView({ type }: { type: PartyType }) {
       <RegistrySectionSelect
         segment={PARTY_TABS.find((tab) => tab.type === type)?.segment ?? 'customers'}
       />
-      {isViewOnlyRole && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isViewOnlyRole && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {/* «Bütün bağlar» is view only: the merged list of every orchard (owner OQ-2 c, P:2682-2687). */}
       {farm === null && (
         // Banner frame P:2683-2686: 12px text, #eef2f6 border (the hairline token).

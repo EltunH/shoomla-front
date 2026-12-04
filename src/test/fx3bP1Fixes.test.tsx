@@ -252,6 +252,10 @@ describe('an archived farm takes settlement only (owner 6a, F09-1)', () => {
     renderApp(MODULE_PATHS.fieldWork);
     await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
     expect(await screen.findByText(t('shell.archivedFarmNotice'))).toBeInTheDocument();
+    // The supplier write of a party-less credit record is a settlement write too (owner Q647 a; gate BF G-8, NT-3).
+    expect(screen.getByText(t('shell.archivedFarmNotice'))).toHaveTextContent(
+      'təchizatçının sonradan yazılması',
+    );
     expect(screen.queryByRole('button', { name: t('fieldWork.add') })).toBeNull();
     expect(screen.queryByText(t('common.readOnlyRole'))).toBeNull();
   });

@@ -184,7 +184,7 @@ export function MaterialsView() {
       />
       {/* On an archived farm the shell's notice gives the reason (owner decision 6a), not the role. */}
       {!permissions.canWrite && !isArchived(access) && (
-        <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>
+        <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>
       )}
       <div className="mb-[14px] flex flex-wrap items-center gap-[10px]">
         <div className="inline-flex overflow-hidden rounded-[10px] border border-border bg-surface">

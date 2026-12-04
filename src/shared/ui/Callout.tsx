@@ -14,6 +14,10 @@ const calloutVariants = cva(
         success: 'border-brand-100 bg-brand-50 text-brand-800',
         warning: 'border-warning-border bg-warning-tint text-warning-strong',
         danger: 'border-danger-border bg-danger-tint text-danger-strong',
+        // The view-only role banner of the shell (P:285-287, one banner on every module; gate AG G-6, NT-10): centred,
+        // pad 9px 12px, border #e2e8f0, text #475569, line height normal, margin -6px 0 14px.
+        readOnly:
+          '-mt-1.5 mb-[14px] items-center border-border bg-canvas px-3 py-[9px] leading-[normal] text-ink-3',
       },
     },
     defaultVariants: { tone: 'neutral' },
@@ -26,6 +30,7 @@ const ICONS = {
   success: CircleAlert,
   warning: TriangleAlert,
   danger: OctagonAlert,
+  readOnly: Eye,
 } as const;
 
 type CalloutProps = VariantProps<typeof calloutVariants> & {
@@ -39,7 +44,15 @@ export function Callout({ tone, children, className, iconClassName }: CalloutPro
   const Icon = ICONS[tone ?? 'neutral'];
   return (
     <div className={cn(calloutVariants({ tone }), className)}>
-      <Icon aria-hidden className={cn('mt-px size-[14px] shrink-0', iconClassName)} />
+      <Icon
+        aria-hidden
+        className={cn(
+          'shrink-0',
+          // P:286: the eye is 15px #64748b, centred with the text.
+          tone === 'readOnly' ? 'size-[15px] text-muted' : 'mt-px size-[14px]',
+          iconClassName,
+        )}
+      />
       <div>{children}</div>
     </div>
   );

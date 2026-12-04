@@ -536,7 +536,7 @@ export function PlantingsView() {
           ) : undefined
         }
       />
-      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {farm === null ? (
         <AllFarmsPlantings farms={farms} expanded={expanded} />
       ) : (

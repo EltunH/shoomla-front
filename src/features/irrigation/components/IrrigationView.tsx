@@ -72,7 +72,7 @@ export function IrrigationView() {
   return (
     <>
       <PageHeader title={t('shell.nav.irrigation')} subtitle={t('irrigation.subtitle')} />
-      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {/* Not in the prototype (it writes to the first farm, P:10393): why a writer finds no write here (OQ-2 c). */}
       {farmId === null && !isViewOnly && (
         <Callout tone="info" className="mb-[14px]">

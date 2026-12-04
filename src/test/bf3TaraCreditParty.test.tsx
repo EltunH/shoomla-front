@@ -93,6 +93,8 @@ test('T-6, T-7, B-2, B-3: the detail: «Tərəf —», «veriləcək», the rema
   expect(dialog.getByText(t('finance.expenseDetail.stateOwed'))).toBeVisible();
   expect(picker(dialog)).toBeVisible();
   expect(saveButton(dialog)).toBeDisabled();
+  // Q639 a names the button «Yadda saxla» (gate BF G-7, NT-2).
+  expect(saveButton(dialog)).toHaveAccessibleName('Yadda saxla');
 });
 
 test('T-8, B-13: the picker lists the farm’s active customers and suppliers by name, and the add row', async () => {

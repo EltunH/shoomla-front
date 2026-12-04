@@ -121,7 +121,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
         }
       />
       <RegistrySectionSelect segment={tab.segment} />
-      {!roleCanWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {!roleCanWrite && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {isAllFarms && tab.perFarm && (
         // Banner frame P:2683-2686, as on the party tabs.
         <Callout

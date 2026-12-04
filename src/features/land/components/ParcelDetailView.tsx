@@ -353,7 +353,7 @@ function ParcelDetailLoader({
     <>
       <LandHeader onCreate={canWrite ? create.open : undefined} />
       {/* Under the page header on every view of the module (P:285-287), as on the list. */}
-      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {/* As on the list: why a writer finds no write button here (Q109 open, default a applied). */}
       {farmId === null && roleCanWrite && (
         <Callout tone="info" className="mb-[14px]">

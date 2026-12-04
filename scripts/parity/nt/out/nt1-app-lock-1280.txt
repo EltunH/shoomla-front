@@ -1,0 +1,12 @@
+L1 row: LM Leyla Məmmədova muhasib@shoomla.az Mühasib Bütün bağlar 28.11.2026 20:05 Quba: verir, qəbul edir — 
+L1 toasts: ✓
+Leyla Məmmədova — dövr kilidi həvaləsi verildi
+×
+L2 dialog: Dövr kilidi | Seçilən tarix və ondan əvvəlki günlər bağlanır: o dövrə yeni qeyd yazılmır, tarix dəyişilmir, ləğv olunmur — gəlir, məsrəf, sərmayə, ödəniş, kassa köçürməsi, anbar alışı/transferi, yanacaq, tara, ziyan, davamiyyət, sahə işi (yaratma·tamamlama·ləğv) daxil. Ayın hesabatı veriləndən sonra bağlayın — hesabat sabah da eyni rəqəmi göstərsin. | Hazırkı kilid: Quba Bağı — yoxdur · Şamaxı Bağ
+L2 save: Saxla
+L2 toasts: ✓
+Dövr bağlandı (Quba Bağı): 30.11.2026 və əvvəli
+×
+L3 lock rows: ["Leyla Məmmədova dövr kilidini dəyişdi","— → 30.11.2026 · 04.12.2026 09:57 — Maliyyədəki kilid çipində «Gördüm»"]
+L3 head: ["Xəbərdarlıqlar","Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır","Hamısı · 37","Maliyyə · 12","Sahə · 14","Torpaq · 1","Anbar · 2","Texnika · 6","Suvarma · 2","37 aktiv siqnal","— sətrə klik aid səhifəyə aparır · həll olunan özü itir","Oktyabr 2026 maaşları hazırdır — təsdiq gözləyir · 2 işçi · 1 600 ₼"]
+console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

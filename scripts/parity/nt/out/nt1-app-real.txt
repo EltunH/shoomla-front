@@ -1,0 +1,20 @@
+R /alerts mount requests: ["GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seen=true -> - FAILED net::ERR_ABORTED","GET /v1/alerts?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=20 -> - FAILED net::ERR_ABORTED","GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seen=true -> 422","GET /v1/alerts?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=20 -> 200"]
+R 1280 Bağlar & Torpaq: {"path":"/orchards","banner":false,"head":["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr"],"docW":1280}
+R 1280 Əkmələr: {"path":"/plantings","banner":false,"head":["Əkmələr & Mövsümlər","Çoxillik əkmələr və illik məhsul mövsümləri"],"docW":1280}
+R 1280 Sahə işləri: {"path":"/field-work","banner":false,"head":["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"],"docW":1280}
+R 1280 Materiallar: {"path":"/materials","banner":false,"head":["Materiallar & Anbar","3 vəziyyətli material inventarı: sahədə / anbarda / yararsız"],"docW":1280}
+R 1280 Maliyyə: {"path":"/finance","banner":false,"head":["Maliyyə","Yerli / İxrac satış və məhsul gəliri"],"docW":1280}
+R 1280 Aqronomluq: {"path":"/agronomy","banner":false,"head":["Aqronom tövsiyələri","Açıq: 0 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"],"docW":1280}
+R 1280 Suvarma: {"path":"/irrigation","banner":false,"head":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla"],"docW":1280}
+R 1280 Reyestr müştərilər: {"path":"/registry/customers","banner":false,"head":["Müştərilər","Reyestr · 1 qeyd"],"docW":1280}
+R 1280 Reyestr məhsullar: {"path":"/registry/products","banner":false,"head":["Məhsullar","Reyestr · 5 qeyd"],"docW":1280}
+R 390 Bağlar & Torpaq: {"path":"/orchards","banner":false,"head":["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr"],"docW":390}
+R 390 Əkmələr: {"path":"/plantings","banner":false,"head":["Əkmələr & Mövsümlər","Çoxillik əkmələr və illik məhsul mövsümləri"],"docW":390}
+R 390 Sahə işləri: {"path":"/field-work","banner":false,"head":["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"],"docW":390}
+R 390 Materiallar: {"path":"/materials","banner":false,"head":["Materiallar & Anbar","3 vəziyyətli material inventarı: sahədə / anbarda / yararsız"],"docW":390}
+R 390 Maliyyə: {"path":"/finance","banner":false,"head":["Maliyyə","Yerli / İxrac satış və məhsul gəliri"],"docW":390}
+R 390 Aqronomluq: {"path":"/agronomy","banner":false,"head":["Aqronom tövsiyələri","Açıq: 0 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"],"docW":390}
+R 390 Suvarma: {"path":"/irrigation","banner":false,"head":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla"],"docW":390}
+R 390 Reyestr müştərilər: {"path":"/registry/customers","banner":false,"head":["Müştərilər","Reyestr · 1 qeyd"],"docW":390}
+R 390 Reyestr məhsullar: {"path":"/registry/products","banner":false,"head":["Məhsullar","Reyestr · 5 qeyd"],"docW":390}
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
