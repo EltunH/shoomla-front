@@ -597,3 +597,27 @@ requests BR-119 .. BR-125 (`docs/backend/w9/BACKEND_REQUESTS.md:1318-1400`), sen
 | AN-352 | BR-125 | field catalogue of `diff` (words, unit, kind per field) | known fields worded in the app, the rest raw |
 | AN-353 | - | which failed sign-ins are journalled («⛔ giriş cəhdi», P:16721-16733) | no row: the backend writes none |
 | AN-174 | BR-124 | the «Audit jurnalı» export file and its own `report` row | mocked; real backend 404, drawer stays open |
+
+## 2026-12-04 group AG: Agronomy
+
+Repo rows `docs/API_NEEDS.md:364-377` (AN-354 .. AN-367, all `open`); backend requests BR-126 .. BR-138
+(`docs/backend/w9/BACKEND_REQUESTS.md:1400` .. `:1535`, index `:1689-1701`), sent in backend document 2 Part M
+(`docs/backend/DOC2-2026-12.md:556`, `2814eb61`; document 2 not sent yet, backend-developer read of Parts L + M
+pending). Backend `cdf45683`. Module page [[Agronomy]].
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-354 | BR-126 | `meta.openCount` on `GET /v1/agro-tasks` («Açıq: N» without executed ones) | mocked; real backend: second read `status=OPEN&limit=1`, its `meta.total` |
+| AN-355 | BR-127 | `dueDate`, `isLate`, `lateDays`, `meta.lateCount` | mocked; no late pill on the real backend |
+| AN-356 | BR-128 | derived state OPEN / IN_WORK / EXECUTED / DONE from linked work entries | mocked (`stateOf`); real backend OPEN / DONE |
+| AN-357 | BR-129 | structured recommendation: «AQ-nnn» number, target, preparations + dose, method, due day, sorts (Q686 a, Q687 a) | mocked; real backend create refuses the keys (422), number «—» |
+| AN-358 | BR-130 | list over the caller's farms without `farmId` («Bütün bağlar», Q693 a) | one read per orchard, merged by the app |
+| AN-359 | BR-131 | evaluation route and right (Owner, Agronomist; Q690 a) | mocked (AG6) |
+| AN-360 | BR-132 | fact of an executed recommendation (material lines, dose, deviation, reasons; AN-75) | mocked (`factOf`); no fact line on the real backend |
+| AN-361 | BR-133 | evaluation due days («İcradan N gün keçib») | mocked (`evaluationDueDays`) |
+| AN-362 | BR-134 | list order: late, open / in work, executed / closed, newest day | the app sorts by the backend's flags (sort only) |
+| AN-363 | - (DOC2 optional request) | observation feed in one read per orchard (observation filter, repeatable `status`, `limit` 8) | task types, then one work-entries read per observation type and status, merged, first 8 |
+| AN-364 | BR-135 | the organisation's target list (base 9 + «Başqa», one name once, Q699 a) | mock `GET /v1/agro-targets`; real backend 404, only «Başqa» |
+| AN-365 | BR-136 | planted varieties of a parcel for the Aqronom (form «Sort») | real backend plantings 403 for the Aqronom, no Sort field; mock 200 (LND-27, AN-178); DOC2: document 1 BR-39 |
+| AN-366 | BR-129, BR-135, BR-137 | the save: structured fields, `text` optional, `docNo`, «Başqa» target row, duplicate preparation refused, journal diff, one transaction | structured keys to the mock only; real backend gets `text` with the picks folded in (Q701 a, gate G-2), over 200 blocks |
+| AN-367 | BR-128, BR-131, BR-138 | «Təsirli oldu» evaluation route, «Təkrar lazımdır» as `repeatOfId`, plan line `recommendationId` (AN-75) | buttons only on an executed row (never on the real backend); `repeatOfId` / `recommendationId` to the mock only |

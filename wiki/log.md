@@ -1940,3 +1940,24 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Push `51c88c7a..36b51e52`: pre-push 288 files / 4629 tests, e2e 42 / 42.
 - Pages: [[Audit]] «LGF follow-ups», [[Code Conventions]] «The answer comes from the `mutateAsync` promise» (rule and
   the six sites), [[Toast]], [[useInFlight]], [[Module Status]], [[index]]. NEXT: AG1 .. AG6, AG group gate, DOC2 Part M.
+
+## [2026-12-04] build | group AG (Agronomy `/agronomy`) built, gated and closed; document 2 Part M
+
+- AG1 .. AG6 built by worker-deep builders one after another (`task_plan.md` «Phase AG», repo `progress.md`): AG1
+  `542a062b` (budget `2c5eb3bd`), AG2 `d1cf783d` (`473471b7`), AG3 `153d42b4` (`64e7fc3d`), AG4 `0e7f51b1` (`6e7d36e8`),
+  AG5 `9531cb52` (`c6919263`), AG6 `d266ed50` (`ffba60f6`). Tests per slice 17 / 15 / 12 / 16 / 16 / 12, red first except
+  AG5 T3b (gate G-4); full vitest after each, last 297 files / 4717 tests. e2e before round 1 42 / 42
+  (`scripts/parity/ag/out/e2e-pre-gate.txt`). Builder cost AG4 187 / AG5 151 / AG6 171 tool calls by harness count.
+- Backend document 2 Part M Agronomy `2814eb61` (BR-126 .. BR-138, BR-128 first; BR-136 → document 1 BR-39; OD-m-1 ..
+  9). Not sent: backend-developer read of Parts L + M pending.
+- Gate `docs/inventory/gates/ag-group.md`: round 1 (08:23 - 08:38, worker-medium) fail 1 bug / 1 risk / 6 nit / 1 q;
+  G-1 bug write buttons under «Bütün bağlar» (OQ-2 c), G-2 risk real backend dropped the picks silently → new Q701
+  (Default a fold into `text`), G-7 `?q=++`; fixes `60755611` (budget `a2c4aafa`). Round 2 (08:56 - 09:04, worker-deep)
+  fail R2-1 risk (folded dose rounded 0,125 → 0,13), R2-2 nit (over-200 wording); closeout `0aacb2f6` (dose as typed, T3d
+  red then green; 10 files / 191 tests), docs `afc91bf6`, `ag-group.closeout.md` `Result: closed`. Kept: G-3, G-4, G-5,
+  G-6, G-8; G-9 = Q688 (Tövsiyəm b ≠ built a). Gate effort trial: round 2 (deep) found one new risk opened by the round 1
+  fix.
+- Push: running at ingest time (`scripts/parity/ag/out/push-ag.txt`, result not seen).
+- New AN-354 .. AN-367, BR-126 .. BR-138; question Q701. Pages: [[Agronomy]] (new), [[Module Status]], [[API Needs]],
+  [[Open Questions]], [[index]]. NEXT: backend-developer read of document 2 Parts L + M, then the BF / BF1x / FX5 / DS
+  gate nits as a small gated group; Super Admin last.

@@ -371,10 +371,12 @@ blank «Cavab:» means the «Tövsiyəm» is accepted; where it differs from «B
 | Q683 | Module names the sources lack | a: `tenure` «Bağlar & Torpaq», `platform` «Shoomla dəstək», unknown grey as sent | a (LG2) | [[Audit]] |
 | Q685 | Heads gone in the list error after a refused sort | a: leave it until BR-120 (Tövsiyəm b: keep heads / reset) | a (LG2 `aebefe18`) | [[Audit]] |
 
-### Q686 .. Q700 - group AG (Agronomy), open on 2026-12-03
+### Q686 .. Q700, Q701 - group AG (Agronomy), open on 2026-12-03 / 2026-12-04
 
 Owner file `docs/questions/ag.md` (15 questions; Q686 .. Q693 from the map [[Agronomy Logic]], Q694 .. Q700 from the
-inventories AG1 .. AG6). Not built yet; the builder builds on Default. Topics (`MORNING_QUESTIONS.md` «Q686 .. Q700»):
-structured recommendation, AQ-№, kvartal required (Q688 Default a, Tövsiyəm b), text, evaluation, modal close, search
-scope, «Bütün bağlar», footer text, feed order, search kept in the URL, drugs after an orchard switch, dose check,
-«Başqa» target, «Təkrar» note.
+inventories AG1 .. AG6) and `MORNING_QUESTIONS.md:4689` Q701 (from gate AG G-2). Built 2026-12-04 on Default a
+(group AG, [[Agronomy]]); every «Cavab:» empty. Topics: structured recommendation, AQ-№, kvartal required (Q688 Default
+a, Tövsiyəm b), text, evaluation, modal close, search scope, «Bütün bağlar», footer text, feed order, search kept in the
+URL, drugs after an orchard switch, dose check, «Başqa» target, «Təkrar» note; Q701 the structured fields folded into
+`text` on the real backend. Q688 is gate G-9: blank «Cavab:» = «Tövsiyəm» b ≠ built a, so a fix slice follows if b
+stands (`docs/questions/ag.md:9`, `ag-group.closeout.md`).
