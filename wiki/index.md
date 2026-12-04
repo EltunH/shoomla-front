@@ -10,7 +10,19 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-04): group NT (open gate nits of BF / BF1x / FX5 / DS / AG) closed — NT3 docs `16e92b05`, NT1
+**Latest (2026-12-04): group TX (Machinery, `/machinery` with «Yanacaq») built and its group gate passed — TX1 .. TX8
+(`36324745`, `e89a9092`, `6629902b`, `51394120`, `bbd6458d`, `814a018e`, `16793a5b`, `bd0effcf`), gate
+`docs/inventory/gates/tx-group.md` round 1 fail 2 bug / 5 nit, fixes TXF `0814db92` (budget `71c6f473`), round 2 pass;
+backend document 2 Part N `513dbcac` (BR-140 .. BR-147, not sent).** New module page [[Machinery]]; AN-369 .. AN-376
+([[API Needs]]); Q704 .. Q706 built on Default a ([[Open Questions]]). Nits left: G-3 (shared `SearchSelect` Tab), G-5,
+G-6. Push of the group was running at ingest time (result not seen by the ingest).
+NEXT: (1) check the TX push result; (2) the `SearchSelect` forward-Tab fix slice (gate TX G-3; `SearchSelect.tsx`
+opens on focus, the add row takes the Tab and unmounts on blur; machine «Sürücü», purchase pickers, issue «Kənar
+şəxs», and every other picker with an add row); (3) then the backlog `docs/process/BACKLOG-2026-12-04.md`. Super Admin
+last by owner decision, not started (`task_plan.md` «Phase SA»). Owner answers still open: Q688 / Q701 (AG), Q678 /
+Q679 / Q685 (Audit), Q702 / Q703, Q704 .. Q706. Details in [[log]] 2026-12-04 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-04): group NT (open gate nits of BF / BF1x / FX5 / DS / AG) closed — NT3 docs `16e92b05`, NT1
 `381c46c7`, NT2 `0cdcf0de`; gate `docs/inventory/gates/nt-group.md` round 1 pass (0 bug / 0 risk / 4 nit), the four nits
 fixed in NTF `79039938` (budget `981ce572`).** Shared [[Callout]] `readOnly` tone on every view-only banner (now also
 Reyestr › Tənzimləmələr and `/alerts`); [[Finance]] supplier button «Yadda saxla» (Q639 a); kvartal wizard refusal and
@@ -433,6 +445,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
 - [[Audit]] - «Audit jurnalı» `/audit`: readers, search / dates / paging, table and head sort, change line, detail modal, «Audit jurnalı» export, writer-true mock journal; built 2026-12-03 (LG1 .. LG4), gate passed 2026-12-04; follow-ups LGF (search codes, catalogue, counts, money mask) closed 2026-12-04.
 - [[Agronomy]] - «Aqronomluq» `/agronomy`: recommendation cards, search, observation feed, «Yeni tövsiyə», «Görülüb», «İş qeydinə çevir», evaluation; «Bütün bağlar» view only; real backend text-only create (picks folded into `text`, Q701); built 2026-12-04 (AG1 .. AG6), gate closed 2026-12-04.
+- [[Machinery]] - «Texnika» `/machinery`: machine list (Özügedən / Aqreqat), opened card (KPIs, İş tarixçəsi, Xərclər, Dəyər, Baxım), add / edit, service, delete; «Yanacaq» tab (tanks, FIFO, kənar debts, YN journal, purchase / issue / count / return); «Bütün bağlar» view only; built 2026-12-04 (TX1 .. TX8, TXF), gate passed round 2.
 
 ## Prototype logic maps
 - [[Planting Drawer Logic]] - planting drawer from «Cərgələr» to the save (P:5019-5128, P:13288-13551): ranges, per-range overrides, parsing, R-15 row classes, banners, strip, date / age, save gate and groups.

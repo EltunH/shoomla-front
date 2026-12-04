@@ -624,3 +624,20 @@ pending). Backend `cdf45683`. Module page [[Agronomy]].
 
 2026-12-04 group NT: AN-368 (`docs/API_NEEDS.md:378`, BR-139) the task norm's bounds (largest norm, decimal rule) for the
 norm input and its import; today no maximum and three decimals kept silently (NT-27, gate BF1x G-10). Status open.
+
+## 2026-12-04 group TX: Machinery and fuel
+
+Repo rows `docs/API_NEEDS.md:379-386` (AN-369 .. AN-376, all `open`); backend requests BR-140 .. BR-147 in backend
+document 2 Part N (`docs/backend/DOC2-2026-12.md:974`, `513dbcac`; P2: BR-142, 143, 144, 146, 147; P3: BR-140, 141, 145;
+document 2 not sent yet). Mock-only routes in `src/mocks/contractDrift.ts` (`slice: 'pending'`). Module page [[Machinery]].
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-369 | BR-140 | system machine type names in the user's language (`GET /v1/machine-types` sends English `name` and a `systemKey`; TX1-42) | the app maps `systemKey` to its az / en label; a new system key shows its English name |
+| AN-370 | BR-141 | `typeName` and `driverName` on the machine list item, so the list is one read (TX1-49) | joins `/v1/machine-types` and `/v1/employees` per orchard; a failed join shows «Texnika» and no driver |
+| AN-371 | BR-142 | `figures.runningValue`: fuel + repair + other running-cost total (TX2-14, TX2-30) | implement «Xərclər» KPI and the «Cəmi» row show «—» (the app never adds the parts) |
+| AN-372 | BR-143 | a machine's work history `GET /v1/machines/{id}/work-entries` (as tractor or implement, period, pages of 20, sum; TX3) | mock only; real backend 404 → «İş tarixçəsi» «—»; also read by the issue's work link (TX8) |
+| AN-373 | BR-144 | a tank's open FIFO batches oldest first and their count (TX6-18) | no batch box on the real backend (the app does not rebuild batches) |
+| AN-374 | BR-145 | the author of a fuel movement (`createdById` + `createdByName`; TX6-43 «Yazan») | time only on the real backend |
+| AN-375 | BR-146 | fuel purchase preview `POST /v1/fuel-moves/purchases/preview` (amount, kassa balance, overdraft; TX7-33, TX7-35; extends AN-81) | mock only; real backend 404 → «CƏM» «—», the over block only after the save's 409 |
+| AN-376 | BR-147 | fuel count preview `POST /v1/fuel-moves/counts/preview` (expected, difference, optional loss value; TX8-29; as AN-85) | mock only; no «Fərq» line, the reason follows the equality check and the save's 422 R-12 |

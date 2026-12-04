@@ -1988,3 +1988,27 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Push of NT / NTF: running at ingest time, result not seen by the ingest.
 - NEXT: group TX (Texnika): inventories TX1 .. TX8, one question file `docs/questions/tx.md`, build, one group gate;
   Super Admin last, not started.
+
+## [2026-12-04] ingest | group TX (Machinery / Texnika with «Yanacaq») built, gate passed
+
+- Inventories TX1 .. TX4 `2bea94dc`, TX5 .. TX8 `786a0325` (rows 56 / 49 / 30 / 41 / 34 / 53 / 47 / 52); question file
+  `docs/questions/tx.md` Q704 .. Q706 (all Default a, «Cavab:» empty); build brief `scripts/parity/tx/BUILD-BRIEF.md`.
+- Slices (repo `progress.md`, `task_plan.md` «Phase TX»): TX1 `36324745` (budget `4000ecff`), TX2 `e89a9092`
+  (`3d4cda60`), TX3 `6629902b` (`5a21f84c`), TX4 `51394120` (`54b9508b`), TX5 `bbd6458d` (`e06e6056`), TX6 `814a018e`
+  (`0a46a919`), TX7 `16793a5b` (`323b1c2d`), TX8 `bd0effcf` (`3bb34d49`). Full vitest after TX8 314 files / 4919 tests;
+  e2e by hand before round 1 42 / 42 (`scripts/parity/tx/out/tx-e2e.txt`). Real-backend writes on the demo farm by the
+  builders (machine, service, delete, tank, YN-006 .. YN-009); none by the gate.
+- Backend document 2 Part N machinery and fuel `513dbcac` (BR-140 .. BR-147; Super Admin renumbered Part O; open point
+  `kassaBalance` vs document 1 `cashBalance`).
+- Gate `docs/inventory/gates/tx-group.md`: round 1 (16:55 - 17:10, worker-medium) fail 2 bug / 0 risk / 5 nit (G-1
+  literal «Kvartal» instead of the orchard term, Q132 b / Q128; G-2 text sort of the kvartal picker, P:11368); TXF
+  `0814db92` (budget `71c6f473`, app 800.1 KB): G-1, G-2, G-4 return layout at 1280, G-7 machine form lazy (finance chunk
+  244.4 → 237 / 245 KB); 5 tests seen red, full vitest 315 / 4924. Round 2 (17:38 - 17:50, worker-deep) **pass**, 0
+  findings. Left as reported: G-3 (shared `SearchSelect` Tab, own slice), G-5, G-6.
+- Real backend: every machinery / fuel read ok except the mock-only routes `GET /v1/machines/{id}/work-entries` (404,
+  AN-372) and `POST /v1/fuel-moves/purchases/preview` (404, AN-375); `POST /v1/fuel-moves/counts/preview` also mock only
+  (AN-376).
+- New AN-369 .. AN-376. Pages: [[Machinery]] (new), [[Module Status]], [[API Needs]], [[Open Questions]] (Q704 .. Q706),
+  [[index]] (module list, «Resume here»). Push of the group: running at ingest time, result not seen by the ingest.
+- NEXT: the `SearchSelect` forward-Tab fix slice (TX G-3), then the backlog `docs/process/BACKLOG-2026-12-04.md`; Super
+  Admin last by owner decision, not started.

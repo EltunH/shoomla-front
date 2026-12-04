@@ -391,3 +391,14 @@ Both in `MORNING_QUESTIONS.md` (Q702 :4706, Q703 :4721; filed in commit `db41eb2
 | Q703 | When `feat/finance-17i` goes to `main` (`origin/main` still at `f2a02ca5`, Materials 16h / 16i) | b: stay on the branch until Super Admin and the backend document are sent; a: open the PR now; c: owner decides; Tövsiyəm a. Merging is the owner's job | b (nothing changes) | [[index]] |
 
 Source of Q703: backlog audit `docs/process/BACKLOG-2026-12-04.md` row 55.
+
+### Q704 .. Q706 - group TX (Machinery), open on 2026-12-04
+
+Owner file `docs/questions/tx.md` (three questions from the inventories TX1 .. TX8 and the TX1 build); «Cavab:» empty,
+built 2026-12-04 on Default a ([[Machinery]]). Tövsiyəm = Default = Built for all three, so no fix slice is owed.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q704 | Implement card «İş tarixçəsi»: the «traktor: …» line at 390 (the prototype hides it there) | a: show it on the phone too; b: hide as the prototype | a (TX3 `6629902b`, test tx3 T6) | [[Machinery]] |
+| Q705 | Party type of a new «Kənar şəxs» typed in the fuel issue | a: Müştəri; b: Təchizatçı; c: no quick add | a (TX8 `bd0effcf`, `CUSTOMER`, test tx8 T4) | [[Machinery]] |
+| Q706 | Machine model in the Operator's Materiallar mirror (`/machines/options` has no model) | a: no model; b: a BR for `model` | a (TX1 `36324745`) | [[Machinery]], [[Materials and Stock]] |
