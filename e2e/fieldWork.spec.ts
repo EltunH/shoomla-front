@@ -125,7 +125,7 @@ test('owner completes a tractor line with motor-hours and fuel', async ({ page }
   await row.getByRole('button', { name: 'Sİ-011 — ətraflı bax' }).click();
   const detail = page.getByRole('dialog', { name: /Sİ-011/ });
   await expect(detail.getByText('Belarus MTZ-82 — bu işdə 6,50 m/saat')).toBeVisible();
-  await expect(detail.getByText(/^20 L · YN-002 · FIFO 22\s₼$/)).toBeVisible();
+  await expect(detail.getByText(/^20 L · YN-014 · FIFO 22\s₼$/)).toBeVisible();
   await expect(
     detail.getByText(/^Elnur Məmmədov · 6,50 m-saat × 8\s₼ = 52\s₼ \(işçi borcu\)$/),
   ).toBeVisible();

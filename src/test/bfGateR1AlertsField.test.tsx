@@ -1,6 +1,7 @@
 import { addDaysIso } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { writeMove } from '@/mocks/fuel';
 import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { materialOf } from '@/mocks/materials';
 import { issueSession } from '@/mocks/session';
@@ -344,19 +345,24 @@ describe('G-20: «yanacaq minimum həddən aşağıdır» from the tank balance 
 
   test('issues that take it under the minimum raise the row with the read’s balance; a purchase-back drops it', async () => {
     const before = await total();
-    db.fuelIssues.push({
-      docNo: 'YN-900',
+    const issue = writeMove(db, {
+      farmId: 'f1',
       tankId: 'tk-f1-reserve',
-      entryId: 'we-2',
+      kind: 'ISSUE',
+      businessDate: '2026-11-20',
       litresMilli: 1_700_000,
-    });
+      target: 'MACHINE',
+      machineId: 'mc-f1-mtz82',
+      createdByName: '',
+    })!;
     const left = (await tanks()).find((tank) => tank.id === 'tk-f1-reserve')!.leftMilli;
     expect(left).toBe(80_000);
     expect(of(await alerts(), 'fuel_tank_low')).toEqual([
       expect.objectContaining({ tankId: 'tk-f1-reserve', leftMilli: left, minMilli: 100_000 }),
     ]);
     expect(await total()).toBe(before + 1);
-    db.fuelIssues.pop();
+    db.fuelMoves = db.fuelMoves.filter((move) => move.id !== issue.id);
+    db.fuelTakes = db.fuelTakes.filter((take) => take.moveId !== issue.id);
     expect(of(await alerts(), 'fuel_tank_low')).toEqual([]);
   });
 });

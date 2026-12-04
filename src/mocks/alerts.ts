@@ -14,7 +14,8 @@ import {
   wageRows,
 } from './handlers/finance';
 import { partyOf, placeFigures } from './handlers/tara';
-import { MACHINES, tankOf, tankOptions } from './machinery';
+import { tankOf, tankOptions } from './fuel';
+import { MACHINES } from './machinery';
 import { materialOf, stockRows } from './materials';
 import { latestWait, NO_WASH, washDays } from './phi';
 import { parcelRowList, VARIETIES } from './plantings';
@@ -616,8 +617,8 @@ function taraAlerts(farmId: string): MockAlert[] {
 
 /** Tanks under their minimum (P:14725): the balance of the tank read `/fuel-tanks/options`. */
 function fuelAlerts(farmId: string): MockAlert[] {
-  return tankOptions(farmId, db.fuelIssues).flatMap((tank) => {
-    const min = tankOf(tank.id, farmId)?.minMilli ?? 0;
+  return tankOptions(db, farmId).flatMap((tank) => {
+    const min = tankOf(db, tank.id, farmId)?.minMilli ?? 0;
     return min > 0 && tank.leftMilli < min
       ? [
           alert('fuel_tank_low', 'MACHINERY', 'AMBER', farmId, tank.id, {
@@ -711,7 +712,7 @@ function withNames(row: MockAlert): MockAlert {
       text('machineName') ??
       MACHINES.find((machine) => machine.id === text('machineId'))?.name ??
       null,
-    tankName: tankOf(text('tankId') ?? '', row.farmId)?.name ?? null,
+    tankName: tankOf(db, text('tankId') ?? '', row.farmId)?.name ?? null,
     varietyName: VARIETIES.find((variety) => variety.id === text('varietyId'))?.name ?? null,
     productName: text('productName') ?? parcel?.productName ?? null,
     parcelPosition: parcel?.position ?? null,

@@ -1,0 +1,50 @@
+docW: 1280
+no-tank: 0
+action Alış (mədaxil): 139x38|backgroundColor rgb(22, 163, 74); color rgb(255, 255, 255); borderRadius 9px; fontSize 13px
+action Verilmə: 103x38|backgroundColor rgb(240, 249, 255); color rgb(3, 105, 161); borderRadius 9px; fontSize 13px
+action Sayım: 93x38|backgroundColor rgb(255, 251, 235); color rgb(146, 64, 14); borderRadius 9px; fontSize 13px
+action Çən: 80x38|backgroundColor rgb(255, 255, 255); color rgb(51, 65, 85); borderRadius 9px; fontSize 13px
+cards: 2
+card 0: 319x238|borderRadius 14px; paddingTop 16px; paddingLeft 18px; borderColor rgb(226, 232, 240)
+card 0 text: Ehtiyat çən |  | Quba Bağı · tutum yazılmayıb · min hədd 100 L |  | 1 780 L | dəyəri 2 071 ₼ |  | PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖHNƏ ƏVVƏL) |  | 980 L × 1,15 ₼/L — 01.08.2026 |  | 800 L × 1,18 ₼/L — 15.08.2026
+card 0 buttons: ["Redaktə et","Sil"]
+card 1: 319x238|borderRadius 14px; paddingTop 16px; paddingLeft 18px; borderColor rgb(226, 232, 240)
+card 1 text: Əsas çən |  | Quba Bağı · tutum 2 000 L · min hədd 200 L |  | 500 L | dəyəri 590,75 ₼ |  | PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖHNƏ ƏVVƏL) |  | 150 L × 1,10 ₼/L — 27.08.2026 |  | 200 L × 1,20 ₼/L — 05.09.2026 |  | 20 L × 1,10 ₼/L — 01.10.2026 |  | 100 L × 1,25 ₼/L — 22.10.2026 |  | + daha 2 partiya
+card 1 fill: 70x8|backgroundColor rgb(22, 163, 74)
+card 1 buttons: ["Redaktə et","Sil"]
+debts: Kənarda olan yanacaq — litr-borc | Aaf Meyvə MMC | 40 L | 44 ₼ | Qayıdış yaz |  | Kənara verilən yanacaq mayaya GİRMİR — qayıdanda eyni orta qiymətlə çənə qayıdır.
+rows: 13
+row 0: 982x38|YN-013 / Alış / 05.11.2026 / Əsas çən / 25 L × 1,30 ₼/L = 32,50 ₼ · Yara Azerbaijan
+row 1: 982x38|YN-012 / Sayım / 01.11.2026 / Əsas çən / fakt 475 L · gözlənilən 470 L · fərq +5 L · Ölçü xətası
+row 2: 982x38|YN-011 / Alış / 22.10.2026 / Əsas çən / 100 L × 1,25 ₼/L = 125 ₼ · Yara Azerbaijan
+row 3: 982x38|YN-010 / Verilmə / 20.10.2026 / Ehtiyat çən / 20 L → Belarus MTZ-82 · FIFO 23 ₼ · iş qeydinə bağlı · 1-ci kvartal
+row 4: 982x38|YN-009 / Sayım / 10.10.2026 / Əsas çən / fakt 370 L · gözlənilən 380 L · fərq -10 L · itki dəyəri 11 ₼ · Buxarlanma
+row 5: 982x38|YN-008 / Qayıdış / 01.10.2026 / Əsas çən / 20 L geri — Aaf Meyvə MMC
+row 6: 982x38|YN-007 / Verilmə / 20.09.2026 / Əsas çən / 60 L → KƏNAR: Aaf Meyvə MMC · FIFO 66 ₼
+row 7: 982x38|YN-006 / Verilmə / 15.09.2026 / Əsas çən / 30 L → Generator · FIFO 33 ₼ · 1-ci kvartal
+row 8: 982x38|YN-005 / Verilmə / 10.09.2026 / Əsas çən / 50 L → Belarus MTZ-82 · sürücü Elnur Məmmədov · FIFO 55 ₼
+row 9: 982x38|YN-004 / Alış / 05.09.2026 / Əsas çən / 200 L × 1,20 ₼/L = 240 ₼ · Yara Azerbaijan
+row 10: 982x38|YN-003 / Alış / 27.08.2026 / Əsas çən / 300 L × 1,10 ₼/L = 330 ₼ · Yara Azerbaijan
+row 11: 982x38|YN-002 / Alış / 15.08.2026 / Ehtiyat çən / 800 L × 1,18 ₼/L = 944 ₼ · AgroKimya MMC
+row 12: 982x38|YN-001 / Alış / 01.08.2026 / Ehtiyat çən / 1 000 L × 1,15 ₼/L = 1 150 ₼ · AgroKimya MMC
+footer: 984x35
+notice: 0
+walk: ["Alış (mədaxil)","Verilmə","Sayım","Çən","Redaktə et","Sil","Redaktə et","Sil","Qayıdış yaz","YN-013Alış05.11.2026Əsas","YN-012Sayım01.11.2026Əsa"]
+D frame: 880x431|borderRadius 16px; maxWidth 880px
+D after outside: 1
+D after Escape: 0
+D 0: YN-013 — yanacaq qeydi | Əməliyyat | Alış · 05.11.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 25 L × 1,30 ₼/L = 32,50 ₼ | Təchizatçı | Yara Azerbaijan | Pul sənədi | YN-013 — nisyə — tərəfin verəcəyinə düşüb | Tapşırıq verən | Elşən Quliyev | Maya | Alış mayaya düşmür — sərf olunanda düşür (R-46) | Yazan | Elçin Şəfa · 05.11.2026 13:00 | Bağla
+D 1: YN-012 — yanacaq qeydi | Əməliyyat | Sayım · 01.11.2026 | Çən | Əsas çən · Quba Bağı | Gözlənilən | 470 L | Fakt | 475 L | Fərq | +5 L | Səbəb | Ölçü xətası | Yazan | Elçin Şəfa · 01.11.2026 13:00 | Bağla
+D 2: YN-011 — yanacaq qeydi | Əməliyyat | Alış · 22.10.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 100 L × 1,25 ₼/L = 125 ₼ | Təchizatçı | Yara Azerbaijan | Pul sənədi | YN-011 — ödənilib (kassadan çıxıb) | Tapşırıq verən | Elşən Quliyev | Ödəyən | Rauf Hüseynov | Maya | Alış mayaya düşmür — sərf olunanda düşür (R-46) | Yazan | Elçin Şəfa · 22.10.2026 13:00 | Bağla
+D 3: YN-010 — yanacaq qeydi | Əməliyyat | Verilmə · 20.10.2026 | Çən | Ehtiyat çən · Quba Bağı | Miqdar | 20 L | Kimə / nəyə | Belarus MTZ-82 | İş qeydi | Sİ-007 · Məhsul yığımı · 20.10.2026 | Kvartal | 1-ci kvartal | FIFO dəyəri | 23 ₼ — maya hovuzuna düşüb (pul hərəkəti yoxdur — pul alışda çıxıb) | Yazan | Elçin Şəfa · 20.10.2026 13:00 | Bağla
+D 4: YN-009 — yanacaq qeydi | Əməliyyat | Sayım · 10.10.2026 | Çən | Əsas çən · Quba Bağı | Gözlənilən | 380 L | Fakt | 370 L | Fərq | -10 L — itki dəyəri 11 ₼ (mayaya girmir) | Səbəb | Buxarlanma | Yazan | Elçin Şəfa · 10.10.2026 13:00 | Bağla
+D 5: YN-008 — yanacaq qeydi | Əməliyyat | Qayıdış · 01.10.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 20 L | Kimdən | Aaf Meyvə MMC | Yazan | Elçin Şəfa · 01.10.2026 13:00 | Bağla
+D 6: YN-007 — yanacaq qeydi | Əməliyyat | Verilmə · 20.09.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 60 L | Kimə / nəyə | Kənar şəxs: Aaf Meyvə MMC | FIFO dəyəri | 66 ₼ — litr-borc, mayaya girmir | Yazan | Elçin Şəfa · 20.09.2026 13:00 | Bağla
+D 7: YN-006 — yanacaq qeydi | Əməliyyat | Verilmə · 15.09.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 30 L | Kimə / nəyə | Generator | Kvartal | 1-ci kvartal | FIFO dəyəri | 33 ₼ — maya hovuzuna düşüb (pul hərəkəti yoxdur — pul alışda çıxıb) | Yazan | Elçin Şəfa · 15.09.2026 13:00 | Bağla
+D 8: YN-005 — yanacaq qeydi | Əməliyyat | Verilmə · 10.09.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 50 L | Kimə / nəyə | Belarus MTZ-82 | Sürücü | Elnur Məmmədov | FIFO dəyəri | 55 ₼ — maya hovuzuna düşüb (pul hərəkəti yoxdur — pul alışda çıxıb) | Yazan | Elçin Şəfa · 10.09.2026 13:00 | Bağla
+D 9: YN-004 — yanacaq qeydi | Əməliyyat | Alış · 05.09.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 200 L × 1,20 ₼/L = 240 ₼ | Təchizatçı | Yara Azerbaijan | Pul sənədi | YN-004 — nisyə — tərəfin verəcəyinə düşüb | Tapşırıq verən | Elşən Quliyev | Maya | Alış mayaya düşmür — sərf olunanda düşür (R-46) | Yazan | Elçin Şəfa · 05.09.2026 13:00 | Bağla
+D 10: YN-003 — yanacaq qeydi | Əməliyyat | Alış · 27.08.2026 | Çən | Əsas çən · Quba Bağı | Miqdar | 300 L × 1,10 ₼/L = 330 ₼ | Təchizatçı | Yara Azerbaijan | Pul sənədi | YN-003 — ödənilib (kassadan çıxıb) | Tapşırıq verən | Elşən Quliyev | Ödəyən | Rauf Hüseynov | Maya | Alış mayaya düşmür — sərf olunanda düşür (R-46) | Yazan | Elçin Şəfa · 27.08.2026 13:00 | Bağla
+D 11: YN-002 — yanacaq qeydi | Əməliyyat | Alış · 15.08.2026 | Çən | Ehtiyat çən · Quba Bağı | Miqdar | 800 L × 1,18 ₼/L = 944 ₼ | Təchizatçı | AgroKimya MMC | Pul sənədi | YN-002 — nisyə — tərəfin verəcəyinə düşüb | Tapşırıq verən | Elşən Quliyev | Maya | Alış mayaya düşmür — sərf olunanda düşür (R-46) | Yazan | Elçin Şəfa · 15.08.2026 13:00 | Bağla
+D 12: YN-001 — yanacaq qeydi | Əməliyyat | Alış · 01.08.2026 | Çən | Ehtiyat çən · Quba Bağı | Miqdar | 1 000 L × 1,15 ₼/L = 1 150 ₼ | Təchizatçı | AgroKimya MMC | Pul sənədi | YN-001 — ödənilib (kassadan çıxıb) | Tapşırıq verən | Elşən Quliyev | Ödəyən | Rauf Hüseynov | Maya | Alış mayaya düşmür — sərf olunanda düşür (R-46) | Yazan | Elçin Şəfa · 01.08.2026 13:00 | Bağla
+reads: ["200 GET /v1/parcels?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/employees?farmId=f1&page=1&limit=100","200 GET /v1/fuel-tanks?farmId=f1&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f1&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f1&page=1&limit=60","200 GET /v1/machines?farmId=f1&page=1&limit=100","200 GET /v1/parties?farmId=f1&page=1&limit=100","200 GET /v1/fuel-moves/fm-f1-YN-013?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-012?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-011?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-010?farmId=f1","200 GET /v1/work-entries/we-2?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-009?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-008?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-007?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-006?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-005?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-004?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-003?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-002?farmId=f1","200 GET /v1/fuel-moves/fm-f1-YN-001?farmId=f1"]
+errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

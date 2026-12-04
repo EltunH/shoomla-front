@@ -22,7 +22,8 @@ import {
   taskUnitOf,
   WORKER_CATEGORIES,
 } from '../fieldWork';
-import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
+import { entryFuel, leftOf, tankOf, tankOptions, writeMove } from '../fuel';
+import { machineBusy, MACHINES } from '../machinery';
 import { allocate, doseCheck, MATERIALS } from '../materials';
 import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
@@ -33,6 +34,7 @@ import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked, workEntryFinanceRecords } from './finance';
 import {
+  accountFromRequest,
   askedFarmId,
   guard,
   holdsFarm,
@@ -526,19 +528,12 @@ const served = (
   // A completed piece line stores its pay as the line's wage (one line, no split: wage total = share).
   const pieceWage = isPiece && entry.piece ? entry.wageTotal : null;
   const crew = entry.crew.map((line) => (hidesWage ? { ...line, rate: null, total: null } : line));
-  const fuel = db.fuelIssues
-    .filter((issue) => issue.entryId === entry.id)
-    .map((issue, index) => ({
-      id: `fi-${issue.docNo}`,
-      docNo: issue.docNo,
-      tankId: issue.tankId,
-      businessDate: entry.businessDate,
-      litresMilli: issue.litresMilli,
-      viaWorkEntry: true,
-      // Extras (AN-67): the tank's name and the FIFO value, masked without the finance read.
-      tankName: entryFuel(entry.id, db.fuelIssues)[index]?.tankName ?? null,
-      value: money ? (entryFuel(entry.id, db.fuelIssues)[index]?.value ?? null) : null,
-    }));
+  const fuel = entryFuel(db, entry.id).map((line) => ({
+    ...line,
+    viaWorkEntry: true,
+    // Extras (AN-67): the tank's name and the FIFO value, masked without the finance read.
+    value: money ? line.value : null,
+  }));
   const materials = entry.materials.map(({ materialName, unit, ...line }) => ({
     ...line,
     // BR-22 extras: the names the line was written with.
@@ -730,6 +725,8 @@ const served = (
 };
 const machineOf = (id: string, farmId: string) =>
   MACHINES.find((item) => item.id === id && item.farmId === farmId);
+const liveMachineOf = (id: string, farmId: string) =>
+  MACHINES.find((item) => item.id === id && item.farmId === farmId && item.deletedAt === null);
 
 /** The day-over reason's length in characters (code points), when it is needed (BE DAY_OVER_REASON). */
 const DAY_OVER_REASON = { min: 5, max: 200 };
@@ -919,10 +916,11 @@ function planViolation(body: Plan, setsRate: boolean) {
         },
       );
     }
-    if (line.machineId && machineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') {
+    // M-7 (work-plan.service.ts:534-541, `lockUsable`): a live card; a deleted one is refused like an unknown one.
+    if (line.machineId && liveMachineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') {
       return refused('3.10.5-fk', 'Unknown machine or wrong class', { field: at('machineId') });
     }
-    if (line.implementId && machineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT') {
+    if (line.implementId && liveMachineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT') {
       return refused('3.10.5-fk', 'Unknown implement or wrong class', {
         field: at('implementId'),
       });
@@ -1598,7 +1596,7 @@ export const fieldWorkHandlers = [
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return paged(tankOptions(farmId, db.fuelIssues), request);
+    return paged(tankOptions(db, farmId), request);
   }),
 
   http.get(`${v1}/work-entries`, async ({ request }) => {
@@ -1893,8 +1891,8 @@ export const fieldWorkHandlers = [
     const fact = factOf(isHarvest, body.data);
     const { stockShort, dose } = materialFigures(found, body.data, body.data.tankCount);
     const fuel = body.data.fuel;
-    const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
-    const balanceMilli = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
+    const tank = fuel ? tankOf(db, fuel.tankId, found.farmId) : undefined;
+    const balanceMilli = tank ? leftOf(db, tank.id) : 0;
     const driver = driverPayOf(found, body.data.machineHoursMilli);
     return ok({
       harvestGram: isHarvest ? (fact ?? 0) : null,
@@ -2145,9 +2143,9 @@ export const fieldWorkHandlers = [
     if (fuel && found.businessDate > localDay()) {
       return field('fuel', 'Fuel cannot be issued on a future day', '3.0.9-3');
     }
-    const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
+    const tank = fuel ? tankOf(db, fuel.tankId, found.farmId) : undefined;
     if (fuel && !tank) return apiError(422, 'VALIDATION', 'Unknown tank', { rule: '3.10.5-fk' });
-    const available = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
+    const available = tank ? leftOf(db, tank.id) : 0;
     if (fuel && fuel.litresMilli > available) {
       return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough fuel in the tank', {
         rule: 'R-47',
@@ -2160,17 +2158,22 @@ export const fieldWorkHandlers = [
         details: { field: 'materials', batchId: short.batchId },
       });
     }
-    if (fuel && tank) {
-      db.fuelSequence += 1;
-      db.fuelIssues = [
-        ...db.fuelIssues,
-        {
-          docNo: `YN-${String(db.fuelSequence).padStart(3, '0')}`,
-          tankId: tank.id,
-          entryId: found.id,
-          litresMilli: fuel.litresMilli,
-        },
-      ];
+    if (fuel && tank && found.machineId) {
+      // F-7: the issue the completion writes, dated the work day, to the row's machine and kvartal.
+      writeMove(db, {
+        farmId: found.farmId,
+        tankId: tank.id,
+        kind: 'ISSUE',
+        businessDate: found.businessDate,
+        litresMilli: fuel.litresMilli,
+        target: 'MACHINE',
+        machineId: found.machineId,
+        driverId: found.driverId,
+        workEntryId: found.id,
+        parcelId: found.parcelId,
+        viaWorkEntry: true,
+        createdByName: accountFromRequest(request)?.name ?? '',
+      });
     }
     // The wage's finance record first, then the driver's (P:15187-15197), each the next number of its finance series
     // (MS- for Məsrəf, SR- for a set-up wage booked as Sərmayə), so the detail names the record the Məsrəf list shows

@@ -108,7 +108,7 @@ const MODULE_OF: readonly [RegExp, ModuleId][] = [
   // Lakes are the Reyestr subject `registry:lakes` (BE lake.controller.ts:32-33; FX3b, B C8), every system role reads
   // them (rbac-matrix.ts LAKES); season water is the land read (its handler names `orchards`).
   [/^\/v1\/lakes(\/|$)/, 'registry'],
-  [/^\/v1\/(machines|fuel-tanks)(\/|$)/, 'machinery'],
+  [/^\/v1\/(machines|fuel-tanks|fuel-moves|fuel)(\/|$)/, 'machinery'],
   [/^\/v1\/parcels\/[^/]+\/(field-records|field-materials|rows\/[^/]+\/materials)$/, 'materials'],
   [/^\/v1\/parcels\/[^/]+\/maturity$/, 'plantings'],
   [/^\/v1\/(parcels|farms)(\/|$)/, 'orchards'],

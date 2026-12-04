@@ -953,7 +953,9 @@ export const landHandlers = [
         .filter((entry) => entry.parcelId === parcel.id && entry.status === 'PENDING')
         .map((entry) => entry.id),
     );
-    const fuel = db.fuelIssues.filter((issue) => pending.has(issue.entryId));
+    const fuel = db.fuelMoves.filter(
+      (move) => move.workEntryId !== null && pending.has(move.workEntryId),
+    );
     if (fuel.length > 0) {
       return apiError(
         422,
@@ -962,7 +964,7 @@ export const landHandlers = [
         {
           rule: '3.3.5-fuel',
           details: {
-            workEntryIds: [...new Set(fuel.map((issue) => issue.entryId))],
+            workEntryIds: [...new Set(fuel.map((issue) => issue.workEntryId))],
             fuelDocNos: fuel.map((issue) => issue.docNo),
           },
         },

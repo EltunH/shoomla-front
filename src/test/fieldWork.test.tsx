@@ -525,10 +525,10 @@ test('completing a machine line writes motor-hours and fuel; the detail shows th
       t('fieldWork.detail.machineHours', { name: 'Belarus MTZ-82', hours: '6,50' }),
     ),
   ).toBeInTheDocument();
-  // 20 L of the 1,10 ₼ purchase (FIFO) is the backend's value (AN-67); YN-001 is the seed.
+  // 20 L of the 1,10 ₼ purchase (FIFO) is the backend's value (AN-67); YN-001 .. YN-013 are the seed (mocks/fuel.ts).
   expect(
     within(detail).getByText(
-      t('fieldWork.detail.fuelLineValue', { litres: '20 L', docNo: 'YN-002', value: '22 ₼' }),
+      t('fieldWork.detail.fuelLineValue', { litres: '20 L', docNo: 'YN-014', value: '22 ₼' }),
     ),
   ).toBeInTheDocument();
 });

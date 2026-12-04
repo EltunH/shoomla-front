@@ -1606,6 +1606,27 @@ reads the same route.
 - Owner decision: none (a read shape; rule 2026-11-30, front logic first).
 - Source: `docs/inventory/drafts/tx3-machinery-history.md` TX3-1, TX3-7, TX3-8, TX3-12, TX3-23, TX3-24; AN-372.
 
+### BR-144 Fuel tank open batches (FIFO split) on the tank read
+
+The «Yanacaq» tank card lists the tank's open batches oldest first, «{litres} L × {price} ₼/L — {date}», the first four and
+«+ daha {n} partiya» (P:2631-2637, P:11284, P:11290). The backend keeps them in the view `fuel_batch_balances` but no route
+serves them (`routes.constant.ts:65-67`). Add to the `GET /v1/fuel-tanks` item (or as `GET /v1/fuel-tanks/{id}/batches`,
+MACHINERY read right): `batches[] {businessDate, docNo, litresLeftMilli, unitPrice}` of the live batches (oldest first by
+business day, written, id; at least the first four) and `batchCount`. `unitPrice` is the batch's qəpik a litre (its cost ÷
+litres, half up).
+
+- Owner decision: none (a read shape; rule 2026-11-30, front logic first).
+- Source: `docs/inventory/drafts/tx6-fuel-layout.md` TX6-18; AN-373.
+
+### BR-145 Fuel movement author
+
+The fuel movement detail ends with «Yazan» «{who} · {when}» (P:11413-11416). `FuelMoveResponseDTO` has `createdAt` but no
+author (`fuel-move-response.dto.ts:21-139`). Add `createdById` and `createdByName` (the signed-in writer, as the audit row
+keeps it) to the list item and the detail.
+
+- Owner decision: none (a read shape; rule 2026-11-30, front logic first).
+- Source: `docs/inventory/drafts/tx6-fuel-layout.md` TX6-43; AN-374.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1763,3 +1784,5 @@ them without the backend.
 | BR-141 | Machine list type and driver names on the item  | none (read shape)                  |
 | BR-142 | Machine figures running-cost total              | none (read shape)                  |
 | BR-143 | Machine work history rows and sum per machine   | none (read shape)                  |
+| BR-144 | Fuel tank open batches on the tank read         | none (read shape)                  |
+| BR-145 | Fuel movement author                            | none (read shape)                  |

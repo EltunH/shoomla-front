@@ -6025,6 +6025,93 @@
       "litres": "{{value}} L",
       "empty": "Bu dövrdə bu texnika ilə iş qeydi yoxdur. İş qeydində texnika seçiləndə burada görünür.",
       "more": "Daha {{n}} göstər ({{rest}} qalıb)"
+    },
+    "fuel": {
+      "noTank": {
+        "title": "Bu bağda yanacaq çəni yoxdur",
+        "text": "Çən yaradın: alış çənə mədaxil olur (partiya-FIFO), verilmə texnikaya/işə bağlanır, sayım fərqi siqnal verir. Maya alış günü yox, SƏRFDƏ hesablanır.",
+        "create": "+ Çən yarat"
+      },
+      "actions": {
+        "purchase": "Alış (mədaxil)",
+        "issue": "Verilmə",
+        "count": "Sayım",
+        "tank": "Çən"
+      },
+      "tank": {
+        "sub": "{{farm}} · tutum {{capacity}} L",
+        "subNoCapacity": "{{farm}} · tutum yazılmayıb",
+        "subMin": " · min hədd {{min}} L",
+        "edit": "Redaktə et",
+        "delete": "Sil",
+        "litres": "{{litres}} L",
+        "value": "dəyəri {{value}}",
+        "low": "MİNİMUM HƏDDƏN AŞAĞI — qalıq {{left}} L, hədd {{min}} L",
+        "batches": "PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖHNƏ ƏVVƏL)",
+        "batch": "{{litres}} L × {{price}}/L — {{date}}",
+        "batchMore": "+ daha {{n}} partiya"
+      },
+      "debts": {
+        "title": "Kənarda olan yanacaq — litr-borc",
+        "return": "Qayıdış yaz",
+        "foot": "Kənara verilən yanacaq mayaya GİRMİR — qayıdanda eyni orta qiymətlə çənə qayıdır."
+      },
+      "journal": {
+        "title": "YN jurnalı",
+        "last60": "son 60 qeyd",
+        "empty": "Hələ qeyd yoxdur — «Alış» ilə başlayın.",
+        "open": "Detala bax"
+      },
+      "kind": {
+        "PURCHASE": "Alış",
+        "ISSUE": "Verilmə",
+        "RETURN": "Qayıdış",
+        "COUNT": "Sayım"
+      },
+      "text": {
+        "purchase": "{{litres}} L × {{price}}/L = {{amount}}",
+        "issue": "{{litres}} L → {{to}}",
+        "external": "KƏNAR: {{party}}",
+        "object": "obyekt",
+        "driver": "sürücü {{name}}",
+        "fifo": "FIFO {{value}}",
+        "viaEntry": "iş qeydinə bağlı",
+        "return": "{{litres}} L geri — {{party}}",
+        "count": "fakt {{counted}} L · gözlənilən {{expected}} L · fərq {{diff}} L",
+        "loss": "itki dəyəri {{value}}"
+      },
+      "footer": "Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (kvartal seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.",
+      "detail": {
+        "title": "{{docNo}} — yanacaq qeydi",
+        "close": "Bağla",
+        "operation": "Əməliyyat",
+        "operationValue": "{{kind}} · {{date}}",
+        "tank": "Çən",
+        "tankValue": "{{tank}} · {{farm}}",
+        "author": "Yazan",
+        "quantity": "Miqdar",
+        "supplier": "Təchizatçı",
+        "payDoc": "Pul sənədi",
+        "paid": "{{docNo}} — ödənilib (kassadan çıxıb)",
+        "credit": "{{docNo}} — nisyə — tərəfin verəcəyinə düşüb",
+        "assignedBy": "Tapşırıq verən",
+        "paidBy": "Ödəyən",
+        "maya": "Maya",
+        "mayaText": "Alış mayaya düşmür — sərf olunanda düşür (R-46)",
+        "target": "Kimə / nəyə",
+        "external": "Kənar şəxs: {{party}}",
+        "driver": "Sürücü",
+        "workEntry": "İş qeydi",
+        "fifoValue": "FIFO dəyəri",
+        "fifoCost": "{{value}} — maya hovuzuna düşüb (pul hərəkəti yoxdur — pul alışda çıxıb)",
+        "fifoDebt": "{{value}} — litr-borc, mayaya girmir",
+        "expected": "Gözlənilən",
+        "counted": "Fakt",
+        "diff": "Fərq",
+        "diffLoss": "{{diff}} L — itki dəyəri {{value}} (mayaya girmir)",
+        "reason": "Səbəb",
+        "from": "Kimdən"
+      }
     }
   },
   "audit": {

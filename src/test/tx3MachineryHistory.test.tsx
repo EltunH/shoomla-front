@@ -307,7 +307,7 @@ test('T8 mock: machine or implement match, CANCELLED out, newest first, pages of
   expect(meta.sum.hoursMilli).toBe(
     done.reduce((total, entry) => total + (entry.machineHoursMilli ?? 0), 0),
   );
-  // YN-001 (20 L) is bound to Sİ-007 (we-2): its litres are in the row and the sum.
+  // YN-010 (20 L) is bound to Sİ-007 (we-2): its litres are in the row and the sum.
   expect(meta.sum.fuelMilli).toBe(20_000);
   const page2 = await read('sahib@shoomla.az', `${path}&limit=20&page=2`);
   expect((page2.body.data as Work[]).length).toBe(mine.length - 20);

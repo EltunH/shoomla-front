@@ -2001,7 +2001,11 @@ function expenseViolation(request: Request, data: ExpenseData & { amount: number
   if (
     data.machineId &&
     (data.kind === 'CAPEX' ||
-      !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId))
+      // fin-event.service.ts:123-124 `lockUsable`: a live machine of the farm (a deleted one is refused).
+      !MACHINES.some(
+        (item) =>
+          item.id === data.machineId && item.farmId === data.farmId && item.deletedAt === null,
+      ))
   ) {
     return fieldError('machineId', '3.8.5-machine');
   }
@@ -7905,7 +7909,11 @@ export const financeHandlers = [
     const isMachinery = data.category === 'MACHINERY';
     if (
       isMachinery
-        ? !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId)
+        ? // damage-entry.controller.ts:32: a live machine of the register (a deleted one is refused).
+          !MACHINES.some(
+            (item) =>
+              item.id === data.machineId && item.farmId === data.farmId && item.deletedAt === null,
+          )
         : (data.machineId ?? null) !== null
     ) {
       return fieldError('machineId', '3.8.5-damage');

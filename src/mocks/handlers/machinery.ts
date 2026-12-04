@@ -7,12 +7,12 @@ import { nameKey } from '@/shared/lib/nameKeys';
 import { similarKey } from '@/shared/lib/nameKeys';
 import { logAudit } from '../audit';
 import { db } from '../db';
+import { entryFuel } from '../fuel';
 import { EMPLOYEES } from '../fieldWork';
 import { FINANCE_CATEGORIES } from '../finance';
 import { PRODUCTS } from '../fixtures';
 import {
   addMachineType,
-  entryFuel,
   MACHINE_SERVICES,
   MACHINES,
   machineTypesOf,
@@ -80,7 +80,7 @@ function figuresOf(machine: MachineRecord) {
   const done = entries.filter((entry) => DONE.has(entry.status));
   const usedMilli = self ? sum(done, (entry) => entry.machineHoursMilli ?? 0) : 0;
   const counterMilli = self ? machine.baseHoursMilli + usedMilli : null;
-  const fuel = entries.map((entry) => ({ entry, lines: entryFuel(entry.id, db.fuelIssues) }));
+  const fuel = entries.map((entry) => ({ entry, lines: entryFuel(db, entry.id) }));
   const lines = fuel.flatMap((item) => item.lines);
   const rated = fuel.filter(
     (item) => item.lines.length > 0 && (item.entry.machineHoursMilli ?? 0) > 0,
@@ -89,7 +89,7 @@ function figuresOf(machine: MachineRecord) {
   const fuelRateHoursMilli = sum(rated, (item) => item.entry.machineHoursMilli ?? 0);
   const fuelPerHourMilli =
     fuelRateHoursMilli > 0 ? Math.round((fuelRateLitresMilli * 1000) / fuelRateHoursMilli) : null;
-  const fuelIssueValue = sum(lines, (line) => line.value ?? 0);
+  const fuelIssueValue = sum(lines, (line) => line.value);
   const expenses = db.financeEvents.filter(
     (event) =>
       event.machineId === machine.id && event.kind === 'EXPENSE' && event.status === 'CONFIRMED',
@@ -205,7 +205,7 @@ function historyOf(request: Request, machine: MachineRecord) {
       machineName: entry.machineName,
       implementId: entry.implementId,
       machineHoursMilli: entry.machineHoursMilli,
-      fuelMilli: sum(entryFuel(entry.id, db.fuelIssues), (line) => line.litresMilli),
+      fuelMilli: sum(entryFuel(db, entry.id), (line) => line.litresMilli),
     }));
   const done = rows.filter((row) => DONE.has(row.status));
   return {

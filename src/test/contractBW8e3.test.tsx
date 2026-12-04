@@ -13,6 +13,7 @@ import { toCreateFields, toFormValues } from '@/features/land/parcelFields';
 import { wizardErrorOf } from '@/features/land/wizardErrors';
 import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
+import { writeMove } from '@/mocks/fuel';
 import { LAKES, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ApiError } from '@/shared/api';
@@ -616,12 +617,17 @@ describe('E3-14 .. E3-19 delete, archive, restore, rights', () => {
   test('E3-16 a pending fuel-issued work row: 422 3.3.5-fuel → a toast with the document numbers; the kvartal stays', async () => {
     const pending = db.workEntries.find((entry) => entry.status === 'PENDING')!;
     db.workEntries.push({ ...pending, id: 'we-fuel', farmId: 'f2', parcelId: 'f2k4' });
-    db.fuelIssues.push({
-      docNo: 'YN-077',
+    const issue = writeMove(db, {
+      farmId: 'f1',
       tankId: 'tk-f1-reserve',
-      entryId: 'we-fuel',
+      kind: 'ISSUE',
+      businessDate: '2026-11-20',
       litresMilli: 5_000,
-    });
+      target: 'MACHINE',
+      machineId: 'mc-f1-mtz82',
+      workEntryId: 'we-fuel',
+      createdByName: '',
+    })!;
     server.use(
       http.get(`${v1}/parcels/:id/links`, () =>
         HttpResponse.json({
@@ -637,12 +643,12 @@ describe('E3-14 .. E3-19 delete, archive, restore, rights', () => {
     });
     await user.click(within(dialog).getByRole('button', { name: t('land.delete.confirm') }));
     expect(
-      await screen.findByText(t('land.delete.fuel', { docs: 'YN-077', ...PARSEL_TERMS })),
+      await screen.findByText(t('land.delete.fuel', { docs: issue.docNo, ...PARSEL_TERMS })),
     ).toBeInTheDocument();
     expect(await refused[0]!.json).toMatchObject({
       error: {
         rule: '3.3.5-fuel',
-        details: { workEntryIds: ['we-fuel'], fuelDocNos: ['YN-077'] },
+        details: { workEntryIds: ['we-fuel'], fuelDocNos: [issue.docNo] },
       },
     });
     expect(db.parcels.some((parcel) => parcel.id === 'f2k4')).toBe(true);

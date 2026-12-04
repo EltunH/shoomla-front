@@ -6025,6 +6025,93 @@
       "litres": "{{value}} L",
       "empty": "No work entries with this machine in this period. They show here once the machine is chosen in a work entry.",
       "more": "Show {{n}} more ({{rest}} left)"
+    },
+    "fuel": {
+      "noTank": {
+        "title": "This orchard has no fuel tank",
+        "text": "Create a tank: a purchase goes into the tank (FIFO batches), an issue is tied to a machine or a job, a count difference raises a signal. Cost is not booked on the purchase day but WHEN USED.",
+        "create": "+ Create tank"
+      },
+      "actions": {
+        "purchase": "Purchase (in)",
+        "issue": "Issue",
+        "count": "Count",
+        "tank": "Tank"
+      },
+      "tank": {
+        "sub": "{{farm}} · capacity {{capacity}} L",
+        "subNoCapacity": "{{farm}} · capacity not set",
+        "subMin": " · min level {{min}} L",
+        "edit": "Edit",
+        "delete": "Delete",
+        "litres": "{{litres}} L",
+        "value": "worth {{value}}",
+        "low": "BELOW MINIMUM — left {{left}} L, minimum {{min}} L",
+        "batches": "BATCH SPLIT — FIFO (OLDEST FIRST)",
+        "batch": "{{litres}} L × {{price}}/L — {{date}}",
+        "batchMore": "+ {{n}} more batches"
+      },
+      "debts": {
+        "title": "Fuel held outside — litre debt",
+        "return": "Record return",
+        "foot": "Fuel given outside does NOT enter cost — when it comes back it returns to the tank at the same average price."
+      },
+      "journal": {
+        "title": "YN journal",
+        "last60": "last 60 records",
+        "empty": "No records yet — start with «Purchase».",
+        "open": "View details"
+      },
+      "kind": {
+        "PURCHASE": "Purchase",
+        "ISSUE": "Issue",
+        "RETURN": "Return",
+        "COUNT": "Count"
+      },
+      "text": {
+        "purchase": "{{litres}} L × {{price}}/L = {{amount}}",
+        "issue": "{{litres}} L → {{to}}",
+        "external": "OUTSIDE: {{party}}",
+        "object": "object",
+        "driver": "driver {{name}}",
+        "fifo": "FIFO {{value}}",
+        "viaEntry": "tied to a work record",
+        "return": "{{litres}} L back — {{party}}",
+        "count": "actual {{counted}} L · expected {{expected}} L · difference {{diff}} L",
+        "loss": "loss value {{value}}"
+      },
+      "footer": "On a purchase the money leaves the cash desk (MS record), but cost is booked WHEN USED — an issue goes into the cost pool at its FIFO batch price (to the block, if one is chosen). A count difference is a loss and does not enter cost. Correct a wrong record with a count.",
+      "detail": {
+        "title": "{{docNo}} — fuel record",
+        "close": "Close",
+        "operation": "Operation",
+        "operationValue": "{{kind}} · {{date}}",
+        "tank": "Tank",
+        "tankValue": "{{tank}} · {{farm}}",
+        "author": "Written by",
+        "quantity": "Quantity",
+        "supplier": "Supplier",
+        "payDoc": "Money record",
+        "paid": "{{docNo}} — paid (left the cash desk)",
+        "credit": "{{docNo}} — on credit — added to what we owe the party",
+        "assignedBy": "Assigned by",
+        "paidBy": "Paid by",
+        "maya": "Cost",
+        "mayaText": "A purchase does not enter cost — it does when used (R-46)",
+        "target": "To whom / what",
+        "external": "Outside party: {{party}}",
+        "driver": "Driver",
+        "workEntry": "Work record",
+        "fifoValue": "FIFO value",
+        "fifoCost": "{{value}} — went into the cost pool (no money movement — the money left on purchase)",
+        "fifoDebt": "{{value}} — litre debt, does not enter cost",
+        "expected": "Expected",
+        "counted": "Actual",
+        "diff": "Difference",
+        "diffLoss": "{{diff}} L — loss value {{value}} (does not enter cost)",
+        "reason": "Reason",
+        "from": "From"
+      }
     }
   },
   "audit": {

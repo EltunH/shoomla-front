@@ -1,15 +1,19 @@
 import { Info, Plus } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout } from '@/shared/ui';
+import { Button, Callout, ListSkeleton } from '@/shared/ui';
 import { useMachineCounts } from '../api/useMachineryQueries';
 import { machineryPermissions } from '../permissions';
 import { CLASS_OF, type DetailTab, type HistoryPeriod, type MachineClass } from '../schemas';
 import { MachineFormDialog } from './MachineFormDialog';
 import { MachineList } from './MachineList';
+
+// TX6: the «Yanacaq» body loads on first open, so its code stays out of the finance chunk (the ExpenseDrawer imports
+// the machinery barrel).
+const FuelTab = lazy(() => import('./FuelTab').then((module) => ({ default: module.FuelTab })));
 
 const TABS = ['machines', 'implements', 'fuel'] as const;
 type Tab = (typeof TABS)[number];
@@ -123,6 +127,11 @@ export function MachineryView() {
             {t('machinery.footer')}
           </p>
         </>
+      )}
+      {tab === 'fuel' && (
+        <Suspense fallback={<ListSkeleton />}>
+          <FuelTab farmIds={farmIds} farms={farms} canWrite={canWrite} />
+        </Suspense>
       )}
       {adding && farmId && (
         <MachineFormDialog farmId={farmId} machineClass={adding} onClose={() => setAdding(null)} />

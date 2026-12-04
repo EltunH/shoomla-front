@@ -1,0 +1,15 @@
+docW: 1280
+no-tank: 1
+create: 111x36|backgroundColor rgb(22, 163, 74); fontSize 13.5px; fontWeight 600; borderRadius 9px
+action Alış (mədaxil): none
+action Verilmə: none
+action Sayım: none
+action Çən: none
+cards: 0
+debts: none
+rows: 0
+footer: none
+notice: 0
+walk: ["+ Çən yarat","Test BağıENNKNihad Kərim","Menyunu yığ","","Bağ seçimi: Test Bağı","Axtarış: müştəri, kvarta","Dili dəyiş","Xəbərdarlıqlar","İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər"]
+reads: ["200 GET /v1/machines?farmId=f3&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machines?farmId=f3&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f3&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/fuel-tanks?farmId=f3&page=1&limit=100"]
+errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

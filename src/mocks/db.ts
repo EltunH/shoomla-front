@@ -28,7 +28,8 @@ import {
 } from './fieldWork';
 import { seedAgroTasks, type AgroTargetRecord } from './agroTasks';
 import { seedIrrigationLogs, seedIrrigationPlans } from './irrigation';
-import { resetMachines, seedFuelIssues } from './machinery';
+import { seedFuel } from './fuel';
+import { resetMachines } from './machinery';
 import {
   seedCashOperations,
   seedFinanceEvents,
@@ -144,10 +145,8 @@ export const db = {
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
   // The highest seed «Sİ-n», so a new line never repeats one (FW-01 gate G-11).
   docSequence: 36,
-  /** Fuel issues `YN-` (W5b); balances are purchases − issues (machinery.ts). */
-  fuelIssues: seedFuelIssues(),
-  /** Last `YN-` number issued (the seed uses YN-001). */
-  fuelSequence: 1,
+  /** Fuel tanks, `YN-` movements and their FIFO takes (W5b, TX6); the ledger is ./fuel.ts. */
+  ...seedFuel(),
   /** Manual Ziyan records «+ Yeni qeyd» (AN-110); the seed has none, like the prototype. */
   writeOffs: [] as ManualWriteOff[],
   /** Ziyan values written later, by journal row id (AN-110). */
@@ -325,8 +324,7 @@ export function resetMockDb() {
   db.wageAuthors.clear();
   db.wageDates.clear();
   db.docSequence = 36;
-  db.fuelIssues = seedFuelIssues();
-  db.fuelSequence = 1;
+  Object.assign(db, seedFuel());
   // TX4: the register and the farms' own machine types are written.
   resetMachines();
   db.mayaForecasts.clear();
