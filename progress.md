@@ -346,6 +346,9 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     held read ~3 s), G-8 disabled «Tam qeydə bax» gets a reason title (carry / material / event); 5 tests (AMF-4 guard);
     full vitest 4993 + 1 fail `ag6AgronomyWorkEval` T3b (green alone; not called a flake: if the push run fails it again,
     a deterministic reproducer first, L-20261204-1). App 803.1 / 803.1 KB. AM inventories closed. Next: push.
+    AM pushed `712c405c..87445387` (pre-push vitest 324 / 4994 incl. ag6, e2e 42 / 42). Backend doc 2 Part P `242115b1`
+    (BR-148 .. BR-152; corrected the BR-152 log text: the backend sends ids only, the app joins names). Wiki ingest AM
+    running. Next backlog item: CF1 shared ConfirmDialog frame (F2-05) inventory running.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
