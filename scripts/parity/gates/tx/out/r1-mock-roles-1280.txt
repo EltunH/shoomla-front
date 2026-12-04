@@ -1,0 +1,93 @@
+(lock wait 0 s)
+sahib nav item: true
+sahib machines: {"url":"/machinery","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Özügedən əlavə et"],"rows":["Belarus MTZ-82","MTZ-80"],"journal":0,"docW":1280}
+sahib card buttons: ["Baxım yaz","Redaktə","Xərc yaz","Texnikanı sil"]
+sahib fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Alış (mədaxil)","Verilmə","Sayım","Çən","Redaktə et","Sil","Qayıdış yaz"],"rows":[],"journal":13,"docW":1280,"cardIcons":["Redaktə et","Sil","Redaktə et","Sil"]}
+sahib switch: Bağ seçimi: Bütün bağlar
+sahib ALL machines: {"url":"/machinery?tab=machines","banner":false,"notice":"Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bi","chips":["Özügedən · 3","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":["Belarus MTZ-82","MTZ-80","Belarus MTZ-892"],"journal":0,"docW":1280}
+sahib ALL card buttons: []
+sahib ALL fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":"Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bi","chips":["Özügedən · 3","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":[],"journal":13,"docW":1280,"cardIcons":[]}
+sahib writes: []
+sahib machinery reads: ["200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f1-mtz82/work-entries?farmId=f1&page=1&limit=20","200 GET /v1/machines/mc-f1-mtz82?farmId=f1","200 GET /v1/fuel-tanks?farmId=f1&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f1&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f1&page=1&limit=60","200 GET /v1/machines?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f2&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f2&page=1&limit=100"]
+sahib bad: ["401 POST /v1/auth/refresh"]
+sahib console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+menecer nav item: true
+menecer machines: {"url":"/machinery","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Özügedən əlavə et"],"rows":["Belarus MTZ-82","MTZ-80"],"journal":0,"docW":1280}
+menecer card buttons: ["Baxım yaz","Redaktə"]
+menecer fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Alış (mədaxil)","Verilmə","Sayım","Çən","Redaktə et","Qayıdış yaz"],"rows":[],"journal":13,"docW":1280,"cardIcons":["Redaktə et","Redaktə et"]}
+menecer switch: Bağ seçimi: Bütün bağlar
+menecer ALL machines: {"url":"/machinery?tab=machines","banner":false,"notice":"Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bi","chips":["Özügedən · 3","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":["Belarus MTZ-82","MTZ-80","Belarus MTZ-892"],"journal":0,"docW":1280}
+menecer ALL card buttons: []
+menecer ALL fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":"Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bi","chips":["Özügedən · 3","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":[],"journal":13,"docW":1280,"cardIcons":[]}
+menecer writes: []
+menecer machinery reads: ["200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f1-mtz82/work-entries?farmId=f1&page=1&limit=20","200 GET /v1/machines/mc-f1-mtz82?farmId=f1","200 GET /v1/fuel-tanks?farmId=f1&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f1&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f1&page=1&limit=60","200 GET /v1/machines?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f2&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f2&page=1&limit=100"]
+menecer bad: ["401 POST /v1/auth/refresh"]
+menecer console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+muhasib nav item: true
+muhasib machines: {"url":"/machinery","banner":true,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":["Belarus MTZ-82","MTZ-80"],"journal":0,"docW":1280}
+muhasib card buttons: ["Xərc yaz"]
+muhasib fuel: {"url":"/machinery?tab=fuel","banner":true,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":[],"journal":13,"docW":1280,"cardIcons":[]}
+muhasib switch: Bağ seçimi: Bütün bağlar
+muhasib ALL machines: {"url":"/machinery?tab=machines","banner":true,"notice":null,"chips":["Özügedən · 3","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":["Belarus MTZ-82","MTZ-80","Belarus MTZ-892"],"journal":0,"docW":1280}
+muhasib ALL card buttons: []
+muhasib ALL fuel: {"url":"/machinery?tab=fuel","banner":true,"notice":null,"chips":["Özügedən · 3","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":[],"journal":13,"docW":1280,"cardIcons":[]}
+muhasib writes: []
+muhasib machinery reads: ["200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f1-mtz82/work-entries?farmId=f1&page=1&limit=20","200 GET /v1/machines/mc-f1-mtz82?farmId=f1","200 GET /v1/fuel-tanks?farmId=f1&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f1&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f1&page=1&limit=60","200 GET /v1/machines?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f2&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f2&page=1&limit=100"]
+muhasib bad: ["401 POST /v1/auth/refresh"]
+muhasib console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+baxis nav item: true
+baxis machines: {"url":"/machinery","banner":true,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":["Belarus MTZ-82","MTZ-80"],"journal":0,"docW":1280}
+baxis card buttons: []
+baxis fuel: {"url":"/machinery?tab=fuel","banner":true,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":[],"journal":13,"docW":1280,"cardIcons":[]}
+baxis writes: []
+baxis machinery reads: ["200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f1&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f1-mtz82/work-entries?farmId=f1&page=1&limit=20","200 GET /v1/machines/mc-f1-mtz82?farmId=f1","200 GET /v1/fuel-tanks?farmId=f1&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f1&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f1&page=1&limit=60","200 GET /v1/machines?farmId=f1&page=1&limit=100"]
+baxis bad: ["401 POST /v1/auth/refresh"]
+baxis console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+aqronom nav item: false
+aqronom typed /machinery: {"url":"/orchards","toasts":["! Bu modul rolunuza açıq deyil. ×"]}
+aqronom writes: []
+aqronom machinery reads: []
+aqronom bad: ["401 POST /v1/auth/refresh"]
+aqronom console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+operator nav item: false
+operator typed /machinery: {"url":"/field-work","toasts":["! Bu modul rolunuza açıq deyil. ×"]}
+operator writes: []
+operator machinery reads: []
+operator bad: ["401 POST /v1/auth/refresh"]
+operator console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+yeni nav item: true
+yeni machines: {"url":"/machinery","banner":false,"notice":null,"chips":["Özügedən · 0","Aqreqat · 0","Yanacaq"],"buttons":["+ Özügedən əlavə et"],"rows":[],"journal":0,"docW":1280}
+yeni card: no row
+yeni fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":null,"chips":["Özügedən · 0","Aqreqat · 0","Yanacaq"],"buttons":["+ Çən yarat"],"rows":[],"journal":0,"docW":1280,"cardIcons":[]}
+yeni writes: []
+yeni machinery reads: ["200 GET /v1/machines?farmId=f3&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f3&page=1&limit=100","200 GET /v1/machines?farmId=f3&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f3&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/fuel-tanks?farmId=f3&page=1&limit=100"]
+yeni bad: ["401 POST /v1/auth/refresh"]
+yeni console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sezon nav item: true
+sezon machines: {"url":"/machinery","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Özügedən əlavə et"],"rows":["Kamaz 5511","QA-Traktor"],"journal":0,"docW":1280}
+sezon card buttons: ["Baxım yaz","Redaktə","Xərc yaz","Texnikanı sil"]
+sezon fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Alış (mədaxil)","Verilmə","Sayım","Çən","Redaktə et","Sil"],"rows":[],"journal":2,"docW":1280,"cardIcons":["Redaktə et","Sil"]}
+sezon writes: []
+sezon machinery reads: ["200 GET /v1/machines?farmId=f4&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f4&page=1&limit=100","200 GET /v1/machines?farmId=f4&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f4&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f4-kamaz/work-entries?farmId=f4&page=1&limit=20","200 GET /v1/machines/mc-f4-kamaz?farmId=f4","200 GET /v1/fuel-tanks?farmId=f4&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f4&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f4&page=1&limit=60","200 GET /v1/machines?farmId=f4&page=1&limit=100"]
+sezon bad: ["401 POST /v1/auth/refresh"]
+sezon console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sezonbaxis nav item: true
+sezonbaxis machines: {"url":"/machinery","banner":true,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":["Kamaz 5511","QA-Traktor"],"journal":0,"docW":1280}
+sezonbaxis card buttons: []
+sezonbaxis fuel: {"url":"/machinery?tab=fuel","banner":true,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":[],"rows":[],"journal":2,"docW":1280,"cardIcons":[]}
+sezonbaxis writes: []
+sezonbaxis machinery reads: ["200 GET /v1/machines?farmId=f4&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f4&page=1&limit=100","200 GET /v1/machines?farmId=f4&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f4&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f4-kamaz/work-entries?farmId=f4&page=1&limit=20","200 GET /v1/machines/mc-f4-kamaz?farmId=f4","200 GET /v1/fuel-tanks?farmId=f4&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f4&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f4&page=1&limit=60","200 GET /v1/machines?farmId=f4&page=1&limit=100"]
+sezonbaxis bad: ["401 POST /v1/auth/refresh"]
+sezonbaxis console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat nav item: true
+teskilat machines: {"url":"/machinery","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Özügedən əlavə et"],"rows":["Kamaz 5511","QA-Traktor"],"journal":0,"docW":1280}
+teskilat card buttons: ["Baxım yaz","Redaktə","Xərc yaz","Texnikanı sil"]
+teskilat fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":null,"chips":["Özügedən · 2","Aqreqat · 1","Yanacaq"],"buttons":["Alış (mədaxil)","Verilmə","Sayım","Çən","Redaktə et","Sil"],"rows":[],"journal":2,"docW":1280,"cardIcons":["Redaktə et","Sil"]}
+teskilat switch: Bağ seçimi: Bütün bağlar
+teskilat ALL machines: {"url":"/machinery?tab=machines","banner":false,"notice":"Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bi","chips":["Özügedən · 3","Aqreqat · 2","Yanacaq"],"buttons":[],"rows":["Kamaz 5511","QA-Traktor","Belarus MTZ-1221"],"journal":0,"docW":1280}
+teskilat ALL card buttons: []
+teskilat ALL fuel: {"url":"/machinery?tab=fuel","banner":false,"notice":"Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bi","chips":["Özügedən · 3","Aqreqat · 2","Yanacaq"],"buttons":[],"rows":[],"journal":3,"docW":1280,"cardIcons":[]}
+teskilat writes: []
+teskilat machinery reads: ["200 GET /v1/machines?farmId=f4&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f4&page=1&limit=100","200 GET /v1/machines?farmId=f4&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f4&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f4-kamaz/work-entries?farmId=f4&page=1&limit=20","200 GET /v1/machines/mc-f4-kamaz?farmId=f4","200 GET /v1/fuel-tanks?farmId=f4&page=1&limit=100","200 GET /v1/fuel/external-debts?farmId=f4&page=1&limit=100","200 GET /v1/fuel-moves?farmId=f4&page=1&limit=60","200 GET /v1/machines?farmId=f4&page=1&limit=100","200 GET /v1/machines?farmId=f5&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machine-types?farmId=f5&page=1&limit=100"]
+teskilat bad: ["401 POST /v1/auth/refresh"]
+teskilat console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

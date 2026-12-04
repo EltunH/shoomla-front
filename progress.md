@@ -266,6 +266,23 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     `balances/summary` (app-wide). Left for the gate: return dialog 270 vs 337 px at 1280, 390 dialogs taller (one column),
     return limit `<= open` (backend 409 R-48 agrees), «Kvartal» literal vs the orchard term (Q132 b / Q128). Builder ran
     `cat > /dev/null` once. Next: e2e by hand, then TX gate round 1.
+    e2e by hand: 42 / 42 (`scripts/parity/tx/out/tx-e2e.txt`). TX gate round 1 (worker-medium) running.
+    Backend doc 2 Part N machinery and fuel: `513dbcac`, lines 974-1194, BR-140 .. BR-147 (P2: 142, 143, 144, 146, 147;
+    P3: 140, 141, 145); Super Admin renumbered Part O; open point `kassaBalance` (app) vs `cashBalance` (doc 1 BR-08).
+    Not verified there: which roles cannot read `/v1/employees` (BR-141), Mühasib read of work entries. To redo after the
+    gate if a finding changes an item; a backend-dev read follows the push.
+    TX gate round 1 (worker-medium, ~15 min): Result fail, 2 bug / 0 risk / 5 nit (`docs/inventory/gates/tx-group.md`).
+    G-1 bug literal «Kvartal» in the issue dialog / footer instead of the orchard term (Q132 b); G-2 bug kvartal picker
+    text sort, not numeric (P:11368). Nits: G-3 SearchSelect Tab (shared, -> own slice), G-4 sizes, G-5 red-first order,
+    G-6 Operator «Reyestrdə bax» link to /machinery (pre-TX, as prototype), G-7 finance chunk via static
+    MachineFormDialog. Accepted: TX5 delete Modal (Q547 a, TaraView precedent), counter 3206,5 (mock data), FIFO equal,
+    return limit, teskilat view only. TXF fix builder (G-1, G-2, G-4 return 1280, G-7) running.
+    TXF: `71c6f473` budget (app 800.1), `0814db92` G-1 term texts via `termVars(useTerm)`, G-2 numeric sort, G-4 return
+    880×339 (proto 337), G-7 machinery index exports loaders (finance chunk 244.4 -> 237.0 / 245; MachineryPage.tsx
+    deleted); 5 new tests seen red; full vitest 315 / 4924. Gate round 2 (worker-deep) running.
+    Gate round 2 (worker-deep, ~12 min, ~50 calls): Result pass, 0 findings; work-link box seen live on «Şamaxı Bağı»;
+    finance chunk 237 / 245, app 800 / 800.1 (next code slice raises the budget). Inventories TX1 .. TX8 status set,
+    check-inventory ok (122). Next: push (full verify + e2e), wiki ingest, then SearchSelect Tab slice.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

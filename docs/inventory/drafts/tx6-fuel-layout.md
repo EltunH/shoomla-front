@@ -1,6 +1,6 @@
 # Inventory: machinery fuel - tab layout, tanks, kənar debts, YN journal, detail (group TX, slice TX6)
 
-Status: draft (built 2026-12-04, group TX; group gate pending)
+Status: draft (built 2026-12-04, group TX; group gate `docs/inventory/gates/tx-group.md` Result: pass in round 2; round 1 fixes `0814db92`; nits G-3 (SearchSelect Tab, own slice), G-5, G-6 left as reported)
 Scope: group TX (Texnika, `/machinery?tab=fuel`), TX6: the «Yanacaq» tab body: the no-tank box, the action row, the tank cards
 (tile, name, sub line, balance, value, fill bar, low box, batch box, pencil / ×), the kənar block (litre debts), the YN journal
 (head, rows, kind chips, detail texts, empty text), the footer, the detail dialog «{YN} — yanacaq qeydi» per kind, orchards and

@@ -1,0 +1,17 @@
+(lock wait 0 s)
+R sahib materials nav: true
+R sahib mirror /Özügedən — reyestrə keçid/: ["1 maşın · Traktora qoşulan — reyestrə keçid","6 500 ₼","Texnika","Reyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)","Belarus MTZ-82","Özügedən","Traktor · Trl-45 · Quba Bağı","Reyestrdə bax","MTZ-80","Özügedən","Traktor · Quba Bağı","Reyestrdə bax"]
+R sahib mirror /Traktora qoşulan/: ["Texnika","2 maşın · Özügedən — reyestrə keçid","38 000 ₼","Aqreqat","1 maşın · Traktora qoşulan — reyestrə keçid","6 500 ₼","Aqreqat","Reyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)","Çiləyici","Aqreqat","Çiləyici · Quba Bağı","Reyestrdə bax"]
+R xerc: {"url":"/finance?tab=opex","title":"Yeni məsrəf"}
+R xerc selects: ["Quba Bağı [Quba Bağı / Şamaxı Bağı]","+ lota bağla… [+ lota bağla… / LT-002 · 05.10.2026 · Alma · Quba Bağı — öz / LT-001 · 20.07.2026 · Alma · Quba Soyuducu MMC — kənar]","Belarus MTZ-82 (Quba Bağı) [— texnikaya bağlı deyil / Belarus MTZ-82 (Quba Bağı) / Çiləyici (Quba Bağı) / MTZ-80 (Quba Bağı) / + Yeni texnika əlavə et…]"]
+R sahib machinery reads: ["200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machines?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=1","200 GET /v1/machines?farmId=f1&machineClass=IMPLEMENT&page=1&limit=1","200 GET /v1/machines/mc-f1-mtz82/work-entries?farmId=f1&page=1&limit=20","200 GET /v1/machines/mc-f1-mtz82?farmId=f1","200 GET /v1/machines/options?farmId=f1&page=1&limit=100"]
+R sahib bad: ["401 POST /v1/auth/refresh"]
+R sahib console: []
+R sahib writes: []
+R operator materials nav: true
+R operator mirror /Özügedən — reyestrə keçid/: ["Aqreqat","1 maşın · Traktora qoşulan — reyestrə keçid","Texnika","Reyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)","Belarus MTZ-82","Özügedən","Traktor · Quba Bağı","Reyestrdə bax","MTZ-80","Özügedən","Traktor · Quba Bağı","Reyestrdə bax"]
+R operator mirror /Traktora qoşulan/: ["Ting","1 qeyd · Əkin materialı","Texnika","2 maşın · Özügedən — reyestrə keçid","Aqreqat","1 maşın · Traktora qoşulan — reyestrə keçid","Aqreqat","Reyestrə güzgü — fiziki maşınlar anbar stoku kimi sayılmır (ikili uçotdan qaçış)","Çiləyici","Aqreqat","Çiləyici · Quba Bağı","Reyestrdə bax"]
+R operator machinery reads: ["200 GET /v1/machines/options?farmId=f1&machineClass=SELF_PROPELLED&page=1&limit=100","200 GET /v1/machines/options?farmId=f1&machineClass=IMPLEMENT&page=1&limit=100"]
+R operator bad: ["401 POST /v1/auth/refresh","403 GET /v1/materials/catalog?farmId=f1&page=1&limit=100"]
+R operator console: ["Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+R operator writes: []

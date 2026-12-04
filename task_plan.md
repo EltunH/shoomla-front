@@ -1120,7 +1120,9 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   `feat/finance-17i` after `814a018e`; AN-375 / BR-146)
 - TX8 issue, count, return (+ TX6 leftovers: kvartal label with its product, direct issue on the machine card). Status:
   built 2026-12-04, group gate pending (budget and code commits on `feat/finance-17i` after `16793a5b`; AN-376 / BR-147)
-- Group gate, push, wiki ingest; backend document 2 Part N Machinery. Status: pending
+- Group gate `docs/inventory/gates/tx-group.md`: round 1 fail (2 bug / 5 nit, ~15 min), fixes TXF `0814db92` (budget
+  `71c6f473`), round 2 pass (~12 min); nits G-3 (SearchSelect Tab -> own slice), G-5, G-6 left as reported. Backend
+  document 2 Part N `513dbcac`. Status: gate passed 2026-12-04; push and wiki ingest next
 - Build brief `scripts/parity/tx/BUILD-BRIEF.md`.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

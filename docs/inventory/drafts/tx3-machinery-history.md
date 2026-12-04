@@ -1,6 +1,6 @@
 # Inventory: machinery - «İş tarixçəsi» tab of the machine card (group TX, slice TX3)
 
-Status: draft (built 2026-12-04, group TX; group gate pending)
+Status: draft (built 2026-12-04, group TX; group gate `docs/inventory/gates/tx-group.md` Result: pass in round 2; round 1 fixes `0814db92`; nits G-3 (SearchSelect Tab, own slice), G-5, G-6 left as reported)
 Scope: group TX (Texnika, `/machinery`), TX3: the «İş tarixçəsi» body of an opened card (TX2): the source of its rows
 (work entries with the machine as tractor or as aqreqat), the sum line, the period chips and their page-wide state, the
 1280 table and the phone rows, «gözləyir» / «ləğv» entries, the aqreqat side («traktor: …»), the «Daha N göstər» paging,

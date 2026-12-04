@@ -1,6 +1,6 @@
 # Inventory: machinery fuel - issue, count, return and the FIFO rules (group TX, slice TX8)
 
-Status: draft (built 2026-12-04, group TX; group gate pending)
+Status: draft (built 2026-12-04, group TX; group gate `docs/inventory/gates/tx-group.md` Result: pass in round 2; round 1 fixes `0814db92`; nits G-3 (SearchSelect Tab, own slice), G-5, G-6 left as reported)
 Scope: group TX (`/machinery?tab=fuel`), TX8: the issue modal «Yanacaq verilməsi» (target chips, tank with its balance, date,
 litres, machine, the work-entry link and the kvartal it brings, the kvartal picker, object, external person, the over box, the
 note, the save rule, the save per target), the count modal «Çən sayımı» (fact, expected, difference, reason, the save, surplus

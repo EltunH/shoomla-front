@@ -1,0 +1,7 @@
+(lock wait 0 s)
+Z url: /finance?tab=write-offs
+Z head: ["Maliyyə","İxrac","Yeni","Gəlir","Məsrəf","Kassa","Maya","Ziyan","Daha çox ▾","Dövr kilidi","ÜMUMİ ZİYAN DƏYƏRİ","—"]
+Z machine lines: []
+Z machine reads: []
+Z bad: ["401 POST /v1/auth/refresh"]
+Z console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

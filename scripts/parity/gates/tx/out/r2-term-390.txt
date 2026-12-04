@@ -1,0 +1,23 @@
+(lock wait 0 s)
+T switch: Bağ seçimi: Böyük Bağ
+T /Böyük Bağ/ footer: Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (parsel seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.
+T /Böyük Bağ/ docW: 390
+T /Böyük Bağ/ issue machine target: {"box":"350x676","title":"Yanacaq verilməsi","labels":["Çən *","Tarix *","Litr *","Texnika *","Parsel — seçilsə maya bu parsel üzrə düşür, seçilməsə bağ üzrə bölünür"],"placeholders":["məs. 40","parsel axtar… (boş = ümumi bağ xərci)"],"kvartalWords":[]}
+T /Böyük Bağ/ issue object target: {"box":"350x674","title":"Yanacaq verilməsi","labels":["Çən *","Tarix *","Litr *","Obyekt *","Parsel — seçilsə maya bu parsel üzrə düşür, seçilməsə bağ üzrə bölünür"],"placeholders":["məs. 40","məs. Generator, su nasosu","parsel axtar… (boş = ümumi bağ xərci)"],"kvartalWords":[]}
+T /Böyük Bağ/ picker count / numeric order: {"count":43,"numeric":true}
+T /Böyük Bağ/ picker first 12: ["Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 4-cü parsel","Alma bağı · 5-ci parsel","Alma bağı · 6-cı parsel","Alma bağı · 7-ci parsel","Alma bağı · 8-ci parsel","Alma bağı · 9-cu parsel","Alma bağı · 10-cu parsel","Alma bağı · 11-ci parsel","Alma bağı · 12-ci parsel"]
+T switch: Bağ seçimi: Sezon Bağı
+T /Sezon Bağı/ footer: Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (kvartal seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.
+T /Sezon Bağı/ docW: 390
+T /Sezon Bağı/ issue machine target: {"box":"350x676","title":"Yanacaq verilməsi","labels":["Çən *","Tarix *","Litr *","Texnika *","Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"],"placeholders":["məs. 40","kvartal axtar… (boş = ümumi bağ xərci)"],"kvartalWords":["Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"]}
+T /Sezon Bağı/ issue object target: {"box":"350x674","title":"Yanacaq verilməsi","labels":["Çən *","Tarix *","Litr *","Obyekt *","Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"],"placeholders":["məs. 40","məs. Generator, su nasosu","kvartal axtar… (boş = ümumi bağ xərci)"],"kvartalWords":["Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"]}
+T /Sezon Bağı/ picker count / numeric order: {"count":38,"numeric":true}
+T /Sezon Bağı/ picker first 12: ["Albalı bağı · 1-ci kvartal","Albalı bağı · 2-ci kvartal","Albalı bağı · 3-cü kvartal","Albalı bağı · 4-cü kvartal","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Alma bağı · 5-ci kvartal","Alma bağı · 6-cı kvartal","Alma bağı · 7-ci kvartal","Alma bağı · 8-ci kvartal"]
+T writes: []
+T console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+T teskilat switch: Bağ seçimi: Bütün bağlar
+T teskilat ALL footer: Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (kvartal seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.
+T teskilat ALL Verilmə: 0
+T teskilat switch: Bağ seçimi: Böyük Bağ
+T teskilat Böyük footer: Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (parsel seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.
+T teskilat writes: []

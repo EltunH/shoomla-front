@@ -1,6 +1,6 @@
 # Inventory: machinery - add / edit machine modal and machine types (group TX, slice TX4)
 
-Status: draft (built 2026-12-04, group TX; group gate pending)
+Status: draft (built 2026-12-04, group TX; group gate `docs/inventory/gates/tx-group.md` Result: pass in round 2; round 1 fixes `0814db92`; nits G-3 (SearchSelect Tab, own slice), G-5, G-6 left as reported)
 Scope: group TX (Texnika, `/machinery`), TX4: the add modal «Yeni özügedən texnika» / «Yeni aqreqat» (class chips, every
 field, the type select and «+ yeni növ əlavə et», the driver picker and its «+ Yeni işçi əlavə et…» footer, the save rule),
 the edit modal «{ad} — redaktə» (five fields), the open from the expense drawer's «+ Yeni texnika əlavə et…», what each save

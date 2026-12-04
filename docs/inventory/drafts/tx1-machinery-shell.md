@@ -1,6 +1,6 @@
 # Inventory: machinery - route, nav, roles, banner, tab chips, machine list, empty states, footer (group TX, slice TX1)
 
-Status: draft (built 2026-12-04, group TX; group gate pending)
+Status: draft (built 2026-12-04, group TX; group gate `docs/inventory/gates/tx-group.md` Result: pass in round 2; round 1 fixes `0814db92`; nits G-3 (SearchSelect Tab, own slice), G-5, G-6 left as reported)
 Scope: group TX (Texnika, `/machinery`), TX1: the route (today `ModulePlaceholderPage`: `machinery` is not in
 `BUILT_MODULES`, `src/app/router.tsx:15-27`), the nav item, the role gates and the read-only banner, the shell head, the
 view head (tab chips «Özügedən · N» / «Aqreqat · N» / «Yanacaq», the add button), the machine list (row head, tile, name,

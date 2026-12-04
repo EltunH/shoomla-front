@@ -1,0 +1,10 @@
+(lock wait 0 s)
+W switch: Bağ seçimi: Şamaxı Bağı
+W create button: 1
+W footer: Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (parsel seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.
+W issue: {"box":"350x762","title":"Yanacaq verilməsi","labels":["Çən *","Tarix *","Litr *","Texnika *","İş qeydinə bağla — l/motor-saat norması bundan çıxır","Parsel — seçilsə maya bu parsel üzrə düşür, seçilməsə bağ üzrə bölünür"],"placeholders":["məs. 40","parsel axtar… (boş = ümumi bağ xərci)"],"kvartalWords":[]}
+W link options: ["— bağlama","Sİ-013 · Budama · 27.10.2026"]
+W box: ["Parsel: Üzüm bağı · 1-ci parsel — iş qeydindən avtomatik götürülür, maya bu parsel üzrə düşür."]
+W after link: {"box":"350x753","title":"Yanacaq verilməsi","labels":["Çən *","Tarix *","Litr *","Texnika *","İş qeydinə bağla — l/motor-saat norması bundan çıxır"],"placeholders":["məs. 40"],"kvartalWords":[]}
+W writes: ["201 POST /v1/fuel-tanks"]
+W console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

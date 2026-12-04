@@ -1,6 +1,6 @@
 # Inventory: machinery - opened machine card: due box, KPIs, detail tabs, buttons, Xərclər / Dəyər / Baxım (group TX, slice TX2)
 
-Status: draft (built 2026-12-04, group TX; group gate pending)
+Status: draft (built 2026-12-04, group TX; group gate `docs/inventory/gates/tx-group.md` Result: pass in round 2; round 1 fixes `0814db92`; nits G-3 (SearchSelect Tab, own slice), G-5, G-6 left as reported)
 Scope: group TX (Texnika, `/machinery`), TX2: the card that opens under a machine row (TX1): its frame, the «BAXIM VAXTIDIR»
 box, the KPI grid (four KPIs of a self-propelled machine, three of an implement, every sub-text variant and colour band),
 the detail tab bar «İş tarixçəsi» / «Xərclər» / «Baxım» / «Dəyər» and its state, the buttons «Baxım yaz», «Redaktə», «Xərc
