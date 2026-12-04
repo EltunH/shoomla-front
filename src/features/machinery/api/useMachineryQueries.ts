@@ -1,4 +1,4 @@
-import { useQueries, type UseQueryResult } from '@tanstack/react-query';
+import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAccess } from '@/features/farm-scope';
 import { machineTypeName } from '@/features/registry';
@@ -22,6 +22,23 @@ function merged<T>(results: UseQueryResult<T[]>[]) {
       for (const result of failed) void result.refetch();
     },
   };
+}
+
+/** The opened card (TX2-2): read on open. */
+export function useMachineDetail(farmId: string, machineId: string) {
+  return useQuery({
+    queryKey: machineryKeys.detail(farmId, machineId),
+    queryFn: ({ signal }) => machineryApi.detail(farmId, machineId, signal),
+  });
+}
+
+/** The card's «Baxım» tab: the journal, read when the tab is open. */
+export function useMachineServices(farmId: string, machineId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: machineryKeys.services(farmId, machineId),
+    queryFn: ({ signal }) => machineryApi.services(farmId, machineId, signal),
+    enabled,
+  });
 }
 
 /** The open tab's machines with their figures. */

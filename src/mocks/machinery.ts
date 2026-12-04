@@ -202,6 +202,41 @@ export const MACHINES: MachineRecord[] = [
   }),
 ];
 
+/**
+ * A machine's service journal line (`MachineServiceResponseDTO`, machine-service-response.dto.ts): append-only; TX5 adds
+ * the writes. (mock) Belarus MTZ-82's two lines: an old one without a target and the one that set today's 3 250 h.
+ */
+export type MachineServiceRecord = {
+  id: string;
+  machineId: string;
+  serviceOn: string;
+  atHoursMilli: number | null;
+  note: string;
+  nextServiceMilli: number | null;
+  createdAt: string;
+};
+
+export const MACHINE_SERVICES: MachineServiceRecord[] = [
+  {
+    id: 'ms-f1-mtz82-1',
+    machineId: 'mc-f1-mtz82',
+    serviceOn: '2026-07-07',
+    atHoursMilli: 3_150_000,
+    note: 'Filtr dəyişdi',
+    nextServiceMilli: null,
+    createdAt: '2026-07-07T09:00:00.000Z',
+  },
+  {
+    id: 'ms-f1-mtz82-2',
+    machineId: 'mc-f1-mtz82',
+    serviceOn: '2026-10-19',
+    atHoursMilli: 3_200_000,
+    note: 'Yağ dəyişdi',
+    nextServiceMilli: 3_250_000,
+    createdAt: '2026-10-19T09:00:00.000Z',
+  },
+];
+
 /** `minMilli`: the tank's minimum (prototype `t.minL`, P:14725), litres × 1000; absent = none. */
 type Tank = { id: string; farmId: string; name: string; minMilli?: number };
 

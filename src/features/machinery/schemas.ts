@@ -35,6 +35,37 @@ export const machineSchema = z.object({
   figures: figuresSchema,
 }) satisfies z.ZodType<Partial<Omit<ApiSchemas['MachineListItemResponseDTO'], 'figures'>>>;
 
+/** `MachineServiceResponseDTO`: one line of the service journal (`GET /v1/machines/{id}/services`). */
+export const machineServiceSchema = z.object({
+  id: z.string(),
+  serviceOn: z.string(),
+  atHoursMilli: z.number().int().nullable(),
+  note: z.string(),
+  nextServiceMilli: z.number().int().nullable(),
+}) satisfies z.ZodType<Partial<ApiSchemas['MachineServiceResponseDTO']>>;
+
+/**
+ * `GET /v1/machines/{id}?farmId` (`MachineDetailResponseDTO`): the card with every figure and its newest service line.
+ * `runningValue` (fuel + repair + other, the card total) is not in the backend yet (AN-371 / BR-142): the mock serves
+ * it, the real backend leaves it out and the card shows «—».
+ */
+export const machineDetailSchema = machineSchema.extend({
+  buyYear: z.number().int().nullable(),
+  buyPrice: z.number().int(),
+  lifeYears: z.number().int(),
+  baseHoursMilli: z.number().int(),
+  fuelNormMilli: z.number().int().nullable(),
+  figures: figuresSchema.extend({
+    fuelValue: z.number().int(),
+    fuelMilli: z.number().int(),
+    fuelPerHourMilli: z.number().int().nullable(),
+    fuelNormExceeded: z.boolean(),
+    otherValue: z.number().int(),
+    runningValue: z.number().int().optional(),
+  }),
+  lastService: machineServiceSchema.nullable(),
+});
+
 /** `GET /v1/machines/options` (`MachineOptionResponseDTO`, MACHINE_LIST READ: the Operator too). */
 export const machineOptionSchema = z.object({
   id: z.string(),
@@ -55,6 +86,11 @@ export type MachineClass = z.infer<typeof machineClassSchema>;
 export const CLASS_OF = { machines: 'SELF_PROPELLED', implements: 'IMPLEMENT' } as const;
 export type MachineTab = keyof typeof CLASS_OF;
 export type Machine = z.infer<typeof machineSchema>;
+export type MachineDetail = z.infer<typeof machineDetailSchema>;
+export type MachineService = z.infer<typeof machineServiceSchema>;
+/** The card's detail tabs (P:2556-2557); the choice is page-wide (`s.mxDetTab`, P:11229). */
+export const DETAIL_TABS = ['history', 'costs', 'service', 'value'] as const;
+export type DetailTab = (typeof DETAIL_TABS)[number];
 /** A register row the other modules name a machine by (the Materiallar mirror, the Ziyan journal). */
 export type MachineRegisterRow = Pick<
   Machine,

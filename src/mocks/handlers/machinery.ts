@@ -3,8 +3,16 @@ import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { db } from '../db';
-import { entryFuel, MACHINES, machineTypesOf, type MachineRecord } from '../machinery';
-import { apiError, paged } from '../respond';
+import { FINANCE_CATEGORIES } from '../finance';
+import {
+  entryFuel,
+  MACHINE_SERVICES,
+  MACHINES,
+  machineTypesOf,
+  type MachineRecord,
+  type MachineServiceRecord,
+} from '../machinery';
+import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, holdsFarm } from '../session';
 
 // «Texnika» reads of the mock backend (TX1), as backend `src/modules/machinery/` answers them: the register list with
@@ -47,9 +55,17 @@ function depreciationOf(machine: MachineRecord) {
 }
 
 /**
+ * The expense category's `machineCostClass` as the backend seeds it (registry-seed.constant.ts:134, :142): «Təmir»
+ * (REPAIRS) is REPAIR, «Yanacaq» (FUEL) is FUEL, every other category none. The mock's categories keep no class field.
+ */
+const COST_CLASS: Record<string, 'REPAIR' | 'FUEL'> = { REPAIRS: 'REPAIR', FUEL: 'FUEL' };
+const costClassOf = (categoryId: string | null) =>
+  COST_CLASS[FINANCE_CATEGORIES.find((row) => row.id === categoryId)?.systemKey ?? ''] ?? null;
+
+/**
  * `MachineFiguresDTO` from the mock's own records (migration 1790384000000-SplitMachineCounters): hours of its
- * completed and partial work rows, its YN- issues at their FIFO value, its confirmed expenses. The mock's finance
- * categories carry no `machineCostClass` (handlers/finCategories.ts `view`), so every expense is of no class.
+ * completed and partial work rows, its YN- issues at their FIFO value, its confirmed expenses by their category's class
+ * (M-10). `runningValue` (fuel + repair + other) is mock-only: AN-371 / BR-142.
  */
 function figuresOf(machine: MachineRecord) {
   const self = machine.class === 'SELF_PROPELLED';
@@ -67,14 +83,19 @@ function figuresOf(machine: MachineRecord) {
   const fuelPerHourMilli =
     fuelRateHoursMilli > 0 ? Math.round((fuelRateLitresMilli * 1000) / fuelRateHoursMilli) : null;
   const fuelIssueValue = sum(lines, (line) => line.value ?? 0);
-  const otherValue = sum(
-    db.financeEvents.filter(
-      (event) =>
-        event.machineId === machine.id && event.kind === 'EXPENSE' && event.status === 'CONFIRMED',
-    ),
-    (event) => event.amount,
+  const expenses = db.financeEvents.filter(
+    (event) =>
+      event.machineId === machine.id && event.kind === 'EXPENSE' && event.status === 'CONFIRMED',
   );
-  const fuelValue = fuelIssueValue;
+  const classValue = (costClass: 'REPAIR' | 'FUEL' | null) =>
+    sum(
+      expenses.filter((event) => costClassOf(event.categoryId) === costClass),
+      (event) => event.amount,
+    );
+  const fuelExpenseValue = classValue('FUEL');
+  const repairValue = classValue('REPAIR');
+  const otherValue = classValue(null);
+  const fuelValue = fuelIssueValue + fuelExpenseValue;
   const inspectionDays =
     machine.inspectionDueOn === null
       ? null
@@ -89,7 +110,7 @@ function figuresOf(machine: MachineRecord) {
     inspectionDays,
     fuelValue,
     fuelIssueValue,
-    fuelExpenseValue: 0,
+    fuelExpenseValue,
     fuelMilli: sum(lines, (line) => line.litresMilli),
     fuelRateLitresMilli,
     fuelRateHoursMilli,
@@ -98,11 +119,41 @@ function figuresOf(machine: MachineRecord) {
       machine.fuelNormMilli !== null &&
       fuelPerHourMilli !== null &&
       fuelPerHourMilli > machine.fuelNormMilli,
-    repairValue: 0,
+    repairValue,
     otherValue,
-    costPerHour: usedMilli > 0 ? Math.round(((fuelValue + otherValue) * 1000) / usedMilli) : null,
+    costPerHour:
+      usedMilli > 0
+        ? Math.round(((fuelValue + repairValue + otherValue) * 1000) / usedMilli)
+        : null,
     depreciation: depreciationOf(machine),
+    runningValue: fuelValue + repairValue + otherValue,
   };
+}
+
+/** `MachineServiceResponseDTO`. */
+const serviceItem = (line: MachineServiceRecord) => ({ ...line, correctsId: null });
+
+/** The machine's journal, newest day first, then newest written (machine-service.repo.ts:44-48). */
+const servicesOf = (machineId: string) =>
+  MACHINE_SERVICES.filter((line) => line.machineId === machineId).sort(
+    (a, b) =>
+      b.serviceOn.localeCompare(a.serviceOn) ||
+      b.createdAt.localeCompare(a.createdAt) ||
+      b.id.localeCompare(a.id),
+  );
+
+/**
+ * A card of the asked farm (`@FarmScoped(query)`): 403 FORBIDDEN_SCOPE without the farm, 404 for a card of any other
+ * farm (machine.controller.ts:65-72).
+ */
+async function machineOf(request: Request, id: string) {
+  const denied = await guard(request, LIST_READERS);
+  if (denied) return { denied };
+  const farmId = askedFarmId(request);
+  if (!farmId || !holdsFarm(request, farmId))
+    return { denied: apiError(403, 'FORBIDDEN_SCOPE', 'You have no access to this farm') };
+  const machine = MACHINES.find((item) => item.id === id && item.farmId === farmId);
+  return machine ? { machine } : { denied: apiError(404, 'NOT_FOUND', 'Machine not found') };
 }
 
 /** `MachineListItemResponseDTO`: the card and its figures. */
@@ -191,5 +242,24 @@ export const machineryHandlers = [
     const refused = classRefusal(request);
     if (refused) return refused;
     return paged(machinesOf(request, farmId).map(listItem), request);
+  }),
+
+  // `GET /v1/machines/{id}/services?farmId` (machine.controller.ts:136-150): the journal, paged.
+  http.get(`${v1}/machines/:id/services`, async ({ request, params }) => {
+    const { denied, machine } = await machineOf(request, String(params.id));
+    if (denied) return denied;
+    return paged(servicesOf(machine.id).map(serviceItem), request);
+  }),
+
+  // `GET /v1/machines/{id}?farmId` (machine.controller.ts:65-76): the card, its figures, its newest service line.
+  http.get(`${v1}/machines/:id`, async ({ request, params }) => {
+    const { denied, machine } = await machineOf(request, String(params.id));
+    if (denied) return denied;
+    const last = servicesOf(machine.id)[0];
+    return ok({
+      ...listItem(machine),
+      lastService: last ? serviceItem(last) : null,
+      deletedAt: null,
+    });
   }),
 ];

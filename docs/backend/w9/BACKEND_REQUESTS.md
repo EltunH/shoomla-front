@@ -1580,6 +1580,16 @@ label of BR-140) and `driverName` to the list item and the detail.
 - Owner decision: none (a read shape; rule 2026-11-30).
 - Source: `docs/inventory/drafts/tx1-machinery-shell.md` TX1-49; AN-370.
 
+### BR-142 Machine figures: the running-cost total
+
+`MachineFiguresDTO` (`machine-figures.dto.ts:33-64`) carries `fuelValue`, `repairValue` and `otherValue` but no total; the
+card shows one: the implement's «Xərclər» KPI «təmir + digər» (P:11226) and the «Cəmi» row of the «Xərclər» tab (P:11237).
+The frontend does not add money (non-negotiable), so today both show «—» on the real backend. Add `runningValue` =
+`fuelValue` + `repairValue` + `otherValue` (qəpik) to the figures of the list item and the detail.
+
+- Owner decision: none (a read shape; rule 2026-11-30).
+- Source: `docs/inventory/drafts/tx2-machinery-card.md` TX2-14, TX2-30; AN-371.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1735,3 +1745,4 @@ them without the backend.
 | BR-139 | Task norm largest value and decimals            | none (backend bound)               |
 | BR-140 | Machine types system names in the user language | none (label rule)                  |
 | BR-141 | Machine list type and driver names on the item  | none (read shape)                  |
+| BR-142 | Machine figures running-cost total              | none (read shape)                  |

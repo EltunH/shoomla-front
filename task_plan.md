@@ -1110,7 +1110,8 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - Questions `docs/questions/tx.md` Q704 .. Q705. Status: filed (build on Default)
 - TX1 page, tabs, roles, list, shared `/v1/machines*` mock. Status: built 2026-12-04, group gate pending (`4000ecff`
   budget, `36324745`)
-- TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: pending
+- TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: built 2026-12-04, group gate pending (`3d4cda60` budget,
+  code commit after it)
 - TX3 «İş tarixçəsi». Status: pending
 - TX4 add / edit modal. Status: pending
 - TX5 service and delete. Status: pending

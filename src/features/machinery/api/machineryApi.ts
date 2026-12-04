@@ -1,5 +1,7 @@
-import { apiAllPages, apiPage, signalOption } from '@/shared/api';
+import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
 import {
+  machineDetailSchema,
+  machineServiceSchema,
   machineOptionSchema,
   machineSchema,
   machineTypeSchema,
@@ -17,6 +19,10 @@ export const machineryKeys = {
   register: (farmId: string, machineClass: MachineClass | null, fromOptions: boolean) =>
     [...machineryKeys.farm(farmId), 'register', machineClass, fromOptions] as const,
   types: (farmId: string) => [...machineryKeys.farm(farmId), 'types'] as const,
+  detail: (farmId: string, machineId: string) =>
+    [...machineryKeys.farm(farmId), 'detail', machineId] as const,
+  services: (farmId: string, machineId: string) =>
+    [...machineryKeys.farm(farmId), 'services', machineId] as const,
 };
 
 const classQuery = (machineClass: MachineClass | null): Record<string, string> =>
@@ -51,4 +57,18 @@ export const machineryApi = {
   },
   types: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/machine-types', machineTypeSchema, { farmId }, signal),
+  /** The opened card: every figure and its newest service line (`GET /v1/machines/{id}?farmId`). */
+  detail: (farmId: string, machineId: string, signal?: AbortSignal) =>
+    apiRequest(`/machines/${encodeURIComponent(machineId)}`, machineDetailSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  /** The service journal, every page, newest day first (the backend's order, machine-service.repo.ts:44-48). */
+  services: (farmId: string, machineId: string, signal?: AbortSignal) =>
+    apiAllPages(
+      `/machines/${encodeURIComponent(machineId)}/services`,
+      machineServiceSchema,
+      { farmId },
+      signal,
+    ),
 };

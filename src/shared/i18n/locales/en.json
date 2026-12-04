@@ -5846,7 +5846,76 @@
       "noTarget": "not set",
       "perHour": "{{value}}/h"
     },
-    "footer": "Engine hours add up from work records (written on completion). Fuel purchases and issues are on the «Fuel» tab; repairs are recorded in Expenses by choosing «Machinery». Straight-line depreciation is for information only — it does not enter the cost price."
+    "footer": "Engine hours add up from work records (written on completion). Fuel purchases and issues are on the «Fuel» tab; repairs are recorded in Expenses by choosing «Machinery». Straight-line depreciation is for information only — it does not enter the cost price.",
+    "card": {
+      "dueBox": "SERVICE DUE — target {{next}} h, current {{counter}} h"
+    },
+    "kpi": {
+      "motorHours": "Engine hours",
+      "usedFromWork": "+{{value}} h from work records",
+      "noWorkHours": "no hours from work records yet",
+      "nextService": "Next service",
+      "leftHours": "{{value}} h left",
+      "dueNow": "Due now",
+      "target": "target {{value}} h",
+      "overBy": "{{value}} h over",
+      "noTarget": "Not set",
+      "noTargetHint": "Set a target hour in «Log service»",
+      "fuelRate": "Fuel use",
+      "litresPerHour": "{{value}} L/h",
+      "norm": "norm {{value}} L/h",
+      "normOver": "norm {{value}} L/h — above the norm",
+      "noNorm": "no norm set",
+      "noIssue": "no fuel issued to work",
+      "costPerHour": "Cost / hour",
+      "noHours": "no work hours recorded",
+      "fewHours": "only {{value}} h recorded — the figure is not reliable yet",
+      "costFormula": "fuel + repair + other ÷ work hours",
+      "workHours": "Work hours",
+      "fromTractor": "from work done with a tractor",
+      "costs": "Costs",
+      "repairOther": "repair + other",
+      "residual": "Residual value",
+      "bought": "bought for {{value}}"
+    },
+    "detailTabs": {
+      "history": "Work history",
+      "costs": "Costs",
+      "service": "Service",
+      "value": "Value"
+    },
+    "actions": {
+      "service": "Log service",
+      "edit": "Edit",
+      "expense": "Log expense",
+      "delete": "Delete machine"
+    },
+    "costs": {
+      "fuel": "Fuel",
+      "fuelWithLitres": "{{value}} · {{litres}} L",
+      "repair": "Repair / service",
+      "other": "Other",
+      "total": "Total",
+      "perHour": "Cost / hour",
+      "note": "Fuel comes from the issues on the «Fuel» tab; repair and other costs from Expenses records with this machine chosen."
+    },
+    "value": {
+      "buyYear": "Purchase year",
+      "buyPrice": "Purchase price",
+      "life": "Useful life",
+      "lifeYears": "{{n}} years",
+      "yearly": "Depreciation / year",
+      "accumulated": "Accumulated depreciation",
+      "residual": "Residual value",
+      "note": "Straight-line depreciation, for information only — it does not enter the cost price."
+    },
+    "service": {
+      "date": "Date",
+      "note": "What was done",
+      "atHours": "At service",
+      "next": "Next service",
+      "empty": "No service records. Write the first one with «Log service»."
+    }
   },
   "audit": {
     "subtitle": "Immutable activity trail",

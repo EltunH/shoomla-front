@@ -1,5 +1,5 @@
 import { Info, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { Button, Callout } from '@/shared/ui';
 import { useMachineCounts } from '../api/useMachineryQueries';
 import { machineryPermissions } from '../permissions';
-import { CLASS_OF } from '../schemas';
+import { CLASS_OF, type DetailTab } from '../schemas';
 import { MachineList } from './MachineList';
 
 const TABS = ['machines', 'implements', 'fuel'] as const;
@@ -29,6 +29,9 @@ export function MachineryView() {
   const tab = tabOf(params.get('tab'));
   // One card open at a time (P:2541); a tab change closes it (P:11203).
   const [openId, setOpenId] = useState<string | null>(null);
+  // The card's detail tab is page-wide: another card opens on the tab last chosen (P:11229 `s.mxDetTab`, TX2-17).
+  const [detailTab, setDetailTab] = useState<DetailTab>('history');
+  const closeCard = useCallback(() => setOpenId(null), []);
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id);
   const counts = useMachineCounts(farmIds);
   const hasMachines = (counts.SELF_PROPELLED ?? 0) + (counts.IMPLEMENT ?? 0) > 0;
@@ -95,6 +98,12 @@ export function MachineryView() {
             canWrite={canWrite}
             openId={openId}
             onToggle={(id) => setOpenId((open) => (open === id ? null : id))}
+            card={{
+              isAllFarms: farmId === null,
+              detailTab,
+              onDetailTab: setDetailTab,
+              onClose: closeCard,
+            }}
           />
           {/* P:2598: under the list and under the empty boxes, for every role. */}
           <p className="mt-[14px] flex gap-[7px] text-[11px] leading-normal text-subtle">

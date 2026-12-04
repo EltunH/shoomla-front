@@ -1,5 +1,5 @@
 import { ChevronDown, Tractor, Wrench } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FarmSummary } from '@/features/auth';
 import { useEmployeesQuery } from '@/features/field-work';
@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { Button, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useMachineList, useMachineTypeLabel } from '../api/useMachineryQueries';
 import { CLASS_OF, type Machine, type MachineClass, type MachineTab } from '../schemas';
+import { MachineCard } from './MachineCard';
 
 type Props = {
   tab: MachineTab;
@@ -17,10 +18,21 @@ type Props = {
   canWrite: boolean;
   openId: string | null;
   onToggle: (id: string) => void;
+  /** The opened card's props (TX2): the page-wide detail tab and the close a deleted card asks for. */
+  card: Omit<ComponentProps<typeof MachineCard>, 'machine' | 'canWrite'>;
 };
 
 /** The open tab's machines (P:2529-2550, map §5): the empty boxes, the list rows; the backend's order. */
-export function MachineList({ tab, farmIds, farms, counts, canWrite, openId, onToggle }: Props) {
+export function MachineList({
+  tab,
+  farmIds,
+  farms,
+  counts,
+  canWrite,
+  openId,
+  onToggle,
+  card,
+}: Props) {
   const { t } = useTranslation();
   const machineClass = CLASS_OF[tab];
   const list = useMachineList(farmIds, machineClass);
@@ -66,7 +78,9 @@ export function MachineList({ tab, farmIds, farms, counts, canWrite, openId, onT
           typeName={typeLabel(machine.typeId)}
           isOpen={openId === machine.id}
           onToggle={() => onToggle(machine.id)}
-        />
+        >
+          {openId === machine.id && <MachineCard machine={machine} canWrite={canWrite} {...card} />}
+        </MachineRow>
       ))}
     </ul>
   );
@@ -91,12 +105,14 @@ function MachineRow({
   typeName,
   isOpen,
   onToggle,
+  children,
 }: {
   machine: Machine;
   farmName: string;
   typeName: string | null;
   isOpen: boolean;
   onToggle: () => void;
+  children: ReactNode;
 }) {
   const { t } = useTranslation();
   const employees = useEmployeesQuery(machine.farmId);
@@ -116,6 +132,7 @@ function MachineRow({
       <button
         type="button"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? `machine-card-${machine.id}` : undefined}
         onClick={onToggle}
         className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-3 px-4 py-3 text-start focus-visible:-outline-offset-2"
       >
@@ -195,6 +212,7 @@ function MachineRow({
         {/* P:2548: the chevron does not turn when the card is open. */}
         <ChevronDown aria-hidden className="size-4 flex-none text-subtle" />
       </button>
+      {children}
     </li>
   );
 }

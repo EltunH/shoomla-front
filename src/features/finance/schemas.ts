@@ -257,17 +257,21 @@ export const writeOffPreviewSchema = z.object({
 });
 
 /**
- * What «+ Xərc əlavə et» of a load card (P:16014-16015) or a lot card (P:12266-12267) hands the Məsrəf drawer, as
- * router state `{ expenseFor }`; the one definition the cards write and the finance page reads.
+ * What «+ Xərc əlavə et» of a load card (P:16014-16015) or a lot card (P:12266-12267), or «Xərc yaz» of a machine card
+ * (P:11111, TX2-22: the machine's orchard and the machine), hands the Məsrəf drawer, as router state `{ expenseFor }`;
+ * the one definition the cards write and the finance page reads.
  */
 export const expenseLinkStateSchema = z.object({
-  expenseFor: z.object({
-    kind: z.enum(['SHIPMENT', 'LOT']),
-    id: z.string(),
-    farmId: z.string(),
-    docNo: z.string(),
-    categoryId: z.string().nullable(),
-  }),
+  expenseFor: z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.enum(['SHIPMENT', 'LOT']),
+      id: z.string(),
+      farmId: z.string(),
+      docNo: z.string(),
+      categoryId: z.string().nullable(),
+    }),
+    z.object({ kind: z.literal('MACHINE'), id: z.string(), farmId: z.string() }),
+  ]),
 });
 
 const taraPartySchema = z.object({ id: z.string(), name: z.string() }).nullable();

@@ -156,7 +156,9 @@ export function ExpenseDrawer({
   const [farmId, setFarmId] = useState(link?.farmId ?? activeFarmId);
   const [date, setDate] = useState(todayIso());
   // null = the backend's first category, like the prototype's «Əməliyyat» default (P:16436).
-  const [categoryId, setCategoryId] = useState<string | null>(link?.categoryId ?? null);
+  const [categoryId, setCategoryId] = useState<string | null>(
+    link?.kind === 'MACHINE' ? null : (link?.categoryId ?? null),
+  );
   const [partyId, setPartyId] = useState('');
   const [isSplit, setIsSplit] = useState(false);
   const [amount, setAmount] = useState('');
@@ -164,12 +166,17 @@ export function ExpenseDrawer({
   const [payment, setPayment] = useState<ExpensePayment>('PAID');
   const [assignedById, setAssignedById] = useState('');
   const [paidById, setPaidById] = useState('');
-  const [machineId, setMachineId] = useState('');
-  const linkNote = link
-    ? t(link.kind === 'LOT' ? 'finance.expenseForm.lotNote' : 'finance.expenseForm.shipmentNote', {
-        docNo: link.docNo,
-      })
-    : '';
+  // A machine card's «Xərc yaz» picks the machine (TX2-22).
+  const [machineId, setMachineId] = useState(link?.kind === 'MACHINE' ? link.id : '');
+  const linkNote =
+    link && link.kind !== 'MACHINE'
+      ? t(
+          link.kind === 'LOT' ? 'finance.expenseForm.lotNote' : 'finance.expenseForm.shipmentNote',
+          {
+            docNo: link.docNo,
+          },
+        )
+      : '';
   const [note, setNote] = useState(linkNote);
   const [shipmentIds, setShipmentIds] = useState<string[]>(
     link?.kind === 'SHIPMENT' ? [link.id] : [],

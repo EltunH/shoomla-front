@@ -5846,7 +5846,76 @@
       "noTarget": "təyin olunmayıb",
       "perHour": "{{value}}/saat"
     },
-    "footer": "Motor-saat iş qeydlərindən yığılır (Tamamlamada yazılır). Yanacaq alışı/verilməsi «Yanacaq» tabındadır; təmir Məsrəfdə «Texnika» seçilərək bağlanır. Amortizasiya düz xətt üsulu ilə məlumat üçündür — maya dəyərinə girmir."
+    "footer": "Motor-saat iş qeydlərindən yığılır (Tamamlamada yazılır). Yanacaq alışı/verilməsi «Yanacaq» tabındadır; təmir Məsrəfdə «Texnika» seçilərək bağlanır. Amortizasiya düz xətt üsulu ilə məlumat üçündür — maya dəyərinə girmir.",
+    "card": {
+      "dueBox": "BAXIM VAXTIDIR — hədəf {{next}} h, cari {{counter}} h"
+    },
+    "kpi": {
+      "motorHours": "Motor-saat",
+      "usedFromWork": "+{{value}} saat iş qeydlərindən",
+      "noWorkHours": "iş qeydindən saat gəlməyib",
+      "nextService": "Növbəti baxım",
+      "leftHours": "{{value}} saat qalıb",
+      "dueNow": "Vaxtı çatıb",
+      "target": "hədəf {{value}} saat",
+      "overBy": "{{value}} saat keçib",
+      "noTarget": "Təyin olunmayıb",
+      "noTargetHint": "«Baxım yaz»da hədəf saatı yazın",
+      "fuelRate": "Yanacaq sərfi",
+      "litresPerHour": "{{value}} L/saat",
+      "norm": "norma {{value}} L/saat",
+      "normOver": "norma {{value}} L/saat — normadan çox",
+      "noNorm": "norma yazılmayıb",
+      "noIssue": "işə bağlı yanacaq verilməyib",
+      "costPerHour": "Xərc / saat",
+      "noHours": "iş saatı qeydi yoxdur",
+      "fewHours": "cəmi {{value}} saat qeydə alınıb — göstərici hələ dəqiq deyil",
+      "costFormula": "yanacaq + təmir + digər ÷ iş saatı",
+      "workHours": "İş saatı",
+      "fromTractor": "traktorla görülən işlərdən",
+      "costs": "Xərclər",
+      "repairOther": "təmir + digər",
+      "residual": "Qalıq dəyər",
+      "bought": "alış {{value}}"
+    },
+    "detailTabs": {
+      "history": "İş tarixçəsi",
+      "costs": "Xərclər",
+      "service": "Baxım",
+      "value": "Dəyər"
+    },
+    "actions": {
+      "service": "Baxım yaz",
+      "edit": "Redaktə",
+      "expense": "Xərc yaz",
+      "delete": "Texnikanı sil"
+    },
+    "costs": {
+      "fuel": "Yanacaq",
+      "fuelWithLitres": "{{value}} · {{litres}} L",
+      "repair": "Təmir / baxım",
+      "other": "Digər",
+      "total": "Cəmi",
+      "perHour": "Xərc / saat",
+      "note": "Yanacaq «Yanacaq» tabındakı verilmələrdən, təmir və digər xərclər Məsrəfdə bu texnika seçilmiş qeydlərdən gəlir."
+    },
+    "value": {
+      "buyYear": "Alış ili",
+      "buyPrice": "Alış qiyməti",
+      "life": "Faydalı ömür",
+      "lifeYears": "{{n}} il",
+      "yearly": "Amortizasiya / il",
+      "accumulated": "Yığılmış amortizasiya",
+      "residual": "Qalıq dəyər",
+      "note": "Amortizasiya düz xətt üsulu ilə, məlumat üçündür — maya dəyərinə girmir."
+    },
+    "service": {
+      "date": "Tarix",
+      "note": "Nə edildi",
+      "atHours": "Baxım anında",
+      "next": "Növbəti baxım",
+      "empty": "Baxım qeydi yoxdur. «Baxım yaz» ilə ilk qeydi yazın."
+    }
   },
   "audit": {
     "subtitle": "Dəyişməz əməliyyat izi",

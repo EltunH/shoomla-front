@@ -49,6 +49,8 @@ const PRIMARY = {
 /** The navigation state of the alerts' lock row (`{ openLock: true }`, `features/alerts`). */
 const isLockAsk = (state: unknown) =>
   typeof state === 'object' && state !== null && 'openLock' in state && state.openLock === true;
+const isMachineLink = (state: unknown) =>
+  expenseLinkStateSchema.safeParse(state).data?.expenseFor.kind === 'MACHINE';
 
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
 const LIVE: ReadonlySet<FinanceTab> = new Set([
@@ -140,8 +142,11 @@ export function FinanceView() {
   const navigate = useNavigate();
   // A «Tara qəbzi» arrives from another module: its prefill is read on the first render too (S3 B11d2).
   // The alerts' lock row asks for the lock modal on arrival too (P:14657 `lockAsk`, group BF, BF2b).
+  // A machine card's «Xərc yaz» arrives from Texnika the same way (TX2-22).
   const [seenKey, setSeenKey] = useState<string | null>(() =>
-    taraIncomeStateSchema.safeParse(location.state).success || isLockAsk(location.state)
+    taraIncomeStateSchema.safeParse(location.state).success ||
+    isLockAsk(location.state) ||
+    isMachineLink(location.state)
       ? null
       : location.key,
   );
@@ -162,7 +167,11 @@ export function FinanceView() {
   }
   const subtitle = SUBTITLE[tab];
   // A tara prefill is used once: the history entry drops it, so a reload or Back / Forward never opens it again.
-  const hasTaraState = drawer !== null && 'tara' in drawer && drawer.tara !== undefined;
+  // So is a machine card's link (it came from another module, like the tara prefill).
+  const hasTaraState =
+    drawer !== null &&
+    (('tara' in drawer && drawer.tara !== undefined) ||
+      ('link' in drawer && drawer.link?.kind === 'MACHINE'));
   useEffect(() => {
     if (hasTaraState && location.state !== null) {
       void navigate({ search: location.search }, { replace: true, state: null });

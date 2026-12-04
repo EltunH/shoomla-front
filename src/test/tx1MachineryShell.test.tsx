@@ -95,6 +95,11 @@ function serve(rows: { SELF_PROPELLED: Item[]; IMPLEMENT: Item[] }) {
         meta: { page, limit, total: list.length, totalCapped: false },
       });
     }),
+    // TX2: an opened row reads its card; a row of these lists is found (a 404 would close the card).
+    http.get(`${v1}/machines/:id`, ({ params }) => {
+      const found = [...rows.SELF_PROPELLED, ...rows.IMPLEMENT].find((row) => row.id === params.id);
+      return HttpResponse.json({ data: { ...found, lastService: null, deletedAt: null } });
+    }),
   );
 }
 
