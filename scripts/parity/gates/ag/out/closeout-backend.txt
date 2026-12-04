@@ -1,0 +1,55 @@
+(lock wait 0 s)
+B 1280 nav: true
+B 1280 switcher: Bağ seçimi: Demo Bağı
+B 1280 one view: {"add":true,"cards":2,"visible":2,"cardWrites":[],"notice":null,"banner":false,"empty":false,"docW":1280,"url":"/agronomy"}
+B 1280 switch: Bağ seçimi: Bütün bağlar
+B 1280 all view: {"add":false,"cards":2,"visible":2,"cardWrites":[],"notice":"146 chars; 266,112 984x41 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":1280,"url":"/agronomy"}
+B 1280 all search «   »: url /agronomy visible 2/2 box «   »
+B 1280 all search «  Probe »: url /agronomy?q=Probe visible 2/2 box «  Probe »
+B 1280 all search «»: url /agronomy visible 2/2 box «»
+B 1280 switch: Bağ seçimi: Demo Bağı
+B 1280 back on one: {"add":true,"cards":2,"visible":2,"cardWrites":[],"notice":null,"banner":false,"empty":false,"docW":1280,"url":"/agronomy"}
+B catalog answer (real) keys / count: data,meta / 0
+B catalog answer (real) keys / count: data,meta / 0
+B 1280 F line on open: Doldurun: kvartal, hədəf, preparat
+B 1280 F line, no preparation picked: Doldurun: preparat
+B 1280 F save: aria-disabled true disabled false
+B 1280 F agro writes after a forced click on the not-ok button: []
+B 1280 F preparation options (one injected): ["— preparat seçin","R2 Probe Preparat"]
+B 1280 F line all set, no note: null
+B 1280 F line, 200-char note: Tövsiyə mətni 200 simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi, hədəfi və ya preparat siyahısını qısaldın.
+B 1280 F save: aria-disabled true disabled false
+B 1280 F line box: 234,780 812x15 in dialog 200,880 docW 1280
+B 1280 F agro writes after a forced click, text too long: []
+B 1280 F line, short note: null
+B 1280 F save: aria-disabled null disabled false
+B 1280 F aborted body (would be sent): ["POST /v1/agro-tasks {\"clientUuid\":\"e5b0e876-e8af-4e7e-858d-27329dae7542\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"parcelId\":\"75597eae-cd0e-43ae-8d4e-49c48463ab34\",\"text\":\"Monilioz · R2 Probe Preparat 0,125 kq/ha · çiləmə · Son tarix: 09.12.2026 · Monilioz əlaməti\",\"priority\":\"NORMAL\"}"]
+B 1280 F dialogs after the aborted save: 1
+B 1280 F toasts: ["! Serverə qoşulmaq olmadı. İnternet bağlantısını yoxlayın. ×"]
+B 1280 dialogs after İmtina: 0
+B 390 nav: true
+B 390 switcher: Bağ seçimi: Demo Bağı
+B 390 one view: {"add":true,"cards":2,"visible":2,"cardWrites":[],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+B 390 switch: Bağ seçimi: Bütün bağlar
+B 390 all view: {"add":false,"cards":2,"visible":2,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+B 390 all search «   »: url /agronomy visible 2/2 box «   »
+B 390 all search «  Probe »: url /agronomy?q=Probe visible 2/2 box «  Probe »
+B 390 all search «»: url /agronomy visible 2/2 box «»
+B 390 switch: Bağ seçimi: Demo Bağı
+B 390 back on one: {"add":true,"cards":2,"visible":2,"cardWrites":[],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+B 390 F line on open: Doldurun: kvartal, hədəf, preparat
+B 390 F line, no preparation picked: Doldurun: preparat
+B 390 F save: aria-disabled true disabled false
+B 390 F agro writes after a forced click on the not-ok button: ["POST /v1/agro-tasks {\"clientUuid\":\"e5b0e876-e8af-4e7e-858d-27329dae7542\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"parcelId\":\"75597eae-cd0e-43ae-8d4e-49c48463ab34\",\"text\":\"Monilioz · R2 Probe Preparat 0,125 kq/ha · çiləmə · Son tarix: 09.12.2026 · Monilioz əlaməti\",\"priority\":\"NORMAL\"}"]
+B 390 F preparation options (one injected): ["— preparat seçin","R2 Probe Preparat"]
+B 390 F line all set, no note: null
+B 390 F line, 200-char note: Tövsiyə mətni 200 simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi, hədəfi və ya preparat siyahısını qısaldın.
+B 390 F save: aria-disabled true disabled false
+B 390 F line box: 44,790 302x45 in dialog 20,350 docW 390
+B 390 F agro writes after a forced click, text too long: ["POST /v1/agro-tasks {\"clientUuid\":\"e5b0e876-e8af-4e7e-858d-27329dae7542\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"parcelId\":\"75597eae-cd0e-43ae-8d4e-49c48463ab34\",\"text\":\"Monilioz · R2 Probe Preparat 0,125 kq/ha · çiləmə · Son tarix: 09.12.2026 · Monilioz əlaməti\",\"priority\":\"NORMAL\"}"]
+B 390 F line, short note: null
+B 390 F save: aria-disabled null disabled false
+B 390 dialogs after İmtina: 0
+B all writes seen (responses): ["422 POST /v1/auth/refresh ","200 POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+B agro writes aborted: ["POST /v1/agro-tasks {\"clientUuid\":\"e5b0e876-e8af-4e7e-858d-27329dae7542\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"parcelId\":\"75597eae-cd0e-43ae-8d4e-49c48463ab34\",\"text\":\"Monilioz · R2 Probe Preparat 0,125 kq/ha · çiləmə · Son tarix: 09.12.2026 · Monilioz əlaməti\",\"priority\":\"NORMAL\"}"]
+B console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: net::ERR_FAILED"]

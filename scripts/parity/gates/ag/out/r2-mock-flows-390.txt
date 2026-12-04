@@ -1,0 +1,32 @@
+(lock wait 0 s)
+F Quba view: {"add":true,"cards":10,"visible":10,"cardWrites":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+F toWork field-work: {"notice":false,"buttons":["Yeni iş qeydi"],"dialogs":["Yeni əməliyyat"],"url":"/field-work","docW":390}
+F toWork switcher: Bağ seçimi: Quba Bağı
+F toWork drawer first select: Quba Bağı
+F toWork after close: {"notice":false,"buttons":["Yeni iş qeydi"],"dialogs":[],"url":"/field-work","docW":390}
+F fw switch: Bağ seçimi: Bütün bağlar
+F fw all: {"notice":true,"buttons":[],"dialogs":[],"url":"/field-work","docW":390}
+F fw switch: Bağ seçimi: Quba Bağı
+F fw Quba: {"notice":false,"buttons":["Yeni iş qeydi"],"dialogs":[],"url":"/field-work","docW":390}
+F fw switch: Bağ seçimi: Bütün bağlar
+F all view: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+F all search «   »: url /agronomy visible 10/10 box «   »
+F all search «  MONİLİOZ »: url /agronomy?q=MON%C4%B0L%C4%B0OZ visible 2/2 box «  MONİLİOZ »
+F all search «MONILIOZ»: url /agronomy?q=MONILIOZ visible 2/2 box «MONILIOZ»
+F all search «monılıoz»: url /agronomy?q=mon%C4%B1l%C4%B1oz visible 2/2 box «monılıoz»
+F all search «Monilioz əl»: url /agronomy?q=Monilioz+%C9%99l visible 2/2 box «Monilioz əl»
+F all search «zzzz»: url /agronomy?q=zzzz visible 0/0 box «zzzz»
+F all search «  AQ-00 »: url /agronomy?q=AQ-00 visible 9/9 box «  AQ-00 »
+F all search «»: url /agronomy visible 10/10 box «»
+F switch with q: Bağ seçimi: Quba Bağı
+F Quba after switch (q kept?): {"add":true,"cards":1,"visible":1,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy?q=bordo","box":" bordo "}
+F Quba clear: url /agronomy visible 10/10 box «»
+F repeat note: Təkrar: AQ-005
+F repeat selects: ["Quba Bağı","Alma bağı · 3-cü kvartal","Unlu şeh","Topaz 100 EC","ml/100L","vacib"]
+F repeat line: null
+F repeat save: aria-disabled null disabled false
+F repeat dialogs after İmtina: 0
+F add Bağ options: ["Quba Bağı","Şamaxı Bağı"]
+F add dialogs after İmtina: 0
+F writes: []
+F console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,6 +1,6 @@
 # Inventory: agronomy - recommendation search and the observation feed (group AG, slice AG3)
 
-Status: draft (built 2026-12-04, group AG; group gate pending)
+Status: draft (built 2026-12-04, group AG; group gate `docs/inventory/gates/ag-group.md` round 1 fixes `60755611`, round 2 closed in `ag-group.closeout.md` with R2-1 / R2-2 fixed; G-9 = Q688 for the owner)
 Scope: group AG, AG3: the search box over the recommendation list (box, icon, input, ×, no-hit line, what it matches,
 case, persistence) and the «Müşahidə lenti» card under the list (rows, cap, order, orchards, roles). The list itself
 and its order are AG1 / AG2.

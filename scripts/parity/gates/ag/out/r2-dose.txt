@@ -1,0 +1,17 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+stdout | scripts/parity/gates/ag/r2-dose.test.mjs > folded dose text for typed doses
+1,5 accepted true -> folded «1,5»
+0,125 accepted true -> folded «0,13»
+1,255 accepted true -> folded «1,26»
+0,004 accepted true -> folded «0»
+0,0049 accepted true -> folded «0»
+2,005 accepted true -> folded «2,01»
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:04:14
+   Duration  4.77s (setup 50%, transform 27%, environment 22%)
+

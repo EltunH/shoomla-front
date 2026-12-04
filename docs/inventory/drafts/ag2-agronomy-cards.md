@@ -1,6 +1,6 @@
 # Inventory: agronomy - recommendation cards: chips, meta, structured lines, late line, text, linked work, fact, result, evaluation block, buttons, closed line, order (group AG, slice AG2)
 
-Status: draft (built 2026-12-04, group AG; group gate pending)
+Status: draft (built 2026-12-04, group AG; group gate `docs/inventory/gates/ag-group.md` round 1 fixes `60755611`, round 2 closed in `ag-group.closeout.md` with R2-1 / R2-2 fixed; G-9 = Q688 for the owner)
 Scope: group AG, AG2: one recommendation card and the list order. The card's buttons are listed here (who sees them,
 look); what they do is AG4 / AG5 («Görülüb» modal), AG6 («İş qeydinə çevir», «Təsirli oldu», «Təkrar lazımdır»). The
 list read, counts and rights helpers are AG1; search and the feed AG3.

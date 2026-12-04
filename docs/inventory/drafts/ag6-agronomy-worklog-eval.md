@@ -1,6 +1,6 @@
 # Inventory: agronomy - «İş qeydinə çevir» and the evaluation «Təsirli oldu» / «Təkrar lazımdır» (group AG, slice AG6)
 
-Status: draft (built 2026-12-04, group AG; group gate pending)
+Status: draft (built 2026-12-04, group AG; group gate `docs/inventory/gates/ag-group.md` round 1 fixes `60755611`, round 2 closed in `ag-group.closeout.md` with R2-1 / R2-2 fixed; G-9 = Q688 for the owner)
 Scope: group AG, AG6: what «İş qeydinə çevir» opens and prefills in the field-work plan drawer, what it writes (only
 the saved work line's link), the card after the line is saved; «Təsirli oldu» (write, toast, journal) and «Təkrar
 lazımdır» (the prefilled «Yeni tövsiyə», its İmtina, its save with the evaluation of the old recommendation and the

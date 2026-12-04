@@ -1084,7 +1084,10 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
   `feat(agronomy): AG5 …` commit after it)
 - AG6 «İş qeydinə çevir» and evaluation. Status: built 2026-12-04, group gate pending (`ffba60f6` budget and the
   `feat(agronomy): AG6 …` commit after it)
-- Group gate, push, wiki ingest; backend document 2 Part M Agronomy. Status: pending
+- Group gate `docs/inventory/gates/ag-group.md`: round 1 fail (G-1 bug, G-2 risk, G-7 fixed `60755611`), round 2
+  fail (R2-1 risk, R2-2 nit), closeout `ag-group.closeout.md` Result: closed (`0aacb2f6`). Status: complete 2026-12-04
+- Backend document 2 Part M Agronomy `2814eb61`. Status: written; backend-developer read pending
+- Push, wiki ingest (new `wiki/modules/Agronomy.md`). Status: pending
 - Build brief `scripts/parity/ag/BUILD-BRIEF.md`.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)

@@ -1,0 +1,21 @@
+# Closeout: AG group gate (after round 2)
+
+Date: 2026-12-04
+Result: closed
+
+Round 1 (08:23 - 08:38, worker-medium) found 1 bug / 1 risk / 6 nit / 1 q (G-1 .. G-9); G-1, G-2, G-7 fixed in
+`60755611` (budget `a2c4aafa`). Round 2 (08:56 - 09:04, worker-deep) confirmed G-1, G-2, G-7 and found R2-1 (risk) and
+R2-2 (nit). Per `docs/process/PARITY_GATE.md` «Round limit» the builder closes them with fix + test (red before, green
+after) or a stated reason; there is no round 3.
+
+| id   | severity | fix / reason                                                                                                                                                                                                                                                                                                              | test                                                                                                                                                                                                   | live evidence                                                                                                                                                                                                                                                                                     |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R2-1 | risk     | The real-backend folded `text` wrote the dose through `formatUpTo(dose, 2)`, so «0,125» was stored as «0,13» in the only copy the backend keeps until BR-129. `RecommendationForm.tsx` now writes the dose as typed (trimmed, «.» → «,»); the not-a-number check (`doseOf`) still decides whether a dose part is written. | `src/test/ag5AgronomySaveDone.test.tsx` «T3d gate AG R2-1». Red: `scripts/parity/ag/out/closeout-red.txt` (text held «0,13»). Green: `scripts/parity/ag/out/closeout-green.txt` (10 files, 191 tests). | `scripts/parity/gates/ag/out/closeout-backend.txt` (one Sahib login on 5180, POSTs aborted, one fake preparation in the browser copy of the catalogue only): typed «0.125» → `text` «Monilioz · R2 Probe Preparat 0,125 kq/ha · çiləmə · Son tarix: 09.12.2026 · Monilioz əlaməti», 1280 and 390. |
+| R2-2 | nit      | The over-200 line now names every part that can make it long: az «— qeydi, hədəfi və ya preparat siyahısını qısaldın.», en «— shorten the note, the target or the preparation list.»                                                                                                                                      | T3c updated to the new wording; red in `closeout-red.txt`, green in `closeout-green.txt`.                                                                                                              | `closeout-backend.txt`: the new line at 1280 and 390, box 302 × 45 in the 350 px dialog at 390 (same as round 2).                                                                                                                                                                                 |
+
+Kept from round 1 with their reason in `docs/inventory/gates/ag-group.md`: G-3 (shared `Modal` px gaps), G-4 (T3b sound,
+confirmed by round 1), G-5 (journal row order, BR-137 / BR-138), G-6 (empty block 4 px, `Callout` override; shared
+`Callout` tone in the nits backlog), G-8 (app comma number format), G-9 (Q688: blank «Cavab:» = «Tövsiyəm» b, Built a;
+a fix slice follows when the owner returns, as the question file says).
+
+Checks: AG1 .. AG6 + `fieldWork.test.tsx` 10 files / 191 tests green; i18n az + en changed together.

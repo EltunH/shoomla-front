@@ -1,0 +1,67 @@
+(lock wait 0 s)
+R sahib switcher options: ["Bütün bağlar Təşkilat","Quba Bağı Bağ","Şamaxı Bağı Bağ"]
+R sahib nav Aqronomluq: yes
+R sahib start Bağ seçimi: Quba Bağı: {"add":true,"cards":10,"visible":10,"cardWrites":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R sahib switch: Bağ seçimi: Bütün bağlar
+R sahib all: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R sahib switch: Bağ seçimi: Quba Bağı
+R sahib back on one: {"add":true,"cards":10,"visible":10,"cardWrites":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R sahib writes: []
+R sahib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R aqronom switcher options: ["Bütün bağlar Təşkilat","Quba Bağı Bağ","Şamaxı Bağı Bağ"]
+R aqronom nav Aqronomluq: yes
+R aqronom start Bağ seçimi: Quba Bağı: {"add":true,"cards":10,"visible":10,"cardWrites":["Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R aqronom switch: Bağ seçimi: Bütün bağlar
+R aqronom all: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R aqronom switch: Bağ seçimi: Quba Bağı
+R aqronom back on one: {"add":true,"cards":10,"visible":10,"cardWrites":["Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R aqronom writes: []
+R aqronom console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R menecer switcher options: ["Bütün bağlar Təşkilat","Quba Bağı Bağ","Şamaxı Bağı Bağ"]
+R menecer nav Aqronomluq: yes
+R menecer start Bağ seçimi: Quba Bağı: {"add":false,"cards":10,"visible":10,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R menecer switch: Bağ seçimi: Bütün bağlar
+R menecer all: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R menecer switch: Bağ seçimi: Quba Bağı
+R menecer back on one: {"add":false,"cards":10,"visible":10,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R menecer writes: []
+R menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R operator switcher options: ["Quba Bağı Bağ"]
+R operator nav Aqronomluq: no (url /field-work)
+R baxis switcher options: ["Bütün bağlar Təşkilat","Quba Bağı Bağ","Şamaxı Bağı Bağ"]
+R baxis nav Aqronomluq: yes
+R baxis start Bağ seçimi: Quba Bağı: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":null,"banner":true,"empty":false,"docW":390,"url":"/agronomy"}
+R baxis switch: Bağ seçimi: Bütün bağlar
+R baxis all: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":null,"banner":true,"empty":false,"docW":390,"url":"/agronomy"}
+R baxis switch: Bağ seçimi: Quba Bağı
+R baxis back on one: {"add":false,"cards":10,"visible":10,"cardWrites":[],"notice":null,"banner":true,"empty":false,"docW":390,"url":"/agronomy"}
+R baxis writes: []
+R baxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R teskilat switcher options: ["Bütün bağlar Təşkilat","Sezon Bağı Bağ","Böyük Bağ Bağ"]
+R teskilat nav Aqronomluq: yes
+R teskilat start Bağ seçimi: Sezon Bağı: {"add":true,"cards":25,"visible":25,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R teskilat switch: Bağ seçimi: Bütün bağlar
+R teskilat all: {"add":false,"cards":28,"visible":28,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R teskilat switch: Bağ seçimi: Sezon Bağı
+R teskilat back on one: {"add":true,"cards":25,"visible":25,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R teskilat writes: []
+R teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R bos switcher options: ["Bütün bağlar Təşkilat","Test Bağı Bağ"]
+R bos nav Aqronomluq: yes
+R bos start Bağ seçimi: Test Bağı: {"add":true,"cards":0,"visible":0,"cardWrites":[],"notice":null,"banner":false,"empty":true,"docW":390,"url":"/agronomy"}
+R bos switch: Bağ seçimi: Bütün bağlar
+R bos all: {"add":false,"cards":0,"visible":0,"cardWrites":[],"notice":"146 chars; 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) pad 10px/13px","banner":false,"empty":true,"docW":390,"url":"/agronomy"}
+R bos switch: Bağ seçimi: Test Bağı
+R bos back on one: {"add":true,"cards":0,"visible":0,"cardWrites":[],"notice":null,"banner":false,"empty":true,"docW":390,"url":"/agronomy"}
+R bos writes: []
+R bos console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R sezon switcher options: ["Sezon Bağı Bağ","Böyük Bağ Bağ"]
+R sezon nav Aqronomluq: yes
+R sezon start Bağ seçimi: Sezon Bağı: {"add":true,"cards":25,"visible":25,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"empty":false,"docW":390,"url":"/agronomy"}
+R sezon writes: []
+R sezon console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R sezonbaxis switcher options: ["Sezon Bağı Bağ","Böyük Bağ Bağ"]
+R sezonbaxis nav Aqronomluq: yes
+R sezonbaxis start Bağ seçimi: Sezon Bağı: {"add":false,"cards":25,"visible":25,"cardWrites":[],"notice":null,"banner":true,"empty":false,"docW":390,"url":"/agronomy"}
+R sezonbaxis writes: []
+R sezonbaxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

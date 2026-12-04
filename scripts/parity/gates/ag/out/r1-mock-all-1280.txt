@@ -1,0 +1,19 @@
+(lock wait 0 s)
+U teskilat@shoomla.az switch: Bağ seçimi: Bütün bağlar
+U teskilat@shoomla.az view: {"lines":["Aqronom tövsiyələri","Açıq: 28 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş","+ Tövsiyə yaz"],"banner":false,"add":true,"cards":28,"buttons":["İş qeydinə çevir","Görülüb"],"firstDocs":["AQ-004","AQ-001","AQ-026","AQ-002","AQ-027","AQ-003","AQ-028","AQ-005","AQ-006","AQ-007"],"search":true,"docW":1280,"url":"/agronomy"}
+U teskilat@shoomla.az reads: ["200 GET /v1/agro-tasks?farmId=f4&page=1&limit=100","200 GET /v1/agro-tasks?farmId=f5&page=1&limit=100"]
+U teskilat@shoomla.az form Bağ: ["Sezon Bağı","Böyük Bağ"]
+U teskilat@shoomla.az toWork url: /field-work
+U teskilat@shoomla.az toWork switcher: Bağ seçimi: Bütün bağlar
+U teskilat@shoomla.az toWork drawer: Yeni əməliyyat |  | Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə |  | Bağ | Sezon Bağı | Böyük Bağ | Tarix * | Məsul şəxs * — işin üstündə duran (briqadir) | Fidan Abbasova (siz) | İşçilər | — hər işçinin öz gündəlik qiyməti | Ödəniş: | Günəm
+U teskilat@shoomla.az field-work page lines: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İxrac","Bütün bağlar seçilib — hər bağın qeydləri bir siyahıda, yalnız baxış. İş planlamaq, tamamlamaq, ləğv etmək və davamiyyət yazmaq üçün yuxarıdan bir bağ seçin.","Jurnal","Davamiyyət tabeli"]
+U teskilat@shoomla.az errors: []
+U sahib@shoomla.az switch: Bağ seçimi: Bütün bağlar
+U sahib@shoomla.az view: {"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş","+ Tövsiyə yaz"],"banner":false,"add":true,"cards":10,"buttons":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"firstDocs":["AQ-004","AQ-002","AQ-003","AQ-008","AQ-001","AQ-009","AQ-010","AQ-007","AQ-006","AQ-005"],"search":true,"docW":1280,"url":"/agronomy"}
+U sahib@shoomla.az reads: ["200 GET /v1/agro-tasks?farmId=f1&page=1&limit=100","200 GET /v1/agro-tasks?farmId=f2&page=1&limit=100"]
+U sahib@shoomla.az form Bağ: ["Quba Bağı","Şamaxı Bağı"]
+U sahib@shoomla.az toWork url: /field-work
+U sahib@shoomla.az toWork switcher: Bağ seçimi: Bütün bağlar
+U sahib@shoomla.az toWork drawer: Yeni əməliyyat |  | Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə |  | Bağ | Quba Bağı | Şamaxı Bağı | Tarix * | Texnika (özügedən) — motor-saat Tamamlamada | — texnika istifadə olunmur | Belarus MTZ-82 (Traktor) | Aqreqat — traktora qoşulan a
+U sahib@shoomla.az field-work page lines: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İxrac","Bütün bağlar seçilib — hər bağın qeydləri bir siyahıda, yalnız baxış. İş planlamaq, tamamlamaq, ləğv etmək və davamiyyət yazmaq üçün yuxarıdan bir bağ seçin.","Jurnal","Davamiyyət tabeli"]
+U sahib@shoomla.az errors: []

@@ -1,6 +1,6 @@
 # Inventory: agronomy - «Yeni tövsiyə» modal fields: Bağ, Kvartal, Sort list, Hədəf with «Başqa», preparation rows, safety line, Üsul, due date, priority, note (group AG, slice AG4)
 
-Status: draft (built 2026-12-04, group AG; group gate pending)
+Status: draft (built 2026-12-04, group AG; group gate `docs/inventory/gates/ag-group.md` round 1 fixes `60755611`, round 2 closed in `ag-group.closeout.md` with R2-1 / R2-2 fixed; G-9 = Q688 for the owner)
 Scope: group AG, AG4: the «Yeni tövsiyə» modal as a form: frame, head, every field, its options, defaults, prefill and
 the way one field clears another, the Tab order, «Bütün bağlar», the roles that open it, 1280 / 390. The validation
 line, the save, the toast, the journal rows and the new target are AG5; the «Təkrar» prefill of the same form is AG6.

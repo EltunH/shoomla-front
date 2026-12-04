@@ -1,0 +1,43 @@
+(lock wait 0 s)
+F view: {"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş","+ Tövsiyə yaz"],"banner":false,"add":true,"cards":10,"buttons":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"firstDocs":["AQ-004","AQ-002","AQ-003","AQ-008","AQ-001","AQ-009","AQ-010","AQ-007","AQ-006","AQ-005"],"search":true,"docW":390,"url":"/agronomy"}
+S «MONİLİOZ»: {"url":"/agronomy?q=MON%C4%B0L%C4%B0OZ","visible":2,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «MONILIOZ»: {"url":"/agronomy?q=MONILIOZ","visible":2,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «monılıoz»: {"url":"/agronomy?q=mon%C4%B1l%C4%B1oz","visible":2,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «BORDO»: {"url":"/agronomy?q=BORDO","visible":1,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «bordo»: {"url":"/agronomy?q=bordo","visible":1,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «zzzz»: {"url":"/agronomy?q=zzzz","visible":0,"none":true,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «AQ-00»: {"url":"/agronomy?q=AQ-00","visible":9,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+S «  »: {"url":"/agronomy?q=++","visible":10,"none":false,"lines":["Aqronom tövsiyələri","Açıq: 5 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]}
+M selects: 6
+M card box: {"x":20,"y":67.5,"width":350,"height":765}
+M kvartal options: ["— kvartal seçin","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]
+M missing after kvartal: Doldurun: hədəf, preparat
+M open after Escape: 1
+M open after outside: 1
+M Bağ options: ["Quba Bağı","Şamaxı Bağı"]
+M kvartal after Bağ change: 
+M missing after Bağ change: Doldurun: parsel, hədəf, preparat
+M focus after İmtina: + Tövsiyə yaz
+W target: Alma meyvə qurdu
+W prep: Bordo qarışığı
+W missing: null
+W button during: {"dis":"gone","busy":"gone"}
+W writes: ["201 POST /v1/agro-tasks {\"clientUuid\":\"1c99bcc6-b17a-4097-906e-9c4e1cacf196\",\"farmId\":\"f1\",\"parcelId\":\"f1k1\",\"text\":\"\",\"priority\":\"NORMAL\",\"target\":\"Alma meyvə qurdu\",\"materials\":[{\"materialId\":\"mat-f1-bordo\",\"dose\":3,\"doseUnit\":\"KG_PER_HA\"}],\"method\":\"SPRAY\",\"dueDate\":\"2026-12-09\"}"]
+W toasts: []
+W dialog open: 0
+D box: {"x":20,"y":337.25,"width":350,"height":225.5}
+D open after Escape: 1
+D AQ-004 writes: ["200 POST /v1/agro-tasks/ag-f1-3/done {\"farmId\":\"f1\"}"]
+D toasts: ["✓ Tövsiyə bağlandı ×"]
+E buttons: 1
+E writes: ["200 POST /v1/agro-tasks/ag-f1-4/evaluation {\"farmId\":\"f1\",\"result\":\"EFFECTIVE\"}"]
+E toasts: ["✓ Tövsiyə bağlandı ×","✓ Nəticə yazıldı — AQ-005 ×"]
+T: no button
+X card: AQ-011 | adi | açıq | 04.12.2026 · Quba Bağı · Alma bağı · 1-ci kvartal · yazdı: Elçin Şəfa |  | Alma meyvə qurdu |  | Preparat: Bordo qarışığı 3 kq/ha | Üsul: çiləmə | Son tarix: 09.12.2026 | İş qeyd
+X url: /field-work
+X drawer: Yeni əməliyyat |  | Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə |  | Bağ | Quba Bağı | Şamaxı Bağı | Tarix * | Texnika (özügedən) — motor-saat Tamamlamada | — texnika istifadə olunmur | Belarus MTZ-82 (Traktor) | Aqreqat — traktora qoşulan alət | — aqreqat yoxdur | Çiləyici (Çiləyici) | Məsul şəxs * — işin üstündə duran (briqadir) | Elçin Şəfa (siz) | Elşən Quliyev | Rauf Hüseynov | Elnur Məmmədov | Kamran Əliyev | İşçilər | — hər işçinin öz gündəlik qiyməti | Ödəniş: | Günəmu
+X drawer box: {"x":0,"y":0,"width":390,"height":900}
+X open after Escape: 0
+X page plan button: not found
+X field-work console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+F console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

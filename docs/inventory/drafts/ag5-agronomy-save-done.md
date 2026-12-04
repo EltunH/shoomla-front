@@ -1,6 +1,6 @@
 # Inventory: agronomy - «Yeni tövsiyə» validation, save, toast, journal rows, new target; the «Tövsiyə görülüb?» modal (group AG, slice AG5)
 
-Status: draft (built 2026-12-04, group AG; group gate pending)
+Status: draft (built 2026-12-04, group AG; group gate `docs/inventory/gates/ag-group.md` round 1 fixes `60755611`, round 2 closed in `ag-group.closeout.md` with R2-1 / R2-2 fixed; G-9 = Q688 for the owner)
 Scope: group AG, AG5: what «Tövsiyəni yaz» checks and sends, what one save writes (record, new target, journal rows),
 the toast and the list after it; the «Tövsiyə görülüb?» modal (look, note, İmtina, «Görülüb», its write, toast, journal)
 and the failed answers of both writes. The form's fields are AG4; the «Təkrar» save with its evaluation row is AG6; who

@@ -1,6 +1,6 @@
 # Inventory: agronomy - route, nav, roles, banner, page head, list fetch, empty state, footer (group AG, slice AG1)
 
-Status: draft (built 2026-12-04, group AG; group gate pending)
+Status: draft (built 2026-12-04, group AG; group gate `docs/inventory/gates/ag-group.md` round 1 fixes `60755611`, round 2 closed in `ag-group.closeout.md` with R2-1 / R2-2 fixed; G-9 = Q688 for the owner)
 Scope: group AG (Aqronomluq, `/agronomy`), AG1: the route (today `ModulePlaceholderPage`: `agronomy` is not in
 `BUILT_MODULES`, `src/app/router.tsx:15-26`), the nav item, the role gates (add / execute / evaluate / read-only), the
 read-only banner, the view's own head («Açıq: N», «N gecikmiş», «+ Tövsiyə yaz»), the list read per orchard and under
