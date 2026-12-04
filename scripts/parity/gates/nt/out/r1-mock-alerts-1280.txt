@@ -1,0 +1,5 @@
+(lock wait 0 s)
+B /alerts path: /alerts
+B /alerts lines: ["Xəbərdarlıqlar","Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır","Hamısı · 36","Maliyyə · 11","Sahə · 14","Torpaq · 1"]
+B /alerts banner: null
+console errors / warnings: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,0 +1,8 @@
+(lock wait 0 s)
+V rows: ["2XƏTAHeyva G · Heyva — məhsul «Heyva» deaktivdir","3XƏTANaməlum G · Banan — naməlum məhsul «Banan»","4YENİAktiv G · Alma","5XƏTAKiçik G · heyva — məhsul «heyva» deaktivdir"]
+V yaz: Yaz — 0 qeyd
+S second click: refused (busy / gone)
+S toast / closed ms: [362,496]
+S import writes: ["POST /v1/imports/varieties -> 422","POST /v1/imports/varieties -> 200","POST /v1/imports/varieties -> 200"]
+S list shows the new row: 2
+console errors / warnings: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

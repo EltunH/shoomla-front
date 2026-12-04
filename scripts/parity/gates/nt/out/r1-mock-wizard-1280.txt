@@ -1,0 +1,15 @@
+(lock wait 0 s)
+P preview: ["POST /v1/parcels/preview -> 422"]
+P contract warnings: []
+P next enabled: true
+W gap message ms after click: 188
+W gap step: ["Kvartal redaktəsi","Addım 3 / 4 · Alma bağı · 2-ci kvartal — Quba Bağı","1"]
+W gap requests: ["PATCH /v1/parcels/f1k2 55..63 -> 422","GET /v1/products 66..116 -> 200","GET /v1/parcels/f1k2 67..116 -> 200","GET /v1/parcels/f1k2/tenure 67..117 -> 200","GET /v1/irrigation/parcels/f1k2/season-water 67..117 -> 200","GET /v1/parcels/f1k2/row-list 67..118 -> 200","GET /v1/parcels/f1k2/timeline 67..118 -> 200","GET /v1/lakes 67..118 -> 200","GET /v1/parcels/f1k2/lease-schedule 67..119 -> 200","POST /v1/parcels/preview 67..144 -> 200","GET /v1/parcels/f1k2/field-records 67..122 -> 200","GET /v1/varieties 68..122 -> 200","GET /v1/plantings 68..124 -> 200"]
+W gap docW: 1280
+W gap after Escape dialogs: ["Kvartal redaktəsi\n\nAddım 3 / 4 · Alma bağı · 2-ci kvartal — Quba Bağı\n\n1\nYer\n2\nC"]
+W gapSlow message ms after click: 4471
+W gapSlow step: ["Kvartal redaktəsi","Addım 3 / 4 · Alma bağı · 2-ci kvartal — Quba Bağı","1"]
+W gapSlow requests: ["PATCH /v1/parcels/f1k2 31..35 -> 422","GET /v1/products 39..70 -> 200","GET /v1/parcels/f1k2 39..70 -> 200","GET /v1/parcels/f1k2/tenure 40..71 -> 200","GET /v1/irrigation/parcels/f1k2/season-water 40..71 -> 200","GET /v1/parcels/f1k2/row-list 40..71 -> 200","GET /v1/parcels/f1k2/timeline 40..71 -> 200","GET /v1/lakes 40..73 -> 200","GET /v1/parcels/f1k2/lease-schedule 40..74 -> 200","POST /v1/parcels/preview 40..87 -> 200","GET /v1/parcels/f1k2/field-records 40..74 -> 200","GET /v1/varieties 40..4080 -> 200","GET /v1/plantings 40..74 -> 200"]
+W gapSlow docW: 1280
+W gapSlow after Escape dialogs: ["Kvartal redaktəsi\n\nAddım 3 / 4 · Alma bağı · 2-ci kvartal — Quba Bağı\n\n1\nYer\n2\nC"]
+console errors / warnings: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

@@ -186,6 +186,14 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
   slices incl. map); audit rows the mock can carry (~3-4 slices); F2-05 ConfirmDialog frame; live pass over 26 «not
   verified» audit rows; AU5 nits G-11 / G-12. New Q703 (branch -> `main`, Default b stay). NEXT after NT: Texnika Phase M
   map, then the group run order.
+  Docs: `0aa21247` task_plan statuses + Module Status from the backlog; `c3d6045f` DOC2 R-24 fixed (prototype P:11829 /
+  11857 / 11867: DONE never evaluated), R-9 = Proposal (target ≤ 200, materials ≤ 20 = estimate, any doseUnit). Agents'
+  commits pulled in `progress.md` / `MORNING_QUESTIONS.md` when dirty (twice, undone with `reset --soft`); I now commit
+  planning files myself (`db41eb25`). NT gate r1 (worker-medium, ~14 min): PASS, 0 bug / 0 risk / 4 nit
+  (`docs/inventory/gates/nt-group.md`): G-1 Settings note neutral, G-2 /alerts lacks the viewer banner, G-3 real defect
+  (`useUpdateParcelMutation` `onSettled` returns the invalidation promise -> wizard refusal / close wait every refetch,
+  4.5 s with a slow varieties read; same in journal / stock imports), G-4 docs. NTF builder running (fix all four). TX0
+  Machinery map agent running (`scripts/parity/tx/MAP-BRIEF.md`).
   Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
   heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
   `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
