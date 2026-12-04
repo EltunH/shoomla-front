@@ -169,8 +169,13 @@ describe('AG4 «Yeni tövsiyə» form', () => {
   test('T3c B4-25: a failed kvartal read shows the error with a retry inside the form', async () => {
     server.use(http.get(`${v1}/parcels`, () => apiError(500, 'INTERNAL', 'boom')));
     const dialog = await openForm();
-    expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Yenidən cəhd et' })).toBeInTheDocument();
+    // The cards' and the feed's place lines share this read; each new observer re-reads an errored query
+    // (`retryOnMount`), and with no data yet a re-read clears the error, so the alert node is replaced: wait for the
+    // state, never hold one node (push 2026-12-04: «element could not be found in the document»).
+    await waitFor(() => {
+      expect(within(dialog).getByRole('alert')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Yenidən cəhd et' })).toBeInTheDocument();
+    });
   });
 
   test('T4 B4-8 .. B4-11: planted sorts, toggles, «Bütün sortlar» clears, Escape keeps the list, «Bağla» closes it, a kvartal change clears the picks', async () => {
