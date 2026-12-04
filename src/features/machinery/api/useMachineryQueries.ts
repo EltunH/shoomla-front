@@ -1,9 +1,9 @@
-import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAccess } from '@/features/farm-scope';
 import { machineTypeName } from '@/features/registry';
 import { readsMachines } from '../permissions';
-import type { MachineClass } from '../schemas';
+import type { HistoryPeriod, MachineClass } from '../schemas';
 import { machineryApi, machineryKeys } from './machineryApi';
 
 /**
@@ -38,6 +38,18 @@ export function useMachineServices(farmId: string, machineId: string, enabled: b
     queryKey: machineryKeys.services(farmId, machineId),
     queryFn: ({ signal }) => machineryApi.services(farmId, machineId, signal),
     enabled,
+  });
+}
+
+/** The card's «İş tarixçəsi»: pages of 20 in the period, read while the tab is open. */
+export function useMachineHistory(farmId: string, machineId: string, period: HistoryPeriod) {
+  return useInfiniteQuery({
+    queryKey: machineryKeys.history(farmId, machineId, period),
+    queryFn: ({ pageParam, signal }) =>
+      machineryApi.history(farmId, machineId, period, pageParam, signal),
+    initialPageParam: 1,
+    getNextPageParam: ({ meta }) =>
+      meta.page * meta.limit < meta.total ? meta.page + 1 : undefined,
   });
 }
 

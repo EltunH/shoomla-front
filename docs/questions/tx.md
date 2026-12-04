@@ -34,7 +34,8 @@ Mənbə: TX3-22 (`docs/inventory/drafts/tx3-machinery-history.md`), canlı proto
 - b) prototip kimi telefonda gizlənsin.
 - Tövsiyəm: a (hansı traktorla işləndiyi telefonda da lazımdır; prototipdə ehtimal ki, yer üçün kəsilib) [Ehtimal].
 - Default: a
-- Built:
+- Built: TX3 (2026-12-04) on the default a: the phone row shows «traktor: {ad}» under the task, as the 1280 table
+  (`MachineCard.tsx` `HistoryTab`; test tx3MachineryHistory T6).
 
 Cavab:
 

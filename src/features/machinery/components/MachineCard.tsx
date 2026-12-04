@@ -4,16 +4,29 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { isOwner } from '@/features/auth';
-import { useAccess } from '@/features/farm-scope';
+import { useAccess, useTerm } from '@/features/farm-scope';
 import { financePermissions } from '@/features/finance';
+import { useParcelLabel } from '@/features/land';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatUpTo } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
-import { machineryKeys } from '../api/machineryApi';
-import { useMachineDetail, useMachineServices } from '../api/useMachineryQueries';
-import { DETAIL_TABS, type DetailTab, type Machine, type MachineDetail } from '../schemas';
+import { ErrorState, ListSkeleton, LoadingLabel } from '@/shared/ui';
+import { HISTORY_PAGE, machineryKeys } from '../api/machineryApi';
+import {
+  useMachineDetail,
+  useMachineHistory,
+  useMachineServices,
+} from '../api/useMachineryQueries';
+import {
+  DETAIL_TABS,
+  HISTORY_PERIODS,
+  type DetailTab,
+  type HistoryPeriod,
+  type Machine,
+  type MachineDetail,
+  type MachineWork,
+} from '../schemas';
 
 type Props = {
   machine: Machine;
@@ -23,6 +36,9 @@ type Props = {
   isAllFarms: boolean;
   detailTab: DetailTab;
   onDetailTab: (tab: DetailTab) => void;
+  /** The «İş tarixçəsi» period, page-wide like the detail tab (P:11258 `s.mxHistPer`, TX3-11). */
+  historyPeriod: HistoryPeriod;
+  onHistoryPeriod: (period: HistoryPeriod) => void;
   onClose: () => void;
 };
 
@@ -36,7 +52,8 @@ const NEAR_SHARE = 0.15;
 /**
  * The opened machine card (P:2551-2594, map wiki/prototype/Machinery Logic.md §6): the due box, the KPIs, the detail
  * tabs with the buttons, the tab body, the delete link. Every figure is the backend's (`GET /v1/machines/{id}`); the card
- * formats and picks texts only. «İş tarixçəsi» is TX3; the service modal and the delete confirm TX5, the edit modal TX4.
+ * formats and picks texts only. «İş tarixçəsi» (TX3) reads its own route; the service modal and the delete confirm TX5,
+ * the edit modal TX4.
  */
 export function MachineCard({
   machine,
@@ -44,6 +61,8 @@ export function MachineCard({
   isAllFarms,
   detailTab,
   onDetailTab,
+  historyPeriod,
+  onHistoryPeriod,
   onClose,
 }: Props) {
   const { t } = useTranslation();
@@ -153,7 +172,9 @@ export function MachineCard({
           </div>
         </div>
         <div role="tabpanel" aria-label={t(`machinery.detailTabs.${detailTab}`)}>
-          {/* «İş tarixçəsi» is TX3. */}
+          {detailTab === 'history' && (
+            <HistoryTab machine={machine} period={historyPeriod} onPeriod={onHistoryPeriod} />
+          )}
           {detailTab === 'costs' && detail.data && <CostsTab data={detail.data} />}
           {detailTab === 'value' && detail.data && <ValueTab data={detail.data} />}
           {detailTab === 'service' && <ServiceTab machine={machine} />}
@@ -457,6 +478,218 @@ function ValueTab({ data }: { data: MachineDetail }) {
       />
       <p className="mt-2 text-[11.5px] leading-normal text-muted">{t('machinery.value.note')}</p>
     </>
+  );
+}
+
+/** P:2572: the 1280 history grid (≥ 820 px). */
+const HISTORY_GRID = 'grid grid-cols-[96px_1.3fr_1.3fr_1fr_86px_72px] items-center gap-3';
+
+/**
+ * «İş tarixçəsi» (P:2564-2580, map §6): the sum line and the period chips, the 1280 table and the phone rows, «Daha …».
+ * Rows and the sum are the server's (AN-372 / BR-143); a 404 of that pending route shows «—» (owner Q494 a).
+ */
+function HistoryTab({
+  machine,
+  period,
+  onPeriod,
+}: {
+  machine: Machine;
+  period: HistoryPeriod;
+  onPeriod: (period: HistoryPeriod) => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const parcelLabel = useParcelLabel(machine.farmId);
+  const term = useTerm(machine.farmId).level2;
+  const history = useMachineHistory(machine.farmId, machine.id, period);
+  const isMissing = history.isError && isApiError(history.error) && history.error.status === 404;
+  const first = history.data?.pages[0]?.meta;
+  const rows = history.data?.pages.flatMap((page) => page.items) ?? [];
+  const rest = first ? first.total - rows.length : 0;
+
+  const pick = (next: HistoryPeriod) => {
+    if (next === period) return;
+    // A period change starts at the first page (P:11258): an earlier read of that period is dropped, not shown paged.
+    queryClient.removeQueries({
+      queryKey: machineryKeys.history(machine.farmId, machine.id, next),
+    });
+    onPeriod(next);
+  };
+  const sumText = () => {
+    if (isMissing) return '—';
+    if (!first) return '';
+    const { sum } = first;
+    return [
+      t('machinery.history.sum', { done: sum.doneCount, hours: milli(sum.hoursMilli) }),
+      ...(sum.fuelMilli > 0
+        ? [t('machinery.history.sumFuel', { value: milli(sum.fuelMilli) })]
+        : []),
+      ...(sum.pendingCount > 0 ? [t('machinery.history.sumPending', { n: sum.pendingCount })] : []),
+    ].join(' · ');
+  };
+  const place = (row: MachineWork) =>
+    row.parcelId === null
+      ? '—'
+      : row.productName
+        ? t('fieldWork.parcelName', {
+            product: row.productName,
+            label: parcelLabel({ position: row.parcelNo }),
+          })
+        : parcelLabel({ position: row.parcelNo });
+  // This card is the row's implement: the tractor that pulled it (P:2573; on the phone too, Q704 a).
+  const tractor = (row: MachineWork) =>
+    row.machineId === machine.id ? null : t('machinery.history.tractor', { name: row.machineName });
+  const hours = (row: MachineWork) =>
+    row.status === 'PENDING' ? (
+      <span className="font-bold text-warning">{t('machinery.history.pending')}</span>
+    ) : row.machineHoursMilli === null ? (
+      '—'
+    ) : (
+      <span className="text-[12.5px] font-bold">
+        {t('machinery.row.hours', { value: milli(row.machineHoursMilli) })}
+      </span>
+    );
+  const litres = (row: MachineWork) =>
+    row.fuelMilli > 0 ? (
+      <span className="font-semibold text-brand-700">
+        {t('machinery.history.litres', { value: milli(row.fuelMilli) })}
+      </span>
+    ) : (
+      '—'
+    );
+
+  return (
+    <div className="flex flex-col gap-3 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold text-ink tabular-nums">{sumText()}</p>
+        <div
+          role="radiogroup"
+          aria-label={t('machinery.history.period')}
+          className="inline-flex overflow-hidden rounded-[9px] border border-border"
+        >
+          {HISTORY_PERIODS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="radio"
+              aria-checked={period === item}
+              onClick={() => pick(item)}
+              className={cn(
+                'min-h-9 cursor-pointer px-3 text-[12px] font-semibold',
+                period === item ? 'bg-ink text-white' : 'bg-surface text-ink-2',
+              )}
+            >
+              {t(`machinery.history.periods.${item}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {isMissing && <p className="px-[14px] py-3 text-[13px] text-muted">—</p>}
+      {history.isError && !isMissing && (
+        <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+      )}
+      {!history.data && !history.isError && <ListSkeleton />}
+      {history.data && rows.length === 0 && (
+        <p className="rounded-[10px] border border-dashed border-border px-3 py-[18px] text-center text-[12.5px] text-muted">
+          {t('machinery.history.empty')}
+        </p>
+      )}
+      {rows.length > 0 && (
+        <div className="overflow-hidden rounded-[10px] border border-border">
+          <div
+            role="table"
+            aria-label={t('machinery.detailTabs.history')}
+            className="hidden md:block"
+          >
+            <div
+              role="row"
+              className={cn(
+                HISTORY_GRID,
+                'bg-canvas px-[14px] py-[9px] text-[11px] font-bold tracking-[.04em] text-muted uppercase',
+              )}
+            >
+              <span role="columnheader">{t('machinery.history.head.date')}</span>
+              <span role="columnheader">{t('machinery.history.head.task')}</span>
+              <span role="columnheader">{term}</span>
+              <span role="columnheader">{t('machinery.history.head.driver')}</span>
+              <span role="columnheader" className="text-end">
+                {t('machinery.history.head.hours')}
+              </span>
+              <span role="columnheader" className="text-end">
+                {t('machinery.history.head.fuel')}
+              </span>
+            </div>
+            {rows.map((row) => (
+              <div
+                key={row.id}
+                role="row"
+                className={cn(
+                  HISTORY_GRID,
+                  'border-t border-divider px-[14px] py-2.5 text-[13px] text-ink',
+                )}
+              >
+                <span role="cell">
+                  {formatDate(row.workDate)}
+                  <span className="block text-[11px] text-subtle">{row.docNo}</span>
+                </span>
+                <span role="cell">
+                  {row.taskName}
+                  {tractor(row) && (
+                    <span className="block text-[11px] text-subtle">{tractor(row)}</span>
+                  )}
+                </span>
+                <span role="cell" className="text-ink-2">
+                  {place(row)}
+                </span>
+                <span role="cell" className="text-ink-2">
+                  {row.driverName ?? '—'}
+                </span>
+                <span role="cell" className="text-end">
+                  {hours(row)}
+                </span>
+                <span role="cell" className="text-end">
+                  {litres(row)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <ul aria-label={t('machinery.detailTabs.history')} className="md:hidden">
+            {rows.map((row) => (
+              <li
+                key={row.id}
+                className="flex justify-between gap-3 border-t border-divider px-[14px] py-2.5 first:border-t-0"
+              >
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-ink">{row.taskName}</p>
+                  {tractor(row) && <p className="text-[11px] text-subtle">{tractor(row)}</p>}
+                  <p className="text-[12px] text-ink-3">{place(row)}</p>
+                  <p className="text-[11px] text-subtle">
+                    {[formatDate(row.workDate), row.docNo, row.driverName ?? '—'].join(' · ')}
+                  </p>
+                </div>
+                <div className="flex flex-none flex-col items-end text-[13px] text-ink">
+                  <span>{hours(row)}</span>
+                  <span>{litres(row)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {rest > 0 && (
+            <button
+              type="button"
+              disabled={history.isFetchingNextPage}
+              aria-busy={history.isFetchingNextPage || undefined}
+              onClick={() => void history.fetchNextPage()}
+              className="relative min-h-11 w-full cursor-pointer border-t border-divider bg-canvas text-[12.5px] font-semibold text-ink-2"
+            >
+              <LoadingLabel loading={history.isFetchingNextPage}>
+                {t('machinery.history.more', { n: Math.min(HISTORY_PAGE, rest), rest })}
+              </LoadingLabel>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

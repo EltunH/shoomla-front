@@ -5915,6 +5915,29 @@
       "atHours": "At service",
       "next": "Next service",
       "empty": "No service records. Write the first one with «Log service»."
+    },
+    "history": {
+      "sum": "{{done}} jobs · {{hours}} h",
+      "sumFuel": "{{value}} L fuel",
+      "sumPending": "{{n}} pending",
+      "period": "Period",
+      "periods": {
+        "last30": "Last 30 days",
+        "year": "This year",
+        "all": "All"
+      },
+      "head": {
+        "date": "Date",
+        "task": "Job",
+        "driver": "Driver",
+        "hours": "Hours",
+        "fuel": "Fuel"
+      },
+      "tractor": "tractor: {{name}}",
+      "pending": "pending",
+      "litres": "{{value}} L",
+      "empty": "No work entries with this machine in this period. They show here once the machine is chosen in a work entry.",
+      "more": "Show {{n}} more ({{rest}} left)"
     }
   },
   "audit": {

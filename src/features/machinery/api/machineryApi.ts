@@ -1,10 +1,15 @@
-import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
+import { addDaysIso } from '@/features/field-work';
+import { todayIso } from '@/features/plantings';
+import { apiAllPages, apiPage, apiPageWith, apiRequest, signalOption } from '@/shared/api';
 import {
   machineDetailSchema,
   machineServiceSchema,
   machineOptionSchema,
   machineSchema,
   machineTypeSchema,
+  machineWorkMetaSchema,
+  machineWorkSchema,
+  type HistoryPeriod,
   type MachineClass,
   type MachineRegisterRow,
 } from '../schemas';
@@ -23,6 +28,20 @@ export const machineryKeys = {
     [...machineryKeys.farm(farmId), 'detail', machineId] as const,
   services: (farmId: string, machineId: string) =>
     [...machineryKeys.farm(farmId), 'services', machineId] as const,
+  history: (farmId: string, machineId: string, period: HistoryPeriod) =>
+    [...machineryKeys.farm(farmId), 'history', machineId, period] as const,
+};
+
+/** The history's page size (P:11252). */
+export const HISTORY_PAGE = 20;
+
+/** The period's `from` / `to` on the farm's day (P:11258-11260): the last 30 days, this calendar year, or none. */
+const periodQuery = (period: HistoryPeriod): Record<string, string> => {
+  const today = todayIso();
+  if (period === 'last30') return { from: addDaysIso(today, -30) };
+  if (period === 'year')
+    return { from: `${today.slice(0, 4)}-01-01`, to: `${today.slice(0, 4)}-12-31` };
+  return {};
 };
 
 const classQuery = (machineClass: MachineClass | null): Record<string, string> =>
@@ -70,5 +89,22 @@ export const machineryApi = {
       machineServiceSchema,
       { farmId },
       signal,
+    ),
+  /** One page of the machine's work history and the period's sum (AN-372 / BR-143: mock-only route, 404 on the backend). */
+  history: (
+    farmId: string,
+    machineId: string,
+    period: HistoryPeriod,
+    page: number,
+    signal?: AbortSignal,
+  ) =>
+    apiPageWith(
+      `/machines/${encodeURIComponent(machineId)}/work-entries`,
+      machineWorkSchema,
+      machineWorkMetaSchema,
+      {
+        query: { farmId, ...periodQuery(period), page, limit: HISTORY_PAGE },
+        ...signalOption(signal),
+      },
     ),
 };

@@ -49,6 +49,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'mark one alert seen for the caller or take the mark back (BF2a, owner Q632 a): BR-90',
   },
   {
+    op: 'GET /v1/machines/{id}/work-entries',
+    kind: 'route',
+    slice: 'pending',
+    note: 'a machine’s work history as tractor or implement, period, pages of 20 and `meta.sum` (TX3, AN-372); a 404 shows «—» in the card’s «İş tarixçəsi»: BR-143',
+  },
+  {
     op: 'GET /v1/agro-targets',
     kind: 'route',
     slice: 'pending',

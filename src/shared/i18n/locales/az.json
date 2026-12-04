@@ -5915,6 +5915,29 @@
       "atHours": "Baxım anında",
       "next": "Növbəti baxım",
       "empty": "Baxım qeydi yoxdur. «Baxım yaz» ilə ilk qeydi yazın."
+    },
+    "history": {
+      "sum": "{{done}} iş · {{hours}} saat",
+      "sumFuel": "{{value}} L yanacaq",
+      "sumPending": "{{n}} gözləyir",
+      "period": "Dövr",
+      "periods": {
+        "last30": "Son 30 gün",
+        "year": "Bu il",
+        "all": "Hamısı"
+      },
+      "head": {
+        "date": "Tarix",
+        "task": "İş",
+        "driver": "Sürücü",
+        "hours": "Saat",
+        "fuel": "Yanacaq"
+      },
+      "tractor": "traktor: {{name}}",
+      "pending": "gözləyir",
+      "litres": "{{value}} L",
+      "empty": "Bu dövrdə bu texnika ilə iş qeydi yoxdur. İş qeydində texnika seçiləndə burada görünür.",
+      "more": "Daha {{n}} göstər ({{rest}} qalıb)"
     }
   },
   "audit": {

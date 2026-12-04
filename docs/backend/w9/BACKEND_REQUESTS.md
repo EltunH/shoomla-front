@@ -1590,6 +1590,22 @@ The frontend does not add money (non-negotiable), so today both show «—» on 
 - Owner decision: none (a read shape; rule 2026-11-30).
 - Source: `docs/inventory/drafts/tx2-machinery-card.md` TX2-14, TX2-30; AN-371.
 
+### BR-143 Machine work history: rows and sum per machine
+
+The opened machine card's «İş tarixçəsi» lists the work entries that used the machine, as tractor or as implement, with a
+sum line and period chips (P:11249, P:11258-11263). `GET /v1/work-entries` has `from` / `to` but no machine filter
+(`work-entry-list-query.dto.ts:14-56`) and no machinery route serves the history, so on the real backend the tab shows «—».
+Add `GET /v1/machines/{id}/work-entries?farmId&from&to&page&limit` (MACHINERY read right, `@FarmScoped(query)`, 404 for a
+machine of another farm): the entries whose `machine_id` or `implement_id` is the machine, CANCELLED left out, newest
+`work_date` first then the newest doc number, pages of 20. Row: `id, docNo, workDate, status, taskTypeId, taskName,
+parcelId, parcelNo, productName, driverId, driverName, machineId, machineName, implementId, machineHoursMilli, fuelMilli`
+(litres of the YN issues bound to the entry). `meta.sum` over every filtered row, not only the page: `doneCount`
+(COMPLETED + PARTIAL), `hoursMilli` and `fuelMilli` of those, `pendingCount`. The fuel issue «İş qeydinə bağla» (TX8)
+reads the same route.
+
+- Owner decision: none (a read shape; rule 2026-11-30, front logic first).
+- Source: `docs/inventory/drafts/tx3-machinery-history.md` TX3-1, TX3-7, TX3-8, TX3-12, TX3-23, TX3-24; AN-372.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1746,3 +1762,4 @@ them without the backend.
 | BR-140 | Machine types system names in the user language | none (label rule)                  |
 | BR-141 | Machine list type and driver names on the item  | none (read shape)                  |
 | BR-142 | Machine figures running-cost total              | none (read shape)                  |
+| BR-143 | Machine work history rows and sum per machine   | none (read shape)                  |

@@ -1,6 +1,6 @@
 # Inventory: machinery - «İş tarixçəsi» tab of the machine card (group TX, slice TX3)
 
-Status: draft (inventory 2026-12-04, group TX; not built)
+Status: draft (built 2026-12-04, group TX; group gate pending)
 Scope: group TX (Texnika, `/machinery`), TX3: the «İş tarixçəsi» body of an opened card (TX2): the source of its rows
 (work entries with the machine as tractor or as aqreqat), the sum line, the period chips and their page-wide state, the
 1280 table and the phone rows, «gözləyir» / «ləğv» entries, the aqreqat side («traktor: …»), the «Daha N göstər» paging,
@@ -134,6 +134,40 @@ MTZ-82 on f1 with more than 20 entries over two years incl. one planned, one can
   machine or the implement) or a machinery route `GET /v1/machines/{id}/work-entries` with `from` / `to`, paging 20, CANCELLED
   out, readable with the MACHINERY read right.
 - Its sum (TX3-12): `{doneCount, hoursMilli, fuelMilli, pendingCount}` over every filtered row.
+
+## Built (2026-12-04): endings and evidence
+
+Code: `src/features/machinery/components/MachineCard.tsx` `HistoryTab`, `api/machineryApi.ts` `history`,
+`api/useMachineryQueries.ts` `useMachineHistory`, `schemas.ts` `machineWorkSchema`; mock `src/mocks/handlers/machinery.ts`
+`historyOf` + route `GET /v1/machines/{id}/work-entries` (drift entry `pending`, BR-143). Tests
+`src/test/tx3MachineryHistory.test.tsx` (8, red first: `scripts/parity/tx/out/tx3-red.txt`, green `tx3-green.txt`). Live
+`scripts/parity/tx/tx3-machinery-history-app.mjs` → `scripts/parity/tx/out/tx3-app-{mock,real}-{1280,390}.txt` (mock H0 adds
+27 rows to the mock db as the prototype run's H0).
+
+| rows                  | ending                                             | evidence                                                                                                                                                                                           |
+| --------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TX3-1, TX3-24         | api-need AN-372 / BR-143 (mock serves; real «—»)   | T8 mock, T6; mock H1 29 rows (machine or implement, Sİ-931 «ləğv» absent), H5 Çiləyici 1 row; real R1 / R2 404 → sum «—», body «—»                                                                 |
+| TX3-2, TX3-6, TX3-16  | built                                              | T1, T8; mock H1 «03.12.2026 Sİ-901», «02.12.2026 Sİ-930 gözləyir», «30.11.2026 Sİ-932» …; row pad 10px 14px, border-top rgb(241,245,249), 13px                                                     |
+| TX3-3, TX3-4, TX3-5   | built                                              | T5, T8; mock H1 «· 3 gözləyir» (two seed + one added), cancelled out                                                                                                                               |
+| TX3-7, TX3-8          | api-need AN-372 (mock serves)                      | T2 (`from` = day − 30; `from` / `to` of the year); mock H3 «4 iş · 8,5 saat · 60 L yanacaq · 1 gözləyir» 5 rows; «Bu il» 8 rows                                                                    |
+| TX3-9, TX3-10, TX3-13 | built                                              | T2; mock chips 90×36 / 49×36 / 64×36, active rgb(15,23,42) / white, group r 9 border rgb(226,232,240); H3 «Hamısı» after paging: 20 rows + «Daha 9 göstər (9 qalıb)»; repeated «Bu il»: no request |
+| TX3-11                | built                                              | T3; mock H4 MTZ-80 opens on «Son 30 gün»                                                                                                                                                           |
+| TX3-12                | api-need AN-372 (`meta.sum`, mock serves)          | T1, T8; mock H1 «26 iş · 57 saat · 395 L yanacaq · 3 gözləyir» 13px / 600                                                                                                                          |
+| TX3-14                | built                                              | T4; mock H4 / V5 dashed 1px rgb(226,232,240), r 10, pad 18px 12px, 12.5px rgb(100,116,139)                                                                                                         |
+| TX3-15                | built                                              | T1; mock head grid `96px 218.828px 218.828px 168.344px 86px 72px`, 11px / 700 rgb(100,116,139) on rgb(248,250,252), pad 9px 14px, uppercase, 0.44px; the place head is the orchard's own term      |
+| TX3-17, TX3-22        | built (TX3-22 on Q704 a)                           | T6; mock H5 1280 «traktor: Belarus MTZ-82» under the task; 390 the phone row shows it too                                                                                                          |
+| TX3-18 .. TX3-21      | built                                              | T1, T5; mock cells rgb(51,65,85) place / driver, «2 saat» 12.5px / 700, «15 L» 13px / 600 rgb(21,128,61), pending «gözləyir» `text-warning`, «—»                                                   |
+| TX3-23                | api-need AN-372 (paging of the route, mock serves) | T1; mock H1 «Daha 9 göstər (9 qalıb)» 948×44 (390: 326×44), H2 29 rows, no button                                                                                                                  |
+| TX3-25, TX3-30        | built                                              | rows are plain `div` / `li` (no link); DOM order sum → chips → «Daha»                                                                                                                              |
+| TX3-26                | built                                              | T7 (500: error + retry, chips stay; 404 of the pending route: «—», no retry)                                                                                                                       |
+| TX3-27                | built                                              | T8 (Mühasib, Viewer 200; Operator, Aqronom 403 FORBIDDEN_SCOPE); mock R muhasib@ / baxis@ read the tab                                                                                             |
+| TX3-28                | built                                              | mock V5 teskilat «Bütün bağlar» QA-Traktor: request `farmId=f4`                                                                                                                                    |
+| TX3-29                | built                                              | mock 1280 table shown / list hidden; 390 list shown / table hidden, docW 390                                                                                                                       |
+
+Differences left: the data of the mock run (clones of the harvest Sİ-007, so «Məhsul yığımı» rows; two seed PENDING rows
+of 2026-10 make «3 gözləyir»), not the logic. Each card open shows one aborted history request before the answered one
+in the dev server (React StrictMode mounts twice in dev; the detail read does the same) [Ehtimal]. Seed: the 24-row demo
+state is not in the mock seed (the tests and the live run add it), so `db.workEntries` readers keep their counts.
 
 ## Not verified
 

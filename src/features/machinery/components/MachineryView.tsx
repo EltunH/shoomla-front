@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { Button, Callout } from '@/shared/ui';
 import { useMachineCounts } from '../api/useMachineryQueries';
 import { machineryPermissions } from '../permissions';
-import { CLASS_OF, type DetailTab } from '../schemas';
+import { CLASS_OF, type DetailTab, type HistoryPeriod } from '../schemas';
 import { MachineList } from './MachineList';
 
 const TABS = ['machines', 'implements', 'fuel'] as const;
@@ -31,6 +31,8 @@ export function MachineryView() {
   const [openId, setOpenId] = useState<string | null>(null);
   // The card's detail tab is page-wide: another card opens on the tab last chosen (P:11229 `s.mxDetTab`, TX2-17).
   const [detailTab, setDetailTab] = useState<DetailTab>('history');
+  // «İş tarixçəsi»'s period is page-wide too (P:11258 `s.mxHistPer`, TX3-11), default «Hamısı».
+  const [historyPeriod, setHistoryPeriod] = useState<HistoryPeriod>('all');
   const closeCard = useCallback(() => setOpenId(null), []);
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id);
   const counts = useMachineCounts(farmIds);
@@ -102,6 +104,8 @@ export function MachineryView() {
               isAllFarms: farmId === null,
               detailTab,
               onDetailTab: setDetailTab,
+              historyPeriod,
+              onHistoryPeriod: setHistoryPeriod,
               onClose: closeCard,
             }}
           />

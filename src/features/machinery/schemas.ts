@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ApiSchemas } from '@/shared/api';
+import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
 
 // Contract for `/v1/machines*` and `/v1/machine-types` (backend `src/modules/machinery/`, openapi BW8g4 / TX0 probe
 // scripts/parity/tx/out/tx0-backend.txt). Every figure is the backend's (machine-figures.dto.ts); the app formats only.
@@ -80,6 +80,41 @@ export const machineTypeSchema = z.object({
   systemKey: z.string().nullable(),
   name: z.string(),
 }) satisfies z.ZodType<Pick<ApiSchemas['MachineTypeResponseDTO'], 'id' | 'systemKey' | 'name'>>;
+
+/**
+ * One row of a machine's work history (TX3). The backend has no such read yet (AN-372 / BR-143): this is the shape the
+ * mock serves for the proposed `GET /v1/machines/{id}/work-entries`; CANCELLED rows are left out by the server.
+ */
+export const machineWorkSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  workDate: z.string(),
+  status: z.enum(['PENDING', 'COMPLETED', 'PARTIAL']),
+  taskName: z.string(),
+  parcelId: z.string().nullable(),
+  parcelNo: z.number().int().nullable(),
+  productName: z.string().nullable(),
+  driverName: z.string().nullable(),
+  machineId: z.string(),
+  machineName: z.string(),
+  machineHoursMilli: z.number().int().nullable(),
+  fuelMilli: z.number().int(),
+});
+
+/** The history page's `meta`: the window and the sum over every filtered row (not only the page). */
+export const machineWorkMetaSchema = pageMetaSchema.extend({
+  sum: z.object({
+    doneCount: z.number().int(),
+    hoursMilli: z.number().int(),
+    fuelMilli: z.number().int(),
+    pendingCount: z.number().int(),
+  }),
+});
+
+export type MachineWork = z.infer<typeof machineWorkSchema>;
+/** The history's period chips (P:11258-11262); the choice is page-wide (`s.mxHistPer`). */
+export const HISTORY_PERIODS = ['last30', 'year', 'all'] as const;
+export type HistoryPeriod = (typeof HISTORY_PERIODS)[number];
 
 export type MachineClass = z.infer<typeof machineClassSchema>;
 /** The page's machine tabs and the class each reads (`?tab=machines` «Özügedən», `implements` «Aqreqat»). */

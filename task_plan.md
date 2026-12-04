@@ -1112,7 +1112,7 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   budget, `36324745`)
 - TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: built 2026-12-04, group gate pending (`3d4cda60` budget,
   code commit after it)
-- TX3 «İş tarixçəsi». Status: pending
+- TX3 «İş tarixçəsi». Status: built 2026-12-04, group gate pending (`5a21f84c` budget, code commit after it)
 - TX4 add / edit modal. Status: pending
 - TX5 service and delete. Status: pending
 - TX6 fuel tab layout, fuel mock. Status: pending
