@@ -102,7 +102,7 @@ function tenureErrorOf(error: ApiError): WizardError | null {
  * Where a backend rejection belongs in the wizard (LAND_SPEC 4.4): the backend owns the rules, the wizard only
  * shows its answer on the step and field the rule is about.
  */
-export function wizardErrorOf(error: unknown): WizardError {
+export function wizardErrorOf(error: unknown, hasSections = true): WizardError {
   if (!isApiError(error)) return { kind: 'other' };
   if (error.code === 'LOCKED') return { kind: 'step', step: 1, messageKey: 'land.errors.locked' };
   if (error.code !== 'VALIDATION') return { kind: 'other' };
@@ -127,11 +127,12 @@ export function wizardErrorOf(error: unknown): WizardError {
     return { kind: 'step', step: 1, messageKey: 'land.errors.rowLengthRequired' };
   }
   // A size change past the contract's yearly sum (bx1-c:79): the owner's Q656 a text on that size field, on its step;
-  // the groups and the sections have no message of their own, so the step's callout says it (as R-29, 3.3.5-sections).
+  // the groups and the sections have no message of their own, so the step's callout says it (as R-29, 3.3.5-sections);
+  // nor has the gap of a parcel without sections (its input is shown only with sections, gate FX5 G-7).
   const size = error.rule === '3.4.5-amount' ? GEOMETRY_FIELDS.get(error.field ?? '') : undefined;
   if (size) {
     const step = FIELD_STEP.get(size) ?? 0;
-    return size === 'rowGroups' || size === 'sections'
+    return size === 'rowGroups' || size === 'sections' || (size === 'sectionGap' && !hasSections)
       ? { kind: 'step', step, messageKey: 'land.errors.geometryAmount' }
       : { kind: 'field', step, field: size, messageKey: 'land.errors.geometryAmount' };
   }

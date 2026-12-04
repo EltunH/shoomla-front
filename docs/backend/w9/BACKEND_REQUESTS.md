@@ -1547,6 +1547,18 @@ only until then.
 - Owner decision: Q690 a, Q700 a, rule 2026-11-30.
 - Source: `docs/inventory/drafts/ag6-agronomy-worklog-eval.md` AG6-19, AG6-28, AG6-30, AN-367.
 
+### BR-139 Task norm: the largest value and the decimals
+
+A task type's hand norm (BR-29 `normMilli`, the import's «Norma (adambaşı/gün)» of BR-103) has no upper bound and no
+stated decimal rule: «99999999» is accepted and «1,2345» is stored 1.235 without a word (the app keeps three decimals,
+`taskText.ts:17-23`; mock `taskTypes.ts:65-68` `int().positive()`). State the largest norm a person can do in a day
+and the decimals the backend keeps, and refuse more with 422 on the norm write and as an `IM-rows` error of the import
+(column «Norma (adambaşı/gün)»). The app's form and import then show the same bound; until then the frontend sets no
+maximum of its own (it would be an invented number).
+
+- Owner decision: none (a bound the backend states; rule 2026-11-30).
+- Source: `docs/inventory/gates/bf1x-group.md:106` G-10; `docs/inventory/drafts/nt-gate-nits.md` NT-27; AN-368.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1699,3 +1711,4 @@ them without the backend.
 | BR-136 | Agronomy planted varieties for the Agronomist   | Q686 a, LND-27                     |
 | BR-137 | Agronomy create checks and journal rows         | Q686 a, Q699 a                     |
 | BR-138 | Agronomy repeat in one write, evaluation rows   | Q690 a, Q700 a                     |
+| BR-139 | Task norm largest value and decimals            | none (backend bound)               |

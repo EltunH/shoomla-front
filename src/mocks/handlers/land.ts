@@ -218,6 +218,11 @@ const trellisBody = z.object({
   ),
 });
 const nullableCm = z.number().int().min(0).nullable();
+/** Every number of a preview a safe integer (the contract's `int()` figures). */
+const holdsFigures = (value: unknown): boolean =>
+  typeof value === 'number'
+    ? Number.isSafeInteger(value)
+    : typeof value !== 'object' || value === null || Object.values(value).every(holdsFigures);
 const previewBody = z.object({
   farmId: z.string(),
   productId: z.string(),
@@ -784,12 +789,18 @@ export const landHandlers = [
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    // A figure past 2^53 − 1 (an area of a 1e12 m row spacing) is none the backend can hold: refused, the wizard shows
+    // «—» as for any failed read (gate FX5 G-9).
+    const answer = (preview: ReturnType<typeof parcelPreview>) =>
+      holdsFigures(preview)
+        ? ok(preview)
+        : apiError(422, 'VALIDATION', 'A figure passes what the register can hold');
     const edited = body.data.parcelId ? findParcel(body.data.parcelId, body.data.farmId) : null;
     if (edited)
-      return ok(parcelPreview(body.data, { position: edited.position, positionCount: 0 }));
+      return answer(parcelPreview(body.data, { position: edited.position, positionCount: 0 }));
     const count = siblingsOf(body.data.farmId, body.data.productId).length + 1;
     const position = Math.min(Math.max(1, body.data.position ?? count), count);
-    return ok(parcelPreview(body.data, { position, positionCount: count }));
+    return answer(parcelPreview(body.data, { position, positionCount: count }));
   }),
 
   http.post(`${v1}/parcels`, async ({ request }) => {

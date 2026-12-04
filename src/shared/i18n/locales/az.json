@@ -866,6 +866,7 @@
       "errors": {
         "PRODUCT_EMPTY": "məhsul boşdur",
         "PRODUCT_UNKNOWN": "naməlum məhsul «{{value}}»",
+        "PRODUCT_OFF": "məhsul «{{value}}» deaktivdir",
         "RIPEN": "yetişmə tanınmadı: «{{value}}» — Yay, Yay sonu, Payız və ya ay adı (İyun – Noyabr)",
         "KEEP": "saxlama düzgün deyil: «{{value}}» — tam ay sayı (5 və ya 5 ay) və ya aralıq (4-6), ən az ən çoxdan böyük olmamalıdır"
       },

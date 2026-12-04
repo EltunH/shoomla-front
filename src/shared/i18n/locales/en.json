@@ -866,6 +866,7 @@
       "errors": {
         "PRODUCT_EMPTY": "product is empty",
         "PRODUCT_UNKNOWN": "unknown product «{{value}}»",
+        "PRODUCT_OFF": "product «{{value}}» is switched off",
         "RIPEN": "ripening not recognised: «{{value}}» — Yay, Yay sonu, Payız or an Azerbaijani month name (İyun – Noyabr)",
         "KEEP": "storage is not valid: «{{value}}» — whole months (5 or 5 ay) or a range (4-6), the low end not above the high end"
       },

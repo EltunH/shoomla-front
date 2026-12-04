@@ -202,10 +202,10 @@ export function CatalogImportDialog<F extends string>({
         return format ? t('registry.importFormat', { line: format.errors[0]?.line ?? 1 }) : null;
       }}
       save={(rows) =>
-        importCatalog({ farmId, csv: toCsv(filled(rows)), dryRun: false }).then(async (result) => {
-          await Promise.all(
-            invalidates.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-          );
+        importCatalog({ farmId, csv: toCsv(filled(rows)), dryRun: false }).then((result) => {
+          // The lists refresh on their own; the toast and the close do not wait for them (a 6 018-row list is ~61
+          // pages, gate FX5 G-12).
+          for (const queryKey of invalidates) void queryClient.invalidateQueries({ queryKey });
           toast.success(
             t('registry.importDone', { created: result.created, skipped: result.skipped.length }),
           );

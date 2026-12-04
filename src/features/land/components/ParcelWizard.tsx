@@ -156,7 +156,7 @@ export function ParcelWizard({
   };
 
   const handleError = (error: unknown) => {
-    const target = wizardErrorOf(error);
+    const target = wizardErrorOf(error, form.getValues('hasSections'));
     if (target.kind === 'other') {
       toast.error(t(errorMessageKey(error)));
       return;

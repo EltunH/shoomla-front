@@ -299,8 +299,8 @@ export function useSetBusinessDateMutation() {
 }
 
 /**
- * «Təchizatçını yaz» (BR-98, owner Q639 a): the record joins the party's debts, so every finance read moves (the row's
- * «Ödə», «Verəcək», the party balances). A refusal refetches the detail (a 409 reads the new stamp).
+ * The supplier write «Yadda saxla» (BR-98, owner Q639 a; NT-2): the record joins the party's debts, so every finance
+ * read moves (the row's «Ödə», «Verəcək», the party balances). A refusal refetches the detail (a 409 reads the new stamp).
  */
 export function useSetPartyMutation() {
   const refresh = useFinanceRefresh();

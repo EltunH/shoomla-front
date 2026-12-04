@@ -25,9 +25,9 @@ const COLUMN_FIELD: Record<string, VarietyImportField> = {
 
 /**
  * «İmport — Sortlar» (BF1c, owner Q250 a, Q233 b): the catalogue import on `POST /v1/imports/varieties` (BR-101); the
- * refused cells in the app's words: an empty or unknown product (an active product of the orchard, the contract's
- * `productId` rule), a «Yetişmə» that is no season or month (Q642 a), a «Saxlama» that is no whole month or range
- * (Q643 a). A held sort of the same product (a base one by its label too) is DƏYİŞİKSİZ (AN-11, Q640 a). The new rows
+ * refused cells in the app's words: an empty, unknown or switched-off product (an active product of the orchard, the
+ * contract's `productId` rule), a «Yetişmə» that is no season or month (Q642 a), a «Saxlama» that is no whole month or
+ * range (Q643 a). A held sort of the same product (a base one by its label too) is DƏYİŞİKSİZ (AN-11, Q640 a). The new rows
  * reach the catalogue list and every reader of a variety (pickers, colours, the products' «Sortlar»).
  */
 export function VarietyImportDialog({ farmId, onClose }: { farmId: string; onClose: () => void }) {
@@ -49,14 +49,12 @@ export function VarietyImportDialog({ farmId, onClose }: { farmId: string; onClo
     }
     return varietyFileApi.importCatalog(body, signal);
   };
+  const productsNamed = (value: string) =>
+    (queryClient.getQueryData<ProductRow[]>(productsKey) ?? []).filter((item) =>
+      [item.name, productName(item, t)].some((name) => nameKey(name) === nameKey(value)),
+    );
   const productText = (value: string) => {
-    const product = queryClient
-      .getQueryData<ProductRow[]>(productsKey)
-      ?.find(
-        (item) =>
-          item.active &&
-          [item.name, productName(item, t)].some((name) => nameKey(name) === nameKey(value)),
-      );
+    const product = productsNamed(value).find((item) => item.active);
     return product ? productName(product, t) : value;
   };
 
@@ -76,8 +74,11 @@ export function VarietyImportDialog({ farmId, onClose }: { farmId: string; onClo
       cellText={(field, value) => {
         switch (field) {
           case 'product':
-            return value === ''
-              ? t('registry.varietyImport.errors.PRODUCT_EMPTY')
+            if (value === '') return t('registry.varietyImport.errors.PRODUCT_EMPTY');
+            // The backend refuses a switched-off product as an unknown one (catalogue-check.service.ts:47-62); the
+            // orchard's list tells them apart (gate BF1x G-9).
+            return productsNamed(value).some((item) => !item.active)
+              ? t('registry.varietyImport.errors.PRODUCT_OFF', { value })
               : t('registry.varietyImport.errors.PRODUCT_UNKNOWN', { value });
           case 'ripen':
             return t('registry.varietyImport.errors.RIPEN', { value });

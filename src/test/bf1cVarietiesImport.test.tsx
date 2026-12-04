@@ -207,7 +207,8 @@ test('B-4 .. B-12, S-7 .. S-15 (Q542 b, AN-11, Q640 a, Q642 a, Q643 a): the row 
     `17 XƏTA Saxlama BF · Alma · abc — ${KEEP_TEXT('abc')}`,
     `18 XƏTA Tərs BF · Alma · 6-4 — ${KEEP_TEXT('6-4')}`,
     `19 XƏTA Kəsr BF · Alma · 2,5 — ${KEEP_TEXT('2,5')}`,
-    '20 XƏTA Heyva BF · Heyva — naməlum məhsul «Heyva»',
+    // NT-6 (gate BF1x G-9): the switched-off product is named as switched off.
+    '20 XƏTA Heyva BF · Heyva — məhsul «Heyva» deaktivdir',
   ]);
   expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
   expect(saveButton(dialog)).toBeDisabled();

@@ -1,0 +1,14 @@
+P products before: ["25,390 340x88|1|Alma | Meyvə · kq / ton · Golden, Fuji, Gala, Rozblov | Aktiv","25,486 340x88|1|Üzüm | Meyvə · kq / ton · Mədrəsə, Bayanşirə | Aktiv","25,582 340x88|1|Nar | Meyvə · kq · Gülöyşə | Aktiv","25,678 340x112|1|QA-Fındıq | Meyvə · kq | Aktiv | Redaktə"]
+P confirm after the switch: {"box":"20,263 350x374|pad 0px 24px|rad 16px","text":["Nar","Kateqoriya","Meyvə","Vahid","kq","Mənbə","baza qeydi","ƏLAQƏLI QEYDLƏR — CANLI","Sortlar","1 sort: Gülöyşə","Kvartallar","1 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."],"fields":[],"buttons":[]}
+P products after: ["25,390 340x88|1|Alma | Meyvə · kq / ton · Golden, Fuji, Gala, Rozblov | Aktiv","25,486 340x88|1|Üzüm | Meyvə · kq / ton · Mədrəsə, Bayanşirə | Aktiv","25,582 340x88|1|Nar | Meyvə · kq · Gülöyşə | Aktiv","25,678 340x112|1|QA-Fındıq | Meyvə · kq | Aktiv | Redaktə"]
+P stored userRegOff: {"userRegOff":{"kperm|out|QA-S Vəli Quliyev|uf1792578915586":1,"kperm|in|QA-S Vəli Quliyev|uf1792578915586":1,"kperm|in|QA-S Nərgiz Əliyeva|uf1792578915586":1,"kperm|out|QA-S Mühasib Aysel|uf1792578915586":1,"kperm|in|QA-S Mühasib Aysel|uf1792578915586":1}}
+ERR TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main button').filter({ hasText: /^İmport$/ }).first()[22m
+[2m    - locator resolved to <button data-dc-tpl="170" class="agri-ghost" title="CSV faylından və ya Excel-dən yapışdırmaqla gətir">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-dc-tpl="4782">…</div> intercepts 
