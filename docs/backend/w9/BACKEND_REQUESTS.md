@@ -1706,8 +1706,9 @@ CARRY_IN row, the later one of a CARRY_OUT row.
 
 A record keeps the name it was written with (the paper-book rule, audit F-7): after a party, finance category, product or
 sort is renamed, the Məsrəf, Sərmayə and Gəlir lists show today's name and «qeyddə köhnə ad: {old names}» (P:8184-8199,
-P:8224, P:8228); the Kassa journal shows today's names only. The backend joins today's name by id and keeps no name at
-write time on finance rows (rename history exists only as audit diffs). Keep the names a record is written with (party,
+P:8224, P:8228); the Kassa journal shows today's names only. The backend sends ids only (`fin-event-response.dto.ts:82,85,115,139`;
+only a sale's typed `productName` :130 is stored as written), the app joins today's names itself
+(`src/features/finance/schemas.ts:934-938`), and the backend keeps no name at write time on finance rows (rename history exists only as audit diffs). Keep the names a record is written with (party,
 category, product, variety) and send `formerNames: string[]` on each `GET /v1/finance/events` row: the written names that
 differ from today's, party first, then category / product / variety, without repeats; empty when none (a name renamed
 back is equal again). The list `q` decides on its own whether an old name matches; exports keep their columns.
