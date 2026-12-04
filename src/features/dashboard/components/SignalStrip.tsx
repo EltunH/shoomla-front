@@ -135,7 +135,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
         ? t('dashboard.signals.serviceDueValue', { count: formatNumber(serviceDue.machineCount) })
         : none,
       on: serviceDue.on,
-      // Texnika is the placeholder until it is built (Q17), as the alerts' machine_service_due.
+      // Opens Texnika (group TX), as the alerts' machine_service_due.
       to: MODULE_PATHS.machinery,
     },
   );

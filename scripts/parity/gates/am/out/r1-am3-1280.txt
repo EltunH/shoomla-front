@@ -1,0 +1,18 @@
+(lock wait 0 s)
+supplier pty-s-03: Box Pak MMC
+form name before: Box Pak MMC
+toasts: ["✓Box Pak MMC (gate) yeniləndi×"]
+rename requests: ["POST /v1/auth/refresh 401 sent= answer={\"code\":\"UNAUTHORIZED\",\"message\":\"No refresh cookie\",\"requestId\":\"mock-1ec044c2-86b9-4b2d-80ed-edb379f7786b\"}","POST /v1/auth/login 200 sent={\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true} answer={\"accessToken\":\"mock-access-487a1e49-11ad-4e6d-97c5-e56200664e0d\"}","GET /v1/farm-settings?farmId=f1 200","GET /v1/farm-settings?farmId=f1 200","GET /v1/finance/payroll-today?farmId=f1 200","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200","PATCH /v1/parties/pty-s-03 200 sent={\"name\":\"Box Pak MMC (gate)\",\"legalForm\":null,\"category\":\"Tara\",\"phone\":\"+994 50 210 40 40\",\"address\":null,\"taxId\":null,\"note\":null,\"farmId\":\"f1\",\"updatedAt\":\"2 answer={\"legalForm\":null,\"category\":\"Tara\",\"phone\":\"+994 50 210 40 40\",\"address\":null,\"taxId\":null,\"note\":null,\"active\":true,\"balance\":-120000,\"source\":\"USER\",\"createdAt\":\"2026-09-24T08:00:00.000Z\",\"updatedA","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200"]
+rename errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+seed after: MS-002 copied as MS-777
+Məsrəf old-name spans 1: ["Ümumi bağ xərci — Quba Bağı · qeyd: Karton qutu və etiketlər — avqust · qeyddə köhnə ad: Box Pak MMC || SPAN 124x15|12px 400 rgb(100, 116, 139)|bg rgba(0, 0, 0, 0)|border 0px rgb(100, 116, 139)|r 0px|pointer|disabled=-"]
+Məsrəf MS-777 row: Box Pak MMC (gate) · MS-777 | 15.09.2026 | Qablaşdırma | Ümumi bağ xərci — Quba Bağı · qeyd: gate after rename | veriləcək	1 200 ₼ | Ödə
+Məsrəf overflow: 1280/1280
+Məsrəf requests: ["GET /v1/balances/wages/categories?farmId=f1 200"]
+Sərmayə old-name spans 0: []
+Sərmayə overflow: 1280/1280
+Sərmayə requests: ["GET /v1/farm-settings/initial-investment?farmId=f1 200"]
+Kassa old-name spans 0: []
+Kassa overflow: 1280/1280
+Kassa (gate) names: 0
+Kassa requests: ["GET /v1/finance/payroll-today?farmId=f1 200"]

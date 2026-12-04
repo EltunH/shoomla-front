@@ -1,6 +1,6 @@
 # Inventory: finance - void blocked before the save, and «Tam qeydə bax» for every Maya line (group AM, slice AM2)
 
-Status: draft (built 2026-12-04, group AM; group gate pending)
+Status: draft (built 2026-12-04, group AM; group gate `docs/inventory/gates/am-group.md` Result: pass in round 1 (0 bug / 8 nit); nits G-5 / G-8 fixed in AMF `92368002`, G-1 / G-7 by the orchestrator, G-3 / G-4 / G-6 kept)
 Scope: group AM (`docs/process/BACKLOG-2026-12-04.md` row 48), AM2: audit M-18 finance (the void of money that came in
 whose cash is already spent is blocked BEFORE the save, `docs/AUDIT_2026-11-03.md:353`; owner answer
 `docs/OWNER_QUESTIONS_2026-11-03.md` M-18 row: «blocks before save, the kassa figure from a backend preview», AN-93) and

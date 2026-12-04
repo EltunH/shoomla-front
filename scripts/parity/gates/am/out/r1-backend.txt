@@ -1,0 +1,75 @@
+(lock wait 0 s)
+1280 today rows: ["Ümumi ödəniş qrafiki | İşçi / briqada | bu gün | 1 qeyd · qrafik: həftəlik · C. | 40 ₼"]
+1280 chips: []
+1280 void buttons: ["KS-001 əməliyyatını ləğv et"]
+1280 void dialog: ["Maliyyə qeydini ləğv et? | KS-001 · Kassa · 5 000 ₼ | Əməliyyat jurnaldan çıxır; kassa təsiri avtomatik geri qayıdır (köçürmədə hər iki kassada). | İmtina | Ləğv et","DIV 880x285|16px 400 rgb(15, 23, 42)|bg rgb(255, 255, 255)|border 0px rgb(15, 23, 42)|r 16px|auto|disabled=-"]
+1280 overflow: 1280/1280
+1280 kassa requests: ["POST /v1/auth/refresh 422 sent= answer={\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"details\":[{\"field\":\"refreshToken\",\"constraints\":[\"refreshToken should not be empty\",\"refreshToken must be a string\"]}],\"requestId\":\"94d70c11-fb5e-4f","POST /v1/auth/login 200 sent={\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true} answer={\"accessToken\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhNDViMjRjYi0zMmU1LTQwNjEtYTE3Ny0wM2E3NjJlNzlhYzYiLCJvcmdJZCI6IjNkNzdmNWZkLTk1NWItNTFmOC04MzI0LTBjNWIzZjI1NDhlYyIsInJvbGUiOiJPV05FUiIsIml","GET /v1/farm-settings?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200","GET /v1/finance/payroll-today?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200","GET /v1/farm-settings?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200","GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200","GET /v1/finance/payroll-today?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200","GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20 404","GET /v1/cash-operations/c99f2b92-6e6a-4c84-a6dc-034d43f41f68/void-check?farmId=014d4396-037e-499c-b91e-5e6270d42d20 404 answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot GET /v1/cash-operations/c99f2b92-6e6a-4c84-a6dc-034d43f41f68/void-check?farmId=014d4396-037e-499c-b91e-5e6270d42d20\",\"requestId\":\"d99f75c4-753d-46bd-b147-dcc12d86"]
+1280 kassa errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/today","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","422 GET /v1/balances/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+1280 expenses old-name spans: 0
+1280 expenses overflow: 1280/1280
+1280 expenses requests: []
+1280 expenses errors: ["404 GET /v1/finance/summary","Failed to load resource: the server responded with a status of 404 (Not Found)","422 GET /v1/finance/events","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/finance/events","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+1280 income old-name spans: 0
+1280 income overflow: 1280/1280
+1280 income requests: []
+1280 income errors: ["404 GET /v1/finance/other-income","Failed to load resource: the server responded with a status of 404 (Not Found)","422 GET /v1/finance/income-summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+1280 capex old-name spans: 0
+1280 capex overflow: 1280/1280
+1280 capex requests: ["GET /v1/farm-settings/initial-investment?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200"]
+1280 capex errors: ["404 GET /v1/finance/capex-summary","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+1280 maya old-name spans: 0
+1280 maya records: ["Yanacaq | 2 734,50 ₼ | —%","Əmək | 40 ₼ | —%","Yanacaq | 12,65 ₼ | —%","04.12.2026 · YN-007 | yanacaq sərfi | Yanacaq | — · — · — | 1,15 ₼","04.12.2026 · YN-002 | yanacaq sərfi | Yanacaq | — · — · — | 11,50 ₼"]
+1280 maya button: none
+1280 maya overflow: 1280/1280
+1280 maya requests: ["GET /v1/finance/maya/explain?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seasonId=21811918-bbe3-49e7-9059-fd86c4f77f3b&page=1&limit=100 200","GET /v1/finance/maya/explain?farmId=014d4396-037e-499c-b91e-5e6270d42d20&categoryId=fd14587d-0159-40f8-9823-c279b640bd84&seasonId=21811918-bbe3-49e7-9059-fd86c4f77f3b&page=1&limit=100 422"]
+1280 maya errors: ["404 GET /v1/finance/maya/overview","Failed to load resource: the server responded with a status of 404 (Not Found)","Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsu","Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsu","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+1280 tiles: []
+1280 lakes empty: 1
+1280 overflow: 1280/1280
+1280 land requests: ["GET /v1/lakes?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=100 200","GET /v1/irrigation/lakes?farmId=014d4396-037e-499c-b91e-5e6270d42d20 200"]
+1280 land errors: ["422 GET /v1/parcels/groups","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+1280 fuel: 2 | INPUT 240x33|12.5px 400 rgb(15, 23, 42)|bg rgb(255, 255, 255)|border 1px rgb(226, 232, 240)|r 8px|text|disabled=false
+1280 overflow: 1280/1280
+1280 settings requests: []
+1280 texnika: ["Texnika · 2"]
+1280 overflow: 1280/1280
+1280 alerts requests: ["GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seen=true 422","GET /v1/alerts?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=20 200"]
+1280 alerts errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+390 today rows: ["Ümumi ödəniş qrafiki | İşçi / briqada | bu gün | 1 qeyd · qrafik: həftəlik · C. | 40 ₼"]
+390 chips: []
+390 void buttons: ["KS-001 əməliyyatını ləğv et"]
+390 void dialog: ["Maliyyə qeydini ləğv et? | KS-001 · Kassa · 5 000 ₼ | Əməliyyat jurnaldan çıxır; kassa təsiri avtomatik geri qayıdır (köçürmədə hər iki kassada). | İmtina | Ləğv et","DIV 350x285|16px 400 rgb(15, 23, 42)|bg rgb(255, 255, 255)|border 0px rgb(15, 23, 42)|r 16px|auto|disabled=-"]
+390 overflow: 390/390
+390 kassa requests: ["GET /v1/cash-operations/c99f2b92-6e6a-4c84-a6dc-034d43f41f68/void-check?farmId=014d4396-037e-499c-b91e-5e6270d42d20 404 answer={\"code\":\"NOT_FOUND\",\"message\":\"Cannot GET /v1/cash-operations/c99f2b92-6e6a-4c84-a6dc-034d43f41f68/void-check?farmId=014d4396-037e-499c-b91e-5e6270d42d20\",\"requestId\":\"88e6e040-04fc-46ce-9e91-314b94c5"]
+390 kassa errors: ["422 GET /v1/balances/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+390 expenses old-name spans: 0
+390 expenses overflow: 390/390
+390 expenses requests: []
+390 expenses errors: ["404 GET /v1/finance/summary","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+390 income old-name spans: 0
+390 income overflow: 390/390
+390 income requests: []
+390 income errors: ["422 GET /v1/finance/income-summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+390 capex old-name spans: 0
+390 capex overflow: 390/390
+390 capex requests: []
+390 capex errors: ["404 GET /v1/finance/capex-summary","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+390 maya old-name spans: 0
+390 maya records: ["Yanacaq | 2 734,50 ₼ | —%","Əmək | 40 ₼ | —%","Yanacaq | 12,65 ₼ | —%","04.12.2026 · YN-007 | yanacaq sərfi | Yanacaq | — · — · — | 1,15 ₼","04.12.2026 · YN-002 | yanacaq sərfi | Yanacaq | — · — · — | 11,50 ₼"]
+390 maya button: none
+390 maya overflow: 390/390
+390 maya requests: ["GET /v1/finance/maya/explain?farmId=014d4396-037e-499c-b91e-5e6270d42d20&categoryId=fd14587d-0159-40f8-9823-c279b640bd84&seasonId=21811918-bbe3-49e7-9059-fd86c4f77f3b&page=1&limit=100 422"]
+390 maya errors: ["Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsu","404 GET /v1/finance/maya/overview","Failed to load resource: the server responded with a status of 404 (Not Found)","Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsu","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+390 tiles: []
+390 lakes empty: 1
+390 overflow: 390/390
+390 land requests: []
+390 land errors: ["422 GET /v1/parcels/groups","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+390 fuel: 2 | INPUT 240x33|12.5px 400 rgb(15, 23, 42)|bg rgb(255, 255, 255)|border 1px rgb(226, 232, 240)|r 8px|text|disabled=false
+390 overflow: 390/390
+390 settings requests: []
+390 texnika: ["Texnika · 2"]
+390 overflow: 390/390
+390 alerts requests: ["GET /v1/alerts/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20&seen=true 422"]
+390 alerts errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

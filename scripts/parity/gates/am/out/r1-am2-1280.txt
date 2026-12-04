@@ -1,0 +1,33 @@
+(lock wait 0 s)
+seed: today: ÖD-901 IN 30000 2026-12-04, ÖD-990 OUT 5000000 2026-12-04
+V1 dialog: DIV 880x345|16px 400 rgb(15, 23, 42)|bg rgb(255, 255, 255)|border 0px rgb(15, 23, 42)|r 16px|auto|disabled=-
+V1 callout: Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −36 260 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.
+V1 button with reason: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(203, 213, 225)|border 0px rgb(255, 255, 255)|r 9px|not-allowed|disabled=true
+V1 open after click: true
+V1 closed: true
+V1 requests: ["POST /v1/auth/refresh 401 sent= answer={\"code\":\"UNAUTHORIZED\",\"message\":\"No refresh cookie\",\"requestId\":\"mock-55e67ebe-1a44-40cb-bf02-3b1387585d79\"}","POST /v1/auth/login 200 sent={\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true} answer={\"accessToken\":\"mock-access-1a146863-174b-4e58-8746-758f818d01c5\"}","GET /v1/farm-settings?farmId=f1 200","GET /v1/farm-settings?farmId=f1 200","GET /v1/finance/payroll-today?farmId=f1 200","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200","GET /v1/finance/payroll-today?farmId=f1 200","GET /v1/payments/pay-g-in/void-check?farmId=f1 200 answer={\"block\":{\"code\":\"OVERDRAFT\",\"farmId\":\"f1\",\"balance\":-3626000,\"amount\":30000}}"]
+V1 errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+seed: retro: ÖD-901 IN 30000 2026-11-24, ÖD-990 OUT 5000000 2026-11-29, ÖD-902 IN 6000000 2026-12-04
+V2 callout: Ləğv 29.11.2026 günü Quba Bağı kassasını −36 560 ₼ qalıqla bağlayar — əvvəl həmin günə və ya ondan əvvələ pul gətirin, sonra ləğv edin.
+V2 button with reason: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(203, 213, 225)|border 0px rgb(255, 255, 255)|r 9px|not-allowed|disabled=true
+V2 closed: true
+V2 requests: ["GET /v1/payments/pay-g-in/void-check?farmId=f1 200 answer={\"block\":{\"code\":\"HARD_CAP_RETRO\",\"farmId\":\"f1\",\"day\":\"2026-11-29\",\"closing\":-3656000,\"balance\":2374000,\"amount\":30000}}"]
+seed: free: ÖD-901 IN 30000 2026-12-04
+V3 button while pending: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(203, 213, 225)|border 0px rgb(255, 255, 255)|r 9px|not-allowed|disabled=true
+V3 button after answer: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(220, 38, 38)|border 0px rgb(255, 255, 255)|r 9px|pointer|disabled=false
+V3 closed: true
+V3 requests: ["GET /v1/payments/pay-g-in/void-check?farmId=f1 200 answer={\"block\":null}"]
+V4 callout after failed check: none
+V4 button no reason: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(203, 213, 225)|border 0px rgb(255, 255, 255)|r 9px|not-allowed|disabled=true
+V4 button with reason: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(203, 213, 225)|border 0px rgb(255, 255, 255)|r 9px|pointer|disabled=false
+V4 callout after 409: Ləğv 20.11.2026 günü Quba Bağı kassasını −45 ₼ qalıqla bağlayar — əvvəl həmin günə və ya ondan əvvələ pul gətirin, sonra ləğv edin.
+V4 button after 409: BUTTON 86x39|14px 600 rgb(255, 255, 255)|bg rgb(203, 213, 225)|border 0px rgb(255, 255, 255)|r 9px|not-allowed|disabled=true
+V4 toasts: []
+V4 closed: true
+V4 requests: ["GET /v1/finance/payroll-today?farmId=f1 200"]
+V5 void buttons: ["","","",""]
+V5 dialog open: false
+V5 (no void-check expected) requests: []
+V6 KS void buttons: ["","","",""]
+V6 all void buttons: ["ÖD-901 ödənişini ləğv et","ÖD-003 ödənişini ləğv et","ÖD-002 ödənişini ləğv et","ÖD-001 ödənişini ləğv et","KS-006 əməliyyatını ləğv et","KS-005 əməliyyatını ləğv et","KS-004 əməliyyatını ləğv et","KS-001 əməliyyatını ləğv et"]
+V6 requests: []

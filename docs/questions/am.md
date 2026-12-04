@@ -22,8 +22,10 @@ Mənbələrin cavab verdiyi və sual olmayanlar (qərar kimi tətbiq olunur):
   işə düşür (AM5-2).
 - Gölün «Doluluq» faizi: göl hərəkətləri qurulmur (Q590, IQ-1 default), kartda həmişə «ölçü yoxdur» və boş zolaq (AM4-6).
 - `fuel_recount_due` siqnalı: app-də yanacaq alışının ləğvi yoxdur (TX7-45 n-a), ona görə bu hal yarana bilmir (AM5-15 n-a).
-- Kassa qrafik çipinə kim klikləyə bilər: prototipdə Mühasib də dəyişir (canlı K4), app-də yalnız günəmuzd kateqoriyasını
-  yazan rollar (backend `@Requires(WORKER_CATEGORIES, UPDATE)`, oxuyan rola yazı düyməsi yoxdur qaydası Q161 b / Q393 a).
+- Kassa qrafik çipinə kim klikləyə bilər: prototipdə Mühasib də dəyişir (canlı K4), app-də yalnız Sahib (backend
+  `writesPaySchedules` = `PAY_SCHEDULES` UPDATE, `grant-rules.ts:66` `ownerOnly`, `worker-category.service.ts:222-225`;
+  oxuyan rola yazı düyməsi yoxdur qaydası Q161 b / Q393 a). Düzəliş: AM gate G-1 (əvvəl «kateqoriyanı yazan rollar»
+  yazılmışdı).
 
 ### Q707 - Kassa «Verəcək» sətrindəki ödəniş qrafiki çipi backend-in kateqoriya qrafikinə necə bağlansın
 

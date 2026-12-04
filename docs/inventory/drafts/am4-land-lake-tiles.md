@@ -1,6 +1,6 @@
 # Inventory: Bağlar & Torpaq - «Göllər & Suvarma» lake tiles (group AM, slice AM4)
 
-Status: draft (built 2026-12-04, group AM; group gate pending)
+Status: draft (built 2026-12-04, group AM; group gate `docs/inventory/gates/am-group.md` Result: pass in round 1 (0 bug / 8 nit); nits G-5 / G-8 fixed in AMF `92368002`, G-1 / G-7 by the orchestrator, G-3 / G-4 / G-6 kept)
 Scope: group AM (`docs/process/BACKLOG-2026-12-04.md` row 48), AM4: audit LND-32 (`docs/AUDIT_2026-11-03.md:403`: the lakes
 card shows name chips instead of the prototype tiles with status, fill bar, «Mənbə», «Suvarır»), open in
 `docs/inventory/drafts/A4-open-2026-11-19.md:108` «after irrigation»; the Suvarma module is built now (group IR, Module

@@ -1,0 +1,17 @@
+(lock wait 0 s)
+supplier pty-s-03: Box Pak MMC
+rename through the registry form FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+rename requests: ["POST /v1/auth/refresh 401 sent= answer={\"code\":\"UNAUTHORIZED\",\"message\":\"No refresh cookie\",\"requestId\":\"mock-84384ac7-601d-44ff-bd4b-6dd73c4e1106\"}","POST /v1/auth/login 200 sent={\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true} answer={\"accessToken\":\"mock-access-73a13d39-a88e-4d2f-91bf-594d6ca8f5b0\"}","GET /v1/farm-settings?farmId=f1 200","GET /v1/farm-settings?farmId=f1 200","GET /v1/finance/payroll-today?farmId=f1 200","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200"]
+rename errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+seed after: MS-002 copied as MS-777
+Məsrəf old-name spans 0: []
+Məsrəf MS-777 row: Box Pak MMC · MS-777 | 15.09.2026 | Qablaşdırma | Ümumi bağ xərci — Quba Bağı · qeyd: gate after rename | veriləcək	1 200 ₼ | Ödə
+Məsrəf overflow: 390/390
+Məsrəf requests: ["GET /v1/farm-settings?farmId=f1 200","GET /v1/balances/wages/categories?farmId=f1 200"]
+Sərmayə old-name spans 0: []
+Sərmayə overflow: 390/390
+Sərmayə requests: ["GET /v1/farm-settings/initial-investment?farmId=f1 200"]
+Kassa old-name spans 0: []
+Kassa overflow: 390/390
+Kassa (gate) names: 0
+Kassa requests: ["GET /v1/finance/payroll-today?farmId=f1 200"]

@@ -1,6 +1,6 @@
 # Inventory: Texnika leftovers - fuel count tolerance setting and the six Texnika alert kinds from the mock's data (group AM, slice AM5)
 
-Status: draft (built 2026-12-04, group AM; group gate pending)
+Status: draft (built 2026-12-04, group AM; group gate `docs/inventory/gates/am-group.md` Result: pass in round 1 (0 bug / 8 nit); nits G-5 / G-8 fixed in AMF `92368002`, G-1 / G-7 by the orchestrator, G-3 / G-4 / G-6 kept)
 Scope: group AM, AM5: the two Texnika leftovers named by `docs/process/BACKLOG-2026-12-04.md` row 47, now that group TX has
 built the machinery and fuel mocks: (1) «Yanacaq sayım toleransı (%)» in Reyestr › Tənzimləmələr, held «tezliklə» until
 Texnika had a reader (Q339 b, `src/features/registry/components/SettingsView.tsx:378-383`); (2) the six Texnika alert kinds

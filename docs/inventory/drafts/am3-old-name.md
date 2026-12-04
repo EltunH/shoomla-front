@@ -1,6 +1,6 @@
 # Inventory: finance lists - «qeyddə köhnə ad» after a registry rename (group AM, slice AM3)
 
-Status: draft (built 2026-12-04, group AM; group gate pending)
+Status: draft (built 2026-12-04, group AM; group gate `docs/inventory/gates/am-group.md` Result: pass in round 1 (0 bug / 8 nit); nits G-5 / G-8 fixed in AMF `92368002`, G-1 / G-7 by the orchestrator, G-3 / G-4 / G-6 kept)
 Scope: group AM (`docs/process/BACKLOG-2026-12-04.md` row 48), AM3: audit F-7 (`docs/AUDIT_2026-11-03.md:451`: no «qeyddə
 köhnə ad: X» for a renamed party / product; P:8224, P:8228, P:8202), open in `docs/inventory/drafts/A4-open-2026-11-19.md:132`
 (grep `köhnə ad` in `src/features/finance`: 0, re-run today: 0). A record keeps the name it was written with (paper-book

@@ -1,6 +1,6 @@
 # Inventory: Kassa & Balanslar - salary months in the due row and the crew pay schedule chip (group AM, slice AM1)
 
-Status: draft (built 2026-12-04, group AM; group gate pending)
+Status: draft (built 2026-12-04, group AM; group gate `docs/inventory/gates/am-group.md` Result: pass in round 1 (0 bug / 8 nit); nits G-5 / G-8 fixed in AMF `92368002`, G-1 / G-7 by the orchestrator, G-3 / G-4 / G-6 kept)
 Scope: group AM («audit rows the mock can carry», `docs/process/BACKLOG-2026-12-04.md` row 48), AM1: audit F-3 (the
 «Verəcəyik — bu gün» row of a monthly employee names the unpaid months «2 ay maaş (Avq, Sen)») and F-4 (the crew pay
 schedule: the label «qrafik: …» in the «Bu gün» crew row and the chip in «Verəcək — kənar» that cycles həftəlik → 2

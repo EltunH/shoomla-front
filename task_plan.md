@@ -1128,13 +1128,16 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 
 - Inventories AM1 .. AM5 (`docs/inventory/drafts/am1..am5-*.md`) and questions `docs/questions/am.md` Q707 .. Q708.
   Status: complete (`381daf4f`)
-- AM1 Kassa: F-3 salary months on the employee row, F-4 crew pay schedule chip (Q707 Default a). Status: pending
-- AM2 M-18 void pre-save block (OVERDRAFT / HARD_CAP_RETRO), Y-8 «Tam qeydə bax» by source (Q708 Default a). Status: pending
-- AM3 F-7 «qeyddə köhnə ad». Status: pending
-- AM4 LND-32 lake tiles. Status: pending
+- AM1 Kassa: F-3 salary months on the employee row, F-4 crew pay schedule chip (Q707 Default a). Status: built
+  2026-12-04 (`3a846bb1` budget, `f69fa28d`)
+- AM2 M-18 void pre-save block (OVERDRAFT / HARD_CAP_RETRO), Y-8 «Tam qeydə bax» by source (Q708 Default a). Status:
+  built 2026-12-04 (`0e1195a6` budget, `dbcc72d0`)
+- AM3 F-7 «qeyddə köhnə ad». Status: built 2026-12-04 (`e3bac15c` budget, `3567fdd6`)
+- AM4 LND-32 lake tiles. Status: built 2026-12-04 (`49e07fe1` budget, `7d8e9e9e`)
 - AM5 fuel tolerance setting (Q339 b now buildable) + the Texnika alert kinds from the mock data
-  (`fuel_recount_due` n-a). Status: pending
-- Group gate, push, wiki ingest; backend requests (BR-148+) into document 2. Status: pending
+  (`fuel_recount_due` n-a). Status: built 2026-12-04 (`545d4c5a` budget, `db8560f7`)
+- Group gate `docs/inventory/gates/am-group.md` round 1 pass (0 bug / 8 nit); AMF `92368002` (G-5, G-8). Status: gate
+  passed 2026-12-04; push, wiki ingest, backend document 2 Part P (BR-148 .. BR-152) next
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 

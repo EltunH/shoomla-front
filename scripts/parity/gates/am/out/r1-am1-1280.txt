@@ -1,0 +1,20 @@
+(lock wait 0 s)
+seed: party missing, events 20
+K1 today rows: ["Oktyabr 2026 maaşları · 2 işçi | Maaş · təsdiq gözləyir | gecikib 33 gün | hesaba düşməyib — əvvəl təsdiq | 1 600 ₼ | Təsdiqlə","Noyabr 2026 maaşları · 2 işçi | Maaş · təsdiq gözləyir | gecikib 3 gün | hesaba düşməyib — əvvəl təsdiq | 1 600 ₼ | Təsdiqlə","Ümumi ödəniş qrafiki | İşçi / briqada | gecikib 63 gün | 9 qeyd · qrafik: həftəlik · C. | 535 ₼","Qonaqkənddən | İşçi / briqada | gecikib 46 gün | 2 qeyd · qrafik: həftə: B.e, C. | 100 ₼ | Ödə","AgroKimya MMC | Təchizatçı | gecikib 19 gün | 1 qeyd · cəmi borc 6 390 ₼ | 250 ₼ | Ödə"]
+K1 overflow: 1280/1280
+K1 requests: ["POST /v1/auth/refresh 401 sent= answer={\"code\":\"UNAUTHORIZED\",\"message\":\"No refresh cookie\",\"requestId\":\"mock-ec74c188-5479-4848-8f19-df671763c27a\"}","POST /v1/auth/login 200 sent={\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true} answer={\"accessToken\":\"mock-access-0a1d13ce-00b2-46ae-9020-4dc0053624d5\"}","GET /v1/farm-settings?farmId=f1 200","GET /v1/farm-settings?farmId=f1 200","GET /v1/finance/payroll-today?farmId=f1 200","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200","GET /v1/finance/payroll-today?farmId=f1 200"]
+K1 errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+K2 chips: ["BUTTON|həftəlik · C. · növbəti 04.12.2026|pointer|Həmyəlidən gələnlər","BUTTON|həftə: B.e, C. · növbəti 04.12.2026|pointer|Qonaqkənddən","BUTTON|həftəlik · C. · növbəti 04.12.2026|pointer|Alətli işçi"]
+K2 chip style: BUTTON 186x19|10.5px 700 rgb(146, 64, 14)|bg rgb(255, 251, 235)|border 1px rgb(253, 230, 138)|r 3.35544e+07px|pointer|disabled=false
+K2 requests: ["GET /v1/balances/wages/categories?farmId=f1 200"]
+K3 focus: BUTTON|solid|none
+K3 enter: həftəlik · C. · növbəti 04.12.2026 -> 2 həftəlik · C. · növbəti 04.12.2026 | ["✓Həmyəlidən gələnlər — qrafik: 2 həftəlik×"]
+K3 enter requests: ["PUT /v1/worker-categories/wc-f1-hemyeli/pay-period 200 sent={\"farmId\":\"f1\",\"period\":\"BIWEEKLY\"} answer={\"id\":\"wc-f1-hemyeli\",\"farmId\":\"f1\",\"period\":\"BIWEEKLY\"}","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200","GET /v1/balances/wages/categories?farmId=f1 200"]
+K4 dbl: 2 həftəlik · C. · növbəti 04.12.2026 -> aylıq · ay sonu · növbəti 31.12.2026
+K4 dbl (count PUTs) requests: ["PUT /v1/worker-categories/wc-f1-hemyeli/pay-period 200 sent={\"farmId\":\"f1\",\"period\":\"MONTHLY\"} answer={\"id\":\"wc-f1-hemyeli\",\"farmId\":\"f1\",\"period\":\"MONTHLY\"}","GET /v1/alerts/summary?farmId=f1&belowNormDays=7 200","GET /v1/balances/wages/categories?farmId=f1 200"]
+K5 after 500: aylıq · ay sonu · növbəti 31.12.2026 -> aylıq · ay sonu · növbəti 31.12.2026 | ["!Xəta baş verdi. Yenidən cəhd edin.×"] | BUTTON 198x19|10.5px 700 rgb(146, 64, 14)|bg rgb(255, 251, 235)|border 1px rgb(253, 230, 138)|r 3.35544e+07px|pointer|disabled=false
+K5 after 403: aylıq · ay sonu · növbəti 31.12.2026 -> aylıq · ay sonu · növbəti 31.12.2026 | ["!Bu əməliyyat üçün icazəniz yoxdur.×"] | BUTTON 198x19|10.5px 700 rgb(146, 64, 14)|bg rgb(255, 251, 235)|border 1px rgb(253, 230, 138)|r 3.35544e+07px|pointer|disabled=false
+K5 requests: ["GET /v1/balances/wages/categories?farmId=f1 200","GET /v1/balances/wages/categories?farmId=f1 200"]
+K6 today rows: []
+K6 overflow: 1280/1280
+K6 requests: []

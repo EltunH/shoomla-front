@@ -337,6 +337,15 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     «Texnika · 1»); 15 built / 1 n-a; 20 tests, 11 red (9 T1 guards); full vitest 4988 + 1 stale AM4 pin (contractBW8e4
     E4-3) fixed and re-run alone; live mock 1280 / 390, real tolerance 2 -> 3 -> 2. No rule break. Next: e2e by hand,
     AM gate round 1 (brief `scripts/parity/gates/am/BRIEF.md`).
+    e2e by hand 42 / 42. AM gate round 1 (worker-medium, ~29 min): PASS, 0 bug / 0 risk / 8 nit
+    (`docs/inventory/gates/am-group.md`). G-1 am.md decided line (Owner only) and G-7 stale SignalStrip comment fixed by
+    me; G-5 farm settings `onSettled` waits for every refetch (older than AM) and G-8 carry «Tam qeydə bax» disabled
+    without a reason -> fix slice AMF running; G-3 (mock day walk after today), G-4 (pill re-measure), G-6 (rounded norm)
+    kept as reported. Gate reached the employee months row and all Maya sources live.
+    AMF `92368002`: G-5 farm settings `onSettled` awaits only its own detail / full reads (NTF pattern; toast ~107 ms vs
+    held read ~3 s), G-8 disabled «Tam qeydə bax» gets a reason title (carry / material / event); 5 tests (AMF-4 guard);
+    full vitest 4993 + 1 fail `ag6AgronomyWorkEval` T3b (green alone; not called a flake: if the push run fails it again,
+    a deterministic reproducer first, L-20261204-1). App 803.1 / 803.1 KB. AM inventories closed. Next: push.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
