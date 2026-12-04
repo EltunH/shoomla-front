@@ -170,7 +170,7 @@ filledOn`, replant / fill; MSW with R-07a, R-07a-checks warnings, reopen of the 
 
 ## Phase 14 - Field work module (Saha işləri)
 
-Status: complete for iteration 1 (14a-14d, 2026-10-27); iteration 2 pending
+Status: complete for iteration 1 (14a-14d, 2026-10-27); iteration 2 = Phase 15, complete 2026-10-29
 
 Recommended 2026-10-27 (owner asked for a recommendation): field work is the source of harvest facts that feed the
 maya, the season close checks and the plantings KPIs; backend is on `main` (SESSION-STATE:45). Sources: prototype view,
@@ -1015,18 +1015,18 @@ to backend document 2 (option C). Group name LG (the AU prefix is the older shel
   P:446-480, logic P:10120-10200, bindings P:17143-17152; backend `Shoomla Backend/src/modules/audit/`). Status: complete (`wiki/prototype/Audit Logic.md`; gate `lg-group.md` round 2 pass `8c8c5213`)
 - Slices LG1.. cut from the map. Status: complete (LG1 `5724c829`, LG2 `aebefe18`, LG3 `630a4759`, LG4 `977e3a19`)
 - LG1 route, roles, page head, filter bar (static), count, empty / failed states, shared `/v1/audit` mock
-  (`docs/inventory/drafts/lg1-audit-shell.md`). Status: built 2026-12-03, group gate pending (1d65d72d budget, 5724c829)
+  (`docs/inventory/drafts/lg1-audit-shell.md`). Status: built 2026-12-03, group gate passed (`lg-group.md` round 2 `8c8c5213`) (1d65d72d budget, 5724c829)
 - LG2 journal table: heads and sort (`sort` / `dir`, Q682 a, BR-120), cells, code words (Q683 a), badge, change line,
   «Bax», detail shell, 390 layout (`docs/inventory/drafts/lg2-audit-table.md`). Status: built 2026-12-03, group gate
-  pending (bf4853da budget, aebefe18)
+  passed (`lg-group.md` round 2 `8c8c5213`) (bf4853da budget, aebefe18)
 - LG3 search (`q` from three letters or digits, hint, Q676 a, AN-351 / BR-123), date range, «Aralıq tərsdir»,
   «× Təmizlə», paging «Daha {n} göstər ({rest} qalıb)» with the rows asked for kept
-  (`docs/inventory/drafts/lg3-audit-filters-paging.md`). Status: built 2026-12-03, group gate pending (348eb433 budget,
+  (`docs/inventory/drafts/lg3-audit-filters-paging.md`). Status: built 2026-12-03, group gate passed (`lg-group.md` round 2 `8c8c5213`) (348eb433 budget,
   630a4759)
 - LG4 detail modal «Audit qeydinin təfsilatı» (fields, worded parts, 880 / one column, only ×, focus back on «Bax»,
   Q679 a) and the «Audit jurnalı» export (journal readers + money, the page's filter, own row; AN-174 / BR-124,
   AN-352 / BR-125, AN-353) (`docs/inventory/drafts/lg4-audit-detail-export.md`). Status: built 2026-12-03, group gate
-  pending (1863a52f budget, 977e3a19, 2f1c5f91)
+  passed (`lg-group.md` round 2 `8c8c5213`) (1863a52f budget, 977e3a19, 2f1c5f91)
 - Inventories, questions, build, group gate, push, wiki ingest. Status: built; gate round 1 fail (0 bug / 2 risk / 3 nit
   / 1 q), fixes `705c47ed`, `7c58debb`, `daaef18d`, test fix `5b70ca10`; round 2 2026-12-04 00:44-00:53 pass (4 nits →
   LGF4, G-6 = Q685 for the owner); push and wiki ingest done (wiki `90ad175b`; push 3 `955ad008..51c88c7a`)
@@ -1072,18 +1072,18 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
 - Inventories AG1 .. AG6 (`docs/inventory/drafts/ag1..ag6-*.md`). Status: complete (`e84f75a7`, `7357a79e`)
 - Questions `docs/questions/ag.md` Q686 .. Q700. Status: filed (build on Default)
 - AG1 route, nav, roles, head, empty state, list fetch, the shared `/v1/agro-tasks` mock. Status: built 2026-12-04,
-  group gate pending (`2c5eb3bd` budget, the `feat(agronomy): AG1 …` commit after it)
+  group gate closed (`ag-group.closeout.md` `0aacb2f6`) (`2c5eb3bd` budget, `542a062b`)
 - AG2 cards (chips, meta, structured lines, late line, text, links, fact, result, evaluation block, buttons, closed
-  line, order). Status: built 2026-12-04, group gate pending (the `chore(budget): … AG2` commit and the
-  `feat(agronomy): AG2 …` commit after it)
-- AG3 search and the observation feed. Status: built 2026-12-04, group gate pending (`64e7fc3d` budget and the
-  `feat(agronomy): AG3 …` commit after it)
-- AG4 «Yeni tövsiyə» fields. Status: built 2026-12-04, group gate pending (`6e7d36e8` budget and the
-  `feat(agronomy): AG4 …` commit after it)
-- AG5 validation, save, «Görülüb». Status: built 2026-12-04, group gate pending (`c6919263` budget and the
-  `feat(agronomy): AG5 …` commit after it)
-- AG6 «İş qeydinə çevir» and evaluation. Status: built 2026-12-04, group gate pending (`ffba60f6` budget and the
-  `feat(agronomy): AG6 …` commit after it)
+  line, order). Status: built 2026-12-04, group gate closed (`ag-group.closeout.md` `0aacb2f6`) (`473471b7`
+  budget, `d1cf783d`)
+- AG3 search and the observation feed. Status: built 2026-12-04, group gate closed (`0aacb2f6`) (`64e7fc3d` budget,
+  `153d42b4`)
+- AG4 «Yeni tövsiyə» fields. Status: built 2026-12-04, group gate closed (`0aacb2f6`) (`6e7d36e8` budget,
+  `0e7f51b1`)
+- AG5 validation, save, «Görülüb». Status: built 2026-12-04, group gate closed (`0aacb2f6`) (`c6919263` budget,
+  `9531cb52`)
+- AG6 «İş qeydinə çevir» and evaluation. Status: built 2026-12-04, group gate closed (`0aacb2f6`) (`ffba60f6` budget,
+  `d266ed50`)
 - Group gate `docs/inventory/gates/ag-group.md`: round 1 fail (G-1 bug, G-2 risk, G-7 fixed `60755611`), round 2
   fail (R2-1 risk, R2-2 nit), closeout `ag-group.closeout.md` Result: closed (`0aacb2f6`). Status: complete 2026-12-04
 - Backend document 2 Part M Agronomy `2814eb61`. Status: written; backend-developer read done (`ea623c50`, 25 findings, 23 fixed; open R-9, R-24)
@@ -1108,18 +1108,17 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - TX0 maps `wiki/prototype/Machinery Logic.md`, `Machinery Fuel Logic.md`. Status: complete (`98827076`)
 - Inventories TX1 .. TX8 (`docs/inventory/drafts/tx1..tx8-*.md`). Status: complete (`2bea94dc`, `786a0325`)
 - Questions `docs/questions/tx.md` Q704 .. Q705. Status: filed (build on Default)
-- TX1 page, tabs, roles, list, shared `/v1/machines*` mock. Status: built 2026-12-04, group gate pending (`4000ecff`
-  budget, `36324745`)
-- TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: built 2026-12-04, group gate pending (`3d4cda60` budget,
-  code commit after it)
-- TX3 «İş tarixçəsi». Status: built 2026-12-04, group gate pending (`5a21f84c` budget, code commit after it)
-- TX4 add / edit modal. Status: built 2026-12-04, group gate pending (`54b9508b` budget, code commit after it)
-- TX5 service and delete. Status: built 2026-12-04, group gate pending (`e06e6056` budget, code commit after it)
-- TX6 fuel tab layout, fuel mock. Status: built 2026-12-04, group gate pending (`0a46a919` budget, code commit after it)
-- TX7 tank create / edit / delete, purchase. Status: built 2026-12-04, group gate pending (budget and code commits on
-  `feat/finance-17i` after `814a018e`; AN-375 / BR-146)
+- TX1 page, tabs, roles, list, shared `/v1/machines*` mock. Status: built 2026-12-04, group gate passed (`tx-group.md` round 2 `184b4737`)
+  (`4000ecff` budget, `36324745`)
+- TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: built 2026-12-04, group gate passed (`184b4737`) (`3d4cda60` budget,
+  `e89a9092`)
+- TX3 «İş tarixçəsi». Status: built 2026-12-04, group gate passed (`184b4737`) (`5a21f84c` budget, `6629902b`)
+- TX4 add / edit modal. Status: built 2026-12-04, group gate passed (`184b4737`) (`54b9508b` budget, `51394120`)
+- TX5 service and delete. Status: built 2026-12-04, group gate passed (`184b4737`) (`e06e6056` budget, `bbd6458d`)
+- TX6 fuel tab layout, fuel mock. Status: built 2026-12-04, group gate passed (`184b4737`) (`0a46a919` budget, `814a018e`)
+- TX7 tank create / edit / delete, purchase. Status: built 2026-12-04, group gate passed (`184b4737`) (`16793a5b`; AN-375 / BR-146)
 - TX8 issue, count, return (+ TX6 leftovers: kvartal label with its product, direct issue on the machine card). Status:
-  built 2026-12-04, group gate pending (budget and code commits on `feat/finance-17i` after `16793a5b`; AN-376 / BR-147)
+  built 2026-12-04, group gate passed (`184b4737`) (`bd0effcf`; AN-376 / BR-147)
 - Group gate `docs/inventory/gates/tx-group.md`: round 1 fail (2 bug / 5 nit, ~15 min), fixes TXF `0814db92` (budget
   `71c6f473`), round 2 pass (~12 min); nits G-3 (SearchSelect Tab -> own slice), G-5, G-6 left as reported. Backend
   document 2 Part N `513dbcac`. Status: complete 2026-12-04 (push `2bea94dc..184b4737`, wiki `67a3f864`, `91ee0d27`)
@@ -1136,8 +1135,9 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - AM4 LND-32 lake tiles. Status: built 2026-12-04 (`49e07fe1` budget, `7d8e9e9e`)
 - AM5 fuel tolerance setting (Q339 b now buildable) + the Texnika alert kinds from the mock data
   (`fuel_recount_due` n-a). Status: built 2026-12-04 (`545d4c5a` budget, `db8560f7`)
-- Group gate `docs/inventory/gates/am-group.md` round 1 pass (0 bug / 8 nit); AMF `92368002` (G-5, G-8). Status: gate
-  passed 2026-12-04; push, wiki ingest, backend document 2 Part P (BR-148 .. BR-152) next
+- Group gate `docs/inventory/gates/am-group.md` round 1 pass (0 bug / 8 nit); AMF `92368002` (G-5, G-8). Status: complete
+  2026-12-04 (gate passed; push `712c405c..87445387`, backend document 2 Part P `242115b1`, wiki `3d808729`, docs push
+  `242115b1..eb944d9f`)
 
 ## Phase CF - shared ConfirmDialog frame (audit F2-05, backlog row 49, 2026-12-05)
 

@@ -4659,7 +4659,9 @@ Tam mətn qrup fayllarındadır (cavab orada yazılır):
   («Təchizatçısız» sətrinin yeri, a), Q684 («Bütün bağlar»da bir sətir və ya hər bağa bir sətir? Default a, Tövsiyəm b).
   Built: hamısı a (FF1).
 - `docs/questions/lg.md`: Q676 .. Q683 (Audit jurnalı: axtarış, süzgəclər, bağ seçimi, modalın bağlanması, səhifələmə,
-  dəyişiklik mətni, sıralama, modul adları). Built: hələ qurulmayıb (LG qrupu).
+  dəyişiklik mətni, sıralama, modul adları). Built: Q676, Q678 .. Q683 a ilə qurulub (LG1 `5724c829`, LG2 `aebefe18`,
+  LG3 `630a4759`, LG4 `977e3a19`; gate `lg-group.md` round 2 keçdi `8c8c5213`); Q677-nin «Built:» sətri `lg.md`-də «-»
+  qalıb; hər sualın «Built:» sətri `docs/questions/lg.md`-dədir.
 
 ### Q685 - Audit: real backend-də sıralama xətasından sonra başlıqlar itir
 
