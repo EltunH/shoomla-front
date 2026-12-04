@@ -128,8 +128,8 @@ Sources: PW `concepts/Season Model.md`, `concepts/Cost Price.md`, `concepts/Land
 | Müşahidə / skautinq | observation / scouting | Task whose outcome is a note; feeds the agronomist's observation feed. | Plan drawer observation note; Aqronomluq feed. |
 | Fertiqasiya | fertigation | Not its own task type: Suvarma + «suya material qatılıb» switch. | Plan drawer parcel line. |
 | Davamiyyət tabeli | attendance sheet | Monthly report layer (R-32): staff by name, day workers by category + gender; no effect on maya. Daily record PENDING → CONFIRMED by the Sahib. | Field work tab «Davamiyyət tabeli» (15a). |
-| Motor-saat | motor-hour | Machinery working hour; counter = base hours + Σ hours on completed lines; basis of hourly driver pay and service due. | Texnika (not built), field work 15e. |
-| Özügedən / Aqreqat | self-propelled / implement | Machinery kinds: tractor and the implement attached to it. | Texnika (not built). |
+| Motor-saat | motor-hour | Machinery working hour; counter = base hours + Σ hours on completed lines; basis of hourly driver pay and service due. | [[Machinery]] card (TX2), field work 15e. |
+| Özügedən / Aqreqat | self-propelled / implement | Machinery kinds: tractor and the implement attached to it. | [[Machinery]] (TX1 .. TX5; fuel only to self-propelled). |
 
 Sources: PW `concepts/Field Work and Brigadier.md`, `modules/Field Work.md`, `Glossary.md` (11.10 additions);
 PW `Backend Handoff.md` §2 R-09, R-18, R-26, R-27, R-32, R-36, R-38, R-39; BM `3.00-evrensel-qaydalar.md` §3.0.5;

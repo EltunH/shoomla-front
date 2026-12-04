@@ -191,5 +191,5 @@ work entries (BR-143). Document 2 is not sent yet.
 
 `scripts/parity/tx/` (`MAP-BRIEF.md`, `INVENTORY-BRIEF.md`, `BUILD-BRIEF.md`, `tx-lib.mjs`, `tx0-machinery-proto.mjs`,
 `tx0-backend-probe.mjs`, per slice `tx<n>-*-proto.mjs` / `-app.mjs`, `txf-app.mjs`, `txf-return-proto.mjs`; outputs
-`out/`); gate `scripts/parity/gates/tx/` (`BRIEF.md`, outputs `out/r1-*.txt`, `out/r2-*.txt`). The gate report names
-`r1-gate.mjs` / `r2-gate.mjs`; they are not in that folder at ingest time (not verified where they live).
+`out/`); gate `scripts/parity/gates/tx/` (`BRIEF.md`, `r1-gate.mjs`, `r2-gate.mjs`, outputs `out/r1-*.txt`,
+`out/r2-*.txt`).
