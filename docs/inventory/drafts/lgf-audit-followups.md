@@ -1,6 +1,7 @@
 # Inventory: audit follow-ups from backend document 2 and the LG gate round 2 nits (group LGF, slices LGF1 .. LGF4)
 
-Status: draft (built 2026-12-04, group LGF; group gate round 1 fail, round 1 fixes built, round 2 pending)
+Status: draft (built 2026-12-04, group LGF; group gate `docs/inventory/gates/lgf-mx-group.md` closed 2026-12-04 by round 2
+and `docs/inventory/gates/lgf-mx-group.closeout.md`)
 Gate: docs/inventory/gates/lgf-mx-group.md
 Scope: `task_plan.md` «Phase LGF». The frontend changes backend document 2 (`docs/backend/DOC2-2026-12.md` «Open points»,
 lines 573-582; items BR-119 :151-182, BR-121 :242-293, BR-123 :184-240, BR-124 :370-466, BR-125 :328-368) assumes, and
@@ -108,6 +109,9 @@ Only the mock serves it. The mock keeps the one `finance` module code (BR-121 is
 | type «Gözləyir» (real backend)                                    | `q=Gözləyir` alone (no `qField` / `qValue`)                                                                  | decision, G-3           |
 | type «3.12.2026» / «3.12.2026 9:05»                               | that day / that minute (one-digit day, month, hour taken), not the month «12.2026» inside it                 | gate LGF + MX G-6       |
 | type «2026» / «12.2026x» / «123.12.2026»                          | no `qFrom` / `qTo` (the whole text must be the date)                                                         | gate LGF + MX G-6       |
+| money off on f1: type «Məbləğ» / an amount of an f1 row (mock)    | no f1 row found by `qField=amount` or by its hidden amount; found = shown (the row is matched as masked)     | gate LGF + MX R2-1      |
+| money off on f1 only: «Audit jurnalı» file / preview (mock)       | the file shows no amount of an f1 row, as the table; preview count = list count for the same keys            | gate LGF + MX R2-2      |
+| money off on every held farm: the export drawer                   | no «Audit jurnalı» type; a direct file request 403 `FORBIDDEN_SCOPE`                                         | gate LGF + MX R2-2      |
 
 ## Tests to write first (red before the code)
 

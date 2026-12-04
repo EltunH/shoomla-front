@@ -1,0 +1,7 @@
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (5 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)

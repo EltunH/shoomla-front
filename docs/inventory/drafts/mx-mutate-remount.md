@@ -1,6 +1,7 @@
 # Inventory: mutation callbacks lost on remount (group MX)
 
-Status: draft (built 2026-12-04, group MX; group gate round 1 fail, round 1 fixes built, round 2 pending)
+Status: draft (built 2026-12-04, group MX; group gate `docs/inventory/gates/lgf-mx-group.md` closed 2026-12-04 by round 2
+and `docs/inventory/gates/lgf-mx-group.closeout.md`)
 Scope: `task_plan.md` «Phase MX»; findings `scripts/parity/mx/FINDINGS.md` (5 high + 1 medium). No new prototype
 element: each row is an existing control whose answer (toast, close, navigate) hung on `mutate(vars, { onSuccess })`
 callbacks. TanStack Query runs those only while the calling observer still has listeners; the hook's `onSettled`

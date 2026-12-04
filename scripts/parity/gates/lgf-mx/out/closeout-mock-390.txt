@@ -1,0 +1,56 @@
+(lock wait 0 s)
+390 Sahib no search: {"list":129,"chip":"129 / 129 qeyd","tableRows":129,"tableFinanceWithMoney":"24 of 26"}
+390 Sahib SR-002 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Sahib SR-001 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Sahib file, no search: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 129 sətir","preview":{"status":200,"rowCount":129,"keys":"type=audit"},"fileRows":129,"fileFinanceWithMoney":24,"fileFinance":26}
+390 Sahib «Məbləğ»: {"sent":"200 q=Məbləğ&qField=amount","total":24,"chip":"24 / 130 qeyd","foundRows":24,"foundWithoutIt":0,"shownBeforeSearch":24}
+390 Sahib «1800»: {"sent":"200 q=1800","total":2,"chip":"2 / 130 qeyd","foundRows":2,"foundWithoutIt":0}
+390 Sahib file «1800»: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 2 sətir","preview":{"status":200,"rowCount":2,"keys":"type=audit&q=1800"},"fileRows":2,"fileFinanceWithMoney":2,"fileFinance":2}
+390 Sahib «3500»: {"sent":"200 q=3500","total":1,"chip":"1 / 131 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Sahib «18124»: {"sent":"200 q=18124","total":1,"chip":"1 / 131 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Sahib direct file request: 200  rows 131 amounts 24
+390 Sahib width / bad / console: {"width":390,"bad":["401 POST /v1/auth/refresh"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]}
+390 Menecer no search: {"list":128,"chip":"128 / 128 qeyd","tableRows":128,"tableFinanceWithMoney":"24 of 26"}
+390 Menecer SR-002 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Menecer SR-001 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Menecer file, no search: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 128 sətir","preview":{"status":200,"rowCount":128,"keys":"type=audit"},"fileRows":128,"fileFinanceWithMoney":24,"fileFinance":26}
+390 Menecer «Məbləğ»: {"sent":"200 q=Məbləğ&qField=amount","total":24,"chip":"24 / 129 qeyd","foundRows":24,"foundWithoutIt":0,"shownBeforeSearch":24}
+390 Menecer «1800»: {"sent":"200 q=1800","total":2,"chip":"2 / 129 qeyd","foundRows":2,"foundWithoutIt":0}
+390 Menecer file «1800»: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 2 sətir","preview":{"status":200,"rowCount":2,"keys":"type=audit&q=1800"},"fileRows":2,"fileFinanceWithMoney":2,"fileFinance":2}
+390 Menecer «3500»: {"sent":"200 q=3500","total":1,"chip":"1 / 130 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Menecer «18124»: {"sent":"200 q=18124","total":1,"chip":"1 / 130 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Menecer direct file request: 200  rows 130 amounts 24
+390 Menecer width / bad / console: {"width":390,"bad":["401 POST /v1/auth/refresh"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]}
+390 Muhasib money on no search: {"list":57,"chip":"57 / 57 qeyd","tableRows":57,"tableFinanceWithMoney":"24 of 26"}
+390 Muhasib money on SR-002 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Muhasib money on SR-001 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Muhasib money on file, no search: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 57 sətir","preview":{"status":200,"rowCount":57,"keys":"type=audit"},"fileRows":57,"fileFinanceWithMoney":24,"fileFinance":26}
+390 Muhasib money on «Məbləğ»: {"sent":"200 q=Məbləğ&qField=amount","total":24,"chip":"24 / 57 qeyd","foundRows":24,"foundWithoutIt":0,"shownBeforeSearch":24}
+390 Muhasib money on «1800»: {"sent":"200 q=1800","total":2,"chip":"2 / 57 qeyd","foundRows":2,"foundWithoutIt":0}
+390 Muhasib money on file «1800»: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 2 sətir","preview":{"status":200,"rowCount":2,"keys":"type=audit&q=1800"},"fileRows":2,"fileFinanceWithMoney":2,"fileFinance":2}
+390 Muhasib money on «3500»: {"sent":"200 q=3500","total":1,"chip":"1 / 57 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Muhasib money on «18124»: {"sent":"200 q=18124","total":1,"chip":"1 / 57 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Muhasib money on direct file request: 200  rows 57 amounts 24
+390 Muhasib money on width / bad / console: {"width":390,"bad":["401 POST /v1/auth/refresh"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]}
+390 Muhasib off f2 no search: {"list":57,"chip":"57 / 57 qeyd","tableRows":57,"tableFinanceWithMoney":"20 of 26"}
+390 Muhasib off f2 SR-002 detail: {"lineHasMoney":false,"detailHasMoney":false}
+390 Muhasib off f2 SR-001 detail: {"lineHasMoney":true,"detailHasMoney":true}
+390 Muhasib off f2 file, no search: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 57 sətir","preview":{"status":200,"rowCount":57,"keys":"type=audit"},"fileRows":57,"fileFinanceWithMoney":20,"fileFinance":26}
+390 Muhasib off f2 «Məbləğ»: {"sent":"200 q=Məbləğ&qField=amount","total":20,"chip":"20 / 57 qeyd","foundRows":20,"foundWithoutIt":0,"shownBeforeSearch":20}
+390 Muhasib off f2 «1800»: {"sent":"200 q=1800","total":1,"chip":"1 / 57 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Muhasib off f2 file «1800»: {"offered":true,"hint":"Audit jurnalı — bütün bağlar · 1 sətir","preview":{"status":200,"rowCount":1,"keys":"type=audit&q=1800"},"fileRows":1,"fileFinanceWithMoney":1,"fileFinance":1}
+390 Muhasib off f2 «3500»: {"sent":"200 q=3500","total":1,"chip":"1 / 57 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Muhasib off f2 «18124»: {"sent":"200 q=18124","total":1,"chip":"1 / 57 qeyd","foundRows":1,"foundWithoutIt":0}
+390 Muhasib off f2 direct file request: 200  rows 57 amounts 20
+390 Muhasib off f2 width / bad / console: {"width":390,"bad":["401 POST /v1/auth/refresh"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]}
+390 Muhasib off f1+f2 no search: {"list":57,"chip":"57 / 57 qeyd","tableRows":57,"tableFinanceWithMoney":"0 of 26"}
+390 Muhasib off f1+f2 SR-002 detail: {"lineHasMoney":false,"detailHasMoney":false}
+390 Muhasib off f1+f2 SR-001 detail: {"lineHasMoney":false,"detailHasMoney":false}
+390 Muhasib off f1+f2 file, no search: {"offered":false,"options":["ziyan","anbar","kvartal"]}
+390 Muhasib off f1+f2 «Məbləğ»: {"sent":"200 q=Məbləğ&qField=amount","total":0,"chip":"0 / 59 qeyd","foundRows":0,"foundWithoutIt":0,"shownBeforeSearch":0}
+390 Muhasib off f1+f2 «1800»: {"sent":"200 q=1800","total":0,"chip":"0 / 59 qeyd","foundRows":0,"foundWithoutIt":0}
+390 Muhasib off f1+f2 file «1800»: {"offered":false,"options":["ziyan","anbar","kvartal"]}
+390 Muhasib off f1+f2 «3500»: {"sent":"200 q=3500","total":0,"chip":"0 / 59 qeyd","foundRows":0,"foundWithoutIt":0}
+390 Muhasib off f1+f2 «18124»: {"sent":"200 q=18124","total":0,"chip":"0 / 59 qeyd","foundRows":0,"foundWithoutIt":0}
+390 Muhasib off f1+f2 direct file request: 403 FORBIDDEN_SCOPE rows - amounts 0
+390 Muhasib off f1+f2 width / bad / console: {"width":390,"bad":["401 POST /v1/auth/refresh","403 GET /v1/exports"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]}
