@@ -4733,3 +4733,9 @@ Mənbə: backlog auditi `docs/process/BACKLOG-2026-12-04.md` (sətir 55)
 - Built: b
 
 Cavab:
+
+### Q704 .. Q705 - TX qrupu, Texnika (2026-12-04)
+
+Tam mətn `docs/questions/tx.md`-dədir (cavab orada yazılır): aqreqat iş tarixçəsində «traktor:» sətri telefonda (Q704),
+yanacaq verilişində yeni kənar şəxsin tərəf tipi (Q705). Qalan 11 məsələni mənbələr (backend, vault, əvvəlki cavablar)
+həll edir; siyahı faylın başındadır.

@@ -206,6 +206,12 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
   NT CLOSED (r1 pass + NTF). TX0 map committed `98827076`. Push OK `16e92b05..98827076` (vitest 301 / 4746, e2e 42 / 42,
   `scripts/parity/nt/out/push-nt.txt`). Wiki NT ingest `077a149c` + AN-368 line. TX1 .. TX4 inventory agent running
   (brief `scripts/parity/tx/INVENTORY-BRIEF.md`); TX5 .. TX8 next, then `docs/questions/tx.md`.
+  TX1 .. TX4 inventories `2bea94dc`: TX1 56 rows (51 built, 2 api-need: az type labels, typeName / driverName on the
+  list; 2 deferred Q161 b / OQ-2 c; 1 n-a) with the shared `/v1/machines*` mock spec (moves handlers out of
+  `fieldWork.ts` / `materials.ts`, closes AN-176, full vitest needed); TX2 49 (46 built, 2 api-need runningValue); TX3 30
+  (23 built, 6 api-need machine work history route); TX4 41 built. TX-Q1/Q2/Q5/Q6/Q7 settled by sources; one new
+  question (TX3-22 «traktor: …» line at 390, Default a show). Map fix: driver «+ Yeni işçi (tam forma)» opens the
+  worker-category modal in the prototype. Scripts uncommitted (commit with TX5 .. TX8). TX5 .. TX8 agent running.
   Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
   heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
   `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

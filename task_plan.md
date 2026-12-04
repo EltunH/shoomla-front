@@ -1099,8 +1099,25 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - NT1 read-only banner frame, supplier save text, archived notice. Status: built (`381c46c7`)
 - NT2 off product text, gap refusal, preview cap, import toast. Status: built (`0cdcf0de`)
 - NTF gate nits G-1 .. G-4 (rows NT-34 .. NT-38): settings banner frame, alerts banner, refresh not awaited. Status:
-  built 2026-12-04 (`fix: NTF gate nits G-1 .. G-4`; budget `981ce572`), not on origin yet
-- Group gate, fix or closeout, push, wiki ingest. Status: in_progress (group gate running; NT1 / NT2 not on origin yet)
+  built 2026-12-04 (`79039938`; budget `981ce572`)
+- Group gate `docs/inventory/gates/nt-group.md` round 1 pass (nits G-1 .. G-4 fixed in NTF), push `16e92b05..98827076`,
+  wiki ingest `077a149c`. Status: complete 2026-12-04
+
+## Phase TX - Machinery (Texnika) (2026-12-04, group run order)
+
+- TX0 maps `wiki/prototype/Machinery Logic.md`, `Machinery Fuel Logic.md`. Status: complete (`98827076`)
+- Inventories TX1 .. TX8 (`docs/inventory/drafts/tx1..tx8-*.md`). Status: complete (`2bea94dc`, `786a0325`)
+- Questions `docs/questions/tx.md` Q704 .. Q705. Status: filed (build on Default)
+- TX1 page, tabs, roles, list, shared `/v1/machines*` mock. Status: pending
+- TX2 opened card, KPIs, Xərclər / Dəyər / Baxım. Status: pending
+- TX3 «İş tarixçəsi». Status: pending
+- TX4 add / edit modal. Status: pending
+- TX5 service and delete. Status: pending
+- TX6 fuel tab layout, fuel mock. Status: pending
+- TX7 tank create / edit / delete, purchase. Status: pending
+- TX8 issue, count, return. Status: pending
+- Group gate, push, wiki ingest; backend document 2 Part N Machinery. Status: pending
+- Build brief `scripts/parity/tx/BUILD-BRIEF.md`.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
