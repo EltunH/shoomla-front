@@ -309,6 +309,34 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     tolerance and alert kinds now buildable; slices AM1 16 rows, AM2 17 (AM2-16 deferred Q708), AM3 11, AM4 13, AM5 16
     (AM5-15 n-a `fuel_recount_due`); questions Q707 / Q708 (`docs/questions/am.md`, Default a). Building AM1 .. AM5 in
     order (worker-deep each).
+    AM1 built: `3a846bb1` budget (app 801.3), `f69fa28d` Kassa salary months + crew pay schedule chip (Owner only, like
+    the backend `worker-category.service.ts:222-225`, not Owner + Manager as the inventory said), mock category wage due
+    now the backend rule (`wage_due_on_category`); 16 built; AN-377 / BR-148, AN-378 / BR-149; 10 tests red first (T2 /
+    B1-10 overrides lacked `{data}` in the red run); full vitest 4945 + 3 old pins updated (financeDateFixFc1,
+    bfGateR1AlertsFinance G-13, permsParityRe5), not re-run whole (the push will). Mock bundle 342.9 / 342.9 (at limit).
+    Not live: employee months row (no salary due in the dev mock). Builder ran `cat > /dev/null` once. AM2 running.
+    AM2 built: `0e1195a6` budget (app 802.1, mock 343.6), `dbcc72d0` void cash check before save (mock `cashShortfall`
+    day walk like `cash-balance.service.ts:29-57`, 3 mock-only `void-check` routes, OVERDRAFT / HARD_CAP_RETRO text) +
+    Maya «Tam qeydə bax» by source (EVENT / MATERIAL / FUEL / TARA / CARRY, Q708 a); 17 built; AN-379 / BR-150,
+    AN-380 / BR-151; 13 tests, 10 red first (B2-2, B2-9, B2-10 pin today); full vitest 319 / 4961. Real-backend pass NOT
+    run (the harness permission check refused the script): the gate must cover it read-only. MATERIAL / FUEL / TARA /
+    CARRY lines by test only (the mock Maya builds EVENT shares only); blocked dialog 345 vs 353 px (Callout). Builder ran
+    `cat > /dev/null` once again. AM3 running.
+    AM3 built: `e3bac15c` budget (app 802.3, mock 343.8), `3567fdd6` «qeyddə köhnə ad» on Məsrəf / Gəlir / Sərmayə rows
+    (mock `keepWrittenName` on party / category rename, `formerNames` on finance list rows; Kassa untouched); 11 built;
+    AN-381 / BR-152 (asks party, category, product, sort); 3 tests all red first; full vitest 320 / 4964; live mock 1280 /
+    390, real read-only clean (no field). Not covered: product / sort / material renames on the mock (not inventory rows).
+    No stdin rule break this time. AM4 running.
+    AM4 built: `49e07fe1` budget (app 803.1), `7d8e9e9e` land lake tiles (status pill, empty fill bar, «Doluluq ölçü
+    yoxdur · volume», «Mənbə», «Suvarır» from `parcelIds` via irrigation `lakeWaterQueryOptions` passed as a page prop to
+    avoid a land <-> irrigation import cycle; Mühasib no irrigation read, «—»); 13 built, no new AN / BR; 5 tests, 4 red
+    (B4-7 empty pins today); land + irrigation suites 525 green; live mock 1280 matches the prototype grid, 390 one
+    column; real backend empty state only (no lake on the demo farm). No rule break. AM5 running.
+    AM5 built: `545d4c5a` budget (mock 344.4), `db8560f7` fuel tolerance setting live (0..100) + Texnika alerts derived
+    from the mock data (`machineryAlerts`, backend `machinery_signals` rules; count signals seeded on f4, f1 Sahib
+    «Texnika · 1»); 15 built / 1 n-a; 20 tests, 11 red (9 T1 guards); full vitest 4988 + 1 stale AM4 pin (contractBW8e4
+    E4-3) fixed and re-run alone; live mock 1280 / 390, real tolerance 2 -> 3 -> 2. No rule break. Next: e2e by hand,
+    AM gate round 1 (brief `scripts/parity/gates/am/BRIEF.md`).
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

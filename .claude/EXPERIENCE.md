@@ -57,4 +57,5 @@
   that reads stdin»
 - target: project-only (brief template wording; added to briefs from LGF on)
 - seen: 3 (2026-12-04) (TX2 builder used `<<<` once despite the named ban) (2026-12-04 later: I appended Q701 to `MORNING_QUESTIONS.md` with `cat >> <<'EOF'` myself; it
-  worked, but it breaks the same rule: use Edit)
+  worked, but it breaks the same rule: use Edit) (2026-12-04 evening: TX7, TX8, TXF, AM1 and AM2 builders each ran a
+  no-op `cat > /dev/null` although the brief named it; AM3 brief now says «not even as a no-op; run nothing»)
