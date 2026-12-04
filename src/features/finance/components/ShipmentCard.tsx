@@ -362,7 +362,10 @@ function ShipmentCloseDialog({
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      tone="primary"
+      frame="shipment"
+      // The reopen card has five children (reason label and field): 880 from 960px up (live cf1a-proto-1280.txt).
+      grows={isReopen}
+      tone="dark"
       title={t(
         isReopen ? 'finance.shipments.card.reopenTitle' : 'finance.shipments.card.closeTitle',
       )}
@@ -395,7 +398,7 @@ function ShipmentCloseDialog({
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('finance.shipments.card.reasonPlaceholder')}
-            className="rounded-control px-3 py-[10px] text-input"
+            className="mb-[14px] rounded-control px-3 py-[10px] text-input"
           />
         </>
       )}

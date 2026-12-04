@@ -6,6 +6,75 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button } from './Button';
 import { Modal } from './Modal';
 
+/**
+ * The prototype's own confirm frames (docs/inventory/drafts/cf1-confirm-frame.md, variants B-F). A caller without a
+ * `frame` keeps the registry delete frame (variant A, P:4106-4143).
+ */
+const FRAMES = {
+  // Lot close / reopen (P:4463-4495): 440, sides 22 below 960, shadow, overlay .42, 38 tile 11 from the title, the
+  // doc line under the title, 16 above the buttons.
+  lot: {
+    width: 'salaryStart',
+    overlay: 'import',
+    card: 'shadow-modal px-[22px]',
+    tile: 'size-[38px] me-px',
+    parts: { description: 'mt-0 text-badge font-normal text-subtle tnum', body: 'pb-4' },
+    text: 'gap-0 leading-[normal]',
+    button: '',
+    cancelText: 'dismiss',
+  },
+  // Shipment close / reopen (P:4446-4458): the lot's card without a tile, 10 under the title, buttons 44 high.
+  shipment: {
+    width: 'salaryStart',
+    overlay: 'import',
+    card: 'shadow-modal px-[22px]',
+    tile: null,
+    parts: { body: 'pt-[10px] pb-0' },
+    text: 'gap-0 leading-[normal]',
+    button: 'min-h-11',
+    cancelText: 'dismiss',
+  },
+  // The plain card of the salary start and the irrigation asks (P:4043, P:2418, P:2423, P:2445): no `.agri-modal-card`,
+  // padding 20, radius 14, 12 between parts, no lines, 15px title, buttons 44 high 8 apart, cancel 0 16.
+  card: {
+    width: 'salaryStart',
+    overlay: undefined,
+    card: 'p-5 lg:p-5 rounded-card gap-3',
+    tile: null,
+    parts: {
+      header: 'border-b-0 pb-0',
+      title: 'text-card-title',
+      body: 'py-0',
+      footer: 'gap-2 border-t-0 pt-0',
+    },
+    text: 'text-body',
+    button: 'min-h-11 py-0',
+    cancelText: 'cancel',
+  },
+  // Lake delete / archive (P:3642-3654): 420, shadow, overlay .42, no tile, 12 between parts, 13px text, buttons 44.
+  lake: {
+    width: 'compact',
+    overlay: 'import',
+    card: 'shadow-modal',
+    tile: null,
+    parts: { body: 'pb-3' },
+    text: 'text-body',
+    button: 'min-h-11 py-0',
+    cancelText: 'dismiss',
+  },
+  // Ziyan delete (P:6798-6813): 380, sides 22 below 960, overlay .44, 34 trash tile, 18 above the buttons.
+  ziyan: {
+    width: 'taraDelete',
+    overlay: 'agri',
+    card: 'px-[22px]',
+    tile: 'size-[34px]',
+    parts: { body: 'pb-[18px]' },
+    text: 'gap-0 leading-[normal]',
+    button: '',
+    cancelText: 'dismiss',
+  },
+} as const;
+
 type ConfirmDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,10 +90,21 @@ type ConfirmDialogProps = {
   isBlocked?: boolean;
   /** Tile icon; by default a trash (danger) or a check (primary). */
   icon?: ReactNode;
-  /** `primary` for a confirm that restores rather than removes (e.g. back from the archive). */
-  tone?: 'danger' | 'primary';
-  /** The card width; `wide` by default (the confirm frame); `compact` 420 at every width (the lake dialogs, P:3644). */
+  /**
+   * `primary` for a confirm that restores rather than removes (e.g. back from the archive); `dark` the #0f172a confirm
+   * of the lot close and the shipment (P:4473, P:16244).
+   */
+  tone?: 'danger' | 'primary' | 'dark';
+  /** The card width; `wide` by default (the confirm frame); `compact` 420 at every width. A `frame` sets its own. */
   width?: 'wide' | 'salaryStart' | 'compact';
+  /** The caller's prototype frame (FRAMES); none: the registry delete frame. */
+  frame?: keyof typeof FRAMES;
+  /** A line under the title in the header (the lot's «LT-001 · Alma», P:4468). */
+  description?: ReactNode;
+  /** Five or more children in the prototype card (the lot / shipment reopen with its reason): 880 from 960px up. */
+  grows?: boolean;
+  /** The confirm button's own extra classes (the plan delete «Sil» `padding:0 16px`, P:2421). */
+  confirmClassName?: string;
   /** false: Escape and an outside click keep it open, like a prototype dialog without an overlay handler. */
   dismissible?: boolean;
 };
@@ -49,37 +129,63 @@ export function ConfirmDialog({
   tone = 'danger',
   dismissible = true,
   width = 'wide',
+  frame,
+  description,
+  grows = false,
+  confirmClassName,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const TileIcon = tone === 'danger' ? Trash2 : Check;
   const inFlight = useInFlight();
   const busy = isPending || inFlight.pending;
+  const look = frame ? FRAMES[frame] : null;
+  const tile = look ? look.tile : 'size-[34px]';
   return (
     <Modal
       open={open}
       onOpenChange={(next) => !busy && onOpenChange(next)}
       dismissible={dismissible}
-      width={width}
+      width={look ? look.width : width}
+      grows={grows}
       variant="confirm"
       title={title}
+      description={description}
+      {...(look?.overlay ? { overlay: look.overlay } : {})}
+      {...(look ? { className: look.card, classNames: look.parts } : {})}
       icon={
-        <span
-          className={cn(
-            'flex size-[34px] shrink-0 items-center justify-center rounded-input',
-            tone === 'danger' ? 'bg-danger-tint text-danger' : 'bg-brand-50 text-brand-600',
-          )}
-        >
-          {icon ?? <TileIcon aria-hidden className="size-4" />}
-        </span>
+        tile && (
+          <span
+            className={cn(
+              'flex shrink-0 items-center justify-center rounded-input',
+              tile,
+              frame === 'lot'
+                ? tone === 'dark'
+                  ? 'bg-divider'
+                  : 'bg-warning-tint'
+                : tone === 'danger'
+                  ? 'bg-danger-tint text-danger'
+                  : 'bg-brand-50 text-brand-600',
+            )}
+          >
+            {icon ?? <TileIcon aria-hidden className="size-4" />}
+          </span>
+        )
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)} disabled={busy}>
-            {cancelLabel ?? t('common.actions.cancel')}
+          <Button
+            variant="secondary"
+            size="lg"
+            className={cn(look?.button, frame === 'card' && 'px-4')}
+            onClick={() => onOpenChange(false)}
+            disabled={busy}
+          >
+            {cancelLabel ?? t(`common.actions.${look?.cancelText ?? 'cancel'}`)}
           </Button>
           <Button
             variant={tone}
             size="lg"
+            className={cn(look?.button, confirmClassName)}
             onClick={() => inFlight.run(onConfirm)}
             disabled={isBlocked}
             loading={busy}
@@ -89,7 +195,9 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="flex flex-col gap-3 text-control leading-[1.55] text-ink-2">{children}</div>
+      <div className={cn('flex flex-col gap-3 text-control leading-[1.55] text-ink-2', look?.text)}>
+        {children}
+      </div>
     </Modal>
   );
 }

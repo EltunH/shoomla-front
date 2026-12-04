@@ -1,6 +1,6 @@
 # Inventory: shared ui - ConfirmDialog frame (slice CF1)
 
-Status: draft (inventory only, 2026-12-05; no code yet)
+Status: draft (CF1a built 2026-12-05: variants B-F; CF1b (variant G, Q710, focus return) and the gate pending)
 Scope: audit row F2-05 (`docs/AUDIT_2026-11-03.md:485`, pattern 7 `:90`), backlog row 49
 (`docs/process/BACKLOG-2026-12-04.md:69`), scan `docs/inventory/drafts/A4-open-2026-11-19.md:145`: the frame of the shared
 `ConfirmDialog` (`src/shared/ui/ConfirmDialog.tsx:51` `width = 'wide'` default, `:65-74` icon tile on every confirm, `:78`
@@ -200,3 +200,48 @@ including 880 at 1280: the audit's «880 always» is a difference only for B, C,
 The frame variants B / C / E (440 / 420 `.agri-modal-card` with shadow and .42 overlay) and D (the plain card) are not in
 `ConfirmDialog` today; `Modal variant="card"` (`Modal.tsx:70-72`: overlay .45, padding 20, no lines, title 16) is the closest
 existing frame to D but differs in overlay (.5), title (15) and gap (12).
+
+## Build evidence (CF1a, 2026-12-05: variants B-F)
+
+Code: `ConfirmDialog` `frame` prop (`lot` B, `shipment` C, `card` D, `lake` E, `ziyan` F; table `FRAMES` in
+`src/shared/ui/ConfirmDialog.tsx`), `tone="dark"` (Button variant `dark`, `bg-ink`), `description` (the lot doc line in the
+header), `grows` (five-child reopen cards), `confirmClassName` (plan delete «Sil» pad 0 16); `Modal` `classNames` per part.
+Tokens only: `bg-overlay-import` (.42), `bg-overlay-agri` (.44), `shadow-modal`, `bg-divider`, `bg-warning-tint`,
+`rounded-card` (14), `text-card-title` (15), `text-body` (13), `text-badge` / `text-subtle`. New i18n key
+`common.actions.dismiss` («İmtina» / «Cancel»). Callers without `frame` (variant A and the 14 of G) are unchanged (DEACT and
+PARTY re-measured identical to the inventory run).
+
+Tests: `src/test/cf1ConfirmFrame.test.tsx` 10 tests. Red before the code: `scripts/parity/cf/out/cf1a-red.txt` (7 failed, 1
+passed: the «no frame» pin, green before by design) and `cf1a-red-2.txt` (the reopen `grows` / line-height pair, 2 failed,
+added after the prototype reopen run showed 880). The two line-height pins of the salary / lake texts (CF1-D8 / E5) were
+added after the live run found them (not seen red). Green: 10 / 10; the caller test files (15 files, 321 tests) green.
+
+Live (mock 5173, `scripts/parity/cf/cf1a-app.mjs`; prototype `cf1-proto.mjs` / `cf1a-proto.mjs`, owner data):
+
+| row / caller           | prototype 1280          | app 1280 after              | prototype 390     | app 390 after    | result                                                    |
+| ---------------------- | ----------------------- | --------------------------- | ----------------- | ---------------- | --------------------------------------------------------- |
+| B lot close (LOT)      | 440×279, header 49, .42 | 440×279, header 49, .42     | 350×279           | 350×279          | as P                                                      |
+| B lot reopen (LOTRE)   | 880×287.2 (5 children)  | 880×287.2                   | 350×323           | 350×323          | as P (every offset equal at 390)                          |
+| C ship close (SHIP)    | 440×242, buttons 44     | 440×242, buttons 44         | 350×242           | 350×242          | as P                                                      |
+| C ship reopen (SHIPRE) | 880×277 (5 children)    | 880×273                     | 350×297           | 350×293          | frame as P; −4 is the reason textarea (56 vs 60), a field |
+| D salary (SAL)         | 440×187.4, Geri 62.1×44 | real backend 440×187.4      | 350×187.4         | 350×187.4        | as P (mock text is 2 lines: 440×167.3)                    |
+| D plan delete (IRDEL)  | 440×208.5, Sil 48.4×44  | 440×192.5, Sil 48.4×44      | 350×227.3         | 350×227.3        | frame as P; 1280 height is the plan line's text length    |
+| D plan end (IREND)     | not openable (Aktiv 0)  | 440×260, Sonlandır pad 0 18 | not openable      | 350×260          | app as the markup P:2423-2427; P live not verified        |
+| D log cancel (IRCX)    | 440×246                 | 440×246                     | 350×260           | 350×260          | as P                                                      |
+| E lake (LAKE)          | archive 420×319.6       | delete 420×222.4            | archive 350×319.7 | delete 350×202.4 | frame as P (sides 34 / 24, gap 12, 44 buttons, lh 1.55)   |
+| F Ziyan (ZIYAN)        | 380×285 (4 children)    | 380×334.3                   | 350×265           | 350×306          | frame as P; the app's reason textarea is the extra height |
+
+Real backend (5180, `cf1a-real.mjs`, one login, in-app navigation, read only): no lake and no plan on the demo farm; the
+salary start ask (D) measured 440×187.4, «Geri» 62.1×44 at 636.9,479.7, «Təsdiq edirəm» 133×44: identical to the prototype;
+cancelled, no write request (`cf1a-real-1280.txt`; the 422 of `/v1/auth/refresh` before the login and of
+`/v1/balances/summary` are not from this slice).
+
+Rows: B1f-B8f, C1f-C7f, D1-D11, E1-E6, F1-F4 built. Left as found (not frame rows): the Ziyan «stock moved» warning of a
+material row (P:6806-6807, it makes five children and 880) has no app counterpart; the plan end / log cancel field label
+is 12.5 in the app (`Field`) and 12 in the prototype; the shipment reopen textarea is 56 high in the app, 60 in the
+prototype. Escape / outside click (B1, B2, B9) and focus return (B7) are CF1b (untouched: the app still closes LOT, SHIP,
+SAL, ZIYAN on Escape and keeps LAKE, IRDEL, IREND, IRCX open, as before).
+
+«Not verified» above, now opened live: Ziyan delete (CF1-F1: 4 children on a non-material row, so 380, not 880), the lot
+and shipment reopen (five children: 880 from 960 px, built as `grows`), the log cancel (D11). Still markup only: the plan
+end in the prototype (the owner data has no active plan); the app's plan end follows the same measured D frame.

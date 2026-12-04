@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -55,10 +54,9 @@ export function EndPlanDialog({ plan, parcelName, onClose }: PlanDialogProps) {
       open
       onOpenChange={(open) => !open && onClose()}
       dismissible={false}
-      // 440 wide as the prototype card (P:2423 `max-width:440px`).
-      width="salaryStart"
+      // The prototype's plain 440 card (P:2423 `max-width:440px`).
+      frame="card"
       title={t('irrigation.plans.endDialog.title')}
-      icon={<XCircle aria-hidden className="size-4" />}
       confirmLabel={t('irrigation.plans.endDialog.confirm')}
       cancelLabel={t('irrigation.plans.endDialog.close')}
       isBlocked={trimmed.length < REASON_MIN}
@@ -124,7 +122,9 @@ export function DeletePlanDialog({ plan, parcelName, onClose }: PlanDialogProps)
       open
       onOpenChange={(open) => !open && onClose()}
       dismissible={false}
-      width="salaryStart"
+      // The prototype's plain 440 card; its «Sil» is `padding:0 16px` (P:2418-2421).
+      frame="card"
+      confirmClassName="px-4"
       title={t('irrigation.plans.deleteDialog.title')}
       confirmLabel={t('irrigation.plans.deleteDialog.confirm')}
       cancelLabel={t('irrigation.plans.deleteDialog.close')}

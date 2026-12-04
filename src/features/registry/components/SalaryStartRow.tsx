@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSetSalaryStartMutation, type FarmSettingsFull } from '@/features/farm-scope';
@@ -131,8 +130,7 @@ export function SalaryStartRow({
           onOpenChange={setIsAsking}
           title={t('registry.settings.salaryStart.title')}
           tone="primary"
-          width="salaryStart"
-          icon={<Check aria-hidden className="size-4" />}
+          frame="card"
           cancelLabel={t('registry.settings.salaryStart.back')}
           confirmLabel={t('registry.settings.salaryStart.confirm')}
           onConfirm={() =>
@@ -163,7 +161,9 @@ export function SalaryStartRow({
             )
           }
         >
-          <p>{t('registry.settings.salaryStart.text', { farm: farmName, ...monthText(draft) })}</p>
+          <p className="leading-[1.55] text-pretty">
+            {t('registry.settings.salaryStart.text', { farm: farmName, ...monthText(draft) })}
+          </p>
         </ConfirmDialog>
       </>
     );

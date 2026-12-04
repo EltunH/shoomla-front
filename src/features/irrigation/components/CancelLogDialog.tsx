@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
@@ -58,10 +57,9 @@ export function CancelLogDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       dismissible={false}
-      // 440 wide as the prototype card (P:2445 `max-width:440px`).
-      width="salaryStart"
+      // The prototype's plain 440 card (P:2445 `max-width:440px`).
+      frame="card"
       title={t('irrigation.cancel.title')}
-      icon={<XCircle aria-hidden className="size-4" />}
       confirmLabel={t('irrigation.cancel.confirm')}
       cancelLabel={t('irrigation.cancel.close')}
       isBlocked={trimmed.length < REASON_MIN}

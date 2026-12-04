@@ -16,6 +16,8 @@ const buttonVariants = cva(
           'border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle',
         danger:
           'bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled',
+        // The lot close and shipment confirm (P:4473, P:16244): #0f172a, grey while blocked.
+        dark: 'bg-ink text-white disabled:bg-disabled',
         dangerOutline:
           'border border-danger-border bg-surface text-danger-strong hover:bg-danger-tint disabled:text-subtle',
         link: 'p-0 text-muted hover:text-ink-2',

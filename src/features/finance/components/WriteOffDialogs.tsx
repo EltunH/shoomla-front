@@ -215,6 +215,7 @@ export function WriteOffDeleteDialog({
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
+      frame="ziyan"
       title={t('finance.writeOffs.deleteTitle')}
       confirmLabel={t('finance.writeOffs.delete')}
       isPending={cancel.isPending}

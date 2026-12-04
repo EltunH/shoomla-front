@@ -92,7 +92,7 @@ export function LakeRemoveDialog({ lake, onClose, onDone }: LakeRemoveDialogProp
       open
       onOpenChange={(open) => !open && onClose()}
       dismissible={false}
-      width="compact"
+      frame="lake"
       title={t(
         usage === null
           ? 'irrigation.lakes.remove.deleteTitle'
@@ -107,10 +107,10 @@ export function LakeRemoveDialog({ lake, onClose, onDone }: LakeRemoveDialogProp
       onConfirm={confirm}
     >
       {usage === null ? (
-        <p>{t('irrigation.lakes.remove.deleteText', vars)}</p>
+        <p className="leading-[1.55]">{t('irrigation.lakes.remove.deleteText', vars)}</p>
       ) : (
         <>
-          <p>
+          <p className="leading-[1.55]">
             {'factCount' in usage
               ? t('irrigation.lakes.remove.facts', { count: usage.factCount })
               : t('irrigation.lakes.remove.parcels', { ...vars, count: usage.parcelCount })}{' '}

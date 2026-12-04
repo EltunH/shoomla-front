@@ -477,7 +477,11 @@ function LotCloseDialog({
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      tone="primary"
+      frame="lot"
+      // The reopen card has five children (reason label and field): 880 from 960px up (live cf1a-proto-1280.txt).
+      grows={isReopen}
+      tone={isReopen ? 'primary' : 'dark'}
+      description={t('finance.lots.cardTitle', { docNo: lot.docNo, product: lot.product })}
       icon={
         isReopen ? (
           <LockOpen aria-hidden className="size-[18px] text-warning" />
@@ -491,9 +495,6 @@ function LotCloseDialog({
       isPending={action.isPending}
       isBlocked={isReopen && reason.trim().length < REOPEN_REASON}
     >
-      <p className="mb-3 text-badge text-subtle tnum">
-        {t('finance.lots.cardTitle', { docNo: lot.docNo, product: lot.product })}
-      </p>
       {isReopen ? (
         <>
           <p className="mb-3 text-label leading-[1.55] text-muted">

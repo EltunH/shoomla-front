@@ -79,6 +79,14 @@ type ModalProps = {
   maxHeight?: '85vh' | '86vh' | '88vh' | '90vh';
   /** Extra card classes, e.g. a card whose own side padding differs from the frame's 24px (Tara cards: 22px). */
   className?: string;
+  /** Extra classes per part, merged over the variant's (the prototype confirm frames of `ConfirmDialog`, CF1a). */
+  classNames?: {
+    header?: string;
+    title?: string;
+    description?: string;
+    body?: string;
+    footer?: string;
+  };
   /**
    * `agri`: the .44 overlay of the Əkmələr loss, replant and delete cards (P:6640, P:6698, P:6928); `import`: the .42
    * of the import modal (P:4642).
@@ -120,6 +128,7 @@ export function Modal({
   focusField = true,
   onCloseAutoFocus,
   className,
+  classNames,
   children,
 }: ModalProps) {
   const isConfirm = variant === 'confirm';
@@ -190,6 +199,7 @@ export function Modal({
                 // A card's side button stays at the top of a long text (P:3329 `align-items:flex-start`).
                 isCard ? 'items-start' : 'items-center border-b border-hairline pb-[10px]',
                 sections && 'px-[22px] pt-[18px] pb-[10px]',
+                classNames?.header,
               )}
             >
               {icon}
@@ -198,6 +208,7 @@ export function Modal({
                   className={cn(
                     'font-bold text-ink',
                     isConfirm || isList || isCard ? 'text-modal-title' : 'text-drawer-title',
+                    classNames?.title,
                   )}
                 >
                   {title}
@@ -208,6 +219,7 @@ export function Modal({
                       'mt-[3px] text-muted',
                       // The sort modal's figures line (P:1010): 12px, tabular figures.
                       isCard ? 'text-[12px] tnum' : 'text-[11px] font-medium',
+                      classNames?.description,
                     )}
                   >
                     {description}
@@ -239,6 +251,7 @@ export function Modal({
                       ? 'pt-[6px] pb-4'
                       : 'pt-4 pb-4',
                 sections && 'mx-0 px-[22px] pt-2 pb-[14px]',
+                classNames?.body,
               )}
             >
               {children}
@@ -251,6 +264,7 @@ export function Modal({
                   !isCard && 'border-t border-hairline pt-[10px]',
                   (isConfirm || isList || isCard) && 'justify-end',
                   sections && 'px-[22px] pt-[10px] pb-4',
+                  classNames?.footer,
                 )}
               >
                 {footer}
