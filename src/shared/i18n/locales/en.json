@@ -5809,6 +5809,45 @@
       "closedNote": "✓ done — {{name}} · {{when}} · {{note}}"
     }
   },
+  "machinery": {
+    "tabs": {
+      "machines": "Self-propelled",
+      "implements": "Implements",
+      "fuel": "Fuel"
+    },
+    "tabCount": "{{label}} · {{n}}",
+    "add": {
+      "machines": "Add self-propelled",
+      "implements": "Add implement"
+    },
+    "emptyAdd": {
+      "machines": "+ Add self-propelled",
+      "implements": "+ Add implement"
+    },
+    "allFarmsNotice": "All orchards selected — every orchard's machinery in one list, view only. Pick one orchard at the top to add or change machinery.",
+    "empty": {
+      "title": "No machinery recorded on this orchard",
+      "text": "Tractors, sprayers and the like — engine hours, fuel/repair costs and depreciation are tracked here; the meter grows by itself when a machine is bound to a work record."
+    },
+    "emptyTab": {
+      "machines": "No self-propelled machinery on this orchard.",
+      "implements": "No implements on this orchard."
+    },
+    "row": {
+      "due": "service due",
+      "fallbackType": "Machinery",
+      "motorHours": "Engine hours",
+      "repair": "Repair / service",
+      "nextService": "Next service",
+      "costPerHour": "Cost / hour",
+      "residual": "Residual value",
+      "hours": "{{value}} h",
+      "dueHours": "{{value}} h — due",
+      "noTarget": "not set",
+      "perHour": "{{value}}/h"
+    },
+    "footer": "Engine hours add up from work records (written on completion). Fuel purchases and issues are on the «Fuel» tab; repairs are recorded in Expenses by choosing «Machinery». Straight-line depreciation is for information only — it does not enter the cost price."
+  },
   "audit": {
     "subtitle": "Immutable activity trail",
     "export": "Export",

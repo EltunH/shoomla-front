@@ -12,7 +12,6 @@ import {
   disposalSchema,
   fieldMoveSchema,
   fieldRowSchema,
-  machineMirrorSchema,
   materialBatchSchema,
   parcelFieldRecordSchema,
   parcelRowMaterialSchema,
@@ -118,7 +117,6 @@ export const materialKeys = {
   batches: (farmId: FarmScope, filters: BatchFilters) =>
     [...materialKeys.farm(farmId), 'batches', filters] as const,
   disposals: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'disposals'] as const,
-  machines: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'machines'] as const,
   /** Outside the farm key: the write's refresh of the farm must not re-run the closing modal's dry run. */
   importDryRun: (farmId: string) => [...materialKeys.all, 'import', farmId] as const,
 };
@@ -174,9 +172,6 @@ export const materialsApi = {
     apiAllPages('/materials/batches', materialBatchSchema, batchQuery(farmId, filters), signal),
   disposals: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/stock-disposals', disposalSchema, farmScopeQuery(farmId), signal),
-  /** The machinery register rows of the mirror (AN-176, inferred path). */
-  machines: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/machines', machineMirrorSchema, farmScopeQuery(farmId), signal),
   previewPurchase: (body: PurchasePreviewRequest, signal?: AbortSignal) =>
     apiRequest('/purchases/preview', purchasePreviewSchema, {
       method: 'POST',

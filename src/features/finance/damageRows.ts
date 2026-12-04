@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termsOf, useFarmSettingsList } from '@/features/farm-scope';
 import { allParcelsQueryOptions, parcelLabelOf, productsQueryOptions } from '@/features/land';
-import { useMachinesQuery, useStockQuery, useTaraTypesQuery } from '@/features/materials';
+import { useMachineRegister } from '@/features/machinery';
+import { useStockQuery, useTaraTypesQuery } from '@/features/materials';
 import { useVarietyNames } from '@/features/plantings';
 import {
   catalogKeys,
@@ -40,7 +41,7 @@ export function useWriteOffRows(farmId: string | null, rows: readonly DamageJour
     queries: (needs('parcelId') || needs('productId') ? farmIds : []).map(productsQueryOptions),
   });
   const stock = useStockQuery(farmId, needs('materialId'));
-  const machines = useMachinesQuery(farmId, needs('machineId'));
+  const machines = useMachineRegister(farmIds, null, needs('machineId'));
   const taraTypes = useTaraTypesQuery(farmId, needs('taraTypeId'));
   const units = useQuery({
     queryKey: catalogKeys.list('units', null),

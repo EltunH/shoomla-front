@@ -2,15 +2,17 @@ import { ChevronRight, Tractor } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useSelectedFarm } from '@/features/farm-scope';
+import { useMachineRegister, useMachineTypeLabel } from '@/features/machinery';
 import { cn } from '@/shared/lib/cn';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
-import { useMachinesQuery } from '../api/useMaterialsQueries';
 import type { MachineClass } from '../types';
 
 /**
  * «Reyestrə güzgü» (P:2921-2938, P:11125-11133, map `Materials Stock Logic.md` §6): the machines of one kind in the farm
- * scope, read from the machinery register (AN-176). Not stock: a row opens the machinery view, no machine picked.
+ * scope, read from the machinery register per orchard (`GET /v1/machines?farmId&machineClass`, TX1; AN-176 closed); the
+ * type by its label, the orchard by name. Not stock: a row opens the machinery view, no machine picked.
  */
 export function MachineMirror({
   farmId,
@@ -21,8 +23,12 @@ export function MachineMirror({
 }) {
   const { t } = useTranslation();
   const titleId = useId();
-  const machines = useMachinesQuery(farmId);
-  const rows = machines.data?.filter((machine) => machine.class === machineClass) ?? [];
+  const { farms } = useSelectedFarm();
+  const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id);
+  const machines = useMachineRegister(farmIds, machineClass);
+  const typeLabel = useMachineTypeLabel(farmIds);
+  const farmName = (id: string) => farms.find((farm) => farm.id === id)?.name;
+  const rows = machines.data ?? [];
 
   return (
     <section
@@ -40,7 +46,7 @@ export function MachineMirror({
       </div>
       {machines.isError ? (
         <div className="p-4">
-          <ErrorState error={machines.error} onRetry={() => void machines.refetch()} />
+          <ErrorState error={machines.error} onRetry={machines.refetch} />
         </div>
       ) : !machines.data ? (
         <div className="p-4">
@@ -67,16 +73,18 @@ export function MachineMirror({
                 <span
                   className={cn(
                     'inline-flex flex-none items-center gap-1 rounded-full px-[9px] py-0.5 text-caption font-bold',
-                    machine.class === 'IMPLEMENT'
+                    machine.machineClass === 'IMPLEMENT'
                       ? 'bg-warning-soft text-warning-strong'
                       : 'bg-brand-100 text-brand-700',
                   )}
                 >
-                  {t(`materials.stock.mirror.kinds.${machine.class}`)}
+                  {t(`materials.stock.mirror.kinds.${machine.machineClass}`)}
                 </span>
               </span>
               <span className="block text-[11px] text-subtle">
-                {[machine.typeName, machine.model, machine.farmName].filter(Boolean).join(' · ')}
+                {[typeLabel(machine.typeId), machine.model, farmName(machine.farmId)]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </span>
             <span className="inline-flex flex-none items-center gap-[5px] text-badge font-semibold text-info">

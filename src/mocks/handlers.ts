@@ -13,6 +13,7 @@ import { financeHandlers } from './handlers/finance';
 import { irrigationHandlers } from './handlers/irrigation';
 import { landHandlers } from './handlers/land';
 import { lossReasonsHandlers } from './handlers/lossReasons';
+import { machineryHandlers } from './handlers/machinery';
 import { materialsHandlers } from './handlers/materials';
 import { materialsCatalogHandlers } from './handlers/materialsCatalog';
 import { partiesHandlers } from './handlers/parties';
@@ -53,6 +54,7 @@ export const handlers = [
   ...rolesHandlers,
   ...workerCategoriesHandlers,
   ...fieldWorkHandlers,
+  ...machineryHandlers,
   ...materialsHandlers,
   ...taraHandlers,
   ...financeHandlers,

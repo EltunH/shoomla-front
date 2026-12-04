@@ -5809,6 +5809,45 @@
       "closedNote": "✓ görülüb — {{name}} · {{when}} · {{note}}"
     }
   },
+  "machinery": {
+    "tabs": {
+      "machines": "Özügedən",
+      "implements": "Aqreqat",
+      "fuel": "Yanacaq"
+    },
+    "tabCount": "{{label}} · {{n}}",
+    "add": {
+      "machines": "Özügedən əlavə et",
+      "implements": "Aqreqat əlavə et"
+    },
+    "emptyAdd": {
+      "machines": "+ Özügedən əlavə et",
+      "implements": "+ Aqreqat əlavə et"
+    },
+    "allFarmsNotice": "Bütün bağlar seçilib — hər bağın texnikası bir siyahıda, yalnız baxış. Texnika əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
+    "empty": {
+      "title": "Bu bağda texnika qeydi yoxdur",
+      "text": "Traktor, çiləyici və s. — motor-saat, yanacaq/təmir xərcləri və amortizasiya burada izlənir; iş qeydinə bağlananda sayğac özü artır."
+    },
+    "emptyTab": {
+      "machines": "Bu bağda özügedən texnika yoxdur.",
+      "implements": "Bu bağda aqreqat yoxdur."
+    },
+    "row": {
+      "due": "baxım vaxtı",
+      "fallbackType": "Texnika",
+      "motorHours": "Motor-saat",
+      "repair": "Təmir / baxım",
+      "nextService": "Növbəti baxım",
+      "costPerHour": "Xərc / saat",
+      "residual": "Qalıq dəyər",
+      "hours": "{{value}} saat",
+      "dueHours": "{{value}} saat — vaxtıdır",
+      "noTarget": "təyin olunmayıb",
+      "perHour": "{{value}}/saat"
+    },
+    "footer": "Motor-saat iş qeydlərindən yığılır (Tamamlamada yazılır). Yanacaq alışı/verilməsi «Yanacaq» tabındadır; təmir Məsrəfdə «Texnika» seçilərək bağlanır. Amortizasiya düz xətt üsulu ilə məlumat üçündür — maya dəyərinə girmir."
+  },
   "audit": {
     "subtitle": "Dəyişməz əməliyyat izi",
     "export": "İxrac",

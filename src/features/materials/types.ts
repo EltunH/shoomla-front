@@ -4,7 +4,6 @@ import type {
   catalogMaterialSchema,
   disposalSchema,
   machineClassSchema,
-  machineMirrorSchema,
   materialBatchSchema,
   materialCategorySchema,
   payMethodSchema,
@@ -26,7 +25,6 @@ export type CatalogMaterial = z.infer<typeof catalogMaterialSchema>;
 export type PurchaseFormValues = z.infer<typeof purchaseFormSchema>;
 export type MaterialCategory = z.infer<typeof materialCategorySchema>;
 export type MachineClass = z.infer<typeof machineClassSchema>;
-export type MachineMirrorRow = z.infer<typeof machineMirrorSchema>;
 export type PurchaseKind = z.infer<typeof purchaseKindSchema>;
 export type PayMethod = z.infer<typeof payMethodSchema>;
 /** `GET /v1/materials/stock` as the backend sends it (BW8h1). */

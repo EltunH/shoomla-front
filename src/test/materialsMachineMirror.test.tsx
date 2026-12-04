@@ -51,11 +51,12 @@ test('I-6 .. I-9: a row per machine of the kind: name, badge, «{type}[ · {mode
   const { user } = await openStock();
   await user.click(card('Texnika'));
   const box = within(await mirror());
-  const rows = box.getAllByRole('link');
-  expect(rows).toHaveLength(1);
+  // TX1 seed: Quba Bağı has «Belarus MTZ-82» and «MTZ-80», in the backend's name order.
+  const rows = await box.findAllByRole('link');
+  expect(rows).toHaveLength(2);
   expect(within(rows[0]!).getByText('Belarus MTZ-82')).toBeVisible();
   expect(within(rows[0]!).getByText('Özügedən')).toBeVisible();
-  expect(within(rows[0]!).getByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
+  expect(await within(rows[0]!).findByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
   expect(within(rows[0]!).getByText('Reyestrdə bax')).toBeVisible();
   await user.click(card('Aqreqat'));
   const implement = within(await screen.findByRole('region', { name: 'Aqreqat' }));
@@ -103,10 +104,12 @@ test('I-10: a row opens the Texnika view', async () => {
   const { user } = await openStock();
   await user.click(card('Texnika'));
   const box = within(await mirror());
-  await user.click(box.getByRole('link', { name: /^Belarus MTZ-82/ }));
-  expect(
-    await screen.findByRole('heading', { name: t('shell.nav.machinery'), level: 1 }),
-  ).toBeVisible();
+  await user.click(await box.findByRole('link', { name: /^Belarus MTZ-82/ }));
+  // The Texnika page (TX1) has no title; it opens on «Özügedən».
+  expect(await screen.findByRole('tab', { name: /^Özügedən/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 });
 
 test('I-11: no machine of the kind → the empty text', async () => {
@@ -128,10 +131,17 @@ test('I-12: «Bütün bağlar» lists the machines of every farm with their farm
 });
 
 test('I-13: a role without money sees the same rows', async () => {
-  const { user } = await openStock('operator@shoomla.az');
+  const { user } = await openStock('baxis@shoomla.az');
   await user.click(card('Texnika'));
   const box = within(await mirror());
   expect(await box.findByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
+});
+
+test('TX1: the Operator (no MACHINERY read, BE 403 on /v1/machines) names the rows from /machines/options, no model', async () => {
+  const { user } = await openStock('operator@shoomla.az');
+  await user.click(card('Texnika'));
+  const box = within(await mirror());
+  expect(await box.findAllByText('Traktor · Quba Bağı')).toHaveLength(2);
 });
 
 test('I-15: the list read fails → an error with retry', async () => {

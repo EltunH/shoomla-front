@@ -24,7 +24,6 @@ import { apiError, noCashGrant, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
 import { FARMS, PRODUCTS } from '../fixtures';
 import { parcelFigures, parcelRows } from '../land';
-import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { nameKey } from '../names';
@@ -1110,27 +1109,6 @@ export const materialsHandlers = [
       },
     ];
     return ok({ quantityMilli: want, unit: row.unit });
-  }),
-
-  // NOT IN BACKEND YET (AN-176, inferred): the machinery register list the Materiallar mirror shows; no money.
-  http.get(`${v1}/machines`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const farms = farmsOf(request);
-    return paged(
-      MACHINES.filter((machine) => farms.some((farm) => farm.id === machine.farmId)).map(
-        (machine) => ({
-          id: machine.id,
-          farmId: machine.farmId,
-          farmName: farms.find((farm) => farm.id === machine.farmId)?.name ?? '',
-          name: machine.name,
-          class: machine.class,
-          typeName: machine.typeName,
-          model: machine.model,
-        }),
-      ),
-      request,
-    );
   }),
 
   // NOT IN BACKEND YET (AN-78, AN-92): path and names (inferred).

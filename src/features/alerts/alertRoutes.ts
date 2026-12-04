@@ -104,13 +104,15 @@ export function alertTarget(row: Alert): AlertTarget | null {
       return parcel(row);
     case 'machine_service_due':
     case 'machine_inspection_due':
+      // A22, A32: `{view 'texnika', mxTab 'texnika'}` (P:14722-14738, Machinery Logic §11).
+      return path(`${MODULE_PATHS.machinery}?tab=machines`);
     case 'fuel_tank_low':
     case 'fuel_count_shortage_streak':
     case 'fuel_count_variance':
     case 'fuel_norm_exceeded':
     case 'fuel_recount_due':
-      // Texnika is not built: its placeholder page (Q17; the prototype's «Texnika» / «Yanacaq» tabs come with it).
-      return path(MODULE_PATHS.machinery);
+      // A28-A31: `{mxTab 'yanacaq'}`.
+      return path(`${MODULE_PATHS.machinery}?tab=fuel`);
     default:
       // A code this app does not know yet: no target.
       return null;

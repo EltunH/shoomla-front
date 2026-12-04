@@ -1,41 +1,14 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { RequireModule } from '@/features/farm-scope';
-import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { MODULE_PATHS, MODULES, ROUTES, type ModuleId } from '@/shared/config/routes';
+import { MODULE_PATHS, ROUTES, type ModuleId } from '@/shared/config/routes';
 import { ListSkeleton } from '@/shared/ui';
 import { AppLayout } from './layout/AppLayout';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 
 // Shown while a lazy route's code loads on the first page load.
 const hydrateFallbackElement = <ListSkeleton />;
-
-// Modules with a real screen; every other module renders the placeholder until it is built.
-const BUILT_MODULES = new Set<ModuleId>([
-  'dashboard',
-  'orchards',
-  'plantings',
-  'fieldWork',
-  'materials',
-  'finance',
-  'agronomy',
-  'irrigation',
-  'registry',
-  'alerts',
-  'audit',
-]);
-
-const placeholderRoutes: RouteObject[] = MODULES.filter((module) => !BUILT_MODULES.has(module)).map(
-  (module) => ({
-    path: MODULE_PATHS[module],
-    element: (
-      <RequireModule module={module}>
-        <ModulePlaceholderPage module={module} />
-      </RequireModule>
-    ),
-  }),
-);
 
 /** A lazily loaded module page behind its role guard. */
 function moduleRoute(
@@ -86,7 +59,6 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     errorElement: <RouteErrorBoundary />,
     children: [
-      ...placeholderRoutes,
       moduleRoute('dashboard', MODULE_PATHS.dashboard, async () => {
         return (await import('@/pages/DashboardPage')).DashboardPage;
       }),
@@ -120,6 +92,9 @@ export const routes: RouteObject[] = [
       }),
       moduleRoute('irrigation', MODULE_PATHS.irrigation, async () => {
         return (await import('@/pages/IrrigationPage')).IrrigationPage;
+      }),
+      moduleRoute('machinery', MODULE_PATHS.machinery, async () => {
+        return (await import('@/pages/MachineryPage')).MachineryPage;
       }),
       // No page module: the feature hands its screen as a lazy chunk (the bell keeps the feature index in the shell).
       moduleRoute('alerts', MODULE_PATHS.alerts, async () => {

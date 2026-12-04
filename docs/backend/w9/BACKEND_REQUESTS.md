@@ -1559,6 +1559,27 @@ maximum of its own (it would be an invented number).
 - Owner decision: none (a bound the backend states; rule 2026-11-30).
 - Source: `docs/inventory/gates/bf1x-group.md:106` G-10; `docs/inventory/drafts/nt-gate-nits.md` NT-27; AN-368.
 
+### BR-140 Machine types: the system names in the user's language
+
+`GET /v1/machine-types` sends the 13 system types with English `name` («Tractor», «Trailer»; probe
+`scripts/parity/tx/out/tx0-backend.txt:8`), while the prototype and every Azerbaijani screen show «Traktor», «Qoşqu»
+(P:11102, P:11140). The app maps `systemKey` to its own label (`machineTypeName`, `registry.system.machineTypes.*`).
+Either send `name` in the caller's language, or state in the contract that `systemKey` is the only label key of a system
+type, so a new system key is never shown in English.
+
+- Owner decision: none (a label rule; rule 2026-11-30).
+- Source: `docs/inventory/drafts/tx1-machinery-shell.md` TX1-42; AN-369.
+
+### BR-141 Machine list: the type and driver names on the item
+
+`MachineListItemResponseDTO` (`machine-list-item-response.dto.ts:5-8`) carries `typeId` and `driverId` only; the row's
+sub line «{növ} {model} · {bağ} · {sürücü}» (P:11102) then needs `/v1/machine-types` and `/v1/employees` per orchard
+(two more reads each under «Bütün bağlar»; a role without the employees read names no driver). Add `typeName` (the
+label of BR-140) and `driverName` to the list item and the detail.
+
+- Owner decision: none (a read shape; rule 2026-11-30).
+- Source: `docs/inventory/drafts/tx1-machinery-shell.md` TX1-49; AN-370.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1712,3 +1733,5 @@ them without the backend.
 | BR-137 | Agronomy create checks and journal rows         | Q686 a, Q699 a                     |
 | BR-138 | Agronomy repeat in one write, evaluation rows   | Q690 a, Q700 a                     |
 | BR-139 | Task norm largest value and decimals            | none (backend bound)               |
+| BR-140 | Machine types system names in the user language | none (label rule)                  |
+| BR-141 | Machine list type and driver names on the item  | none (read shape)                  |

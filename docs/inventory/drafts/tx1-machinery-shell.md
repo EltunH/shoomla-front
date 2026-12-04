@@ -1,6 +1,6 @@
 # Inventory: machinery - route, nav, roles, banner, tab chips, machine list, empty states, footer (group TX, slice TX1)
 
-Status: draft (inventory 2026-12-04, group TX; not built)
+Status: draft (built 2026-12-04, group TX; group gate pending)
 Scope: group TX (Texnika, `/machinery`), TX1: the route (today `ModulePlaceholderPage`: `machinery` is not in
 `BUILT_MODULES`, `src/app/router.tsx:15-27`), the nav item, the role gates and the read-only banner, the shell head, the
 view head (tab chips «Özügedən · N» / «Aqreqat · N» / «Yanacaq», the add button), the machine list (row head, tile, name,
@@ -215,6 +215,40 @@ text (P:286): a read-only role gets no write button.
 
 - System machine type names only in English (TX1-42): localized `name` or `systemKey` documented as the client's label key.
 - `typeName` and `driverName` on `MachineListItem` (TX1-49), so the list is one read (no type / employee joins per orchard).
+
+## Build evidence (TX1, 2026-12-04)
+
+Endings as planned: built 51, api-need 2 (TX1-42 → AN-369 / BR-140, TX1-49 → AN-370 / BR-141), deferred 2 (TX1-9,
+TX1-12b), n-a 1 (TX1-31). Tests `src/test/tx1MachineryShell.test.tsx` (T1 .. T12, 17 cases) and
+`src/test/tx1MachinesMock.test.ts` (6 cases), seen red first (`scripts/parity/tx/out/tx1-red.txt`: 21 of 23 failed; T8
+passed before the code, the existing `RequireModule` guard). Live: `scripts/parity/tx/tx1-machinery-shell-app.mjs` →
+`scripts/parity/tx/out/tx1-app-mock-1280.txt`, `-390.txt` (sahib@ Quba, menecer@, muhasib@, baxis@, yeni@ Test,
+teskilat@ «Bütün bağlar») and `tx1-app-real-1280.txt`, `-390.txt` (sahib@, one login each run; no write).
+
+| rows                               | evidence                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| TX1-1, TX1-2, TX1-10               | T1 (no `h1`); live N (nav item), S1 `h1: 0`, real R1                                                                   |
+| TX1-3, TX1-4                       | T8 (Aqronom, Operator: no item, no `/v1/machines` read); mock test «rights»                                            |
+| TX1-5, TX1-6, TX1-7, TX1-8         | T7 (Viewer, Mühasib banner, no write button; Menecer writes, no banner); live R muhasib@ / baxis@ banner 984×35        |
+| TX1-11, TX1-13                     | T1 request `farmId=f1`; mock test «rights» (an orchard not held → 403)                                                 |
+| TX1-12                             | T4 (reads f4, f5; counts summed 3 / 2; orchard names on the rows); live S4 teskilat@                                   |
+| TX1-14, TX1-21                     | T12 (`?tab=fuel`, the alert targets `?tab=machines` / `?tab=fuel`); T2 `?tab=implements`; T3                           |
+| TX1-15 .. TX1-20, TX1-22, TX1-24   | T1, T2, T6; live S1 / S3 chips 117×31, 100×31, 89×31, tablist 308×33, add 170×40 / 156×40 (390: wraps under the chips) |
+| TX1-23                             | the add buttons are built (T1, T2, T6); the modal they open is TX4                                                     |
+| TX1-25 .. TX1-30                   | T6 (both cases), T7 B1-12; live S5 box 984×207 (dashed #cbd5e1, r 14, pad 34), real R2 «Bu bağda aqreqat yoxdur.»      |
+| TX1-32 .. TX1-41, TX1-43 .. TX1-48 | T1, T2, T5, mock tests «figures», «depreciation», «due»; live S1 row head 982×58 (390: 360×127), tile 34×34            |
+| TX1-34                             | T10 (150 rows, `page` 1 and 2 at `limit=100`)                                                                          |
+| TX1-36, TX1-37, TX1-54, TX1-55     | T3, T11; live S2 (Escape / outside click keep the card, tab switch closes it), T order chips → add → rows              |
+| TX1-50                             | T1, T6, T12 (not on Yanacaq); live footer under the list and the empty box                                             |
+| TX1-51, TX1-52                     | T9 (500: retry reads again, chips «· —»)                                                                               |
+| TX1-53                             | live docW 1280 / 390 on every view (mock and real)                                                                     |
+| TX1-42, TX1-49                     | real R1 «Kombayn» from `systemKey` (backend sends «Combine»); AN-369, AN-370                                           |
+
+Build notes: the open card body is TX2, the «Yanacaq» body TX6 (the tab shows the chips only until then). The mock
+machinery seed adds «MTZ-80» (f1, no use), f4 «QA-Traktor» (due), «Kamaz 5511» (inspection past), «Kotan PLN-3», f5
+«Belarus MTZ-1221», «Qoşqu 2PTS-4». The machines stay the seed constant `MACHINES` (no write in TX1); the writable store
+(`db`) comes with the first write slice (TX4). The Materiallar mirror and the Ziyan journal names read the register per
+orchard (`useMachineRegister`); a role without the MACHINERY read (Operator) reads `/v1/machines/options` (no model).
 
 ## Not verified
 

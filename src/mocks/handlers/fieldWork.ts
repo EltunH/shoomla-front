@@ -22,15 +22,7 @@ import {
   taskUnitOf,
   WORKER_CATEGORIES,
 } from '../fieldWork';
-import {
-  entryFuel,
-  machineBusy,
-  MACHINES,
-  machineTypesOf,
-  tankBalance,
-  tankOf,
-  tankOptions,
-} from '../machinery';
+import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
 import { allocate, doseCheck, MATERIALS } from '../materials';
 import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
@@ -1599,33 +1591,8 @@ export const fieldWorkHandlers = [
   // `GET /v1/worker-categories` lives in ./workerCategories (S3 RS2, AN-253) and `GET /v1/employees` in ./employees
   // (S3 RS1, AN-245): the registry and the pickers read one list each.
 
-  // Machinery module option lists (openapi `MachineOptionResponseDTO`, `FuelTankOptionResponseDTO`, BW8g4): paged, live
-  // units and tanks of the farm, no money; the type names come from `GET /v1/machine-types`.
-  http.get(`${v1}/machines/options`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const farmId = farmIdOf(request);
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return paged(
-      MACHINES.filter((item) => item.farmId === farmId).map((item) => ({
-        id: item.id,
-        name: item.name,
-        machineClass: item.class,
-        typeId: item.typeId,
-        driverId: item.driverId,
-      })),
-      request,
-    );
-  }),
-
-  http.get(`${v1}/machine-types`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const farmId = farmIdOf(request);
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return paged(machineTypesOf(farmId), request);
-  }),
-
+  // `GET /v1/machines/options` and `/v1/machine-types` live in ./machinery (TX1). Fuel tank options (openapi
+  // `FuelTankOptionResponseDTO`, BW8g4): paged, live tanks of the farm, no money.
   http.get(`${v1}/fuel-tanks/options`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;

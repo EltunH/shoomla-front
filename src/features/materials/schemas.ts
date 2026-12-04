@@ -24,18 +24,6 @@ export const purchaseStatusSchema = z.enum(['CONFIRMED', 'VOID']);
 /** Machinery mirror kinds «Özügedən · Aqreqat» (P:10973), the machinery module's machine class. */
 export const machineClassSchema = z.enum(['SELF_PROPELLED', 'IMPLEMENT']);
 
-/** `GET /v1/machines?farmId` (AN-176, inferred): the register rows of the «Reyestrə güzgü» (P:11125-11133). */
-export const machineMirrorSchema = z.object({
-  id: z.string(),
-  farmId: z.string(),
-  farmName: z.string(),
-  name: z.string(),
-  class: machineClassSchema,
-  /** The machine type («Traktor», «Qoşqu»). */
-  typeName: z.string(),
-  model: z.string().nullable(),
-});
-
 /**
  * `GET /v1/materials/catalog?farmId` (openapi `MaterialResponseDTO`, BW8b5): the purchase drawer's and the trellis
  * step's material options, the keys they read; a base row (`systemKey`) is named through the registry's label map
