@@ -212,6 +212,20 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
   (23 built, 6 api-need machine work history route); TX4 41 built. TX-Q1/Q2/Q5/Q6/Q7 settled by sources; one new
   question (TX3-22 «traktor: …» line at 390, Default a show). Map fix: driver «+ Yeni işçi (tam forma)» opens the
   worker-category modal in the prototype. Scripts uncommitted (commit with TX5 .. TX8). TX5 .. TX8 agent running.
+  TX5 .. TX8 inventories `786a0325` (TX5 34, TX6 53 + fuel mock spec, TX7 47, TX8 52 rows; TX-Q3/4/8-13 settled by
+  sources). Question file `docs/questions/tx.md` Q704 (history «traktor:» line at 390, Default a), Q705 (new kənar
+  person's party type, Default a Müştəri), Q706 (Operator mirror without model, Default a). Build brief
+  `scripts/parity/tx/BUILD-BRIEF.md`, Phase TX in task_plan.
+  TX1 built: `4000ecff` budget (app 767.9, mock 333.3), `36324745` route + list + shared `/v1/machines*` mock (placeholder
+  page and `BUILT_MODULES` deleted as orphans; seed constant `MACHINES`, no `db.machines` yet - TX4); 51 built / 2
+  api-need (AN-369 / BR-140 English type names, AN-370 / BR-141 typeName / driverName) / 2 deferred / 1 n-a; AN-176
+  closed; 23 tests (21 red first); full vitest 3 failures in `materialsMachineMirror` fixed (subset rerun 37 / 37, the
+  push runs the full suite). Builder used ~200 tool calls. TX2 builder running.
+  TX2 built: `3d4cda60` budget (app 771.7, mock 333.9), `e89a9092` card + KPIs + tabs; 46 built / 2 api-need (AN-371 /
+  BR-142 `figures.runningValue`) / 1 n-a; 17 tests red first; full vitest 304 / 4787. Corrections: Menecer has no «Xərc
+  yaz» (backend FINANCE READ_ONLY); mock expense class REPAIRS -> REPAIR, FUEL -> FUEL; real backend Dəyər 19 875 ₼
+  (half-year). Left: KPI tile 100 / 86 vs 104 px; 390 button wrap order not measured. Builder used one `<<<` (rule
+  break, no effect). TX3 builder running.
   Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
   heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
   `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

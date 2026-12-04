@@ -53,3 +53,17 @@ Mənbə: TX8-14 (`docs/inventory/drafts/tx8-fuel-issue-count-return.md`), P:3849
 - Built:
 
 Cavab:
+
+### Q706 - Operatorun Materiallar güzgüsündə texnikanın modeli
+
+Mənbə: TX1 build (`36324745`), `docs/inventory/drafts/tx1-machinery-shell.md` «Build evidence»
+
+- Kontekst: Operatorun Texnika oxuma hüququ yoxdur (backend 403), ona görə Materiallar güzgüsü və Ziyan jurnalı
+  `/machines/options`-dan oxuyur; orada model yoxdur. Operatorun sətri indi «Traktor · Quba Bağı» olur, model olmadan.
+- a) belə qalsın (model olmadan).
+- b) backend `MachineOptionResponseDTO`-ya `model` əlavə etsin (BR).
+- Tövsiyəm: a (Operator üçün tip və bağ kifayətdir; ayrıca BR dəyməz) [Təxmin edirəm].
+- Default: a
+- Built: a, TX1 (`36324745`)
+
+Cavab:

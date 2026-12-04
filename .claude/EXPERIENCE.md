@@ -56,5 +56,5 @@
 - proposed lesson: the brief ban names stdin forms too: «no heredoc (not even empty), no `python -`, no `<<<`, nothing
   that reads stdin»
 - target: project-only (brief template wording; added to briefs from LGF on)
-- seen: 2 (2026-12-04) (2026-12-04 later: I appended Q701 to `MORNING_QUESTIONS.md` with `cat >> <<'EOF'` myself; it
+- seen: 3 (2026-12-04) (TX2 builder used `<<<` once despite the named ban) (2026-12-04 later: I appended Q701 to `MORNING_QUESTIONS.md` with `cat >> <<'EOF'` myself; it
   worked, but it breaks the same rule: use Edit)
