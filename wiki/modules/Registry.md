@@ -604,3 +604,17 @@ settings read-only text is its own (Q468 a). Tests `src/test/registryManagerBw4.
 - RE3 (2026-11-20): «Yeni rol» on the matrix card opens the catalogue-frame form «Rol adı *» (P:16344; 2 .. 120 characters, a folded duplicate of any role name under the field, Escape / outside click keep it; the catalogue note left out, Q576 a); `POST /v1/custom-roles` makes an organisation role with «·» on every farm (Q482 a), listed by `GET /v1/custom-roles` with its user count, offered in the user form before «Sahib» and named in the users table; its modal ends with «Rolu sil» (confirmed in a dialog, `DELETE /v1/custom-roles/{id}`) or «Bu rolda {n} istifadəçi var — …»; the five system roles have neither (Q485 c); AN-310, pending BR-10; a user of a created role cannot sign in until RE4 / RE5 (draft «RE3 built»).
 - RE4 (2026-11-20): each farm keeps its own matrix; «Başqa bağdan köçür» on the card copies another active farm's levels and toggles after a confirm (`POST /v1/roles/copy`, AN-311, pending BR-12); the user form gives each picked farm its own role (`farmRoles` when they differ, Q486 a, Q577 a; «Sahib» stays organisation-wide), the users table names the role on the header farm and one pill per farm under «Bütün bağlar» (Q487 a); sign-in is refused with the prototype text only when the roles see no module on any farm, `/me` lists only the farms that show one (Q490 a, AN-312, AN-313, pending BR-11); `CurrentUser.role` may be a created role's id, which gets no module or write in the app until RE5 (draft «RE4 built»).
 - RE5 (2026-11-20): the app and the mock decide by the caller's rights on each farm: `/me` `permissions` (level per module, toggles on, per farm; AN-314, pending BR-13) drive the nav, the landing, the route guard and every write button of the header farm («Bütün bağlar»: a module shows when one farm shows it, writes need every farm); the role lists stay as the default rules, a lowered level takes the writes, a raised one adds the default writers' rights (Q579 a); the toggles gate the plan cancel, PHI, the plan rate, salary, the lock forward and the Reyestr delete (the Mühasib keeps salary and deletes, Q575 c); a created role signs in on its first module; every mock 403 is `FORBIDDEN_SCOPE`; `/me` is read again after a 403, a farm switch and a window return (Q492 a). RE group done; Tənzimləmələr stay the Sahib's (Q578), the four other «Silə bilər» toggles change nothing yet (Q580) (draft «RE5 built»).
+
+## Changes 2026-12-04 (group AM)
+
+Gate `docs/inventory/gates/am-group.md` round 1 pass; inventories `docs/inventory/drafts/am5-texnika-alerts-tolerance.md`,
+`amf-fixes.md`.
+
+- **AM5 (`db8560f7`)**: Reyestr › Tənzimləmələr «Yanacaq sayım toleransı (%)» is a plain `typed` row in
+  `SettingsView.tsx` (no `disabled`, no `ComingSoon`; the orphaned `disabled` option of `typed` / `TypedSetting`
+  removed). Whole number 0..100 (Q517 a), Sahib writes, readers see text (Mühasib: no input). The value feeds the mock
+  fuel count variance alert ([[Machinery]], [[Alerts]]). Real backend PATCH `fuelTolPct` 200.
+- **AMF G-5 (`92368002`)**: the settings rows' save (`useUpdateFarmSettingsMutation`, `farmSettings.ts`) no longer waits
+  for every active query: `onSettled` awaits the farm's settings detail + full read and starts the rest unawaited; the
+  toast «Yadda saxlanıldı» comes ~107 ms after the PATCH with another read held ~3 s (`amf-live-1280.txt`). Also the term
+  toggle and the alerts period chips. Tests `amfGateNits.test.tsx` AMF-1 .. AMF-4.

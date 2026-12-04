@@ -734,3 +734,24 @@ Inventory `docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt
   PATCH with `holdRequests`.
 - The Bağlar & Torpaq and kvartal detail view-only banners use the [[Callout]] `readOnly` tone (NT-10,
   `381c46c7`).
+
+## Changes 2026-12-04 (group AM)
+
+AM4, audit LND-32 (`7d8e9e9e`, budget `49e07fe1`); inventory `docs/inventory/drafts/am4-land-lake-tiles.md` «Build
+evidence»; gate `docs/inventory/gates/am-group.md` round 1 pass. Replaces the name chips of `LakesCard` (item 8 of the
+screen list above); head, link and empty text unchanged. Prototype P:840-900, map [[Land Orchards Logic]] §8.
+
+- `LakesCard.tsx` draws one tile per active lake (archived `active` false gives none): name, status pill (Aktiv / Tikilir
+  / Plan), fill bar always 0 % with «Doluluq ölçü yoxdur · {volume}» (no lake moves, IQ-1 default), volume from
+  `volumeMilli` → «12 000 m³», else `capacity`, else «yazılmayıb»; «Mənbə: …»; «Suvarır: …» = the served active parcels
+  «{product} bağı · {label}» joined « · ».
+- The water read is the irrigation module's `lakeWaterQueryOptions` (`src/features/irrigation/api/lakesApi.ts`), handed
+  in by the page layer as the new prop **`lakeWater`** (`OrchardsPage.tsx`, `ParcelPage.tsx` → `LandView` /
+  `ParcelDetailView`), so land and irrigation do not import each other. A role without the irrigation module (Mühasib)
+  gets no slot: no request, «Suvarır: —». Skeleton while loading, «—» on failure.
+- No new AN / BR (served parcels stay AN-321 / BR-81). Tests `am4LakeTiles.test.tsx` (5). Live mock 1280 (three tiles
+  305×142) and 390 (one column), roles Mühasib / Aqronom / Baxış.
+- Kept gate nit G-4: the builder's prototype probe measured the «Aktiv» span transparent 28×14; the app follows the
+  prototype source's tinted pill (P:10313, P:10318, P:894); re-measure the prototype badge.
+- Not verified: a tile on the real backend (`/v1/lakes` [] on the demo farm); the Plan pill live (test only, no PLANNED
+  lake in the seed).

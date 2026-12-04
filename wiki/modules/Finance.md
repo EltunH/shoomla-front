@@ -738,3 +738,51 @@ Owner Q646 a (`docs/questions/bf.md`, built on Default). Inventory `docs/invento
   row and the balance dialog keep their «son hərəkət» texts (`ReceivablesSection.tsx:151`, `PartyBalanceDialog.tsx:87-88`,
   `:151-152`).
 - Late price (Materials bulk price, FX5b, Q655 a): see [[Materials and Stock]] «Contract leftovers (FX5)».
+
+## Changes 2026-12-04 (group AM)
+
+Group AM («audit rows the mock can carry», `docs/process/BACKLOG-2026-12-04.md` row 48; `task_plan.md` «Phase AM»).
+Inventories `docs/inventory/drafts/am1-kassa-pay-schedule.md`, `am2-void-block-maya-source.md`, `am3-old-name.md`
+(«Build evidence»); fixes `amf-fixes.md`. Gate `docs/inventory/gates/am-group.md` round 1 **pass** (0 bug / 0 risk / 8
+nit). Questions `docs/questions/am.md` Q707, Q708 (built on Default a, [[Open Questions]]). Backend document 2 Part P
+(`docs/backend/DOC2-2026-12.md:1217`, `242115b1`): BR-148 .. BR-152, AN-377 .. AN-381 ([[API Needs]]).
+
+- **AM1 Kassa (audit F-3, F-4; `f69fa28d`, budget `3a846bb1`).** The «Verəcəyik — bu gün» employee row names the
+  unpaid salary months («2 ay maaş (Avq, Sen)», P:9257) from the mock-only `months` / `otherCount` (AN-377, BR-148).
+  The crew rows read «qrafik: …» (`payScheduleLabel.ts`, `TodaySection.tsx`); in «Verəcək — kənar» the crew chip
+  (`PayablesSection.tsx` `ScheduleChip`, `ComingSoon` removed) cycles həftəlik → 2 həftəlik → aylıq through the mock-only
+  `PUT /v1/worker-categories/{id}/pay-period` (equal to the general period → `null`; AN-378, BR-149; Q707 a). The chip
+  is a button for the **Owner only** (`permissions.ts` `canSetPayPeriod`; backend `writesPaySchedules`,
+  `worker-category.service.ts:222-225`); Mühasib, Menecer and «Bütün bağlar» see it as text (the prototype lets the
+  Mühasib change it, K4). Real backend: `payroll-today` 200 with the general schedule; the crew route
+  `/balances/wages/categories` 404 (BR-78), so no crew row and no chip there. Tests `am1KassaPaySchedule.test.tsx` (10).
+- **AM2 void check (audit M-18; `dbcc72d0`, budget `0e1195a6`).** `VoidMovementDialog` and `VoidExpenseDialog` (a sale
+  paid in cash) read a cash check on open (`useVoidCheckQuery`, mock-only `GET …/void-check` on payments, cash
+  operations and finance events; AN-379, BR-150): the block (OVERDRAFT today, HARD_CAP_RETRO a past day, the backend's
+  `cash-balance.service.ts:29-57` rule) shows before any reason and «Ləğv et» stays off while the check is pending; the
+  save's 409 still decides when the check gives nothing (`spentKassa` now reads HARD_CAP_RETRO too,
+  `finance.voidPayment.spentRetro`). Mock day walk `cashShortfall` (`src/mocks/finance.ts`).
+- **AM2 Maya «Tam qeydə bax» (audit Y-8; Q708 a).** `MayaExplain` shows the button on every line (replaces the 17l-2
+  rule above «hides until AN-124 gives a source») and routes by `source`: EVENT record detail, MATERIAL the work entry
+  detail, FUEL `/machinery?tab=fuel`, TARA Materiallar «Tara», CARRY the season's Maya view by `carrySeasonId`
+  (AN-380, BR-151). No target → shown, off; since AMF (`92368002`, gate G-8) the off button carries a `title` with the
+  reason per source (carry «Sezon keçidinin sezonu backend-dən hələ gəlmir», material, event; keys
+  `finance.maya.explain.line.noTarget.*`). Tests `am2VoidBlockMayaSource.test.tsx` (13), `amfGateNits.test.tsx` AMF-5 ..
+  AMF-9.
+- **AM3 «qeyddə köhnə ad» (audit F-7; `3567fdd6`, budget `e3bac15c`).** After a party or finance category rename the
+  Məsrəf description (`ExpenseTable.tsx`), the Gəlir lot line (`IncomeView.tsx`) and the Sərmayə description
+  (`CapexView.tsx`) add «· qeyddə köhnə ad: X[, Y]» from the mock-only `formerNames` (`records.ts` `formerNamesText`,
+  key `finance.expenses.formerNames`); the Kassa journal is unchanged (today's names). Mock `db.ts` `writtenNames` /
+  `keepWrittenName`. On the real backend the field is absent and no text shows (AN-381, BR-152; `0a79c98f`: the backend
+  sends ids only and the app joins today's names). Deviations: no product / variety former names in the mock (a sale's
+  product is typed text) and no material rename. Tests `am3OldName.test.tsx` (3).
+- **G-5 farm settings (AMF `92368002`).** `useUpdateFarmSettingsMutation` `onSettled` awaits only the farm's settings
+  detail + full read and starts the other refreshes unawaited (toast ~107 ms against a held read ~3 s,
+  `scripts/parity/am/out/amf-live-1280.txt`); used by Reyestr › Tənzimləmələr, the term toggle and the alerts period
+  chips. `useSetSalaryStartMutation` and `useSetInitialInvestmentMutation` still await every refetch (not changed).
+- Kept gate nits: G-3 (mock `cashShortfall` checks days after today by the total only; differs only for a future-dated
+  move), G-2 (weak red evidence of two AM1 tests, covered live).
+- Live coverage: the builders could not reach the employee months row or the MATERIAL / FUEL / TARA / CARRY Maya lines
+  on the dev mock (tests only); the gate reached them live (repo `progress.md` AM gate line).
+- Not verified: AM2 on the real backend (a FUEL line target, a received-payment void; gate «Not verified»); AM1-3 «+ k
+  qeyd» and the EVERY_N label (tests only).

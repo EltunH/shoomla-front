@@ -641,3 +641,18 @@ document 2 not sent yet). Mock-only routes in `src/mocks/contractDrift.ts` (`sli
 | AN-374 | BR-145 | the author of a fuel movement (`createdById` + `createdByName`; TX6-43 «Yazan») | time only on the real backend |
 | AN-375 | BR-146 | fuel purchase preview `POST /v1/fuel-moves/purchases/preview` (amount, kassa balance, overdraft; TX7-33, TX7-35; extends AN-81) | mock only; real backend 404 → «CƏM» «—», the over block only after the save's 409 |
 | AN-376 | BR-147 | fuel count preview `POST /v1/fuel-moves/counts/preview` (expected, difference, optional loss value; TX8-29; as AN-85) | mock only; no «Fərq» line, the reason follows the equality check and the save's 422 R-12 |
+
+## 2026-12-04 group AM: audit rows the mock carries
+
+Repo rows `docs/API_NEEDS.md:387-391` (AN-377 .. AN-381, all `open`); backend requests BR-148 .. BR-152 in backend
+document 2 Part P (`docs/backend/DOC2-2026-12.md:1217`, `242115b1`; BR-152 text corrected in
+`docs/backend/w9/BACKEND_REQUESTS.md` by `0a79c98f`: the backend sends ids only, the app joins today's names). Document 2
+not sent yet. Module pages [[Finance]] (all five).
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-377 | BR-148 | `months` (YYYY-MM of open confirmed salaries `MW-`) and `otherCount` on the `GET /v1/finance/payroll-today` employee row (audit F-3, AM1-1 .. AM1-4) | mock only; real backend row without the months |
+| AN-378 | BR-149 | a crew's own pay period: `PUT /v1/worker-categories/{id}/pay-period` (WEEKLY / BIWEEKLY / MONTHLY / null, Owner), read back as `payPeriod` (audit F-4, Q707 a) | mock only (contract drift pending); real backend has no crew rows yet (BR-78 404), so no chip |
+| AN-379 | BR-150 | void cash check on open: `GET …/void-check` for payments, cash operations, finance events → `{block: null \| {code OVERDRAFT \| HARD_CAP_RETRO, …}}` (audit M-18) | mock only; real backend: the block after the save's 409 |
+| AN-380 | BR-151 | `carrySeasonId` on a Maya CARRY_IN / CARRY_OUT line (Q708 a, audit Y-8) | button shown, off, reason `title` (AMF G-8) |
+| AN-381 | BR-152 | `formerNames: string[]` on finance list rows (Məsrəf, Sərmayə, Gəlir): names the record was written with that differ from today's (audit F-7) | mock only; real backend no text |

@@ -10,7 +10,19 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-04): slice SS1 — shared [[SearchSelect]] keyboard and click-away fixed (`4eeb4dab`, `b5ddd875`,
+**Latest (2026-12-04): group AM (audit rows the mock can carry + Texnika leftovers) built, group gate passed — AM1
+`f69fa28d`, AM2 `dbcc72d0`, AM3 `3567fdd6`, AM4 `7d8e9e9e`, AM5 `db8560f7`; gate `docs/inventory/gates/am-group.md`
+round 1 pass (0 bug / 8 nit; G-1 / G-7 `87445387`, G-5 / G-8 AMF `92368002`, G-3 / G-4 / G-6 kept); backend document 2
+Part P `242115b1` (BR-148 .. BR-152, not sent). Pushed `712c405c..87445387` (vitest 324 / 4994, e2e 42 / 42).**
+Changes on [[Finance]] (Kassa months and pay schedule chip, void check, Maya sources, old names), [[Orchards and Land]]
+(lake tiles), [[Machinery]] / [[Registry]] / [[Alerts]] (fuel tolerance, derived Texnika alerts); AN-377 .. AN-381
+([[API Needs]]); Q707 / Q708 built on Default a ([[Open Questions]]).
+NEXT: the rest of `docs/process/BACKLOG-2026-12-04.md`: (1) F2-05 shared ConfirmDialog frame (row 49); (2) the live
+pass over the 26 «not verified» audit rows (row 50); (3) AU5 gate nits G-11 / G-12 (row 51). Super Admin last by owner
+decision, not started (`task_plan.md` «Phase SA»). Owner answers still open: Q688 / Q701, Q678 / Q679 / Q685, Q702 /
+Q703, Q704 .. Q708. Details in [[log]] 2026-12-04 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-04): slice SS1 — shared [[SearchSelect]] keyboard and click-away fixed (`4eeb4dab`, `b5ddd875`,
 `c7822a55`); gate `docs/inventory/gates/ss1-searchselect-tab.md` round 1 fail 1 bug (a click on another field was
 lost), round 2 pass, closeout G-5 / G-6. Pushed `91ee0d27..80f5183d` (vitest 4938, e2e 42 / 42).** TX push passed too
 (`2bea94dc..184b4737`).

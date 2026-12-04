@@ -2023,3 +2023,26 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   in the closeout `c7822a55` with one inset brand-600 ring; G-5 one-frame double list kept.
 - Verify: pre-push vitest 317 / 4938, e2e 42 / 42, push `91ee0d27..80f5183d`. TX push `2bea94dc..184b4737` passed.
 - Pages: [[SearchSelect]], [[index]] «Resume here». NEXT: group AM (audit rows the mock can carry).
+
+## [2026-12-04] build | group AM audit rows the mock can carry + Texnika leftovers, gate passed
+
+- Inventories AM1 .. AM5 and questions `docs/questions/am.md` Q707, Q708 (`381daf4f`; both «Cavab:» empty, built on
+  Default a). `task_plan.md` «Phase AM».
+- Slices: AM1 `f69fa28d` (budget `3a846bb1`) Kassa salary months + crew pay schedule chip, Owner only (audit F-3, F-4);
+  AM2 `dbcc72d0` (`0e1195a6`) void cash check before the save + Maya «Tam qeydə bax» by source (M-18, Y-8); AM3
+  `3567fdd6` (`e3bac15c`) «qeyddə köhnə ad» (F-7); AM4 `7d8e9e9e` (`49e07fe1`) lake tiles, page prop `lakeWater`
+  (LND-32); AM5 `db8560f7` (`545d4c5a`) fuel tolerance setting live + Texnika alert kinds from the mock data
+  (`fuel_recount_due` n-a). e2e by hand before round 1 42 / 42.
+- Gate `docs/inventory/gates/am-group.md` round 1 (worker-medium, ~29 min) **pass**, 0 bug / 0 risk / 8 nit. G-1 (am.md
+  decided line, Owner only) and G-7 (stale `SignalStrip.tsx` comment) fixed in `87445387`; G-5 (farm settings
+  `onSettled` waited for every refetch) and G-8 (off carry «Tam qeydə bax» without a reason) in AMF `92368002`; G-3,
+  G-4, G-6 kept as reported (G-2 evidence note).
+- Backend document 2 Part P `242115b1` (BR-148 .. BR-152); BR-152 text corrected `0a79c98f` (backend sends ids only).
+  New AN-377 .. AN-381, all open.
+- Verify: pre-push vitest 324 files / 4994 tests, e2e 42 / 42, push `712c405c..87445387` (repo `progress.md`; the push
+  output itself not re-read by the ingest).
+- Pages: [[Finance]], [[Orchards and Land]], [[Machinery]], [[Registry]], [[Alerts]] («Changes 2026-12-04 (group AM)»
+  each), [[Module Status]], [[API Needs]], [[Open Questions]] (Q707, Q708), [[index]] «Resume here».
+- NEXT: the rest of `docs/process/BACKLOG-2026-12-04.md`: F2-05 shared ConfirmDialog frame (row 49), the live pass over
+  the 26 «not verified» audit rows (row 50), AU5 gate nits G-11 / G-12 (row 51). Super Admin last by owner decision,
+  not started.

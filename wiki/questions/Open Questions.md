@@ -402,3 +402,14 @@ built 2026-12-04 on Default a ([[Machinery]]). Tövsiyəm = Default = Built for 
 | Q704 | Implement card «İş tarixçəsi»: the «traktor: …» line at 390 (the prototype hides it there) | a: show it on the phone too; b: hide as the prototype | a (TX3 `6629902b`, test tx3 T6) | [[Machinery]] |
 | Q705 | Party type of a new «Kənar şəxs» typed in the fuel issue | a: Müştəri; b: Təchizatçı; c: no quick add | a (TX8 `bd0effcf`, `CUSTOMER`, test tx8 T4) | [[Machinery]] |
 | Q706 | Machine model in the Operator's Materiallar mirror (`/machines/options` has no model) | a: no model; b: a BR for `model` | a (TX1 `36324745`) | [[Machinery]], [[Materials and Stock]] |
+
+### Q707 .. Q708 - group AM (audit rows the mock carries), open on 2026-12-04
+
+Owner file `docs/questions/am.md` (from inventories AM1, AM2); «Cavab:» empty, built 2026-12-04 on Default a
+([[Finance]]). Tövsiyəm = Default = Built for both, so no fix slice is owed. The file's decided list also records the
+Owner-only chip rule (gate AM G-1 doc fix).
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q707 | How the Kassa «Verəcək» crew pay schedule chip binds to the backend's category schedule | a: the chip writes the crew's own period exception (həftəlik / 2 həftəlik / aylıq / general), mock + BR; b: writes the category's own schedule; c: not clickable, opens the category edit | a (AM1 `f69fa28d`, AN-378 / BR-149; clickable for the Owner only, backend `writesPaySchedules`) | [[Finance]] |
+| Q708 | Where Maya «Tam qeydə bax» leads on a season carry line (CARRY_IN / CARRY_OUT) | a: opens that season's Maya view; b: no button on these lines; c: shown, off, with a reason | a (AM2 `dbcc72d0`; off with a reason `title` until `carrySeasonId`, AN-380 / BR-151, AMF `92368002`) | [[Finance]] |

@@ -169,6 +169,28 @@ Tövsiyəm = Default = Built, so no fix slice is owed).
 
 Also in [[Open Questions]].
 
+## Changes 2026-12-04 (group AM)
+
+AM5, the Texnika leftovers of `docs/process/BACKLOG-2026-12-04.md` row 47 (`db8560f7`, budget `545d4c5a`); inventory
+`docs/inventory/drafts/am5-texnika-alerts-tolerance.md` «Build evidence»; gate `docs/inventory/gates/am-group.md` round 1
+pass. Prototype P:10020, P:6963, P:11275 (setting), P:14701, P:14725-14738 (alerts).
+
+- **Fuel count tolerance live.** «Yanacaq sayım toleransı (%)» in Reyestr › Tənzimləmələr is a plain editable row (was
+  «tezliklə» until Texnika had a reader, Q339 b): whole number 0..100 (Q517 a), Sahib only; see [[Registry]]. Real
+  backend: PATCH `fuelTolPct` 3 then 2, both 200.
+- **Texnika alerts from the mock data.** `src/mocks/alerts.ts` `machineryAlerts(farmId)` replaces the fixed `demoAlerts`
+  (BF gate G-21, Q17): per machine from its `/machines` figures (`figuresOf`, exported from `handlers/machinery.ts`)
+  `machine_service_due`, `machine_inspection_due` (≤ 14 days, RED when past), `fuel_norm_exceeded`; per tank from its
+  COUNT moves `fuel_count_variance` (both directions when `|counted − expected| × 100 > tol × expected`, tolerance from
+  the farm setting, null → 2; loss value = the count's FIFO takes) and `fuel_count_shortage_streak` (latest two short).
+  `fuel_recount_due` is **n-a** (AM5-15): the app has no fuel purchase void (TX7-45 n-a). See [[Alerts]].
+- Seed: the count signals live on f4 «Sezon çəni» (two short counts, `src/mocks/fuel.ts`), because f1 «Əsas çən» values
+  are pinned by tests and e2e; f1 gets the sprayer's inspection 12 days past (`src/mocks/machinery.ts`). Live `sezon@`
+  Texnika · 4; tolerance 50 → Texnika · 3; `sahib@` f1 Texnika · 1.
+- Kept gate nit G-6: the mock norm rule uses the card's rounded L/h; the backend compares unrounded
+  (`1790383000000-AddMachineFuelFigures.ts:117-118`); differs only when the rounded L/h equals the norm.
+- Not verified: the variance / streak rows on the real backend (no tank count on the demo farm).
+
 ## API needs and backend requests
 
 AN-369 .. AN-376 ([[API Needs]] «2026-12-04 group TX»), all `open`, each with its BR-140 .. BR-147 in backend document 2

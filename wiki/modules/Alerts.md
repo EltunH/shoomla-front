@@ -60,7 +60,7 @@ G-13 and G-15 .. G-20 every kind whose module data the mock keeps comes from the
 - Fixed residual, accepted (gate G-21): `machine_service_due`, `machine_inspection_due`, `fuel_count_variance`,
   `fuel_count_shortage_streak`, `fuel_norm_exceeded`, `fuel_recount_due`: the mock keeps no machine counters,
   inspection dates or fuel counts because Texnika is not built (Q17); a fixed demo set per farm with days counted from
-  today (`demoAlerts`).
+  today (`demoAlerts`). Superseded 2026-12-04 by group AM, see «Changes 2026-12-04 (group AM)» below.
 - Not built: A20 / A21 agronomy (Q634 a, with the Aqronomluq module: no code, category or route on the backend).
   `phi_sold` has no row (gate G-24 accepted: no prototype alert; the vault defines it from a late spray on a confirmed
   sale).
@@ -123,10 +123,27 @@ Inventory `docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt
   (`scripts/parity/nt/out/nt1-app-lock-1280.txt`).
 - G-11, G-12, G-14, G-21, G-25 (inventory texts) = NT3 docs `16e92b05` (NT-15 .. NT-19).
 
+## Changes 2026-12-04 (group AM)
+
+AM5 (`db8560f7`), inventory `docs/inventory/drafts/am5-texnika-alerts-tolerance.md`; gate
+`docs/inventory/gates/am-group.md` round 1 pass.
+
+- The mock derives five of the six Texnika kinds from its machinery and fuel data (`src/mocks/alerts.ts`
+  `machineryAlerts(farmId)`, replaces `demoAlerts`): `machine_service_due`, `machine_inspection_due` (≤ 14 days, RED
+  past), `fuel_norm_exceeded`, `fuel_count_variance` (tolerance = the farm's «Yanacaq sayım toleransı», null → 2),
+  `fuel_count_shortage_streak`. `fuel_recount_due` is n-a (no fuel purchase void in the app, TX7-45). `fuel_tank_low`
+  was already derived. Rules and seed in [[Machinery]] «Changes 2026-12-04 (group AM)».
+- Live mock: `sezon@` «Texnika · 4» (streak RED, Kamaz inspection RED, QA-Traktor service, «Sezon çəni — sayım fərqi −15
+  L (4,2%)»); tolerance 50 → «Texnika · 3». Real backend: «Texnika · 2» (inspection AMBER, tank low) on the demo farm,
+  no tank counts there.
+- Gate G-7 (fixed by the orchestrator, `87445387`): the stale «Texnika is the placeholder» comment in
+  `src/features/dashboard/components/SignalStrip.tsx` (the dashboard service tile now counts a derived row).
+- The period chips' save no longer waits for every refetch (AMF G-5 `92368002`, see [[Registry]]).
+
 ## Open
 
 - Backend: BR-90 (seen per user), BR-91 (money gate), BR-92 (farm window), BR-93 (`wage_payday_today`), BR-94 (lot
   codes), BR-95 (`tara_out_long`); AN-326 (names on the row), AN-327 (finance figures), AN-328 (field figures,
   `belowNormRows`), AN-329 (machinery figures). See [[API Needs]].
 - Owner: Q632 .. Q636 open with defaults (built), see [[Open Questions]]; Q611 (amounts with the money toggle off).
-- Texnika module (Q17) before the six fixed kinds can be derived; Aqronomluq before A20 / A21.
+- Aqronomluq before A20 / A21. (The Texnika kinds are derived since group AM, `fuel_recount_due` n-a.)
