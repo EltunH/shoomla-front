@@ -1,13 +1,13 @@
 # Inventory: mutation callbacks lost on remount (group MX)
 
-Status: draft (built 2026-12-04, group MX; group gate pending)
+Status: draft (built 2026-12-04, group MX; group gate round 1 fail, round 1 fixes built, round 2 pending)
 Scope: `task_plan.md` «Phase MX»; findings `scripts/parity/mx/FINDINGS.md` (5 high + 1 medium). No new prototype
 element: each row is an existing control whose answer (toast, close, navigate) hung on `mutate(vars, { onSuccess })`
 callbacks. TanStack Query runs those only while the calling observer still has listeners; the hook's `onSettled`
 awaits the invalidated refetches, so when the host's own read lands first and unmounts or remounts the caller, the
 callbacks are dropped (J6-5 root cause, `51c88c7a`). The fix is the model of `ShipmentCard.tsx` `ReminderLine` and
 `AlertsView.tsx:216`: the answer follows the `mutateAsync` promise.
-Gate: docs/inventory/gates/mx-group.md
+Gate: docs/inventory/gates/lgf-mx-group.md
 
 ## How each rank was checked
 
@@ -23,7 +23,7 @@ busy state; no caller keeps a dialog open by the promise rejecting (each keeps i
 | id   | element                                                     | prototype | status | ref                                                        |
 | ---- | ----------------------------------------------------------- | --------- | ------ | ---------------------------------------------------------- |
 | MX-1 | Archive «Geri qaytar» confirm: restored toast / error toast | n-a       | built  | src/features/land/components/ArchivedParcels.tsx:25        |
-| MX-2 | Registry task norm input: «Yadda saxlanıldı» toast          | n-a       | n-a    | rank refuted, green without a change (below)               |
+| MX-2 | Registry task norm input: «Yadda saxlanıldı» toast          | n-a       | built  | src/features/registry/components/TaskNormCell.tsx:72       |
 | MX-3 | Payment dialog from a row «Ödə»: saved toast + close        | n-a       | built  | src/features/finance/components/PaymentDialog.tsx:246      |
 | MX-4 | Void dialog of the other-income card: done toast + close    | n-a       | built  | src/features/finance/components/VoidExpenseDialog.tsx:77   |
 | MX-5 | Kvartal field-record return / loss: saved toast + close     | n-a       | built  | src/features/materials/components/FieldOrphanDialog.tsx:90 |
@@ -40,7 +40,9 @@ busy state; no caller keeps a dialog open by the promise rejecting (each keeps i
   `GET /v1/units` (both the host's one query) and `GET /v1/alerts/summary` (the mutation cache's `void` invalidation,
   not awaited, `src/shared/api/queryClient.ts:29`); no `fieldWork` query is active there. The host read is the last
   awaited one, so the callback runs before the remount (TanStack notifies observers in a later batch). Test MX-2
-  green before any change (`mx-red.txt`). Code left as is.
+  green before any change (`mx-red.txt`). Code left as is in MX; changed after gate round 1 G-4
+  (`docs/inventory/gates/lgf-mx-group.md`): the toast and the refusal now follow the `mutateAsync` promise (project
+  rule; the hook also invalidates `fieldWork`, so a later active field-work query there would have dropped the toast).
 - **MX-3** `PaymentDialog.tsx` from `PayButton` (`BalanceBits.tsx`). Effect: paid in full, the party leaves the
   payables list when the balances read lands; «Ödə» and the dialog unmount while the other finance refetches run; no
   «ÖD-… — ödəniş qeyd olundu» toast. Rank high: confirmed (red on the cash tab, Box Pak MMC paid 1200).
@@ -64,6 +66,7 @@ Anbara qaytarıldı — 1 200 metr …`). Fixed for that path; the loss («Yarar
 | ---- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------- |
 | MX-1 | f1k2 archived; restore confirm; the parcel list lands first                  | row gone, toast «Alma bağı · 2-ci kvartal arxivdən qaytarıldı.»    | src/test/land.test.tsx:975               |
 | MX-2 | norm 400 → 450, blur; task list lands first                                  | input remounts, toast «Yadda saxlanıldı» (green before the change) | src/test/oa8HandNorm.test.tsx:139        |
+| MX-2 | norm 400 → 450, blur, leave the page before the PUT answers (gate G-4)       | one PUT, toast «Yadda saxlanıldı» once                             | src/test/lgfMxR1Fix.test.tsx R1-6        |
 | MX-3 | Box Pak MMC «Ödə», pick MS-002, 1200, save; balances land first              | «Ödə» gone, toast «ÖD-001 — ödəniş qeyd olundu»                    | src/test/finance.test.tsx:1000           |
 | MX-4 | other income GS-950 ×, reason «səhv», confirm; other-income lands first      | card gone, toast «GS-950 ləğv olundu»                              | src/test/contractBW8j3.test.tsx:470      |
 | MX-5 | f1k1 one record (Tros), `?row=1`, «Anbara qaytar» whole; field-records first | block gone, toast «Anbara qaytarıldı — 1 200 metr …»               | src/test/landFieldMaterials.test.tsx:182 |
@@ -81,3 +84,7 @@ Anbara qaytarıldı — 1 200 metr …`). Fixed for that path; the loss («Yarar
   gone and the toast seen at both widths; MX-6 the login page with no history state, the Aqronom lands on `/orchards`
   at both widths. The live run is after the fix only (the red side is the tests').
 - Full `npx vitest run`: `scripts/parity/mx/out/mx-full-vitest.txt`.
+- Gate round 1 G-4 (MX-2): R1-6 red first (`scripts/parity/gates/lgf-mx/out/fix-r1-red.txt`: no toast after the
+  input unmounted), green after (`fix-r1-green.txt`, with `oa8HandNorm` MX-2 and the S8 error rows). Live
+  (`scripts/parity/gates/lgf-mx/fix-r1.mjs`, `out/fix-r1-mock-1280.txt`, `-390.txt` «N»): PUT held 1.5 s, the page left
+  for `/audit`: one PUT, the toast once.

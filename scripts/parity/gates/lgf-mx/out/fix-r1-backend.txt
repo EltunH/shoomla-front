@@ -1,0 +1,27 @@
+(lock wait 0 s)
+B1280 K fields after load: [404]
+B1280 S «Gözləyir» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B1280 S «Gözləyir» count: 0 / — qeyd
+B1280 S «Məbləğ» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B1280 S «Məbləğ» count: 0 / — qeyd
+B1280 S «giriş» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B1280 S «giriş» count: 0 / — qeyd
+B1280 S «4.12.2026» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B1280 S «4.12.2026» count: 0 / — qeyd
+B1280 K fields after detail: [404]
+B1280 K fields after drawer cancel: [404]
+B1280 W document width: 1280
+B390 K fields after load: [404]
+B390 S «Gözləyir» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B390 S «Gözləyir» count: 0 / — qeyd
+B390 S «Məbləğ» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B390 S «Məbləğ» count: 0 / — qeyd
+B390 S «giriş» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B390 S «giriş» count: 0 / — qeyd
+B390 S «4.12.2026» sent: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+B390 S «4.12.2026» count: 0 / — qeyd
+B390 K fields after detail: [404]
+B390 K fields after drawer cancel: [404]
+B390 W document width: 390
+B bad: ["422 POST /v1/auth/refresh","422 GET /v1/balances/summary","404 GET /v1/exports/preview","404 GET /v1/exports/preview","422 GET /v1/balances/summary","404 GET /v1/exports/preview","404 GET /v1/exports/preview"]
+B console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]

@@ -1,0 +1,49 @@
+(lock wait 0 s)
+K fields after load 1280: [200]
+S «Gözləyir» sent 1280: keys=from,to,q,qValue,page,limit qModule=- qOperation=- qField=- qValue=PENDING qFrom=- qTo=-
+S «Gözləyir» coverage 1280: {"inWindow":129,"shown":26,"found":26,"missing":0,"extra":0,"sample":[]}
+S «Gözləyir» count 1280: 26 / 129 qeyd
+S «Məbləğ» sent 1280: keys=from,to,q,qField,page,limit qModule=- qOperation=- qField=amount qValue=- qFrom=- qTo=-
+S «Məbləğ» coverage 1280: {"inWindow":129,"shown":24,"found":24,"missing":0,"extra":0,"sample":[]}
+S «Məbləğ» count 1280: 24 / 129 qeyd
+S «Sərmayə» sent 1280: keys=from,to,q,qModule,qValue,page,limit qModule=finance:capex qOperation=- qField=- qValue=CAPEX qFrom=- qTo=-
+S «Sərmayə» coverage 1280: {"inWindow":129,"shown":2,"found":2,"missing":0,"extra":0,"sample":[]}
+S «Sərmayə» count 1280: 2 / 129 qeyd
+S «təsdiqləndi» sent 1280: keys=from,to,q,qOperation,qValue,page,limit qModule=- qOperation=approved qField=- qValue=CONFIRMED qFrom=- qTo=-
+S «təsdiqləndi» coverage 1280: {"inWindow":129,"shown":9,"found":9,"missing":0,"extra":0,"sample":[]}
+S «təsdiqləndi» count 1280: 9 / 129 qeyd
+S «ləğv edildi» sent 1280: keys=from,to,q,qOperation,qValue,page,limit qModule=- qOperation=voided,cancelled qField=- qValue=CANCELLED,VOID qFrom=- qTo=-
+S «ləğv edildi» coverage 1280: {"inWindow":129,"shown":3,"found":3,"missing":0,"extra":0,"sample":[]}
+S «ləğv edildi» count 1280: 3 / 129 qeyd
+S «giriş» sent 1280: keys=from,to,q,qModule,qOperation,qField,page,limit qModule=auth qOperation=login qField=lastLoginAt qValue=- qFrom=- qTo=-
+S «giriş» coverage 1280: {"inWindow":129,"shown":1,"found":1,"missing":0,"extra":0,"sample":[]}
+S «giriş» count 1280: 1 / 129 qeyd
+S «Status» sent 1280: keys=from,to,q,qField,page,limit qModule=- qOperation=- qField=status qValue=- qFrom=- qTo=-
+S «Status» coverage 1280: {"inWindow":129,"shown":28,"found":28,"missing":0,"extra":0,"sample":[]}
+S «Status» count 1280: 28 / 129 qeyd
+D «4.12.2026» sent 1280: keys=from,to,q,qFrom,qTo,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=2026-12-04T00:00:00+04:00 qTo=2026-12-04T23:59:59.999+04:00
+D «4.12.2026» count 1280: 3 / 129 qeyd
+D «04.12.2026» sent 1280: keys=from,to,q,qFrom,qTo,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=2026-12-04T00:00:00+04:00 qTo=2026-12-04T23:59:59.999+04:00
+D «04.12.2026» count 1280: 3 / 129 qeyd
+D «12.2026» sent 1280: keys=from,to,q,qFrom,qTo,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=2026-12-01T00:00:00+04:00 qTo=2026-12-31T23:59:59.999+04:00
+D «12.2026» count 1280: 3 / 129 qeyd
+D «24.09.2026 12:00» sent 1280: keys=from,to,q,qFrom,qTo,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=2026-09-24T12:00:00+04:00 qTo=2026-09-24T12:00:59.999+04:00
+D «24.09.2026 12:00» count 1280: 68 / 129 qeyd · göstərilir 50
+D «2026» sent 1280: keys=from,to,q,page,limit qModule=- qOperation=- qField=- qValue=- qFrom=- qTo=-
+D «2026» count 1280: 32 / 129 qeyd
+D «3.12» sent 1280: no read
+D «3.12» count 1280: 129 / 129 qeyd · göstərilir 50
+F table line 1280: Status: Gözləyir → Təsdiqləndi
+K fields before drawer 1280: [200]
+K fields after drawer cancel 1280: [200]
+K fields after file 1280: [200]
+F file rows 1280: 26
+F file first change 1280: Status: Gözləyir → Təsdiqləndi
+F file = table 1280: true
+F file raw codes 1280: 0
+N puts 1280: ["/v1/task-types/tt-f1-u-shade/norm"]
+N toasts 1280: ["Yadda saxlanıldı"]
+K fields after write + back 1280: [200]
+W document width 1280: 1280
+bad 1280: ["401 POST /v1/auth/refresh","401 POST /v1/auth/refresh"]
+console errors 1280: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
