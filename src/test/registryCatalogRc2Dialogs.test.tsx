@@ -256,8 +256,7 @@ describe('step 5: edit and delete', () => {
         'Bu qeydlə bağlı 1 itki qeydi var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).',
       ),
     ).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    expect(dialog).toBeInTheDocument();
+    // The Escape pin («keeps it») left with CF1b: a plain confirm closes on Escape (owner Q710 a, cf1ConfirmFrame.test).
     await slowDoubleClick(within(dialog).getByRole('button', { name: t('common.actions.delete') }));
     expect(
       await screen.findByText(t('registry.toast.deleted', { name: 'Su basması' })),

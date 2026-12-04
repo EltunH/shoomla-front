@@ -88,6 +88,8 @@ export function StaffStatusCell({ row }: { row: StaffRow }) {
         confirmLabel={t('registry.deactivate.confirm')}
         onConfirm={() => save(false)}
         isPending={update.isPending}
+        // A field inside: the content-rich card, 880 from 960px up (owner Q709 a).
+        grows
         icon={<Ban aria-hidden className="size-4" />}
       >
         <p>{t('registry.catalog.staff.leave.text')}</p>

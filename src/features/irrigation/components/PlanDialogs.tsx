@@ -121,7 +121,6 @@ export function DeletePlanDialog({ plan, parcelName, onClose }: PlanDialogProps)
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      dismissible={false}
       // The prototype's plain 440 card; its «Sil» is `padding:0 16px` (P:2418-2421).
       frame="card"
       confirmClassName="px-4"

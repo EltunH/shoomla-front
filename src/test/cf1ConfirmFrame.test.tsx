@@ -1,6 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState, type ComponentProps } from 'react';
 import { ConfirmDialog } from '@/shared/ui';
+import lakesTabSrc from '@/features/irrigation/components/LakesTab.tsx?raw';
+import catalogDeleteSrc from '@/features/registry/components/CatalogDeleteDialog.tsx?raw';
+import copyRolesSrc from '@/features/registry/components/CopyRolesDialog.tsx?raw';
+import deletePartySrc from '@/features/registry/components/DeletePartyDialog.tsx?raw';
+import staffStatusSrc from '@/features/registry/components/StaffStatusCell.tsx?raw';
 import lotSrc from '@/features/finance/components/StorageLotDialog.tsx?raw';
 import shipSrc from '@/features/finance/components/ShipmentCard.tsx?raw';
 import ziyanSrc from '@/features/finance/components/WriteOffDialogs.tsx?raw';
@@ -35,14 +41,96 @@ const parts = () => {
 const tileOf = (header: HTMLElement) =>
   header.firstElementChild?.tagName === 'SPAN' ? (header.firstElementChild as HTMLElement) : null;
 
-test("no frame: today's frame stays (wide 880 from lg, 34 tile, «Ləğv et», .5 overlay, no shadow)", () => {
+test('CF1-G1..G4 no frame (Q709 a): the registry delete frame at 400 (P:4109), 34 tile, «Ləğv et», lines, .5 overlay', () => {
   open();
-  const { card, overlay, header } = parts();
-  expect(card).toHaveClass('lg:w-[min(880px,92vw)]');
-  expect(card).not.toHaveClass('shadow-modal');
+  const { card, overlay, header, footer } = parts();
+  expect(card).toHaveClass('max-w-[400px]');
+  // Three card parts: no widening (P:57-59 «kiçik modallar kompakt qalır»).
+  expect(card).not.toHaveClass('lg:w-[min(880px,92vw)]', 'shadow-modal');
   expect(overlay).toHaveClass('bg-overlay-modal');
   expect(tileOf(header)).toHaveClass('size-[34px]');
+  expect(header).toHaveClass('border-b');
+  expect(footer).toHaveClass('border-t');
   expect(screen.getByRole('button', { name: 'Ləğv et' })).toBeInTheDocument();
+});
+
+test('CF1-A1 / G1 (Q709 a): a content-rich card (`grows`) is 400 and 880 from lg', () => {
+  open({ grows: true });
+  expect(parts().card).toHaveClass('max-w-[400px]', 'lg:w-[min(880px,92vw)]');
+});
+
+test('CF1-A1 / G1 callers: registry delete and the field confirms grow; the lake restore drops its 420', () => {
+  for (const src of [catalogDeleteSrc, deletePartySrc, copyRolesSrc, staffStatusSrc])
+    expect(src).toMatch(/\n\s+grows\n/);
+  expect(lakesTabSrc).not.toContain('width="compact"');
+});
+
+test('CF1-B1 / B2 / B9 (Q710 a): only a confirm with a reason field keeps Escape and an outside click', () => {
+  // Plain confirms close (OQ-18 / OQ-24): no `dismissible` left on the registry deletes and the plan delete.
+  expect(catalogDeleteSrc).not.toContain('dismissible');
+  expect(deletePartySrc).not.toContain('dismissible');
+  expect(planSrc.match(/dismissible=\{false\}/g)).toHaveLength(1);
+  // A typed reason keeps them open (Q691 a): plan end, log cancel, Ziyan delete, lake archive, lot / shipment reopen.
+  expect(cancelLogSrc).toContain('dismissible={false}');
+  expect(ziyanSrc).toContain('dismissible={false}');
+  expect(lakeSrc).toContain('dismissible={usage === null}');
+  expect(lotSrc).toContain('dismissible={!isReopen}');
+  expect(shipSrc).toContain('dismissible={!isReopen}');
+});
+
+test('CF1-B1 / B2: a plain confirm closes on Escape; a reason confirm does not', async () => {
+  const user = userEvent.setup();
+  const onOpenChange = vi.fn();
+  open({ onOpenChange, dismissible: false });
+  await user.keyboard('{Escape}');
+  expect(onOpenChange).not.toHaveBeenCalled();
+  cleanup();
+  open({ onOpenChange });
+  await user.keyboard('{Escape}');
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+});
+
+test('CF1-B6: Enter right after opening does not confirm (focus is on the cancel)', async () => {
+  const user = userEvent.setup();
+  const onConfirm = vi.fn();
+  open({ onConfirm });
+  await user.keyboard('{Enter}');
+  expect(onConfirm).not.toHaveBeenCalled();
+});
+
+function WithOpener() {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Aç
+      </button>
+      <ConfirmDialog
+        open={isOpen}
+        onOpenChange={setOpen}
+        title="Başlıq?"
+        confirmLabel="Təsdiqlə"
+        onConfirm={() => undefined}
+      >
+        <p>Mətn</p>
+      </ConfirmDialog>
+    </>
+  );
+}
+
+test('CF1-B7: focus returns to the opener after Escape and after the cancel', async () => {
+  const user = userEvent.setup();
+  render(<WithOpener />);
+  const opener = screen.getByRole('button', { name: 'Aç' });
+  await user.click(opener);
+  await screen.findByRole('dialog');
+  await user.keyboard('{Escape}');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(opener).toHaveFocus());
+  await user.click(opener);
+  await user.click(await screen.findByRole('button', { name: 'Ləğv et' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(opener).toHaveFocus());
 });
 
 test('CF1-B1f..B8f lot close: 440, sides 22 below lg, shadow, .42, 38 slate tile, sub in the header, «İmtina», dark confirm', () => {

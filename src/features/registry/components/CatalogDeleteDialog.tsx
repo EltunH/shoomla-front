@@ -92,7 +92,8 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       confirmLabel={t('common.actions.delete')}
       onConfirm={handleConfirm}
       isPending={remove.isPending}
-      dismissible={false}
+      // Five children in the prototype card (P:4106-4143): 880 from 960px up.
+      grows
       // Unknown impact (loading, failed): nothing to confirm yet; no impact route (404): the plain confirm.
       isBlocked={blocked || (!noImpact && !impact.data)}
     >

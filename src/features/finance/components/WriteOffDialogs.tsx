@@ -216,6 +216,8 @@ export function WriteOffDeleteDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       frame="ziyan"
+      // It asks a reason: Escape and an outside click keep it (owner Q691 a, Q710 a).
+      dismissible={false}
       title={t('finance.writeOffs.deleteTitle')}
       confirmLabel={t('finance.writeOffs.delete')}
       isPending={cancel.isPending}

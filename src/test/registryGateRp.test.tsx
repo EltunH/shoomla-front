@@ -22,21 +22,32 @@ const rowNames = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
 
-test('G-7: Escape and an outside click keep «Silinsin?» open (P:4108)', async () => {
+// G-7 changed by CF1b (owner Q710 a, docs/questions/cf.md): a plain confirm closes on Escape and an outside click
+// (OQ-18 / OQ-24). The confirm replaces the detail, so focus goes back to the row that opened the detail (CF1-B7).
+test('G-7 / Q710 a: Escape and an outside click close «Silinsin?»; focus returns to the row', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(ROUTES.registryTab('customers'));
-  await user.click(
-    within(await screen.findByRole('table')).getByRole('button', { name: 'Araz Market ASC' }),
-  );
-  const detail = await screen.findByRole('dialog', { name: 'Araz Market ASC' });
-  await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
-  const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
+  const row = within(await screen.findByRole('table')).getByRole('button', {
+    name: 'Araz Market ASC',
+  });
+  const openConfirm = async () => {
+    await user.click(row);
+    const detail = await screen.findByRole('dialog', { name: 'Araz Market ASC' });
+    await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
+    return screen.findByRole('dialog', { name: t('registry.delete.title') });
+  };
+  await openConfirm();
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: t('registry.delete.title') })).toBeInTheDocument();
-  // A press on its own overlay around the card. (A raw pointer-down on `document.body`, used here before IM1b, left
-  // even a closable dialog open, so it proved nothing.)
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: t('registry.delete.title') })).toBeNull(),
+  );
+  await waitFor(() => expect(row).toHaveFocus());
+  const confirm = await openConfirm();
+  // A press on its own overlay around the card.
   await user.click(confirm.parentElement as HTMLElement);
-  expect(screen.getByRole('dialog', { name: t('registry.delete.title') })).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: t('registry.delete.title') })).toBeNull(),
+  );
 });
 
 test('G-11: a delete in one orchard reaches the cached «Bütün bağlar» list', async () => {

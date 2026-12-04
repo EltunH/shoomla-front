@@ -109,7 +109,7 @@ describe('step 3: detail and delete', () => {
     useTest();
     const { user, detail, table } = await openDetail('test');
     await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
-    const dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
+    let dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     expect(dialog).toHaveTextContent('test — Vahidlər siyahısından silinəcək.');
     expect(
       await within(dialog).findByText(
@@ -119,9 +119,19 @@ describe('step 3: detail and delete', () => {
     expect(t('registry.delete.warn', { n: 2, what: t('registry.catalog.impact.units') })).toBe(
       'Bu qeydlə bağlı 2 anbar sətri var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).',
     );
-    // Escape keeps it (P:4108).
+    // Escape closes the plain confirm (CF1b, owner Q710 a; was «keeps it», P:4108).
     await user.keyboard('{Escape}');
-    expect(dialog).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: t('registry.delete.title') })).toBeNull(),
+    );
+    // The confirm replaced the detail: open it again from the row.
+    await user.click(within(table).getByRole('button', { name: 'test' }));
+    const again = await screen.findByRole('dialog', { name: 'test' });
+    await user.click(within(again).getByRole('button', { name: t('common.actions.delete') }));
+    dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
+    await within(dialog).findByText(
+      t('registry.delete.warn', { n: 2, what: t('registry.catalog.impact.units') }),
+    );
     const confirm = within(dialog).getByRole('button', { name: t('common.actions.delete') });
     expect(confirm).toBeEnabled();
     await slowDoubleClick(confirm);

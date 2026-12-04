@@ -91,7 +91,8 @@ export function LakeRemoveDialog({ lake, onClose, onDone }: LakeRemoveDialogProp
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      dismissible={false}
+      // The archive asks a reason: it stays on Escape (owner Q691 a); the plain delete closes (Q710 a).
+      dismissible={usage === null}
       frame="lake"
       title={t(
         usage === null

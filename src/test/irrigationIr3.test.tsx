@@ -407,8 +407,14 @@ describe('IR3 delete and archive (D-18 .. D-26)', () => {
         'Göl tam silinir. Gölün qeydi varsa və ya bir kvartal ondan su alırsa, göl silinmir — onda arxivə göndərmək təklif olunur.',
       ),
     ).toBeInTheDocument();
+    // A plain delete closes on Escape (CF1b, owner Q710 a); the edit card stays.
     await app.user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: 'Gölü sil: Boş göl' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Gölü sil: Boş göl' })).toBeNull(),
+    );
+    edit = screen.getByRole('dialog', { name: 'Gölü redaktə et' });
+    await app.user.click(within(edit).getByRole('button', { name: 'Sil / Arxiv' }));
+    confirm = await screen.findByRole('dialog', { name: 'Gölü sil: Boş göl' });
     await app.user.click(within(confirm).getByRole('button', { name: 'İmtina' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Gölü sil: Boş göl' })).toBeNull(),

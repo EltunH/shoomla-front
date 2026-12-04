@@ -182,7 +182,6 @@ function RestoreDialog({ lake, onClose }: { lake: Lake; onClose: () => void }) {
       open
       onOpenChange={(open) => !open && onClose()}
       tone="primary"
-      width="compact"
       title={t('irrigation.lakes.remove.restoreTitle', { name: lake.name })}
       confirmLabel={t('irrigation.lakes.remove.restore')}
       cancelLabel={t('irrigation.lakes.remove.cancel')}

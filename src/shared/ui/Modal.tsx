@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { keepOpenOnToast } from './toast';
@@ -44,9 +44,15 @@ const WIDTHS = {
   salaryStart: 'max-w-[440px]',
   // «Audit qeydinin təfsilatı» (P:449 `max-width:880px` on every screen width).
   audit: 'max-w-[880px]',
-  // Aqronomluq «Tövsiyə görülüb?» (P:3602 `max-width:400px`).
+  // Aqronomluq «Tövsiyə görülüb?» (P:3602 `max-width:400px`); the registry delete confirm (P:4109, CF1b).
   doneAsk: 'max-w-[400px]',
 } as const;
+
+/**
+ * The opener of the last modal that opened with one. A confirm that replaces another modal (the registry detail's «Sil»
+ * opens the delete confirm in its place) opens with focus on the body; on close it goes back to that modal's opener.
+ */
+let lastOpener: HTMLElement | null = null;
 
 /** The prototype widens a card with five or more children to min(880px, 92vw) from 960px up (L59). */
 const GROWS = 'lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]';
@@ -103,6 +109,11 @@ type ModalProps = {
   focusField?: boolean;
   /** Where focus goes on close (Radix `onCloseAutoFocus`); without it Radix focuses a `Dialog.Trigger`, here none. */
   onCloseAutoFocus?: (event: Event) => void;
+  /**
+   * Back to the element that had focus when the modal opened (the confirms, CF1-B7). Not for every modal: a quick-add
+   * form opened from a search field would refocus that field and reopen its list over the picked value.
+   */
+  returnFocus?: boolean;
   children?: ReactNode;
 };
 
@@ -127,6 +138,7 @@ export function Modal({
   sections = false,
   focusField = true,
   onCloseAutoFocus,
+  returnFocus = false,
   className,
   classNames,
   children,
@@ -135,6 +147,7 @@ export function Modal({
   const isList = variant === 'list';
   const isCard = variant === 'card';
   const { t } = useTranslation();
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -152,11 +165,30 @@ export function Modal({
         >
           <Dialog.Content
             onOpenAutoFocus={(event) => {
+              // Focus has not moved yet: this is the opener (none when the modal replaced another).
+              const active = document.activeElement;
+              opener.current =
+                active instanceof HTMLElement && active !== document.body ? active : null;
+              if (opener.current) lastOpener = opener.current;
               if (focusField) return;
               event.preventDefault();
               if (event.target instanceof HTMLElement) event.target.focus();
             }}
-            {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
+            {...(onCloseAutoFocus
+              ? { onCloseAutoFocus }
+              : returnFocus
+                ? {
+                    onCloseAutoFocus: (event: Event) => {
+                      event.preventDefault();
+                      const target = opener.current?.isConnected
+                        ? opener.current
+                        : lastOpener?.isConnected
+                          ? lastOpener
+                          : null;
+                      target?.focus();
+                    },
+                  }
+                : {})}
             onInteractOutside={(event) => {
               if (!dismissible) event.preventDefault();
               else keepOpenOnToast(event);

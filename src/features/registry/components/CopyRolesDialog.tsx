@@ -47,6 +47,8 @@ export function CopyRolesDialog({
       confirmLabel={t('registry.roles.copyConfirm')}
       onConfirm={run}
       isBlocked={!source}
+      // A field inside: the content-rich card, 880 from 960px up (owner Q709 a).
+      grows
       icon={<Copy aria-hidden className="size-4" />}
     >
       <Field label={t('registry.roles.copyFrom')} required>

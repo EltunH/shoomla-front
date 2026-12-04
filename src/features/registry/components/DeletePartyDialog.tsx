@@ -99,8 +99,8 @@ function DeleteParty({
       confirmLabel={t('common.actions.delete')}
       onConfirm={handleConfirm}
       isPending={remove.isPending}
-      // The prototype overlay has no handler: Escape and an outside click keep it (P:4108, gate G-7).
-      dismissible={false}
+      // Five children in the prototype card (P:4106-4143): 880 from 960px up.
+      grows
       // Unknown impact (loading, failed) or a debt: nothing to confirm yet (P:9677); no impact route: the plain confirm.
       isBlocked={isBlocked || (!noImpact && !impact.data)}
     >

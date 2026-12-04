@@ -509,7 +509,7 @@ describe('IR2 row actions (C-13 .. C-20)', () => {
     expect(end()).toHaveValue('');
   });
 
-  test('C-17: «Sil»: line and body; Escape keeps it; «Bağla» closes; «Sil» deletes with the farm', async () => {
+  test('C-17: «Sil»: line and body; Escape closes it (CF1b Q710 a); «Bağla» closes; «Sil» deletes with the farm', async () => {
     const deletes = recordRequests('DELETE', /\/irrigation\/plans\/[^/]+$/);
     const app = open();
     await list();
@@ -528,7 +528,9 @@ describe('IR2 row actions (C-13 .. C-20)', () => {
       ),
     ).toBeInTheDocument();
     await app.user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: 'Qrafiki sil' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Qrafiki sil' })).toBeNull());
+    await app.user.click(within(expired).getByRole('button', { name: 'Sil' }));
+    dialog = await screen.findByRole('dialog', { name: 'Qrafiki sil' });
     await app.user.click(within(dialog).getByRole('button', { name: 'Bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Qrafiki sil' })).toBeNull());
     expect(deletes).toHaveLength(0);

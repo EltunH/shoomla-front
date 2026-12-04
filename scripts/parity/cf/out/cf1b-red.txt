@@ -1,0 +1,1444 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/cf1ConfirmFrame.test.tsx (15 tests | 5 failed) 6864ms
+   × CF1-G1..G4 no frame (Q709 a): the registry delete frame at 400 (P:4109), 34 tile, «Ləğv et», lines, .5 overlay 263ms
+   × CF1-A1 / G1 (Q709 a): a content-rich card (`grows`) is 400 and 880 from lg 44ms
+   × CF1-A1 / G1 callers: registry delete and the field confirms grow; the lake restore drops its 420 14ms
+   × CF1-B1 / B2 / B9 (Q710 a): only a confirm with a reason field keeps Escape and an outside click 20ms
+   × CF1-B7: focus returns to the opener after Escape and after the cancel 6194ms
+ ❯ src/test/registryGateRp.test.tsx (7 tests | 1 failed) 8860ms
+   × G-7 / Q710 a: Escape and an outside click close «Silinsin?»; focus returns to «Sil» 7342ms
+ ❯ src/test/irrigationIr2.test.tsx (22 tests | 1 failed) 16888ms
+   ❯ IR2 row actions (C-13 .. C-20) (6)
+     × C-17: «Sil»: line and body; Escape closes it (CF1b Q710 a); «Bağla» closes; «Sil» deletes with the farm 6346ms
+ ❯ src/test/irrigationIr3.test.tsx (22 tests | 1 failed) 19975ms
+   ❯ IR3 delete and archive (D-18 .. D-26) (5)
+     × D-18, D-19, D-23: a lake without records: the confirm, «İmtina» closes it only, «Sil» deletes 6471ms
+ ❯ src/test/registryCatalogRc1Dialogs.test.tsx (16 tests | 1 failed) 20569ms
+   ❯ step 3: detail and delete (8)
+     × I-31, I-32, I-57 (Q209 a): a used unit warns with the count, «Sil» stays red; confirm deletes once 6658ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/cf1ConfirmFrame.test.tsx > CF1-G1..G4 no frame (Q709 a): the registry delete frame at 400 (P:4109), 34 tile, «Ləğv et», lines, .5 overlay
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"max-w-[400px]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  max-w-[400px][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)][39m
+ ❯ src/test/cf1ConfirmFrame.test.tsx:47:16
+     45|   open();
+     46|   const { card, overlay, header, footer } = parts();
+     47|   expect(card).toHaveClass('max-w-[400px]');
+       |                ^
+     48|   // Three card parts: no widening (P:57-59 «kiçik modallar kompakt qa…
+     49|   expect(card).not.toHaveClass('lg:w-[min(880px,92vw)]', 'shadow-modal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/test/cf1ConfirmFrame.test.tsx > CF1-A1 / G1 (Q709 a): a content-rich card (`grows`) is 400 and 880 from lg
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"max-w-[400px] lg:w-[min(880px,92vw)]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  max-w-[400px] lg:w-[min(880px,92vw)][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)][39m
+ ❯ src/test/cf1ConfirmFrame.test.tsx:59:24
+     57| test('CF1-A1 / G1 (Q709 a): a content-rich card (`grows`) is 400 and 8…
+     58|   open({ grows: true });
+     59|   expect(parts().card).toHaveClass('max-w-[400px]', 'lg:w-[min(880px,9…
+       |                        ^
+     60| });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/test/cf1ConfirmFrame.test.tsx > CF1-A1 / G1 callers: registry delete and the field confirms grow; the lake restore drops its 420
+AssertionError: expected 'import { useQuery } from \'@tanstack/…' to match /\n\s+grows\n/
+
+- Expected:
+/\n\s+grows\n/
+
++ Received:
+"import { useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
+import { z } from 'zod';
+import { termVars, useTerm } from '@/features/farm-scope';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { formatMoney, formatQuantity } from '@/shared/lib/format';
+import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
+import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
+import { unitShort } from '../systemLabels';
+import type { CatalogRow, Unit } from '../types';
+
+/** The amount of a 422 `3.10.5-balance` refusal on confirm (no impact read, or a payment since): BW8c3 C3-13. */
+const refusedBalance = (error: unknown) =>
+  isApiError(error) && error.rule === '3.10.5-balance'
+    ? (z.object({ balance: z.number() }).safeParse(error.details).data?.balance ?? 0)
+    : null;
+
+type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
+  tab: CatalogSource<R, F>;
+  row: R;
+  /** The tab label of the lead «{name} — {label} siyahısından silinəcək.» (P:9703-9704). */
+  label: string;
+  onClose: () => void;
+};
+
+/**
+ * «Silinsin?» of a catalogue row (P:4106-4143, P:9644-9704). The backend's impact (AN-204), read when it opens, picks
+ * the warning with the count of records that keep the old name, or «sərbəst silinir» (P:17107-17110); a unit delete is
+ * never blocked (P:9697; owner Q209 a, planned). Owner rule B3 (OWNER-QERARLAR.md:482, every catalogue): a used row
+ * warns and is soft-deleted; only an open balance blocks (`blocked`: a material's stock or planted seedling, Q278 b),
+ * which says why and keeps «Sil» off. Escape and an outside
+ * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128). The
+ * backend has no impact route yet (BR-25): its 404 asks the plain confirm with no warning, and the delete's own refusal
+ * still shows (owner Q494 a): an employee's open balance (422 `3.10.5-balance`) as the blocked text with its amount,
+ * the driver of a live machine or a pending line (422 `3.10.5-driver`) as a toast (BW8c3 C3-13).
+ */
+export function CatalogDeleteDialog<R extends CatalogRow, F>({
+  tab,
+  row,
+  label,
+  onClose,
+}: CatalogDeleteDialogProps<R, F>) {
+  const { t } = useTranslation();
+  const terms = termVars(useTerm());
+  const name = tab.name?.(row, t) ?? row.name;
+  const remove = useDeleteCatalogRow(tab);
+  const impact = useQuery({
+    queryKey: catalogKeys.deleteImpact(tab.segment, row.id),
+    queryFn: ({ signal }) => tab.api.deleteImpact(row.id, signal),
+    staleTime: 0,
+    // Not read again for the row the delete is taking away (useDeleteCatalogRow drops its reads): a 404.
+    enabled: !remove.isPending && !remove.isSuccess,
+  });
+  const linked = impact.data?.linkedCount ?? 0;
+  const refused = refusedBalance(remove.error);
+  const blocked = impact.data?.blocked === true || refused !== null;
+  const noImpact = isApiError(impact.error) && impact.error.status === 404;
+  const balance = refused ?? impact.data?.balance;
+  // A material's stock in its own unit (the row's joined `unitId`), a system unit in the app language; `stock.unit` is
+  // the stored short (FF-b-3).
+  const rowUnit = (row as { unit?: Unit | null }).unit;
+  const stockUnit = rowUnit ? unitShort(rowUnit, t) : undefined;
+
+  const handleConfirm = () =>
+    remove.mutateAsync(row, {
+      onSuccess: () => {
+        toast.success(t('registry.toast.deleted', { name }));
+        onClose();
+      },
+      // A material with stock left (rule 3.7.5-stock) or a driver still named (3.10.5-driver) when no impact told it
+      // before (BR-25, owner Q494 a), an employee owed a salary month deleted by a role without the salary cell (bx1-c:84,
+      // owner Q657 a); an open balance shows in the dialog.
+      onError: (error) => {
+        if (refusedBalance(error) !== null) return;
+        toast.error(
+          isApiError(error) && error.rule === '3.7.5-stock'
+            ? t('registry.catalog.blocked.materialStockRefused')
+            : isApiError(error) && error.rule === '3.10.5-driver'
+              ? t('registry.catalog.blocked.driverRefused')
+              : isApiError(error) && error.rule === '3.10.5-pending-salary'
+                ? t('registry.catalog.staff.pendingSalary')
+                : t(errorMessageKey(error)),
+        );
+      },
+    });
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('registry.delete.title')}
+      confirmLabel={t('common.actions.delete')}
+      onConfirm={handleConfirm}
+      isPending={remove.isPending}
+      dismissible={false}
+      // Unknown impact (loading, failed): nothing to confirm yet; no impact route (404): the plain confirm.
+      isBlocked={blocked || (!noImpact && !impact.data)}
+    >
+      <p>
+        <Trans
+          i18nKey=\"registry.delete.body\"
+          values={{ name, list: label }}
+          components={{ strong: <strong /> }}
+        />
+      </p>
+      {blocked ? (
+        <Callout tone=\"danger\" className=\"leading-[1.55]\">
+          {/* B3 open balance: an employee's money (P:4118, 3.10-registry.md:158, AN-249) names the amount; a material
+          its stock left (3.07-materials.md:34, AN-236, P:9693, owner Q258 a), else a seedling in a live planting. */}
+          {refused !== null || balance ? (
+            <Trans
+              i18nKey=\"registry.delete.blocked\"
+              // The backend's sign, positive = owed (FF-b-5), printed as the ledger: «−800 ₼» (P:4118).
+              values={{ amount: formatMoney(0 - (balance ?? 0)) }}
+              components={{ strong: <strong /> }}
+            />
+          ) : impact.data?.stock ? (
+            t('registry.catalog.blocked.materialStock', {
+              qty: formatQuantity(impact.data.stock.milli, stockUnit ?? impact.data.stock.unit),
+            })
+          ) : (
+            t('registry.catalog.blocked.materialSeedling')
+          )}
+        </Callout>
+      ) : noImpact ? null : impact.isError ? (
+        <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
+      ) : !impact.data ? (
+        <Skeleton className=\"h-5\" />
+      ) : linked > 0 ? (
+        <Callout tone=\"warning\" iconClassName=\"text-warning-accent\" className=\"leading-[1.55]\">
+          {t('registry.delete.warn', {
+            n: linked,
+            what: t(`registry.catalog.impact.${tab.segment}`, terms),
+          })}
+        </Callout>
+      ) : (
+        <p className=\"text-label text-muted\">{t('registry.delete.free')}</p>
+      )}
+      <p className=\"text-label text-muted\">{t('registry.delete.advice')}</p>
+    </ConfirmDialog>
+  );
+}
+"
+
+ ❯ src/test/cf1ConfirmFrame.test.tsx:64:17
+     62| test('CF1-A1 / G1 callers: registry delete and the field confirms grow…
+     63|   for (const src of [catalogDeleteSrc, deletePartySrc, copyRolesSrc, s…
+     64|     expect(src).toMatch(/\n\s+grows\n/);
+       |                 ^
+     65|   expect(lakesTabSrc).not.toContain('width="compact"');
+     66| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/test/cf1ConfirmFrame.test.tsx > CF1-B1 / B2 / B9 (Q710 a): only a confirm with a reason field keeps Escape and an outside click
+AssertionError: expected 'import { useQuery } from \'@tanstack/…' not to contain 'dismissible'
+
+- Expected
++ Received
+
+- dismissible
++ import { useQuery } from '@tanstack/react-query';
++ import { Trans, useTranslation } from 'react-i18next';
++ import { z } from 'zod';
++ import { termVars, useTerm } from '@/features/farm-scope';
++ import { errorMessageKey, isApiError } from '@/shared/api';
++ import { formatMoney, formatQuantity } from '@/shared/lib/format';
++ import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
++ import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
++ import { unitShort } from '../systemLabels';
++ import type { CatalogRow, Unit } from '../types';
++
++ /** The amount of a 422 `3.10.5-balance` refusal on confirm (no impact read, or a payment since): BW8c3 C3-13. */
++ const refusedBalance = (error: unknown) =>
++   isApiError(error) && error.rule === '3.10.5-balance'
++     ? (z.object({ balance: z.number() }).safeParse(error.details).data?.balance ?? 0)
++     : null;
++
++ type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
++   tab: CatalogSource<R, F>;
++   row: R;
++   /** The tab label of the lead «{name} — {label} siyahısından silinəcək.» (P:9703-9704). */
++   label: string;
++   onClose: () => void;
++ };
++
++ /**
++  * «Silinsin?» of a catalogue row (P:4106-4143, P:9644-9704). The backend's impact (AN-204), read when it opens, picks
++  * the warning with the count of records that keep the old name, or «sərbəst silinir» (P:17107-17110); a unit delete is
++  * never blocked (P:9697; owner Q209 a, planned). Owner rule B3 (OWNER-QERARLAR.md:482, every catalogue): a used row
++  * warns and is soft-deleted; only an open balance blocks (`blocked`: a material's stock or planted seedling, Q278 b),
++  * which says why and keeps «Sil» off. Escape and an outside
++  * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128). The
++  * backend has no impact route yet (BR-25): its 404 asks the plain confirm with no warning, and the delete's own refusal
++  * still shows (owner Q494 a): an employee's open balance (422 `3.10.5-balance`) as the blocked text with its amount,
++  * the driver of a live machine or a pending line (422 `3.10.5-driver`) as a toast (BW8c3 C3-13).
++  */
++ export function CatalogDeleteDialog<R extends CatalogRow, F>({
++   tab,
++   row,
++   label,
++   onClose,
++ }: CatalogDeleteDialogProps<R, F>) {
++   const { t } = useTranslation();
++   const terms = termVars(useTerm());
++   const name = tab.name?.(row, t) ?? row.name;
++   const remove = useDeleteCatalogRow(tab);
++   const impact = useQuery({
++     queryKey: catalogKeys.deleteImpact(tab.segment, row.id),
++     queryFn: ({ signal }) => tab.api.deleteImpact(row.id, signal),
++     staleTime: 0,
++     // Not read again for the row the delete is taking away (useDeleteCatalogRow drops its reads): a 404.
++     enabled: !remove.isPending && !remove.isSuccess,
++   });
++   const linked = impact.data?.linkedCount ?? 0;
++   const refused = refusedBalance(remove.error);
++   const blocked = impact.data?.blocked === true || refused !== null;
++   const noImpact = isApiError(impact.error) && impact.error.status === 404;
++   const balance = refused ?? impact.data?.balance;
++   // A material's stock in its own unit (the row's joined `unitId`), a system unit in the app language; `stock.unit` is
++   // the stored short (FF-b-3).
++   const rowUnit = (row as { unit?: Unit | null }).unit;
++   const stockUnit = rowUnit ? unitShort(rowUnit, t) : undefined;
++
++   const handleConfirm = () =>
++     remove.mutateAsync(row, {
++       onSuccess: () => {
++         toast.success(t('registry.toast.deleted', { name }));
++         onClose();
++       },
++       // A material with stock left (rule 3.7.5-stock) or a driver still named (3.10.5-driver) when no impact told it
++       // before (BR-25, owner Q494 a), an employee owed a salary month deleted by a role without the salary cell (bx1-c:84,
++       // owner Q657 a); an open balance shows in the dialog.
++       onError: (error) => {
++         if (refusedBalance(error) !== null) return;
++         toast.error(
++           isApiError(error) && error.rule === '3.7.5-stock'
++             ? t('registry.catalog.blocked.materialStockRefused')
++             : isApiError(error) && error.rule === '3.10.5-driver'
++               ? t('registry.catalog.blocked.driverRefused')
++               : isApiError(error) && error.rule === '3.10.5-pending-salary'
++                 ? t('registry.catalog.staff.pendingSalary')
++                 : t(errorMessageKey(error)),
++         );
++       },
++     });
++
++   return (
++     <ConfirmDialog
++       open
++       onOpenChange={(open) => !open && onClose()}
++       title={t('registry.delete.title')}
++       confirmLabel={t('common.actions.delete')}
++       onConfirm={handleConfirm}
++       isPending={remove.isPending}
++       dismissible={false}
++       // Unknown impact (loading, failed): nothing to confirm yet; no impact route (404): the plain confirm.
++       isBlocked={blocked || (!noImpact && !impact.data)}
++     >
++       <p>
++         <Trans
++           i18nKey="registry.delete.body"
++           values={{ name, list: label }}
++           components={{ strong: <strong /> }}
++         />
++       </p>
++       {blocked ? (
++         <Callout tone="danger" className="leading-[1.55]">
++           {/* B3 open balance: an employee's money (P:4118, 3.10-registry.md:158, AN-249) names the amount; a material
++           its stock left (3.07-materials.md:34, AN-236, P:9693, owner Q258 a), else a seedling in a live planting. */}
++           {refused !== null || balance ? (
++             <Trans
++               i18nKey="registry.delete.blocked"
++               // The backend's sign, positive = owed (FF-b-5), printed as the ledger: «−800 ₼» (P:4118).
++               values={{ amount: formatMoney(0 - (balance ?? 0)) }}
++               components={{ strong: <strong /> }}
++             />
++           ) : impact.data?.stock ? (
++             t('registry.catalog.blocked.materialStock', {
++               qty: formatQuantity(impact.data.stock.milli, stockUnit ?? impact.data.stock.unit),
++             })
++           ) : (
++             t('registry.catalog.blocked.materialSeedling')
++           )}
++         </Callout>
++       ) : noImpact ? null : impact.isError ? (
++         <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
++       ) : !impact.data ? (
++         <Skeleton className="h-5" />
++       ) : linked > 0 ? (
++         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">
++           {t('registry.delete.warn', {
++             n: linked,
++             what: t(`registry.catalog.impact.${tab.segment}`, terms),
++           })}
++         </Callout>
++       ) : (
++         <p className="text-label text-muted">{t('registry.delete.free')}</p>
++       )}
++       <p className="text-label text-muted">{t('registry.delete.advice')}</p>
++     </ConfirmDialog>
++   );
++ }
++
+
+ ❯ src/test/cf1ConfirmFrame.test.tsx:70:32
+     68| test('CF1-B1 / B2 / B9 (Q710 a): only a confirm with a reason field ke…
+     69|   // Plain confirms close (OQ-18 / OQ-24): no `dismissible` left on th…
+     70|   expect(catalogDeleteSrc).not.toContain('dismissible');
+       |                                ^
+     71|   expect(deletePartySrc).not.toContain('dismissible');
+     72|   expect(planSrc.match(/dismissible=\{false\}/g)).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/test/cf1ConfirmFrame.test.tsx > CF1-B7: focus returns to the opener after Escape and after the cancel
+Error: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<button
+  type="button"
+>
+  Aç
+</button>[39m
+Received element with focus:
+  [31m<body
+  style=""
+>
+  <div>
+    <button
+      type="button"
+    >
+      Aç
+    </button>
+  </div>
+</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m""[39m
+  [36m>[39m
+    [36m<div>[39m
+      [36m<button[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mAç[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+ ❯ src/test/cf1ConfirmFrame.test.tsx:129:38
+    127|   await user.keyboard('{Escape}');
+    128|   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    129|   await waitFor(() => expect(opener).toHaveFocus());
+       |                                      ^
+    130|   await user.click(opener);
+    131|   await user.click(await screen.findByRole('button', { name: 'Ləğv et'…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/test/irrigationIr2.test.tsx > IR2 row actions (C-13 .. C-20) > C-17: «Sil»: line and body; Escape closes it (CF1b Q710 a); «Bağla» closes; «Sil» deletes with the farm
+AssertionError: expected <div role="dialog" …(6)>…(3)</div> to be null
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_5i_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+
+- Expected:
+null
+
++ Received:
+<div
+  aria-labelledby="radix-_r_5p_"
+  class="flex w-full animate-fade flex-col bg-surface max-h-[calc(100vh-40px)] overflow-hidden max-w-[440px] p-5 lg:p-5 rounded-card gap-3"
+  data-state="open"
+  id="radix-_r_5o_"
+  role="dialog"
+  style="pointer-events: auto;"
+  tabindex="-1"
+>
+  <div
+    class="flex justify-between gap-[10px] items-center border-hairline border-b-0 pb-0"
+  >
+    <div
+      class="min-w-0 flex-1"
+    >
+      <h2
+        class="font-bold text-ink text-card-title"
+        id="radix-_r_5p_"
+      >
+        Qrafiki sil
+      </h2>
+    </div>
+  </div>
+  <div
+    class="-mx-1 flex-1 px-1 overflow-y-auto py-0"
+  >
+    <div
+      class="flex flex-col gap-3 text-ink-2 text-body"
+    >
+      <div
+        class="text-body text-ink-2 tabular-nums"
+      >
+        Alma bağı · 1-ci kvartal · hər gün · 2 saat · 21.10.2026 – 24.10.2026
+      </div>
+      <p
+        class="text-compact leading-[1.5] text-ink-3"
+      >
+        Qrafik siyahıdan çıxır. Bu qrafik üzrə yazılmış suvarmalar Jurnalda qalır, saat cəmləri dəyişmir. Audit jurnalına yazılır.
+      </p>
+    </div>
+  </div>
+  <div
+    class="flex flex-wrap border-hairline justify-end gap-2 border-t-0 pt-0"
+  >
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle text-input min-h-11 py-0 px-4"
+      type="button"
+    >
+      Bağla
+    </button>
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled text-input min-h-11 py-0 px-4"
+      type="button"
+    >
+      Sil
+    </button>
+  </div>
+</div>
+
+ ❯ src/test/irrigationIr2.test.tsx:531:87
+    529|     ).toBeInTheDocument();
+    530|     await app.user.keyboard('{Escape}');
+    531|     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Q…
+       |                                                                                       ^
+    532|     await app.user.click(within(expired).getByRole('button', { name: '…
+    533|     dialog = await screen.findByRole('dialog', { name: 'Qrafiki sil' }…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/test/irrigationIr3.test.tsx > IR3 delete and archive (D-18 .. D-26) > D-18, D-19, D-23: a lake without records: the confirm, «İmtina» closes it only, «Sil» deletes
+AssertionError: expected <div role="dialog" …(6)>…(3)</div> to be null
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"2"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_46_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+
+- Expected:
+null
+
++ Received:
+<div
+  aria-labelledby="radix-_r_4i_"
+  class="flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] shadow-modal"
+  data-state="open"
+  id="radix-_r_4h_"
+  role="dialog"
+  style="pointer-events: auto;"
+  tabindex="-1"
+>
+  <div
+    class="flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"
+  >
+    <div
+      class="min-w-0 flex-1"
+    >
+      <h2
+        class="font-bold text-ink text-modal-title"
+        id="radix-_r_4i_"
+      >
+        Gölü sil: Boş göl
+      </h2>
+    </div>
+  </div>
+  <div
+    class="-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-3"
+  >
+    <div
+      class="flex flex-col gap-3 text-ink-2 text-body"
+    >
+      <p
+        class="leading-[1.55]"
+      >
+        Göl tam silinir. Gölün qeydi varsa və ya bir kvartal ondan su alırsa, göl silinmir — onda arxivə göndərmək təklif olunur.
+      </p>
+    </div>
+  </div>
+  <div
+    class="flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"
+  >
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] text-input min-h-11 py-0"
+      type="button"
+    >
+      İmtina
+    </button>
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] text-input min-h-11 py-0"
+      type="button"
+    >
+      Sil
+    </button>
+  </div>
+</div>
+
+ ❯ src/test/irrigationIr3.test.tsx:413:75
+    411|     await app.user.keyboard('{Escape}');
+    412|     await waitFor(() =>
+    413|       expect(screen.queryByRole('dialog', { name: 'Gölü sil: Boş göl' …
+       |                                                                           ^
+    414|     );
+    415|     edit = screen.getByRole('dialog', { name: 'Gölü redaktə et' });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/test/registryCatalogRc1Dialogs.test.tsx > step 3: detail and delete > I-31, I-32, I-57 (Q209 a): a used unit warns with the count, «Sil» stays red; confirm deletes once
+AssertionError: expected <div role="dialog" …(6)>…(3)</div> to be null
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_76_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+
+- Expected:
+null
+
++ Received:
+<div
+  aria-labelledby="radix-_r_8k_"
+  class="flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"
+  data-state="open"
+  id="radix-_r_8j_"
+  role="dialog"
+  style="pointer-events: auto;"
+  tabindex="-1"
+>
+  <div
+    class="flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"
+  >
+    <span
+      class="flex shrink-0 items-center justify-center rounded-input size-[34px] bg-danger-tint text-danger"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-trash lucide-trash-2 size-4"
+        fill="none"
+        height="24"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10 11v6"
+        />
+        <path
+          d="M14 11v6"
+        />
+        <path
+          d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
+        />
+        <path
+          d="M3 6h18"
+        />
+        <path
+          d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+        />
+      </svg>
+    </span>
+    <div
+      class="min-w-0 flex-1"
+    >
+      <h2
+        class="font-bold text-ink text-modal-title"
+        id="radix-_r_8k_"
+      >
+        Silinsin?
+      </h2>
+    </div>
+  </div>
+  <div
+    class="-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"
+  >
+    <div
+      class="flex flex-col gap-3 text-control leading-[1.55] text-ink-2"
+    >
+      <p>
+        <strong>
+          test
+        </strong>
+         — Vahidlər siyahısından silinəcək.
+      </p>
+      <div
+        class="flex items-start gap-2 rounded-callout border px-[13px] py-[10px] text-compact border-warning-border bg-warning-tint text-warning-strong leading-[1.55]"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-triangle-alert lucide-alert-triangle shrink-0 mt-px size-[14px] text-warning-accent"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+          />
+          <path
+            d="M12 9v4"
+          />
+          <path
+            d="M12 17h.01"
+          />
+        </svg>
+        <div>
+          Bu qeydlə bağlı 2 anbar sətri var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).
+        </div>
+      </div>
+      <p
+        class="text-label text-muted"
+      >
+        Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.
+      </p>
+    </div>
+  </div>
+  <div
+    class="flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"
+  >
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"
+      type="button"
+    >
+      Ləğv et
+    </button>
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"
+      type="button"
+    >
+      Sil
+    </button>
+  </div>
+</div>
+
+ ❯ src/test/registryCatalogRc1Dialogs.test.tsx:125:82
+    123|     await user.keyboard('{Escape}');
+    124|     await waitFor(() =>
+    125|       expect(screen.queryByRole('dialog', { name: t('registry.delete.t…
+       |                                                                                  ^
+    126|     );
+    127|     await user.click(within(detail).getByRole('button', { name: t('com…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/test/registryGateRp.test.tsx > G-7 / Q710 a: Escape and an outside click close «Silinsin?»; focus returns to «Sil»
+AssertionError: expected <div role="dialog" …(6)>…(3)</div> to be null
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_0_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[3...
+
+- Expected:
+null
+
++ Received:
+<div
+  aria-labelledby="radix-_r_12_"
+  class="flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"
+  data-state="open"
+  id="radix-_r_11_"
+  role="dialog"
+  style="pointer-events: auto;"
+  tabindex="-1"
+>
+  <div
+    class="flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"
+  >
+    <span
+      class="flex shrink-0 items-center justify-center rounded-input size-[34px] bg-danger-tint text-danger"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-trash lucide-trash-2 size-4"
+        fill="none"
+        height="24"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M10 11v6"
+        />
+        <path
+          d="M14 11v6"
+        />
+        <path
+          d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
+        />
+        <path
+          d="M3 6h18"
+        />
+        <path
+          d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+        />
+      </svg>
+    </span>
+    <div
+      class="min-w-0 flex-1"
+    >
+      <h2
+        class="font-bold text-ink text-modal-title"
+        id="radix-_r_12_"
+      >
+        Silinsin?
+      </h2>
+    </div>
+  </div>
+  <div
+    class="-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"
+  >
+    <div
+      class="flex flex-col gap-3 text-control leading-[1.55] text-ink-2"
+    >
+      <p>
+        <strong>
+          Araz Market ASC
+        </strong>
+         — Müştərilər siyahısından silinəcək.
+      </p>
+      <p
+        class="text-label text-muted"
+      >
+        Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.
+      </p>
+      <p
+        class="text-label text-muted"
+      >
+        Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.
+      </p>
+    </div>
+  </div>
+  <div
+    class="flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"
+  >
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"
+      type="button"
+    >
+      Ləğv et
+    </button>
+    <button
+      class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"
+      type="button"
+    >
+      Sil
+    </button>
+  </div>
+</div>
+
+ ❯ src/test/registryGateRp.test.tsx:39:80
+     37|   await user.keyboard('{Escape}');
+     38|   await waitFor(() =>
+     39|     expect(screen.queryByRole('dialog', { name: t('registry.delete.tit…
+       |                                                                                ^
+     40|   );
+     41|   await waitFor(() => expect(opener).toHaveFocus());
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  9 failed | 73 passed (82)
+   Start at  00:47:56
+   Duration  29.85s (tests 62%, setup 20%, transform 9%, environment 9%, import 1%)
+

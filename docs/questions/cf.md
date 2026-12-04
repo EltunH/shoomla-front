@@ -38,7 +38,10 @@ Mənbə: CF1-G1 .. G4, çağırışlar CF1-C1 .. C3, C9, C12, C13, C15, C17 .. C
 - Tövsiyəm: a. Prototipin «təsdiq» nümunəsi reyestr silmədir (PATTERNS.md §12) və genişlənmə qaydası onun öz CSS-idir; 3
   hissəli kiçik sualın 880 enə yayılması həm prototipə, həm audit F2-05-ə ziddir [Ehtimal].
 - Default: a
-- Built:
+- Built: a (CF1b, 2026-12-05): `ConfirmDialog` without a `frame` is 400 (P:4109) with the tile, «Ləğv et» and the
+  lines; `grows` (880 from 960px) on the registry deletes (C14, C16) and the two confirms with a field (C15 role copy,
+  C22 leave date); the lake restore (C9) drops its 420. Live: 12 of 14 G confirms 400 at 1280, C15 / C22 880, all 350 at
+  390 (`scripts/parity/cf/out/cf1b-app-g-1280.txt`, `-390.txt`).
 
 Cavab:
 
@@ -59,6 +62,10 @@ DEACT, SAL, LOT, SHIP bağlanır)
 - Tövsiyəm: a. Sadə təsdiqdə itəcək yazı yoxdur, bağlanmaq heç nəyi silmir, sizin OQ-18 / OQ-24 qaydanızla eynidir; səbəb
   yazılanlar isə Q691 a ilə qorunur. Bir qayda, iki istisna yox [Subyektiv].
 - Default: a
-- Built:
+- Built: a (CF1b, 2026-12-05): a plain confirm closes on Escape and an outside click (now also the registry deletes C14 /
+  C16, the plan delete C11 and the lake delete C8); a confirm with a typed reason stays open (`dismissible={false}`: plan
+  end C10, log cancel C7, Ziyan delete C6; lake archive C8, lot reopen C5, shipment reopen C4 by their reopen / archive
+  state). Never while the request runs (unchanged). Tests `src/test/cf1ConfirmFrame.test.tsx`, G-7 in
+  `registryGateRp.test.tsx`; live `cf1b-app-*.txt`, real backend `cf1b-real-1280.txt`.
 
 Cavab:

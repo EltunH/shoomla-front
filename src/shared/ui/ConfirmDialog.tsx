@@ -95,17 +95,24 @@ type ConfirmDialogProps = {
    * of the lot close and the shipment (P:4473, P:16244).
    */
   tone?: 'danger' | 'primary' | 'dark';
-  /** The card width; `wide` by default (the confirm frame); `compact` 420 at every width. A `frame` sets its own. */
-  width?: 'wide' | 'salaryStart' | 'compact';
-  /** The caller's prototype frame (FRAMES); none: the registry delete frame. */
+  /**
+   * The caller's prototype frame (FRAMES); none: the registry delete frame at 400 (P:4109), also for the confirms the
+   * prototype does in one click (owner Q709 a).
+   */
   frame?: keyof typeof FRAMES;
   /** A line under the title in the header (the lot's «LT-001 · Alma», P:4468). */
   description?: ReactNode;
-  /** Five or more children in the prototype card (the lot / shipment reopen with its reason): 880 from 960px up. */
+  /**
+   * Five or more children in the prototype card (registry delete, a reopen with its reason, a confirm with a field):
+   * 880 from 960px up.
+   */
   grows?: boolean;
   /** The confirm button's own extra classes (the plan delete «Sil» `padding:0 16px`, P:2421). */
   confirmClassName?: string;
-  /** false: Escape and an outside click keep it open, like a prototype dialog without an overlay handler. */
+  /**
+   * false only for a confirm with a typed reason (a form, owner Q691 a): Escape and an outside click keep it open. A
+   * plain confirm closes on both (OQ-18 / OQ-24, owner Q710 a).
+   */
   dismissible?: boolean;
 };
 
@@ -128,7 +135,6 @@ export function ConfirmDialog({
   icon,
   tone = 'danger',
   dismissible = true,
-  width = 'wide',
   frame,
   description,
   grows = false,
@@ -145,9 +151,10 @@ export function ConfirmDialog({
       open={open}
       onOpenChange={(next) => !busy && onOpenChange(next)}
       dismissible={dismissible}
-      width={look ? look.width : width}
+      width={look ? look.width : 'doneAsk'}
       grows={grows}
       variant="confirm"
+      returnFocus
       title={title}
       description={description}
       {...(look?.overlay ? { overlay: look.overlay } : {})}
