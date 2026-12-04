@@ -621,3 +621,6 @@ pending). Backend `cdf45683`. Module page [[Agronomy]].
 | AN-365 | BR-136 | planted varieties of a parcel for the Aqronom (form «Sort») | real backend plantings 403 for the Aqronom, no Sort field; mock 200 (LND-27, AN-178); DOC2: document 1 BR-39 |
 | AN-366 | BR-129, BR-135, BR-137 | the save: structured fields, `text` optional, `docNo`, «Başqa» target row, duplicate preparation refused, journal diff, one transaction | structured keys to the mock only; real backend gets `text` with the picks folded in (Q701 a, gate G-2), over 200 blocks |
 | AN-367 | BR-128, BR-131, BR-138 | «Təsirli oldu» evaluation route, «Təkrar lazımdır» as `repeatOfId`, plan line `recommendationId` (AN-75) | buttons only on an executed row (never on the real backend); `repeatOfId` / `recommendationId` to the mock only |
+
+2026-12-04 group NT: AN-368 (`docs/API_NEEDS.md:378`, BR-139) the task norm's bounds (largest norm, decimal rule) for the
+norm input and its import; today no maximum and three decimals kept silently (NT-27, gate BF1x G-10). Status open.

@@ -194,6 +194,18 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
   (`useUpdateParcelMutation` `onSettled` returns the invalidation promise -> wizard refusal / close wait every refetch,
   4.5 s with a slow varieties read; same in journal / stock imports), G-4 docs. NTF builder running (fix all four). TX0
   Machinery map agent running (`scripts/parity/tx/MAP-BRIEF.md`).
+  TX0 map written (`wiki/prototype/Machinery Logic.md` 342 lines, `Machinery Fuel Logic.md` 233), NOT committed: the
+  pre-commit bundle check measured the working tree with NTF's uncommitted src (app 764.5 > 764.4). Commit after NTF
+  with msg `scratchpad/tx0-commit-msg.txt`. Proposed slices TX1 .. TX8; 13 proposed owner questions TX-Q1 .. Q13 (to
+  judge in the inventory step: prototype vs backend rules, front-logic-first); 5 backend gaps (machineId filter on work
+  entries / finance, FIFO batches route, purchase finance link, az type labels). Probe wrote on the real demo farm:
+  machine «TX0 MTZ-82», one service, tank «TX0 çən 2026-12-04», fuel moves YN-001 .. YN-005.
+  NTF built: `981ce572` budget (app 764.6), `79039938` G-1 Settings note `readOnly`, G-2 /alerts viewer banner, G-3
+  parcel edit awaits only the parcel detail (refusal 4471 -> 143 ms with a held varieties read), journal / stock imports
+  no longer await the refetch, G-4 docs; 10 tests (7 red first); RB-11 in `land.test.tsx` moved to `holdRequests`. Group
+  NT CLOSED (r1 pass + NTF). TX0 map committed `98827076`. Push OK `16e92b05..98827076` (vitest 301 / 4746, e2e 42 / 42,
+  `scripts/parity/nt/out/push-nt.txt`). Wiki NT ingest `077a149c` + AN-368 line. TX1 .. TX4 inventory agent running
+  (brief `scripts/parity/tx/INVENTORY-BRIEF.md`); TX5 .. TX8 next, then `docs/questions/tx.md`.
   Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
   heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
   `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
