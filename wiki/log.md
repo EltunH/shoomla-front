@@ -2046,3 +2046,12 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - NEXT: the rest of `docs/process/BACKLOG-2026-12-04.md`: F2-05 shared ConfirmDialog frame (row 49), the live pass over
   the 26 «not verified» audit rows (row 50), AU5 gate nits G-11 / G-12 (row 51). Super Admin last by owner decision,
   not started.
+
+## [2026-12-05] build | phase CF shared ConfirmDialog frame
+- Audit F2-05 (backlog row 49): CF1a `068e5722` frames as the prototype (lot / shipment / card / lake / ziyan), CF1b
+  `bef8ceea` app-only confirms 400 wide (Q709 a), Escape / outside-click rule (Q710 a), confirm focus return; CF1F
+  `9fffd52f` gate fixes (G-1 stale focus fallback, G-4 field confirms stay open). Budget `4bb516e1` (app 803.7 KB).
+- Gate `docs/inventory/gates/cf1-confirm-frame.md`: round 1 (medium) fail 1 risk + 4 nit ~26 min, round 2 (deep) pass
+  1 doc nit ~16 min. Nits G-3, G-5 kept.
+- Pages: [[ConfirmDialog]] «Changes 2026-12-05», [[index]] «Resume here».
+- NEXT: backlog row 50 (live pass over the 26 «not verified» audit rows), row 51 (AU5 nits G-11 / G-12).

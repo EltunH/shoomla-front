@@ -53,7 +53,12 @@
 
 ## RESUME HERE (next session)
 
-**Group LG (Audit log) CLOSED 2026-12-04 ~01:00. NEXT: Phase LGF (task_plan.md), then AG1 .. AG6.** Report:
+**2026-12-05: phases TX, SS, AM, CF complete and pushed (`dadc3885`). NEXT: backlog
+`docs/process/BACKLOG-2026-12-04.md` row 50 (live measurement of the 26 «not verified» audit rows, brief
+`scripts/parity/av/BRIEF.md`), then row 51 (AU5 nits G-11 / G-12). Super Admin last, not started. Latest entries at
+the end of this section.**
+
+**Group LG (Audit log) CLOSED 2026-12-04 ~01:00.** Report:
 built LG1 .. LG4 (worker-deep builders, one after another; full vitest after each: green); gate round 1 23:05-23:20
 (worker-medium, ~15 min) fail 0 bug / 2 risk / 3 nit / 1 q; fixes `705c47ed` `7c58debb` `daaef18d` (G-1 named change
 line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full vitest then showed RB-48 + bfGateR1 G-16/17
@@ -380,6 +385,11 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     keyboard, touch 390, nested, replace path, two in a row all return focus right; G-4 values survive. Not verified:
     production build (no StrictMode) by code only, real Safari / Firefox. Next: push CF, wiki ingest, then backlog row 50
     (live pass over the 26 «not verified» audit rows).
+    CF push `eb944d9f..dadc3885` (pre-push vitest 326 / 5016, e2e 42 / 42). Wiki ingest CF (ConfirmDialog page, index,
+    log). Backlog row 54 (stale statuses) done `ac2adcab` by worker-medium: most were already fixed; it fixed task_plan
+    LG / AG / TX slice lines, Phase AM line, Module Status Machinery cell, MORNING_QUESTIONS Q676 .. Q683 Built line,
+    backlog rows 47-49, 54; row 46 (NT) marked done by me. Next: row 50 measurement pass (brief
+    `scripts/parity/av/BRIEF.md`, two worker-medium parts of 13 rows), then row 51.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

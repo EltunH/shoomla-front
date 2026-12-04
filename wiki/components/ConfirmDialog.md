@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-09
+updated: 2026-12-05
 tags: [component, dialog]
 ---
 # ConfirmDialog
@@ -21,8 +21,30 @@ never one click): icon tile, secondary Cancel + red (or green) confirm, both `si
 | `onConfirm` | `() => void` | - | |
 | `isPending` | `boolean` | `false` | disables confirm and Cancel, sets `aria-busy`, and ignores Escape / outside click while the request runs |
 | `isBlocked` | `boolean` | `false` | keeps the dialog readable but disables confirm (open balance) |
-| `tone` | `'danger' \| 'primary'` | `'danger'` | `primary` = green tile and confirm, for restore-type actions |
+| `tone` | `'danger' \| 'primary' \| 'dark'` | `'danger'` | `primary` = green tile and confirm, for restore-type actions; `dark` = prototype's #0f172a confirm (2026-12-05) |
 | `icon` | `ReactNode` | `Trash2` (danger) / `Check` (primary) | tile icon, e.g. `RotateCcw` for an undo, `ArchiveRestore`, `Ban` |
+
+## Changes 2026-12-05 (phase CF, audit F2-05)
+
+Source: inventory `docs/inventory/drafts/cf1-confirm-frame.md` (24 callers, variants A-G), questions
+`docs/questions/cf.md` Q709 / Q710 (Default a), gate `docs/inventory/gates/cf1-confirm-frame.md` (round 1 fail, round 2
+pass); commits `068e5722` (CF1a), `bef8ceea` (CF1b), `9fffd52f` (CF1F).
+
+- `frame` prop: `lot` (P:4463-4495), `shipment` (P:4446), `card` (plain 440: salary start P:4043, irrigation plan
+  delete / end, log cancel P:2418 / 2423 / 2445), `lake` (P:3642), `ziyan` (P:6798, 380); values in the `FRAMES` table
+  of `src/shared/ui/ConfirmDialog.tsx`. Variant A (registry delete, P:4106) keeps the default frame; it is 880 like the
+  prototype (five children widen it).
+- No `frame` (the 14 app-only confirms, Q709 a): 400 wide (P:4109); `grows` widens to 880 from 960 px (registry
+  deletes, role copy, leave date; lot / shipment reopen). The `width` prop is gone.
+- `tone="dark"` (Button `dark`, `bg-ink`) for the prototype's dark confirm; `description` line in the header;
+  `confirmClassName`; `Modal` `classNames` per part. «İmtina» = `common.actions.dismiss`.
+- `dismissible` (Q710 a): a plain confirm closes on Escape / outside click; a confirm with a reason or an input field
+  stays open (`dismissible={false}`; lot / shipment reopen, lake archive only by condition).
+- Focus return (confirm-only, `Modal` `returnFocus`): the opener is the clicked control (one document capture-phase
+  click listener, kept until the task ends) or the focused element; a confirm that replaces a detail modal in the same
+  update takes the closing modal's opener (cleared after the task; a StrictMode guard). Radix returns focus only to a
+  `Dialog.Trigger`, which the app does not use. Not on other modals (it re-opened quick-add pickers).
+- Kept nits: G-3 (line-height pins are source-text matches), G-5 (shared `Field` label 12.5 vs 12 px).
 
 ## Usage (registry delete, `DeletePartyDialog`)
 

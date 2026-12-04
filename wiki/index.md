@@ -10,7 +10,16 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-04): group AM (audit rows the mock can carry + Texnika leftovers) built, group gate passed — AM1
+**Latest (2026-12-05): phase CF — shared [[ConfirmDialog]] frames as the prototype (audit F2-05): CF1a `068e5722`
+(variants lot / shipment / card / lake / ziyan), CF1b `bef8ceea` (app-only confirms 400, Q709 a; Escape / outside-click
+rule Q710 a; focus return), CF1F `9fffd52f` (stale focus fallback, field confirms stay open); gate
+`docs/inventory/gates/cf1-confirm-frame.md` round 1 fail (1 risk), round 2 pass.** Pushed `eb944d9f..dadc3885`
+(vitest 5016, e2e 42 / 42). Q709 / Q710 in `docs/questions/cf.md`.
+NEXT: backlog `docs/process/BACKLOG-2026-12-04.md` row 50 (live pass over the 26 «not verified» audit rows), then row
+51 (AU5 gate nits G-11 / G-12). Super Admin last by owner decision, not started. Owner answers still open: Q688 / Q701,
+Q678 / Q679 / Q685, Q702 / Q703, Q704 .. Q710.
+
+**Earlier (2026-12-04): group AM (audit rows the mock can carry + Texnika leftovers) built, group gate passed — AM1
 `f69fa28d`, AM2 `dbcc72d0`, AM3 `3567fdd6`, AM4 `7d8e9e9e`, AM5 `db8560f7`; gate `docs/inventory/gates/am-group.md`
 round 1 pass (0 bug / 8 nit; G-1 / G-7 `87445387`, G-5 / G-8 AMF `92368002`, G-3 / G-4 / G-6 kept); backend document 2
 Part P `242115b1` (BR-148 .. BR-152, not sent). Pushed `712c405c..87445387` (vitest 324 / 4994, e2e 42 / 42).**

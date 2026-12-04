@@ -1148,7 +1148,7 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - CF1b the 14 callers without a prototype frame (Q709 a) + one Escape / outside-click rule (Q710 a) + focus return on
   close. Status: built 2026-12-05 (`bef8ceea`; CF1-F5 «stock moved» n-a on Q605 a)
 - Gate `docs/inventory/gates/cf1-confirm-frame.md`: round 1 fail (1 risk stale focus fallback, 4 nit), CF1F
-  `9fffd52f`, round 2 pass. Status: gate passed 2026-12-05; push and wiki ingest next
+  `9fffd52f`, round 2 pass. Status: complete 2026-12-05 (push `eb944d9f..dadc3885`, wiki ingest after it)
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
