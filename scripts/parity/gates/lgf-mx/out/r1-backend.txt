@@ -1,0 +1,20 @@
+(lock wait 0 s)
+B1280 count: 169 / — qeyd · göstərilir 50
+B1280 fields after load: 1
+B1280 «giriş» reads: ["200 keys=from,to,q,page,limit q=giriş n=0 total=0 "]
+B1280 «giriş» count: 0 / — qeyd
+B1280 «login» reads: ["200 keys=from,to,q,page,limit q=login n=50 total=106 "]
+B1280 «login» count: 106 / — qeyd · göstərilir 50
+B1280 «04.12.2026» reads: ["200 keys=from,to,q,page,limit q=04.12.2026 n=0 total=0 "]
+B1280 «04.12.2026» count: 0 / — qeyd
+B1280 «rədd» reads: ["200 keys=from,to,q,page,limit q=rədd n=0 total=0 "]
+B1280 «rədd» count: 0 / — qeyd
+B1280 fields after detail: 1
+B1280 hint: Audit jurnalı — bütün bağlar · — sətir. «İxrac et» faylı yükləyir.
+B1280 export reads: ["404 /v1/exports/preview keys=type,farmId","404 /v1/exports/preview keys=type,from,to"]
+B1280 fields after drawer close: ["404 at 1796341838574","404 at 1796341847122"]
+B390 doc width: 390
+B390 «giriş» reads: ["200 keys=from,to,q,page,limit q=giriş n=0 total=0 "]
+B390 «login» count: 106 / — qeyd · göstərilir 50
+B390 fields total: ["404 at 1796341838574","404 at 1796341847122"]
+bad / console errors: {"bad":["422 POST /v1/auth/refresh","422 GET /v1/balances/summary"],"console":["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]}

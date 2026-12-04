@@ -1,0 +1,52 @@
+
+> shoomla-front@0.1.0 e2e
+> playwright test
+
+
+Running 42 tests using 4 workers
+
+  ok  2 [desktop] › e2e\attendance.spec.ts:4:1 › owner records today’s attendance (8.6s)
+  ok  4 [desktop] › e2e\fieldWork.spec.ts:72:1 › owner completes a piece-paid pruning line (10.9s)
+  ok  3 [desktop] › e2e\fieldWork.spec.ts:12:1 › owner plans a mowing line and completes it (11.6s)
+  ok  1 [desktop] › e2e\fieldWork.spec.ts:44:1 › owner completes a spray with a batch line and a dose reason (12.1s)
+  ok  8 [desktop] › e2e\finance.spec.ts:5:1 › owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼ (8.6s)
+  ok  5 [desktop] › e2e\fieldWork.spec.ts:97:1 › owner completes a tractor line with motor-hours and fuel (12.0s)
+  ok  6 [desktop] › e2e\fieldWork.spec.ts:136:1 › owner completes an irrigation line with its water fact (10.2s)
+  ok  7 [desktop] › e2e\fieldWork.spec.ts:162:1 › owner completes a PHI harvest and resolves the stored lot (12.4s)
+  ok 10 [desktop] › e2e\finance.spec.ts:73:1 › owner records an investment and the initial capital (10.6s)
+  ok 11 [desktop] › e2e\finance.spec.ts:104:1 › owner records a cash sale (10.7s)
+  ok  9 [desktop] › e2e\finance.spec.ts:33:1 › owner records a split expense over two kvartals (12.0s)
+  ok 12 [desktop] › e2e\finance.spec.ts:132:1 › owner locks last month and a void inside it gets the lock toast (9.0s)
+  ok 13 [desktop] › e2e\land.spec.ts:4:1 › owner opens a parcel from the land list (8.5s)
+  ok 16 [desktop] › e2e\materials.spec.ts:13:1 › owner buys 10 L Topaz and sees it in Anbarda (9.2s)
+  ok 15 [desktop] › e2e\land.spec.ts:59:1 › a double click on «Növbəti» at step 3 does not create the parcel (10.9s)
+  ok 14 [desktop] › e2e\land.spec.ts:46:1 › wizard reaches step 4 before it creates the parcel (12.6s)
+  ok 17 [desktop] › e2e\materials.spec.ts:38:1 › owner counts Topaz short and the stock goes down (7.3s)
+  ok 18 [desktop] › e2e\materials.spec.ts:58:1 › operator reads the warehouse without «Alış» (5.8s)
+  ok 19 [desktop] › e2e\materials.spec.ts:66:1 › owner transfers 3 L Topaz to Şamaxı with the debt from the preview (8.1s)
+  ok 20 [desktop] › e2e\plantings.spec.ts:4:1 › owner opens a parcel and records a tree loss (7.5s)
+  ok 22 [phone] › e2e\attendance.spec.ts:4:1 › owner records today’s attendance (7.8s)
+  ok 21 [desktop] › e2e\registry.spec.ts:5:1 › owner signs in and creates a customer (11.5s)
+  ok 23 [phone] › e2e\fieldWork.spec.ts:12:1 › owner plans a mowing line and completes it (10.8s)
+  ok 24 [phone] › e2e\fieldWork.spec.ts:44:1 › owner completes a spray with a batch line and a dose reason (11.2s)
+  ok 25 [phone] › e2e\fieldWork.spec.ts:72:1 › owner completes a piece-paid pruning line (9.8s)
+  ok 26 [phone] › e2e\fieldWork.spec.ts:97:1 › owner completes a tractor line with motor-hours and fuel (11.8s)
+  ok 27 [phone] › e2e\fieldWork.spec.ts:136:1 › owner completes an irrigation line with its water fact (10.4s)
+  ok 29 [phone] › e2e\finance.spec.ts:5:1 › owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼ (8.1s)
+  ok 28 [phone] › e2e\fieldWork.spec.ts:162:1 › owner completes a PHI harvest and resolves the stored lot (12.1s)
+  ok 30 [phone] › e2e\finance.spec.ts:33:1 › owner records a split expense over two kvartals (11.5s)
+  ok 31 [phone] › e2e\finance.spec.ts:73:1 › owner records an investment and the initial capital (10.5s)
+  ok 32 [phone] › e2e\finance.spec.ts:104:1 › owner records a cash sale (10.1s)
+  ok 33 [phone] › e2e\finance.spec.ts:132:1 › owner locks last month and a void inside it gets the lock toast (9.2s)
+  ok 34 [phone] › e2e\land.spec.ts:4:1 › owner opens a parcel from the land list (7.7s)
+  ok 37 [phone] › e2e\materials.spec.ts:13:1 › owner buys 10 L Topaz and sees it in Anbarda (8.6s)
+  ok 36 [phone] › e2e\land.spec.ts:59:1 › a double click on «Növbəti» at step 3 does not create the parcel (10.5s)
+  ok 35 [phone] › e2e\land.spec.ts:46:1 › wizard reaches step 4 before it creates the parcel (12.8s)
+  ok 38 [phone] › e2e\materials.spec.ts:38:1 › owner counts Topaz short and the stock goes down (6.7s)
+  ok 39 [phone] › e2e\materials.spec.ts:58:1 › operator reads the warehouse without «Alış» (5.7s)
+  ok 40 [phone] › e2e\materials.spec.ts:66:1 › owner transfers 3 L Topaz to Şamaxı with the debt from the preview (8.2s)
+  ok 41 [phone] › e2e\plantings.spec.ts:4:1 › owner opens a parcel and records a tree loss (7.0s)
+  ok 42 [phone] › e2e\registry.spec.ts:5:1 › owner signs in and creates a customer (9.5s)
+
+  42 passed (1.9m)
+exit 0

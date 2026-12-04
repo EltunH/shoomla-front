@@ -1,0 +1,22 @@
+(lock wait 0 s)
+MX-1 1280 double click writes: ["POST /v1/auth/refresh","POST /v1/auth/login","PATCH /v1/parcels/f1k2"]
+MX-1 1280 double click toasts: ["Alma bağı · 2-ci kvartal arxivdən qaytarıldı."]
+MX-1 1280 double click dialog open: 0
+MX-1 1280 error writes: ["POST /v1/auth/refresh","POST /v1/auth/login","PATCH /v1/parcels/f1k2"]
+MX-1 1280 error toasts: ["Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin."]
+MX-1 1280 error dialog open: 1
+MX-1 1280 error confirm enabled: true
+MX-3 1280 error step: cash tab
+MX-3 1280 error step: payables open
+MX-3 1280 error step: dialog
+MX-3 1280 error writes: ["POST /v1/payments/preview","POST /v1/payments/preview","POST /v1/payments","POST /v1/payments/preview"]
+MX-3 1280 error toasts: ["Xəta baş verdi. Yenidən cəhd edin."]
+MX-3 1280 error dialog open: 1
+MX-3 1280 error save enabled: true
+MX-2 1280 inputs: 1
+MX-2 1280 writes: ["POST /v1/auth/refresh","POST /v1/auth/login","PUT /v1/task-types/tt-f1-u-shade/norm"]
+MX-2 1280 toasts: ["Yadda saxlanıldı"]
+MX-2 1280 value: 450
+MX-6 1280 double click writes: ["POST /v1/auth/refresh","POST /v1/auth/login","POST /v1/auth/logout"]
+MX-6 1280 double click after: {"path":"/login","state":null}
+MX-6 1280 double click menecer lands on: /

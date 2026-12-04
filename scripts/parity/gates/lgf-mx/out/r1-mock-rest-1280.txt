@@ -1,0 +1,23 @@
+(lock wait 0 s)
+F rows after now: {"rows":217,"late":[],"newest":"2026-12-03T23:55:13.439Z","now":"2026-12-03T23:55:15.913Z"}
+F first rows: ["EŞ Elçin Şəfa 04.12.2026 03:55 Giriş giriş etdi Son giriş: 30.11.2026 11:40 → 04.12.2026 03:55 ","EŞ Elçin Şəfa 04.12.2026 03:55 Sahə işləri təsdiqləndi Status: Gözləyir → Təsdiqləndi "]
+K fields after load: [200]
+K view label: Ətraflı bax
+K detail text: Audit qeydinin təfsilatı QEYD KİM Elçin Şəfa ROL Sahib MODUL Giriş ƏMƏLİYYAT giriş etdi NƏ VAXT 04.12.2026 03:55 DƏYİŞİKLİK — TƏFƏRRÜAT SON GİRİŞ 30.11.2026 11:40 → 04.12.2026 03:55
+K dialogs after Escape (Q679 a keeps it): 1
+K dialogs after ×: 0
+K fields after detail: [200]
+K search box count: ["jurnalda axtar — kim / modul / dəyişiklik…","Başlanğıc tarix","Son tarix"]
+X export reads («rədd»): ["200 /v1/exports/preview type=fin&farmId=f1","200 /v1/exports/preview type=audit&from=2026-11-04T00:00:00+04:00&to=2026-12-04T23:59:59.999+04:00&q=rədd&qOperation=forbidden"]
+X hint: Audit jurnalı — bütün bağlar · 0 sətir. «İxrac et» faylı yükləyir.
+K fields after drawer cancel: [200,200]
+C count: 0 / 129 qeyd
+bad / console: {"bad":["401 POST /v1/auth/refresh"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]}
+M baxis@shoomla.az count: 24 / 128 qeyd
+M baxis@shoomla.az finance lines: ["EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-002 · — → Növ: Sərmayə · Məbləğ: 1 800 ₼ ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı SR-001 · — → Növ: Sərmayə · Məbləğ: 3 500 ₼ ","EŞ Elçin Şəfa 24.09.2026 12:00 Maliyyə yazıldı MS-008 · — → Növ: Məsrəf · Məbləğ: 600 ₼ "]
+M baxis@shoomla.az money toggle: {"role":"VIEWER","farms":["f1","f2"]}
+M baxis@shoomla.az finance page has ₼: true
+M sezonbaxis@shoomla.az count: 0 / 88 qeyd
+M sezonbaxis@shoomla.az finance lines: []
+M sezonbaxis@shoomla.az money toggle: {"role":"VIEWER","farms":["f4","f5"]}
+M sezonbaxis@shoomla.az finance page has ₼: true

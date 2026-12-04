@@ -1,0 +1,22 @@
+(lock wait 0 s)
+MX-1 390 double click writes: ["POST /v1/auth/refresh","POST /v1/auth/login","PATCH /v1/parcels/f1k2"]
+MX-1 390 double click toasts: ["Alma bağı · 2-ci kvartal arxivdən qaytarıldı."]
+MX-1 390 double click dialog open: 0
+MX-1 390 error writes: ["POST /v1/auth/refresh","POST /v1/auth/login","PATCH /v1/parcels/f1k2"]
+MX-1 390 error toasts: ["Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin."]
+MX-1 390 error dialog open: 1
+MX-1 390 error confirm enabled: true
+MX-3 390 error step: cash tab
+MX-3 390 error step: payables open
+MX-3 390 error step: dialog
+MX-3 390 error writes: ["POST /v1/payments/preview","POST /v1/payments/preview","POST /v1/payments","POST /v1/payments/preview"]
+MX-3 390 error toasts: ["Xəta baş verdi. Yenidən cəhd edin."]
+MX-3 390 error dialog open: 1
+MX-3 390 error save enabled: true
+MX-2 390 inputs: 1
+MX-2 390 writes: ["POST /v1/auth/refresh","POST /v1/auth/login","PUT /v1/task-types/tt-f1-u-shade/norm"]
+MX-2 390 toasts: ["Yadda saxlanıldı"]
+MX-2 390 value: 450
+MX-6 390 double click writes: ["POST /v1/auth/refresh","POST /v1/auth/login","POST /v1/auth/logout"]
+MX-6 390 double click after: {"path":"/login","state":null}
+MX-6 390 double click menecer lands on: /
