@@ -5978,7 +5978,30 @@
       "note": "What was done",
       "atHours": "At service",
       "next": "Next service",
-      "empty": "No service records. Write the first one with «Log service»."
+      "empty": "No service records. Write the first one with «Log service».",
+      "title": "{{name}} — service record",
+      "counter": "Meter (engine hours)",
+      "notePlaceholder": "e.g. oil + filter changed",
+      "nextField": "Next service (hours)",
+      "nextPlaceholder": "e.g. current + 250",
+      "moneyNote": "The MONEY of a service is not written here — write the cost in Expenses with «Machinery» selected; only the technical record is kept here. The record goes to the Audit log.",
+      "save": "Log service",
+      "saved": "Service recorded",
+      "errors": {
+        "counter": "Enter the meter (engine hours).",
+        "next": "The next service must be above {{cur}} hours — the machine has already worked {{cur}} hours.",
+        "future": "The date cannot be after today.",
+        "note": "Enter at least 3 characters."
+      }
+    },
+    "delete": {
+      "title": "Delete the machine?",
+      "text": "{{name}} will be removed from the register. Its work records and expenses stay in the journals (paper-ledger principle) — only the card goes.",
+      "reason": "Reason for deleting (at least 3 characters)",
+      "reasonPlaceholder": "e.g. created by mistake",
+      "reasonError": "The reason must be at least 3 characters.",
+      "confirm": "Delete",
+      "done": "Machine deleted"
     },
     "history": {
       "sum": "{{done}} jobs · {{hours}} h",

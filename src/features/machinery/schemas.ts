@@ -103,6 +103,8 @@ export type CreateMachineBody = Omit<ApiSchemas['CreateMachineRequestDTO'], 'bas
 /** `UpdateMachineRequestDTO`: a key left out is kept, `null` clears; `updatedAt` the stamp read (409 when stale). */
 export type UpdateMachineBody = ApiSchemas['UpdateMachineRequestDTO'];
 export type CreateMachineTypeBody = ApiSchemas['CreateMachineTypeRequestDTO'];
+/** `CreateMachineServiceRequestDTO` (create-machine-service-request.dto.ts:8-59): hours × 1000, no money (TX5). */
+export type CreateMachineServiceBody = ApiSchemas['CreateMachineServiceRequestDTO'];
 
 /**
  * One row of a machine's work history (TX3). The backend has no such read yet (AN-372 / BR-143): this is the shape the

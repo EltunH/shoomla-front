@@ -5978,7 +5978,30 @@
       "note": "Nə edildi",
       "atHours": "Baxım anında",
       "next": "Növbəti baxım",
-      "empty": "Baxım qeydi yoxdur. «Baxım yaz» ilə ilk qeydi yazın."
+      "empty": "Baxım qeydi yoxdur. «Baxım yaz» ilə ilk qeydi yazın.",
+      "title": "{{name}} — baxım qeydi",
+      "counter": "Sayğac (m/saat)",
+      "notePlaceholder": "məs. yağ + filtr dəyişdirildi",
+      "nextField": "Növbəti baxım (saatda)",
+      "nextPlaceholder": "məs. cari + 250",
+      "moneyNote": "Baxımın PULU buradan yazılmır — xərci Məsrəfdə «Texnika» seçərək yazın; burada yalnız texniki qeyd saxlanılır. Qeyd Audit jurnalına düşür.",
+      "save": "Baxımı yaz",
+      "saved": "Baxım qeydə alındı",
+      "errors": {
+        "counter": "Sayğac (motor-saat) yazılmalıdır.",
+        "next": "Növbəti baxım {{cur}} saatdan böyük olmalıdır — texnika artıq {{cur}} saat işləyib.",
+        "future": "Tarix bu gündən sonra ola bilməz.",
+        "note": "Ən azı 3 simvol yazın."
+      }
+    },
+    "delete": {
+      "title": "Texnikanı sil?",
+      "text": "{{name}} reyestrdən silinəcək. Ona bağlı iş qeydləri və xərclər jurnallarda qalır (kağız-dəftər prinsipi) — yalnız kart itir.",
+      "reason": "Silmə səbəbi (ən azı 3 simvol)",
+      "reasonPlaceholder": "məs. səhv yaradılıb",
+      "reasonError": "Səbəb ən azı 3 simvol olmalıdır.",
+      "confirm": "Sil",
+      "done": "Texnika silindi"
     },
     "history": {
       "sum": "{{done}} iş · {{hours}} saat",

@@ -1,6 +1,6 @@
 # Inventory: machinery - service modal and delete confirm (group TX, slice TX5)
 
-Status: draft (inventory 2026-12-04, group TX; not built)
+Status: draft (built 2026-12-04, group TX; group gate pending)
 Scope: group TX (Texnika, `/machinery`), TX5: the service modal «{ad} — baxım qeydi» (frame, tile, four fields, the error
 box, the note, the save rule, the save and what the card shows after it, a service on an aqreqat) and the delete confirm
 «Texnikanı sil?» (frame, text, the reason the backend needs, the save), Escape / outside click, focus and Tab order, roles,
@@ -143,5 +143,41 @@ None in TX5.
 
 ## Not verified
 
-- The service modal at 390 beyond the map run (tx0 D3 390: 350×415, same texts); the error box size at 390.
+- The service modal at 390 beyond the map run (tx0 D3 390: 350×415, same texts); the error box size at 390. Build: the app
+  measures 350×415 at 390 (mock and real), error box 302×63 (`tx5-app-*-390.txt`); the prototype's box at 390 still unmeasured.
 - A 423 period-lock answer on a service write (not in `machine.service.ts`; the vault lists R-52 for fuel, not services).
+- The delete confirm at 390 in the app (the live runs at 390 were read-only and did not open it).
+
+## Build evidence (2026-12-04)
+
+Endings as planned: built 32, n-a 2 (TX5-21, TX5-24). Code: `src/features/machinery/components/MachineServiceDialog.tsx`,
+`MachineDeleteDialog.tsx` (lazy from `MachineCard.tsx`: the card sits in the shared finance chunk at its 245 KB budget),
+`api/useMachineCardMutations.ts`; mock `src/mocks/handlers/machinery.ts` (service and delete, journal rows written by the
+handler like TX4, soft delete `deletedAt` on `MachineRecord`, the service journal reset with the register).
+
+- Tests `src/test/tx5MachineryServiceDelete.test.tsx` (22, seen red: 19 failed before the code, the 3 T7 role rows passed
+  already, TX2 built those buttons): T1 TX5-1 .. TX5-8, TX5-11, TX5-15; T2 TX5-5 .. TX5-12; T3 TX5-14, TX5-15; T4 TX5-17 ..
+  TX5-20; T5 TX5-22; T6 TX5-26 .. TX5-32, TX5-34; T7 TX5-21, TX5-23; T9 mock (service 422s / 403s / replay / target only
+  from the newest line / journal; delete 403 / 422 / soft / journal / 404 after); T8 TX5-33 in the mock (detail and journal
+  readable with `deletedAt`, gone from the list and `/options`). Full vitest after the shared-mock change:
+  `scripts/parity/tx/out/tx5-full-vitest.txt` (307 files, 4837 tests passed).
+- Live app (`scripts/parity/tx/tx5-machinery-service-delete-app.mjs`): mock 1280 `tx5-app-mock-1280.txt` (one service, one
+  delete of Belarus MTZ-82 in the browser mock), mock 390 `tx5-app-mock-390.txt` (read-only); real backend 1280
+  `tx5-app-real-1280.txt`: service 201 id `5a6ea071-4b10-4044-a8f4-d95e6d7d4d85` and delete 200 on the TX4 machine
+  `a9c125d9-322d-47c8-9cab-d16dafd2931d` only; real 390 `tx5-app-real-390.txt` read-only on «TX0 MTZ-82». Prototype layout
+  of the service card measured for the build: `tx5-service-layout-proto-1280.txt` (date and counter side by side, note and
+  next full width).
+- Measured against the prototype: service card 880×403 (P 880×404), 350×415 at 390 (P 350×415); overlay, tile, title, labels,
+  placeholders, note 812×16 10.5px #94a3b8, buttons 80×39 / 109×39, grey #cbd5e1 not-allowed → #16a34a, error box 12.5px / 600
+  #991b1b on #fef2f2, Escape / outside keep it, focus on «Tarix» and back on «Baxım yaz»; delete text 312×56 12.5px #64748b,
+  buttons 80×39 / 52×39.
+
+Differences left (for the group gate):
+
+- TX5-1: the counter prefill reads «3206,5» (decimal comma, as TX4's edit form) where the prototype input shows «3208.5».
+- TX5-27 / TX5-30: the delete card is 380×290 (P 380×211): the reason field the backend needs (Q547 a) adds the height.
+- TX5-32: the backend answers the delete 200 with the card as it was (machine.controller.ts:117-131), not 204; the app
+  reads it as a success either way.
+- TX5-33: the fuel journal naming a deleted machine waits for TX6 (TX6-29); the mock keeps the record and its name.
+- The busy-state on «Baxımı yaz» is covered by the shared `Button loading` + `useInFlight` (T4 double click = one POST);
+  the delete's busy state has its own test (T6 B5-14).

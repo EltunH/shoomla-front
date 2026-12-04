@@ -1,0 +1,24 @@
+rows matching: 1
+card: Belarus MTZ-82
+S1 overlay: backgroundColor rgba(15, 23, 42, 0.42); zIndex 60; padding 20px
+S1 card: 350x415|borderRadius 16px; maxWidth 420px
+S1 tile: 34x34|backgroundColor rgb(255, 251, 235); borderRadius 9px|color rgb(180, 83, 9)
+S1 title: Belarus MTZ-82 — baxım qeydi|fontSize 16px; fontWeight 700; color rgb(15, 23, 42)
+S1 labels: ["Tarix *","Sayğac (m/saat)","Nə edildi *","Növbəti baxım (saatda)"]
+S1 controls: ["date=2026-12-04|ph=|max=2026-12-04","text=3206,5|ph=|max=","text=|ph=məs. yağ + filtr dəyişdirildi|max=","text=3250|ph=məs. cari + 250|max="]
+S1 note: 302x47|fontSize 10.5px; color rgb(148, 163, 184)
+S1 İmtina: 80x39|fontSize 14px; fontWeight 600; backgroundColor rgb(255, 255, 255); borderRadius 9px; cursor pointer|aria-disabled=null
+S1 Baxımı yaz: 109x39|fontSize 14px; fontWeight 600; backgroundColor rgb(203, 213, 225); borderRadius 9px; cursor not-allowed|aria-disabled=true
+S1 focus: INPUT|date
+S1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","BUTTON|İmtina|in"]
+S1 open after Escape / outside: true
+S2 note ab: {"t":[],"box":"-","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 note « abc »: {"t":[],"box":"-","main":"false|backgroundColor rgb(22, 163, 74); cursor pointer"}
+S2 counter empty: {"t":["Sayğac (motor-saat) yazılmalıdır."],"box":"302x33|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgb(254, 242, 242)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 counter 0: {"t":["Sayğac (motor-saat) yazılmalıdır."],"box":"302x33|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgb(254, 242, 242)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 next = counter: {"t":["Növbəti baxım 3 206,5 saatdan böyük olmalıdır — texnika artıq 3 206,5 saat işləyib."],"box":"302x63|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgb(254, 242, 242)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 date 2099-01-01: {"t":["Tarix bu gündən sonra ola bilməz.","Növbəti baxım 3 206,5 saatdan böyük olmalıdır — texnika artıq 3 206,5 saat işləyib."],"box":"145x30|fontSize 12px; fontWeight 400; color rgb(185, 28, 28); backgroundColor rgba(0, 0, 0, 0)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 date message: 1
+S2 next empty: {"t":[],"box":"-","main":"false|backgroundColor rgb(22, 163, 74); cursor pointer"}
+end writes: []
+end errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

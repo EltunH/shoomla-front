@@ -564,7 +564,9 @@ export function stockSummary(
     );
   const categoryOf = (materialId: string) => materialOf(materialId)?.category;
   const categories: MaterialCategory[] = ['INVENTORY', 'AGROCHEMICAL', 'SEEDLING'];
-  const machines = MACHINES.filter((machine) => farmIds.includes(machine.farmId));
+  const machines = MACHINES.filter(
+    (machine) => farmIds.includes(machine.farmId) && machine.deletedAt === null,
+  );
   return {
     farmId,
     states: { IN_FIELD: fieldCount, IN_STOCK: live.length, UNUSABLE: disposed.length },

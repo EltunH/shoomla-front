@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw';
 import { http } from '../journal';
 import type { Role } from '@/features/auth';
+import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { similarKey } from '@/shared/lib/nameKeys';
@@ -246,7 +247,24 @@ const listItem = (machine: MachineRecord) => ({ ...cardOf(machine), figures: fig
 // and machine-type.service.ts:40-90 answer them. MACHINERY CREATE / UPDATE: Owner, Manager (rbac-matrix.ts).
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 /** MACHINERY_LIMIT (machinery.constant.ts:43-53). */
-const LIMIT = { nameMax: 120, textMax: 200, buyYearMin: 1900, milliMax: 1_000_000_000_000 };
+const LIMIT = {
+  nameMax: 120,
+  textMax: 200,
+  noteMin: 3,
+  reasonMin: 3,
+  buyYearMin: 1900,
+  milliMax: 1_000_000_000_000,
+};
+/** `CreateMachineServiceRequestDTO` keys (forbidNonWhitelisted: any other is a 422). */
+const SERVICE_KEYS = [
+  'clientUuid',
+  'farmId',
+  'serviceOn',
+  'atHoursMilli',
+  'note',
+  'nextServiceMilli',
+  'correctsId',
+];
 /** The fields a card's journal rows carry (machine.service.ts FIELDS). */
 const FIELDS = [
   'name',
@@ -413,6 +431,10 @@ function audit(request: Request, row: Parameters<typeof logAudit>[1]) {
   if (user) logAudit(user, row);
 }
 
+/** `lockLive` (machine.repo.ts): a card of the farm not deleted; a write on any other answers 404. */
+const liveMachine = (id: unknown, farmId: unknown) =>
+  MACHINES.find((item) => item.id === id && item.farmId === farmId && item.deletedAt === null);
+
 const trimmed = (value: unknown) => (typeof value === 'string' ? value.trim() : value);
 const blankToNull = (value: unknown) => (value === '' ? null : value);
 
@@ -420,7 +442,10 @@ const blankToNull = (value: unknown) => (value === '' ? null : value);
 function machinesOf(request: Request, farmId: string) {
   const machineClass = new URL(request.url).searchParams.get('machineClass');
   return MACHINES.filter(
-    (machine) => machine.farmId === farmId && (!machineClass || machine.class === machineClass),
+    (machine) =>
+      machine.farmId === farmId &&
+      machine.deletedAt === null &&
+      (!machineClass || machine.class === machineClass),
   ).sort((a, b) => nameKey(a.name).localeCompare(nameKey(b.name)) || a.id.localeCompare(b.id));
 }
 
@@ -513,7 +538,7 @@ export const machineryHandlers = [
     return ok({
       ...listItem(machine),
       lastService: last ? serviceItem(last) : null,
-      deletedAt: null,
+      deletedAt: machine.deletedAt,
     });
   }),
 
@@ -550,6 +575,7 @@ export const machineryHandlers = [
       sprayerTankMilli: (body.sprayerTankMilli as number | undefined) ?? null,
       inspectionDueOn: (body.inspectionDueOn as string | undefined) ?? null,
       updatedAt: new Date().toISOString(),
+      deletedAt: null,
     };
     const refusal =
       (typeof body.clientUuid === 'string'
@@ -578,7 +604,7 @@ export const machineryHandlers = [
     const body = (await request.json()) as Body;
     const refused = await writerRefusal(request, body.farmId);
     if (refused) return refused;
-    const machine = MACHINES.find((item) => item.id === params.id && item.farmId === body.farmId);
+    const machine = liveMachine(params.id, body.farmId);
     if (!machine) return apiError(404, 'NOT_FOUND', 'Machine not found');
     const values: Body = {
       ...body,
@@ -638,6 +664,137 @@ export const machineryHandlers = [
       })),
     });
     return ok(after);
+  }),
+
+  // TX5 «Baxım yaz» (machine.service.ts:279-378, M-6): written here with its journal row like the three above.
+  http.post(`${v1}/machines/:id/services`, async ({ request, params }) => {
+    const body = (await request.json()) as Body;
+    const refused = await writerRefusal(request, body.farmId);
+    if (refused) return refused;
+    const note = trimmed(body.note);
+    const milli = (value: unknown) => isInt(value, 1, LIMIT.milliMax);
+    const rules: [string, boolean][] = [
+      ...Object.keys(body)
+        .filter((key) => !SERVICE_KEYS.includes(key))
+        .map((key): [string, boolean] => [key, false]),
+      ['clientUuid', typeof body.clientUuid === 'string'],
+      [
+        'serviceOn',
+        typeof body.serviceOn === 'string' &&
+          /^\d{4}-\d{2}-\d{2}$/.test(body.serviceOn) &&
+          !Number.isNaN(Date.parse(body.serviceOn)),
+      ],
+      ['atHoursMilli', milli(body.atHoursMilli)],
+      [
+        'note',
+        typeof note === 'string' &&
+          Array.from(note).length >= LIMIT.noteMin &&
+          Array.from(note).length <= LIMIT.textMax,
+      ],
+      ['nextServiceMilli', !('nextServiceMilli' in body) || milli(body.nextServiceMilli)],
+      ['correctsId', !('correctsId' in body) || typeof body.correctsId === 'string'],
+    ];
+    const failed = rules.find(([, passes]) => !passes);
+    if (failed) return invalid(failed[0], `${failed[0]} is not valid`);
+    const earlier = MACHINE_SERVICES.find(
+      (line) => line.id === replays.get(String(body.clientUuid)),
+    );
+    if (earlier) return ok(serviceItem(earlier), 201);
+    const machine = liveMachine(params.id, body.farmId);
+    if (!machine) return apiError(404, 'NOT_FOUND', 'Machine not found');
+    if (machine.class !== 'SELF_PROPELLED')
+      return apiError(422, 'VALIDATION', 'An implement has no engine and no service journal', {
+        rule: '3.12.5-service',
+        details: { field: 'machineId' },
+      });
+    const today = todayIso();
+    const serviceOn = String(body.serviceOn);
+    if (serviceOn > today)
+      return apiError(422, 'VALIDATION', `The day ${serviceOn} has not come yet`, {
+        rule: '3.0.9-3',
+        details: { field: 'serviceOn', today },
+      });
+    const atHoursMilli = body.atHoursMilli as number;
+    const next = (body.nextServiceMilli as number | undefined) ?? null;
+    if (next !== null) {
+      const floorMilli = Math.max(atHoursMilli, figuresOf(machine).counterMilli ?? 0);
+      if (next <= floorMilli)
+        return apiError(
+          422,
+          'VALIDATION',
+          `The next service must be above ${String(floorMilli)} thousandths of an hour`,
+          { rule: '3.12.5-next-service', details: { field: 'nextServiceMilli', floorMilli } },
+        );
+    }
+    const correctsId = (body.correctsId as string | undefined) ?? null;
+    if (correctsId !== null && !servicesOf(machine.id).some((line) => line.id === correctsId))
+      return apiError(422, 'VALIDATION', 'correctsId must name a line of this machine', {
+        rule: '3.12.5-service',
+        details: { field: 'correctsId' },
+      });
+    const line: MachineServiceRecord = {
+      id: `ms-${crypto.randomUUID()}`,
+      machineId: machine.id,
+      serviceOn,
+      atHoursMilli,
+      note: String(note),
+      nextServiceMilli: next,
+      createdAt: new Date().toISOString(),
+    };
+    MACHINE_SERVICES.push(line);
+    replays.set(String(body.clientUuid), line.id);
+    const diff: Parameters<typeof logAudit>[1]['diff'] = [
+      { field: 'serviceId', old: null, new: line.id },
+      { field: 'serviceOn', old: null, new: line.serviceOn },
+      { field: 'atHoursMilli', old: null, new: line.atHoursMilli },
+      { field: 'note', old: null, new: line.note },
+      { field: 'correctsId', old: null, new: correctsId },
+    ];
+    // The card takes the target of its newest line that carries one: a back-dated line leaves it (M-6).
+    const newest = servicesOf(machine.id).find((item) => item.nextServiceMilli !== null);
+    if (next !== null && newest?.id === line.id) {
+      diff.push({ field: 'nextServiceMilli', old: machine.nextServiceMilli, new: next });
+      Object.assign(machine, { nextServiceMilli: next, updatedAt: new Date().toISOString() });
+    }
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'machine_serviced',
+      farmId: machine.farmId,
+      sourceEntityId: machine.id,
+      diff,
+    });
+    return ok(serviceItem(line), 201);
+  }),
+
+  // TX5 «Texnikanı sil» (machine.service.ts:238-264, M-5): the Sahib only (MACHINERY VOID), a reason of 3..200, soft.
+  http.delete(`${v1}/machines/:id`, async ({ request, params }) => {
+    const query = new URL(request.url).searchParams;
+    const farmId = query.get('farmId');
+    const denied = await guard(request, ['OWNER'], farmId ? { farmId } : {});
+    if (denied) return denied;
+    if (!farmId || !holdsFarm(request, farmId))
+      return apiError(403, 'FORBIDDEN_SCOPE', 'You have no access to this farm');
+    const extra = [...query.keys()].find((key) => key !== 'farmId' && key !== 'reason');
+    if (extra) return invalid(extra, `property ${extra} should not exist`);
+    const reason = (query.get('reason') ?? '').trim();
+    if (Array.from(reason).length < LIMIT.reasonMin || Array.from(reason).length > LIMIT.textMax)
+      return invalid(
+        'reason',
+        `reason must be longer than or equal to ${String(LIMIT.reasonMin)} characters`,
+      );
+    const machine = liveMachine(params.id, farmId);
+    if (!machine) return apiError(404, 'NOT_FOUND', 'Machine not found');
+    const before = cardOf(machine);
+    machine.deletedAt = new Date().toISOString();
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'machine_deleted',
+      farmId,
+      sourceEntityId: machine.id,
+      reason,
+      diff: FIELDS.map((field) => ({ field, old: before[field], new: null })),
+    });
+    return ok(before);
   }),
 
   http.post(`${v1}/machine-types`, async ({ request }) => {

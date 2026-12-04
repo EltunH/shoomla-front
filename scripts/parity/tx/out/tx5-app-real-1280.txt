@@ -1,0 +1,41 @@
+rows matching: 1
+card: TX4 Canlı 10:16:37
+S1 overlay: backgroundColor rgba(15, 23, 42, 0.42); zIndex 60; padding 20px
+S1 card: 880x403|borderRadius 16px; maxWidth 880px
+S1 tile: 34x34|backgroundColor rgb(255, 251, 235); borderRadius 9px|color rgb(180, 83, 9)
+S1 title: TX4 Canlı 10:16:37 — baxım qeydi|fontSize 16px; fontWeight 700; color rgb(15, 23, 42)
+S1 labels: ["Tarix *","Sayğac (m/saat)","Nə edildi *","Növbəti baxım (saatda)"]
+S1 controls: ["date=2026-12-04|ph=|max=2026-12-04","text=12|ph=|max=","text=|ph=məs. yağ + filtr dəyişdirildi|max=","text=250|ph=məs. cari + 250|max="]
+S1 note: 812x16|fontSize 10.5px; color rgb(148, 163, 184)
+S1 İmtina: 80x39|fontSize 14px; fontWeight 600; backgroundColor rgb(255, 255, 255); borderRadius 9px; cursor pointer|aria-disabled=null
+S1 Baxımı yaz: 109x39|fontSize 14px; fontWeight 600; backgroundColor rgb(203, 213, 225); borderRadius 9px; cursor not-allowed|aria-disabled=true
+S1 focus: INPUT|date
+S1 Tab walk: ["INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","INPUT||in","BUTTON|İmtina|in"]
+S1 open after Escape / outside: true
+S2 note ab: {"t":[],"box":"-","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 note « abc »: {"t":[],"box":"-","main":"false|backgroundColor rgb(22, 163, 74); cursor pointer"}
+S2 counter empty: {"t":["Sayğac (motor-saat) yazılmalıdır."],"box":"812x33|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgb(254, 242, 242)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 counter 0: {"t":["Sayğac (motor-saat) yazılmalıdır."],"box":"812x33|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgb(254, 242, 242)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 next = counter: {"t":["Növbəti baxım 12 saatdan böyük olmalıdır — texnika artıq 12 saat işləyib."],"box":"812x33|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgb(254, 242, 242)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 date 2099-01-01: {"t":["Tarix bu gündən sonra ola bilməz.","Növbəti baxım 12 saatdan böyük olmalıdır — texnika artıq 12 saat işləyib."],"box":"400x15|fontSize 12px; fontWeight 400; color rgb(185, 28, 28); backgroundColor rgba(0, 0, 0, 0)","main":"true|backgroundColor rgb(203, 213, 225); cursor not-allowed"}
+S2 date message: 1
+S2 next empty: {"t":[],"box":"-","main":"false|backgroundColor rgb(22, 163, 74); cursor pointer"}
+S4 writes: ["POST /v1/machines/a9c125d9-322d-47c8-9cab-d16dafd2931d/services 201 sent={\"clientUuid\":\"ae4227f2-822c-4074-b86f-a244a6a1f25b\",\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"serviceOn\":\"2026-12-04\",\"atHoursMilli\":12000,\"note\":\"TX5 canlı baxım\",\"nextServiceMilli\":262000} id=5a6ea071-4b10-4044-a8f4-d95e6d7d4d85 error=null"]
+S4 errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","404 GET /v1/machines/a9c125d9-322d-47c8-9cab-d16dafd2931d/work-entries","Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/machines/a9c125d9-322d-47c8-9cab-d16dafd2931d/work-entries","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+S4 focus back: Baxım yaz
+S4 kpi: ["Motor-saat12 saatiş qeydindən saat gəlməyib","Növbəti baxım250 saat qalıbhədəf 262 saat","Yanacaq sərfi—işə bağlı yanacaq verilməyib","Xərc / saat—iş saatı qeydi yoxdur"]
+S4 service rows: ["TarixNə edildiBaxım anındaNövbəti baxım","04.12.2026TX5 canlı baxım12 saat262 saat"]
+D1 card: 380x290|borderRadius 16px; maxWidth 380px
+D1 title: Texnikanı sil?|fontSize 16px; fontWeight 700
+D1 text: TX4 Canlı 10:16:37 reyestrdən silinəcək. Ona bağlı iş qeydləri və xərclər jurnallarda qalır (kağız-dəftər prinsipi) — yalnız kart itir.|312x56|fontSize 12.5px; color rgb(100, 116, 139)
+D1 İmtina: 80x39|backgroundColor rgb(255, 255, 255); color rgb(51, 65, 85)|disabled=false
+D1 Sil: 52x39|backgroundColor rgb(203, 213, 225); color rgb(255, 255, 255)|disabled=true
+D1 focus: INPUT|məs. səhv yaradılıb
+D1 open after Escape / outside: true
+D1 Sil with « ab »: true
+D1 Sil with a reason: false
+D2 writes: ["DELETE /v1/machines/a9c125d9-322d-47c8-9cab-d16dafd2931d?farmId=014d4396-037e-499c-b91e-5e6270d42d20&reason=TX5+canl%C4%B1+yoxlama 200 sent=null id=a9c125d9-322d-47c8-9cab-d16dafd2931d error=null"]
+D2 row left: 0
+D2 card left: 0
+D2 class chip: Özügedən · 1
+end writes: []

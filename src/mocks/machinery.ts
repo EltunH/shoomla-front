@@ -102,6 +102,8 @@ export type MachineRecord = {
   inspectionDueOn: string | null;
   /** The optimistic-lock stamp `PATCH` compares (3.0.4); a seed card keeps the fixtures' one. */
   updatedAt: string;
+  /** M-5 soft delete (TX5): gone from the lists, the card and what names it stay readable. */
+  deletedAt: string | null;
 };
 
 const card = (
@@ -119,6 +121,7 @@ const card = (
   sprayerTankMilli: null,
   inspectionDueOn: null,
   updatedAt: '2026-09-01T08:00:00.000Z',
+  deletedAt: null,
   ...record,
 });
 
@@ -131,6 +134,7 @@ export const MACHINES: MachineRecord[] = seedMachines();
 export function resetMachines() {
   MACHINES.splice(0, MACHINES.length, ...seedMachines());
   ADDED_TYPES.length = 0;
+  MACHINE_SERVICES.splice(0, MACHINE_SERVICES.length, ...seedServices());
 }
 
 function seedMachines(): MachineRecord[] {
@@ -242,8 +246,9 @@ function seedMachines(): MachineRecord[] {
 }
 
 /**
- * A machine's service journal line (`MachineServiceResponseDTO`, machine-service-response.dto.ts): append-only; TX5 adds
- * the writes. (mock) Belarus MTZ-82's two lines: an old one without a target and the one that set today's 3 250 h.
+ * A machine's service journal line (`MachineServiceResponseDTO`, machine-service-response.dto.ts): append-only, written
+ * by TX5 (`POST /v1/machines/{id}/services`), back to the seed with the register. (mock) Belarus MTZ-82's two lines: an
+ * old one without a target and the one that set today's 3 250 h.
  */
 export type MachineServiceRecord = {
   id: string;
@@ -255,26 +260,30 @@ export type MachineServiceRecord = {
   createdAt: string;
 };
 
-export const MACHINE_SERVICES: MachineServiceRecord[] = [
-  {
-    id: 'ms-f1-mtz82-1',
-    machineId: 'mc-f1-mtz82',
-    serviceOn: '2026-07-07',
-    atHoursMilli: 3_150_000,
-    note: 'Filtr dəyişdi',
-    nextServiceMilli: null,
-    createdAt: '2026-07-07T09:00:00.000Z',
-  },
-  {
-    id: 'ms-f1-mtz82-2',
-    machineId: 'mc-f1-mtz82',
-    serviceOn: '2026-10-19',
-    atHoursMilli: 3_200_000,
-    note: 'Yağ dəyişdi',
-    nextServiceMilli: 3_250_000,
-    createdAt: '2026-10-19T09:00:00.000Z',
-  },
-];
+export const MACHINE_SERVICES: MachineServiceRecord[] = seedServices();
+
+function seedServices(): MachineServiceRecord[] {
+  return [
+    {
+      id: 'ms-f1-mtz82-1',
+      machineId: 'mc-f1-mtz82',
+      serviceOn: '2026-07-07',
+      atHoursMilli: 3_150_000,
+      note: 'Filtr dəyişdi',
+      nextServiceMilli: null,
+      createdAt: '2026-07-07T09:00:00.000Z',
+    },
+    {
+      id: 'ms-f1-mtz82-2',
+      machineId: 'mc-f1-mtz82',
+      serviceOn: '2026-10-19',
+      atHoursMilli: 3_200_000,
+      note: 'Yağ dəyişdi',
+      nextServiceMilli: 3_250_000,
+      createdAt: '2026-10-19T09:00:00.000Z',
+    },
+  ];
+}
 
 /** `minMilli`: the tank's minimum (prototype `t.minL`, P:14725), litres × 1000; absent = none. */
 type Tank = { id: string; farmId: string; name: string; minMilli?: number };

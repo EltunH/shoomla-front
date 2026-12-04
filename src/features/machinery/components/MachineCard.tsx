@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Fuel, Pencil, Trash2, Wrench } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { isOwner } from '@/features/auth';
@@ -29,6 +29,15 @@ import {
   type MachineWork,
 } from '../schemas';
 
+// TX5's dialogs load on first open: this card sits in the shared finance chunk (the ExpenseDrawer imports the machinery
+// barrel), which is at its 245 KB budget.
+const MachineServiceDialog = lazy(() =>
+  import('./MachineServiceDialog').then((module) => ({ default: module.MachineServiceDialog })),
+);
+const MachineDeleteDialog = lazy(() =>
+  import('./MachineDeleteDialog').then((module) => ({ default: module.MachineDeleteDialog })),
+);
+
 type Props = {
   machine: Machine;
   /** The machinery writes on the header's orchard (TX1 `machineryPermissions`): none for a reader or «Bütün bağlar». */
@@ -53,8 +62,8 @@ const NEAR_SHARE = 0.15;
 /**
  * The opened machine card (P:2551-2594, map wiki/prototype/Machinery Logic.md §6): the due box, the KPIs, the detail
  * tabs with the buttons, the tab body, the delete link. Every figure is the backend's (`GET /v1/machines/{id}`); the card
- * formats and picks texts only. «İş tarixçəsi» (TX3) reads its own route; the service modal and the delete confirm TX5,
- * the edit modal TX4.
+ * formats and picks texts only. «İş tarixçəsi» (TX3) reads its own route; the service modal and the delete confirm are
+ * TX5, the edit modal TX4.
  */
 export function MachineCard({
   machine,
@@ -72,6 +81,9 @@ export function MachineCard({
   const queryClient = useQueryClient();
   const detail = useMachineDetail(machine.farmId, machine.id);
   const [isEditing, setEditing] = useState(false);
+  const [isServicing, setServicing] = useState(false);
+  const [isDeleting, setDeleting] = useState(false);
+  const serviceButton = useRef<HTMLButtonElement>(null);
   const self = machine.machineClass === 'SELF_PROPELLED';
   // Deleted elsewhere (TX2-44): the list is read again and the card closes.
   const isGone = isApiError(detail.error) && detail.error.status === 404;
@@ -141,8 +153,14 @@ export function MachineCard({
           </div>
           <div className="flex flex-wrap gap-2">
             {canService && (
-              // The service modal comes with TX5.
-              <button type="button" className={GHOST}>
+              // The service modal (TX5) prefills from the card read: its counter and target.
+              <button
+                ref={serviceButton}
+                type="button"
+                className={GHOST}
+                disabled={!detail.data}
+                onClick={() => setServicing(true)}
+              >
                 <Wrench aria-hidden className="size-[14px]" />
                 {t('machinery.actions.service')}
               </button>
@@ -188,9 +206,9 @@ export function MachineCard({
         </div>
         {canDelete && (
           <div className="flex justify-end border-t border-divider pt-2">
-            {/* The delete confirm comes with TX5. */}
             <button
               type="button"
+              onClick={() => setDeleting(true)}
               className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 px-1.5 text-[12px] font-semibold text-danger-strong"
             >
               <Trash2 aria-hidden className="size-[13px]" />
@@ -207,6 +225,28 @@ export function MachineCard({
           onClose={() => setEditing(false)}
         />
       )}
+      <Suspense fallback={null}>
+        {isServicing && detail.data && (
+          <MachineServiceDialog
+            machine={detail.data}
+            onClose={() => setServicing(false)}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              serviceButton.current?.focus();
+            }}
+          />
+        )}
+        {isDeleting && (
+          <MachineDeleteDialog
+            machine={machine}
+            onClose={() => setDeleting(false)}
+            onDeleted={() => {
+              setDeleting(false);
+              onClose();
+            }}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

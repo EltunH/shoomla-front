@@ -1114,7 +1114,7 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   code commit after it)
 - TX3 «İş tarixçəsi». Status: built 2026-12-04, group gate pending (`5a21f84c` budget, code commit after it)
 - TX4 add / edit modal. Status: built 2026-12-04, group gate pending (`54b9508b` budget, code commit after it)
-- TX5 service and delete. Status: pending
+- TX5 service and delete. Status: built 2026-12-04, group gate pending (`e06e6056` budget, code commit after it)
 - TX6 fuel tab layout, fuel mock. Status: pending
 - TX7 tank create / edit / delete, purchase. Status: pending
 - TX8 issue, count, return. Status: pending
