@@ -1,0 +1,9 @@
+width: 1280
+login: muhasib@shoomla.az
+start requests: []
+start errors: ["401 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+S fuel row: {"input":null,"soonWrapper":false,"rowText":["Xəbərdarlıq hədləri","İcarə bitmə xəbərdarlığı (gün)","İcarənin bitməsinə bu qədər gün qalanda Xəbərdarlıqlarda siqnal yanır.","180"],"overflow":"1280/1280"}
+settings requests: []
+A before chip: Texnika · 0
+A before rows: []
+alerts requests: ["GET /v1/alerts?farmId=f1&belowNormDays=7&category=MACHINERY&page=1&limit=20 200 []"]

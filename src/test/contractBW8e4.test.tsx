@@ -221,7 +221,8 @@ describe('E4-1 .. E4-3 lakes', () => {
     );
     openList();
     expect(await screen.findByText('Göl A')).toBeInTheDocument();
-    expect(screen.getByText('Göl B')).toBeInTheDocument();
+    // AM4 (B4-6, `LakesCard.tsx:54`): a switched-off lake has no tile.
+    expect(screen.queryByText('Göl B')).toBeNull();
   });
 });
 

@@ -1,0 +1,9 @@
+width: 1280
+login: sahib@shoomla.az
+start requests: []
+start errors: ["401 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+S fuel row: {"input":{"value":"2","disabled":false,"box":"240x33"},"soonWrapper":false,"rowText":[],"overflow":"1280/1280"}
+settings requests: []
+A before chip: Texnika · 1
+A before rows: ["Çiləyici — müayinə/sığorta VAXTI KEÇİB | 22.11.2026 — 12 gün əvvəl bitib | TEXNİKA | Görüldü"]
+alerts requests: ["GET /v1/alerts?farmId=f1&belowNormDays=7&category=MACHINERY&page=1&limit=20 200 [\"machine_inspection_due|RED|mc-f1-sprayer\"]"]

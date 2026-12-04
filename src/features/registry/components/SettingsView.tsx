@@ -189,10 +189,7 @@ function SettingsSections({
     field: K,
     format: (value: NonNullable<FarmSettingsFull[K]>) => string,
     parse: (typed: string) => Parsed<NonNullable<FarmSettingsPatch[K]>>,
-    {
-      placeholder,
-      disabled = false,
-    }: { placeholder?: string | undefined; disabled?: boolean } = {},
+    { placeholder }: { placeholder?: string | undefined } = {},
   ) => {
     const { label, description } = row(key);
     const stored = data?.[field];
@@ -206,7 +203,6 @@ function SettingsSections({
           label={label}
           text={format(value)}
           placeholder={placeholder}
-          disabled={disabled}
           parse={parse}
           isUnchanged={(next) => next === value}
           onSave={(next) => save({ [field]: next })}
@@ -291,14 +287,6 @@ function SettingsSections({
     );
   };
   const windowRow = row('window');
-  const fuelRow = typed(
-    'fuel',
-    'fuelTolPct',
-    String,
-    // A whole number 0..100 (owner Q517 a).
-    range(0, 100),
-    { disabled: true },
-  );
 
   return (
     // One column, gap 14 (P:2751-2753); no section nav (P:10063).
@@ -375,12 +363,8 @@ function SettingsSections({
         {typed('tara', 'taraWarnDays', String, whole(1), {
           placeholder: shown(defaults?.taraWarnDays),
         })}
-        {canWrite && data ? (
-          // Q339 b, Q17: the fuel tolerance waits for Texnika (no reader yet); stored by the backend (fuelTolPct).
-          <ComingSoon className="block">{fuelRow}</ComingSoon>
-        ) : (
-          fuelRow
-        )}
+        {/* Q339 b: live since Texnika reads it (group AM, AM5: the count variance alert); a whole number 0..100 (Q517 a). */}
+        {typed('fuel', 'fuelTolPct', String, range(0, 100))}
         {typed('lot', 'lotWarnDays', String, whole(1))}
         <SettingRow label={windowRow.label} description={windowRow.description}>
           {!data ? (

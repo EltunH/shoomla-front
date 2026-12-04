@@ -72,9 +72,9 @@ const costClassOf = (categoryId: string | null) =>
 /**
  * `MachineFiguresDTO` from the mock's own records (migration 1790384000000-SplitMachineCounters): hours of its
  * completed and partial work rows, its YN- issues at their FIFO value, its confirmed expenses by their category's class
- * (M-10). `runningValue` (fuel + repair + other) is mock-only: AN-371 / BR-142.
+ * (M-10). `runningValue` (fuel + repair + other) is mock-only: AN-371 / BR-142. The Texnika alerts read it too (AM5).
  */
-function figuresOf(machine: MachineRecord) {
+export function figuresOf(machine: MachineRecord) {
   const self = machine.class === 'SELF_PROPELLED';
   const entries = db.workEntries.filter((entry) => entry.machineId === machine.id);
   const done = entries.filter((entry) => DONE.has(entry.status));

@@ -1,0 +1,18 @@
+width: 1280
+login: sahib@shoomla.az
+start requests: []
+start errors: ["422 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+S fuel row: {"input":{"value":"2","disabled":false,"box":"240x33"},"soonWrapper":false,"rowText":[],"overflow":"1280/1280"}
+settings requests: []
+A before chip: Texnika · 2
+A before rows: ["— — müayinə/sığorta vaxtı yaxınlaşır | — — 6 gün qalıb | TEXNİKA","— — yanacaq minimum həddən aşağıdır | qalıq 85,5 L · hədd 1 000 L — alış planlaşdırın | TEXNİKA"]
+alerts requests: ["GET /v1/alerts?farmId=014d4396-037e-499c-b91e-5e6270d42d20&category=MACHINERY&page=1&limit=20 200 [\"machine_inspection_due|AMBER|aa4c0631-e146-4172-8c6d-a372ff25f20e\",\"fuel_tank_low|AMBER|f35ec6ac-3314-4ae1-8e05-c176f4ff4833\"]"]
+alerts errors: ["422 GET /v1/alerts/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+S saved 3: {"input":{"value":"3","disabled":false,"box":"240x33"},"soonWrapper":false,"rowText":[],"overflow":"1280/1280"}
+write requests: ["PATCH /v1/farm-settings 200 {\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"updatedAt\":\"2026-12-03T08:48:18.770Z\",\"fuelTolPct\":3}"]
+A after chip: Texnika · 2
+A after rows: ["— — müayinə/sığorta vaxtı yaxınlaşır | — — 6 gün qalıb | TEXNİKA","— — yanacaq minimum həddən aşağıdır | qalıq 85,5 L · hədd 1 000 L — alış planlaşdırın | TEXNİKA"]
+alerts after requests: ["GET /v1/alerts?farmId=014d4396-037e-499c-b91e-5e6270d42d20&category=MACHINERY&page=1&limit=20 200 [\"machine_inspection_due|AMBER|aa4c0631-e146-4172-8c6d-a372ff25f20e\",\"fuel_tank_low|AMBER|f35ec6ac-3314-4ae1-8e05-c176f4ff4833\"]"]
+alerts after errors: ["422 GET /v1/alerts/summary","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+S saved 2: {"input":{"value":"2","disabled":false,"box":"240x33"},"soonWrapper":false,"rowText":[],"overflow":"1280/1280"}
+restore requests: ["PATCH /v1/farm-settings 200 {\"farmId\":\"014d4396-037e-499c-b91e-5e6270d42d20\",\"updatedAt\":\"2026-12-04T18:17:12.142Z\",\"fuelTolPct\":2}"]

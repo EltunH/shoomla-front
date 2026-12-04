@@ -13,8 +13,9 @@ import {
   wageDue,
   wageRows,
 } from './handlers/finance';
+import { figuresOf } from './handlers/machinery';
 import { partyOf, placeFigures } from './handlers/tara';
-import { tankOf, tankOptions } from './fuel';
+import { takenOf, tankOf, tankOptions } from './fuel';
 import { MACHINES } from './machinery';
 import { materialOf, stockRows } from './materials';
 import { latestWait, NO_WASH, washDays } from './phi';
@@ -25,9 +26,8 @@ import { tenureCard } from './tenure';
 // The «Xəbərdarlıqlar» feed of the mock backend (group BF, BF2; `GET /v1/alerts`, openapi:31659): derived on read, never
 // stored, so a solved cause drops its row by itself. Every kind whose module data the mock keeps is derived from the
 // helpers its module reads use (BF gate G-13, G-15 .. G-20): «Maliyyə», attendance, work rows, spray windows, irrigation
-// schedules, leases, empty rows, min stock, tara at parties, tank balances. Only the Texnika kinds whose data the mock
-// does not keep (machine counters, inspection dates, fuel counts and norms: Texnika is not built, Q17; gate G-21) are a
-// fixed demo set per farm with days counted from today.
+// schedules, leases, empty rows, min stock, tara at parties, tank balances, and the Texnika kinds from the machinery and
+// fuel mocks (group AM, AM5: the fixed demo set of BF gate G-21 is gone).
 // Mock extras beyond `AlertResponseDTO`: the names the row needs (AN-326), the figures of the texts (AN-327 .. AN-329),
 // `seenKey` (BR-90) and the codes the contract lacks (BR-93 .. BR-95).
 
@@ -168,66 +168,99 @@ const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 /**
- * The fixed demo kinds per farm: only the Texnika ones whose data the mock does not keep (machine counters, inspection
- * dates, fuel counts and norms; Texnika is not built, Q17), an accepted residual until it is (BF gate G-21).
+ * The Texnika kinds of the backend's `machinery_signals` (migration 1790383000000-AddMachineFuelFigures.ts:134-200) from
+ * the machinery and fuel mocks. Per live card (its `/machines` figures): the counter at the service target (:170-172),
+ * the inspection day within 14 days, RED once past (:174-176), the L/h of its work rows over the norm (:178-180). Per
+ * live tank: the latest count off by more than the farm's tolerance either way (:190-193) and the latest two counts both
+ * short (:195-199). `fuel_recount_due` has no row: the app voids no fuel purchase (TX7-45 n-a), the state cannot arise
+ * (AM5-15). Mock-only text figures: `lphMilli`, `diffMilli`, `pctE1`, `tolPct`, `lossAmount`, `docNo` (AN-327 .. AN-329).
  */
-function demoAlerts(farmId: string): MockAlert[] {
-  if (farmId === 'f1') {
-    return [
-      alert('machine_service_due', 'MACHINERY', 'AMBER', 'f1', 'mc-f1-mtz82', {
-        machineId: 'mc-f1-mtz82',
-        counterMilli: 1_250_000,
-        targetMilli: 1_200_000,
-      }),
-      alert('fuel_count_shortage_streak', 'MACHINERY', 'RED', 'f1', 'tk-f1-main', {
-        tankId: 'tk-f1-main',
-      }),
-      alert(
-        'fuel_count_variance',
-        'MACHINERY',
-        'AMBER',
-        'f1',
-        'tk-f1-main',
-        {
-          tankId: 'tk-f1-main',
-          expectedMilli: 185_000,
-          countedMilli: 175_000,
-          diffMilli: -10_000,
-          pctE1: 54,
-          tolPct: 2,
-          lossAmount: 1_300,
-          docNo: 'YN-005',
-        },
-        ['lossAmount'],
-      ),
-      alert('fuel_norm_exceeded', 'MACHINERY', 'AMBER', 'f1', 'mc-f1-mtz82', {
-        machineId: 'mc-f1-mtz82',
-        litresMilli: 98_000,
-        hoursMilli: 10_000,
-        normMilli: 7_500,
-        lphMilli: 9_800,
-      }),
-      alert('fuel_recount_due', 'MACHINERY', 'AMBER', 'f1', 'tk-f1-reserve', {
-        tankId: 'tk-f1-reserve',
-      }),
-      alert('machine_inspection_due', 'MACHINERY', 'RED', 'f1', 'mc-f1-sprayer', {
-        machineId: 'mc-f1-sprayer',
-        inspectionDays: -12,
-        dueDate: dayOf(-12),
-      }),
-    ];
+function machineryAlerts(farmId: string): MockAlert[] {
+  const rows: MockAlert[] = [];
+  for (const machine of MACHINES.filter((item) => item.farmId === farmId && !item.deletedAt)) {
+    const figures = figuresOf(machine);
+    const machineId = machine.id;
+    if (figures.serviceDue) {
+      rows.push(
+        alert('machine_service_due', 'MACHINERY', 'AMBER', farmId, machineId, {
+          machineId,
+          counterMilli: figures.counterMilli,
+          targetMilli: machine.nextServiceMilli,
+        }),
+      );
+    }
+    const days = figures.inspectionDays;
+    if (days !== null && days <= 14) {
+      rows.push(
+        alert(
+          'machine_inspection_due',
+          'MACHINERY',
+          days < 0 ? 'RED' : 'AMBER',
+          farmId,
+          machineId,
+          {
+            machineId,
+            inspectionDays: days,
+            dueDate: machine.inspectionDueOn,
+          },
+        ),
+      );
+    }
+    if (figures.fuelNormExceeded) {
+      rows.push(
+        alert('fuel_norm_exceeded', 'MACHINERY', 'AMBER', farmId, machineId, {
+          machineId,
+          litresMilli: figures.fuelRateLitresMilli,
+          hoursMilli: figures.fuelRateHoursMilli,
+          normMilli: machine.fuelNormMilli,
+          lphMilli: figures.fuelPerHourMilli,
+        }),
+      );
+    }
   }
-  if (farmId === 'f4') {
-    return [
-      alert('machine_inspection_due', 'MACHINERY', 'AMBER', 'f4', 'mc-f4-inspection', {
-        machineId: null,
-        machineName: 'Belarus MTZ-1221',
-        inspectionDays: 10,
-        dueDate: dayOf(10),
-      }),
-    ];
+  const tolPct = settingOf(farmId, 'fuelTolPct');
+  for (const tank of tankOptions(db, farmId)) {
+    // The tank's counts newest first: business day, written, id (the SQL's `row_number()` order).
+    const [last, before] = db.fuelMoves
+      .filter((move) => move.tankId === tank.id && move.kind === 'COUNT')
+      .toSorted(
+        (a, b) =>
+          b.businessDate.localeCompare(a.businessDate) ||
+          b.createdAt.localeCompare(a.createdAt) ||
+          b.id.localeCompare(a.id),
+      );
+    if (!last) continue;
+    const expectedMilli = last.expectedMilli ?? 0;
+    const countedMilli = last.countedMilli ?? 0;
+    const diffMilli = countedMilli - expectedMilli;
+    const fields = { tankId: tank.id, expectedMilli, countedMilli };
+    if (diffMilli < 0 && before && (before.countedMilli ?? 0) < (before.expectedMilli ?? 0)) {
+      rows.push(alert('fuel_count_shortage_streak', 'MACHINERY', 'RED', farmId, tank.id, fields));
+    }
+    if (Math.abs(diffMilli) * 100 > tolPct * expectedMilli) {
+      rows.push(
+        alert(
+          'fuel_count_variance',
+          'MACHINERY',
+          'AMBER',
+          farmId,
+          tank.id,
+          {
+            ...fields,
+            diffMilli,
+            pctE1:
+              expectedMilli > 0 ? Math.round((Math.abs(diffMilli) * 1000) / expectedMilli) : null,
+            tolPct,
+            // The shortfall's FIFO value (the count's takes); a surplus is no loss.
+            lossAmount: diffMilli < 0 ? takenOf(db, last.id).takenValue : null,
+            docNo: last.docNo,
+          },
+          ['lossAmount'],
+        ),
+      );
+    }
   }
-  return [];
+  return rows;
 }
 
 /** The monthly staff of a farm with a salary, as `_salPending` reads them (P:7910, P:7913: an archived card is out). */
@@ -743,7 +776,7 @@ export function alertsOf(
 ): MockAlert[] {
   const rows = farmIds.flatMap((farmId) => [
     ...financeAlerts(farmId).filter((row) => row.code !== 'period_lock_changed' || ownerOn(farmId)),
-    ...demoAlerts(farmId),
+    ...machineryAlerts(farmId),
     ...attendanceAlerts(farmId),
     ...workAlerts(farmId, windowOf(farmId, asked)),
     ...sprayAlerts(farmId),

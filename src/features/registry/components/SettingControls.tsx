@@ -87,7 +87,6 @@ export function TypedSetting<V>({
   text,
   placeholder,
   isNumeric = true,
-  disabled = false,
   width = 'max-w-[240px]',
   parse,
   isUnchanged,
@@ -99,7 +98,6 @@ export function TypedSetting<V>({
   text: string;
   placeholder?: string | undefined;
   isNumeric?: boolean;
-  disabled?: boolean;
   width?: string;
   parse: (typed: string) => Parsed<V>;
   /** The parsed value is what is stored already («180» over «180»): nothing is sent (Q338 a). */
@@ -151,7 +149,6 @@ export function TypedSetting<V>({
           aria-describedby={error ? errorId : undefined}
           value={draft ?? text}
           placeholder={placeholder}
-          disabled={disabled}
           onChange={(event) => {
             setDraft(event.target.value);
             setError(null);

@@ -167,6 +167,8 @@ function seedMachines(): MachineRecord[] {
       buyYear: 2021,
       buyPrice: 1_400_000,
       sprayerTankMilli: 600_000,
+      // (mock, AM5) its inspection day 12 days past: the RED Texnika alert of Quba (was a fixed demo row, BF G-21).
+      inspectionDueOn: dayFromNow(-12),
     }),
     // (mock) a tractor with no use and no buy year (prototype S1 «dwadwwq»: «0 saat», «—»).
     card({

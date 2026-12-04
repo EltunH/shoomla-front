@@ -1,6 +1,6 @@
 # Inventory: Texnika leftovers - fuel count tolerance setting and the six Texnika alert kinds from the mock's data (group AM, slice AM5)
 
-Status: draft (inventory 2026-12-04, group AM; not built)
+Status: draft (built 2026-12-04, group AM; group gate pending)
 Scope: group AM, AM5: the two Texnika leftovers named by `docs/process/BACKLOG-2026-12-04.md` row 47, now that group TX has
 built the machinery and fuel mocks: (1) «Yanacaq sayım toleransı (%)» in Reyestr › Tənzimləmələr, held «tezliklə» until
 Texnika had a reader (Q339 b, `src/features/registry/components/SettingsView.tsx:378-383`); (2) the six Texnika alert kinds
@@ -89,3 +89,40 @@ Element rows: 16. Planned ending: built 15, n-a 1 (AM5-15).
   of the backend SQL above; `fuelTolPct` from the farm settings mock (null → 2, the backend default); the mock-only text
   figures (`pctE1`, `tolPct`, `lossAmount`, `docNo`) keep their AN-327 .. AN-329 notes.
 - Full Vitest once after the change (memory rule: a slice touching shared mocks runs the whole suite).
+
+## Build evidence (2026-12-04)
+
+Endings: built 15 (AM5-1 .. AM5-14, AM5-16), n-a 1 (AM5-15), as planned.
+
+- Code: `SettingsView.tsx` the fuel row is a plain `typed` row (no `disabled`, no `ComingSoon`; the orphaned `disabled`
+  option of `typed` and `TypedSetting` removed); `src/mocks/alerts.ts` `machineryAlerts(farmId)` replaces `demoAlerts`:
+  per live card its `/machines` figures (`figuresOf`, now exported from `handlers/machinery.ts`): `serviceDue`,
+  `inspectionDays ≤ 14` (RED < 0), `fuelNormExceeded` with `fuelRateLitresMilli` / `fuelRateHoursMilli` /
+  `fuelNormMilli` / `fuelPerHourMilli`; per live tank its COUNT moves newest first (day, written, id): variance when
+  `|counted − expected| × 100 > tol × expected` (both directions, `settingOf(farm, 'fuelTolPct')`, null → 2), loss = the
+  count's FIFO takes for a shortage, null for a surplus; streak when the latest two are both short.
+- Seed (deviation from «f1 shows the same kinds»): f1 «Əsas çən» holds 500 L with FIFO values that ~8 tests and
+  `e2e/fieldWork.spec.ts:117` pin, and any two short counts lower it, so the count signals live on f4 «Sezon çəni» (two
+  short counts 2026-11-20 −5 L, 2026-11-25 −15 L, `src/mocks/fuel.ts`); f4 also has QA-Traktor service due and Kamaz
+  inspection RED (TX seed). f1 gets the sprayer's inspection 12 days past (`src/mocks/machinery.ts`, the old demo row).
+  f1's MTZ-82 L/h is under its 8 L/h norm (T3 B5-10: no row on the seed, a row once the norm is 3 L/h).
+- Mock norm rule: the alert follows the card's `fuelNormExceeded` (rounded L/h > norm); the SQL compares
+  `litres × 1000 > norm × hours` unrounded (:117-118); they differ only when the rounded L/h equals the norm.
+- Tests: `src/test/am5FuelTolerance.test.tsx` (T1, 10) and `src/test/am5TexnikaAlerts.test.ts` (T2 5, T3 5). Red run
+  `scripts/parity/am/out/am5-red.txt`: 11 failed (B5-1 and all ten T2 / T3); green before the code: the 9 T1
+  validation / reader / «Bütün bağlar» rows (B5-2, B5-3, AM5-6: the disabled input already parsed and readers already
+  saw text; kept as regression guards). Green: `am5-green.txt` (20 / 20). Pins updated: `registrySettingsRs4a`
+  (fuel enabled), `bf2dAlertsStockMachinery` B-11 (streak on f4 «Sezon çəni»), `tx6FuelLayout` T9 (f4 journal 5 rows).
+- Full vitest after the last code change (`out/am5-full-vitest.txt`): 4 988 passed, 1 failed: `contractBW8e4` E4-3 «the
+  lakes card shows the chips» pinned a switched-off lake on the card, which AM4 (B4-6, `LakesCard.tsx:54`) leaves out;
+  the pin updated to AM4's rule, the file alone green (`out/am5-bw8e4-alone.txt`, 14 / 14). No code changed after it.
+- Live mock (`scripts/parity/am/am5-texnika-app.mjs`): `out/am5-app-mock-1280-sezon.txt` Texnika · 4 (streak RED,
+  Kamaz RED «10 gün əvvəl bitib», QA-Traktor «hədəf 105 h, cari 106 h», «Sezon çəni — sayım fərqi −15 L (4,2%)» /
+  «tolerans 2% · itki dəyəri 18 ₼ — YN-004»); tolerance 50 saved (PATCH 200) → Texnika · 3, the variance row gone;
+  restored 2. `am5-app-mock-390-sezon.txt` the same four rows, input 240x33, no overflow (390/390).
+  `am5-app-mock-1280-sahib.txt` f1 Texnika · 1 (Çiləyici «12 gün əvvəl bitib»). `am5-app-mock-1280-muhasib.txt` no
+  input (text only).
+- Live real backend (`out/am5-app-real-1280-sahib.txt`, one login): row enabled with 2; PATCH `fuelTolPct: 3` 200 and
+  the restore PATCH `fuelTolPct: 2` 200 (demo farm 014d4396-…); Texnika · 2 (inspection AMBER, tank low) before and
+  after: the demo farm has no tank counts. Seen there, not from this slice: names «—» (AN-326), `GET /v1/alerts/summary`
+  and `/v1/balances/summary` 422.

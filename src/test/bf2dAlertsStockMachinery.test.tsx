@@ -235,8 +235,9 @@ describe('BF2d feed and clicks', () => {
     await waitFor(() => expect(useStockViewStore.getState().tab).toBe('tara'));
   });
 
-  test('B-11: a Texnika row opens the Texnika page (not built yet, Q17)', async () => {
-    const { user, router } = open();
+  test('B-11: a Texnika row opens the Texnika page', async () => {
+    // AM5: the streak derives from «Sezon çəni»'s two short counts (the fuel mock's seed), no longer a fixed f1 row.
+    const { user, router } = open('sezon@shoomla.az', 'f4');
     await user.click(await screen.findByRole('button', { name: /^Texnika · \d+$/ }));
     await user.click(await screen.findByRole('button', { name: /2\+ ardıcıl sayım ƏSKİK çıxır/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.machinery));

@@ -227,7 +227,8 @@ test('T9 B6-15: «Bütün bağlar» merges the orchards and writes nothing', asy
   expect(await screen.findByRole('heading', { name: 'Böyük çən' })).toBeVisible();
   expect(await text(t('machinery.allFarmsNotice'))).toBeVisible();
   expect(await row('YN-002')).toBeVisible();
-  expect(screen.getAllByTitle(t('machinery.fuel.journal.open'))).toHaveLength(3);
+  // f4 four moves (AM5 added its two counts), f5 one.
+  expect(screen.getAllByTitle(t('machinery.fuel.journal.open'))).toHaveLength(5);
   expect(screen.queryByRole('button', { name: t('machinery.fuel.actions.purchase') })).toBeNull();
   expect(screen.queryByRole('button', { name: t('machinery.fuel.tank.edit') })).toBeNull();
   expect(reads.map((url) => new URL(url).searchParams.get('farmId')).sort()).toEqual(['f4', 'f5']);

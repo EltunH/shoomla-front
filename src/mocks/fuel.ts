@@ -481,6 +481,30 @@ export function seedFuel(): FuelStore {
     },
     sezon,
   );
+  // (mock, AM5) two short counts in a row, the latest beyond the 2 % tolerance (5 L of 360 L, then 15 L of 355 L): the
+  // Texnika streak and variance alerts derive from them (f1's tank figures stay as the fuel tests pin them).
+  write(
+    {
+      ...f4,
+      kind: 'COUNT',
+      businessDate: '2026-11-20',
+      expectedMilli: 360_000,
+      countedMilli: 355_000,
+      reason: 'Buxarlanma',
+    },
+    sezon,
+  );
+  write(
+    {
+      ...f4,
+      kind: 'COUNT',
+      businessDate: '2026-11-25',
+      expectedMilli: 355_000,
+      countedMilli: 340_000,
+      reason: 'Sızma',
+    },
+    sezon,
+  );
   write(
     {
       farmId: 'f5',
