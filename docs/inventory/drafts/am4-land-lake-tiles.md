@@ -1,6 +1,6 @@
 # Inventory: Bağlar & Torpaq - «Göllər & Suvarma» lake tiles (group AM, slice AM4)
 
-Status: draft (inventory 2026-12-04, group AM; not built)
+Status: draft (built 2026-12-04, group AM; group gate pending)
 Scope: group AM (`docs/process/BACKLOG-2026-12-04.md` row 48), AM4: audit LND-32 (`docs/AUDIT_2026-11-03.md:403`: the lakes
 card shows name chips instead of the prototype tiles with status, fill bar, «Mənbə», «Suvarır»), open in
 `docs/inventory/drafts/A4-open-2026-11-19.md:108` «after irrigation»; the Suvarma module is built now (group IR, Module
@@ -65,3 +65,32 @@ Element rows: 13. Planned ending: built 13.
 
 - None new: `/v1/lakes` and `/v1/irrigation/lakes` are mocked by group IR (check `parcelIds` per lake in the seed of
   Quba Bağı so B4-1 shows served parcels).
+
+## Build evidence (2026-12-04)
+
+Built as planned: 13 rows `built`; no new AN / BR (served parcels stay AN-321 / BR-81, «Doluluq» IQ-1 default), no
+mock change, no new question.
+
+- Code: `src/features/land/components/LakesCard.tsx` (tiles, `LakeTile`); the water read is the irrigation module's
+  `lakeWaterQueryOptions` (`src/features/irrigation/api/lakesApi.ts`, exported from its index), handed in by the page
+  layer (`src/pages/OrchardsPage.tsx`, `src/pages/ParcelPage.tsx` → `LandView` / `ParcelDetailView` prop `lakeWater`),
+  like the plantings / materials slots, so land and irrigation do not import each other in a cycle. A role without the
+  irrigation module (`canSee(access, 'irrigation')` false, e.g. Mühasib) gets no slot: no request, «Suvarır: —» (AM4-12).
+  Archived lakes (`active` false, as the irrigation «Göllər» split) give no tile (AM4-2). Served names: the land's own
+  active-parcel read, «{product} bağı · {label}» joined « · » (AM4-9). Volume `volumeMilli` → «12 000 m³», else
+  `capacity`, else «yazılmayıb» (AM4-7). Bar: track #f1f5f9 7px radius 6, fill 0 % #e2e8f0 (AM4-6). «Suvarır» skeleton
+  while the water or parcel read loads, «—» on its failure (AM4-11).
+- Tests `src/test/am4LakeTiles.test.tsx` (5): red before the code `scripts/parity/am/out/am4-red.txt` (4 failed; T2
+  «an orchard without lakes keeps the empty text» was green before the code: that row is unchanged behaviour), green
+  `am4-green.txt`; land + irrigation + am4 suites 32 files / 525 tests green `am4-related.txt`; typecheck, lint, i18n
+  parity ok.
+- Live mock (`scripts/parity/am/am4-lakes-app.mjs`): `am4-app-mock-1280.txt` grid «304.656px 304.672px 304.656px» gap
+  14, body 16px 20px, tiles 305×142, border 1px rgb(241,245,249) radius 12 padding 14, name 14px 600 rgb(15,23,42),
+  pills Aktiv rgb(21,128,61) on rgb(240,253,244) / Tikilir rgb(180,83,9) on rgb(255,251,235), fill 0 px rgb(226,232,240),
+  «Doluluq ölçü yoxdur · 12 000 m³» 11.5px rgb(148,163,184), «Mənbə:» 12px 600 / value 400 rgb(71,85,105), «Suvarır:
+  Alma bağı · 1-ci kvartal · Alma bağı · 2-ci kvartal»; the parcel detail card the same; `am4-app-mock-390.txt` one
+  column 320, tiles 320×142, no overflow; roles: `…-1280-muhasib.txt` «Suvarır: —» and no `/v1/irrigation/lakes`
+  request, `…-aqronom.txt` and `…-baxis.txt` the served names. Plan pill (#f1f5f9 / #475569) checked in T1 only (no
+  PLANNED lake in the seed).
+- Live real backend `am4-app-real-1280.txt` (one login, read only): `/v1/lakes` 200 [] and `/v1/irrigation/lakes` 200
+  [] on the demo farm, the empty text shows; a tile on the real backend is not verified (no lake there, no write made).

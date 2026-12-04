@@ -22,7 +22,7 @@ import { useSelectedRow } from '../hooks/useSelectedRow';
 import { landPermissions } from '../permissions';
 import type { Parcel, ParcelLinks, ParcelRowLoss, PlantingPreset } from '../types';
 import { DeleteParcelDialog } from './DeleteParcelDialog';
-import { LakesCard } from './LakesCard';
+import { LakesCard, type LakeWaterSlot } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
 import { LandView } from './LandView';
@@ -148,6 +148,7 @@ type ParcelDetailProps = {
   plantings: ParcelPlantingSlots;
   fieldMaterials: ParcelFieldSlot | undefined;
   rowMaterials: ParcelRowMaterialsSlot | undefined;
+  lakeWater: LakeWaterSlot | undefined;
 };
 
 /** Every word, name and read is the parcel's own orchard's, also under «Bütün bağlar» (P:10598-10600). */
@@ -158,6 +159,7 @@ function ParcelDetail({
   plantings,
   fieldMaterials,
   rowMaterials,
+  lakeWater,
 }: ParcelDetailProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
@@ -290,7 +292,7 @@ function ParcelDetail({
           />
         )}
       </div>
-      <LakesCard farmIds={scope.map((farm) => farm.id)} />
+      <LakesCard farmIds={scope.map((farm) => farm.id)} lakeWater={lakeWater} />
       {dialog === 'edit' && tenure.isSuccess && (
         <ParcelWizard
           farmId={parcel.farmId}
@@ -325,6 +327,7 @@ type LoaderProps = {
   plantings: ParcelPlantingSlots;
   fieldMaterials: ParcelFieldSlot | undefined;
   rowMaterials: ParcelRowMaterialsSlot | undefined;
+  lakeWater: LakeWaterSlot | undefined;
 };
 
 /**
@@ -341,6 +344,7 @@ function ParcelDetailLoader({
   plantings,
   fieldMaterials,
   rowMaterials,
+  lakeWater,
 }: LoaderProps) {
   const { t } = useTranslation();
   const canWrite = roleCanWrite && farmId !== null;
@@ -348,7 +352,8 @@ function ParcelDetailLoader({
   const terms = useTerm();
   const create = useCreateParcelWizard(farmId);
   if (query.data?.status === 'ARCHIVED') return <Navigate to={MODULE_PATHS.orchards} replace />;
-  if (isApiError(query.error) && query.error.code === 'NOT_FOUND') return <LandView />;
+  if (isApiError(query.error) && query.error.code === 'NOT_FOUND')
+    return <LandView lakeWater={lakeWater} />;
   return (
     <>
       <LandHeader onCreate={canWrite ? create.open : undefined} />
@@ -374,6 +379,7 @@ function ParcelDetailLoader({
           plantings={plantings}
           fieldMaterials={fieldMaterials}
           rowMaterials={rowMaterials}
+          lakeWater={lakeWater}
         />
       )}
       {create.wizard}
@@ -387,11 +393,13 @@ export function ParcelDetailView({
   plantings = {},
   fieldMaterials,
   rowMaterials,
+  lakeWater,
 }: {
   parcelId: string;
   plantings?: ParcelPlantingSlots;
   fieldMaterials?: ParcelFieldSlot;
   rowMaterials?: ParcelRowMaterialsSlot;
+  lakeWater?: LakeWaterSlot;
 }) {
   const access = useAccess();
   const { farm, farms } = useSelectedFarm();
@@ -407,6 +415,7 @@ export function ParcelDetailView({
       plantings={plantings}
       fieldMaterials={fieldMaterials}
       rowMaterials={rowMaterials}
+      lakeWater={lakeWater}
     />
   );
 }

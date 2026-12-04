@@ -27,12 +27,15 @@ export const lakesApi = {
     apiRequest(`/lakes/${id(lakeId)}`, lakeSchema, { method: 'DELETE', query: { farmId } }),
 };
 
+/** The lake water read; the land lake tiles take it from the page layer (AM4, no land ↔ irrigation import cycle). */
+export const lakeWaterQueryOptions = (farmId: string | null) => ({
+  queryKey: irrigationKeys.lakeWater(farmId),
+  queryFn: ({ signal }: { signal: AbortSignal }) => lakesApi.water(farmId, signal),
+});
+
 /** «Suvarır» and «Bu il suvarma» of every lake of the scope (`farmId=all` under «Bütün bağlar»). */
 export function useLakeWaterQuery(farmId: string | null) {
-  return useQuery({
-    queryKey: irrigationKeys.lakeWater(farmId),
-    queryFn: ({ signal }) => lakesApi.water(farmId, signal),
-  });
+  return useQuery(lakeWaterQueryOptions(farmId));
 }
 
 /**

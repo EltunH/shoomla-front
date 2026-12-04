@@ -4,7 +4,7 @@ import { termVars, useAccess, useSelectedFarm, useTerm } from '@/features/farm-s
 import { Callout } from '@/shared/ui';
 import { landPermissions } from '../permissions';
 import { ArchivedParcels } from './ArchivedParcels';
-import { LakesCard } from './LakesCard';
+import { LakesCard, type LakeWaterSlot } from './LakesCard';
 import { useCreateParcelWizard } from '../hooks/useCreateParcelWizard';
 import { LandHeader } from './LandHeader';
 import { LandKpis } from './LandKpis';
@@ -16,7 +16,7 @@ import { TermToggle } from './TermToggle';
  * Bağlar & Torpaq list screen (LAND_SPEC V1) for the selected orchard, or every orchard of the user under «Bütün
  * bağlar» (P:10598), which is view only (owner OQ-2 c).
  */
-export function LandView() {
+export function LandView({ lakeWater }: { lakeWater?: LakeWaterSlot }) {
   const { t } = useTranslation();
   const access = useAccess();
   const { farm, farmId, farms } = useSelectedFarm();
@@ -56,7 +56,7 @@ export function LandView() {
         onCreate={onCreate}
       />
       <ArchivedParcels farms={scope} canWrite={canWrite} />
-      <LakesCard farmIds={scopeIds} />
+      <LakesCard farmIds={scopeIds} lakeWater={lakeWater} />
       {create.wizard}
     </>
   );

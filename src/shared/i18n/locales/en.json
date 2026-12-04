@@ -1927,7 +1927,11 @@
       "title": "Lakes & Irrigation",
       "subtitle": "— which lake irrigates which area",
       "link": "Lakes section →",
-      "empty": "No lakes yet — add them in «Lakes section →»."
+      "empty": "No lakes yet — add them in «Lakes section →».",
+      "fill": "Fill",
+      "noFill": "not measured",
+      "source": "Source:",
+      "serves": "Irrigates:"
     },
     "filter": "Filter",
     "filterPicked": "Filter: {{name}}",

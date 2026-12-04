@@ -1927,7 +1927,11 @@
       "title": "Göllər & Suvarma",
       "subtitle": "— hansı göl hansı ərazini suvarır",
       "link": "Göllər bölməsi →",
-      "empty": "Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin."
+      "empty": "Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin.",
+      "fill": "Doluluq",
+      "noFill": "ölçü yoxdur",
+      "source": "Mənbə:",
+      "serves": "Suvarır:"
     },
     "filter": "Filtr",
     "filterPicked": "Filtr: {{name}}",

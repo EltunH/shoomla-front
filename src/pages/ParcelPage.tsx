@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
 import { canSee } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { lakeWaterQueryOptions } from '@/features/irrigation';
 import { ParcelDetailView, type ParcelRowLoss } from '@/features/land';
 import { ParcelFieldMaterials, ParcelRowMaterials } from '@/features/materials';
 import {
@@ -78,6 +79,8 @@ export function ParcelPage() {
             canWrite={canWrite}
           />
         )}
+        // The lake tiles' «Suvarır»: the irrigation read, only for a role that reads the module (AM4-12).
+        lakeWater={canSee(access, 'irrigation') ? lakeWaterQueryOptions : undefined}
       />
       {plantingDrawer.drawer}
       {replant && farmId !== null && (
