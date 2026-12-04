@@ -5740,7 +5740,7 @@
       "doseInvalid": "Doza düzgün deyil",
       "parcelGone": "Bu {{term}} artıq aktiv deyil — başqasını seçin",
       "textInvalid": "Qeyd ən az 5, ən çox 200 simvol olmalıdır",
-      "textTooLong": "Tövsiyə mətni {{max}} simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi qısaldın."
+      "textTooLong": "Tövsiyə mətni {{max}} simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi, hədəfi və ya preparat siyahısını qısaldın."
     },
     "toast": {
       "created": "Tövsiyə yazıldı — {{no}}",

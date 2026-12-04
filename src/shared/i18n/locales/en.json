@@ -5740,7 +5740,7 @@
       "doseInvalid": "The dose is not valid",
       "parcelGone": "This {{term}} is no longer active — pick another one",
       "textInvalid": "The note must be 5 to 200 characters",
-      "textTooLong": "The recommendation text runs over {{max}} characters (target, preparations, method, date and note in one text) — shorten the note."
+      "textTooLong": "The recommendation text runs over {{max}} characters (target, preparations, method, date and note in one text) — shorten the note, the target or the preparation list."
     },
     "toast": {
       "created": "Recommendation written — {{no}}",

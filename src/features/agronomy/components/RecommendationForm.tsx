@@ -14,7 +14,7 @@ import {
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatUpTo } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -199,9 +199,9 @@ export function RecommendationForm({
         named
           .map((row) => {
             const name = preps.find((item) => item.id === row.materialId)?.name ?? row.materialId;
-            const dose = doseOf(row.dose);
-            return dose
-              ? `${name} ${formatUpTo(dose, 2)} ${t(`agronomy.doseUnit.${row.unit}`)}`
+            // The dose as typed, comma decimal (gate AG R2-1: no rounding in the only stored copy).
+            return doseOf(row.dose)
+              ? `${name} ${row.dose.trim().replace('.', ',')} ${t(`agronomy.doseUnit.${row.unit}`)}`
               : name;
           })
           .join(' + '),

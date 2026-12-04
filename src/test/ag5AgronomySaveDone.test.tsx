@@ -255,6 +255,20 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
     );
   });
 
+  test('T3d gate AG R2-1: on the real backend the folded text keeps the dose as typed (no rounding)', async () => {
+    mutableEnv.isApiMocking = false;
+    server.use(http.post(`${v1}/agro-tasks`, () => apiError(403, 'FORBIDDEN_SCOPE', 'stop')));
+    const bodies = bodiesOf('/agro-tasks');
+    const dialog = await openForm();
+    await fill(dialog);
+    fireEvent.change(doses(dialog)[0]!, { target: { value: ' 0.125 ' } });
+    fireEvent.click(save(dialog));
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]!.text).toContain('Topaz 100 EC 0,125 ');
+  });
+
   test('T3c gate G-2: on the real backend a folded text over 200 characters shows the line and sends nothing (no silent cut)', async () => {
     mutableEnv.isApiMocking = false;
     const bodies = bodiesOf('/agro-tasks');
@@ -264,7 +278,7 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
       target: { value: 'a'.repeat(200) },
     });
     expect(line(dialog)).toHaveTextContent(
-      'Tövsiyə mətni 200 simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi qısaldın.',
+      'Tövsiyə mətni 200 simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi, hədəfi və ya preparat siyahısını qısaldın.',
     );
     expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(save(dialog));
