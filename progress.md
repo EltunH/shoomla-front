@@ -226,10 +226,50 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
   yaz» (backend FINANCE READ_ONLY); mock expense class REPAIRS -> REPAIR, FUEL -> FUEL; real backend Dəyər 19 875 ₼
   (half-year). Left: KPI tile 100 / 86 vs 104 px; 390 button wrap order not measured. Builder used one `<<<` (rule
   break, no effect). TX3 builder running.
-  Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
-  heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
-  `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
-  `b29201e2`, document 1 aligned `6e0a00ba`. Agronomy prep: map, 6 inventories, questions Q686 .. Q700, build brief.
+  TX3 built: `5a21f84c` budget (app 773.6, mock 334.2), `6629902b` «İş tarixçəsi» (period chips, sum, paging 20,
+  mock route `GET /v1/machines/{id}/work-entries` pending drift; real backend 404 -> «—»); 24 built / 6 api-need
+  (AN-372 / BR-143); Q704 a built; 8 tests red first; full vitest 305 / 4795. Not seeded > 20 rows (tests add them).
+  Housekeeping: `docs/API_NEEDS.md` is 3.9 MB (prettier-padded table, too big for Edit) -> consider a re-format later.
+  TX4 builder running.
+  TX4 built: `54b9508b` budget (app 777.9, mock 336.1; finance chunk 243.9 / 245), `51394120` add / edit modal + types
+  - mock writes (`seedMachines` / `resetMachines`, own journal rows like the backend); 41 built; 20 tests red first;
+    full vitest 306 / 4815. Real backend wrote machine `a9c125d9…` «TX4 Canlı» + one edit. Left: (1) shared `SearchSelect`
+    opens its list on focus, Tab goes to the add row then falls to the dialog card (every picker with an add row) ->
+    own fix slice after TX (a11y bug, not an owner question); (2) empty-driver text shows as the hint; (3) modal 6-8 px
+    (compact control 36 vs 38). Builder broke `sed -i.bak` and `cat > /dev/null` rules. TX5 builder running.
+    TX5 built: `e06e6056` budget (app 781.7, mock 337.0; finance chunk 244.3 / 245), `bbd6458d` service modal + delete
+    confirm (reason 3+, Q547 a; dialogs lazy from `MachineCard`); 32 built / 2 n-a; 22 tests (19 red first; 3 role rows
+    already green from TX2); full vitest 307 / 4837. Real backend: service `5a6ea071…` 201 + delete 200 on `a9c125d9…`.
+    Gate items: delete confirm uses `Modal` not `ConfirmDialog` (prototype has no icon tile; memory rule says
+    ConfirmDialog for destructive actions — judge); counter prefill «3206,5» vs prototype «3208.5»; delete card 290 vs
+    211 px (reason field); fuel journal naming a deleted machine (TX6). Mock validators accepting a deleted machine id ->
+    folded into TX6. Builder ran `cat >` twice (stdin rule). TX6 builder running.
+    TX6 built: `0a46a919` budget (app 788.5, mock 339.0; finance chunk 244.4 / 245), `814a018e` fuel tab + fuel mock
+    (`src/mocks/fuel.ts` ledger, FIFO in BigInt like the backend; `handlers/fuel.ts`; completion ISSUE through the ledger,
+    YN numbers moved: e2e `fieldWork.spec.ts` YN-002 -> YN-014, not run yet) + deleted machine refused (422 3.10.5-fk /
+    3.8.5-machine / 3.8.5-damage); 49 built / 2 api-need (AN-373 / BR-144 FIFO batches, AN-374 / BR-145 move author) /
+    2 n-a; full vitest 309 / 4846. UI tests written after the code (red shown by stash) - gate to note. Left: kvartal
+    label without product name, card fuel figures miss a direct issue (both -> TX8), detail focus not on «Bağla», teskilat
+    run opened «Sezon Bağı» (Bütün bağlar by test only). Builder used `node -p` and a `sed -i` (rule breaks). TX7 running.
+    TX7 built: `323b1c2d` budget (app 793.4, mock 341.1; finance chunk 244.4 / 245, fuel code in the lazy tab chunk),
+    `16793a5b` tank create / edit / delete + fuel purchase (YN move + FUEL expense same number, own journal rows, backend
+    check order); 43 built / 2 api-need (AN-375 / BR-146 purchase preview) / 2 n-a; 34 tests, 30 seen red (4 T6 role
+    cases green from TX6); full vitest 312 / 4891 (before the last tank-form layout fix). Real backend: tank ebe55d54
+    created / edited / deleted, purchase 5001b88a YN-006 (1 L x 1 AZN into «TX0 çən»). Left: TX7-38 Tab from «Təchizatçı»
+    drops focus (shared SearchSelect:239, -> SearchSelect slice); two 422 at load on the real backend (non-fuel, also in
+    TX6) to check in the gate. Builder ran `cat > /dev/null` once, read prototype code once. TX8 running.
+    TX8 built: `3bb34d49` budget (app 797.5, mock 342.9), `bd0effcf` issue / count / return dialogs + mock routes in the
+    backend check order, Q705 Default a (quick-add Müştəri), kvartal label «{product} bağı · {n}-ci kvartal», card fuel
+    figures count direct issues (`SplitMachineCounters.ts:110-116`); 50 built / 2 api-need (AN-372 reused, AN-376 / BR-147
+    count preview); 28 tests, 27 seen red (T11 Mühasib green from TX6); full vitest 314 / 4919. Real backend: issue
+    20fc01d9 YN-007, count 75454b5f YN-008, return 0247b36c YN-009. Real-backend console 422s = `auth/refresh` and
+    `balances/summary` (app-wide). Left for the gate: return dialog 270 vs 337 px at 1280, 390 dialogs taller (one column),
+    return limit `<= open` (backend 409 R-48 agrees), «Kvartal» literal vs the orchard term (Q132 b / Q128). Builder ran
+    `cat > /dev/null` once. Next: e2e by hand, then TX gate round 1.
+    Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
+    heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
+    `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
+    `b29201e2`, document 1 aligned `6e0a00ba`. Agronomy prep: map, 6 inventories, questions Q686 .. Q700, build brief.
 
 **Session 2026-12-03 late (owner away, never-stop mode).** LG1 push confirmed (`push-lg1.txt` exit 0). Servers were
 down; restarted API :5000, mock 5173, real 5180, prototype 8090. Running: LG2 builder (worker-deep,
