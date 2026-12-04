@@ -53,10 +53,9 @@
 
 ## RESUME HERE (next session)
 
-**2026-12-05: phases TX, SS, AM, CF complete and pushed (`dadc3885`). NEXT: backlog
-`docs/process/BACKLOG-2026-12-04.md` row 50 (live measurement of the 26 «not verified» audit rows, brief
-`scripts/parity/av/BRIEF.md`), then row 51 (AU5 nits G-11 / G-12). Super Admin last, not started. Latest entries at
-the end of this section.**
+**2026-12-05: phases TX, SS, AM, CF complete and pushed; backlog rows 46-51, 54 done (row 50 = measurement only).
+NEXT: group AV, fix the 25 open audit rows of `docs/inventory/drafts/av-not-verified-a.md` / `-b.md` (question file
+`docs/questions/av.md` first). Super Admin last, not started. Latest entries at the end of this section.**
 
 **Group LG (Audit log) CLOSED 2026-12-04 ~01:00.** Report:
 built LG1 .. LG4 (worker-deep builders, one after another; full vitest after each: green); gate round 1 23:05-23:20
@@ -390,6 +389,20 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     LG / AG / TX slice lines, Phase AM line, Module Status Machinery cell, MORNING_QUESTIONS Q676 .. Q683 Built line,
     backlog rows 47-49, 54; row 46 (NT) marked done by me. Next: row 50 measurement pass (brief
     `scripts/parity/av/BRIEF.md`, two worker-medium parts of 13 rows), then row 51.
+    Row 51 (AU5 nits): G-12 fixed `46920af4` (test B-7d red then green; live 1280 / 820 `scripts/parity/au5/out/g12-live-*.txt`;
+    390 n-a, search hidden on phones). G-11 kept: zustand farm store updates sync, the router completes navigation
+    after an `await` in a transition; `flushSync: true` on navigate tried, still red, reverted (backlog row 51).
+    Row 50 (AV, ~25 min, 2 worker-medium): 26 rows measured live both sides 1280 / 390: AR-21 built, 25 open (FW-21
+    part Q34, M-20 «Bütün bağlar» half OQ-2 c). Results `docs/inventory/drafts/av-not-verified-a.md` / `-b.md`, each with
+    «open rows to fix» (file:line, smallest fix). Owner calls needed before fixing: D-14 (prototype keeps Save
+    enabled + toast vs app stricter required note), F2-11 written value span vs button (deliberate review fix), FW-21
+    Q34 condition (agronomy module now exists), D-16 needs backend preview fields (BR). Both agents broke the `sed -i`
+    ban once on their own files (logged L-20261204-2).
+    STOPPED by owner 2026-12-05 («bloku bitir, dayan, sinxron et, yeni sessiya promptu ver»). NEXT: group AV = fix the
+    25 open rows in slices (shell / login: AR-20, AR-22; field work: FW-18, FW-21; materials M-13; finance income F-10,
+    D-11, D-12, D-16, D-17; expense D-14, D-15; records M-12, M-14, M-15, M-20, M-22, M-23; cost Y-11, Y-12; part II
+    F2-04, F2-08, F2-11, F2-12, F2-16); first the group question file `docs/questions/av.md` (D-14, F2-11, FW-21, F2-16
+    scope), then slices. App bundle 803.7 / 803.7 KB: first code slice needs a `chore(budget)` raise.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

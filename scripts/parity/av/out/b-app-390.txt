@@ -1,0 +1,26 @@
+(lock wait 10 s)
+REC inject: ["f1","MS-001","fc-f1-fuel"]
+REC row: YN-AV1 15.09.2026 Yanacaq Ümumi bağ xərci — Quba Bağı · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ödənilib 450 ₼ 
+REC card: {"box":"350x501","padding":"16px 24px","maxHeight":"860px","maxPx":860,"overflowY":"hidden","text":["YN-AV1 · Yanacaq","Tərəf","—","Yaranma tarixi","15.09.2026 · Elçin Şəfa","Qeydin məbləği","450 ₼","Status","ödənilib — yaranarkən nağd","Tapşırıq verən","Elşən Quliyev","Ödəyən","Rauf Hüseynov","TARİXİ DÜZƏLT","Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).","Bağla"],"buttons":["«Bağla» 28x28 16px/400 pad 0px","«Bağla» 75.7x39 14px/600 pad 10px 18px"]}
+REC head: {"text":"YN-AV1 · Yanacaq","buttons":["Bağla 28x28"]}
+CLOSE party openers: 2
+CLOSE titles: ["BUTTON:Bu tabın hesabatını CSV kimi çıxar","NAV:Maliyyə bölmələri","BUTTON:Dövr kilidi — bağlanmış aya qeyd yazılmır","BUTTON:Sistemdən əvvəlki borc — kassaya düşmür","BUTTON:Bakı Marketləri ASC — detallar","BUTTON:Ödəniş al — Bakı Marketləri ASC","BUTTON:Aaf Meyvə MMC — detallar","BUTTON:Ödəniş al — Aaf Meyvə MMC","INPUT:Kassa hərəkətlərində axtar","BUTTON:Ödənişi ləğv et","BUTTON:Əməliyyatı ləğv et"]
+CLOSE party card: {"box":"350x540","padding":"16px 24px","title":"Bakı Marketləri ASC"}
+CLOSE party Bağla: [["BUTTON","Bağla","67.7x35","12.5px","600","9px 16px","rgb(51, 65, 85)"]]
+CLOSE movement rows: 17
+CLOSE movement card: {"box":"350x428","title":["Satış — nağd mədaxil","Satış — Fermer Kooperativi · Alma · GS-007","+450 ₼"]}
+CLOSE movement Bağla: [["BUTTON","Bağla","65x34","13px","600","8px 14px","rgb(51, 65, 85)"]]
+PAD Ödə count: 15
+PAD pay card: {"box":"350x694","padding":"16px 24px","title":"Ödə — AgroKimya MMC"}
+PAD void openers: 8
+PAD void card: {"box":"350x285","padding":"16px 24px","title":"Maliyyə qeydini ləğv et?"}
+MAYA seasons: [["A","Sezonları idarə et","145.7x31","12px","600","rgb(51, 65, 85)","7px 12px"]]
+MAYA filters: ["SELECT  rgb(51, 65, 85) 12px","SELECT sz-f1-alma rgb(51, 65, 85) 12.5px","SELECT  rgb(51, 65, 85) 12.5px","INPUT sort axtar… (boş = hamısı) rgb(51, 65, 85) 12.5px","SELECT  rgb(51, 65, 85) 12.5px","INPUT axtar: tərəf, sənəd №, təsvir rgb(51, 65, 85) 12.5px"]
+ZYVAL written: []
+ZYVAL openers: 3
+ZYVAL card: {"box":"350x232","padding":"16px 24px","maxHeight":"860px","maxPx":860,"overflowY":"hidden","text":["İtkinin ₼ dəyəri","Ting/bərpa və ya itirilmiş dəyər — «Bilinən ziyan dəyəri» cəminə girir. Boş saxlasanız dəyər silinir.","İmtina","Saxla"],"buttons":["«İmtina» 79.7x39 14px/600 pad 10px 18px","«Saxla» 72.8x39 14px/600 pad 10px 18px"]}
+LOTFORM inputs: ["INPUT [Tarix *] ph «» val «2026-12-05»","SELECT [Mənbə bağ *] ph «» val «f1»","SELECT [Məhsul * — bir lot = bir məhsul] ph «» val «»","INPUT [1-ci sətir: sort] ph «sort axtar…» val «»","INPUT [1-ci sətir: kq] ph «kq *» val «»","INPUT [1-ci sətir: ₼/kq] ph «₼/kq *» val «»","INPUT [Satıcı *] ph «təchizatçı axtar…» val «»","SELECT [Ödəniş *] ph «» val «PAID»","INPUT [Tapşıran *] ph «işçi axtar…» val «»","INPUT [Ödəyən *] ph «işçi axtar…» val «»","INPUT [Xəbərdarlıq həddi (gün) *] ph «» val «90»","INPUT [Qeyd (istəyə bağlı)] ph «məs. 2 kamera, ULO» val «»"]
+LOTFORM Ödəyən: 1
+LOTFORM picker list tail: ["+ Yeni işçi əlavə et… (tam forma)"]
+LOTCAP card: {"box":"350x860","maxHeight":"860px","padding":"16px 24px","overflowY":"hidden","title":"LT-002 · Alma"}
+LOTCAP viewport: [390,900]

@@ -1,0 +1,4 @@
+P:15651 entry expression: this.docNoOf(w)+' · '+w.date+' · partiya '+this.qtyKgStr(Math.round(w._fa))+' – '+this.qtyKgStr(Math.round(w._fb))+' · '+String(((w.phiKen||{}).msg)||'').replace(/\s+/g,' ').slice(0,80)
+P:15047 phiKen.msg template: 'PHI XƏBƏRDARLIĞI: «'+worst.nm+'» '+this.dmy(worst.sIso)+'-də bu kvartala vurulub, gözləmə '+worst.phi+' gündür — təhlükəsiz yığım '+this.dmy(worst.dl)+'-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.'
+app az finance.incomeForm.phiEntry: {{docNo}} · {{date}} · partiya {{from}} – {{to}} · {{material}}: {{safeFrom}} tarixinə qədər
+app az finance.incomeForm.phiText: bu satış (FIFO: {{from}} – {{to}}) «{{variety}}» sortunun gözləmə müddəti bitmədən yığılmış partiyasına düşür — {{entries}}. 

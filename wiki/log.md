@@ -2055,3 +2055,11 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   1 doc nit ~16 min. Nits G-3, G-5 kept.
 - Pages: [[ConfirmDialog]] «Changes 2026-12-05», [[index]] «Resume here».
 - NEXT: backlog row 50 (live pass over the 26 «not verified» audit rows), row 51 (AU5 nits G-11 / G-12).
+
+## [2026-12-05] build | backlog rows 50, 51, 54
+- Row 50: 26 audit rows measured live at 1280 / 390 on both sides: AR-21 built, 25 open (FW-21 partly Q34, M-20 half
+  OQ-2 c); `docs/inventory/drafts/av-not-verified-a.md`, `-b.md` with the smallest fix per row.
+- Row 51: AU5 G-12 fixed `46920af4` (row under a resting pointer keeps its tint while typing, only with no mark); G-11
+  kept, reason in the backlog row. [[Module Status]] Auth cell updated.
+- Row 54: stale statuses `ac2adcab`.
+- NEXT: group AV (fix the 25 open rows), question file first.

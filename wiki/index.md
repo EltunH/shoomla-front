@@ -15,8 +15,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 rule Q710 a; focus return), CF1F `9fffd52f` (stale focus fallback, field confirms stay open); gate
 `docs/inventory/gates/cf1-confirm-frame.md` round 1 fail (1 risk), round 2 pass.** Pushed `eb944d9f..dadc3885`
 (vitest 5016, e2e 42 / 42). Q709 / Q710 in `docs/questions/cf.md`.
-NEXT: backlog `docs/process/BACKLOG-2026-12-04.md` row 50 (live pass over the 26 «not verified» audit rows), then row
-51 (AU5 gate nits G-11 / G-12). Super Admin last by owner decision, not started. Owner answers still open: Q688 / Q701,
+Then (2026-12-05) backlog row 50: the 26 «not verified» audit rows measured live (1 built AR-21, 25 open;
+`docs/inventory/drafts/av-not-verified-a.md`, `-b.md`); row 51: AU5 G-12 fixed `46920af4`, G-11 kept (farm store sync
+vs router transition); row 54 stale statuses `ac2adcab`.
+NEXT: group AV, fix the 25 open rows in slices; question file `docs/questions/av.md` first (D-14, F2-11, FW-21 / Q34,
+F2-16 scope); the first code slice needs a `chore(budget)` raise (app 803.7 / 803.7 KB). Super Admin last by owner decision, not started. Owner answers still open: Q688 / Q701,
 Q678 / Q679 / Q685, Q702 / Q703, Q704 .. Q710.
 
 **Earlier (2026-12-04): group AM (audit rows the mock can carry + Texnika leftovers) built, group gate passed — AM1

@@ -1,0 +1,35 @@
+(lock wait 86 s)
+REC inject: ["f1","MS-001","fc-f1-fuel"]
+REC row: YN-AV1 15.09.2026 Yanacaq Ümumi bağ xərci — Quba Bağı · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ödənilib 450 ₼ 
+REC card: {"box":"700x489","padding":"26px 34px","maxHeight":"860px","maxPx":860,"overflowY":"hidden","text":["YN-AV1 · Yanacaq","Tərəf","—","Yaranma tarixi","15.09.2026 · Elçin Şəfa","Qeydin məbləği","450 ₼","Status","ödənilib — yaranarkən nağd","Tapşırıq verən","Elşən Quliyev","Ödəyən","Rauf Hüseynov","TARİXİ DÜZƏLT","Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).","Bağla"],"buttons":["«Bağla» 28x28 16px/400 pad 0px","«Bağla» 75.7x39 14px/600 pad 10px 18px"]}
+REC head: {"text":"YN-AV1 · Yanacaq","buttons":["Bağla 28x28"]}
+SALE nisyə rows: 2
+SALE row: Bakı Marketləri ASC GS-005 02.10.2026 Alma — Golden GS-005 · 02.10.2026 500 kq 0,80 ₼/kq Yerli nisyə 400 ₼ 
+SALE card: {"box":"700x370","padding":"26px 34px","maxHeight":"860px","maxPx":860,"overflowY":"hidden","text":["GS-005 · Alma — Golden","Tərəf","Bakı Marketləri ASC","Yaranma tarixi","02.10.2026 · Elçin Şəfa","Qeydin məbləği","400 ₼","Status","ləğv edilib","Tapşırıq verən","—","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","Bağla"],"buttons":["«Bağla» 28x28 16px/400 pad 0px","«Bağla» 75.7x39 14px/600 pad 10px 18px"]}
+CASHOP head: ["Quba Bağı","EN","31","EŞ","Elçin Şəfa","Sahib","Elçin Şəfa, Sahib","İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq"]
+CASHOP opener: 1
+CASHOP selects: ["[] TRANSFER | Bağlararası köçürmə / Sahibkar çıxışı / Mədaxil (digər) / Məxaric (digər)","[]  | — bağ seçin * / Şamaxı Bağı"]
+CASHOP subs: [["DIV","Quba Bağı kassası · qalıq 13 440 ₼","604x37","12.5px","600","rgb(100, 116, 139)"],["P","—","604x14","11px","600","rgb(148, 163, 184)"]]
+CASHOP drawer lines: ["Quba Bağı kassası · qalıq 13 440 ₼","Digər bağ","— bağ seçin *","—"]
+CASHOPALL head: ["Sezon Bağı","EN","42","FA","Fidan Abbasova","Sahib","Fidan Abbasova, Sahib","İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq"]
+CASHOPALL opener: 1
+CASHOPALL selects: ["[] TRANSFER | Bağlararası köçürmə / Sahibkar çıxışı / Mədaxil (digər) / Məxaric (digər) / Açılış qalığı","[]  | — bağ seçin * / Böyük Bağ"]
+CASHOPALL subs: [["DIV","Sezon Bağı kassası · qalıq 0 ₼","604x37","12.5px","600","rgb(100, 116, 139)"],["P","—","604x14","11px","600","rgb(148, 163, 184)"]]
+CASHOPALL drawer lines: ["Sezon Bağı kassası · qalıq 0 ₼","Digər bağ","— bağ seçin *","—"]
+CLOSE party openers: 0
+CLOSE FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+PAD Ödə count: 15
+PAD pay card: {"box":"880x591","padding":"26px 34px","title":"Ödə — AgroKimya MMC"}
+PAD void openers: 8
+PAD void card: {"box":"880x285","padding":"26px 34px","title":"Maliyyə qeydini ləğv et?"}
+MAYA seasons: [["A","Sezonları idarə et","145.7x31","12px","600","rgb(51, 65, 85)","7px 12px"]]
+MAYA filters: ["SELECT  rgb(51, 65, 85) 12px","SELECT sz-f1-alma rgb(51, 65, 85) 12.5px","SELECT  rgb(51, 65, 85) 12.5px","INPUT sort axtar… (boş = hamısı) rgb(51, 65, 85) 12.5px","SELECT  rgb(51, 65, 85) 12.5px","INPUT axtar: tərəf, sənəd №, təsvir rgb(51, 65, 85) 12.5px"]
+ZYTEX selects: ["[Kateqoriya] MACHINERY | Məhsul / Material / Texnika / İnfrastruktur / Digər","[Bağ] f1 | Quba Bağı / Şamaxı Bağı","[Texnika (reyestrdən) *]  | — maşın seçin (reyestrdən) / Belarus MTZ-82 — Traktor / Çiləyici — Çiləyici / MTZ-80 — Traktor","[Vahid]  | — vahid seçin / əd / metr / kq / L / cərgə / ha / t / ₼ / dəst / test / QA-Qutu / QA-S Ağac / QA-S Yeşik / cüt"]
+ZYTEX comboboxes: 1
+ZYTEX machine list: []
+ZYTEX card: ["Ziyan qeydi","Tarix *","Kateqoriya","Məhsul","Material","Texnika","İnfrastruktur","Digər","Bağ","Quba Bağı","Şamaxı Bağı","Kvartal (istəyə bağlı)","Texnika (reyestrdən) *","— maşın seçin (reyestrdən)","Belarus MTZ-82 — Traktor","Çiləyici — Çiləyici","MTZ-80 — Traktor","Nə zərər gördü? *","Miqdar","Vahid","— vahid seçin","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Dəyər ₼","Səbəb *","Bu qeyd MALİYYƏYƏ TOXUNMUR — kassadan pul çıxmır, maya dəyərinə girmir. Yalnız ziyan jurnalında və auditdə görünür.","İmtina","Qeyd et"]
+ZYTEX FAILED: Error: browserContext.close: Target page, context or browser has been closed
+ZYVAL FAILED: Error: browser.newContext: Target page, context or browser has been closed
+LOTFORM FAILED: Error: browser.newContext: Target page, context or browser has been closed
+LOTCAP FAILED: Error: browser.newContext: Target page, context or browser has been closed
+SHIP FAILED: Error: browser.newContext: Target page, context or browser has been closed
