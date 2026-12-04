@@ -15,7 +15,8 @@ Mənbələrin cavab verdiyi və sual olmayanlar (qərar kimi tətbiq olunur):
 - Kim yazır, kim bağlayır: real backend qaydası (canlı: Menecer bağlayır amma yaratmır, Aqronom yaradır amma
   bağlamır, Mühasib və Operator 403; ikinci bağlama 409 STALE_UPDATE). RBAC backend-indir (sahib Q8, 2026-10-27).
 - «İş qeydinə çevir»in tapşırıq növü: sahib Q537 a (fertiqasiya → «Fertiqasiya», çiləmə / kök altı → «Çiləmə»).
-- «Bütün bağlar» yalnız baxışdır (OQ-2 c); səhifə düyməsi Q397 b ilə qalır.
+- «Bütün bağlar» yalnız baxışdır (OQ-2 c); səhifə düyməsi orada gizlənir (Q397 b), kartın yazı düymələri də («Görülüb»,
+  «İş qeydinə çevir», «Təsirli oldu», «Təkrar lazımdır»; gate AG G-1); yazmaq üçün yuxarıdan bir bağ seçilir.
 - Backend-də olmayan prototip funksiyaları (strukturlu tövsiyə, AQ-№, hədəf kataloqu, qiymətləndirmə, gecikmə) qalır
   və backend sənədi 2-yə BR yazılır (sahib 2026-11-30 «frontend məntiqi əvvəl»); backend verənə qədər çatmayan dəyər «—».
 

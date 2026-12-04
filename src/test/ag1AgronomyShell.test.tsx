@@ -119,13 +119,15 @@ describe('AG1 route, head and list read', () => {
     expect(seen.map((url) => new URL(url).searchParams.get('status'))).toEqual([null, 'OPEN']);
   });
 
-  test('T3 B1-3: «Bütün bağlar» reads each covered orchard and sums the counts; the button stays', async () => {
+  test('T3 B1-3: «Bütün bağlar» reads each covered orchard and sums the counts; view only: no button, the notice (OQ-2 c, gate G-1)', async () => {
     const email = 'teskilat@shoomla.az';
     const [f4, f5] = [await mockMeta(email, 'f4'), await mockMeta(email, 'f5')];
     const seen = reads();
     open(email, ALL_FARMS);
     expect(await screen.findByText(sub(f4.openCount + f5.openCount))).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: ADD })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: ADD })).toBeNull();
+    expect(screen.getByText(t('agronomy.allFarmsNotice'))).toBeInTheDocument();
+    expect(screen.queryByText(t('common.readOnlyRole'))).toBeNull();
     const list = await screen.findByRole('list', { name: TITLE });
     expect(within(list).getAllByRole('listitem')).toHaveLength(f4.total + f5.total);
     expect(new Set(seen.map((url) => new URL(url).searchParams.get('farmId')))).toEqual(
@@ -150,7 +152,8 @@ describe('AG1 route, head and list read', () => {
       expect(screen.queryByRole('list', { name: TITLE })).toBeNull();
       expect(screen.queryByRole('searchbox')).toBeNull();
       expect(screen.getByText(FOOTER)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: ADD })).toBeInTheDocument();
+      // «Bütün bağlar» is view only (OQ-2 c, gate G-1): the button only on a picked orchard.
+      expect(screen.queryByRole('button', { name: ADD }) !== null).toBe(selection !== ALL_FARMS);
       router.dispose();
       cleanup();
     }

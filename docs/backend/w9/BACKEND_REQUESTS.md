@@ -1436,8 +1436,11 @@ due day and sorts, and carries a number «AQ-nnn», one series per organisation 
 takes `text`, `priority` and `parcelId` only and refuses any other key (422 «property … should not exist», live
 `ag0-backend.txt` :20); the vault gives no number (3.11.2). Requested: those fields on the create and the row, `text`
 optional when the structured fields are given (Q689 a), and `docNo`. The app sends only the backend's keys until then.
+Until BR-129 lands the app folds the structured parts (target, sorts, each preparation with dose and unit, method, due
+day, then the note) into `text` as one line in the user's language, and holds the save when that line passes the 200 of
+`AGRONOMY_LIMIT.textMax` (Q701 default, gate AG G-2).
 
-- Owner decision: Q686 a, Q687 a, Q689 a, rule 2026-11-30.
+- Owner decision: Q686 a, Q687 a, Q689 a, rule 2026-11-30; Q701 (default) for the folded text.
 - Source: `docs/inventory/drafts/ag1-agronomy-shell.md` AG1-28, AN-357 (the field rules: AG4 / AG5 inventories).
 
 ### BR-130 Agronomy: the list over the caller's farms

@@ -79,30 +79,31 @@ Element rows: 30. Planned ending: built 25, api-need 2 (AG3-21, AG3-27), n-a 1 (
 
 ## Behaviour table
 
-| row   | input / action                                        | prototype result                                     | P:line / live | app plan (test)                                            |
-| ----- | ----------------------------------------------------- | ---------------------------------------------------- | ------------- | ---------------------------------------------------------- |
-| B3-1  | empty query                                           | every card, no ×                                     | S             | (T1)                                                       |
-| B3-2  | «zzz»                                                 | «Uyğun tövsiyə tapılmadı.», no cards, head unchanged | S, Q          | (T1)                                                       |
-| B3-3  | « » (spaces)                                          | every card, no ×                                     | S             | (T1)                                                       |
-| B3-4  | «AQ-008», «aq-008»                                    | AQ-008                                               | map live      | (T2) mock `docNo`                                          |
-| B3-5  | «250», «q/100L», «Gilas», «QA-S Regina»               | AQ-008                                               | Q             | (T2)                                                       |
-| B3-6  | «2026-10-28»                                          | 0                                                    | Q             | (T2)                                                       |
-| B3-7  | «AÇIQ», «İCRA»                                        | 0                                                    | Q             | app: match (az folding) - difference recorded (T3)         |
-| B3-8  | «MONILIOZ»                                            | AQ-006                                               | Q             | app: 0 (az folding I → ı) - difference recorded (T3)       |
-| B3-9  | «Zaur», «Hell oldu»                                   | 0                                                    | Q, map live   | app: found (Q7 a) (T3)                                     |
-| B3-10 | «Sİ-073», «tamamlandı»                                | 0                                                    | Q             | 0 (T2)                                                     |
-| B3-11 | × click                                               | query empty, focus body                              | X             | query empty, focus input (T4)                              |
-| B3-12 | Escape in the box                                     | query stays                                          | E             | (T4)                                                       |
-| B3-13 | Tab from the input                                    | ×                                                    | T             | (T4)                                                       |
-| B3-14 | orchard switch with a query                           | query stays and filters the new orchard              | O             | (T5)                                                       |
-| B3-15 | double click ×                                        | empty, nothing else                                  | -             | same                                                       |
-| B3-16 | feed: 0 observation rows                              | no feed card                                         | ag1 F Test    | (T6)                                                       |
-| B3-17 | feed: pending, cancelled, completed, partial, no note | only completed / partial; «—» for no note            | I             | (T6)                                                       |
-| B3-18 | feed: more than 8 rows                                | 8 shown                                              | I             | (T7)                                                       |
-| B3-19 | feed under «Bütün bağlar»                             | both orchards                                        | F             | (T7)                                                       |
-| B3-20 | feed read 500                                         | n-a                                                  | -             | the feed card is not shown; the list stays (app only) (T8) |
-| B3-21 | Viewer / Aqronom                                      | feed and search                                      | R, ag0 R      | (T8)                                                       |
-| B3-22 | 390                                                   | box 362 wide, results identical, feed full width     | ag3 390       | live app run                                               |
+| row    | input / action                                        | prototype result                                     | P:line / live | app plan (test)                                            |
+| ------ | ----------------------------------------------------- | ---------------------------------------------------- | ------------- | ---------------------------------------------------------- |
+| B3-1   | empty query                                           | every card, no ×                                     | S             | (T1)                                                       |
+| B3-2   | «zzz»                                                 | «Uyğun tövsiyə tapılmadı.», no cards, head unchanged | S, Q          | (T1)                                                       |
+| B3-3   | « » (spaces)                                          | every card, no ×                                     | S             | (T1)                                                       |
+| B3-4   | «AQ-008», «aq-008»                                    | AQ-008                                               | map live      | (T2) mock `docNo`                                          |
+| B3-5   | «250», «q/100L», «Gilas», «QA-S Regina»               | AQ-008                                               | Q             | (T2)                                                       |
+| B3-6   | «2026-10-28»                                          | 0                                                    | Q             | (T2)                                                       |
+| B3-7   | «AÇIQ», «İCRA»                                        | 0                                                    | Q             | app: match (az folding) - difference recorded (T3)         |
+| B3-8   | «MONILIOZ»                                            | AQ-006                                               | Q             | app: 0 (az folding I → ı) - difference recorded (T3)       |
+| B3-9   | «Zaur», «Hell oldu»                                   | 0                                                    | Q, map live   | app: found (Q7 a) (T3)                                     |
+| B3-10  | «Sİ-073», «tamamlandı»                                | 0                                                    | Q             | 0 (T2)                                                     |
+| B3-11  | × click                                               | query empty, focus body                              | X             | query empty, focus input (T4)                              |
+| B3-12  | Escape in the box                                     | query stays                                          | E             | (T4)                                                       |
+| B3-13  | Tab from the input                                    | ×                                                    | T             | (T4)                                                       |
+| B3-14  | orchard switch with a query                           | query stays and filters the new orchard              | O             | (T5)                                                       |
+| B3-15  | double click ×                                        | empty, nothing else                                  | -             | same                                                       |
+| B3-14b | blanks only, then « AQ-001 » (gate G-7)               | every card (the trimmed query is empty)              | -             | no `?q=` for blanks; `?q=AQ-001` trimmed (T5c)             |
+| B3-16  | feed: 0 observation rows                              | no feed card                                         | ag1 F Test    | (T6)                                                       |
+| B3-17  | feed: pending, cancelled, completed, partial, no note | only completed / partial; «—» for no note            | I             | (T6)                                                       |
+| B3-18  | feed: more than 8 rows                                | 8 shown                                              | I             | (T7)                                                       |
+| B3-19  | feed under «Bütün bağlar»                             | both orchards                                        | F             | (T7)                                                       |
+| B3-20  | feed read 500                                         | n-a                                                  | -             | the feed card is not shown; the list stays (app only) (T8) |
+| B3-21  | Viewer / Aqronom                                      | feed and search                                      | R, ag0 R      | (T8)                                                       |
+| B3-22  | 390                                                   | box 362 wide, results identical, feed full width     | ag3 390       | live app run                                               |
 
 ## Tests to write first (`src/test/ag3AgronomySearchFeed.test.tsx`, red before the code)
 
@@ -112,7 +113,7 @@ Element rows: 30. Planned ending: built 25, api-need 2 (AG3-21, AG3-27), n-a 1 (
    AG3-17, AG3-21)
 3. T3 «B3-7 .. B3-9: az case folding; author and close note match» (AG3-18, AG3-19)
 4. T4 «B3-11 .. B3-13: × clears and focuses the input; Escape keeps the query; Tab order input → ×» (AG3-7 .. AG3-9)
-5. T5 «B3-14: the query stays across an orchard switch» (AG3-13)
+5. T5 «B3-14: the query stays across an orchard switch» (AG3-13); T5c «B3-14b: blanks only write no `?q=`» (gate G-7)
 6. T6 «B3-16, B3-17: the feed lists only completed / partial observation entries, «—» without a note, and hides with
    none» (AG3-22 .. AG3-25)
 7. T7 «B3-18, B3-19: cap 8, newest day first, both orchards under «Bütün bağlar»» (AG3-26, AG3-28, AG3-29)
@@ -192,6 +193,8 @@ Per row:
   value '', focus in the input, `?q` gone (deliberate a11y difference: the prototype drops the focus).
 - AG3-12: the head stays «Açıq: N», «1 gecikmiş» under «zzz» (T1, live Q head).
 - AG3-13: T5; live `?q=` survives the Şamaxı Bağı and «Bütün bağlar» switches and «back»; a fresh nav visit starts empty.
+  Gate AG round 1 fix G-7 (2026-12-04): the URL holds the trimmed text, blanks only none; T5c seen red (`?q=+++`), then
+  green; live `r1fix-mock-1280/-390.txt` and `r1fix-backend.txt` 1280: « » → `/agronomy`, « AQ-00 » → `?q=AQ-00`.
 - AG3-15 .. AG3-18, AG3-20, AG3-21: T2, T3; live mock: «adi» 4, «Alma» 9, «çiləmə» 6, «Elçin» 2 (closer / author),
   «Bütün bağlar» «Quba» 10, «Şamaxı» 0 (no Şamaxı card); «tamamlandı», «gözləyir», «Sİ-0», «2026-1», «yazdı» 0. Real
   backend: rows without the structured keys (AG3-21 api-need, BR-129) match by text, status word and where line only.

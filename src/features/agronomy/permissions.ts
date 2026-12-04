@@ -17,7 +17,8 @@ export function agronomyPermissions(access: Access) {
     access.filter((entry) => entry.farmId === farmId || entry.farmId === 'all');
   const anyFarm = (roles: readonly Role[]) =>
     access.some((entry) => allowsOn(entry, rule(true, roles)));
-  // «+ Tövsiyə yaz» also under «Bütün bağlar» (Q397 b): when the role writes on one covered orchard (AG1-23).
+  // «+ Tövsiyə yaz» when the role writes on the orchard on screen; under «Bütün bağlar» the view hides it and every card
+  // write (OQ-2 c, as owner Q397 b took the field-work plan button out there; AG1-23, gate AG G-1).
   const canAdd = anyFarm(WRITERS);
   const writesOn = (farmId: string) =>
     on(farmId).some((entry) => allowsOn(entry, rule(true, WRITERS)));

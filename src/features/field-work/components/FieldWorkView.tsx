@@ -432,7 +432,8 @@ export function FieldWorkView() {
     );
     void navigate({ search: location.search }, { replace: true, state: null });
   }, [arrivalStatus, arrivalMonth, location.search, navigate, setJournalView]);
-  // «İş qeydinə çevir» (AG6): the drawer on the card's orchard, also under «Bütün bağlar» (the header stays); read once.
+  // «İş qeydinə çevir» (AG6): the drawer on the card's orchard (the agronomy screen offers it on a picked orchard only,
+  // OQ-2 c, gate AG G-1); read once.
   const [planFrom, setPlanFrom] = useState(
     () => planArrivalSchema.safeParse(location.state).data?.openPlan ?? null,
   );

@@ -5667,6 +5667,7 @@
       "text": "Aqronom sahəni gəzib nə edilməli olduğunu yazır — bağ rəhbəri buradan icra edir."
     },
     "footer": "Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ rəhbərindədir.",
+    "allFarmsNotice": "Bütün bağlar seçilib — hər bağın tövsiyələri bir siyahıda, yalnız baxış. Tövsiyə yazmaq, icra etmək və nəticə yazmaq üçün yuxarıdan bir bağ seçin.",
     "search": {
       "placeholder": "Tövsiyə axtar: AQ-№, hədəf, preparat, kvartal, status…",
       "clear": "Axtarışı təmizlə",
@@ -5738,7 +5739,8 @@
       "duplicate": "«{{name}}» iki dəfə seçilib — bir sətirdə saxlayın, dozanı orada yazın",
       "doseInvalid": "Doza düzgün deyil",
       "parcelGone": "Bu {{term}} artıq aktiv deyil — başqasını seçin",
-      "textInvalid": "Qeyd ən az 5, ən çox 200 simvol olmalıdır"
+      "textInvalid": "Qeyd ən az 5, ən çox 200 simvol olmalıdır",
+      "textTooLong": "Tövsiyə mətni {{max}} simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi qısaldın."
     },
     "toast": {
       "created": "Tövsiyə yazıldı — {{no}}",

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { addDaysIso } from '@/features/field-work';
+import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
 import { stateOf, type AgroTaskRecord } from '@/mocks/agroTasks';
@@ -173,12 +174,11 @@ describe('AG6 «İş qeydinə çevir» and the evaluation', () => {
     expect(stateOf(record, db.workEntries)).toBe('IN_WORK');
   });
 
-  test('T2 B6-4, B6-5: under «Bütün bağlar» the drawer opens on the card’s orchard, the header stays; closing it writes nothing', async () => {
+  test('T2 B6-4, B6-5: on an orchard the drawer opens on the card’s orchard; closing it writes nothing', async () => {
     const bodies = [...bodiesOf('/agro-tasks'), ...bodiesOf('/work-entries')];
-    open(SAHIB, null);
+    open();
     const drawer = await toWork('AQ-003', 'Quba Bağı');
     expect(within(drawer).getByLabelText<HTMLSelectElement>('Bağ')).toHaveValue('f1');
-    expect(useFarmScopeStore.getState().selection).toBeNull();
     fireEvent.click(within(drawer).getByRole('button', { name: 'Ləğv et' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: DRAWER })).not.toBeInTheDocument();
@@ -186,6 +186,24 @@ describe('AG6 «İş qeydinə çevir» and the evaluation', () => {
     expect(screen.getByRole('heading', { name: 'Sahə işləri', level: 1 })).toBeInTheDocument();
     expect(bodies).toHaveLength(0);
     expect(recordOf('ag-f1-2').entryIds).toHaveLength(0);
+  });
+
+  test('T2b gate G-1: «Bütün bağlar» is view only (OQ-2 c, as owner Q397 b): no write button on the page or a card, the notice', async () => {
+    open(SAHIB, ALL_FARMS);
+    // The same cards that offer every write on Quba Bağı (T1 .. T4): open AQ-003, executed and not evaluated AQ-005.
+    const cards = [await card('AQ-003', 'Quba Bağı'), await card('AQ-005', 'Quba Bağı')];
+    const writes = cards.flatMap((item) =>
+      [TO_WORK, 'Görülüb', EFFECTIVE, REPEAT].filter(
+        (name) => within(item).queryByRole('button', { name }) !== null,
+      ),
+    );
+    expect(writes).toEqual([]);
+    expect(screen.queryByRole('button', { name: '+ Tövsiyə yaz' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Bütün bağlar seçilib — hər bağın tövsiyələri bir siyahıda, yalnız baxış. Tövsiyə yazmaq, icra etmək və nəticə yazmaq üçün yuxarıdan bir bağ seçin.',
+      ),
+    ).toBeInTheDocument();
   });
 
   test('T3 B6-8: a line planned from the field-work page button carries no `recommendationId`', async () => {

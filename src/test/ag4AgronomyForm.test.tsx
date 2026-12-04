@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { addDaysIso } from '@/features/field-work';
-import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
@@ -93,7 +92,7 @@ const safety = (dialog: HTMLElement) =>
     .map((item) => item.textContent);
 
 describe('AG4 «Yeni tövsiyə» form', () => {
-  test('T1 B4-1 .. B4-4: the defaults on the orchard on screen, the first orchard under «Bütün bağlar», Escape and an outside click keep it, fresh after İmtina', async () => {
+  test('T1 B4-1, B4-3, B4-4: the defaults on the orchard on screen, Escape and an outside click keep it, fresh after İmtina', async () => {
     const dialog = await openForm();
     expect(farmSelect(dialog)).toHaveValue('f1');
     expect(parcelSelect(dialog)).toHaveValue('');
@@ -129,12 +128,6 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     const again = await screen.findByRole('dialog', { name: TITLE });
     expect(within(again).getByLabelText('Qeyd')).toHaveValue('');
     expect(chip(again, 'çiləmə')).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('T1b B4-2: under «Bütün bağlar» the form starts on the first orchard', async () => {
-    const dialog = await openForm(SAHIB, ALL_FARMS);
-    expect(farmSelect(dialog)).toHaveValue('f1');
-    expect(optionTexts(farmSelect(dialog))).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
   });
 
   test('T2 B4-5: the Bağ select lists the orchards the role writes on', async () => {

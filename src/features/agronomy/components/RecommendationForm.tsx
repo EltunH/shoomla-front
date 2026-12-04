@@ -12,8 +12,9 @@ import {
   usePlantingsByParcel,
 } from '@/features/plantings';
 import { isApiError, isFieldRefusal } from '@/shared/api';
+import { env } from '@/shared/config/env';
 import { cn } from '@/shared/lib/cn';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatUpTo } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -39,6 +40,8 @@ const METHODS: readonly Method[] = ['SPRAY', 'FERTIGATION', 'ROOT'];
 const PRIORITIES: readonly Priority[] = ['NORMAL', 'IMPORTANT', 'URGENT'];
 /** The «Başqa (yaz)» option of «Hədəf» (P:3569). */
 const OTHER = '__other';
+/** AGRONOMY_LIMIT.textMax of the backend (agronomy.constant.ts:17-21): the note, and the folded text (gate G-2). */
+const TEXT_MAX = 200;
 
 /** A preparation row's React key: rows are removed from the middle (P:3578). */
 let lastRowKey = 0;
@@ -185,6 +188,29 @@ export function RecommendationForm({
   const typed = target === OTHER ? other.trim() : target;
   const targetName =
     (targets.data ?? []).find((item) => nameKey(item.name) === nameKey(typed))?.name ?? typed;
+  const sorts = varietyIds.length > 0 && varietyIds.length < planted.length;
+  // The real backend stores the text only until BR-129 (Q686 a): the picked parts go into it as one line in the user's
+  // language, so nothing is lost (Q701 default, gate AG G-2); the mock takes the structured keys and the note.
+  const text = env.isApiMocking
+    ? note.trim()
+    : [
+        targetName,
+        sorts && varietyIds.map((id) => plantings.varietyName(id)).join(', '),
+        named
+          .map((row) => {
+            const name = preps.find((item) => item.id === row.materialId)?.name ?? row.materialId;
+            const dose = doseOf(row.dose);
+            return dose
+              ? `${name} ${formatUpTo(dose, 2)} ${t(`agronomy.doseUnit.${row.unit}`)}`
+              : name;
+          })
+          .join(' + '),
+        method && t(`agronomy.method.${method}`),
+        due && `${t('agronomy.card.due')} ${formatDate(due)}`,
+        note.trim(),
+      ]
+        .filter(Boolean)
+        .join(' · ');
   const missing = [
     parcelId === '' && t('agronomy.form.missingPart.parcel', term),
     typed === '' && t('agronomy.form.missingPart.target'),
@@ -199,20 +225,21 @@ export function RecommendationForm({
       })
     : missing.length > 0
       ? t('agronomy.form.missing', { parts: missing.join(', ') })
-      : null;
+      : text.length > TEXT_MAX
+        ? t('agronomy.form.textTooLong', { max: TEXT_MAX })
+        : null;
   const isOk = problem === null && named.every((row) => doseOf(row.dose) !== null);
 
   const save = () => {
     if (!isOk) return;
     setRefused({});
-    const sorts = varietyIds.length > 0 && varietyIds.length < planted.length;
     run(() =>
       createTask
         .mutateAsync({
           clientUuid,
           farmId,
           parcelId,
-          text: note.trim(),
+          text,
           priority,
           target: targetName,
           materials: named.map((row) => {
@@ -627,8 +654,7 @@ export function RecommendationForm({
           {(control) => (
             <Input
               {...control}
-              // AGRONOMY_LIMIT.textMax (agronomy.constant.ts:17-21).
-              maxLength={200}
+              maxLength={TEXT_MAX}
               placeholder={t('agronomy.form.notePlaceholder')}
               className={cn(CONTROL, 'px-3')}
               value={note}

@@ -5667,6 +5667,7 @@
       "text": "The agronomist walks the field and writes what must be done — the orchard head carries it out from here."
     },
     "footer": "The agronomist writes recommendations and reads the observation feed; carrying them out («Turn into a work entry» / «Done») is the orchard head's.",
+    "allFarmsNotice": "All orchards are selected — every orchard's recommendations in one list, view only. To write, carry out or evaluate a recommendation, choose one orchard at the top.",
     "search": {
       "placeholder": "Search recommendations: AQ-№, target, product, block, status…",
       "clear": "Clear the search",
@@ -5738,7 +5739,8 @@
       "duplicate": "«{{name}}» is picked twice — keep it in one row and write the dose there",
       "doseInvalid": "The dose is not valid",
       "parcelGone": "This {{term}} is no longer active — pick another one",
-      "textInvalid": "The note must be 5 to 200 characters"
+      "textInvalid": "The note must be 5 to 200 characters",
+      "textTooLong": "The recommendation text runs over {{max}} characters (target, preparations, method, date and note in one text) — shorten the note."
     },
     "toast": {
       "created": "Recommendation written — {{no}}",

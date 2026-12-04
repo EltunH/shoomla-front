@@ -24,6 +24,9 @@ export function AgronomyView() {
   const { t } = useTranslation();
   const { farmId, farms } = useSelectedFarm();
   const { canAdd, canEvaluate, canExecute, isViewOnly, readsOn } = agronomyPermissions(useAccess());
+  // «Bütün bağlar» is view only (OQ-2 c, as owner Q397 b / Q407 b): no add, no card write; the user picks an orchard in
+  // the header first (the prototype writes there, AG6 A run; gate AG G-1).
+  const writes = farmId !== null;
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id).filter(readsOn);
   // «Bağ» of the form: every orchard of the user the role writes on, whatever the header shows (AG4-10).
   const user = useCurrentUser();
@@ -55,7 +58,8 @@ export function AgronomyView() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (value) next.set('q', value);
+        // Trimmed: blanks only are no query (gate AG G-7).
+        if (value.trim()) next.set('q', value.trim());
         else next.delete('q');
         return next;
       },
@@ -74,6 +78,12 @@ export function AgronomyView() {
           {t('common.readOnlyRole')}
         </Callout>
       )}
+      {/* Not in the prototype: why a writer finds no write here (OQ-2 c; as Sahə işləri, Suvarma, Materiallar). */}
+      {!writes && !isViewOnly && (
+        <Callout tone="info" className="mb-[14px]">
+          {t('agronomy.allFarmsNotice')}
+        </Callout>
+      )}
       {/* P:2235-2237: wraps on a phone, the button under the sub. */}
       <div className="mb-[14px] flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -87,7 +97,7 @@ export function AgronomyView() {
             </span>
           )}
         </div>
-        {canAdd && (
+        {canAdd && writes && (
           <Button
             ref={addButton}
             className="min-h-11 px-4 py-2.5 text-[13px]"
@@ -100,7 +110,7 @@ export function AgronomyView() {
       {adding && writable[0] && (
         <RecommendationForm
           farms={writable}
-          // The repeat's own orchard; else the orchard on screen, under «Bütün bağlar» the first one (P:11917).
+          // The repeat's own orchard; else the orchard on screen (the form opens on a picked orchard only, gate G-1).
           farmId={
             adding.repeatOf?.farmId ??
             writable.find((farm) => farm.id === farmId)?.id ??
@@ -166,9 +176,9 @@ export function AgronomyView() {
                 key={item.id}
                 task={item}
                 farmName={farms.find((farm) => farm.id === item.farmId)?.name ?? '—'}
-                canExecute={canExecute(item.farmId)}
-                canPlan={fieldWorkPermissions(accessOf(user, item.farmId)).canPlan}
-                canEvaluate={canEvaluate(item.farmId)}
+                canExecute={writes && canExecute(item.farmId)}
+                canPlan={writes && fieldWorkPermissions(accessOf(user, item.farmId)).canPlan}
+                canEvaluate={writes && canEvaluate(item.farmId)}
                 query={query}
                 onMatch={onMatch}
                 onRepeat={(repeatOf) => setAdding({ repeatOf })}

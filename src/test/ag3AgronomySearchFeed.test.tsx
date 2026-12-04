@@ -241,6 +241,21 @@ describe('AG3 search', () => {
     });
   });
 
+  test('T5c gate G-7: blanks only write no `?q=`; the URL holds the trimmed text', async () => {
+    const { router } = open([rec('AQ-001'), rec('AQ-002')], SAHIB, 'f1', '?q=AQ-002');
+    expect(await box()).toHaveValue('AQ-002');
+    await search('   ');
+    await waitFor(() => {
+      expect(shown()).toHaveLength(2);
+    });
+    expect(router.state.location.search).toBe('');
+    expect(await box()).toHaveValue('   ');
+    await search('  AQ-001 ');
+    await waitFor(() => {
+      expect(router.state.location.search).toBe('?q=AQ-001');
+    });
+  });
+
   test('T5b AG3-1: no search box when the orchard has no recommendation', async () => {
     open([]);
     expect(await screen.findByText('Hələ tövsiyə yoxdur')).toBeInTheDocument();

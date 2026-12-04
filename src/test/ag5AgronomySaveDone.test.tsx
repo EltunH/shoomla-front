@@ -1,10 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
+import { addDaysIso } from '@/features/field-work';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
 import { apiError } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { formatDate } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests } from './requests';
 import { server } from './server';
@@ -222,12 +225,16 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
     expect(Object.values(body)).not.toContain(null);
   });
 
-  test('T3b AG5-9: on the real backend only the keys its create takes (the rest 422 there until BR-129)', async () => {
+  test('T3b AG5-9, gate G-2: on the real backend only the keys its create takes; the picked parts go into `text` as one line (Q701 default, until BR-129)', async () => {
     mutableEnv.isApiMocking = false;
     server.use(http.post(`${v1}/agro-tasks`, () => apiError(403, 'FORBIDDEN_SCOPE', 'stop')));
     const bodies = bodiesOf('/agro-tasks');
     const dialog = await openForm();
     await fill(dialog);
+    fireEvent.change(doses(dialog)[0]!, { target: { value: '1,5' } });
+    fireEvent.change(within(dialog).getAllByLabelText('Ölçü vahidi')[0]!, {
+      target: { value: 'L_PER_HA' },
+    });
     fireEvent.change(within(dialog).getByLabelText('Qeyd'), {
       target: { value: ' Monilioz əlaməti ' },
     });
@@ -242,7 +249,33 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
       'priority',
       'text',
     ]);
-    expect(bodies[0]!.text).toBe('Monilioz əlaməti');
+    const due = formatDate(addDaysIso(todayIso(), 5));
+    expect(bodies[0]!.text).toBe(
+      `Unlu şeh · Topaz 100 EC 1,5 L/ha · çiləmə · Son tarix: ${due} · Monilioz əlaməti`,
+    );
+  });
+
+  test('T3c gate G-2: on the real backend a folded text over 200 characters shows the line and sends nothing (no silent cut)', async () => {
+    mutableEnv.isApiMocking = false;
+    const bodies = bodiesOf('/agro-tasks');
+    const dialog = await openForm();
+    await fill(dialog);
+    fireEvent.change(within(dialog).getByLabelText('Qeyd'), {
+      target: { value: 'a'.repeat(200) },
+    });
+    expect(line(dialog)).toHaveTextContent(
+      'Tövsiyə mətni 200 simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi qısaldın.',
+    );
+    expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(save(dialog));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(bodies).toHaveLength(0);
+    // The mock stores the note on its own: the same note is fine there.
+    mutableEnv.isApiMocking = true;
+    fireEvent.change(within(dialog).getByLabelText('Qeyd'), {
+      target: { value: 'b'.repeat(200) },
+    });
+    expect(line(dialog)).toBeNull();
   });
 
   test('T4 B5-9 .. B5-11: one POST for a double click, the toast with the number, the list refetched; another orchard adds no card here', async () => {

@@ -1,0 +1,32 @@
+M sahib@shoomla.az start switcher: Bağ seçimi: Quba Bağı
+M sahib@shoomla.az start view: {"add":true,"cards":10,"cardWrites":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"docW":390,"url":"/agronomy"}
+M sahib@shoomla.az switch all: Bağ seçimi: Bütün bağlar
+M sahib@shoomla.az all view: {"add":false,"cards":10,"cardWrites":[],"notice":"Bütün bağlar seçilib — hər bağın tövsiyələri bir siyahıda, y… 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) mb 14px","banner":false,"docW":390,"url":"/agronomy"}
+M sahib@shoomla.az all S «   » url / cards: /agronomy / 10
+M sahib@shoomla.az all S «  AQ-00 » url: /agronomy?q=AQ-00
+M sahib@shoomla.az all S «» url: /agronomy
+M sahib@shoomla.az switch one: Bağ seçimi: Quba Bağı
+M sahib@shoomla.az one view: {"add":true,"cards":10,"cardWrites":["İş qeydinə çevir","Görülüb","Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"docW":390,"url":"/agronomy"}
+M sahib@shoomla.az F line on open: Doldurun: kvartal, hədəf, preparat
+M sahib@shoomla.az F preparation options: ["— preparat seçin","Bordo qarışığı","Karbamid","Topaz 100 EC"]
+M sahib@shoomla.az F line all set: null
+M sahib@shoomla.az F line with a 200-char note: null
+M sahib@shoomla.az F save button with it: aria-disabled null disabled false
+M sahib@shoomla.az F line with a short note: null
+M sahib@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+M teskilat@shoomla.az start switcher: Bağ seçimi: Sezon Bağı
+M teskilat@shoomla.az start view: {"add":true,"cards":25,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"docW":390,"url":"/agronomy"}
+M teskilat@shoomla.az switch all: Bağ seçimi: Bütün bağlar
+M teskilat@shoomla.az all view: {"add":false,"cards":28,"cardWrites":[],"notice":"Bütün bağlar seçilib — hər bağın tövsiyələri bir siyahıda, y… 14,111 362x78 bg rgb(240, 249, 255) col rgb(3, 105, 161) mb 14px","banner":false,"docW":390,"url":"/agronomy"}
+M teskilat@shoomla.az all S «   » url / cards: /agronomy / 28
+M teskilat@shoomla.az all S «  AQ-00 » url: /agronomy?q=AQ-00
+M teskilat@shoomla.az all S «» url: /agronomy
+M teskilat@shoomla.az switch one: Bağ seçimi: Sezon Bağı
+M teskilat@shoomla.az one view: {"add":true,"cards":25,"cardWrites":["İş qeydinə çevir","Görülüb"],"notice":null,"banner":false,"docW":390,"url":"/agronomy"}
+M teskilat@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+M aqronom@shoomla.az start switcher: Bağ seçimi: Quba Bağı
+M aqronom@shoomla.az start view: {"add":true,"cards":10,"cardWrites":["Təsirli oldu","Təkrar lazımdır"],"notice":null,"banner":false,"docW":390,"url":"/agronomy"}
+M aqronom@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+M baxis@shoomla.az start switcher: Bağ seçimi: Quba Bağı
+M baxis@shoomla.az start view: {"add":false,"cards":10,"cardWrites":[],"notice":null,"banner":true,"docW":390,"url":"/agronomy"}
+M baxis@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
