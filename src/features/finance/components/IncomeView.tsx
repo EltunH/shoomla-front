@@ -6,7 +6,13 @@ import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Badge, ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
 import { LONG_LIST_FIRST, EXPENSE_MORE } from '../api/financeApi';
 import { useIncomeSummaryQuery, useSalesQuery } from '../api/useFinanceQueries';
-import { EMPTY_SALE_FILTERS, FILTER_CONTROL, isPendingGone, RECORD_TH } from '../records';
+import {
+  EMPTY_SALE_FILTERS,
+  FILTER_CONTROL,
+  formerNamesText,
+  isPendingGone,
+  RECORD_TH,
+} from '../records';
 import type { SaleFilters, SaleRow, SaleSort, SaleSortKey } from '../types';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 import { ExpenseRowActions } from './ExpenseTable';
@@ -264,7 +270,14 @@ function SaleLine({
   const { t } = useTranslation();
   const strike = row.state === 'VOID' && 'line-through opacity-55';
   // `lot` of the prototype's row (P:8115): number, day and note under the product.
-  const lot = [row.docNo, formatDate(row.businessDate), row.note].filter(Boolean).join(' · ');
+  const lot = [
+    row.docNo,
+    formatDate(row.businessDate),
+    row.note,
+    formerNamesText(t, row.formerNames),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <tr className="border-t border-divider hover:bg-canvas">
       <td className={cn('py-[10px] pe-2 ps-5', strike)}>

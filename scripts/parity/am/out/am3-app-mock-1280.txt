@@ -1,0 +1,24 @@
+width: 1280
+seed (old names): {"supplier":"Box Pak MMC","customer":"Aaf Meyvə MMC","category":"QA-Sığorta"}
+tab /^Məsrəf/: BUTTON Məsrəf
+F7 Məsrəf old-name spans: 2
+F7 Məsrəf span 0: ["Ümumi bağ xərci — Quba Bağı · qeyd: Karton qutu və etiketlər — avqust · qeyddə köhnə ad: Box Pak MMC","124x15|12px 400 rgb(100, 116, 139)|truncate=ellipsis|title=true"]
+F7 Məsrəf span 1: ["Ümumi bağ xərci — Quba Bağı · qeyddə köhnə ad: Box Pak MMC, QA-Sığorta","124x15|12px 400 rgb(100, 116, 139)|truncate=ellipsis|title=true"]
+F7 Məsrəf overflow: 1280/1280
+Məsrəf requests: ["GET /v1/finance/events?INCOME 200 rows=5 formerNames=[\"GS-002=Aaf Meyvə MMC\"]","GET /v1/finance/events?EXPENSE 200 rows=14 formerNames=[\"MS-002=Box Pak MMC\"]","GET /v1/finance/events?EXPENSE 200 rows=14 formerNames=[\"MS-950=Box Pak MMC|QA-Sığorta\"]"]
+Məsrəf errors: ["401 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+tab /^Sərmayə/: BUTTON Sərmayə
+F7 Sərmayə old-name spans: 1
+F7 Sərmayə span 0: ["Box Pak MMC (yeni ad) · SR-950 · qeyddə köhnə ad: Box Pak MMC","138x15|12px 400 rgb(100, 116, 139)|truncate=ellipsis|title=true"]
+F7 Sərmayə overflow: 1280/1280
+Sərmayə requests: ["GET /v1/finance/events?CAPEX 200 rows=4 formerNames=[\"SR-950=Box Pak MMC\"]"]
+tab /^Gəlir/: BUTTON Gəlir
+F7 Gəlir old-name spans: 1
+F7 Gəlir span 0: ["GS-002 · 25.09.2026 · qeyddə köhnə ad: Aaf Meyvə MMC","92x13|10.5px 400 rgb(148, 163, 184)|truncate=ellipsis|title=false"]
+F7 Gəlir overflow: 1280/1280
+Gəlir requests: []
+tab /^Kassa/: BUTTON Kassa
+F7 Kassa old-name spans: 0
+F7 Kassa overflow: 1280/1280
+F7 Kassa new names shown: 4
+Kassa requests: []

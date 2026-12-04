@@ -88,6 +88,7 @@ export function recordRow(event: FinEvent, names: RecordNames, farmName: string)
     remaining: event.remaining ?? null,
     ...(event.partyOwed === undefined ? {} : { partyOwed: event.partyOwed }),
     voidReason: event.voidReason,
+    formerNames: event.formerNames ?? [],
   };
 }
 

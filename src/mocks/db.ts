@@ -185,7 +185,23 @@ export const db = {
   auditLog: [] as OrgAuditRow[],
   /** The writer (user id) of a record made in the session whose kind keeps no author (gate LG G-4, `journal.ts`). */
   auditAuthors: new Map<string, string>(),
+  /**
+   * Record id -> catalogue id -> the name the record was written with, kept at the first rename after it (AM3, audit
+   * F-7; mock-only `formerNames`, AN-381, BR-152): a record with no entry was written under today's name.
+   */
+  writtenNames: new Map<string, Map<string, string>>(),
 };
+
+/** A registry rename (party, finance category): the records written before it keep the old name (AM3, BR-152). */
+export function keepWrittenName(id: string, old: string) {
+  const records = [...db.financeEvents, ...db.purchases];
+  for (const record of records) {
+    if (record.partyId !== id && !('categoryId' in record && record.categoryId === id)) continue;
+    const names = db.writtenNames.get(record.id) ?? new Map<string, string>();
+    if (!names.has(id)) names.set(id, old);
+    db.writtenNames.set(record.id, names);
+  }
+}
 
 export type FieldMaterial = {
   id: string;
@@ -350,6 +366,7 @@ export function resetMockDb() {
   db.alertSeen.clear();
   db.auditLog = [];
   db.auditAuthors.clear();
+  db.writtenNames.clear();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
   resetUsers();
   resetAccounts();

@@ -4725,7 +4725,8 @@
       "personsSame": "ordered and paid by: {{name}}",
       "personsBoth": "ordered by: {{assigned}} · paid by: {{paid}}",
       "personsAssigned": "ordered by: {{name}}",
-      "personsPaid": "paid by: {{name}}"
+      "personsPaid": "paid by: {{name}}",
+      "formerNames": "old name on the record: {{names}}"
     },
     "expenseForm": {
       "title": "New expense",

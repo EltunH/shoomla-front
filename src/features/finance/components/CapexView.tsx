@@ -11,7 +11,7 @@ import {
   useCategoryFilterOptions,
   useExpensesQuery,
 } from '../api/useFinanceQueries';
-import { EMPTY_FILTERS, RECORD_TH, STATE_TONE, moneyText } from '../records';
+import { EMPTY_FILTERS, RECORD_TH, STATE_TONE, formerNamesText, moneyText } from '../records';
 import type { ExpenseFilters, ExpenseRow, ExpenseState } from '../types';
 import { CapexCards } from './CapexCards';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
@@ -145,6 +145,10 @@ function CapexRow({
 }) {
   const { t } = useTranslation();
   const strike = row.state === 'VOID' && 'line-through opacity-55';
+  // The note ends with the names it was written with (P:8199, audit F-7).
+  const description = [row.description, formerNamesText(t, row.formerNames)]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <tr className="border-t border-canvas hover:bg-canvas">
       <td className={cn('py-[10px] pe-2 ps-5', strike)}>
@@ -162,8 +166,8 @@ function CapexRow({
         </span>
       </td>
       <td className={cn('px-2 py-[10px]', strike)}>
-        <span className="block truncate text-label text-muted" title={row.description}>
-          {row.description || '—'}
+        <span className="block truncate text-label text-muted" title={description}>
+          {description || '—'}
         </span>
       </td>
       <td className={cn('px-2 py-[10px] text-center', strike)}>

@@ -1,0 +1,75 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/am3OldName.test.tsx (3 tests | 3 failed) 555ms
+   × T1 B3-1 .. B3-4: expense, income and investment rows add the old name only when it differs 519ms
+   × T2 B3-5, B3-6: several names joined; the cashbook stays as it is 19ms
+   × T3 B3-7: a mock registry rename leaves the old records their written names 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/am3OldName.test.tsx > T1 B3-1 .. B3-4: expense, income and investment rows add the old name only when it differs
+AssertionError: expected 'Box Pak MMC (yeni ad) · MS-00215.09.2…' to contain 'finance.expenses.formerNames'
+
+Expected: "finance.expenses.formerNames"
+Received: "Box Pak MMC (yeni ad) · MS-00215.09.2026QablaşdırmaÜmumi bağ xərci — Quba Bağı · qeyd: Karton qutu və etiketlər — avqustveriləcək1 200 ₼Ödə"
+
+ ❯ src/test/am3OldName.test.tsx:95:31
+     93|   const written = await rowOf('MS-002');
+     94|   expect(within(written).getByText(`${supplier} (yeni ad) · MS-002`)).…
+     95|   expect(written.textContent).toContain(oldText(supplier));
+       |                               ^
+     96|   expect((await rowOf('MS-004')).textContent).not.toContain(oldText(''…
+     97|   cleanup();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/test/am3OldName.test.tsx > T2 B3-5, B3-6: several names joined; the cashbook stays as it is
+AssertionError: expected undefined to deeply equal [ 'Box Pak MMC', 'QA-Sığorta' ]
+
+- Expected:
+[
+  "Box Pak MMC",
+  "QA-Sığorta",
+]
+
++ Received:
+undefined
+
+ ❯ src/test/am3OldName.test.tsx:121:55
+    119|
+    120|   // Party first, then the category (P:8199, joined «, »).
+    121|   expect(formerOf(await listed('EXPENSE'), 'MS-950')).toEqual([supplie…
+       |                                                       ^
+    122|   signInAs(SAHIB);
+    123|   renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/test/am3OldName.test.tsx > T3 B3-7: a mock registry rename leaves the old records their written names
+AssertionError: expected undefined to deeply equal [ 'Box Pak MMC' ]
+
+- Expected:
+[
+  "Box Pak MMC",
+]
+
++ Received:
+undefined
+
+ ❯ src/test/am3OldName.test.tsx:139:36
+    137|   addRecord('MS-951', { partyId: 'pty-s-03' });
+    138|   let rows = await listed('EXPENSE');
+    139|   expect(formerOf(rows, 'MS-002')).toEqual([supplier]);
+       |                                    ^
+    140|   expect(formerOf(rows, 'MS-951')).toEqual([]);
+    141|   expect(formerOf(rows, 'MS-004')).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  21:30:20
+   Duration  6.48s (setup 42%, transform 24%, environment 22%, tests 9%, import 2%)
+

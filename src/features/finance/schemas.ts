@@ -949,6 +949,8 @@ const recordExtras = {
   paidByName: z.string().nullable().optional(),
   product: z.string().nullable().optional(),
   covered: z.number().int().optional(),
+  /** The names the record was written with that differ from today's (AM3, audit F-7; AN-381, BR-152). */
+  formerNames: z.array(z.string()).optional(),
 };
 
 /** One record of `GET /v1/finance/events` (openapi `FinEventResponseDTO`, the fields the screens read) + the extras. */

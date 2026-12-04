@@ -27,6 +27,10 @@ export function writeOffQuantity(t: TFunction, row: WriteOffRow) {
       : '';
 }
 
+/** «qeyddə köhnə ad: A, B» (P:8199, audit F-7): null when the record keeps today's names or the server did not say. */
+export const formerNamesText = (t: TFunction, names: string[]) =>
+  names.length > 0 ? t('finance.expenses.formerNames', { names: names.join(', ') }) : null;
+
 /** «+X ₼» / «−X ₼» of a net figure (P:12345). */
 export const signedMoney = (value: number) =>
   `${value >= 0 ? '+' : '−'}${formatMoney(Math.abs(value))}`;

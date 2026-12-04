@@ -418,6 +418,8 @@ export type ExpenseRow = {
   /** The payee's whole open balance; null when nothing is owed to it; left out when not known. */
   partyOwed?: number | null;
   voidReason: string | null;
+  /** «qeyddə köhnə ad: …» (AM3): the names it was written with that differ from today's; empty when not sent. */
+  formerNames: string[];
 };
 /** A list's rows shown so far and its backend counts; null = not sent (BR-62 / BR-63). */
 export type ExpenseList = {

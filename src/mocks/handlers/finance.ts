@@ -2830,7 +2830,26 @@ function eventDto(row: ExpenseMockRow) {
     assignedByName: row.assignedByName,
     paidByName: row.paidByName,
     ...(sale ? { product: sale.product, covered: sale.covered } : {}),
+    formerNames: formerNamesOf(row),
   };
+}
+
+/**
+ * The names the record was written with that differ from today's, party first, then the category (AM3, audit F-7,
+ * P:8199; mock-only, AN-381, BR-152). The sale's product is kept as typed text in the mock already.
+ */
+function formerNamesOf(row: ExpenseMockRow) {
+  const written = db.writtenNames.get(row.id);
+  if (!written) return [];
+  const pairs: [id: string | null, today: string | null][] = [
+    [row.partyId, row.partyName],
+    [row.categoryId, row.categoryName],
+  ];
+  const names = pairs.flatMap(([id, today]) => {
+    const old = id === null ? undefined : written.get(id);
+    return old !== undefined && old !== today ? [old] : [];
+  });
+  return [...new Set(names)];
 }
 
 /** A stored record as `FinEventResponseDTO` with its extras: the answer of a write or a void (BW8j4). */

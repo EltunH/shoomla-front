@@ -2,7 +2,7 @@ import { http } from '../journal';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
-import { db, isLive, softDelete } from '../db';
+import { db, isLive, keepWrittenName, softDelete } from '../db';
 import { FINANCE_CATEGORIES, type FinanceCategoryRecord } from '../finance';
 import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, guardFinanceRead, heldFarmsOf, holdsFarm } from '../session';
@@ -253,6 +253,7 @@ export const finCategoriesHandlers = [
       const existing = duplicateOf(current.farmId, name, current.id);
       if (existing) return duplicateError(existing);
     }
+    if (name !== current.name) keepWrittenName(current.id, current.name);
     Object.assign(current, {
       name,
       kind: body.data.type ?? current.kind,

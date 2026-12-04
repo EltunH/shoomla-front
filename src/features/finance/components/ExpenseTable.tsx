@@ -10,7 +10,7 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui';
 import { EXPENSE_MORE } from '../api/financeApi';
 import { useFinancePermissions } from '../permissions';
-import { RECORD_TH, STATE_TONE, moneyText } from '../records';
+import { RECORD_TH, STATE_TONE, formerNamesText, moneyText } from '../records';
 import type { ExpenseList, ExpenseRow } from '../types';
 import { PayButton } from './BalanceBits';
 
@@ -105,6 +105,7 @@ function ExpenseLine({
   const shown = isPartial ? row.remaining : row.amount;
   const description = [
     row.description,
+    formerNamesText(t, row.formerNames),
     persons(row, t),
     row.state === 'SETTLED' ? t('finance.expenses.settledNote') : null,
     isPartial ? t('finance.expenses.partialNote', { amount: formatMoney(row.amount) }) : null,

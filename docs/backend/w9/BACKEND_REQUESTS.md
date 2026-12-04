@@ -1702,6 +1702,19 @@ CARRY_IN row, the later one of a CARRY_OUT row.
 - Owner decision: Q708 a (`docs/questions/am.md`).
 - Source: `docs/inventory/drafts/am2-void-block-maya-source.md` AM2-16; AN-380; with AN-124.
 
+### BR-152 Names a finance record was written with
+
+A record keeps the name it was written with (the paper-book rule, audit F-7): after a party, finance category, product or
+sort is renamed, the Məsrəf, Sərmayə and Gəlir lists show today's name and «qeyddə köhnə ad: {old names}» (P:8184-8199,
+P:8224, P:8228); the Kassa journal shows today's names only. The backend joins today's name by id and keeps no name at
+write time on finance rows (rename history exists only as audit diffs). Keep the names a record is written with (party,
+category, product, variety) and send `formerNames: string[]` on each `GET /v1/finance/events` row: the written names that
+differ from today's, party first, then category / product / variety, without repeats; empty when none (a name renamed
+back is equal again). The list `q` decides on its own whether an old name matches; exports keep their columns.
+
+- Owner decision: none (the prototype and the audit answer F-7 decide); rule 2026-11-30, front logic first.
+- Source: `docs/inventory/drafts/am3-old-name.md` AM3-2 .. AM3-9; AN-381.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1867,3 +1880,4 @@ them without the backend.
 | BR-149 | Crew pay period (Kassa schedule chip)           | Q707 a                             |
 | BR-150 | Void cash check before the save                 | M-18 audit answer                  |
 | BR-151 | Season of a Maya carry line                     | Q708 a                             |
+| BR-152 | Names a finance record was written with         | F-7 audit answer                   |

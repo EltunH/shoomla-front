@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { partyTypeSchema, type Party } from '@/features/registry';
 import { env } from '@/shared/config/env';
-import { db, replaceParty } from '../db';
+import { db, keepWrittenName, replaceParty } from '../db';
 import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { nameKey, similarTo } from '../names';
@@ -577,6 +577,7 @@ export const partiesHandlers = [
     if (updatedAt === next.updatedAt) next.updatedAt = new Date(Date.now() + 1).toISOString();
     const holder = changes.name === undefined ? undefined : duplicateOf(next, current.id);
     if (holder) return duplicateError(holder);
+    if (next.name !== current.name) keepWrittenName(current.id, current.name);
     replaceParty(next);
     return ok(served(next));
   }),

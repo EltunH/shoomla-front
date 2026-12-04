@@ -4725,7 +4725,8 @@
       "personsSame": "tapşırıq verən və ödəyən: {{name}}",
       "personsBoth": "tapşırıq verən: {{assigned}} · ödəyən: {{paid}}",
       "personsAssigned": "tapşırıq verən: {{name}}",
-      "personsPaid": "ödəyən: {{name}}"
+      "personsPaid": "ödəyən: {{name}}",
+      "formerNames": "qeyddə köhnə ad: {{names}}"
     },
     "expenseForm": {
       "title": "Yeni məsrəf",
