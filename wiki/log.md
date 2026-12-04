@@ -2012,3 +2012,14 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   [[index]] (module list, «Resume here»). Push of the group: running at ingest time, result not seen by the ingest.
 - NEXT: the `SearchSelect` forward-Tab fix slice (TX G-3), then the backlog `docs/process/BACKLOG-2026-12-04.md`; Super
   Admin last by owner decision, not started.
+
+## [2026-12-04] build | slice SS1 shared SearchSelect keyboard and click-away
+
+- SS1 `4eeb4dab`: Tab / Shift+Tab with the list open closes it first; add row `tabIndex -1`, ArrowDown + Enter.
+  Gate `docs/inventory/gates/ss1-searchselect-tab.md` round 1 (worker-medium, ~13 min) fail: G-1 bug, a click on another
+  field with a list open was lost (sync blur close, Radix FocusScope focused the dialog); likely older than SS1.
+- SS1F `b5ddd875` (budget `44848382`): blur close via `startTransition` (cause measured in `ss1f-cause-1280.txt`),
+  G-3 / G-4. Round 2 (worker-deep, ~18 min) pass, 2 nits; G-6 (invisible add-row mark, opened by the r1 G-3 fix) fixed
+  in the closeout `c7822a55` with one inset brand-600 ring; G-5 one-frame double list kept.
+- Verify: pre-push vitest 317 / 4938, e2e 42 / 42, push `91ee0d27..80f5183d`. TX push `2bea94dc..184b4737` passed.
+- Pages: [[SearchSelect]], [[index]] «Resume here». NEXT: group AM (audit rows the mock can carry).

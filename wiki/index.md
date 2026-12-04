@@ -10,7 +10,17 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-04): group TX (Machinery, `/machinery` with «Yanacaq») built and its group gate passed — TX1 .. TX8
+**Latest (2026-12-04): slice SS1 — shared [[SearchSelect]] keyboard and click-away fixed (`4eeb4dab`, `b5ddd875`,
+`c7822a55`); gate `docs/inventory/gates/ss1-searchselect-tab.md` round 1 fail 1 bug (a click on another field was
+lost), round 2 pass, closeout G-5 / G-6. Pushed `91ee0d27..80f5183d` (vitest 4938, e2e 42 / 42).** TX push passed too
+(`2bea94dc..184b4737`).
+NEXT: group AM (audit rows the mock can carry: M-18, Y-8, F-4, F-3, F-7, LND-32, + Texnika leftovers fuel tolerance /
+alert kinds if buildable) — inventories `docs/inventory/drafts/am*.md` and `docs/questions/am.md` were being written at
+ingest time; then build, one group gate, push, ingest. Then the rest of `docs/process/BACKLOG-2026-12-04.md` (F2-05
+ConfirmDialog frame, the 26 «not verified» audit rows, AU5 nits). Super Admin last, not started. Owner answers still
+open: Q688 / Q701, Q678 / Q679 / Q685, Q702 / Q703, Q704 .. Q706.
+
+**Earlier (2026-12-04): group TX (Machinery, `/machinery` with «Yanacaq») built and its group gate passed — TX1 .. TX8
 (`36324745`, `e89a9092`, `6629902b`, `51394120`, `bbd6458d`, `814a018e`, `16793a5b`, `bd0effcf`), gate
 `docs/inventory/gates/tx-group.md` round 1 fail 2 bug / 5 nit, fixes TXF `0814db92` (budget `71c6f473`), round 2 pass;
 backend document 2 Part N `513dbcac` (BR-140 .. BR-147, not sent).** New module page [[Machinery]]; AN-369 .. AN-376

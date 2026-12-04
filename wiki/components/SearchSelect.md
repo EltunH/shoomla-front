@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-09
+updated: 2026-12-04
 tags: [component, form, picker]
 ---
 # SearchSelect
@@ -56,6 +56,24 @@ drawer (category, parcel, task) and complete modal (sort, material, persons).
 - `compact`: the plain `mkSel` markup (list 4px below, «Tapılmadı.» 9px 11px), used by the planting drawer; other
   pickers keep 6px / 10px 12px (the prototype has 35 pickers at 4px and 21 at 6px, not re-checked one by one).
 - Escape in an open list closes only the list inside a [[Drawer]] or [[Modal]] (owner OQ-32 a).
+
+## Changes 2026-12-04 (slice SS1, TX gate G-3)
+
+Source: `docs/inventory/drafts/ss1-searchselect-tab.md`, gate `docs/inventory/gates/ss1-searchselect-tab.md` (+
+closeout), fixes `docs/inventory/drafts/ss1f-fixes.md`; commits `4eeb4dab`, `b5ddd875`, `c7822a55`.
+
+- Tab / Shift+Tab with the list open closes the list first (nothing picked) and focus moves to the next / previous
+  field; the prototype picker has no keyboard handling and Tab goes to the next field (live, `ss1-proto-*.txt`).
+- The add row is `tabIndex={-1}` with an id: ArrowDown after the last option marks it (`aria-activedescendant`), Enter
+  runs it; a row without a handler («tezliklə») is skipped. It stays a button beside the listbox (gate G-2 kept: 18+
+  button-role queries in tests).
+- Blur closes the list through `startTransition` (G-1): a synchronous close removed the list while `activeElement`
+  was BODY, and the Radix FocusScope focused the dialog card, so a click on another field was lost. Cost: both lists
+  paint for about one frame on a click from one open picker to another (G-5, kept).
+- Arrow mark: one inset brand-600 ring (`shadow-[inset_0_0_0_1.5px_var(--color-brand-600)]`, the land row ring) on
+  the marked option and the marked add row; the option keeps `bg-canvas` (G-6).
+- Seen live in the machine form, fuel and materials purchase, finance expense drawer and payment dialog, field-work
+  plan drawer and complete dialog, materials transfer, land wizard; real backend once.
 
 ## Busy state
 `loading` (2026-11-09): read-only, `aria-busy` and a spinner where the «×» sits while a quick add saves ([[useInFlight]]).
