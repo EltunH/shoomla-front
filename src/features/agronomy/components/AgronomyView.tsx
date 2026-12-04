@@ -1,15 +1,20 @@
-import { Info, Leaf } from 'lucide-react';
+import { Info, Leaf, Search } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { nameKey } from '@/shared/lib/nameKeys';
 import { Button, Callout, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useAgronomyLists } from '../api/agronomyApi';
 import { agronomyPermissions } from '../permissions';
 import { AgronomyCard } from './AgronomyCard';
+import { ObservationFeed } from './ObservationFeed';
 
 /**
  * «Aqronomluq» (P:2232-2308, map wiki/prototype/Agronomy Logic.md §1, §2, §5, §11): no shell head; the view's own head
- * «Aqronom tövsiyələri», «Açıq: N», «N gecikmiş», «+ Tövsiyə yaz»; the list of the orchard(s) on screen, the empty block,
- * the footer. AG1 builds the shell, AG2 the cards; search and the feed come with AG3, the form with AG4 / AG5.
+ * «Aqronom tövsiyələri», «Açıq: N», «N gecikmiş», «+ Tövsiyə yaz»; the search, the list of the orchard(s) on screen, the
+ * empty block, the observation feed, the footer. AG1 builds the shell, AG2 the cards, AG3 the search and the feed; the
+ * form comes with AG4 / AG5.
  */
 export function AgronomyView() {
   const { t } = useTranslation();
@@ -18,6 +23,35 @@ export function AgronomyView() {
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id).filter(readsOn);
   const list = useAgronomyLists(farmIds);
   const late = list.lateCount ?? 0;
+  // The search text lives in the URL (owner Q696 a): an orchard switch, a reload and «back» keep it.
+  const [params, setParams] = useSearchParams();
+  const [text, setText] = useState(() => params.get('q') ?? '');
+  // Trimmed, İ / I / ı → i, lower case (the backend's own name fold): «MONILIOZ» finds «Monilioz».
+  const query = nameKey(text);
+  const input = useRef<HTMLInputElement>(null);
+  const [misses, setMisses] = useState<ReadonlySet<string>>(new Set());
+  const onMatch = useCallback((id: string, hit: boolean) => {
+    setMisses((current) => {
+      if (current.has(id) === !hit) return current;
+      const next = new Set(current);
+      if (hit) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+  const search = (value: string) => {
+    setText(value);
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set('q', value);
+        else next.delete('q');
+        return next;
+      },
+      { replace: true },
+    );
+  };
+  const noHit = query !== '' && list.items.every((item) => misses.has(item.id));
 
   return (
     // The prototype's empty shell head still takes its room: the view starts 26px (phone 35px) below where a page title
@@ -60,19 +94,55 @@ export function AgronomyView() {
           <p className="mt-1 text-xs leading-normal text-muted">{t('agronomy.empty.text')}</p>
         </div>
       ) : (
-        // P:2254: the cards, gap 10, in the order of `useAgronomyLists`.
-        <ul aria-label={t('agronomy.title')} className="flex flex-col gap-2.5">
-          {list.items.map((item) => (
-            <AgronomyCard
-              key={item.id}
-              task={item}
-              farmName={farms.find((farm) => farm.id === item.farmId)?.name ?? '—'}
-              canExecute={canExecute(item.farmId)}
-              canEvaluate={canEvaluate(item.farmId)}
+        <>
+          {/* P:2246-2253: the box filters on every key stroke (no debounce); × only while the trimmed text is not empty. */}
+          <div className="mb-3 flex min-h-11 max-w-[520px] items-center gap-2 rounded-[10px] border border-border bg-surface px-3">
+            <Search aria-hidden className="size-4 shrink-0 text-subtle" />
+            <input
+              ref={input}
+              value={text}
+              onChange={(event) => {
+                search(event.target.value);
+              }}
+              placeholder={t('agronomy.search.placeholder')}
+              aria-label={t('agronomy.search.placeholder')}
+              className="min-w-0 flex-1 self-stretch border-0 bg-transparent text-control text-ink outline-none"
             />
-          ))}
-        </ul>
+            {text.trim() !== '' && (
+              <button
+                type="button"
+                aria-label={t('agronomy.search.clear')}
+                onClick={() => {
+                  search('');
+                  // The prototype drops the focus; the app keeps it in the box (a11y, AG3-7).
+                  input.current?.focus();
+                }}
+                className="flex size-11 shrink-0 items-center justify-center text-lg text-muted"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          {noHit && (
+            <p className="px-0.5 py-[14px] text-[13px] text-muted">{t('agronomy.search.none')}</p>
+          )}
+          {/* P:2254: the cards, gap 10, in the order of `useAgronomyLists`. */}
+          <ul aria-label={t('agronomy.title')} className="flex flex-col gap-2.5">
+            {list.items.map((item) => (
+              <AgronomyCard
+                key={item.id}
+                task={item}
+                farmName={farms.find((farm) => farm.id === item.farmId)?.name ?? '—'}
+                canExecute={canExecute(item.farmId)}
+                canEvaluate={canEvaluate(item.farmId)}
+                query={query}
+                onMatch={onMatch}
+              />
+            ))}
+          </ul>
+        </>
       )}
+      <ObservationFeed farmIds={farmIds} />
       <p className="mt-[14px] flex items-start gap-[7px] text-[11px] leading-normal text-subtle">
         <Info aria-hidden className="mt-px size-[13px] shrink-0" />
         {t('agronomy.footer')}

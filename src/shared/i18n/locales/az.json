@@ -5667,6 +5667,15 @@
       "text": "Aqronom sahəni gəzib nə edilməli olduğunu yazır — bağ rəhbəri buradan icra edir."
     },
     "footer": "Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ rəhbərindədir.",
+    "search": {
+      "placeholder": "Tövsiyə axtar: AQ-№, hədəf, preparat, kvartal, status…",
+      "clear": "Axtarışı təmizlə",
+      "none": "Uyğun tövsiyə tapılmadı."
+    },
+    "feed": {
+      "title": "Müşahidə lenti",
+      "sub": "— skautinq işlərinin son nəticələri"
+    },
     "priority": {
       "NORMAL": "adi",
       "IMPORTANT": "vacib",

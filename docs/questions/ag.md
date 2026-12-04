@@ -112,7 +112,7 @@ Mənbə: xəritə Q7; P:11847 (canlı «Elçin» 0 nəticə)
 - b) prototip kimi.
 - Tövsiyəm: a (prototipin niyyəti budur, sadəcə sahə adı səhvdir) [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG3 2026-12-04: axtarış müəllifi, bağlayanı və bağlama qeydini də tapır)
 
 Cavab:
 
@@ -154,7 +154,7 @@ Mənbə: `ag3-agronomy-search-feed.md` AG3-26; P:11874
 - b) ən yeni yazılan birinci (backend-də `createdAt` sıralaması lazımdır).
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG3 2026-12-04: ən yeni iş günü birinci, eyni gündə böyük Sİ-№ birinci; ilk 8 sətir)
 
 Cavab:
 
@@ -167,7 +167,7 @@ Mənbə: `ag3-agronomy-search-feed.md` AG3-13
 - b) bütün sessiya boyu qalsın.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG3 2026-12-04: `?q=`; bağ dəyişəndə və «geri»də qalır, menyudan təzə giriş boş başlayır)
 
 Cavab:
 

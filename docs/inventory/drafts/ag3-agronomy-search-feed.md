@@ -1,6 +1,6 @@
 # Inventory: agronomy - recommendation search and the observation feed (group AG, slice AG3)
 
-Status: draft (inventory 2026-12-03, group AG; not built)
+Status: draft (built 2026-12-04, group AG; group gate pending)
 Scope: group AG, AG3: the search box over the recommendation list (box, icon, input, ×, no-hit line, what it matches,
 case, persistence) and the «Müşahidə lenti» card under the list (rows, cap, order, orchards, roles). The list itself
 and its order are AG1 / AG2.
@@ -150,3 +150,60 @@ changes a shared mock: the builder runs the full vitest once.
 - The search under «Bütün bağlar» with the same number in both orchards (numbers are one series, map §3).
 - Feed rows of a «yarımçıq» line with an empty result live (only «tamamlandı» Sİ-913 without a result injected).
 - The app's az case folding is a plan from `JournalCard.tsx:141`, not run.
+
+## Build result (2026-12-04)
+
+Endings as planned: built 27 (AG3-13 on owner Q696 a, AG3-26 on Q695 a), api-need 2 (AG3-21, AG3-27), n-a 1 (AG3-14).
+Code: `src/features/agronomy/components/AgronomyView.tsx` (box, ×, no-hit line, `?q=`, the feed under the list),
+`AgronomyCard.tsx` (the card's words as the haystack, `query` / `onMatch`), `useParcelPlace.ts` (the card's where part and
+the feed's block, moved out of the card), `ObservationFeed.tsx`, `api/agronomyApi.ts` (`agronomyApi.feed`,
+`useObservationFeed`, `byFeedOrder`), `src/features/field-work/index.ts` (exports `taskTypeSchema`, `workEntrySchema`),
+`src/mocks/handlers/fieldWork.ts` (the journal's `taskTypeId` filter of the real DTO), `az.json` / `en.json`
+`agronomy.search.*`, `agronomy.feed.*`. Tests: `src/test/ag3AgronomySearchFeed.test.tsx` T1 .. T8 (12 cases); 10 seen red
+first (`scripts/parity/ag/out/ag3-red.txt`; T5b «no box without a recommendation» and T6b «no feed without an observation
+line» passed before the code: neither box nor feed existed), then green with AG1 / AG2 (`ag3-green.txt`, 44 tests). Live:
+`scripts/parity/ag/ag3-agronomy-search-feed-app.mjs`, outputs `ag3-agronomy-search-feed-app-all-1280.txt`, `-all-390.txt`
+(mock: S, Q, E, T, X, O, F seed, I injected feed lines, R roles) and `-backend.txt` (real backend, one Sahib login, 1280
+then 390).
+
+Deviations from the plan:
+
+- AG3-19 folding: the brief's rule (İ / I / ı → i on both sides, then lower case; `nameKey` of `src/shared/lib/nameKeys.ts`,
+  the backend's name fold) instead of the planned `toLocaleLowerCase('az')`. Live mock: «MONILIOZ» and «monilioz» both →
+  AQ-004, AQ-006 (the prototype finds «Monilioz» too); «AÇIQ» = «açıq» (4 cards), «İCRA» = «icra olunub» (3 cards): the
+  prototype finds 0 for these two (its `toLowerCase` turns İ into i + a combining dot): recorded difference, app better.
+- MSW seed: no observation lines were added to the shared seed (the default Quba feed is the seed's Sİ-032); tests push
+  copies of `we-27` into `db.workEntries`, the live run injects them through the `?t=` module URL. The mock journal gained
+  only the `taskTypeId` filter (the real DTO's key); the full vitest ran once (`ag3-full-vitest.txt`).
+- AG3-25: an observation is a task type without a unit (`unitId` null, the backend's rule `work-entry.repo.ts:480`);
+  the read is per type and per status (AN-363). Order: newest `businessDate`, then the higher Sİ-№ (the backend's own tie
+  is `created_at`, not in the row).
+
+Per row:
+
+- AG3-1: no box without a recommendation (T5b; live `yeni@` «no box»; Şamaxı Bağı after a switch «no box», `?q=` kept).
+- AG3-2 .. AG3-4: live 1280 box 520×44 (46 while × shows), border `rgb(226,232,240)`, r 10px, pad 0 12px, gap 8px, mb
+  12px; icon `lucide-search` 16×16 `rgb(148,163,184)`; input 470×42, 13.5px `rgb(15,23,42)`, no border; 390 box 362 wide
+  (prototype the same).
+- AG3-5, AG3-10, AG3-11: T1; live «zzz» → no card and «Uyğun tövsiyə tapılmadı.» 13px `rgb(100,116,139)` pad 14px 2px;
+  « » every card, no ×; « aq » trimmed.
+- AG3-6: × 44×44 18px `rgb(100,116,139)` pointer only with a non-blank text (T1, live S box).
+- AG3-7, AG3-8, AG3-9: T4; live Escape keeps «AQ-00», Tab input → ×, then the first card button; a double click on × →
+  value '', focus in the input, `?q` gone (deliberate a11y difference: the prototype drops the focus).
+- AG3-12: the head stays «Açıq: N», «1 gecikmiş» under «zzz» (T1, live Q head).
+- AG3-13: T5; live `?q=` survives the Şamaxı Bağı and «Bütün bağlar» switches and «back»; a fresh nav visit starts empty.
+- AG3-15 .. AG3-18, AG3-20, AG3-21: T2, T3; live mock: «adi» 4, «Alma» 9, «çiləmə» 6, «Elçin» 2 (closer / author),
+  «Bütün bağlar» «Quba» 10, «Şamaxı» 0 (no Şamaxı card); «tamamlandı», «gözləyir», «Sİ-0», «2026-1», «yazdı» 0. Real
+  backend: rows without the structured keys (AG3-21 api-need, BR-129) match by text, status word and where line only.
+- AG3-22 .. AG3-24: live feed card r 14px, border `rgb(226,232,240)`, mt 18px; head pad 13px 18px 14px/600 gap 8,
+  border-bottom `rgb(241,245,249)`, eye 15×15 `rgb(37,99,235)`, sub 12px/500 `rgb(100,116,139)`; row pad 10px 18px,
+  border-top `rgb(248,250,252)`, line 11.5px `rgb(148,163,184)` tnum, result 12.5px `rgb(51,65,85)` lh 18.75px mt 3px;
+  «23.10.2026 · Sİ-032 · Alma bağı · 2-ci kvartal» «Tələlərdə 3 kəpənək, hədd altı».
+- AG3-25, AG3-28, AG3-29, AG3-26: T6, T7; live I: pending Sİ-916 and cancelled Sİ-917 absent, «—» for Sİ-913 / Sİ-914,
+  8 rows, under «Bütün bağlar» Sİ-930 of Şamaxı Bağı («Üzüm bağı · 1-ci parsel») in its day's place.
+- AG3-27: api-need AN-363 (requests per type × status in the live logs, all 200).
+- AG3-30: T8; live aqronom, baxis, menecer, teskilat: feed and search work; muhasib and operator do not open the page
+  (AG1 route rule). A failed read hides the card only (T8).
+- Real backend (`-backend.txt`): `GET /v1/task-types` 200, `GET /v1/work-entries?…taskTypeId…&status=COMPLETED|PARTIAL
+&limit=8` 200 with 0 rows (the demo orchard has no completed observation): no feed card, as AG3-22; search on the two
+  rows works, no contract or Zod error. Feed rows on the real backend: not verified (no data, no writes allowed).

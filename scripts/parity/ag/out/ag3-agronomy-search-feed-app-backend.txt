@@ -1,0 +1,16 @@
+B cards: ["—","—"]
+B box 1280: {"box":{"t":"","box":"266,170 520x44","fs":"16px","fw":"400","col":"rgb(15, 23, 42)","bg":"rgb(255, 255, 255)","bd":"1px rgb(226, 232, 240)","bdb":"1px rgb(226, 232, 240)","r":"10px","pad":"0px 12px","mt":"0px","mb":"12px","gap":"8px","lh":"normal","cur":"auto","tnum":"normal"},"icon":{"t":"","box":"279,184 16x16","fs":"16px","fw":"400","col":"rgb(148, 163, 184)","bg":"rgba(0, 0, 0, 0)","bd":"0px rgb(148, 163, 184)","bdb":"0px rgb(148, 163, 184)","r":"0px","pad":"0px","mt":"0px","mb":"0px","gap":"normal","lh":"normal","cur":"auto","tnum":"normal","cls":"lucide lucide-search size-4 shrink-0 text-subtle"},"input":{"t":"","box":"303,171 470x42","fs":"13.5px","fw":"400","col":"rgb(15, 23, 42)","bg":"rgba(0, 0, 0, 0)","bd":"0px rgb(15, 23, 42)","bdb":"0px rgb(15, 23, 42)","r":"0px","pad":"0px","mt":"0px","mb":"0px","gap":"normal","lh":"normal","cur":"text","tnum":"normal","value":"","placeholder":"Tövsiyə axtar: AQ-№, hədəf, preparat, kvartal, status…","border":"solid"},"x":null,"none":null}
+B Q «AQ»: ["—"]
+B Q «açıq»: ["—"]
+B Q «AÇIQ»: ["—"]
+B Q «kvartal»: ["—"]
+B Q «Aqronom»: ["—"]
+B Q «zzz»: []
+B Q «   »: ["—","—"]
+B feed 1280: null
+B box 390: {"box":{"t":"","box":"14,232 362x44","fs":"16px","fw":"400","col":"rgb(15, 23, 42)","bg":"rgb(255, 255, 255)","bd":"1px rgb(226, 232, 240)","bdb":"1px rgb(226, 232, 240)","r":"10px","pad":"0px 12px","mt":"0px","mb":"12px","gap":"8px","lh":"normal","cur":"auto","tnum":"normal"},"icon":{"t":"","box":"27,246 16x16","fs":"16px","fw":"400","col":"rgb(148, 163, 184)","bg":"rgba(0, 0, 0, 0)","bd":"0px rgb(148, 163, 184)","bdb":"0px rgb(148, 163, 184)","r":"0px","pad":"0px","mt":"0px","mb":"0px","gap":"normal","lh":"normal","cur":"auto","tnum":"normal","cls":"lucide lucide-search size-4 shrink-0 text-subtle"},"input":{"t":"","box":"51,233 312x42","fs":"13.5px","fw":"400","col":"rgb(15, 23, 42)","bg":"rgba(0, 0, 0, 0)","bd":"0px rgb(15, 23, 42)","bdb":"0px rgb(15, 23, 42)","r":"0px","pad":"0px","mt":"0px","mb":"0px","gap":"normal","lh":"normal","cur":"text","tnum":"normal","value":"","placeholder":"Tövsiyə axtar: AQ-№, hədəf, preparat, kvartal, status…","border":"solid"},"x":null,"none":null}
+B feed 390: null
+Q feed requests: ["200 /v1/task-types?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=100 n=10","200 /v1/task-types?farmId=014d4396-037e-499c-b91e-5e6270d42d20&page=1&limit=100 n=10","200 /v1/work-entries?farmId=014d4396-037e-499c-b91e-5e6270d42d20&taskTypeId=6ff4f851-1779-4b53-9ac3-4f4be7c2dd90&status=COMPLETED&page=1&limit=8 n=0","200 /v1/work-entries?farmId=014d4396-037e-499c-b91e-5e6270d42d20&taskTypeId=6ff4f851-1779-4b53-9ac3-4f4be7c2dd90&status=PARTIAL&page=1&limit=8 n=0"]
+Q other failures: ["422 POST /v1/auth/refresh VALIDATION","422 GET /v1/balances/summary VALIDATION"]
+Q contract: []
+Q parse: []

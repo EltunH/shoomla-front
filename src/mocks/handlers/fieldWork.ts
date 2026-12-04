@@ -1646,6 +1646,8 @@ export const fieldWorkHandlers = [
         .filter((item) => scope.includes(item.farmId))
         .filter((item) => (!from || item.businessDate >= from) && (!to || item.businessDate <= to))
         .filter((item) => !parcelId || item.parcelId === parcelId)
+        // `taskTypeId` (work-entry-list-query.dto.ts): the agronomy feed reads one observation type at a time (AG3).
+        .filter((item) => !query.get('taskTypeId') || item.taskTypeId === query.get('taskTypeId'))
         .filter((item) => !query.get('status') || item.status === query.get('status'))
         .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
         .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)

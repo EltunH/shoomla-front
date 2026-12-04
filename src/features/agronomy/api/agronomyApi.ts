@@ -1,5 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
-import { apiPage, apiPageWith, signalOption } from '@/shared/api';
+import { taskTypeSchema, workEntrySchema, type WorkEntry } from '@/features/field-work';
+import { apiAllPages, apiPage, apiPageWith, signalOption } from '@/shared/api';
 import { agroTaskMetaSchema, agroTaskSchema, type AgroTask } from '../schemas';
 
 /** The backend's page maximum (`limit` ≤ 100): the screen shows every recommendation, the prototype has no pager. */
@@ -9,6 +10,7 @@ export const agronomyKeys = {
   all: ['agronomy'] as const,
   // The farm is part of the key: a header switch reads the other orchard.
   list: (farmId: string) => [...agronomyKeys.all, farmId, 'list'] as const,
+  feed: (farmId: string) => [...agronomyKeys.all, farmId, 'feed'] as const,
 };
 
 /** One orchard's recommendations and its counts; `lateCount` null while the backend does not send it (BR-127). */
@@ -41,7 +43,32 @@ async function list(farmId: string, signal?: AbortSignal): Promise<AgronomyList>
   }
 }
 
-export const agronomyApi = { list };
+/** The feed's rows (P:11874). */
+const FEED_SIZE = 8;
+
+/**
+ * One orchard's observation lines that have a result: an observation is a task type without a unit (the backend's own
+ * rule, work-entry.repo.ts:480). The journal has no observation filter and takes one `status` (AN-363), so one read per
+ * observation type and per status COMPLETED / PARTIAL, each the newest `FEED_SIZE` (backend order: newest day first).
+ */
+async function feed(farmId: string, signal?: AbortSignal): Promise<WorkEntry[]> {
+  const types = await apiAllPages('/task-types', taskTypeSchema, { farmId }, signal);
+  const pages = await Promise.all(
+    types
+      .filter((type) => type.unitId === null)
+      .flatMap((type) =>
+        (['COMPLETED', 'PARTIAL'] as const).map((status) =>
+          apiPage('/work-entries', workEntrySchema, {
+            query: { farmId, taskTypeId: type.id, status, page: 1, limit: FEED_SIZE },
+            ...signalOption(signal),
+          }),
+        ),
+      ),
+  );
+  return pages.flatMap((page) => page.items).map((row) => ({ ...row, farmId }));
+}
+
+export const agronomyApi = { list, feed };
 
 /** Late first, then open / in work, then executed / closed (P:11848); the row's own `status` while the backend has no `state`. */
 const rankOf = (task: AgroTask) => {
@@ -90,5 +117,30 @@ export function useAgronomyLists(farmIds: readonly string[]) {
             : null,
       };
     },
+  });
+}
+
+/** Newest day first (the journal's order, owner Q695 a), then the higher number: the later written. */
+const byFeedOrder = (a: WorkEntry, b: WorkEntry) =>
+  b.businessDate.localeCompare(a.businessDate) ||
+  b.docNo.localeCompare(a.docNo, 'az', { numeric: true });
+
+/**
+ * «Müşahidə lenti» (P:11873-11876, map §10): the observation lines of the orchards on screen, merged, the first eight.
+ * `rows` null while loading or when a read failed (the card hides; the page stays).
+ */
+export function useObservationFeed(farmIds: readonly string[]) {
+  return useQueries({
+    queries: farmIds.map((farmId) => ({
+      queryKey: agronomyKeys.feed(farmId),
+      queryFn: ({ signal }: { signal: AbortSignal }) => agronomyApi.feed(farmId, signal),
+    })),
+    combine: (results) =>
+      results.every((result) => result.data)
+        ? results
+            .flatMap((result) => result.data ?? [])
+            .sort(byFeedOrder)
+            .slice(0, FEED_SIZE)
+        : null,
   });
 }

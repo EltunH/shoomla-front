@@ -1076,7 +1076,8 @@ card open and fixed, MX-2 refuted and left; full vitest 287 files / 4620 tests p
 - AG2 cards (chips, meta, structured lines, late line, text, links, fact, result, evaluation block, buttons, closed
   line, order). Status: built 2026-12-04, group gate pending (the `chore(budget): … AG2` commit and the
   `feat(agronomy): AG2 …` commit after it)
-- AG3 search and the observation feed. Status: pending
+- AG3 search and the observation feed. Status: built 2026-12-04, group gate pending (`64e7fc3d` budget and the
+  `feat(agronomy): AG3 …` commit after it)
 - AG4 «Yeni tövsiyə» fields. Status: pending
 - AG5 validation, save, «Görülüb». Status: pending
 - AG6 «İş qeydinə çevir» and evaluation. Status: pending

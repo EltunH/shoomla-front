@@ -1,11 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { Check, ClipboardList } from 'lucide-react';
+import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { allParcelsQueryOptions, useParcelLabel, useProductName } from '@/features/land';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatUpTo } from '@/shared/lib/format';
+import { nameKey } from '@/shared/lib/nameKeys';
 import { Button } from '@/shared/ui';
 import type { AgroTask, DoseUnit } from '../schemas';
+import { useParcelPlace } from './useParcelPlace';
 
 // Prototype colours as measured (ag2-agronomy-cards-proto-1280 / -390; map §5 «Card», P:11822, P:11833).
 const PRIORITY_TONE = {
@@ -25,7 +26,16 @@ const ACTION = 'min-h-11 gap-1.5 rounded-lg px-[14px] py-0 text-[12.5px]';
 const LINE = 'leading-[normal]';
 const GREEN_ACTION = 'border-brand-200 bg-brand-50 font-bold text-brand-700';
 
-type Props = { task: AgroTask; farmName: string; canExecute: boolean; canEvaluate: boolean };
+type Props = {
+  task: AgroTask;
+  farmName: string;
+  canExecute: boolean;
+  canEvaluate: boolean;
+  /** The trimmed, folded search text; '' shows the card. */
+  query: string;
+  /** Whether the card holds the query (the view's no-hit line). */
+  onMatch: (id: string, hit: boolean) => void;
+};
 
 /** Milli units with up to two decimals and the unit («1 L», «400 ml/100L»). */
 const milli = (value: number, unit: string) => `${formatUpTo(value / 1000, 2)} ${unit}`;
@@ -36,14 +46,9 @@ const milli = (value: number, unit: string) => `${formatUpTo(value / 1000, 2)} $
  * the closed line. Every value comes from the row; a key the backend does not send yet shows «—» or nothing (BR-127 ..
  * BR-133). The buttons' actions come with AG5 («Görülüb») and AG6 (the others).
  */
-export function AgronomyCard({ task, farmName, canExecute, canEvaluate }: Props) {
+export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, onMatch }: Props) {
   const { t } = useTranslation();
-  const parcelLabel = useParcelLabel(task.farmId);
-  const productName = useProductName(task.farmId);
-  // Every parcel of the orchard (both statuses: an archived kvartal keeps its name on an old card).
-  const { queryKey, queryFn } = allParcelsQueryOptions(task.farmId, 'ACTIVE');
-  const parcels = useQuery({ queryKey, queryFn, enabled: task.parcelId !== null });
-  const parcel = parcels.data?.find((item) => item.id === task.parcelId);
+  const place = useParcelPlace(task.farmId, task.parcelId);
 
   // The real backend has `status` only (BR-128): OPEN / DONE name the same chip.
   const state = task.state ?? task.status;
@@ -57,18 +62,47 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate }: Props)
 
   const where = [
     farmName,
-    task.parcelId === null
-      ? null
-      : parcel
-        ? t('agronomy.card.place', {
-            product: productName(parcel.productId, parcel.productName),
-            label: parcelLabel(parcel),
-          })
-        : '—',
+    place,
     (task.varieties ?? []).map((item) => item.name).join(', ') || null,
   ]
     .filter(Boolean)
     .join(' · ');
+  const materialsText = materials
+    .map((line) =>
+      line.dose !== null && line.dose > 0
+        ? `${line.name} ${formatUpTo(line.dose, 2)} ${doseUnit(line.doseUnit)}`
+        : line.name,
+    )
+    .join(' + ');
+  const methodText = task.method ? t(`agronomy.method.${task.method}`) : '';
+  const dueText = task.dueDate ? formatDate(task.dueDate) : '';
+  // P:11847 (map §5 «match»): the words the card shows, without the linked work, the fact and the result; the author,
+  // the closer and the close note too (owner Q692 a).
+  const hit =
+    query === '' ||
+    nameKey(
+      [
+        task.docNo,
+        task.target,
+        task.text,
+        materialsText,
+        methodText,
+        t(`agronomy.priority.${task.priority}`),
+        t(`agronomy.state.${state}`),
+        where,
+        task.authorName,
+        task.doneByName,
+        task.doneNote,
+        formatDate(task.taskDate),
+        dueText,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    ).includes(query);
+  // Before paint: the view's no-hit line never flashes.
+  useLayoutEffect(() => {
+    onMatch(task.id, hit);
+  }, [onMatch, task.id, hit]);
   const linkText = links
     .map((link) =>
       t('agronomy.card.link', {
@@ -110,6 +144,7 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate }: Props)
   const executable = (state === 'OPEN' || state === 'IN_WORK') && canExecute;
   const evaluable = state === 'EXECUTED' && !evaluation && canEvaluate;
   const dueDays = task.evaluationDueDays ?? 0;
+  if (!hit) return null;
 
   return (
     // P:11859: the card has no click; executed and closed ones are dimmed.
@@ -144,21 +179,14 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate }: Props)
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] leading-normal text-ink-2">
             <span>
               <b className="font-semibold text-muted">{t('agronomy.card.materials')}</b>{' '}
-              {materials
-                .map((line) =>
-                  line.dose !== null && line.dose > 0
-                    ? `${line.name} ${formatUpTo(line.dose, 2)} ${doseUnit(line.doseUnit)}`
-                    : line.name,
-                )
-                .join(' + ')}
+              {materialsText}
             </span>
             <span>
               <b className="font-semibold text-muted">{t('agronomy.card.method')}</b>{' '}
-              {task.method ? t(`agronomy.method.${task.method}`) : '—'}
+              {methodText || '—'}
             </span>
             <span>
-              <b className="font-semibold text-muted">{t('agronomy.card.due')}</b>{' '}
-              {task.dueDate ? formatDate(task.dueDate) : '—'}
+              <b className="font-semibold text-muted">{t('agronomy.card.due')}</b> {dueText || '—'}
             </span>
           </div>
         </>

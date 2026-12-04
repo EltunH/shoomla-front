@@ -5667,6 +5667,15 @@
       "text": "The agronomist walks the field and writes what must be done — the orchard head carries it out from here."
     },
     "footer": "The agronomist writes recommendations and reads the observation feed; carrying them out («Turn into a work entry» / «Done») is the orchard head's.",
+    "search": {
+      "placeholder": "Search recommendations: AQ-№, target, product, block, status…",
+      "clear": "Clear the search",
+      "none": "No matching recommendation."
+    },
+    "feed": {
+      "title": "Observation feed",
+      "sub": "— the latest results of scouting work"
+    },
     "priority": {
       "NORMAL": "normal",
       "IMPORTANT": "important",

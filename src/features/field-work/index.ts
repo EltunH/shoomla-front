@@ -16,7 +16,7 @@ export {
   toRowRanges,
   toScaled,
 } from './format';
-export { employeeSchema, isDecimal } from './schemas';
+export { employeeSchema, isDecimal, taskTypeSchema, workEntrySchema } from './schemas';
 export { factText } from './fact';
 export { needsWaterFact, WATER_HOURS_MAX_MILLI } from './water';
 export type {
