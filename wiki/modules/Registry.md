@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -473,6 +473,27 @@ e84fbe6c..a77b4b91`; budget raises in their own commits (`0bbc64b8`, `5d779ca9`,
   round 2 (23:46-00:11, worker-deep per `progress.md`; the report header says worker-medium) pass, 0 bug / 0 risk
   (`a77b4b91`). Open nits: G-7 (`sectionGapCm` named on a parcel without sections shows nothing), G-8, G-9, G-12 (a
   6 018-row Günəmuzd write waits about 90 s on the paged list refresh before its toast), G-13 (ref drift FX5b-3).
+
+## Gate nits closed (group NT / NTF, 2026-12-04)
+
+Inventory `docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt-group.md` (Result: pass, 0 bug / 0
+risk / 4 nit, all four fixed in NTF).
+
+- Variety import, off product (NT-6, NT2 `0cdcf0de`, BF1x G-9): a row naming a switched-off product is still refused
+  (backend rule, BR-101) but now reads az «məhsul «{{value}}» deaktivdir», en «product «{{value}}» is switched off»
+  (`registry.varietyImport.errors.PRODUCT_OFF`, `VarietyImportDialog.tsx`), not «naməlum məhsul». Owner Q702 Default a
+  ([[Open Questions]]). Real backend: `POST /v1/imports/varieties` 404, not reachable.
+- Catalogue import toast (NT-9, NT2 `0cdcf0de`, FX5 G-12): `CatalogImportDialog.tsx` starts the list invalidations
+  without awaiting them; the toast and the close follow the write's answer (live 335 / 363 ms with the list read held
+  4.4 s, 1280 / 390).
+- Task norm bound (NT-27, BF1x G-10): api-need AN-368 / BR-139; no frontend maximum until the backend states it.
+- Settings note (NT-34, NTF `79039938`, gate NT G-1): Reyestr › Tənzimləmələr shows the owner's settings-only text
+  (Q468 a) in the [[Callout]] `readOnly` frame for a non-writer (`SettingsView.tsx`), as the P:286 banner (984×35 /
+  362×50). The Müştərilər / Məhsullar banners use the same tone since NT-10 (`381c46c7`).
+- Docs (NT3 `16e92b05`): stale texts of the BF / BF1x / FX5 inventories fixed (NT-12 .. NT-22); NT-32 (bf1c S-7 limit
+  120, not 90) in `0cdcf0de`.
+- Seen, not fixed (`nt-gate-nits.md` «NTF build»): at 390 the Reyestr banners sit under the «Bölmə» picker; the
+  prototype lists the banner first.
 
 ## Import and export (group IM, 2026-11-17)
 

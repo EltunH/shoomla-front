@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
@@ -715,3 +715,22 @@ built on Default); gate `docs/inventory/gates/fx5-group.md` (round 2 pass). Comm
 - Open nits: G-7 (a refusal naming `sectionGapCm` on a parcel without sections jumps to step 3 and shows nothing: the
   gap input exists only in the sections branch, `StepSections.tsx:131-146`); G-9 (the mock `/parcels/preview` answer
   for a 1e12 m row spacing fails the app's contract check in the console; the save itself works).
+
+## Gate nits closed (group NT / NTF, 2026-12-04)
+
+Inventory `docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt-group.md` (Result: pass).
+
+- FX5 G-7 = NT-7 (NT2 `0cdcf0de`): `wizardErrorOf(error, hasSections)` (`wizardErrors.ts`); a `sectionGapCm` refusal on
+  a parcel without sections gets the step 3 callout with the Q656 text (`ParcelWizard.tsx:159` passes
+  `form.getValues('hasSections')`). Real backend not run (needs a refused save).
+- FX5 G-9 = NT-8 (NT2 `0cdcf0de`): the mock `POST /v1/parcels/preview` refuses a non-safe-integer answer with 422
+  VALIDATION (`src/mocks/handlers/land.ts`); the wizard shows «—» and lets the user go on, as for any failed read
+  (`ParcelWizard.tsx:72`, BR-08). Real backend: route 404 (BR-08 pending).
+- Refusal / close timing (NT-36, NTF `79039938`, gate NT G-3): `useUpdateParcelMutation` (`useParcelMutations.ts`)
+  awaits only the parcel's own detail; the other refreshes (farm land, org, materials, `['plantings', farmId]` with the
+  full `GET /v1/varieties`) start without being awaited. Live with the varieties read held 4 s: refusal text 143 / 179
+  ms, drawer closed 215 / 244 ms (1280 / 390); was about 4.5 s. Other readers checked: `ArchivedParcels.tsx:23-27`,
+  `DeleteParcelDialog.tsx:70-80`. Tests `ntfGateNits.test.tsx` NT-36 (2) + guard; `land.test.tsx` RB-11 now holds the
+  PATCH with `holdRequests`.
+- The Bağlar & Torpaq and kvartal detail view-only banners use the [[Callout]] `readOnly` tone (NT-10,
+  `381c46c7`).

@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [module, field-work, attendance]
 ---
 # Field Work
@@ -784,3 +784,12 @@ Inventory `docs/inventory/drafts/fx5b-import-amount-caps.md` (owner Q654 a); gat
   the shared `importCapKey` (`src/shared/lib/importCaps.ts`, see [[ImportModal]] «Import caps»). The mock journal route
   holds the 400 body cap (`src/mocks/handlers/fieldWork.ts`). Gate round 2: a 267 734-byte paste is sent and its 400
   reads the too-large text; a small paste 200.
+
+## Journal import toast timing (NT-37, group NT / NTF, 2026-12-04)
+
+Gate `docs/inventory/gates/nt-group.md` G-3 (journal part), inventory `docs/inventory/drafts/nt-gate-nits.md` «NTF build».
+NTF `79039938`: the journal import's `onSuccess: invalidate` (`useFieldWorkMutations.ts`) held the toast and the close
+until every field-work refresh ended; now the toast and the close follow the write's answer. Live with
+`GET /v1/work-entries` held 4 s: toast 126 / 84 ms, closed 465 / 920 ms (1280 / 390). Test `ntfGateNits.test.tsx`
+NT-37; `fieldWorkImportIm4.test.tsx` green in the full run. The Sahə işləri view-only banner uses the [[Callout]]
+`readOnly` tone (NT-10, `381c46c7`).

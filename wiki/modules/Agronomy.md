@@ -148,7 +148,9 @@ and M) is not sent yet: the backend-developer read is pending (`task_plan.md` «
 - **G-5**: mock journal order of one save (target row before «tövsiyə»; repeat: hədəf, nəticə, tövsiyə) differs from the
   prototype; BR-137 / BR-138.
 - **G-6**: empty block 4 px shorter (141 / 159 vs 145 / 163); the read-only banner matches P:285-287 only through an
-  override of the shared `Callout` in `AgronomyView.tsx:73` (shared tone in the nits backlog).
+  override of the shared `Callout` in `AgronomyView.tsx:73` (shared tone in the nits backlog). Closed 2026-12-04: NT-10
+  `381c46c7` added the shared [[Callout]] `readOnly` tone and dropped the Aqronomluq override (gate
+  `docs/inventory/gates/nt-group.md` «Holds»: all ten banners 984×35 / 362×50).
 - **G-8**: fact numbers in the app's az format («2,5») where the prototype prints the raw number («1.84»).
 - Also kept: G-4 (T3b sound but never red), G-9 (= Q688).
 

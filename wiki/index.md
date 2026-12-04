@@ -10,7 +10,20 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-04): group AG (Agronomy, `/agronomy`) built and closed — AG1 .. AG6 (`542a062b`, `d1cf783d`,
+**Latest (2026-12-04): group NT (open gate nits of BF / BF1x / FX5 / DS / AG) closed — NT3 docs `16e92b05`, NT1
+`381c46c7`, NT2 `0cdcf0de`; gate `docs/inventory/gates/nt-group.md` round 1 pass (0 bug / 0 risk / 4 nit), the four nits
+fixed in NTF `79039938` (budget `981ce572`).** Shared [[Callout]] `readOnly` tone on every view-only banner (now also
+Reyestr › Tənzimləmələr and `/alerts`); [[Finance]] supplier button «Yadda saxla» (Q639 a); kvartal wizard refusal and
+the catalogue / journal / stock import toasts no longer wait for list refetches ([[Orchards and Land]], [[Registry]],
+[[Field Work]], [[Materials and Stock]]). New owner questions Q702 (built a) and Q703 (branch → `main`, Default b) in
+[[Open Questions]]. Backlog audit `docs/process/BACKLOG-2026-12-04.md`; TX0 map `98827076` ([[Machinery Logic]],
+[[Machinery Fuel Logic]]). Push of NT / NTF was running at ingest time (result not seen by the ingest).
+NEXT: group TX (Texnika) in the group run order: inventories TX1 .. TX8 (running at ingest time, per the orchestrator),
+then ONE question file `docs/questions/tx.md`, then build TX1 .. TX8, then one group gate, push, wiki ingest. Super
+Admin last, not started (`task_plan.md` «Phase SA»). Owner answers still open: Q688 / Q701 (AG), Q678 / Q679 / Q685
+(Audit), Q702 / Q703. Details in [[log]] 2026-12-04 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-04): group AG (Agronomy, `/agronomy`) built and closed — AG1 .. AG6 (`542a062b`, `d1cf783d`,
 `153d42b4`, `0e7f51b1`, `9531cb52`, `d266ed50`), gate `docs/inventory/gates/ag-group.md` round 1 fail 1 bug / 1 risk /
 6 nit / 1 q, fixes `60755611` (G-1 «Bütün bağlar» view only, G-2 picks folded into `text` on the real backend, G-7),
 round 2 fail R2-1 / R2-2, closeout `0aacb2f6` `Result: closed`; backend document 2 Part M Agronomy written `2814eb61`.**

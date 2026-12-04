@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [log]
 ---
 # Log
@@ -1961,3 +1961,30 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - New AN-354 .. AN-367, BR-126 .. BR-138; question Q701. Pages: [[Agronomy]] (new), [[Module Status]], [[API Needs]],
   [[Open Questions]], [[index]]. NEXT: backend-developer read of document 2 Parts L + M, then the BF / BF1x / FX5 / DS
   gate nits as a small gated group; Super Admin last.
+
+## [2026-12-04] build | group NT (open gate nits of BF / BF1x / FX5 / DS / AG) + NTF, backlog audit, TX0 map
+
+- Inventory `docs/inventory/drafts/nt-gate-nits.md` NT-1 .. NT-33 (later NT-34 .. NT-38): 22 fix (11 code, 11 docs),
+  5 already fixed, 2 owner (Q647, Q657), 1 api-need, 1 n-a (its «Count»). Slices: NT3 docs `16e92b05` (NT-12 ..
+  NT-22); NT1 `381c46c7` (built NT-2 «Yadda saxla», NT-3 archived notice, NT-10 [[Callout]] `readOnly` tone on the ten
+  view-only banners; n-a with measurements NT-1, NT-4, NT-5, NT-11; tests red 12 / green 35); NT2 `0cdcf0de` (NT-6 off
+  product text → new Q702 Default a, NT-7 `sectionGap` step 3, NT-8 mock preview 422, NT-9 catalogue import toast,
+  NT-32 / NT-33 texts, NT-27 → AN-368 / BR-139; 5 tests, full vitest 300 files / 4 736 passed).
+- e2e before the gate 42 / 42 (`scripts/parity/nt/out/e2e-pre-gate.txt`). Gate `docs/inventory/gates/nt-group.md`
+  round 1 (one worker-medium checker, about 15 min) `ad51f37d`: **pass**, 0 bug / 0 risk / 4 nit (G-1 Settings note in
+  the old frame, G-2 `/alerts` without the viewer banner, G-3 kvartal wizard refusal / close and the journal / stock
+  imports waited for every refetch, G-4 docs).
+- NTF `79039938` (budget `981ce572`, app 764.4 → 764.6 KB): NT-34 .. NT-38 + G-4, tests `ntfGateNits.test.tsx` 10 (7
+  red first), full vitest 4 745 passed / 1 failed (`land.test.tsx` RB-11, fixed with `holdRequests`, green in
+  `scripts/parity/nt/out/ntf-green.txt`). Real backend run `ntf-real.txt`: no write sent.
+- Backlog audit `docs/process/BACKLOG-2026-12-04.md` (55 rows: 32 done-but-marked-open, 7 superseded, 6 blocked, 8 open,
+  2 not verified, per repo `progress.md`); plan statuses `0aa21247`; DOC2 R-9 / R-24 `c3d6045f`; Q701 .. Q703 filed
+  `db41eb25`. New owner question Q703 (branch → `main`, Default b stay).
+- TX0 map `98827076`: [[Machinery Logic]] and [[Machinery Fuel Logic]] (group TX, Texnika); proposed slices TX1 .. TX8
+  and 13 proposed questions TX-Q1 .. Q13 (repo `progress.md`). The probe wrote on the real demo farm (machine «TX0
+  MTZ-82», one service, tank «TX0 çən 2026-12-04», fuel moves YN-001 .. YN-005).
+- Pages: [[Callout]], [[Finance]] (stale «Təchizatçını yaz» line fixed), [[Registry]], [[Alerts]], [[Orchards and Land]],
+  [[Field Work]], [[Materials and Stock]], [[Agronomy]], [[Open Questions]] (Q639 row, Q702, Q703), [[index]].
+- Push of NT / NTF: running at ingest time, result not seen by the ingest.
+- NEXT: group TX (Texnika): inventories TX1 .. TX8, one question file `docs/questions/tx.md`, build, one group gate;
+  Super Admin last, not started.

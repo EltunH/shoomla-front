@@ -274,7 +274,7 @@ built at its «Default». Note Q648: Default a, Tövsiyəm b.
 | Q636 | Alert list paging | a: pages of 20 | a | [[Alerts]] |
 | Q637 | Material import «Vahid» / «Doza vahidi» text | a: an active unit of the farm, else XƏTA; four dose units | a | [[Registry]] |
 | Q638 | Material import «PHI (gün)» column not auto-mapped | a: the app recognises it | a | [[Registry]] |
-| Q639 | Where the supplier of a party-less credit tara purchase is written later | a: once, in the Sərmayə record detail, Sahib / Mühasib | a (button «Təchizatçını yaz») | [[Finance]] |
+| Q639 | Where the supplier of a party-less credit tara purchase is written later | a: once, in the Sərmayə record detail, Sahib / Mühasib | a (button «Yadda saxla» since NT-2 `381c46c7`, 2026-12-04; was «Təchizatçını yaz») | [[Finance]] |
 | Q646 | Kassa «son ödəniş» is really the last movement date | a: text «son hərəkət {tarix}» | a (FX5d `040902e7`, 2026-12-02; was c, the prototype text) | [[Finance]] |
 | Q647 | Supplier write on a party-less record of an archived farm | a: allowed (settlement write) | a | [[Finance]] |
 | Q648 | Show the party-less credit debt in Kassa «Verəcək — kənar» | a: not shown (Q631 a); Tövsiyəm b: a «Təchizatçısız» row without «Ödə», in the total | a | [[Finance]] |
@@ -380,3 +380,14 @@ a, Tövsiyəm b), text, evaluation, modal close, search scope, «Bütün bağlar
 URL, drugs after an orchard switch, dose check, «Başqa» target, «Təkrar» note; Q701 the structured fields folded into
 `text` on the real backend. Q688 is gate G-9: blank «Cavab:» = «Tövsiyəm» b ≠ built a, so a fix slice follows if b
 stands (`docs/questions/ag.md:9`, `ag-group.closeout.md`).
+
+### Q702, Q703 - group NT and the backlog audit, open on 2026-12-04
+
+Both in `MORNING_QUESTIONS.md` (Q702 :4706, Q703 :4721; filed in commit `db41eb25`); «Cavab:» empty, built at Default.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q702 | Sortlar import: a variety of a switched-off product. The prototype accepts it as «YENİ» (P:9512, no `regOff` check); the real backend refuses an inactive product (`catalogue-check.service.ts:47-62`); the pickers hide it (P:7956-7959) | a: refuse, with the right text «məhsul «X» deaktivdir»; b: accept as the prototype (needs a BR); Tövsiyəm a | a (NT-6, NT2 `0cdcf0de`) | [[Registry]] |
+| Q703 | When `feat/finance-17i` goes to `main` (`origin/main` still at `f2a02ca5`, Materials 16h / 16i) | b: stay on the branch until Super Admin and the backend document are sent; a: open the PR now; c: owner decides; Tövsiyəm a. Merging is the owner's job | b (nothing changes) | [[index]] |
+
+Source of Q703: backlog audit `docs/process/BACKLOG-2026-12-04.md` row 55.

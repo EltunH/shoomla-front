@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -680,7 +680,7 @@ tara side: [[Materials and Stock]].
 - `1bd5b971` (budget `715edf81`): a credit («Nisyə») tara purchase written without a supplier was shown «ödənilib»
   (the mock FIFO counted it closed; the old «Built: c» of Q631 was wrong). Now its Sərmayə record is «veriləcək», party
   «—», remaining = the amount, no «Ödə». The record detail («Ətraflı bax», `ExpenseDetailDialog.tsx`) has a block
-  «TƏCHİZATÇI YAZ» (button «Təchizatçını yaz»; Q639 a named it «Yadda saxla», gate nit G-7): a pick among the farm's
+  «TƏCHİZATÇI YAZ» (button «Yadda saxla» since NT-2 `381c46c7`, Q639 a; was «Təchizatçını yaz», gate nit G-7): a pick among the farm's
   customers and suppliers, written once by `PATCH /v1/finance/events/{id}/party {farmId, updatedAt, partyId}` (BR-98,
   AN-330; `partyFix` on the detail read). Sahib and Mühasib only, not under «Bütün bağlar»; an archived farm takes it as
   a settlement write (decision 6a, Q647 a). After the write the record is an ordinary debt of that supplier (balance,
@@ -696,6 +696,13 @@ tara side: [[Materials and Stock]].
   (show the party-less debt in «Verəcək — kənar»: default a = not shown, Tövsiyəm b, built a). See [[Open Questions]].
 - Nits left: G-6 (empty search shows no «nothing found»), G-7, G-8 (archived-farm notice does not list the supplier
   write).
+- Closed 2026-12-04 in group NT (`docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt-group.md`
+  Result: pass): G-7 = NT-2 `381c46c7`, button az «Yadda saxla» / en «Save» (`finance.expenseDetail.partyFix.save`,
+  test T-6 in `bf3TaraCreditParty.test.tsx`); NT-33 `0cdcf0de` fixed the `useSetPartyMutation` comment. G-8 = NT-3
+  `381c46c7`, archived notice now ends «…, dövr kilidi və təchizatçının sonradan yazılması.» (FX3b-7 in
+  `fx3bP1Fixes.test.tsx`; revert with the write if the owner answers Q647 b). G-6 = NT-1 n-a: the prototype also shows
+  only the add row for a no-hit search (`mkSel` P:7777-7778, P:6255; `SearchSelect.tsx:91`, `:217`). The view-only
+  banner of Maliyyə uses the shared `readOnly` tone (NT-10, [[Callout]]).
 
 ## Kassa «Təchizatçısız» line (FF1, group FF, 2026-12-03)
 

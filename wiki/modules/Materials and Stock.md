@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -387,3 +387,13 @@ Default); gate `docs/inventory/gates/fx5-group.md` (round 1 risk G-4 fixed in `2
 - Material and tara purchase amount past SUMMED_AMOUNT_MAX: api-need (FX5b-15 / -16, AN-331, BR-105): openapi names no
   rule, field or cap, so the generic error stays and the owner's text «Məbləğ çox böyükdür — miqdarı və ya qiyməti
   azaldın» is not built.
+
+## Opening-stock import toast timing (NT-38, group NT / NTF, 2026-12-04)
+
+Gate `docs/inventory/gates/nt-group.md` G-3 (stock part), inventory `docs/inventory/drafts/nt-gate-nits.md` «NTF build».
+NTF `79039938`: the opening-stock import's `onSettled: refreshAfter` (`useMaterialsMutations.ts`) held the toast and
+the close until the stock reads ended; now they follow the write's answer. Live with `GET /v1/materials/stock` held
+4 s: toast 103 / 73 ms, closed 945 / 893 ms (1280 / 390). A refused write still lists its lines: the modal re-reads its
+own dry run (`ImportModal.tsx:156-160`; `contractBW8h3.test.tsx` F-11 green). Test `ntfGateNits.test.tsx` NT-38.
+NT-31 (opening-stock mock without a 400 body cap) stays n-a, as accepted in gate FX5 round 2. The Materiallar view-only
+banner uses the [[Callout]] `readOnly` tone (NT-10, `381c46c7`).

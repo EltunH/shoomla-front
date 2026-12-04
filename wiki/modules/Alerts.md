@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-04
 tags: [module, alerts, xeberdarliqlar, bell]
 ---
 # Alerts («Xəbərdarlıqlar»)
@@ -108,6 +108,20 @@ backend raises the code only for a party that owes the farm (`Shoomla Backend/..
 0`). The app prints «qalıq borc: {|balance|} (balans) — …» when `amountOpen` is 0 / null and `balance < 0`, else the
 `amountOpen` text (`src/features/alerts/alertText.ts:117-124`; test `bf2bAlertsFinance` F-6 .. F-9). Neither the mock
 nor the backend sends `balance` yet, so the branch is reached in tests only. Gate `docs/inventory/gates/ff-group.md`.
+
+## Gate nits closed (group NT / NTF, 2026-12-04)
+
+Inventory `docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt-group.md` (Result: pass).
+
+- View-only banner (NT-35, NTF `79039938`, gate NT G-2): `/alerts` shows the shell banner ([[Callout]] `readOnly`) when
+  `levelIn(access, 'alerts') === 'view' && !isArchived(access)` (`AlertsView.tsx`; app defaults `permissions.ts:28-33`:
+  Mühasib, Aqronom, Baxış view; Sahib, Menecer full), as the prototype (P:16791 `!_cwCur`, levels P:7867-7868). Live:
+  984×35 / 362×50, none for sahib@. Test `ntfGateNits.test.tsx` NT-35.
+- G-10 double reads on open = NT-4 n-a: React StrictMode remount in development only (`src/main.tsx:29`; the alert
+  queries pass the abort `signal`, `alertsApi.ts:51-54`, `:69-72`). Production build not run (code path checked).
+- G-26 `period_lock_changed` = NT-5 n-a: reachable through the users screen without a seed change
+  (`scripts/parity/nt/out/nt1-app-lock-1280.txt`).
+- G-11, G-12, G-14, G-21, G-25 (inventory texts) = NT3 docs `16e92b05` (NT-15 .. NT-19).
 
 ## Open
 
