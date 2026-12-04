@@ -219,6 +219,13 @@ export function readerJournal(request: Request): { error: Response } | { rows: O
       return entityId === null || row.sourceEntityId === entityId;
     })
     .filter((row) => rejected === null || (row.errorCode !== null) === (rejected === 'true'))
+    // BR-125: a reader without money read on the row's farm gets no amounts (LGF2-3); the search, the count and the
+    // file see the row as this reader gets it (gate LGF + MX R2-1, R2-2).
+    .map((row) =>
+      toggleOnRequest(request, 'finance.SEE_MONEY', row.farmId === null ? undefined : [row.farmId])
+        ? row
+        : { ...row, diff: withoutMoney(row.sourceModule, row.diff) },
+    )
     .filter(matcher(params))
     // Before the page cut, as the backend request words it.
     .sort(order(params.get('sort') as SortKey | null, params.get('dir')));
@@ -240,17 +247,8 @@ export const auditHandlers = [
     // BR-119: every row the reader may see, no filter and no window, capped like `total`.
     const all = user ? auditRows().filter(readableBy(user)).length : 0;
     return HttpResponse.json({
-      data: rows.slice(start, start + limit).map(({ orgId: _orgId, ...row }) => ({
-        ...row,
-        // BR-125: a reader without money read on the row's farm gets no amounts (LGF2-3).
-        diff: toggleOnRequest(
-          request,
-          'finance.SEE_MONEY',
-          row.farmId === null ? undefined : [row.farmId],
-        )
-          ? row.diff
-          : withoutMoney(row.sourceModule, row.diff),
-      })),
+      // The money mask is applied in `readerJournal`.
+      data: rows.slice(start, start + limit).map(({ orgId: _orgId, ...row }) => row),
       meta: {
         requestId: `mock-${crypto.randomUUID()}`,
         page,

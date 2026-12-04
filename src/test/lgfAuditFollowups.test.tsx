@@ -420,6 +420,76 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
       (await journal(SAHIB)).find((row) => row.sourceEntityId === 'lgf-ev-1')!.diff,
     ).toHaveLength(3);
   });
+
+  /** A finance row on f1 with a money part, then the Mühasib's money read turned off on f1 (gate R2-1, R2-2). */
+  async function hiddenAmountRow() {
+    logAudit(user(SAHIB), {
+      sourceModule: 'finance',
+      operation: 'fin_event_recorded',
+      farmId: 'f1',
+      sourceEntityId: 'lgf-ev-9',
+      diff: [
+        { field: 'kind', old: null, new: 'EXPENSE' },
+        { field: 'amount', old: null, new: 9_876_543 },
+        { field: 'lines', old: null, new: [{ parcelId: 'p-1', amount: 9_876_543 }] },
+      ],
+    });
+    const roles = (await call(SAHIB, 'GET', '/roles?farmId=f1')).body.data as unknown as {
+      role: string;
+      updatedAt: string;
+    }[];
+    const off = await call(SAHIB, 'PUT', '/roles/ACCOUNTANT/modules/finance/toggles/SEE_MONEY', {
+      farmId: 'f1',
+      on: false,
+      updatedAt: roles.find((item) => item.role === 'ACCOUNTANT')!.updatedAt,
+    });
+    expect(off.status).toBe(200);
+  }
+  const found = async (email: string, extra: string) =>
+    (await wholeJournal(email, extra)).some((row) => row.sourceEntityId === 'lgf-ev-9');
+
+  test('T11b R2-1: the mock search matches the row as the reader gets it, so a hidden amount is not found', async () => {
+    await hiddenAmountRow();
+    const MUHASIB = 'muhasib@shoomla.az';
+    // The Sahib sees the amount: found by the typed number and by the field code.
+    expect(await found(SAHIB, '&q=9876543')).toBe(true);
+    expect(await found(SAHIB, '&q=zzqq&qField=amount')).toBe(true);
+    // The Mühasib does not see it on f1: neither the number nor the field code finds the row.
+    expect(await found(MUHASIB, '&q=9876543')).toBe(false);
+    expect(await found(MUHASIB, '&q=zzqq&qField=amount')).toBe(false);
+    // The shown parts still match.
+    expect(await found(MUHASIB, '&q=zzqq&qField=kind')).toBe(true);
+    expect(await found(MUHASIB, '&q=zzqq&qValue=EXPENSE')).toBe(true);
+  });
+
+  test('T11c R2-2: the audit file and its preview agree with the list: no amount of a farm without money read', async () => {
+    await hiddenAmountRow();
+    const MUHASIB = 'muhasib@shoomla.az';
+    const query = `type=audit&from=${encodeURIComponent(FROM)}&to=${encodeURIComponent(new Date(Date.now() + 60_000).toISOString())}`;
+    const file = async (email: string, extra = '') => {
+      const response = await fetch(`${v1}/exports?${query}${extra}`, {
+        headers: { Authorization: `Bearer ${issueSession(user(email).id).accessToken}` },
+      });
+      expect(response.status).toBe(200);
+      return plain(await response.text());
+    };
+    const amount = plain(formatMoney(9_876_543));
+    expect(await file(SAHIB)).toContain(amount);
+    expect(await file(MUHASIB)).not.toContain(amount);
+    // The preview count is the list count, both with the typed hidden number.
+    const preview = async (email: string, extra: string) =>
+      (await call(email, 'GET', `/exports/preview?${query}${extra}`)).body.data as unknown as {
+        rowCount: number;
+      };
+    const list = async (email: string, extra: string) =>
+      (await call(email, 'GET', `/audit?from=${encodeURIComponent(FROM)}&limit=1${extra}`)).body
+        .meta.total;
+    expect((await preview(MUHASIB, '&q=9876543')).rowCount).toBe(await list(MUHASIB, '&q=9876543'));
+    expect((await preview(SAHIB, '&q=9876543')).rowCount).toBe(await list(SAHIB, '&q=9876543'));
+    expect((await preview(MUHASIB, '&q=9876543')).rowCount).toBeLessThan(
+      (await preview(SAHIB, '&q=9876543')).rowCount,
+    );
+  });
 });
 
 describe('LGF3 capped counts and the file cap (BR-119, BR-124)', () => {
