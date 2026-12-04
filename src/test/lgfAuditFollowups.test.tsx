@@ -123,29 +123,48 @@ function serve(rows: Row[], meta: Record<string, unknown> = {}) {
 }
 
 describe('LGF1 search words → codes (BR-123)', () => {
+  // Gate LGF + MX G-3 added the field and value words (`qField`, `qValue`): «giriş» is also «Son giriş» (lastLoginAt).
+  const none = { qField: [], qValue: [] };
   test('T1 module and operation words add their codes, any i / İ case', () => {
-    expect(searchKeys('giriş')).toEqual({ qModule: ['auth'], qOperation: ['login'] });
-    expect(searchKeys('GİRİŞ')).toEqual({ qModule: ['auth'], qOperation: ['login'] });
+    expect(searchKeys('giriş')).toEqual({
+      qModule: ['auth'],
+      qOperation: ['login'],
+      qField: ['lastLoginAt'],
+      qValue: [],
+    });
+    expect(searchKeys('GİRİŞ')).toEqual({
+      qModule: ['auth'],
+      qOperation: ['login'],
+      qField: ['lastLoginAt'],
+      qValue: [],
+    });
     expect(searchKeys('yaradıldı')).toEqual({
       qModule: [],
       qOperation: ['created', 'planned', 'transfer'],
+      ...none,
     });
-    expect(searchKeys('Reyestr')).toEqual({ qModule: ['registry'], qOperation: [] });
-    expect(searchKeys('Bağlar')).toEqual({ qModule: ['land', 'tenure'], qOperation: [] });
-    expect(searchKeys('rədd')).toEqual({ qModule: [], qOperation: ['forbidden'] });
-    expect(searchKeys('sahib')).toEqual({ qModule: [], qOperation: [] });
+    expect(searchKeys('Reyestr')).toEqual({ qModule: ['registry'], qOperation: [], ...none });
+    expect(searchKeys('Bağlar')).toEqual({ qModule: ['land', 'tenure'], qOperation: [], ...none });
+    expect(searchKeys('rədd')).toEqual({ qModule: [], qOperation: ['forbidden'], ...none });
+    expect(searchKeys('sahib')).toEqual({ qModule: [], qOperation: [], ...none });
   });
 
   test('T2 the English words count too', () => {
-    expect(searchKeys('Sign-in')).toEqual({ qModule: ['auth'], qOperation: [] });
-    expect(searchKeys('signed in')).toEqual({ qModule: [], qOperation: ['login'] });
-    expect(searchKeys('refused')).toEqual({ qModule: [], qOperation: ['forbidden'] });
+    expect(searchKeys('Sign-in')).toEqual({
+      qModule: ['auth'],
+      qOperation: [],
+      qField: ['lastLoginAt'],
+      qValue: [],
+    });
+    expect(searchKeys('signed in')).toEqual({ qModule: [], qOperation: ['login'], ...none });
+    expect(searchKeys('refused')).toEqual({ qModule: [], qOperation: ['forbidden'], ...none });
   });
 
   test('T3 a typed day, minute or month is sent as its instants in the browser zone; no such day adds none', () => {
     expect(searchKeys('03.12.2026')).toEqual({
       qModule: [],
       qOperation: [],
+      ...none,
       qFrom: instantOf('2026-12-03', 'start'),
       qTo: instantOf('2026-12-03', 'end'),
     });
@@ -158,7 +177,7 @@ describe('LGF1 search words → codes (BR-123)', () => {
       qFrom: instantOf('2026-12-01', 'start'),
       qTo: instantOf('2026-12-31', 'end'),
     });
-    expect(searchKeys('31.02.2026')).toEqual({ qModule: [], qOperation: [] });
+    expect(searchKeys('31.02.2026')).toEqual({ qModule: [], qOperation: [], ...none });
   });
 
   test('T1b the journal read carries the keys next to q (mock)', async () => {

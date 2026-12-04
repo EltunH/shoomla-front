@@ -80,7 +80,7 @@ export function changeLine(row: AuditEntry, t: TFunction, farms: Farms, fields: 
 }
 
 /** The diff fields the app has a word for; any other is shown as sent (the field catalogue, AN-352). */
-const FIELD_KEYS = [
+export const FIELD_KEYS = [
   'status',
   'note',
   'amount',

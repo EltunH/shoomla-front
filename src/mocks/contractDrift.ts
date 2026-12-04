@@ -62,13 +62,15 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the direction of the audit journal head sort (LG2, owner Q682 a): BR-120',
   },
-  ...(['qModule', 'qOperation', 'qFrom', 'qTo'] as const).map((key): ContractDrift => ({
-    op: 'GET /v1/audit',
-    key,
-    kind: 'query',
-    slice: 'pending',
-    note: 'the codes and the time range the typed search words name, sent next to `q` on the mock only (LGF1, owner Q676 a): BR-123',
-  })),
+  ...(['qModule', 'qOperation', 'qFrom', 'qTo', 'qField', 'qValue'] as const).map(
+    (key): ContractDrift => ({
+      op: 'GET /v1/audit',
+      key,
+      kind: 'query',
+      slice: 'pending',
+      note: 'the codes (module, operation, diff field, enum value) and the time range the typed search words name, sent next to `q` on the mock only (LGF1, gate LGF + MX G-3, owner Q676 a): BR-123',
+    }),
+  ),
   {
     op: 'GET /v1/audit/fields',
     kind: 'route',

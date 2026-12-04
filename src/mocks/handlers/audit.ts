@@ -77,7 +77,7 @@ function invalidFields(params: URLSearchParams) {
   check('dir', [[!['asc', 'desc'].includes(params.get('dir') ?? ''), 'dir must be asc or desc']]);
   // BR-123 (LGF1-7): the codes and the range the app adds to `q`; only with `q`, the range both or neither.
   const hasQ = params.has('q');
-  for (const field of ['qModule', 'qOperation']) {
+  for (const field of ['qModule', 'qOperation', 'qField', 'qValue']) {
     const values = params.getAll(field);
     if (values.length === 0) continue;
     const broken = [
@@ -109,14 +109,16 @@ function invalidFields(params: URLSearchParams) {
 
 /**
  * `q`: i / ı / I / İ folded, over the actor's name, the module, the operation, the change, the role, the document and
- * the reason (repo :88-121 + BR-123 :215-221); OR a code of `qModule` / `qOperation` or a time within `qFrom` / `qTo`
- * (BR-123 :204-214).
+ * the reason (repo :88-121 + BR-123 :215-221); OR a code of `qModule` / `qOperation`, a diff field of `qField`, an
+ * old or new value of `qValue` (gate LGF + MX G-3) or a time within `qFrom` / `qTo` (BR-123 :204-214).
  */
 function matcher(params: URLSearchParams) {
   const q = params.get('q');
   if (q === null) return () => true;
   const modules = params.getAll('qModule');
   const operations = params.getAll('qOperation');
+  const fields = params.getAll('qField');
+  const values = params.getAll('qValue');
   const qFrom = params.get('qFrom');
   const qTo = params.get('qTo');
   const typed = fold(q);
@@ -144,6 +146,13 @@ function matcher(params: URLSearchParams) {
         code === 'forbidden'
           ? row.operation.startsWith('forbidden_')
           : row.operation === code || row.operation.endsWith(`_${code}`),
+      ) ||
+      // A part with both sides empty is not shown (`change.ts`), so it does not match.
+      row.diff.some(
+        (part) =>
+          (part.old != null || part.new != null) &&
+          (fields.includes(part.field) ||
+            values.some((code) => part.old === code || part.new === code)),
       ) ||
       (qFrom !== null && qTo !== null && at >= Date.parse(qFrom) && at <= Date.parse(qTo))
     );

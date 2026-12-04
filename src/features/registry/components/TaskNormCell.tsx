@@ -67,26 +67,25 @@ function NormInput({ row }: { row: TaskTypeRow }) {
       return;
     }
     if (normMilli === (row.normMilli ?? null)) return;
+    // The answer from the promise: a per-call callback is dropped when the input remounts or unmounts first (group MX,
+    // gate LGF + MX G-4).
     inFlight.run(() =>
-      setNorm.mutateAsync(
-        { id: row.id, farmId: row.farmId, normMilli },
-        {
-          onSuccess: () => toast.success(t('registry.catalog.saved')),
-          onError: (failure) => {
-            const kind = normFailure(failure);
-            if (!kind) {
-              toast.error(t(errorMessageKey(failure)));
-              return;
-            }
-            setRefused(typed);
-            setError(
-              t(
-                kind === 'refused'
-                  ? 'registry.catalog.tasks.norm.refused'
-                  : 'registry.catalog.tasks.norm.invalid',
-              ),
-            );
-          },
+      setNorm.mutateAsync({ id: row.id, farmId: row.farmId, normMilli }).then(
+        () => toast.success(t('registry.catalog.saved')),
+        (failure: unknown) => {
+          const kind = normFailure(failure);
+          if (!kind) {
+            toast.error(t(errorMessageKey(failure)));
+            return;
+          }
+          setRefused(typed);
+          setError(
+            t(
+              kind === 'refused'
+                ? 'registry.catalog.tasks.norm.refused'
+                : 'registry.catalog.tasks.norm.invalid',
+            ),
+          );
         },
       ),
     );

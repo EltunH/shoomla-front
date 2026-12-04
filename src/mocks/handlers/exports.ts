@@ -6,6 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { logAudit } from '../audit';
+import { AUDIT_FIELDS } from '../auditFields';
 import { apiError, ok } from '../respond';
 import { accountFromRequest, askedFarmId, guard, heldFarmsOf, seesMoney } from '../session';
 import { readerJournal } from './audit';
@@ -139,7 +140,8 @@ function auditCsv(request: Request): Response | string[][] {
       actorLabel(row, az),
       moduleLabel(row.sourceModule, az),
       operationBadge(row.operation, az).label,
-      changeLine(row, az, farms),
+      // The values worded by the same catalogue as the table (gate LGF + MX G-2).
+      changeLine(row, az, farms, AUDIT_FIELDS),
       formatDateTime(row.occurredAt),
     ].map(formulaSafe),
   );

@@ -22,6 +22,9 @@ export type AuditAsk = { from: string; to: string; q: string; sort: AuditSort | 
 export const auditKeys = {
   all: queryRoots.audit,
   list: (ask: AuditAsk) => [...auditKeys.all, 'list', ask] as const,
+  // Outside the `audit` root: the drawer close and every write read that root again, the catalogue only once (gate
+  // LGF + MX G-1).
+  fields: ['audit-fields'] as const,
 };
 
 /**
@@ -34,15 +37,15 @@ export function auditSearch(text: string) {
 }
 
 /**
- * `q` and the codes and range its words name (BR-123, LGF1). The real backend refuses the four keys today
- * (`forbidNonWhitelisted`), which would turn most searches into an error, so they go to the mock only until it has
- * them (inventory `lgf-audit-followups.md` «Decision»); there `q` goes alone, as before.
+ * `q` and the codes and range its words name (BR-123, LGF1, gate LGF + MX G-3). The real backend refuses these keys
+ * today (`forbidNonWhitelisted`), which would turn most searches into an error, so they go to the mock only until it
+ * has them (inventory `lgf-audit-followups.md` «Decision»); there `q` goes alone, as before.
  */
 export function searchQuery(q: string): Record<string, string | string[]> {
   if (!q) return {};
   if (!env.isApiMocking) return { q };
-  const { qModule, qOperation, qFrom, qTo } = searchKeys(q);
-  return { q, qModule, qOperation, ...(qFrom && qTo ? { qFrom, qTo } : {}) };
+  const { qFrom, qTo, ...codes } = searchKeys(q);
+  return { q, ...codes, ...(qFrom && qTo ? { qFrom, qTo } : {}) };
 }
 
 /** The reader's journal in the window, page by page, newest first (the backend filters by role and farms). */
@@ -74,7 +77,7 @@ export function useAuditQuery(ask: AuditAsk, enabled: boolean) {
  */
 export function useAuditFields() {
   return useQuery({
-    queryKey: [...auditKeys.all, 'fields'],
+    queryKey: auditKeys.fields,
     queryFn: ({ signal }) =>
       apiRequest('/audit/fields', z.array(auditFieldSchema), signalOption(signal)),
     staleTime: Infinity,
