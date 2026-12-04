@@ -80,18 +80,41 @@ export const EMPTY_FILTERS: ExpenseFilters = {
 };
 
 /**
- * The 409 of a void whose cash is spent (P:16078), with the live kassa from its `details`; `balance` null when the
- * answer has no figure (openapi defines no `details`, BR-87; BG6 G-28).
+ * A void whose cash is spent (P:16078): today's kassa short (OVERDRAFT) or a past day's (HARD_CAP_RETRO, `day` and its
+ * `closing`, BE `cash-balance.service.ts:45-50`); a figure null when the answer has none (BR-87; BG6 G-28).
  */
-export function spentKassa(
-  error: unknown,
-): { balance: number | null; farmId: string | null } | null {
-  if (!isApiError(error) || error.code !== 'OVERDRAFT') return null;
-  const details: object = typeof error.details === 'object' && error.details ? error.details : {};
-  const balance =
-    'balance' in details && typeof details.balance === 'number' ? details.balance : null;
-  const farmId = 'farmId' in details && typeof details.farmId === 'string' ? details.farmId : null;
-  return { balance, farmId };
+export type SpentKassa = {
+  code: 'OVERDRAFT' | 'HARD_CAP_RETRO';
+  balance: number | null;
+  farmId: string | null;
+  day: string | null;
+  closing: number | null;
+};
+
+/** The block of the check read when a void dialog opens (audit M-18, BR-150), in the 409's shape. */
+export const checkedKassa = (
+  block:
+    | { code: SpentKassa['code']; farmId: string; balance: number; day?: string; closing?: number }
+    | null
+    | undefined,
+): SpentKassa | null =>
+  block ? { ...block, day: block.day ?? null, closing: block.closing ?? null } : null;
+
+/** The block from the 409 of the void (the fallback of the check read before it, audit M-18), else null. */
+export function spentKassa(error: unknown): SpentKassa | null {
+  if (!isApiError(error) || (error.code !== 'OVERDRAFT' && error.code !== 'HARD_CAP_RETRO'))
+    return null;
+  const details: Record<string, unknown> =
+    typeof error.details === 'object' && error.details ? { ...error.details } : {};
+  const number = (value: unknown) => (typeof value === 'number' ? value : null);
+  const text = (value: unknown) => (typeof value === 'string' ? value : null);
+  return {
+    code: error.code,
+    balance: number(details.balance),
+    farmId: text(details.farmId),
+    day: text(details.day),
+    closing: number(details.closing),
+  };
 }
 
 /** A backend figure, or «—» when the backend does not send it (owner Q455 note). */

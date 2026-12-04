@@ -559,7 +559,12 @@ export type MayaLine = {
 /** The shares of one record, grouped in the browser by its key (owner Q566 re-decided b), no sums. */
 export type MayaRecord = {
   key: string;
+  /** What «Tam qeydə bax» opens (audit Y-8): the record, the work entry, Texnika, Tara or the carry's season. */
+  source: MayaShare['source'];
   eventId: string | null;
+  workEntryId: string | null;
+  /** Q708 a: the season a carry line came from / goes to (pending BR-151). */
+  carrySeasonId: string | null;
   businessDate: string;
   docNo: string;
   description: string;

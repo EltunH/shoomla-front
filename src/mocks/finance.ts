@@ -613,29 +613,36 @@ type Ledger = {
   taraMoves?: readonly TaraMove[];
 };
 
+/** One signed kassa movement on its business day. */
+type Movement = { day: string; amount: number };
+
 /** Signed kassa movements of one farm, like the view: void, retro and unpaid records do not move cash (FN-c). */
 function movements(
   farmId: string,
   { operations, events, purchases, payments, taraMoves = [] }: Ledger,
-): number[] {
+): Movement[] {
   const live = <T extends { status: string }>(rows: T[]) =>
     rows.filter((row) => row.status !== 'VOID');
   return [
     ...live(operations).flatMap((op) => {
+      const move = (amount: number) => ({ day: op.businessDate, amount });
       if (op.op === 'TRANSFER') {
         return [
-          ...(op.farmId === farmId ? [-op.amount] : []),
-          ...(op.counterFarmId === farmId ? [op.amount] : []),
+          ...(op.farmId === farmId ? [move(-op.amount)] : []),
+          ...(op.counterFarmId === farmId ? [move(op.amount)] : []),
         ];
       }
       if (op.farmId !== farmId) return [];
       // A count moves the kassa by its signed difference (R-60, AN-101).
-      if (op.op === 'COUNT') return [op.amount];
-      return [op.op === 'OPENING' || op.op === 'CASH_IN' ? op.amount : -op.amount];
+      if (op.op === 'COUNT') return [move(op.amount)];
+      return [move(op.op === 'OPENING' || op.op === 'CASH_IN' ? op.amount : -op.amount)];
     }),
     ...live(events)
       .filter((item) => item.farmId === farmId && item.payment === 'PAID')
-      .map((item) => (item.kind === 'INCOME' ? item.amount : -item.amount)),
+      .map((item) => ({
+        day: item.businessDate,
+        amount: item.kind === 'INCOME' ? item.amount : -item.amount,
+      })),
     // Purchase auto rows (FN-6): «Nağd» and «Köçürmə» leave the kassa; credit and «Köhnə qeyd» do not.
     ...live(purchases)
       .filter(
@@ -644,21 +651,60 @@ function movements(
           !item.isRetro &&
           (item.payMethod === 'CASH' || item.payMethod === 'BANK_TRANSFER'),
       )
-      .map((item) => -(item.amount ?? 0)),
+      .map((item) => ({ day: item.businessDate, amount: -(item.amount ?? 0) })),
     // Payment receipts (AC-4): a collected payment comes in, a paid one goes out.
     ...live(payments)
       .filter((item) => item.farmId === farmId)
-      .map((item) => (item.direction === 'IN' ? item.amount : -item.amount)),
+      .map((item) => ({
+        day: item.businessDate,
+        amount: item.direction === 'IN' ? item.amount : -item.amount,
+      })),
     // A tara deposit (BR-50): taken from the party in, paid back out; a receipt is never voided.
     ...taraMoves
       .filter((move) => move.depositKassa?.farmId === farmId && move.depozit)
-      .map((move) => (isDepositTaken(move.kind) ? 1 : -1) * (move.depozit ?? 0)),
+      .map((move) => ({
+        day: move.date,
+        amount: (isDepositTaken(move.kind) ? 1 : -1) * (move.depozit ?? 0),
+      })),
   ];
 }
 
+const sumOf = (moves: Movement[]) => moves.reduce((sum, move) => sum + move.amount, 0);
+
 /** Farm kassa now: a sum of its movements, never stored (FN-c, K-07). Field-work wages join with 17g. */
-export const cashBalance = (farmId: string, ledger: Ledger) =>
-  movements(farmId, ledger).reduce((sum, value) => sum + value, 0);
+export const cashBalance = (farmId: string, ledger: Ledger) => sumOf(movements(farmId, ledger));
+
+/**
+ * OQ2 §49 Z-06 (BE `cash-balance.service.ts:29-57`, `farm_cash_shortfalls`): `amount` taken out of the farm's kassa from
+ * `day` on (an inflow voided). The first day from `day` that would close below zero: a past day → HARD_CAP_RETRO with
+ * that day and its closing, today → OVERDRAFT; null when every day holds. `balance` is the kassa now.
+ */
+export function cashShortfall(
+  farmId: string,
+  amount: number,
+  day: string,
+  ledger: Ledger,
+  today: string,
+) {
+  const moves = movements(farmId, ledger);
+  const balance = sumOf(moves);
+  const closingOf = (end: string) => sumOf(moves.filter((move) => move.day <= end)) - amount;
+  const past = [...new Set([day, ...moves.map((move) => move.day)])]
+    .filter((item) => item >= day && item < today)
+    .toSorted()
+    .find((item) => closingOf(item) < 0);
+  if (past !== undefined) {
+    return {
+      code: 'HARD_CAP_RETRO' as const,
+      farmId,
+      day: past,
+      closing: closingOf(past),
+      balance,
+      amount,
+    };
+  }
+  return balance < amount ? { code: 'OVERDRAFT' as const, farmId, balance, amount } : null;
+}
 
 /**
  * The seed's cash operations: one `OPENING` per farm sized so the balance lands on the target, and only where that

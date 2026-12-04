@@ -4596,6 +4596,7 @@
       "buttonTitle": "Ödənişi ləğv et",
       "metaOp": "{{docNo}} · Kassa · {{amount}}",
       "spentOp": "Bu əməliyyatın pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, əməliyyat isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "spentRetro": "Ləğv {{day}} günü {{farm}} kassasını {{closing}} qalıqla bağlayar — əvvəl həmin günə və ya ondan əvvələ pul gətirin, sonra ləğv edin.",
       "doneOp": "{{docNo}} ləğv olundu",
       "buttonOp": "{{docNo}} əməliyyatını ləğv et",
       "buttonOpTitle": "Əməliyyatı ləğv et",

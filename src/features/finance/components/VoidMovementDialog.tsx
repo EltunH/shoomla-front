@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
-import { formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
 import {
@@ -12,8 +12,9 @@ import {
   useCancelPaymentMutation,
   useVoidCashCountMutation,
 } from '../api/useFinanceMutations';
+import { useVoidCheckQuery } from '../api/useFinanceQueries';
 import { cashbookVoidOf } from '../cashbook';
-import { spentKassa } from '../records';
+import { checkedKassa, spentKassa, type SpentKassa } from '../records';
 import type { CashbookRow } from '../types';
 
 /** The void reason: 3 .. 200 letters (`fcReason`, P:16069; openapi `VoidFinanceRequestDTO.reason`, owner Q572 a). */
@@ -27,8 +28,9 @@ const PAYEE_GONE = '3.9.5-payee';
  * receipt (`POST /v1/payments/{id}/cancel`; it stays struck in the book), a `KS-` operation (Q53 a,
  * `POST /v1/cash-operations/{id}/cancel`; a transfer goes from both kassas) or a count (owner Q552 re-decided b,
  * pending `POST /v1/cash-counts/{id}/void`, BR-68), each with `{farmId, reason}` (D-j2). The kassa and balance effects
- * go back. Money in whose cash is spent answers 409 OVERDRAFT: the red block shows the live kassa from that answer (the
- * prototype checks before; AN-93).
+ * go back. Money in (a received payment; an opening, cash in or transfer, whose receiver loses it) is checked when the
+ * dialog opens (audit M-18, pending `void-check`, BR-150): spent cash blocks «Ləğv et» with the prototype's red text
+ * before the save; the 409 OVERDRAFT / HARD_CAP_RETRO of the save stays the guard (a failed check, cash spent meanwhile).
  */
 export function VoidMovementDialog({
   row,
@@ -53,10 +55,21 @@ export function VoidMovementDialog({
   const cancel =
     target === 'payment' ? cancelPayment : target === 'count' ? voidCount : cancelOperation;
   const [reason, setReason] = useState('');
-  const [spent, setSpent] = useState<ReturnType<typeof spentKassa>>(null);
+  const [answered, setAnswered] = useState<SpentKassa | null>(null);
   // A transfer void needs both farms in the user's scope (S9:45, P:16087): a hard block like the prototype.
   const [isOutOfScope, setIsOutOfScope] = useState(false);
   const isIn = row.direction === 'IN';
+  // Money going out is not checked: its void only gives cash back (V0).
+  const isChecked =
+    target === 'payment' ? isIn : target === 'operation' && (isIn || row.what === 'TRANSFER');
+  const check = useVoidCheckQuery(
+    isChecked
+      ? { kind: target === 'payment' ? 'payments' : 'cash-operations', id: row.id, farmId }
+      : null,
+  );
+  const spent = answered ?? checkedKassa(check.data?.block);
+  // No flash of an enabled button while the check is out; a failed check leaves the reason rule (AM2-7).
+  const isChecking = isChecked && check.isPending;
   const { amount } = row;
   const trimmed = reason.trim();
   const isTooLong = trimmed.length > MAX_REASON;
@@ -85,7 +98,7 @@ export function VoidMovementDialog({
         onError: (error) => {
           const kassa = spentKassa(error);
           if (kassa !== null) {
-            setSpent(kassa);
+            setAnswered(kassa);
             return;
           }
           if (isOperation && isApiError(error) && error.code === 'FORBIDDEN_SCOPE') {
@@ -128,7 +141,7 @@ export function VoidMovementDialog({
             variant="danger"
             size="lg"
             onClick={() => inFlight.run(confirm)}
-            disabled={!isComplete || spent !== null || isOutOfScope}
+            disabled={!isComplete || spent !== null || isOutOfScope || isChecking}
             loading={inFlight.pending}
           >
             {t('finance.voidPayment.confirm')}
@@ -180,18 +193,24 @@ export function VoidMovementDialog({
         )}
         {spent !== null && (
           <Callout tone="danger" className="text-label">
-            {spent.balance === null
-              ? t(
-                  isOperation
-                    ? 'finance.voidPayment.spentOpNoFigure'
-                    : 'finance.voidPayment.spentNoFigure',
-                  { farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName },
-                )
-              : t(isOperation ? 'finance.voidPayment.spentOp' : 'finance.voidPayment.spent', {
+            {spent.code === 'HARD_CAP_RETRO' && spent.day !== null && spent.closing !== null
+              ? t('finance.voidPayment.spentRetro', {
                   farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName,
-                  balance: formatMoney(spent.balance),
-                  amount: formatMoney(amount),
-                })}
+                  day: formatDate(spent.day),
+                  closing: formatMoney(spent.closing),
+                })
+              : spent.balance === null
+                ? t(
+                    isOperation
+                      ? 'finance.voidPayment.spentOpNoFigure'
+                      : 'finance.voidPayment.spentNoFigure',
+                    { farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName },
+                  )
+                : t(isOperation ? 'finance.voidPayment.spentOp' : 'finance.voidPayment.spent', {
+                    farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName,
+                    balance: formatMoney(spent.balance),
+                    amount: formatMoney(amount),
+                  })}
           </Callout>
         )}
       </div>

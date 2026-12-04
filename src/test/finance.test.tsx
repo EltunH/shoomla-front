@@ -1191,10 +1191,11 @@ test('payment mock rules: FIFO and advance, overdraft, date before the debt, spe
     paidById: 'emp-f2-2',
     clientUuid: crypto.randomUUID(),
   });
+  // The cash went on a past day (21.10): that day would close below zero, the backend's Z-06 answer (AM2).
   await expect(
     financeApi.cancelPayment(collected.id, { farmId: 'f2', reason: 'səhv' }),
   ).rejects.toMatchObject({
-    code: 'OVERDRAFT',
+    code: 'HARD_CAP_RETRO',
   });
 });
 
@@ -1381,10 +1382,11 @@ test('cash operation mock rules: one opening, scope, locks, spent transfer void'
     assignedById: 'emp-f2-1',
     paidById: 'emp-f2-2',
   });
+  // A past day of f2 would close below zero: the backend's Z-06 answer (AM2).
   await expect(
     financeApi.cancelCashOperation(transfer.id, { farmId: 'f1', reason: 'səhv' }),
   ).rejects.toMatchObject({
-    code: 'OVERDRAFT',
+    code: 'HARD_CAP_RETRO',
   });
 });
 
@@ -3258,9 +3260,10 @@ test('Xərc-izahat: an old answer keeps its own labels, a failed bars read says 
 
   await user.click(screen.getByRole('button', { name: /MS-101/ }));
   const dialog = await screen.findByRole('dialog');
+  // Shown on every line (audit Y-8, AM2-10); off without a record to open.
   expect(
-    within(dialog).queryByRole('button', { name: t('finance.maya.explain.line.openFull') }),
-  ).toBeNull();
+    within(dialog).getByRole('button', { name: t('finance.maya.explain.line.openFull') }),
+  ).toBeDisabled();
 });
 
 // Attention list and forecast (FINANCE_SPEC 2.4, 17l-3).

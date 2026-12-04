@@ -40,6 +40,7 @@ import {
   activeOpenings,
   allocate,
   cashBalance,
+  cashShortfall,
   type CashOperation,
   type ExpenseLine,
   FINANCE_CATEGORIES,
@@ -108,6 +109,30 @@ export const kassaOf = (farmId: string) =>
     payments: db.payments,
     taraMoves: db.taraMoves,
   });
+
+/** The void of an inflow of `amount` booked on `day`, checked as the backend does (R-01, Z-06): the block, or null. */
+const voidShortfall = (farmId: string, amount: number, day: string) =>
+  cashShortfall(
+    farmId,
+    amount,
+    day,
+    {
+      operations: db.cashOperations,
+      events: db.financeEvents,
+      purchases: db.purchases,
+      payments: db.payments,
+      taraMoves: db.taraMoves,
+    },
+    todayIso(),
+  );
+/** The backend's 409 of that block (`cash-balance.service.ts:46-56`): OVERDRAFT or HARD_CAP_RETRO with its figures. */
+const shortfallError = ({ code, ...details }: NonNullable<ReturnType<typeof voidShortfall>>) =>
+  apiError(409, code, 'The void would take the cash below zero', { rule: 'R-01', details });
+/** A sale paid in cash takes its money back out of the kassa on its void. */
+const eventShortfall = (event: FinanceEvent) =>
+  event.kind === 'INCOME' && event.payment === 'PAID'
+    ? voidShortfall(event.farmId, event.amount, event.businessDate)
+    : null;
 
 /** A cashbook row: the backend's `CashbookLineResponseDTO` + the pending extras (BR-63, AN-169) + the farm and order. */
 type BookRow = CashbookRow & { farmId: string; createdAt: string };
@@ -6042,6 +6067,22 @@ export const financeHandlers = [
     return ok(recordDto(record), 201);
   }),
 
+  // AM2 (audit M-18, AN-379; NOT IN BACKEND YET, BR-150): a cash sale void's cash check, as the cancel answers it.
+  http.get(`${v1}/finance/events/:id/void-check`, async ({ request, params: path }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
+    const event = db.financeEvents.find((item) => item.id === path.id);
+    if (
+      !event ||
+      event.farmId !== params(request).get('farmId') ||
+      !inUserScope(request, event.farmId)
+    ) {
+      return apiError(404, 'NOT_FOUND', 'No such record');
+    }
+    return ok({ block: event.status === 'VOID' ? null : eventShortfall(event) });
+  }),
   // FN-5 `POST /v1/finance/events/{id}/cancel` (S8:57): typed-in and salary events; auto rows 422 (void the source).
   // Order 409 → 423 → 422 (S8:199). openapi `VoidFinanceRequestDTO {farmId, reason}`: the record's own farm (D-j2).
   http.post(`${v1}/finance/events/:id/cancel`, async ({ request, params: path }) => {
@@ -6063,16 +6104,9 @@ export const financeHandlers = [
     if (event.kind === 'INCOME' && db.shipmentClosures.has(event.id)) {
       return apiError(409, 'STALE_UPDATE', 'The shipment is closed', { rule: '3.8.5-shipment' });
     }
-    // Taking back cash income must not push the kassa below zero (C14, P:16078).
-    if (event.kind === 'INCOME' && event.payment === 'PAID') {
-      const balance = kassaOf(event.farmId);
-      if (event.amount > balance) {
-        return apiError(409, 'OVERDRAFT', 'Void is over the farm cash balance', {
-          rule: 'R-01',
-          details: { balance },
-        });
-      }
-    }
+    // Taking back cash income must not push a day of the kassa below zero (C14, P:16078; Z-06).
+    const short = eventShortfall(event);
+    if (short) return shortfallError(short);
     const covered = paymentCovered(event.id, event.farmId);
     // A sale's FIFO share turns into the customer's advance (F-S3, P:16070); only a named payment holds it (S8:199).
     const isHeld =
@@ -7373,17 +7407,38 @@ export const financeHandlers = [
     }
     if (isLocked(payment.farmId, payment.businessDate))
       return locked([payment.farmId], payment.businessDate);
-    const balance = kassaOf(payment.farmId);
-    // A collected payment whose cash is spent cannot go back: the kassa would drop below zero (R-01).
-    if (payment.direction === 'IN' && payment.amount > balance) {
-      return apiError(409, 'OVERDRAFT', 'Payment cash is spent', {
-        rule: 'R-01',
-        details: { balance },
-      });
-    }
+    // A collected payment whose cash is spent cannot go back: a day would close below zero (R-01, Z-06).
+    const short =
+      payment.direction === 'IN'
+        ? voidShortfall(payment.farmId, payment.amount, payment.businessDate)
+        : null;
+    if (short) return shortfallError(short);
     const voided: Payment = { ...payment, status: 'VOID', voidReason: body.data.reason.trim() };
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
     return ok(paymentAnswer(voided));
+  }),
+  // AM2 (audit M-18, AN-379; NOT IN BACKEND YET, BR-150): the void's cash check read when its dialog opens, as the
+  // cancel would answer it (its roles, 404 and 403), nothing written; `block` null when the void would go through.
+  http.get(`${v1}/payments/:id/void-check`, async ({ request, params: path }) => {
+    const denied = await guard(request, WAGE_PAYERS);
+    if (denied) return denied;
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
+    const payment = db.payments.find((item) => item.id === path.id);
+    if (
+      !payment ||
+      !inUserScope(request, payment.farmId) ||
+      params(request).get('farmId') !== payment.farmId
+    ) {
+      return apiError(404, 'NOT_FOUND', 'No such payment');
+    }
+    if (userFromRequest(request)?.role === 'MANAGER' && payment.partyKind !== 'WAGE') {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Role not allowed');
+    }
+    const isIn = payment.direction === 'IN' && payment.status !== 'VOID';
+    return ok({
+      block: isIn ? voidShortfall(payment.farmId, payment.amount, payment.businessDate) : null,
+    });
   }),
   // openapi: the Ziyan journal, newest first, a page of rows with ids (the chip, the window and the pending `q`, BR-66).
   http.get(`${v1}/finance/damage-journal`, async ({ request }) => {
@@ -8312,16 +8367,9 @@ export const financeHandlers = [
     const farms = [operation.farmId, ...(operation.counterFarmId ? [operation.counterFarmId] : [])];
     if (farms.some((farmId) => isLocked(farmId, operation.businessDate)))
       return locked(farms, operation.businessDate);
-    // Money that came in (an opening, a cash in, a transfer's receiving side) may be spent already (R-01).
-    const cameIn = operation.op === 'OPENING' || operation.op === 'CASH_IN';
-    const receiver =
-      operation.op === 'TRANSFER' ? operation.counterFarmId : cameIn ? operation.farmId : null;
-    if (receiver && operation.amount > kassaOf(receiver)) {
-      return apiError(409, 'OVERDRAFT', 'Operation cash is spent', {
-        rule: 'R-01',
-        details: { balance: kassaOf(receiver), farmId: receiver },
-      });
-    }
+    // Money that came in (an opening, a cash in, a transfer's receiving side) may be spent already (R-01, Z-06).
+    const short = operationShortfall(operation);
+    if (short) return shortfallError(short);
     const voided: CashOperation = {
       ...operation,
       status: 'VOID',
@@ -8330,4 +8378,33 @@ export const financeHandlers = [
     db.cashOperations = db.cashOperations.map((item) => (item.id === operation.id ? voided : item));
     return ok(cashOperationAnswer(voided));
   }),
+  // AM2 (audit M-18, AN-379; NOT IN BACKEND YET, BR-150): the operation void's cash check, as the cancel answers it.
+  http.get(`${v1}/cash-operations/:id/void-check`, async ({ request, params: path }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
+    const farmId = params(request).get('farmId');
+    const operation = db.cashOperations.find(
+      (item) =>
+        item.id === path.id &&
+        item.op !== 'COUNT' &&
+        (item.farmId === farmId || item.counterFarmId === farmId),
+    );
+    if (!operation || !farmId || !inUserScope(request, farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such operation');
+    }
+    if (operation.counterFarmId && !inUserScope(request, operation.counterFarmId))
+      return outOfScope();
+    if (!inUserScope(request, operation.farmId)) return outOfScope();
+    return ok({ block: operation.status === 'VOID' ? null : operationShortfall(operation) });
+  }),
 ];
+
+/** The kassa that loses an operation's money on its void: the receiver of an opening, a cash in or a transfer. */
+function operationShortfall(operation: CashOperation) {
+  const cameIn = operation.op === 'OPENING' || operation.op === 'CASH_IN';
+  const receiver =
+    operation.op === 'TRANSFER' ? operation.counterFarmId : cameIn ? operation.farmId : null;
+  return receiver ? voidShortfall(receiver, operation.amount, operation.businessDate) : null;
+}

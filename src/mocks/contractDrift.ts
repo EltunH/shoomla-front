@@ -766,6 +766,24 @@ export const contractDrift: readonly ContractDrift[] = [
     note: '«Fərq» of the tank count (TX8-29, AN-376, as AN-85); without it the line does not show, the reason follows the equality check and the save’s 422 R-12 asks it: BR-147',
   },
   {
+    op: 'GET /v1/payments/{id}/void-check',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the cash check of a received payment’s void before the save (AM2, audit M-18, AN-379); a failed check leaves «Ləğv et» to the reason and the cancel’s 409 OVERDRAFT / HARD_CAP_RETRO shows the block: BR-150',
+  },
+  {
+    op: 'GET /v1/cash-operations/{id}/void-check',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the cash check of a KS money in (opening, cash in, transfer) void before the save (AM2, AN-379); a failed check leaves the 409 as the guard: BR-150',
+  },
+  {
+    op: 'GET /v1/finance/events/{id}/void-check',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the cash check of a cash sale void before the save (AM2, AN-379); a failed check leaves the 409 as the guard: BR-150',
+  },
+  {
     op: 'POST /v1/stocktakes/preview',
     kind: 'route',
     slice: 'pending',

@@ -1339,7 +1339,27 @@ export const mayaShareSchema = z.object({
   sharePercent: z.number().optional(),
   crew: z.array(z.string()).optional(),
   materialText: z.string().nullable().optional(),
+  /** CARRY_IN / CARRY_OUT: the season the cost came from / goes to (Q708 a, pending BR-151, AN-380). */
+  carrySeasonId: z.string().nullable().optional(),
 }) satisfies z.ZodType<ApiSchemas['MayaShareResponseDTO']>;
+
+/**
+ * Pending `GET /v1/{payments | cash-operations | finance/events}/{id}/void-check?farmId` (audit M-18, BR-150, AN-379):
+ * the 409 a void of money that came in would answer (`cash-balance.service.ts:46-56`), read before the save; null when
+ * the void goes through.
+ */
+export const voidCheckSchema = z.object({
+  block: z
+    .object({
+      code: z.enum(['OVERDRAFT', 'HARD_CAP_RETRO']),
+      farmId: z.string(),
+      balance: z.number().int(),
+      amount: z.number().int(),
+      day: z.string().optional(),
+      closing: z.number().int().optional(),
+    })
+    .nullable(),
+});
 /**
  * The page `meta` with what the head reads when present (pending BR-64, AN-124): the record count, and with a variety
  * and no kvartal its cost on kvartals without its harvest (P:12518).

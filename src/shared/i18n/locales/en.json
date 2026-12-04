@@ -4596,6 +4596,7 @@
       "buttonTitle": "Void the payment",
       "metaOp": "{{docNo}} · Cash box · {{amount}}",
       "spentOp": "This operation's cash is already spent: the {{farm}} cash box holds {{balance}}, the operation is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "spentRetro": "The void would close the {{farm}} cash box at {{closing}} on {{day}} — bring cash in on that day or before, then void it.",
       "doneOp": "{{docNo}} voided",
       "buttonOp": "Void operation {{docNo}}",
       "buttonOpTitle": "Void the operation",

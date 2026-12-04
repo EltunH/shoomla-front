@@ -2,7 +2,10 @@ import type { TFunction } from 'i18next';
 import { ChevronsDown, ListTree } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { termVars, useTerm } from '@/features/farm-scope';
+import { FieldWorkEntryDetail } from '@/features/field-work';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
@@ -24,6 +27,7 @@ import type {
   MayaScopeSeason,
 } from '../types';
 import { recordsOf } from '../mayaRecords';
+import { useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 
 const TYPE_FILTERS = ['TARGETED', 'SHARED', 'FARM', 'MATERIAL'] as const;
@@ -115,6 +119,37 @@ export function MayaExplain({
   const [expanded, toggle] = useToggleSet();
   const [picked, setPicked] = useState<{ record: MayaRecord; line: MayaLine } | null>(null);
   const [full, setFull] = useState<MayaRecord | null>(null);
+  const [entryOf, setEntryOf] = useState<{ farmId: string; entryId: string } | null>(null);
+  const navigate = useNavigate();
+  const viewSeason = useMayaSeasonViewStore((state) => state.view);
+  /**
+   * «Tam qeydə bax» opens the line's source (audit Y-8, map §5 :112): the record, the work entry over this page,
+   * Texnika › Yanacaq, Materiallar › Tara, or a carry's season in this view (Q708 a); null when no target was sent.
+   */
+  const openerOf = (record: MayaRecord, line: MayaLine): (() => void) | null => {
+    const entryFarm = line.farmId ?? farmId;
+    const { workEntryId, carrySeasonId } = record;
+    switch (record.source) {
+      case 'EVENT':
+        return record.eventId ? () => setFull(record) : null;
+      case 'MATERIAL':
+        return workEntryId && entryFarm
+          ? () => setEntryOf({ farmId: entryFarm, entryId: workEntryId })
+          : null;
+      case 'FUEL':
+        return () => void navigate(`${MODULE_PATHS.machinery}?tab=fuel`);
+      case 'TARA':
+        return () => void navigate(MODULE_PATHS.materials, { state: { materialsTab: 'tara' } });
+      default:
+        return carrySeasonId && season
+          ? () => {
+              viewSeason(`${season.farmId}|${season.productId}`, carrySeasonId);
+              onSeason(carrySeasonId);
+            }
+          : null;
+    }
+  };
+  const pickedOpen = picked && openerOf(picked.record, picked.line);
   const data = explain.data;
   // Screen texts: the selected orchard's term, the base term under «Bütün bağlar» (owner Q137 a); the average strip
   // speaks of the picked kvartal, so it names that kvartal's orchard (owner Q147 b).
@@ -363,16 +398,26 @@ export function MayaExplain({
           record={picked.record}
           line={picked.line}
           onClose={() => setPicked(null)}
-          onFull={() => {
-            setFull(picked.record);
-            setPicked(null);
-          }}
+          onFull={
+            pickedOpen &&
+            (() => {
+              setPicked(null);
+              pickedOpen();
+            })
+          }
         />
       )}
       {full?.eventId && (
         <ExpenseDetailDialog
           row={{ id: full.eventId, docNo: full.docNo, categoryName: full.description, farmId }}
           onClose={() => setFull(null)}
+        />
+      )}
+      {entryOf && (
+        <FieldWorkEntryDetail
+          farmId={entryOf.farmId}
+          entryId={entryOf.entryId}
+          onClose={() => setEntryOf(null)}
         />
       )}
     </section>
@@ -569,7 +614,8 @@ function LineDialog({
   record: MayaRecord;
   line: MayaLine;
   onClose: () => void;
-  onFull: () => void;
+  /** Null: no target was sent (a share without its work entry or season); the button stays, off (audit Y-8). */
+  onFull: (() => void) | null;
 }) {
   const { t } = useTranslation();
   // The line's own orchard term, also under «Bütün bağlar» (owner Q147 b, AN-192).
@@ -610,17 +656,16 @@ function LineDialog({
       title={`${record.docNo} · ${record.description}`}
       footer={
         <>
-          {/* Material, fuel and write-off lines have no record to open yet (AN-124). */}
-          {record.eventId && (
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={onFull}
-              className="border-view-border bg-selected text-view"
-            >
-              {t('finance.maya.explain.line.openFull')}
-            </Button>
-          )}
+          {/* On every line, routed by its source (audit Y-8, P:3252). */}
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={onFull ?? undefined}
+            disabled={!onFull}
+            className="border-view-border bg-selected text-view"
+          >
+            {t('finance.maya.explain.line.openFull')}
+          </Button>
           <Button variant="secondary" size="lg" onClick={onClose}>
             {t('common.actions.close')}
           </Button>

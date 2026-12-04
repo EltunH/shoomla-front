@@ -76,6 +76,7 @@ import {
   salaryPreviewSchema,
   salaryRowSchema,
   voidedRecordSchema,
+  voidCheckSchema,
 } from '../schemas';
 import type {
   CashCountRequest,
@@ -1253,4 +1254,17 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
+  /** Pending (BR-150, AN-379): the cash check of a void of money that came in, before the save; nothing written. */
+  voidCheck: (target: VoidCheckTarget, signal?: AbortSignal) =>
+    apiRequest(`/${target.kind}/${encodeURIComponent(target.id)}/void-check`, voidCheckSchema, {
+      query: { farmId: target.farmId },
+      ...signalOption(signal),
+    }),
+};
+
+/** The void a check is read for: a received payment, a KS money in, a cash sale record. */
+export type VoidCheckTarget = {
+  kind: 'payments' | 'cash-operations' | 'finance/events';
+  id: string;
+  farmId: string;
 };

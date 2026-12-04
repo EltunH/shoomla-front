@@ -45,7 +45,10 @@ export function recordsOf(
     return [
       {
         key,
+        source: first.source,
         eventId: first.source === 'EVENT' ? first.eventId : null,
+        workEntryId: first.workEntryId,
+        carrySeasonId: first.carrySeasonId ?? null,
         businessDate: first.businessDate,
         docNo: first.docNo ?? '—',
         description:

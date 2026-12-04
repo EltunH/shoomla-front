@@ -1,0 +1,2019 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-11: a MATERIAL line opens its work entry; without the entry the button is off
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-11: a MATERIAL line opens its work entry; without the entry the button is off
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-11: a MATERIAL line opens its work entry; without the entry the button is off
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-12: a FUEL line goes to Texnika › Yanacaq
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-12: a FUEL line goes to Texnika › Yanacaq
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-12: a FUEL line goes to Texnika › Yanacaq
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-13: a TARA line goes to Materiallar › Tara
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-13: a TARA line goes to Materiallar › Tara
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-13: a TARA line goes to Materiallar › Tara
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 AM2-16 (Q708 a): a carry line opens the Maya view of the season it came from
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 AM2-16 (Q708 a): a carry line opens the Maya view of the season it came from
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/am2VoidBlockMayaSource.test.tsx > T4 AM2-16 (Q708 a): a carry line opens the Maya view of the season it came from
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx (13 tests | 10 failed) 34873ms
+   × T1 B2-1 .. B2-3: a received payment whose cash is spent is blocked on open 6643ms
+   × T2 B2-4: a KS money in whose cash is spent uses the operation check 6210ms
+   × T2 B2-5: a sale paid in cash whose cash is spent uses the record check 6281ms
+   × T2 B2-6: a past day that would close below zero answers the retro text 6295ms
+   × T3 B2-7: «Ləğv et» stays off while the check loads; a failed check leaves the reason rule 466ms
+   × T3 B2-8: a check that passed, then the save answers 409 OVERDRAFT: the block from the answer 6489ms
+   × T4 B2-11: a MATERIAL line opens its work entry; without the entry the button is off 286ms
+   × T4 B2-12: a FUEL line goes to Texnika › Yanacaq 233ms
+   × T4 B2-13: a TARA line goes to Materiallar › Tara 272ms
+   × T4 AM2-16 (Q708 a): a carry line opens the Maya view of the season it came from 315ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T1 B2-1 .. B2-3: a received payment whose cash is spent is blocked on open
+TestingLibraryElementError: Unable to find an element with the text: Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −200 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. (normalized from 'Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −200 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.'). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_6_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_7_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mÖD-901 · Ödəniş (alındı) · Aaf Meyvə MMC · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_6_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_7_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mÖD-901 · Ödəniş (alındı) · Aaf Meyvə MMC · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:77:18
+     75|   // On open, before any reason is typed (V1).
+     76|   expect(
+     77|     await dialog.findByText(
+       |                  ^
+     78|       t('finance.voidPayment.spent', {
+     79|         farm: FARM,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T2 B2-4: a KS money in whose cash is spent uses the operation check
+TestingLibraryElementError: Unable to find an element with the text: Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında qalıq −200 ₼, əməliyyat isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. (normalized from 'Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında qalıq −200 ₼, əməliyyat isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.'). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_p_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_o_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_p_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mKS-901 · Kassa · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mƏməliyyat jurnaldan çıxır; kassa təsiri avtomatik geri qayıdır (köçürmədə hər iki kassada).[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_p_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_o_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_p_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mKS-901 · Kassa · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mƏməliyyat jurnaldan çıxır; kassa təsiri avtomatik geri qayıdır (köçürmədə hər iki kassada).[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:127:18
+    125|   );
+    126|   expect(
+    127|     await dialog.findByText(
+       |                  ^
+    128|       t('finance.voidPayment.spentOp', {
+    129|         farm: FARM,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T2 B2-5: a sale paid in cash whose cash is spent uses the record check
+TestingLibraryElementError: Unable to find an element with the text: Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında qalıq −500 ₼, gəlir isə 960 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. (normalized from 'Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında qalıq −500 ₼, gəlir isə 960 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.'). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_12_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_11_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_12_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-3 tnum"[39m
+      [36m>[39m
+        [0mGS-001 · Gəlir · 960 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_12_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_11_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_12_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-3 tnum"[39m
+      [36m>[39m
+        [0mGS-001 · Gəlir · 960 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:142:18
+    140|   const { dialog, confirm } = await openVoid(MODULE_PATHS.finance, /^G…
+    141|   expect(
+    142|     await dialog.findByText(
+       |                  ^
+    143|       t('finance.voidExpense.spent', {
+    144|         farm: FARM,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T2 B2-6: a past day that would close below zero answers the retro text
+TestingLibraryElementError: Unable to find an element with the text: finance.voidPayment.spentRetro. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_1b_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_1a_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_1b_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mÖD-901 · Ödəniş (alındı) · Aaf Meyvə MMC · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_1b_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_1a_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_1b_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mÖD-901 · Ödəniş (alındı) · Aaf Meyvə MMC · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:166:18
+    164|   );
+    165|   expect(
+    166|     await dialog.findByText(
+       |                  ^
+    167|       t('finance.voidPayment.spentRetro', {
+    168|         farm: FARM,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T3 B2-7: «Ləğv et» stays off while the check loads; a failed check leaves the reason rule
+Error: [2mexpect([22m[31melement[39m[2m).toBeDisabled()[22m
+
+Received element is not disabled:
+  [31m<button
+  class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"
+  type="button"
+/>[39m
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:182:25
+    180|   const first = await openVoid(CASH, t('finance.voidPayment.button', {…
+    181|   await first.user.type(first.reason, 'səhv yazılıb');
+    182|   expect(first.confirm).toBeDisabled();
+       |                         ^
+    183|   release();
+    184|   await waitFor(() => expect(first.confirm).toBeEnabled());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T3 B2-8: a check that passed, then the save answers 409 OVERDRAFT: the block from the answer
+TestingLibraryElementError: Unable to find an element with the text: Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −50 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. (normalized from 'Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −50 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.'). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_1t_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_1s_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_1t_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mÖD-901 · Ödəniş (alındı) · Aaf Meyvə MMC · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m>[39m
+        [0msəhv yazılıb[0m
+      [36m</textarea>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-start gap-2 rounded-callout border px-[13px] py-[10px] border-danger-border bg-danger-tint text-danger-strong text-label"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-octagon-alert lucide-alert-octagon shrink-0 mt-px size-[14px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 16h.01"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 8v4"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<div>[39m
+          [0mBu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −50 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_1t_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[430px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_1s_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-danger-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-circle-x lucide-x-circle size-[18px] text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m15 9-6 6"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 9 6 6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_1t_"[39m
+      [36m>[39m
+        [0mMaliyyə qeydini ləğv et?[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"-mt-1 -mb-0.5 flex flex-col gap-2"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-compact font-semibold text-ink-2 tnum"[39m
+      [36m>[39m
+        [0mÖD-901 · Ödəniş (alındı) · Aaf Meyvə MMC · 300 ₼[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1 text-compact leading-[1.55] text-muted"[39m
+      [36m>[39m
+        [0mQeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır.[0m
+      [36m</p>[39m
+      [36m<textarea[39m
+        [33maria-label[39m=[32m"Ləğv səbəbi"[39m
+        [33mclass[39m=[32m"min-h-11 w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] resize-y rounded-control px-3 py-[10px] text-body"[39m
+        [33mplaceholder[39m=[32m"Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı"[39m
+        [33mrows[39m=[32m"2"[39m
+      [36m>[39m
+        [0msəhv yazılıb[0m
+      [36m</textarea>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-start gap-2 rounded-callout border px-[13px] py-[10px] border-danger-border bg-danger-tint text-danger-strong text-label"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-octagon-alert lucide-alert-octagon shrink-0 mt-px size-[14px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 16h.01"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 8v4"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<div>[39m
+          [0mBu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq −50 ₼, ödəniş isə 300 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.[0m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mİmtina[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-danger text-white hover:bg-danger-strong disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mLəğv et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:225:18
+    223|   await user.click(confirm);
+    224|   expect(
+    225|     await dialog.findByText(
+       |                  ^
+    226|       t('finance.voidPayment.spent', {
+    227|         farm: FARM,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-11: a MATERIAL line opens its work entry; without the entry the button is off
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Tam qeydə bax"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Sİ-007 · AM2 material":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+    [33mid[39m=[32m"radix-_r_30_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_30_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[520px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_2v_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_30_"[39m
+      [36m>[39m
+        [0mSİ-007 · AM2 material[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-[6px] pb-4"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTarix[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m01.09.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mKvartal[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mAlma bağı · Kvartal 1[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mSort[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mGolden[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTərəf / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m—[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mQEYDİN ÜMUMİ MƏBLƏĞİ[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBU SORTA DÜŞƏN PAY[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m100% = 10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBölgü qaydası[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mİş qeydinin material sərfi (partiya qiyməti ilə) kvartal üzrə ortaq xərcdir — sortlara YIĞIM ÇƏKİSİ ilə bölünür; bu sortun payı 100%.[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mBağla[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openLine src/test/am2VoidBlockMayaSource.test.tsx:293:23
+    291|   await view.user.click(await screen.findByRole('button', { name: new …
+    292|   const dialog = within(await screen.findByRole('dialog', { name: new …
+    293|   const full = dialog.getByRole('button', { name: t('finance.maya.expl…
+       |                       ^
+    294|   return { ...view, full };
+    295| }
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:312:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-12: a FUEL line goes to Texnika › Yanacaq
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Tam qeydə bax"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "YN-012 · AM2 fuel":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+    [33mid[39m=[32m"radix-_r_3b_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_3b_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[520px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_3a_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_3b_"[39m
+      [36m>[39m
+        [0mYN-012 · AM2 fuel[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-[6px] pb-4"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTarix[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m01.09.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mKvartal[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mAlma bağı · Kvartal 1[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mSort[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mGolden[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTərəf / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m—[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mQEYDİN ÜMUMİ MƏBLƏĞİ[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBU SORTA DÜŞƏN PAY[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m100% = 10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBölgü qaydası[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mKvartal daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 100%.[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mBağla[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openLine src/test/am2VoidBlockMayaSource.test.tsx:293:23
+    291|   await view.user.click(await screen.findByRole('button', { name: new …
+    292|   const dialog = within(await screen.findByRole('dialog', { name: new …
+    293|   const full = dialog.getByRole('button', { name: t('finance.maya.expl…
+       |                       ^
+    294|   return { ...view, full };
+    295| }
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:330:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T4 B2-13: a TARA line goes to Materiallar › Tara
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Tam qeydə bax"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "— · AM2 tara":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+    [33mid[39m=[32m"radix-_r_3m_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_3m_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[520px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_3l_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_3m_"[39m
+      [36m>[39m
+        [0m— · AM2 tara[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-[6px] pb-4"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTarix[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m01.09.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mKvartal[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mAlma bağı · Kvartal 1[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mSort[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mGolden[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTərəf / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m—[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mQEYDİN ÜMUMİ MƏBLƏĞİ[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBU SORTA DÜŞƏN PAY[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m100% = 10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBölgü qaydası[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mKvartal daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 100%.[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mBağla[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openLine src/test/am2VoidBlockMayaSource.test.tsx:293:23
+    291|   await view.user.click(await screen.findByRole('button', { name: new …
+    292|   const dialog = within(await screen.findByRole('dialog', { name: new …
+    293|   const full = dialog.getByRole('button', { name: t('finance.maya.expl…
+       |                       ^
+    294|   return { ...view, full };
+    295| }
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:338:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/test/am2VoidBlockMayaSource.test.tsx > T4 AM2-16 (Q708 a): a carry line opens the Maya view of the season it came from
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Tam qeydə bax"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "— · AM2 carry":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+    [33mid[39m=[32m"radix-_r_41_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bağla"[39m
+    [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Bağla":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_41_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[520px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_40_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_41_"[39m
+      [36m>[39m
+        [0m— · AM2 carry[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[17px]"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-[6px] pb-4"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTarix[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m01.09.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mKvartal[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mAlma bağı · Kvartal 1[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mSort[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mGolden[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mTərəf / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m—[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mQEYDİN ÜMUMİ MƏBLƏĞİ[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBU SORTA DÜŞƏN PAY[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0m100% = 10 ₼[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-start justify-between gap-[14px] border-b border-canvas py-2"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"max-w-[46%] flex-none text-[11.5px] font-semibold text-subtle"[39m
+      [36m>[39m
+        [0mBölgü qaydası[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"min-w-0 text-end text-compact font-semibold text-ink tnum"[39m
+      [36m>[39m
+        [0mKvartal daxilində ORTAQ xərcdir (sort göstərilməyib) — sortlara yığım çəkisi ilə bölünür; bu sortun payı 100%.[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-[10px] border-t border-hairline pt-[10px] justify-end"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[18px] py-[10px] text-input"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mBağla[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openLine src/test/am2VoidBlockMayaSource.test.tsx:293:23
+    291|   await view.user.click(await screen.findByRole('button', { name: new …
+    292|   const dialog = within(await screen.findByRole('dialog', { name: new …
+    293|   const full = dialog.getByRole('button', { name: t('finance.maya.expl…
+       |                       ^
+    294|   return { ...view, full };
+    295| }
+ ❯ src/test/am2VoidBlockMayaSource.test.tsx:348:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 3 passed (13)
+   Start at  20:55:08
+   Duration  40.59s (tests 86%, setup 6%, environment 4%, transform 3%)
+

@@ -6,11 +6,12 @@ import { useAccess, useWriteErrorText } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isApiError, isFieldRefusal } from '@/shared/api';
-import { formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
-import { spentKassa } from '../records';
+import { checkedKassa, spentKassa, type SpentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
+import { useVoidCheckQuery } from '../api/useFinanceQueries';
 import type { ExpenseRow } from '../types';
 
 /**
@@ -53,7 +54,14 @@ export function VoidExpenseDialog({
   const cancel = useVoidExpenseMutation();
   const [reason, setReason] = useState('');
   const [answered, setAnswered] = useState<Block | null>(null);
-  const [spent, setSpent] = useState<ReturnType<typeof spentKassa>>(null);
+  const [spentAnswer, setSpent] = useState<SpentKassa | null>(null);
+  // A sale paid in cash takes its money back out: checked when the dialog opens (audit M-18, pending BR-150).
+  const isChecked = row.kind === 'INCOME' && row.source !== 'PURCHASE' && row.state === 'PAID';
+  const check = useVoidCheckQuery(
+    isChecked ? { kind: 'finance/events', id: row.id, farmId: row.farmId } : null,
+  );
+  const spent = spentAnswer ?? checkedKassa(check.data?.block);
+  const isChecking = isChecked && check.isPending;
   // A debt payments already touched cannot go: the payment would stay with nothing to close (P:16077). A sale can: its
   // FIFO share becomes the customer's advance (F-S3), only a named payment answers 423.
   const block: Block | null =
@@ -135,7 +143,7 @@ export function VoidExpenseDialog({
             variant="danger"
             size="lg"
             onClick={() => inFlight.run(confirm)}
-            disabled={!isComplete || block !== null || spent !== null}
+            disabled={!isComplete || block !== null || spent !== null || isChecking}
             loading={inFlight.pending}
           >
             {t('finance.voidPayment.confirm')}
@@ -193,13 +201,19 @@ export function VoidExpenseDialog({
         )}
         {spent !== null && (
           <Callout tone="danger" className="text-label">
-            {spent.balance === null
-              ? t('finance.voidExpense.spentNoFigure', { farm: row.farmName })
-              : t('finance.voidExpense.spent', {
+            {spent.code === 'HARD_CAP_RETRO' && spent.day !== null && spent.closing !== null
+              ? t('finance.voidPayment.spentRetro', {
                   farm: row.farmName,
-                  balance: formatMoney(spent.balance),
-                  amount: formatMoney(row.amount),
-                })}
+                  day: formatDate(spent.day),
+                  closing: formatMoney(spent.closing),
+                })
+              : spent.balance === null
+                ? t('finance.voidExpense.spentNoFigure', { farm: row.farmName })
+                : t('finance.voidExpense.spent', {
+                    farm: row.farmName,
+                    balance: formatMoney(spent.balance),
+                    amount: formatMoney(row.amount),
+                  })}
           </Callout>
         )}
         {block && (

@@ -1677,6 +1677,31 @@ crew's period). A category's own schedule still wins over it (P:7799).
 - Owner decision: Q707 a (`docs/questions/am.md`).
 - Source: `docs/inventory/drafts/am1-kassa-pay-schedule.md` AM1-7 .. AM1-15; AN-378; with BR-78, AN-254.
 
+### BR-150 Void cash check before the save
+
+The void dialog of money that came in (a received payment `ÖD-`, a `KS-` opening / cash in / transfer on the receiving
+farm, a sale paid in cash) shows «Bu ödənişin pulu artıq xərclənib: {farm} kassasında qalıq {balance}, ödəniş isə
+{amount} …» when it opens and keeps «Ləğv et» off (P:3994-4008, P:16278-16317, audit M-18; owner answer M-18 «blocks
+before save, the kassa figure from a backend preview»). The backend refuses only on the save (`lockAndCheck`,
+`cash-balance.service.ts:29-57`); no read answers it before. Add `GET /v1/payments/{id}/void-check?farmId`,
+`GET /v1/cash-operations/{id}/void-check?farmId` and `GET /v1/finance/events/{id}/void-check?farmId` →
+`{block: null | {code: OVERDRAFT | HARD_CAP_RETRO, farmId, balance, amount, day?, closing?}}`: the same
+`farm_cash_shortfalls` walk the void's save runs (the receiving farm of a transfer), nothing written, the void's own roles,
+404 and 403; an outflow answers `null`.
+
+- Owner decision: M-18 audit answer (`docs/OWNER_QUESTIONS_2026-11-03.md`); rule 2026-11-30, front logic first.
+- Source: `docs/inventory/drafts/am2-void-block-maya-source.md` AM2-1 .. AM2-9; AN-379; extends AN-93.
+
+### BR-151 The season of a Maya carry line
+
+«Tam qeydə bax» on a Xərc-izahat carry line (`MayaSource` CARRY_IN / CARRY_OUT) opens the Maya view of the season the
+cost came from or goes to (owner Q708 a, audit Y-8). `MayaShareResponseDTO` (`maya-response.dto.ts:159-177`) has no
+document, id or season on those rows. Add `carrySeasonId` (uuid, null on every other source): the earlier season of a
+CARRY_IN row, the later one of a CARRY_OUT row.
+
+- Owner decision: Q708 a (`docs/questions/am.md`).
+- Source: `docs/inventory/drafts/am2-void-block-maya-source.md` AM2-16; AN-380; with AN-124.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1840,3 +1865,5 @@ them without the backend.
 | BR-147 | Fuel count preview                              | none (prototype control)           |
 | BR-148 | Salary months on the employee due row           | none (prototype text)              |
 | BR-149 | Crew pay period (Kassa schedule chip)           | Q707 a                             |
+| BR-150 | Void cash check before the save                 | M-18 audit answer                  |
+| BR-151 | Season of a Maya carry line                     | Q708 a                             |

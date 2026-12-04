@@ -65,6 +65,9 @@ Mənbə: AM2-16 (`docs/inventory/drafts/am2-void-block-maya-source.md`), audit Y
 - Tövsiyəm: a. «Həmişə görünsün» qərarına uyğundur və istifadəçi xərcin haradan gəldiyini görə bilir; backend-dən sezon id-si
   lazım ola bilər (yoxdursa BR) [Təxmin edirəm].
 - Default: a
-- Built: hələ yox
+- Built: a (AM2, 2026-12-04): keçid sətrində «Tam qeydə bax» həmin sezonu Maya görünüşündə açır (bağlı sezon arxiv
+  görünüşü kimi, açıq sezon cari kimi) və Xərc-izahatı o sezona keçirir. Backend sətirdə sezon id-si göndərmir: `carrySeasonId`
+  istənildi (AN-380, BR-151); o gələnə qədər düymə görünür, amma söndürülüb. Mock-un Maya-sında keçid sətri yoxdur, davranış
+  testlə yoxlanıb (`src/test/am2VoidBlockMayaSource.test.tsx` «AM2-16»).
 
 Cavab:

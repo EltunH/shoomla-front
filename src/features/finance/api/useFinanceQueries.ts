@@ -62,6 +62,7 @@ import {
   isMissingRead,
   pickBalances,
   saleEventQuery,
+  type VoidCheckTarget,
 } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
@@ -414,6 +415,19 @@ export function usePaymentPreviewQuery(body: PaymentPreviewRequest) {
     queryKey: financeKeys.paymentPreview(body),
     queryFn: ({ signal }) => financeApi.paymentPreview(body, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * The cash check of a void dialog, read on open (audit M-18, BR-150); null = an outflow, nothing to check. Read fresh
+ * on every open: the kassa moves between two voids.
+ */
+export function useVoidCheckQuery(target: VoidCheckTarget | null) {
+  return useQuery({
+    queryKey: [...financeKeys.all, 'void-check', target] as const,
+    queryFn: target ? ({ signal }) => financeApi.voidCheck(target, signal) : skipToken,
+    staleTime: 0,
+    gcTime: 0,
   });
 }
 
