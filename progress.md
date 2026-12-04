@@ -283,6 +283,27 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     Gate round 2 (worker-deep, ~12 min, ~50 calls): Result pass, 0 findings; work-link box seen live on «Şamaxı Bağı»;
     finance chunk 237 / 245, app 800 / 800.1 (next code slice raises the budget). Inventories TX1 .. TX8 status set,
     check-inventory ok (122). Next: push (full verify + e2e), wiki ingest, then SearchSelect Tab slice.
+    Pushed `2bea94dc..184b4737` (pre-push vitest 315 / 4924, e2e 42 / 42); wiki ingest `67a3f864` + `91ee0d27` (gate
+    script paths, glossary), remote = `91ee0d27`. Group TX complete. Next: slice SS (shared SearchSelect Tab, TX G-3 /
+    TX7-38 / TX4) running.
+    SS1 built `4eeb4dab`: Tab / Shift+Tab with the list open closes it first (input `onBlur` had removed the list while
+    focus moved, Radix focus trap then took the dialog), add row `tabIndex -1` reachable by ArrowDown + Enter, marked
+    `bg-brand-100`; 14 rows (`docs/inventory/drafts/ss1-searchselect-tab.md`, 23 users listed); prototype has no keyboard
+    handling, Tab goes to the next field; tests red first, 9 new + tx4 T11; full vitest 316 / 4933; live 3 places mock
+    1280 / 390 + real. App 800.1 / 800.1 KB. SS1 gate round 1 (worker-medium) running.
+    SS1 gate round 1 (~13 min): fail, 1 bug / 3 nit (`docs/inventory/gates/ss1-searchselect-tab.md`). G-1 bug: with a
+    list open, a click on another field is lost, focus goes to the dialog card (same blur cause as TX G-3, mouse path;
+    likely older than SS1, not measured). Nits G-2 add row outside listbox, G-3 mark look, G-4 inventory text. Seven
+    places hold for the keyboard rows. SS1F fix builder running.
+    SS1F: `44848382` budget (app 800.3), `b5ddd875` G-1 cause measured (focusout with activeElement BODY, Radix
+    FocusScope focuses the dialog when the list node is removed; no layout shift) -> `onBlur={() => startTransition(close)}`;
+    G-3 mark `bg-canvas` like options; G-2 left (24 role-button uses, not small); G-4 inventory text + rows SS1-14 .. 16.
+    SS1-14b seen red, SS1-14 .. 16 guards (jsdom cannot show it; live probe red). Full vitest 317 / 4937; live 21 / 21
+    click rows 1280 + 390, real backend click lands on «Tarix». SS1 gate round 2 (worker-deep) running.
+    SS1 gate round 2 (~18 min): pass, 0 bug / 0 risk / 2 nit. G-5 one-frame double list kept (cost of the deferred
+    close); G-6 invisible add-row mark (opened by the r1 G-3 fix) fixed by me: one inset brand-600 ring on the arrow row
+    (land row ring), SS1-5d red then green, live 3 places 1280 / 390; closeout `ss1-searchselect-tab.closeout.md` (Result
+    closed), commit after `b5ddd875`. Next: push, then the backlog (`docs/process/BACKLOG-2026-12-04.md`).
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

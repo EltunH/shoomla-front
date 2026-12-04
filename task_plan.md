@@ -1122,7 +1122,13 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   built 2026-12-04, group gate pending (budget and code commits on `feat/finance-17i` after `16793a5b`; AN-376 / BR-147)
 - Group gate `docs/inventory/gates/tx-group.md`: round 1 fail (2 bug / 5 nit, ~15 min), fixes TXF `0814db92` (budget
   `71c6f473`), round 2 pass (~12 min); nits G-3 (SearchSelect Tab -> own slice), G-5, G-6 left as reported. Backend
-  document 2 Part N `513dbcac`. Status: gate passed 2026-12-04; push and wiki ingest next
+  document 2 Part N `513dbcac`. Status: complete 2026-12-04 (push `2bea94dc..184b4737`, wiki `67a3f864`, `91ee0d27`)
+
+## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
+
+- SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:
+  complete 2026-12-04 (`4eeb4dab`; gate `docs/inventory/gates/ss1-searchselect-tab.md` r1 fail 1 bug, fixes SS1F
+  `b5ddd875` (budget `44848382`), r2 pass, closeout G-5 / G-6)
 - Build brief `scripts/parity/tx/BUILD-BRIEF.md`.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
