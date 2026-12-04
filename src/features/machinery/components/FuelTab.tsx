@@ -12,7 +12,7 @@ import {
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isOwner } from '@/features/auth';
-import { useAccess } from '@/features/farm-scope';
+import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton, toast } from '@/shared/ui';
@@ -53,6 +53,8 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
   const { t } = useTranslation();
   const access = useAccess();
   const canDelete = canWrite && isOwner(access);
+  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a, gate TX G-1).
+  const terms = termVars(useTerm());
   const tanks = useFuelTanks(farmIds);
   const all = tanks.data?.flat() ?? [];
   // TX6-38: no tank, nothing else is read.
@@ -257,7 +259,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
       </section>
       <p className="mt-[14px] flex gap-[7px] text-[11.5px] leading-normal text-[#64748b]">
         <Info aria-hidden className="mt-px size-[13px] flex-none" />
-        {t('machinery.fuel.footer')}
+        {t('machinery.fuel.footer', terms)}
       </p>
       {open && (
         <FuelMoveDetail

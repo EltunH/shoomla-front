@@ -1,0 +1,135 @@
+warning: in the working copy of 'bundle-budget.json', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (a5f65cc7)!
+⋯ Running tasks for staged files…
+    *.{json,md,css,mjs,js} — 1 file
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/bundle-budget.json"
+
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/bundle-budget.json"
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: code staged, running npm run verify:fast
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (5417 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (5 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2995 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    18.34 kB │ gzip:   2.33 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-Cu1njEY_.css                              85.55 kB │ gzip:  16.63 kB
+dist/assets/machinery-C_igQkHl.js                            0.05 kB │ gzip:   0.07 kB
+dist/assets/MachineFormDialog-C-Pl1Pxq.js                    0.06 kB │ gzip:   0.07 kB
+dist/assets/alerts-C5qm5FOj.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-BR5aI0dy.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-DjbpBTRm.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-Bk1N6-C2.js                       0.15 kB │ gzip:   0.14 kB
+dist/assets/FieldWorkPage-cISdr5gY.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-rLiMOHx_.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/OrchardsPage-mnt9hiT9.js                         0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-CIOz00lG.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-CZKq4k2T.js                      0.19 kB │ gzip:   0.16 kB
+dist/assets/ForgotPasswordPage-BHLdTHGh.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-CBKFi5Ko.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-C3Kk2mvi.js                     0.29 kB │ gzip:   0.23 kB
+dist/assets/bell-ring-BDbIcrsR.js                            0.42 kB │ gzip:   0.29 kB
+dist/assets/clipboard-list-PAxlXVI9.js                       0.44 kB │ gzip:   0.27 kB
+dist/assets/useMachineCardMutations-Bk1syxJS.js              0.59 kB │ gzip:   0.33 kB
+dist/assets/LoginPage-Br_fLqTd.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-BF8Er7-l.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-NCYM4OFE.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-BTdCV1ct.js                         0.97 kB │ gzip:   0.41 kB
+dist/assets/useInfiniteQuery-9YdvZcBv.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/ParcelPage-KfsPRSZQ.js                           1.41 kB │ gzip:   0.68 kB
+dist/assets/wallet-BlvbDE4Z.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/MachineDeleteDialog-DeEO1DJI.js                  1.71 kB │ gzip:   0.90 kB
+dist/assets/waves-horizontal-HMpFYll2.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-DfZUW4qp.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/MachineServiceDialog-BtDq7OlO.js                 3.71 kB │ gzip:   1.70 kB
+dist/assets/exports-CAYFIE_I.js                              4.23 kB │ gzip:   1.89 kB
+dist/assets/MachineFormDialog-Dq2bT1jW.js                   10.01 kB │ gzip:   3.64 kB
+dist/assets/audit-QgtDtwfF.js                               17.69 kB │ gzip:   6.58 kB
+dist/assets/AlertsView-Dw3JJVsa.js                          20.18 kB │ gzip:   6.44 kB
+dist/assets/MachineryView-VZ2366XY.js                       23.90 kB │ gzip:   6.51 kB
+dist/assets/DashboardPage-B3koH_kp.js                       24.27 kB │ gzip:   6.97 kB
+dist/assets/App-CCHAfJCh.js                                 28.62 kB │ gzip:   9.45 kB
+dist/assets/AgronomyPage-CbgyxAow.js                        31.34 kB │ gzip:   9.52 kB
+dist/assets/FuelTab-CBLiI2M8.js                             46.51 kB │ gzip:  11.04 kB
+dist/assets/irrigation-CjA4nJdj.js                          49.26 kB │ gzip:  12.83 kB
+dist/assets/browser-C4wnnAMJ.js                             59.97 kB │ gzip:  18.27 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-BzddD7kJ.js                          67.92 kB │ gzip:  23.82 kB
+dist/assets/jsx-runtime-QupA80Nz.js                        164.44 kB │ gzip:  50.00 kB
+dist/assets/registry-Chj_ZafE.js                           179.99 kB │ gzip:  48.92 kB
+dist/assets/index-BgQTydtU.js                              208.73 kB │ gzip:  65.82 kB
+dist/assets/en-liM1zyI8.js                                 277.84 kB │ gzip:  89.18 kB
+dist/assets/az-AOuqlp52.js                                 293.40 kB │ gzip:  93.88 kB
+dist/assets/auth-Dc7fwcCy.js                               318.28 kB │ gzip: 104.15 kB
+dist/assets/db-D5nYg_RF.js                                 441.00 kB │ gzip: 170.00 kB
+dist/assets/handlers-CHrsP6PV.js                           617.54 kB │ gzip: 165.93 kB
+dist/assets/finance-DYsMBXEN.js                            987.55 kB │ gzip: 243.57 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.62s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-DYsMBXEN.js 237/245 KB, app 800/800.1 KB, mock 342.8/342.9 KB (gzip)
+[feat/finance-17i 71c6f473] chore(budget): raise app to 800.1 KB for TX gate fix G-7
+ 1 file changed, 1 insertion(+), 1 deletion(-)

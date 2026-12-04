@@ -29,8 +29,7 @@ import {
   type MachineWork,
 } from '../schemas';
 
-// TX5's dialogs load on first open: this card sits in the shared finance chunk (the ExpenseDrawer imports the machinery
-// barrel), which is at its 245 KB budget.
+// TX5's dialogs load on first open (the card itself left the shared finance chunk with gate TX G-7).
 const MachineServiceDialog = lazy(() =>
   import('./MachineServiceDialog').then((module) => ({ default: module.MachineServiceDialog })),
 );

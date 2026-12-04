@@ -120,7 +120,7 @@ test('T3 B8-3, B8-4: the work link brings its kvartal; a machine change clears i
   await user.selectOptions(link, entries[1]!);
   expect(
     await within(dialog).findByText(
-      /^Kvartal: .+ bağı · .+ — iş qeydindən avtomatik götürülür, maya bu kvartala düşür\.$/,
+      /^Kvartal: .+ bağı · .+ — iş qeydindən avtomatik götürülür, maya bu kvartal üzrə düşür\.$/,
     ),
   ).toBeVisible();
   expect(within(dialog).queryByLabelText(/^Kvartal —/)).toBeNull();

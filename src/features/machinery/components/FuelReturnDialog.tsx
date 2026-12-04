@@ -114,7 +114,8 @@ export function FuelReturnDialog({ farmId, farmName, tanks, debt, onClose }: Pro
       }
     >
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Live prototype (txf-return-proto-1280.txt): Çən | Tarix 400 + 400, Litr alone on the next row, 812 wide. */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label={t('machinery.fuel.purchase.tank')} required size="compact">
             {(control) => (
               <Select {...control} {...form.register('tankId')}>
@@ -142,17 +143,12 @@ export function FuelReturnDialog({ farmId, farmName, tanks, debt, onClose }: Pro
               />
             )}
           </Field>
-          <Field label={t('machinery.fuel.purchase.litres')} required size="compact">
-            {(control) => (
-              <Input
-                {...control}
-                {...form.register('litres')}
-                inputMode="decimal"
-                className="tnum"
-              />
-            )}
-          </Field>
         </div>
+        <Field label={t('machinery.fuel.purchase.litres')} required size="compact">
+          {(control) => (
+            <Input {...control} {...form.register('litres')} inputMode="decimal" className="tnum" />
+          )}
+        </Field>
         {isLess && (
           <Callout tone="danger" className="font-semibold">
             {t('machinery.fuel.return.less')}

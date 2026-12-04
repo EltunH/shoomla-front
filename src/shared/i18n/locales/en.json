@@ -6150,7 +6150,7 @@
         "count": "actual {{counted}} L · expected {{expected}} L · difference {{diff}} L",
         "loss": "loss value {{value}}"
       },
-      "footer": "On a purchase the money leaves the cash desk (MS record), but cost is booked WHEN USED — an issue goes into the cost pool at its FIFO batch price (to the block, if one is chosen). A count difference is a loss and does not enter cost. Correct a wrong record with a count.",
+      "footer": "On a purchase the money leaves the cash desk (MS record), but cost is booked WHEN USED — an issue goes into the cost pool at its FIFO batch price (to the {{term}}, if one is chosen). A count difference is a loss and does not enter cost. Correct a wrong record with a count.",
       "detail": {
         "title": "{{docNo}} — fuel record",
         "close": "Close",
@@ -6197,9 +6197,9 @@
         "link": "Link to a work entry — the l/engine-hour rate comes from it",
         "noLink": "— no link",
         "linkOption": "{{docNo}} · {{task}} · {{date}}",
-        "fromEntry": "Block: {{parcel}} — taken from the work entry, the cost goes to this block.",
-        "kvartal": "Block — if chosen the cost goes to it, if not it is spread over the orchard",
-        "kvartalPlaceholder": "search a block… (empty = general orchard cost)",
+        "fromEntry": "{{Term}}: {{parcel}} — taken from the work entry, the cost goes to this {{term}}.",
+        "kvartal": "{{Term}} — if chosen the cost goes to it, if not it is spread over the orchard",
+        "kvartalPlaceholder": "search a {{term}}… (empty = general orchard cost)",
         "notFound": "Not found.",
         "object": "Object",
         "objectPlaceholder": "e.g. Generator, water pump",
@@ -6216,7 +6216,7 @@
         "errors": {
           "machineId": "The machine must be a working self-propelled machine of this orchard.",
           "workEntryId": "The work entry does not fit this machine.",
-          "parcelId": "The block must be an active block of this orchard.",
+          "parcelId": "The chosen {{term}} must be active in this orchard.",
           "partyId": "The party must be an active party of this orchard.",
           "objectName": "The object name needs at least 2 characters.",
           "lateReason": "The reason needs at least 3 characters."

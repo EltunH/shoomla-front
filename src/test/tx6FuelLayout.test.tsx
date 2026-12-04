@@ -70,7 +70,7 @@ test('T1 B6-1: the fuel tab reads tanks, debts and the journal of the orchard an
   expect(screen.getByText('40 L')).toBeVisible();
   expect(await row('YN-013')).toBeVisible();
   expect(screen.getAllByTitle(t('machinery.fuel.journal.open'))).toHaveLength(13);
-  expect(screen.getByText(t('machinery.fuel.footer'))).toBeVisible();
+  expect(screen.getByText(t('machinery.fuel.footer', { term: 'kvartal' }))).toBeVisible();
   expect(screen.queryByText(t('machinery.footer'))).not.toBeInTheDocument();
   await waitFor(() => expect(reads.length).toBe(3));
   expect(reads.every((url) => new URL(url).searchParams.get('farmId') === 'f1')).toBe(true);

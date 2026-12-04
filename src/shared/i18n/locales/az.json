@@ -6150,7 +6150,7 @@
         "count": "fakt {{counted}} L · gözlənilən {{expected}} L · fərq {{diff}} L",
         "loss": "itki dəyəri {{value}}"
       },
-      "footer": "Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür (kvartal seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.",
+      "footer": "Alışda pul kassadan çıxır (MS-qeydi), amma maya SƏRFDƏ hesablanır — verilmə FIFO partiya qiyməti ilə maya hovuzuna düşür ({{term}} seçilibsə ora). Sayım fərqi itki sayılır, mayaya girmir. Səhv qeydi sayımla düzəldin.",
       "detail": {
         "title": "{{docNo}} — yanacaq qeydi",
         "close": "Bağla",
@@ -6197,9 +6197,9 @@
         "link": "İş qeydinə bağla — l/motor-saat norması bundan çıxır",
         "noLink": "— bağlama",
         "linkOption": "{{docNo}} · {{task}} · {{date}}",
-        "fromEntry": "Kvartal: {{parcel}} — iş qeydindən avtomatik götürülür, maya bu kvartala düşür.",
-        "kvartal": "Kvartal — seçilsə maya bu kvartala düşür, seçilməsə bağ üzrə bölünür",
-        "kvartalPlaceholder": "kvartal axtar… (boş = ümumi bağ xərci)",
+        "fromEntry": "{{Term}}: {{parcel}} — iş qeydindən avtomatik götürülür, maya bu {{term}} üzrə düşür.",
+        "kvartal": "{{Term}} — seçilsə maya bu {{term}} üzrə düşür, seçilməsə bağ üzrə bölünür",
+        "kvartalPlaceholder": "{{term}} axtar… (boş = ümumi bağ xərci)",
         "notFound": "Tapılmadı.",
         "object": "Obyekt",
         "objectPlaceholder": "məs. Generator, su nasosu",
@@ -6216,7 +6216,7 @@
         "errors": {
           "machineId": "Texnika bu bağın işlək özügedən texnikası olmalıdır.",
           "workEntryId": "İş qeydi bu texnikaya uyğun deyil.",
-          "parcelId": "Kvartal bu bağın aktiv kvartalı olmalıdır.",
+          "parcelId": "Seçilən {{term}} bu bağda aktiv olmalıdır.",
           "partyId": "Tərəf bu bağın aktiv tərəfi olmalıdır.",
           "objectName": "Obyekt adı ən azı 2 simvol olmalıdır.",
           "lateReason": "Səbəb ən azı 3 simvol olmalıdır."

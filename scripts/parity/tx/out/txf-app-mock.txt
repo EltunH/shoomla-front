@@ -1,0 +1,59 @@
+M 1280 Böyük Bağ footer: (parsel seçilibsə ora)
+M 1280 Böyük Bağ issue card: 200,204 880x492
+M 1280 Böyük Bağ issue labels: ["Çən *","Tarix *","Litr *","Texnika *","Parsel — seçilsə maya bu parsel üzrə düşür, seçilməsə bağ üzrə bölünür"]
+M 1280 Böyük Bağ picker placeholder: parsel axtar… (boş = ümumi bağ xərci)
+M 1280 Böyük Bağ picker count: 43
+M 1280 Böyük Bağ picker first 6: ["Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 4-cü parsel","Alma bağı · 5-ci parsel","Alma bağı · 6-cı parsel"]
+M 1280 Böyük Bağ picker order = numeric sort: true
+M 1280 Böyük Bağ picker numbers (first 12): [1,2,3,4,5,6,7,8,9,10,11,12]
+M 1280 Böyük Bağ work-link: no work rows
+M 1280 Böyük Bağ any «kvartal» text in dialog: []
+M 1280 Sezon Bağı footer: (kvartal seçilibsə ora)
+M 1280 Sezon Bağı issue card: 200,204 880x492
+M 1280 Sezon Bağı issue labels: ["Çən *","Tarix *","Litr *","Texnika *","Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"]
+M 1280 Sezon Bağı picker placeholder: kvartal axtar… (boş = ümumi bağ xərci)
+M 1280 Sezon Bağı picker count: 38
+M 1280 Sezon Bağı picker first 6: ["Albalı bağı · 1-ci kvartal","Albalı bağı · 2-ci kvartal","Albalı bağı · 3-cü kvartal","Albalı bağı · 4-cü kvartal","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"]
+M 1280 Sezon Bağı picker order = numeric sort: true
+M 1280 Sezon Bağı picker numbers (first 12): [1,2,3,4,1,2,3,4,5,6,7,8]
+M 1280 Sezon Bağı work-link: no work rows
+M 1280 Sezon Bağı any «kvartal» text in dialog: ["Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"]
+M 390 Böyük Bağ footer: (parsel seçilibsə ora)
+M 390 Böyük Bağ issue card: 20,112 350x676
+M 390 Böyük Bağ issue labels: ["Çən *","Tarix *","Litr *","Texnika *","Parsel — seçilsə maya bu parsel üzrə düşür, seçilməsə bağ üzrə bölünür"]
+M 390 Böyük Bağ picker placeholder: parsel axtar… (boş = ümumi bağ xərci)
+M 390 Böyük Bağ picker count: 43
+M 390 Böyük Bağ picker first 6: ["Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 4-cü parsel","Alma bağı · 5-ci parsel","Alma bağı · 6-cı parsel"]
+M 390 Böyük Bağ picker order = numeric sort: true
+M 390 Böyük Bağ picker numbers (first 12): [1,2,3,4,5,6,7,8,9,10,11,12]
+M 390 Böyük Bağ work-link: no work rows
+M 390 Böyük Bağ any «kvartal» text in dialog: []
+M 390 Sezon Bağı footer: (kvartal seçilibsə ora)
+M 390 Sezon Bağı issue card: 20,112 350x676
+M 390 Sezon Bağı issue labels: ["Çən *","Tarix *","Litr *","Texnika *","Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"]
+M 390 Sezon Bağı picker placeholder: kvartal axtar… (boş = ümumi bağ xərci)
+M 390 Sezon Bağı picker count: 38
+M 390 Sezon Bağı picker first 6: ["Albalı bağı · 1-ci kvartal","Albalı bağı · 2-ci kvartal","Albalı bağı · 3-cü kvartal","Albalı bağı · 4-cü kvartal","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"]
+M 390 Sezon Bağı picker order = numeric sort: true
+M 390 Sezon Bağı picker numbers (first 12): [1,2,3,4,1,2,3,4,5,6,7,8]
+M 390 Sezon Bağı work-link: no work rows
+M 390 Sezon Bağı any «kvartal» text in dialog: ["Kvartal — seçilsə maya bu kvartal üzrə düşür, seçilməsə bağ üzrə bölünür"]
+M sezon writes: ["401 POST /v1/auth/refresh","200 POST /v1/auth/login"]
+M sezon bad: ["401 POST /v1/auth/refresh"]
+M sezon errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+M 1280 return card: 200,280 880x339
+M 1280 return Çən: 234,387 400x38
+M 1280 return Tarix: 646,387 400x38
+M 1280 return Litr: 234,458 812x36
+M 1280 return docW: 1280
+M 390 return card: 20,247 350x407
+M 390 return Çən: 44,344 302x38
+M 390 return Tarix: 44,415 302x38
+M 390 return Litr: 44,485 302x36
+M 390 return docW: 390
+M drawer machine select: Belarus MTZ-82 (Quba Bağı)
+M drawer machine form: Yeni özügedən texnika|200,164 880x595
+M drawer machine form closed: true
+M sahib writes: ["401 POST /v1/auth/refresh","200 POST /v1/auth/login"]
+M sahib bad: ["401 POST /v1/auth/refresh"]
+M sahib errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,5 +1,5 @@
 import { CalendarX } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useAccess, useTerm, useWriteErrorText } from '@/features/farm-scope';
@@ -10,7 +10,7 @@ import {
   useMachineOptionsQuery,
 } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
-import { MachineFormDialog, machineryPermissions } from '@/features/machinery';
+import { loadMachineFormDialog, machineryPermissions } from '@/features/machinery';
 import {
   distinctVarietyIds,
   todayIso,
@@ -52,6 +52,11 @@ import type {
 import { LotLinks, LotOptions } from './LotLinks';
 import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
 import { ShipmentLinks } from './ShipmentLinks';
+
+// «+ Yeni texnika əlavə et…» loads the machine form on first open (gate TX G-7: the finance chunk at its budget).
+const MachineFormDialog = lazy(() =>
+  loadMachineFormDialog().then((component) => ({ default: component })),
+);
 
 /** Prototype order of the payment segments (P:5925). */
 const PAYMENTS: ExpensePayment[] = ['PAID', 'OWED', 'RETRO'];
@@ -1069,18 +1074,20 @@ export function ExpenseDrawer({
       )}
       {staff.dialog}
       {isAddingMachine && (
-        <MachineFormDialog
-          farmId={farmId}
-          machineClass="SELF_PROPELLED"
-          onClose={() => setIsAddingMachine(false)}
-          // P:11173 `mxFromXc`: the drawer's select holds the new machine once its list has it.
-          onCreated={(id) =>
-            void machines.refetch().then(() => {
-              setMachineId(id);
-              touch();
-            })
-          }
-        />
+        <Suspense fallback={null}>
+          <MachineFormDialog
+            farmId={farmId}
+            machineClass="SELF_PROPELLED"
+            onClose={() => setIsAddingMachine(false)}
+            // P:11173 `mxFromXc`: the drawer's select holds the new machine once its list has it.
+            onCreated={(id) =>
+              void machines.refetch().then(() => {
+                setMachineId(id);
+                touch();
+              })
+            }
+          />
+        </Suspense>
       )}
     </Drawer>
   );

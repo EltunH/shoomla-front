@@ -3,7 +3,7 @@ import { Fuel } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { useQuickParty } from '@/features/finance';
 import { allParcelsQueryOptions } from '@/features/land';
 import { todayIso } from '@/features/plantings';
@@ -106,9 +106,12 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
   const entry = entries.find((row) => row.id === values.workEntryId);
   const parcels = useQuery(allParcelsQueryOptions(farmId, 'ACTIVE')).data;
   const kvartalLabel = useKvartalLabel(farmId);
+  // The orchard's own level-2 term in the fixed texts (owner Q128 / Q132 b, gate TX G-1).
+  const terms = termVars(useTerm(farmId));
+  // P:11368: by orchard, then by number (1, 2 … 10, not 1, 10, 2; gate TX G-2).
   const parcelOptions = (parcels ?? [])
     .map((parcel) => ({ value: parcel.id, label: kvartalLabel(parcel) }))
-    .toSorted((a, b) => a.label.localeCompare(b.label, 'az'));
+    .toSorted((a, b) => a.label.localeCompare(b.label, 'az', { numeric: true }));
   const entryParcel = entry?.parcelId
     ? parcelOptions.find((option) => option.value === entry.parcelId)?.label
     : undefined;
@@ -148,7 +151,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
             : t('machinery.fuel.purchase.errors.future'),
       });
     } else if (known) {
-      form.setError(known, { message: t(`machinery.fuel.issue.errors.${known}`) });
+      form.setError(known, { message: t(`machinery.fuel.issue.errors.${known}`, terms) });
     } else {
       toast.error(writeErrorText(error));
     }
@@ -189,7 +192,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
 
   const kvartalPicker = !(isMachine && entry) && values.target !== 'EXTERNAL' && (
     <Field
-      label={t('machinery.fuel.issue.kvartal')}
+      label={t('machinery.fuel.issue.kvartal', terms)}
       size="compact"
       error={errors.parcelId?.message}
     >
@@ -199,7 +202,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
           control={form.control}
           name="parcelId"
           options={parcelOptions}
-          placeholder={t('machinery.fuel.issue.kvartalPlaceholder')}
+          placeholder={t('machinery.fuel.issue.kvartalPlaceholder', terms)}
           emptyText={t('machinery.fuel.issue.notFound')}
         />
       )}
@@ -404,7 +407,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
         )}
         {isMachine && entry && (
           <p className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2 text-[12px] font-semibold text-[#166534]">
-            {t('machinery.fuel.issue.fromEntry', { parcel: entryParcel ?? '—' })}
+            {t('machinery.fuel.issue.fromEntry', { ...terms, parcel: entryParcel ?? '—' })}
           </p>
         )}
         {kvartalPicker}

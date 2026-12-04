@@ -93,8 +93,9 @@ export const routes: RouteObject[] = [
       moduleRoute('irrigation', MODULE_PATHS.irrigation, async () => {
         return (await import('@/pages/IrrigationPage')).IrrigationPage;
       }),
+      // No page module, as alerts below: the screen is the feature's own lazy chunk (gate TX G-7).
       moduleRoute('machinery', MODULE_PATHS.machinery, async () => {
-        return (await import('@/pages/MachineryPage')).MachineryPage;
+        return (await import('@/features/machinery')).loadMachineryView();
       }),
       // No page module: the feature hands its screen as a lazy chunk (the bell keeps the feature index in the shell).
       moduleRoute('alerts', MODULE_PATHS.alerts, async () => {

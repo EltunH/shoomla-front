@@ -3,35 +3,13 @@
 
 Not implemented: navigation to another Document
 Not implemented: navigation to another Document
- ❯ src/test/financeZiyanExport.test.tsx (9 tests | 1 failed) 12358ms
-   × I-9: another type is not built yet: its note and a disabled «İxrac et» 889ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  285 passed (285)
+      Tests  4584 passed (4584)
+   Start at  22:50:13
+   Duration  797.98s (tests 59%, setup 23%, environment 15%, import 2%, transform 1%)
 
- FAIL  src/test/financeZiyanExport.test.tsx > I-9: another type is not built yet: its note and a disabled «İxrac et»
-Error: [2mexpect([22m[31melement[39m[2m).toBeDisabled()[22m
+    Isolate  285 workers spawned · ~6.71s startup each (spawn + environment, per file)
+             at least ~120.78s faster with isolate: false — reuses workers across files instead of one per file
 
-Received element is not disabled:
-  [31m<button
-  class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-brand-600 text-white hover:bg-brand-700 disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"
-  type="button"
-/>[39m
- ❯ src/test/financeZiyanExport.test.tsx:105:60
-    103|   // `fin` is built since S3 FC3: the audit journal still waits for it…
-    104|   await user.selectOptions(drawer.getByRole('combobox', { name: 'Hesab…
-    105|   expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisable…
-       |                                                            ^
-    106|   expect(
-    107|     drawer.getByText('Bu hesabat tipi hələ qurulmayıb — backend ixracı…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 284 passed (285)
-      Tests  1 failed | 4583 passed (4584)
-   Start at  22:33:14
-   Duration  849.77s (tests 60%, setup 23%, environment 15%, import 2%, transform 1%)
-
-    Isolate  285 workers spawned · ~7.01s startup each (spawn + environment, per file)
-             at least ~126.23s faster with isolate: false — reuses workers across files instead of one per file
-
+exit 0
