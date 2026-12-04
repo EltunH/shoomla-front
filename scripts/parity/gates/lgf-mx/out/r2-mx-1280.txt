@@ -1,0 +1,19 @@
+(lock wait 0 s)
+G4 1280 input: {"count":1,"value":"400"}
+G4 1280 450 then blur: {"puts":1,"body":"{\"farmId\":\"f1\",\"normMilli\":450000}","saved":1,"errorToast":0,"alert":[],"value":"450"}
+G4 1280 460 then Enter: {"puts":1,"body":"{\"farmId\":\"f1\",\"normMilli\":460000}","saved":1,"errorToast":0,"alert":[],"value":"460"}
+G4 1280 470 then a double Enter (PUT held 1 s): {"puts":1,"body":"{\"farmId\":\"f1\",\"normMilli\":470000}","saved":1,"errorToast":0,"alert":[],"value":"470"}
+G4 1280 after Escape value: 470
+G4 1280 480 then Escape, then blur: {"puts":0,"body":null,"saved":0,"errorToast":0,"alert":[],"value":"470"}
+G4 1280 the same value again, then blur: {"puts":0,"body":null,"saved":0,"errorToast":0,"alert":[],"value":"470"}
+G4 1280 the same value with a space, then Enter: {"puts":0,"body":null,"saved":0,"errorToast":0,"alert":[],"value":" 470 "}
+G4 1280 forced 404: {"puts":1,"body":"{\"farmId\":\"f1\",\"normMilli\":490000}","saved":0,"errorToast":0,"alert":["Server hələ əl normasını qəbul etmir — norma yazılmadı."],"value":"490"}
+G4 1280 forced 404, blur again (refused text kept, no second PUT): {"puts":0,"body":null,"saved":0,"errorToast":0,"alert":["Server hələ əl normasını qəbul etmir — norma yazılmadı."],"value":"490"}
+G4 1280 forced 422 normMilli: {"puts":1,"body":"{\"farmId\":\"f1\",\"normMilli\":491000}","saved":0,"errorToast":0,"alert":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"value":"491"}
+G4 1280 forced 500: {"puts":1,"body":"{\"farmId\":\"f1\",\"normMilli\":492000}","saved":0,"errorToast":1,"alert":[],"value":"492"}
+G4 1280 busy while the PUT runs: {"readOnly":true,"ariaBusy":"true","puts":1}
+G4 1280 after the answer: {"readOnly":false,"ariaBusy":null,"saved":1,"value":"493"}
+G4 1280 left before the answer: {"puts":1,"path":"/","saved":1}
+G4 1280 back: value: 494
+G4 1280 doc width: 1280
+G4 1280 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]

@@ -1,0 +1,25 @@
+(lock wait 0 s)
+money390 off f2 «Məbləğ» sent: 200 q=Məbləğ&qField=amount total=24
+money390 off f2 «Məbləğ» table: ["Maliyyə | SR-002 · — → Növ: Sərmayə","Maliyyə | SR-001 · — → Növ: Sərmayə · Məbləğ: 3 500 ₼","Maliyyə | MS-008 · — → Növ: Məsrəf · Məbləğ: 600 ₼","Maliyyə | MS-007 · — → Növ: Məsrəf · Məbləğ: 320 ₼"]
+money390 off f2 «1800» sent: 200 q=1800 total=2
+money390 off f2 «1800» table: ["Maliyyə | SR-002 · — → Növ: Sərmayə","Maliyyə | GS-006 · — → Növ: Gəlir · Məbləğ: 180 ₼"]
+money390 off f2 «3500» sent: 200 q=3500 total=1
+money390 off f2 «3500» table: ["Maliyyə | SR-001 · — → Növ: Sərmayə · Məbləğ: 3 500 ₼"]
+money390 off f2 «18124» sent: 200 q=18124 total=1
+money390 off f2 «18124» table: ["Maliyyə | KS-001 · — → Əməliyyat növü: OPENING · Məbləğ: 18 124,50 ₼"]
+money390 off f2 table finance rows with ₼: 20 of 26
+money390 off f2 drawer types: ["ziyan","fin","maya","mayaiz","audit","anbar","kvartal"]
+money390 off f2 file finance rows with ₼: 24 of 26
+money390 off f2 file sample: ["\"Elçin Şəfa\";\"Maliyyə\";\"yazıldı\";\"SR-002 · — → Növ: Sərmayə · Məbləğ: 1 800 ₼\";\"24.09.2026 12:00\"","\"Elçin Şəfa\";\"Maliyyə\";\"yazıldı\";\"SR-001 · — → Növ: Sərmayə · Məbləğ: 3 500 ₼\";\"24.09.2026 12:00\""]
+money390 off f2 direct file request: 200  24 amounts
+money390 off f1+f2 «Məbləğ» sent: 200 q=Məbləğ&qField=amount total=24
+money390 off f1+f2 «Məbləğ» table: ["Maliyyə | SR-002 · — → Növ: Sərmayə","Maliyyə | SR-001 · — → Növ: Sərmayə","Maliyyə | MS-008 · — → Növ: Məsrəf","Maliyyə | MS-007 · — → Növ: Məsrəf"]
+money390 off f1+f2 «1800» sent: 200 q=1800 total=2
+money390 off f1+f2 «1800» table: ["Maliyyə | SR-002 · — → Növ: Sərmayə","Maliyyə | GS-006 · — → Növ: Gəlir"]
+money390 off f1+f2 «3500» sent: 200 q=3500 total=1
+money390 off f1+f2 «3500» table: ["Maliyyə | SR-001 · — → Növ: Sərmayə"]
+money390 off f1+f2 «18124» sent: 200 q=18124 total=1
+money390 off f1+f2 «18124» table: ["Maliyyə | KS-001 · — → Əməliyyat növü: OPENING"]
+money390 off f1+f2 table finance rows with ₼: 0 of 26
+money390 off f1+f2 drawer types: ["ziyan","anbar","kvartal"]
+money390 off f1+f2 direct file request: 403 FORBIDDEN_SCOPE 0 amounts

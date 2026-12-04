@@ -1,0 +1,25 @@
+(lock wait 0 s)
+csv1280 sahib@shoomla.az «» rows file / table: 129 / 129 / list 129
+csv1280 sahib@shoomla.az «» differing rows: 0
+csv1280 sahib@shoomla.az «» diff sample: []
+csv1280 sahib@shoomla.az «» raw codes in file: []
+csv1280 sahib@shoomla.az «» money cells: {"file":24,"table":24}
+csv1280 sahib@shoomla.az «» file request: ["200 /v1/exports type=audit"]
+csv1280 sahib@shoomla.az «Gözləyir» rows file / table: 26 / 26 / list 26
+csv1280 sahib@shoomla.az «Gözləyir» differing rows: 0
+csv1280 sahib@shoomla.az «Gözləyir» diff sample: []
+csv1280 sahib@shoomla.az «Gözləyir» raw codes in file: []
+csv1280 sahib@shoomla.az «Gözləyir» money cells: {"file":0,"table":0}
+csv1280 sahib@shoomla.az «Gözləyir» file request: ["200 /v1/exports type=audit&q=Gözləyir&qValue=PENDING"]
+csv1280 menecer@shoomla.az «» rows file / table: 128 / 128 / list 128
+csv1280 menecer@shoomla.az «» differing rows: 0
+csv1280 menecer@shoomla.az «» diff sample: []
+csv1280 menecer@shoomla.az «» raw codes in file: []
+csv1280 menecer@shoomla.az «» money cells: {"file":24,"table":24}
+csv1280 menecer@shoomla.az «» file request: ["200 /v1/exports type=audit"]
+csv1280 muhasib@shoomla.az «» rows file / table: 57 / 57 / list 57
+csv1280 muhasib@shoomla.az «» differing rows: 0
+csv1280 muhasib@shoomla.az «» diff sample: []
+csv1280 muhasib@shoomla.az «» raw codes in file: []
+csv1280 muhasib@shoomla.az «» money cells: {"file":24,"table":24}
+csv1280 muhasib@shoomla.az «» file request: ["200 /v1/exports type=audit"]

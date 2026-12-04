@@ -1,0 +1,34 @@
+(lock wait 0 s)
+B1280 fields after load: [404]
+B1280 count: 171 / — qeyd · göstərilir 50
+B1280 change lines: ["Son giriş: 04.12.2026 04:14 → 04.12.2026 04:43","Son giriş: 04.12.2026 03:50 → 04.12.2026 04:14"]
+B1280 «Gözləyir» reads: ["200 keys=from,to,q,page,limit q=Gözləyir n=0 total=0 "]
+B1280 «Gözləyir» count: 0 / — qeyd
+B1280 «Məbləğ» reads: ["200 keys=from,to,q,page,limit q=Məbləğ n=0 total=0 "]
+B1280 «Məbləğ» count: 0 / — qeyd
+B1280 «giriş» reads: ["200 keys=from,to,q,page,limit q=giriş n=0 total=0 "]
+B1280 «giriş» count: 0 / — qeyd
+B1280 fields after searches: [404]
+B1280 fields after detail open / close: [404]
+B1280 export reads: ["404 /v1/exports/preview keys=type,farmId","404 /v1/exports/preview keys=type,from,to"]
+B1280 fields after drawer «Ləğv et»: [404]
+B1280 fields after leave + return: [404]
+B1280 change lines after: ["Son giriş: 04.12.2026 04:14 → 04.12.2026 04:43","Son giriş: 04.12.2026 03:50 → 04.12.2026 04:14"]
+B1280 doc width: 1280
+B390 fields after load: [404]
+B390 count: 171 / — qeyd · göstərilir 50
+B390 change lines: ["Son giriş: 04.12.2026 04:14 → 04.12.2026 04:43","Son giriş: 04.12.2026 03:50 → 04.12.2026 04:14"]
+B390 «Gözləyir» reads: ["200 keys=from,to,q,page,limit q=Gözləyir n=0 total=0 "]
+B390 «Gözləyir» count: 0 / — qeyd
+B390 «Məbləğ» reads: ["200 keys=from,to,q,page,limit q=Məbləğ n=0 total=0 "]
+B390 «Məbləğ» count: 0 / — qeyd
+B390 «giriş» reads: ["200 keys=from,to,q,page,limit q=giriş n=0 total=0 "]
+B390 «giriş» count: 0 / — qeyd
+B390 fields after searches: [404]
+B390 fields after detail open / close: [404]
+B390 export reads: ["404 /v1/exports/preview keys=type,farmId","404 /v1/exports/preview keys=type,from,to","404 /v1/exports/preview keys=type,farmId","404 /v1/exports/preview keys=type,from,to"]
+B390 fields after drawer «Ləğv et»: [404]
+B390 fields after leave + return: [404]
+B390 change lines after: ["Son giriş: 04.12.2026 04:14 → 04.12.2026 04:43","Son giriş: 04.12.2026 03:50 → 04.12.2026 04:14"]
+B390 doc width: 390
+bad / console errors: {"bad":["422 POST /v1/auth/refresh","422 GET /v1/balances/summary","422 GET /v1/balances/summary","422 GET /v1/balances/summary","422 GET /v1/balances/summary"],"console":["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)"]}

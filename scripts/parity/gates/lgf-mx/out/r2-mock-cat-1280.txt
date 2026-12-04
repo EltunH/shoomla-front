@@ -1,0 +1,25 @@
+(lock wait 0 s)
+cat1280 fields after load: [200]
+cat1280 words after load: {"worded":20,"raw":0}
+cat1280 fields after searches: [200]
+cat1280 detail text: Audit qeydinin təfsilatı QEYD KİM Elçin Şəfa ROL Sahib MODUL Giriş ƏMƏLİYYAT giriş etdi NƏ VAXT 04.12.2026 04:35 DƏYİŞİKLİK — TƏFƏRRÜAT SON GİRİŞ 30.11.2026 11:
+cat1280 fields after detail open / close: [200]
+cat1280 fields after drawer «Ləğv et»: [200]
+cat1280 words after drawer cancel: {"worded":20,"raw":0}
+cat1280 fields after «İxrac et» file: [200]
+cat1280 dialog after file: 0
+cat1280 fields after file + close: [200]
+cat1280 norm toast: 1
+cat1280 fields after write + back: [200]
+cat1280 words after write + back: {"worded":2,"raw":0}
+cat1280 fields after leave + return: [200]
+cat1280 global invalidate away: invalidated
+cat1280 fields right after global invalidate away: [200]
+cat1280 fields after global invalidate away + back: [200,200]
+cat1280 global invalidate on /audit: invalidated
+cat1280 fields after global invalidate on /audit: [200,200,200]
+cat1280 words after global invalidate: {"worded":2,"raw":0}
+cat1280 fields of the new session: [200]
+cat1280 words in the new session: {"worded":20,"raw":0}
+cat1280 doc width: 1280
+cat1280 bad / console: {"bad":["401 POST /v1/auth/refresh"],"console":["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]}
