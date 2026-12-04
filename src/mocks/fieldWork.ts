@@ -348,6 +348,11 @@ export type WorkerCategoryRecord = {
   active: boolean;
   systemKey: null;
   schedule: PaySchedule | null;
+  /**
+   * The crew's own pay period over the general one (the Kassa chip, owner Q707 a, P:9241 `cfgPayOv`); none = the
+   * general. NOT IN BACKEND YET (AN-378, BR-149).
+   */
+  payPeriod?: 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY' | null;
   updatedAt: string;
 };
 

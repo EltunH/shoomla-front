@@ -2,7 +2,7 @@ import { onTestFinished } from 'vitest';
 import { addDaysIso } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
-import { EMPLOYEES } from '@/mocks/fieldWork';
+import { EMPLOYEES, WORKER_CATEGORIES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -137,14 +137,20 @@ describe('G-13: the «Maliyyə» alerts equal the module reads', () => {
   });
 
   test('wage_payday_today: a crew line due today gives the row, its figure the crew’s payroll group (P:9264-9265)', async () => {
-    // Qonaqkənddən pays on its own schedule (7 days after the work day): a line dated a week ago is due today.
+    // Qonaqkənddən pays on its own schedule, on the first of its weekdays on or after the work day (as BE
+    // `wage_due_on_category`, AM1): paid on today's weekday, a line dated today is due today.
     const entry = db.workEntries.find(
       (item) =>
         item.crew[0]?.categoryId === 'wc-f1-qonaqkend' &&
         item.wageStatus === 'PAYABLE' &&
         (item.status === 'COMPLETED' || item.status === 'PARTIAL'),
     )!;
-    db.wageDates.set(entry.id, addDaysIso(todayIso(), -7));
+    const category = WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-qonaqkend')!;
+    category.schedule = {
+      mode: 'WEEKDAYS',
+      weekdays: [new Date(`${todayIso()}T12:00:00Z`).getUTCDay()],
+    };
+    db.wageDates.set(entry.id, todayIso());
     const payroll = await get<{
       wages: { scheduleCategoryId: string | null; open: number; today: boolean }[];
     }>('/finance/payroll-today?farmId=f1');

@@ -1,13 +1,18 @@
-import { ArrowUpRight, CalendarClock } from 'lucide-react';
+import { ArrowUpRight, CalendarClock, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { ErrorState, ListSkeleton, toast } from '@/shared/ui';
+import { useSetCrewPayPeriodMutation } from '../api/useFinanceMutations';
 import { useBalanceSummaryQuery, useBalancesQuery } from '../api/useFinanceQueries';
+import { useFinancePermissions } from '../permissions';
 import { balancePartyTypeSchema } from '../schemas';
-import type { BalancePartyType } from '../types';
+import type { BalancePartyType, BalanceRow, PayPeriod } from '../types';
+import { payScheduleLabel } from '../payScheduleLabel';
 import { LateChip, PayButton, SECTION_CARD, TypeChip } from './BalanceBits';
 import { OpeningBalanceButton } from './OpeningBalanceDialog';
 
@@ -171,21 +176,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
                 <TypeChip type={row.partyType} />
-                {row.schedule && (
-                  // Cycling the crew's pay schedule writes a setting the backend does not take yet (AN-103).
-                  <ComingSoon>
-                    <button
-                      type="button"
-                      disabled
-                      className="flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"
-                    >
-                      {t('finance.balances.scheduleChip', {
-                        period: t(`finance.balances.periods.${row.schedule.period}`),
-                        date: formatDate(row.schedule.nextDue),
-                      })}
-                    </button>
-                  </ComingSoon>
-                )}
+                {row.schedule && <ScheduleChip row={row} schedule={row.schedule} />}
                 <span>
                   {farmId === null && `${row.farmName} · `}
                   {/* The date is the last movement, not the last payment (owner Q646 a; P:2153 «son ödəniş»). */}
@@ -233,5 +224,66 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         )}
       </div>
     </section>
+  );
+}
+
+const CHIP =
+  'flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong';
+const NEXT_PERIOD: Record<PayPeriod, PayPeriod> = {
+  WEEKLY: 'BIWEEKLY',
+  BIWEEKLY: 'MONTHLY',
+  MONTHLY: 'WEEKLY',
+};
+
+/**
+ * A crew's pay schedule «{label} · növbəti {dmy}» (P:9238-9244, map Kassa §5): a click writes the next period of
+ * həftəlik → 2 həftəlik → aylıq (owner Q707 a, pending BR-149); the backend drops it when it equals the general one, and a
+ * category's own schedule still dates the wages. Text only for a role that may not change it and under «Bütün bağlar».
+ */
+function ScheduleChip({
+  row,
+  schedule,
+}: {
+  row: BalanceRow;
+  schedule: NonNullable<BalanceRow['schedule']>;
+}) {
+  const { t } = useTranslation();
+  const { canSetPayPeriod } = useFinancePermissions();
+  const save = useSetCrewPayPeriodMutation();
+  const inFlight = useInFlight();
+  const text = t('finance.balances.scheduleChip', {
+    period: payScheduleLabel(t, schedule),
+    date: formatDate(schedule.nextDue),
+  });
+  const current = row.payPeriod;
+  if (!canSetPayPeriod || !current) return <span className={CHIP}>{text}</span>;
+  const busy = inFlight.pending || save.isPending;
+  const cycle = async () => {
+    const period = NEXT_PERIOD[current];
+    try {
+      await save.mutateAsync({ categoryId: row.partyId, farmId: row.farmId, period });
+      toast.success(
+        t('finance.balances.scheduleSaved', {
+          party: row.partyName,
+          period: t(`finance.balances.periods.${period}`),
+        }),
+      );
+    } catch (error) {
+      toast.error(t(errorMessageKey(error)));
+    }
+  };
+  return (
+    <button
+      type="button"
+      title={t('finance.balances.scheduleTitle')}
+      aria-label={t('finance.balances.scheduleTitle')}
+      disabled={busy}
+      aria-busy={busy}
+      onClick={() => inFlight.run(cycle)}
+      className={cn(CHIP, 'inline-flex cursor-pointer items-center gap-1 disabled:cursor-wait')}
+    >
+      {busy && <Loader2 aria-hidden className="size-3 animate-spin" />}
+      {text}
+    </button>
   );
 }

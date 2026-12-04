@@ -45,6 +45,11 @@ export function financePermissions(access: Access) {
     canCloseLot: ownerWrites,
     /** «İlkin sərmayə»: Sahib only (N2, P:10807). */
     canEditCapital: ownerWrites,
+    /**
+     * A crew's pay period (the «Verəcək» chip, owner Q707 a): a pay schedule is the owner's to change (BE
+     * `writesPaySchedules`, worker-category.service.ts:222-225); the prototype lets the Mühasib cycle it too (K4).
+     */
+    canSetPayPeriod: ownerWrites,
   };
 }
 
@@ -67,5 +72,6 @@ export function useFinancePermissions() {
     canCloseShipment: false,
     canCloseLot: false,
     canEditCapital: false,
+    canSetPayPeriod: false,
   };
 }

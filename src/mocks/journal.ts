@@ -71,6 +71,11 @@ export const WRITES: Record<string, readonly [string, string]> = {
   'DELETE /varieties/:id': ['registry:varieties', 'variety_deleted'],
   'POST /worker-categories': ['registry:worker-categories', 'worker_category_created'],
   'PATCH /worker-categories/:id': ['registry:worker-categories', 'worker_category_updated'],
+  // Pending BR-149 (owner Q707 a): the crew's own pay period, a change of the category.
+  'PUT /worker-categories/:id/pay-period': [
+    'registry:worker-categories',
+    'worker_category_updated',
+  ],
   'DELETE /worker-categories/:id': ['registry:worker-categories', 'worker_category_deleted'],
   // Irrigation and the lease.
   'POST /irrigation/plans': ['irrigation', 'irrigation_plan_created'],

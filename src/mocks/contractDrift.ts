@@ -922,6 +922,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the crew rows of «Verəcək» per day-labour category (BW8j2, owner Q556 re-decided b; a 404 shows none): BR-78',
   },
   {
+    op: 'PUT /v1/worker-categories/{id}/pay-period',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the crew’s own pay period over the general one, the Kassa «Verəcək» chip (AM1-10, owner Q707 a, AN-378; the mock-only `payPeriod` of `/balances/wages/categories` feeds it; the employee row’s `months` / `otherCount` of `/finance/payroll-today` are AN-377 / BR-148): BR-149',
+  },
+  {
     op: 'GET /v1/exports',
     kind: 'route',
     slice: 'pending',

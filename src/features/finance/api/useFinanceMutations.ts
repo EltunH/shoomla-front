@@ -17,6 +17,7 @@ import type {
   ExpenseRow,
   IncomeRequest,
   PaymentRequest,
+  PayPeriod,
   SaleRequest,
   VoidRequest,
 } from '../types';
@@ -48,6 +49,29 @@ export function useCreatePaymentMutation() {
   return useMutation({
     mutationFn: (body: PaymentRequest) => financeApi.createPayment(body),
     onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/**
+ * A crew's pay period (owner Q707 a, pending BR-149): the chip reads it from the payables, so the next click waits for
+ * that read; «Bu gün» and the section sums follow without holding the chip.
+ */
+export function useSetCrewPayPeriodMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      categoryId,
+      ...body
+    }: {
+      categoryId: string;
+      farmId: string;
+      period: PayPeriod;
+    }) => financeApi.setCrewPayPeriod(categoryId, body),
+    onSettled: (_data, _error, { farmId }) => {
+      void queryClient.invalidateQueries({ queryKey: financeKeys.today(farmId) });
+      void queryClient.invalidateQueries({ queryKey: financeKeys.balanceSummary(farmId) });
+      return queryClient.invalidateQueries({ queryKey: financeKeys.balances(farmId, 'PAYABLE') });
+    },
   });
 }
 

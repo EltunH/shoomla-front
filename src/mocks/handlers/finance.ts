@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw';
 import { http } from '../journal';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
+import type { PaySchedule, WorkEntryRecord as WorkEntry, WorkerCategoryRecord } from '../fieldWork';
 import type { Party } from '@/features/registry';
 import {
   cashbookKindOf,
@@ -479,18 +479,50 @@ function lastMovement(items: PartyItem[], paid: Payment[]) {
   return days.at(-1) ?? null;
 }
 
-/** (mock) A category with its own pay schedule (AN-254) is still dated 7 days after the work day. */
-const WAGE_PERIOD_DAYS = 7;
 const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 
 /**
+ * Due day of a wage line under its category's own schedule (AN-254; BE `wage_due_on_category`,
+ * 1790392800000-CreateWageDueOn.ts:27-35): every N days, the first pay day on or after the work day counted from the
+ * first one; weekdays, the first such weekday on or after it.
+ */
+function ownDue(day: string, schedule: PaySchedule) {
+  if (schedule.mode === 'EVERY_N') {
+    const gap = Math.round((Date.parse(day) - Date.parse(schedule.startDate)) / DAY_MS);
+    return addDays(
+      schedule.startDate,
+      Math.max(0, Math.ceil(gap / schedule.everyDays)) * schedule.everyDays,
+    );
+  }
+  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
+  return addDays(day, Math.min(...schedule.weekdays.map((item) => (item - weekday + 7) % 7)));
+}
+
+/** A crew's pay period: its own override (owner Q707 a, AN-378) or the farm's general one. */
+const payPeriodOf = (category: WorkerCategoryRecord) =>
+  category.payPeriod ?? settingOf(category.farmId, 'payPeriod');
+
+/** openapi `PayrollWageGroupDTO.schedule`: the category's own schedule, else its period (Q707 a) with the pay day. */
+export const apiPayScheduleOf = (category: WorkerCategoryRecord) =>
+  category.schedule?.mode === 'WEEKDAYS'
+    ? { weekdays: category.schedule.weekdays }
+    : category.schedule?.mode === 'EVERY_N'
+      ? { everyDays: category.schedule.everyDays, startOn: category.schedule.startDate }
+      : { period: payPeriodOf(category), weekday: settingOf(category.farmId, 'payDay') };
+
+/** A wage line's due day: the category's own schedule (AN-254) wins over its period (Q707 a, P:7799). */
+const wageDueOf = (day: string, category: WorkerCategoryRecord) =>
+  category.schedule
+    ? ownDue(day, category.schedule)
+    : generalDue(day, category.farmId, payPeriodOf(category));
+
+/**
  * Due day of a wage line under the orchard's general schedule of «Tənzimləmələr» (R-38, `paySchedDueOf` P:7799-7807;
  * AN-103, AN-272): weekly = the next pay weekday on or after the work day; 2-weekly = that day, a week later in an odd
- * week of the year; monthly = the month's last day.
+ * week of the year; monthly = the month's last day. A crew's own period (Q707 a) replaces the farm's.
  */
-function generalDue(day: string, farmId: string) {
-  const period = settingOf(farmId, 'payPeriod');
+function generalDue(day: string, farmId: string, period = settingOf(farmId, 'payPeriod')) {
   const date = new Date(`${day}T12:00:00Z`);
   if (period === 'MONTHLY') {
     return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0))
@@ -533,9 +565,7 @@ export function wageRows(farmIds: string[], today: string) {
             // (P:15192, P:16034; F3 gate G-9).
             docNo: entry.wageDocNo ?? entry.docNo,
             businessDate: day,
-            dueDate: category.schedule
-              ? addDays(day, WAGE_PERIOD_DAYS)
-              : generalDue(day, category.farmId),
+            dueDate: wageDueOf(day, category),
             // The breakdown cuts the note at 64 (P:16027).
             description: `${categoryName(`fc-${entry.farmId}-${entry.isCapex ? 'orchard-planting-labour' : 'labour'}`)} · ${wageNote(entry).slice(0, 64)}`,
             quantityGram: null,
@@ -566,15 +596,10 @@ export function wageRows(farmIds: string[], today: string) {
           ageBucket: bucketOf(open[0]?.businessDate ?? today, today),
           overdueDays: overdue.length > 0 ? Math.max(...overdue) : null,
           schedule: {
-            period: category.schedule
-              ? ('WEEKLY' as const)
-              : settingOf(category.farmId, 'payPeriod'),
-            nextDue:
-              nextDue ??
-              (category.schedule
-                ? addDays(today, WAGE_PERIOD_DAYS)
-                : generalDue(today, category.farmId)),
+            ...apiPayScheduleOf(category),
+            nextDue: nextDue ?? wageDueOf(today, category),
           },
+          payPeriod: payPeriodOf(category),
           items,
           paid,
         },
@@ -7043,6 +7068,7 @@ export const financeHandlers = [
         overdueDays: crew.overdueDays,
         lastMovementDate: crew.lastMovementDate,
         schedule: crew.schedule,
+        payPeriod: crew.payPeriod,
         openCount: crew.items.filter((item) => item.kind === 'WAGE' && item.remaining < 0).length,
         farmId: crew.farmId,
       })),
@@ -7073,7 +7099,8 @@ export const financeHandlers = [
     >();
     for (const crew of wageRows(farmIds, today)) {
       const category = WORKER_CATEGORIES.find((item) => item.id === crew.partyId);
-      const categoryId = category?.schedule ? crew.partyId : null;
+      // A category's own schedule, or its own period (Q707 a), makes its own group.
+      const categoryId = category?.schedule || category?.payPeriod ? crew.partyId : null;
       const key = `${crew.farmId}|${categoryId ?? ''}`;
       const group = groups.get(key) ?? { farmId: crew.farmId, categoryId, due: [] };
       group.due.push(...wageDue(crew, today));
@@ -7086,15 +7113,12 @@ export const financeHandlers = [
         return {
           farmId: group.farmId,
           scheduleCategoryId: group.categoryId,
-          schedule:
-            category?.schedule?.mode === 'WEEKDAYS'
-              ? { weekdays: category.schedule.weekdays }
-              : category?.schedule?.mode === 'EVERY_N'
-                ? { everyDays: category.schedule.everyDays, startOn: category.schedule.startDate }
-                : {
-                    period: settingOf(group.farmId, 'payPeriod'),
-                    weekday: settingOf(group.farmId, 'payDay'),
-                  },
+          schedule: category
+            ? apiPayScheduleOf(category)
+            : {
+                period: settingOf(group.farmId, 'payPeriod'),
+                weekday: settingOf(group.farmId, 'payDay'),
+              },
           count: group.due.length,
           open: group.due.reduce((sum, item) => sum + item.open, 0),
           oldestDueOn,
@@ -7115,6 +7139,15 @@ export const financeHandlers = [
         if (due.length === 0) return [];
         const oldestDueOn =
           due.map((item) => item.dueDate ?? item.businessDate).toSorted()[0] ?? today;
+        // NOT IN BACKEND YET (AN-377, BR-148; P:9257): the salary months due, oldest first, and the other records.
+        const months = due
+          .flatMap((item) => {
+            const event = db.financeEvents.find((entry) => entry.id === item.id);
+            return event && isSalaryOf(event, person.id) && event.note
+              ? [event.note.slice(0, 7)]
+              : [];
+          })
+          .toSorted();
         return [
           {
             farmId: person.farmId,
@@ -7124,6 +7157,8 @@ export const financeHandlers = [
             open: Math.min(-due.reduce((sum, item) => sum + item.remaining, 0), -amount),
             oldestDueOn,
             overdueDays: daysSince(oldestDueOn, today),
+            months,
+            otherCount: due.length - months.length,
           },
         ];
       })

@@ -43,7 +43,10 @@ Mənbə: AM1-10 (`docs/inventory/drafts/am1-kassa-pay-schedule.md`), canlı prot
 - Tövsiyəm: a. Prototipin davranışı və mətnləri (toast, audit) olduğu kimi qalır, backend-in mövcud qrafik modelinə
   toxunmur; b iki fərqli anlayışı (ödəniş dövrü və qrafik rejimi) qarışdırır [Ehtimal].
 - Default: a
-- Built: hələ yox
+- Built: a (AM1, 2026-12-04): çip mock-da briqadanın öz dövrünü yazır (`PUT /v1/worker-categories/{id}/pay-period`,
+  AN-378, BR-149), ümumiyə bərabər olanda silinir, kateqoriyanın öz qrafiki qalib gəlir. Klik yalnız Sahibdə: backend-də
+  ödəniş qrafikini yalnız Sahib dəyişir (`writesPaySchedules`, `worker-category.service.ts:222-225`); Mühasib, Menecer və
+  «Bütün bağlar» çipi mətn kimi görür (prototipdə Mühasib də dəyişir, K4).
 
 Cavab:
 

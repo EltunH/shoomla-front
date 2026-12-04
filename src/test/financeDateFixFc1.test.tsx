@@ -444,13 +444,14 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     as('sahib@shoomla.az');
     const crew = async () =>
       (await financeApi.balances('f1', 'PAYABLE')).find((row) => row.partyId === 'wc-f1-qonaqkend');
-    // MS-037 (Sİ-017, 18.10) due 25.10, Sİ-018 (19.10) due 26.10: 5 days late on 30.10.
-    expect((await crew())?.overdueDays).toBe(5);
+    // «Qonaqkənddən» pays on Mondays and Fridays (its own schedule, AN-254; dated as BE `wage_due_on_category`, AM1):
+    // MS-037 (Sİ-017, Sunday 18.10) and Sİ-018 (Monday 19.10) are due Monday 19.10, 11 days late on 30.10.
+    expect((await crew())?.overdueDays).toBe(11);
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
     const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const wage = rows.items.find((row) => row.docNo === 'MS-037')!;
     await financeApi.setBusinessDate(wage.id, 'f1', '2026-10-01');
-    // Its own schedule (the mock's 7 days, AN-254): due 08.10, 22 days late.
-    expect((await crew())?.overdueDays).toBe(22);
+    // Its own schedule: Thursday 01.10 is due Friday 02.10, 28 days late.
+    expect((await crew())?.overdueDays).toBe(28);
   });
 });

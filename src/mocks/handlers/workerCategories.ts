@@ -11,6 +11,7 @@ import {
   type PaySchedule,
   type WorkerCategoryRecord,
 } from '../fieldWork';
+import { settingOf } from '../fixtures';
 import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
@@ -40,6 +41,8 @@ const READERS: readonly Role[] = [
 ];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const DELETERS: readonly Role[] = ['OWNER'];
+/** A pay schedule is the owner's to change (BE `writesPaySchedules`, worker-category.service.ts:222-225). */
+const SCHEDULE_WRITERS: readonly Role[] = ['OWNER'];
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar day (owner Q315 a): «2026-13-32» is refused. */
@@ -55,6 +58,9 @@ const scheduleSchema = z
     z.object({ weekdays: z.array(z.number()) }).strict(),
   ])
   .nullable();
+const payPeriodSchema = z
+  .object({ farmId: z.string(), period: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']).nullable() })
+  .strict();
 const createSchema = z.object({
   clientUuid: z.string(),
   farmId: z.string(),
@@ -488,6 +494,28 @@ export const workerCategoriesHandlers = [
       updatedAt: nextStamp(current.updatedAt),
     });
     return ok(view(current, request));
+  }),
+
+  // NOT IN BACKEND YET (owner Q707 a, AN-378, BR-149; P:9238-9244): the crew's own pay period over the general one, the
+  // Kassa «Verəcək» chip. A pay schedule is the owner's (BE `writesPaySchedules`); equal to the general one, or null,
+  // it is removed. The category's own schedule (AN-254) still dates its wages.
+  http.put(`${v1}/worker-categories/:id/pay-period`, async ({ request, params }) => {
+    const denied = await guard(request, SCHEDULE_WRITERS);
+    if (denied) return denied;
+    const body = payPeriodSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const current = findCategory(request, params.id);
+    if (!current || current.farmId !== body.data.farmId) {
+      return apiError(404, 'NOT_FOUND', 'Worker category not found');
+    }
+    if (current.kind !== 'DAILY') {
+      return apiError(422, 'VALIDATION', 'Only a day-paid category has a pay schedule', {
+        rule: '3.10.5-pay-schedule',
+      });
+    }
+    const { period } = body.data;
+    current.payPeriod = period === settingOf(current.farmId, 'payPeriod') ? null : period;
+    return ok({ id: current.id, farmId: current.farmId, period: current.payPeriod });
   }),
 
   // B3: an open wage balance blocks; a category any record names is soft-deleted, a free one removed.

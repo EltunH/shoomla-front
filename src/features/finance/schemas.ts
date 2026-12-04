@@ -114,9 +114,19 @@ export const balancePartyTypeSchema = z.enum([
 ]);
 /** Receivable aging buckets (S9:176). */
 export const ageBucketSchema = z.enum(['AGE_0_30', 'AGE_31_60', 'AGE_61_90', 'AGE_OVER_90']);
+export const payPeriodSchema = z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']);
+/**
+ * openapi `PayrollWageGroupDTO.schedule` (T-8.3d): a category's own schedule (every N days from a first day, or weekdays
+ * 0 = Sunday .. 6) or the farm's general one (`period`, pay `weekday`).
+ */
+export const payScheduleSchema = z.union([
+  z.object({ everyDays: z.number().int(), startOn: z.string() }),
+  z.object({ weekdays: z.array(z.number().int()) }),
+  z.object({ period: payPeriodSchema, weekday: z.number().int() }),
+]);
 /** R-38 worker pay schedule with the next pay day: NOT IN BACKEND YET as a balance field (AN-103), names (inferred). */
 const scheduleSchema = z
-  .object({ period: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']), nextDue: z.string() })
+  .intersection(payScheduleSchema, z.object({ nextDue: z.string() }))
   .nullable();
 
 /**
@@ -496,6 +506,11 @@ export const crewBalanceRowSchema = z.object({
   overdueDays: z.number().int().nullable(),
   lastMovementDate: z.string().nullable(),
   schedule: scheduleSchema,
+  /**
+   * The crew's pay period, its own override (owner Q707 a, AN-378, BR-149) or the farm's general one: what the
+   * «Verəcək» chip cycles from. NOT IN BACKEND YET (mock only).
+   */
+  payPeriod: payPeriodSchema.optional(),
   /** Its open wage records («· N qeyd», P:9149). */
   openCount: z.number().int(),
   farmId: z.string().optional(),
@@ -537,6 +552,7 @@ export const payrollTodaySchema = z.object({
     z.object({
       farmId: z.string(),
       scheduleCategoryId: z.string().nullable(),
+      schedule: payScheduleSchema,
       count: z.number().int(),
       open: z.number().int(),
       oldestDueOn: z.string(),
@@ -553,6 +569,10 @@ export const payrollTodaySchema = z.object({
       open: z.number().int(),
       oldestDueOn: z.string(),
       overdueDays: z.number().int(),
+      /** The unpaid salary months due, YYYY-MM oldest first (P:9257; AN-377, BR-148). NOT IN BACKEND YET. */
+      months: z.array(z.string()).optional(),
+      /** Its other open records due (P:9257 «+ k qeyd»; AN-377, BR-148). NOT IN BACKEND YET. */
+      otherCount: z.number().int().optional(),
     }),
   ),
 });
@@ -683,6 +703,8 @@ export type BalanceRow = {
   overdueDays: number | null;
   openCount: number | null;
   schedule: z.infer<typeof scheduleSchema>;
+  /** A crew's pay period the «Verəcək» chip cycles from (Q707 a, mock only); absent elsewhere. */
+  payPeriod?: z.infer<typeof payPeriodSchema>;
 };
 
 /** An open record of a payee: a party's debt, a crew's wage or an employee's salary (the payment picks these). */

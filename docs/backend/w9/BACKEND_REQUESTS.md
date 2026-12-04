@@ -1651,6 +1651,32 @@ answering `expectedMilli` (the tank now), `differenceMilli` (counted − expecte
 - Owner decision: none (the prototype's own control; rule 2026-11-30, front logic first).
 - Source: `docs/inventory/drafts/tx8-fuel-issue-count-return.md` TX8-26, TX8-29; AN-376; as BR-08 / AN-85.
 
+### BR-148 Salary months on the employee due row
+
+The «Verəcəyik — bu gün» row of a monthly employee names what is due: «2 ay maaş (Avq, Sen)», with « + 2 qeyd» when other
+open records are due too, or «{n} qeyd» without a salary (P:9257, audit F-3). `GET /v1/finance/payroll-today`
+`PayrollEmployeeDTO` (`payroll-today-response.dto.ts:48-76`) has the sum and the oldest day only. Add `months` (YYYY-MM of
+the confirmed salaries `MW-` with something open and due by the farm's today, oldest first) and `otherCount` (its other
+open records due, a driver's wage `MS-` among them).
+
+- Owner decision: none (the prototype's own text; rule 2026-11-30, front logic first).
+- Source: `docs/inventory/drafts/am1-kassa-pay-schedule.md` AM1-1 .. AM1-4; AN-377.
+
+### BR-149 A crew's own pay period (the Kassa schedule chip)
+
+The «Verəcək — kənar» crew row has a chip «həftəlik · C. · növbəti 04.12.2026»; a click cycles the crew's pay period
+həftəlik → 2 həftəlik → aylıq, kept as the crew's own exception and removed when it equals the farm's general one, with the
+audit row «S2d qrafik: {crew} → {label} (briqada istisnası | ümumi defolt)» (P:9238-9244, audit F-4). The backend has the
+category's own schedule (every N days / weekdays, AN-254) and the farm's general period, nothing per crew. Add `PUT
+/v1/worker-categories/{id}/pay-period {farmId, period: WEEKLY | BIWEEKLY | MONTHLY | null}` (the pay schedule right,
+`writesPaySchedules`: Owner; a day-paid category; equal to the general period or null clears it; journalled as a category
+update), read it back as the crew's `payPeriod` on the BR-78 crew rows and as the wage group `schedule {period, weekday}`
+of `/finance/payroll-today` (the crew its own group), and date the crew's wages with it (`wage_due_on_general` with the
+crew's period). A category's own schedule still wins over it (P:7799).
+
+- Owner decision: Q707 a (`docs/questions/am.md`).
+- Source: `docs/inventory/drafts/am1-kassa-pay-schedule.md` AM1-7 .. AM1-15; AN-378; with BR-78, AN-254.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1812,3 +1838,5 @@ them without the backend.
 | BR-145 | Fuel movement author                            | none (read shape)                  |
 | BR-146 | Fuel purchase preview                           | none (prototype control)           |
 | BR-147 | Fuel count preview                              | none (prototype control)           |
+| BR-148 | Salary months on the employee due row           | none (prototype text)              |
+| BR-149 | Crew pay period (Kassa schedule chip)           | Q707 a                             |

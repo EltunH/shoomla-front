@@ -65,6 +65,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'finance.canCloseShipment',
       'finance.canCloseLot',
       'finance.canEditCapital',
+      // AM1 (owner Q707 a): a crew's pay period, the Owner's pay schedule right.
+      'finance.canSetPayPeriod',
       'land.canWrite',
       'land.canDelete',
       'materials.canWrite',

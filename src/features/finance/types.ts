@@ -10,6 +10,8 @@ import type {
   cashbookRowSchema,
   cashOperationKindSchema,
   cashOperationPreviewSchema,
+  payPeriodSchema,
+  payScheduleSchema,
   expensePreviewSchema,
   cashOperationSchema,
   openingBalanceSchema,
@@ -68,6 +70,8 @@ export type CashbookRow = z.infer<typeof cashbookRowSchema>;
 export type CashbookFilters = { q: string; kind: CashbookKind | null };
 export type AgeBucket = z.infer<typeof ageBucketSchema>;
 export type BalancePartyType = z.infer<typeof balancePartyTypeSchema>;
+export type PayPeriod = z.infer<typeof payPeriodSchema>;
+export type PaySchedule = z.infer<typeof payScheduleSchema>;
 export type BalanceSummary = z.infer<typeof balanceSummarySchema>;
 export type {
   Aging,

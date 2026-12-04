@@ -9,6 +9,7 @@ import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useTodayQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
 import type { BalancePartyType, PaymentPayee } from '../types';
+import { payScheduleLabel } from '../payScheduleLabel';
 import { DueChip, PayButton, TypeChip } from './BalanceBits';
 import { PaymentDialog } from './PaymentDialog';
 import { SalaryDialog } from './SalaryDialog';
@@ -41,6 +42,19 @@ export function TodaySection({
   const farmOf = (id: string) =>
     farmId === null ? (farms.find((farm) => farm.id === id)?.name ?? null) : null;
   const sub = (...parts: (string | null)[]) => parts.filter(Boolean).join(' · ');
+  // P:9257: «{N} ay maaş ({Avq, Sen…})[ + k qeyd] | {n} qeyd» from the pending months / count (AN-377); none served, none.
+  const dueText = (months: string[], others: number) => {
+    const more = others > 0 ? t('finance.balances.records', { count: others }) : null;
+    if (months.length === 0) return more;
+    const names = months.map((month) =>
+      t(`finance.balances.monthShort.m${month.slice(5, 7)}` as 'finance.balances.monthShort.m01'),
+    );
+    const salary = t('finance.balances.salaryMonths', {
+      count: months.length,
+      months: names.join(', '),
+    });
+    return more ? `${salary} + ${more}` : salary;
+  };
 
   return (
     <>
@@ -110,7 +124,11 @@ export function TodaySection({
               name={<CrewName farmId={group.farmId} categoryId={group.scheduleCategoryId} />}
               type="WORKER"
               overdueDays={group.overdueDays}
-              sub={sub(farmOf(group.farmId), t('finance.balances.records', { count: group.count }))}
+              sub={sub(
+                farmOf(group.farmId),
+                t('finance.balances.records', { count: group.count }),
+                t('finance.balances.scheduleOf', { schedule: payScheduleLabel(t, group.schedule) }),
+              )}
               amount={group.open}
             >
               {/* A crew is paid by its category (Q556 b); the general schedule spans several: none to name. */}
@@ -131,7 +149,10 @@ export function TodaySection({
                 name={name}
                 type="EMPLOYEE"
                 overdueDays={person.overdueDays}
-                sub={sub(farmOf(person.farmId))}
+                sub={sub(
+                  farmOf(person.farmId),
+                  dueText(person.months ?? [], person.otherCount ?? 0),
+                )}
                 amount={person.open}
               >
                 <PayButton

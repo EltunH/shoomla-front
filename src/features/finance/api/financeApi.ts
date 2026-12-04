@@ -106,6 +106,7 @@ import type {
   BalancePartyType,
   PartyBalance,
   PayeeItem,
+  PayPeriod,
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
@@ -629,6 +630,15 @@ export const financeApi = {
       method: 'PUT',
       body: { value, source },
     }),
+  /**
+   * Pending BR-149 (owner Q707 a, AN-378): a crew's own pay period over the farm's general one; the backend drops it
+   * when it equals the general one. A category's own schedule (AN-254) still dates its wages.
+   */
+  setCrewPayPeriod: (categoryId: string, body: { farmId: string; period: PayPeriod }) =>
+    apiCommand(`/worker-categories/${encodeURIComponent(categoryId)}/pay-period`, {
+      method: 'PUT',
+      body,
+    }),
   /** openapi `POST /v1/finance/damage-entries/{id}/cancel`: a record by hand leaves the journal (the audit keeps it). */
   cancelWriteOff: (id: string, body: DamageCancel) =>
     apiCommand(`/finance/damage-entries/${encodeURIComponent(id)}/cancel`, {
@@ -762,6 +772,7 @@ export const financeApi = {
             overdueDays: item.overdueDays,
             openCount: item.openCount,
             schedule: item.schedule,
+            ...(item.payPeriod ? { payPeriod: item.payPeriod } : {}),
           }),
         ),
     ];
