@@ -1,0 +1,151 @@
+== REG
+  DIFF overlay: P bg rgba(15, 23, 42, 0.5) z 85 pad 20px
+         A bg rgba(15, 23, 42, 0.5) z 60 pad 20px
+  DIFF card: P 880x297.3
+         A 880x303.3
+  DIFF style: P pad 0px 34px borderT 26px borderB 26px r 16px shadow none display block gap normal maxW 880px
+         A pad 26px 34px borderT 0px borderB 0px r 16px shadow none display flex gap normal maxW 880px
+  DIFF children: P 5
+         A 3
+  DIFF header: P 812x45 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 12px
+         A 812x45 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 0px
+  DIFF tile: P 34x34 bg rgb(254, 242, 242) r 10px svg 16x16 rgb(220, 38, 38) lucide lucide-trash-2 trash-2
+         A 34x34 bg rgb(254, 242, 242) r 10px svg 16x16 rgb(220, 38, 38) lucide lucide-trash lucide-trash-2 size-4 
+  same title: P 16px / 700 rgb(15, 23, 42) lh normal h 20
+  DIFF body: P 13.5px / 700 rgb(51, 65, 85) lh 20.925px | 13.5px / 400 rgb(51, 65, 85) lh 20.925px | 12.5px / 700 rgb(185, 28, 28) lh 19.375px | 12px / 400 rgb(100, 116, 139) lh 18.6px
+         A 13.5px / 700 rgb(51, 65, 85) lh 20.925px | 12.5px / 700 rgb(185, 28, 28) lh 19.375px | 12px / 400 rgb(100, 116, 139) lh 18.6px
+  same buttons: P Ləğv et 87.9x39 rgb(255, 255, 255) 10px 18px 9px | Sil 52.4x39 rgb(203, 213, 225) 10px 18px 9px
+  same footer: P gap 10px justify flex-end borderT 1px rgb(238, 242, 247) padT 10px
+== LOT
+  DIFF overlay: P bg rgba(15, 23, 42, 0.42) z 65 pad 20px
+         A bg rgba(15, 23, 42, 0.42) z 60 pad 20px
+  same card: P 440x279
+  DIFF style: P pad 0px 34px borderT 26px borderB 26px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display block gap normal maxW 440px
+         A pad 26px 34px borderT 0px borderB 0px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display flex gap normal maxW 440px
+  same children: P 3
+  DIFF header: P 372x49 borderB 1px rgb(238, 242, 247) padB 10px gap 11px mb 12px
+         A 372x49 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 0px
+  DIFF tile: P 38x38 bg rgb(241, 245, 249) r 10px svg 18x18 rgb(15, 23, 42) lucide lucide-lock lock
+         A 38x38 bg rgb(241, 245, 249) r 10px svg 18x18 rgb(15, 23, 42) lucide lucide-lock size-[18px] text-ink 
+  same title: P 16px / 700 rgb(15, 23, 42) lh normal h 20
+  same body: P 11.5px / 400 rgb(148, 163, 184) lh normal | 12.5px / 400 rgb(51, 65, 85) lh 20px
+  same buttons: P İmtina 79.7x39 rgb(255, 255, 255) 10px 18px 9px | Yekunlaşdır 115.4x39 rgb(15, 23, 42) 10px 18px 9px
+  same footer: P gap 10px justify flex-end borderT 1px rgb(238, 242, 247) padT 10px
+== SHIP
+  DIFF overlay: P bg rgba(15, 23, 42, 0.42) z 75 pad 20px
+         A bg rgba(15, 23, 42, 0.42) z 60 pad 20px
+  same card: P 440x242
+  DIFF style: P pad 0px 34px borderT 26px borderB 26px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display block gap normal maxW 440px
+         A pad 26px 34px borderT 0px borderB 0px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display flex gap normal maxW 440px
+  same children: P 3
+  DIFF header: P 372x31 borderB 1px rgb(238, 242, 247) padB 10px gap normal mb 10px
+         A 372x31 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 0px
+  same tile: P none
+  same title: P 16px / 700 rgb(15, 23, 42) lh normal h 20
+  same body: P 12.5px / 400 rgb(51, 65, 85) lh 20px
+  same buttons: P İmtina 79.7x44 rgb(255, 255, 255) 10px 18px 9px | Təsdiqlə 94.3x44 rgb(15, 23, 42) 10px 18px 9px
+  same footer: P gap 10px justify flex-end borderT 1px rgb(238, 242, 247) padT 10px
+== SHIPRE
+  DIFF overlay: P bg rgba(15, 23, 42, 0.42) z 75 pad 20px
+         A -
+  DIFF card: P 880x277
+         A -
+  DIFF style: P pad 0px 34px borderT 26px borderB 26px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display block gap normal maxW 880px
+         A -
+  DIFF children: P 5
+         A -
+  DIFF header: P 812x31 borderB 1px rgb(238, 242, 247) padB 10px gap normal mb 10px
+         A -
+  DIFF tile: P none
+         A -
+  DIFF title: P 16px / 700 rgb(15, 23, 42) lh normal h 20
+         A -
+  DIFF body: P 12.5px / 400 rgb(51, 65, 85) lh 20px | 12.5px / 600 rgb(51, 65, 85) lh normal
+         A -
+  DIFF buttons: P İmtina 79.7x44 rgb(255, 255, 255) 10px 18px 9px | Təsdiqlə 94.3x44 rgb(203, 213, 225) 10px 18px 9px
+         A -
+  DIFF footer: P gap 10px justify flex-end borderT 1px rgb(238, 242, 247) padT 10px
+         A -
+== SAL
+  DIFF overlay: P bg rgba(15, 23, 42, 0.5) z 90 pad 20px
+         A bg rgba(15, 23, 42, 0.5) z 60 pad 20px
+  DIFF card: P 440x187.4
+         A 440x167.3
+  same style: P pad 20px borderT 0px borderB 0px r 14px shadow none display flex gap 12px maxW 440px
+  same children: P 3
+  DIFF header: P 400x19 borderB 0px rgb(15, 23, 42) padB 0px gap normal mb 0px
+         A 400x19 borderB 0px rgb(238, 242, 247) padB 0px gap 10px mb 0px
+  same tile: P none
+  same title: P 15px / 700 rgb(15, 23, 42) lh normal h 19
+  same body: P 13px / 400 rgb(51, 65, 85) lh 20.15px
+  same buttons: P Geri 62.1x44 rgb(255, 255, 255) 0px 16px 9px | Təsdiq edirəm 133x44 rgb(22, 163, 74) 0px 18px 9px
+  DIFF footer: P gap 8px justify flex-end borderT 0px rgb(15, 23, 42) padT 0px
+         A gap 8px justify flex-end borderT 0px rgb(238, 242, 247) padT 0px
+== LAKE
+  DIFF overlay: P bg rgba(15, 23, 42, 0.42) z 62 pad 20px
+         A bg rgba(15, 23, 42, 0.42) z 60 pad 20px
+  DIFF card: P 420x319.6
+         A 420x222.4
+  DIFF style: P pad 0px 34px borderT 26px borderB 26px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display flex gap 12px maxW 420px
+         A pad 26px 34px borderT 0px borderB 0px r 16px shadow rgba(15, 23, 42, 0.28) 0px 24px 70px 0px display flex gap normal maxW 420px
+  DIFF children: P 4
+         A 3
+  DIFF header: P 352x31 borderB 1px rgb(238, 242, 247) padB 10px gap normal mb 0px
+         A 352x31 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 0px
+  same tile: P none
+  same title: P 16px / 700 rgb(15, 23, 42) lh normal h 20
+  DIFF body: P 13px / 400 rgb(51, 65, 85) lh 20.15px | 12px / 600 rgb(220, 38, 38) lh normal
+         A 13px / 400 rgb(51, 65, 85) lh 20.15px
+  DIFF buttons: P İmtina 79.7x44 rgb(255, 255, 255) 0px 18px 9px | Arxivə göndər 132x44 rgb(203, 213, 225) 0px 18px 9px
+         A İmtina 79.7x44 rgb(255, 255, 255) 0px 18px 9px | Sil 52.4x44 rgb(220, 38, 38) 0px 18px 9px
+  same footer: P gap 10px justify flex-end borderT 1px rgb(238, 242, 247) padT 10px
+== IRDEL
+  DIFF overlay: P bg rgba(15, 23, 42, 0.5) z 80 pad 20px
+         A bg rgba(15, 23, 42, 0.5) z 60 pad 20px
+  DIFF card: P 440x208.5
+         A 440x192.5
+  same style: P pad 20px borderT 0px borderB 0px r 14px shadow none display flex gap 12px maxW 440px
+  DIFF children: P 4
+         A 3
+  DIFF header: P 400x19 borderB 0px rgb(15, 23, 42) padB 0px gap normal mb 0px
+         A 400x19 borderB 0px rgb(238, 242, 247) padB 0px gap 10px mb 0px
+  same tile: P none
+  same title: P 15px / 700 rgb(15, 23, 42) lh normal h 19
+  same body: P 13px / 400 rgb(51, 65, 85) lh normal | 12.5px / 400 rgb(71, 85, 105) lh 18.75px
+  same buttons: P Bağla 71.7x44 rgb(255, 255, 255) 0px 16px 9px | Sil 48.4x44 rgb(220, 38, 38) 0px 16px 9px
+  DIFF footer: P gap 8px justify flex-end borderT 0px rgb(15, 23, 42) padT 0px
+         A gap 8px justify flex-end borderT 0px rgb(238, 242, 247) padT 0px
+== IRCX
+  DIFF overlay: P bg rgba(15, 23, 42, 0.5) z 80 pad 20px
+         A bg rgba(15, 23, 42, 0.5) z 60 pad 20px
+  same card: P 440x246
+  same style: P pad 20px borderT 0px borderB 0px r 14px shadow none display flex gap 12px maxW 440px
+  DIFF children: P 5
+         A 3
+  DIFF header: P 400x19 borderB 0px rgb(15, 23, 42) padB 0px gap normal mb 0px
+         A 400x19 borderB 0px rgb(238, 242, 247) padB 0px gap 10px mb 0px
+  same tile: P none
+  same title: P 15px / 700 rgb(15, 23, 42) lh normal h 19
+  DIFF body: P 13px / 400 rgb(51, 65, 85) lh normal | 12px / 600 rgb(220, 38, 38) lh normal | 11.5px / 400 rgb(100, 116, 139) lh normal
+         A 13px / 400 rgb(51, 65, 85) lh normal | 12.5px / 600 rgb(220, 38, 38) lh normal | 11.5px / 400 rgb(100, 116, 139) lh normal
+  same buttons: P Bağla 71.7x44 rgb(255, 255, 255) 0px 16px 9px | Ləğv et 85.9x44 rgb(203, 213, 225) 0px 18px 9px
+  DIFF footer: P gap 8px justify flex-end borderT 0px rgb(15, 23, 42) padT 0px
+         A gap 8px justify flex-end borderT 0px rgb(238, 242, 247) padT 0px
+== ZIYAN
+  DIFF overlay: P bg rgba(15, 23, 42, 0.44) z 71 pad 20px
+         A bg rgba(15, 23, 42, 0.44) z 60 pad 20px
+  DIFF card: P 380x285
+         A 380x326
+  DIFF style: P pad 0px 34px borderT 26px borderB 26px r 16px shadow none display block gap normal maxW 380px
+         A pad 26px 34px borderT 0px borderB 0px r 16px shadow none display flex gap normal maxW 380px
+  DIFF children: P 4
+         A 3
+  DIFF header: P 312x45 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 12px
+         A 312x45 borderB 1px rgb(238, 242, 247) padB 10px gap 10px mb 0px
+  DIFF tile: P 34x34 bg rgb(254, 242, 242) r 10px svg 16x16 rgb(220, 38, 38) lucide lucide-trash-2 trash-2
+         A 34x34 bg rgb(254, 242, 242) r 10px svg 16x16 rgb(220, 38, 38) lucide lucide-trash lucide-trash-2 size-4 
+  same title: P 16px / 700 rgb(15, 23, 42) lh normal h 20
+  same body: P 13.5px / 700 rgb(51, 65, 85) lh 20.925px | 12px / 400 rgb(100, 116, 139) lh 18.6px
+  DIFF buttons: P İmtina 79.7x39 rgb(255, 255, 255) 10px 18px 9px | Sil 52.4x39 rgb(220, 38, 38) 10px 18px 9px
+         A İmtina 79.7x39 rgb(255, 255, 255) 10px 18px 9px | Sil 52.4x39 rgb(203, 213, 225) 10px 18px 9px
+  same footer: P gap 10px justify flex-end borderT 1px rgb(238, 242, 247) padT 10px

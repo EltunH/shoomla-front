@@ -349,6 +349,37 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     AM pushed `712c405c..87445387` (pre-push vitest 324 / 4994 incl. ag6, e2e 42 / 42). Backend doc 2 Part P `242115b1`
     (BR-148 .. BR-152; corrected the BR-152 log text: the backend sends ids only, the app joins names). Wiki ingest AM
     running. Next backlog item: CF1 shared ConfirmDialog frame (F2-05) inventory running.
+    AM wiki ingest `3d808729`, docs push `242115b1..eb944d9f`. Group AM complete.
+    CF1 inventory `28ab6eb4` (2026-12-05): 24 callers, 7 variants (A registry delete already matches; B lot, C shipment,
+    D plain 440, E lake, F Ziyan differ: width 880 vs 440, overlay, shadow, labels, dark confirm, tile, paddings; G 14
+    callers without a prototype frame), 59 rows; Q709 (G frame, Default a registry-delete style 400 / 880 when rich),
+    Q710 (one Escape / outside-click rule, Default a). Split: CF1a (B-F) running, CF1b (G + Q710 + focus return) next.
+    CF1a built: `4bb516e1` budget (app 803.7), `068e5722` `ConfirmDialog` `frame` prop (lot / shipment / card / lake /
+    ziyan table), `tone="dark"` + Button `dark`, `Modal` `classNames`, «İmtina» key; lot / shipment reopen `grows` (880,
+    found live); B-F match the prototype at 1280 / 390 (shipment reopen textarea 56 vs 60, not a frame row); 10 tests
+    (2 line-height pins after the fix); full vitest 325 / 5003; real salary-start confirm exact. Builder read prototype
+    markup itself (brief break). Found: material Ziyan «stock moved» warning missing in the app -> CF1b item 4. CF1b
+    running.
+    CF1b built `bef8ceea`: G confirms 400 (Q709 a; `grows` 880 on C14 / C16 / C15 / C22; `width` prop removed), Q710 a
+    (reason confirms stay open, plain close), focus return confirm-only (`Modal` `returnFocus` + `lastOpener` fallback;
+    Radix returns focus only to a `Dialog.Trigger`, none in the app; applying it to every Modal broke 8 quick-add tests);
+    CF1-F5 «stock moved» n-a on Q605 a (material losses that move stock are DISPOSAL rows without ×). 9 red first; full
+    vitest 325 / 5009; live 14 G callers + behaviour rows 1280 / 390, real 3 confirms. e2e by hand 42 / 42. CF gate
+    round 1 (worker-medium) running.
+    CF gate round 1 (~26 min): fail, 0 bug / 1 risk / 4 nit (`docs/inventory/gates/cf1-confirm-frame.md`). G-1 risk:
+    `Modal.tsx` module-level `lastOpener` never cleared -> a confirm with a null opener returns focus to a stale row
+    (dispatched clicks / Safari / Firefox). G-4 field confirms (C15, C22) lose the picked value on Escape. G-2 Ziyan
+    height explained (uncommitted CF1a state), G-3 brittle source-text pins, G-5 Field label 12.5 vs 12. Frames,
+    Q709 / Q710, roles, real backend hold. CF1F fix builder (G-1, G-4) running.
+    CF1F `9fffd52f`: G-1 opener = clicked control (capture-phase click listener, until the task ends) else focused
+    element; fallback only for a confirm replacing a modal in the same update, cleared after the task; StrictMode
+    re-run guard (found live); G-4 C15 / C22 `dismissible={false}`, Q710 Built text updated; G-2 recorded. 7 tests (6
+    red, CF1F-4 guard); full vitest 326 / 5016; gate repro fixed at 1280 / 390; real backend focus ok. Builder ran the
+    stdin no-op once more. CF gate round 2 (worker-deep) running.
+    CF gate round 2 (~16 min): PASS, 1 doc nit G-6 (fixed by me). One document-level capture listener, cleared per task;
+    keyboard, touch 390, nested, replace path, two in a row all return focus right; G-4 values survive. Not verified:
+    production build (no StrictMode) by code only, real Safari / Firefox. Next: push CF, wiki ingest, then backlog row 50
+    (live pass over the 26 «not verified» audit rows).
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

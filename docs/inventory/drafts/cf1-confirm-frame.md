@@ -1,6 +1,8 @@
 # Inventory: shared ui - ConfirmDialog frame (slice CF1)
 
-Status: draft (built 2026-12-05: CF1a variants B-F, CF1b variant G, Q710, focus return; gate pending)
+Status: draft (built 2026-12-05: CF1a variants B-F, CF1b variant G, Q710, focus return; gate
+`docs/inventory/gates/cf1-confirm-frame.md` round 1 fail (1 risk), fixes CF1F `9fffd52f`, round 2 pass; nits G-3, G-5
+left, G-6 fixed)
 Scope: audit row F2-05 (`docs/AUDIT_2026-11-03.md:485`, pattern 7 `:90`), backlog row 49
 (`docs/process/BACKLOG-2026-12-04.md:69`), scan `docs/inventory/drafts/A4-open-2026-11-19.md:145`: the frame of the shared
 `ConfirmDialog` (`src/shared/ui/ConfirmDialog.tsx:51` `width = 'wide'` default, `:65-74` icon tile on every confirm, `:78`
@@ -220,18 +222,18 @@ added after the live run found them (not seen red). Green: 10 / 10; the caller t
 
 Live (mock 5173, `scripts/parity/cf/cf1a-app.mjs`; prototype `cf1-proto.mjs` / `cf1a-proto.mjs`, owner data):
 
-| row / caller           | prototype 1280          | app 1280 after              | prototype 390     | app 390 after    | result                                                    |
-| ---------------------- | ----------------------- | --------------------------- | ----------------- | ---------------- | --------------------------------------------------------- |
-| B lot close (LOT)      | 440×279, header 49, .42 | 440×279, header 49, .42     | 350×279           | 350×279          | as P                                                      |
-| B lot reopen (LOTRE)   | 880×287.2 (5 children)  | 880×287.2                   | 350×323           | 350×323          | as P (every offset equal at 390)                          |
-| C ship close (SHIP)    | 440×242, buttons 44     | 440×242, buttons 44         | 350×242           | 350×242          | as P                                                      |
-| C ship reopen (SHIPRE) | 880×277 (5 children)    | 880×273                     | 350×297           | 350×293          | frame as P; −4 is the reason textarea (56 vs 60), a field |
-| D salary (SAL)         | 440×187.4, Geri 62.1×44 | real backend 440×187.4      | 350×187.4         | 350×187.4        | as P (mock text is 2 lines: 440×167.3)                    |
-| D plan delete (IRDEL)  | 440×208.5, Sil 48.4×44  | 440×192.5, Sil 48.4×44      | 350×227.3         | 350×227.3        | frame as P; 1280 height is the plan line's text length    |
-| D plan end (IREND)     | not openable (Aktiv 0)  | 440×260, Sonlandır pad 0 18 | not openable      | 350×260          | app as the markup P:2423-2427; P live not verified        |
-| D log cancel (IRCX)    | 440×246                 | 440×246                     | 350×260           | 350×260          | as P                                                      |
-| E lake (LAKE)          | archive 420×319.6       | delete 420×222.4            | archive 350×319.7 | delete 350×202.4 | frame as P (sides 34 / 24, gap 12, 44 buttons, lh 1.55)   |
-| F Ziyan (ZIYAN)        | 380×285 (4 children)    | 380×334.3                   | 350×265           | 350×306          | frame as P; the app's reason textarea is the extra height |
+| row / caller           | prototype 1280          | app 1280 after                                                | prototype 390     | app 390 after    | result                                                    |
+| ---------------------- | ----------------------- | ------------------------------------------------------------- | ----------------- | ---------------- | --------------------------------------------------------- |
+| B lot close (LOT)      | 440×279, header 49, .42 | 440×279, header 49, .42                                       | 350×279           | 350×279          | as P                                                      |
+| B lot reopen (LOTRE)   | 880×287.2 (5 children)  | 880×287.2                                                     | 350×323           | 350×323          | as P (every offset equal at 390)                          |
+| C ship close (SHIP)    | 440×242, buttons 44     | 440×242, buttons 44                                           | 350×242           | 350×242          | as P                                                      |
+| C ship reopen (SHIPRE) | 880×277 (5 children)    | 880×273                                                       | 350×297           | 350×293          | frame as P; −4 is the reason textarea (56 vs 60), a field |
+| D salary (SAL)         | 440×187.4, Geri 62.1×44 | real backend 440×187.4                                        | 350×187.4         | 350×187.4        | as P (mock text is 2 lines: 440×167.3)                    |
+| D plan delete (IRDEL)  | 440×208.5, Sil 48.4×44  | 440×192.5, Sil 48.4×44                                        | 350×227.3         | 350×227.3        | frame as P; 1280 height is the plan line's text length    |
+| D plan end (IREND)     | not openable (Aktiv 0)  | 440×260, Sonlandır pad 0 18                                   | not openable      | 350×260          | app as the markup P:2423-2427; P live not verified        |
+| D log cancel (IRCX)    | 440×246                 | 440×246                                                       | 350×260           | 350×260          | as P                                                      |
+| E lake (LAKE)          | archive 420×319.6       | delete 420×222.4                                              | archive 350×319.7 | delete 350×202.4 | frame as P (sides 34 / 24, gap 12, 44 buttons, lh 1.55)   |
+| F Ziyan (ZIYAN)        | 380×285 (4 children)    | 380×326 (334.3 was an uncommitted CF1a state; gate G-2 / G-6) | 350×265           | 350×306          | frame as P; the app's reason textarea is the extra height |
 
 Real backend (5180, `cf1a-real.mjs`, one login, in-app navigation, read only): no lake and no plan on the demo farm; the
 salary start ask (D) measured 440×187.4, «Geri» 62.1×44 at 636.9,479.7, «Təsdiq edirəm» 133×44: identical to the prototype;

@@ -1139,6 +1139,17 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - Group gate `docs/inventory/gates/am-group.md` round 1 pass (0 bug / 8 nit); AMF `92368002` (G-5, G-8). Status: gate
   passed 2026-12-04; push, wiki ingest, backend document 2 Part P (BR-148 .. BR-152) next
 
+## Phase CF - shared ConfirmDialog frame (audit F2-05, backlog row 49, 2026-12-05)
+
+- Inventory `docs/inventory/drafts/cf1-confirm-frame.md` (24 callers, 7 variants, 59 rows), questions
+  `docs/questions/cf.md` Q709 / Q710 (Default a). Status: complete (`28ab6eb4`)
+- CF1a frames with a prototype source: variants B lot, C shipment, D plain 440, E lake, F Ziyan (A already matches).
+  Status: built 2026-12-05 (`4bb516e1` budget, `068e5722`)
+- CF1b the 14 callers without a prototype frame (Q709 a) + one Escape / outside-click rule (Q710 a) + focus return on
+  close. Status: built 2026-12-05 (`bef8ceea`; CF1-F5 «stock moved» n-a on Q605 a)
+- Gate `docs/inventory/gates/cf1-confirm-frame.md`: round 1 fail (1 risk stale focus fallback, 4 nit), CF1F
+  `9fffd52f`, round 2 pass. Status: gate passed 2026-12-05; push and wiki ingest next
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:

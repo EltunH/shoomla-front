@@ -1,0 +1,15 @@
+(lock wait 0 s)
+KEY FAILED: TimeoutError: locator.waitFor: Timeout 30000ms exceeded.
+TWO after 1st: {"top":false,"focus":"BUTTON «Aaf Meyvə MMC — aktivlik»","opener1":"Aaf Meyvə MMC — aktivlik"}
+TWO 2nd confirm: {"top":"«Araz Market ASC» deaktiv edilsin?","focusBefore":"blurred"}
+TWO after 2nd: {"top":false,"focus":"BUTTON «Araz Market ASC — aktivlik»","opener2":"Araz Market ASC — aktivlik"}
+TWO real clicks, after 2nd outside click: {"top":false,"focus":"BUTTON «Araz Market ASC — aktivlik»","opener2":"Araz Market ASC — aktivlik"}
+VALUE-C22 date inputs: 1
+VALUE-C22 after Escape: {"top":"«Elşən Quliyev» deaktiv edilsin?","value":"2026-10-20"}
+VALUE-C22 after outside click: {"top":"«Elşən Quliyev» deaktiv edilsin?","value":"2026-10-20"}
+VALUE-C22 cancel: {"top":false,"focus":"BUTTON «Elşən Quliyev — aktivlik»","opener":"Elşən Quliyev — aktivlik","switchChecked":"true"}
+VALUE-C15 options: [["","— bağ seçin —"],["f2","Şamaxı Bağı"]]
+VALUE-C15 after Escape: {"top":"Başqa bağdan köçür","value":"f2","picked":"f2"}
+VALUE-C15 after outside click: {"top":"Başqa bağdan köçür","value":"f2"}
+VALUE-C15 cancel: {"top":false,"focus":"BUTTON «Başqa bağdan köçür»"}
+LATE FAILED: TimeoutError: locator.waitFor: Timeout 30000ms exceeded.

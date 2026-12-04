@@ -1,0 +1,8 @@
+(lock wait 0 s)
+KEY detail: {"top":"Araz Market ASC","focus":"BUTTON «Bağla»"}
+KEY confirm: {"top":"Silinsin?","focus":"BUTTON «Ləğv et»"}
+KEY focus after delete confirm Escape: {"top":false,"focus":"BUTTON «Araz Market ASC»","row":"Araz Market ASC"}
+KEY switch confirm (Space): {"top":"«Aaf Meyvə MMC» deaktiv edilsin?"}
+KEY focus after switch confirm Escape: {"top":false,"focus":"BUTTON «Aaf Meyvə MMC — aktivlik»","opener":"Aaf Meyvə MMC — aktivlik"}
+LATE after detail: {"top":false,"focus":"body"}
+LATE focus after keyboard confirm: {"top":false,"focus":"BUTTON «Bakı Marketləri ASC — aktivlik»","opener":"Bakı Marketləri ASC — aktivlik"}

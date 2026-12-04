@@ -4745,3 +4745,8 @@ həll edir; siyahı faylın başındadır.
 Tam mətn `docs/questions/am.md`-dədir (cavab orada yazılır): Kassa-da işçi qrupunun ödəniş qrafiki çipi backend-in
 kateqoriya qrafikinə necə bağlanır (Q707), mövsüm keçid (CARRY) Maya sətrində «Tam qeydə bax» hara aparır (Q708).
 Builder cavab gözləmir, «Default» ilə qurur.
+
+### Q709 .. Q710 - CF, ortaq təsdiq pəncərəsi (2026-12-05)
+
+Tam mətn `docs/questions/cf.md`-dədir (cavab orada yazılır): prototipdə çərçivəsi olmayan 14 təsdiq pəncərəsinin
+görünüşü (Q709), Escape / kənar klik üçün vahid qayda (Q710). Builder «Default» ilə qurur.
