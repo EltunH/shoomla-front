@@ -1,5 +1,5 @@
 import { LoaderCircle } from 'lucide-react';
-import { useId, useState, type KeyboardEvent, type Ref } from 'react';
+import { startTransition, useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { looksAlike, nameKey } from '@/shared/lib/nameKeys';
@@ -177,7 +177,10 @@ export function SearchSelect({
           setQuery(event.target.value);
           setActive(-1);
         }}
-        onBlur={close}
+        // A transition: the list is removed after the clicked control holds the focus. Closed in the microtask after
+        // the blur, it went while the focus was on body, and the dialog's focus trap (Radix FocusScope) took the click
+        // (SS1 gate G-1, `scripts/parity/ss/out/ss1f-cause-1280.txt`).
+        onBlur={() => startTransition(close)}
         onKeyDown={onKeyDown}
         className={cn(inputClassName, clearable && 'pe-[34px]')}
       />
@@ -263,7 +266,8 @@ export function SearchSelect({
                 onClick={runAdd}
                 className={cn(
                   'w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed',
-                  isAddActive && 'bg-brand-100',
+                  // The option rows' arrow mark (SS1 gate G-3: one look).
+                  isAddActive && 'bg-canvas',
                 )}
               >
                 {addLabel}

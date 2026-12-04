@@ -1,0 +1,14 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  317 passed (317)
+      Tests  4937 passed (4937)
+   Start at  19:11:15
+   Duration  844.64s (tests 58%, setup 24%, environment 16%, import 2%, transform 1%)
+
+    Isolate  317 workers spawned · ~7.06s startup each (spawn + environment, per file)
+             at least ~142.06s faster with isolate: false — reuses workers across files instead of one per file
+
