@@ -622,6 +622,10 @@ function LineDialog({
   const terms = termVars(useTerm(line.farmId ?? undefined));
   const percent = shareText(line.sharePercent);
   const people = peopleOf(record, t);
+  // Why the button is off, as a title (the app's pattern for a disabled button, `finance.salary.pickFarm`; gate AM G-8):
+  // a carry without its season (AN-380, BR-151), a material share without its work entry, a record without its id.
+  const isCarry = record.source === 'CARRY_IN' || record.source === 'CARRY_OUT';
+  const noTarget = isCarry ? 'carry' : record.source === 'MATERIAL' ? 'material' : 'event';
   const rows: [string, string][] = [
     [t('finance.maya.explain.line.date'), formatDate(record.businessDate)],
     [t('finance.maya.explain.line.parcel', terms), line.parcelName],
@@ -662,6 +666,7 @@ function LineDialog({
             size="lg"
             onClick={onFull ?? undefined}
             disabled={!onFull}
+            title={onFull ? undefined : t(`finance.maya.explain.line.noTarget.${noTarget}`)}
             className="border-view-border bg-selected text-view"
           >
             {t('finance.maya.explain.line.openFull')}

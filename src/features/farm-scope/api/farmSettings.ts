@@ -223,7 +223,9 @@ export function useFarmSettingsFullQuery(farmId: string | null) {
  * (terms, the complete dialog's limits, the lease banner, tara warnings, lot defaults, wage due dates), each derived by
  * the backend: every cached read is refetched after a save or a 409. Saves run one at a time and each sends the
  * newest token the cache holds (the answer of the save before it is written there), so a second row saved before the
- * first answer lands is no false 409 (BG1b G-36).
+ * first answer lands is no false 409 (BG1b G-36). TanStack holds `mutateAsync` until the promise `onSettled` returns
+ * ends, so only the farm's own settings (the terms, the rows, the token after a 409) are awaited; every other read
+ * refreshes on its own (gate AM G-5, as NT G-3).
  */
 export function useUpdateFarmSettingsMutation() {
   const queryClient = useQueryClient();
@@ -249,10 +251,16 @@ export function useUpdateFarmSettingsMutation() {
       return apiRequest('/farm-settings', farmSettingsFullSchema, { method: 'PATCH', body });
     },
     onSuccess: (data, { farmId }) => queryClient.setQueryData(farmSettingsKeys.full(farmId), data),
-    onSettled: (_data, error) =>
-      !error || (isApiError(error) && error.status === 409)
-        ? queryClient.invalidateQueries()
-        : undefined,
+    onSettled: (_data, error, { farmId }) => {
+      if (error && !(isApiError(error) && error.status === 409)) return undefined;
+      void queryClient.invalidateQueries();
+      // The fetches the full refresh started, not second ones (`cancelRefetch: false` joins them).
+      return Promise.all(
+        [farmSettingsKeys.detail(farmId), farmSettingsKeys.full(farmId)].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
+        ),
+      );
+    },
   });
 }
 

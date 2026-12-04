@@ -5262,7 +5262,12 @@
           "share": "BU SORTA DÜŞƏN PAY",
           "shareValue": "{{percent}}% = {{amount}}",
           "rule": "Bölgü qaydası",
-          "openFull": "Tam qeydə bax"
+          "openFull": "Tam qeydə bax",
+          "noTarget": {
+            "carry": "Sezon keçidinin sezonu backend-dən hələ gəlmir",
+            "material": "Bu material sərfinin iş qeydi göndərilməyib",
+            "event": "Bu sətirin qeydi göndərilməyib"
+          }
         },
         "rule": {
           "TARGETED": "Xərc bu sorta HƏDƏFLİ yazılıb — qeydin bu {{term}} üzrə məbləği tam bu sorta gedir.",

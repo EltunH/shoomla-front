@@ -5262,7 +5262,12 @@
           "share": "SHARE OF THIS VARIETY",
           "shareValue": "{{percent}}% = {{amount}}",
           "rule": "Split rule",
-          "openFull": "Open full record"
+          "openFull": "Open full record",
+          "noTarget": {
+            "carry": "The backend does not send this carry's season yet",
+            "material": "No work entry was sent for this material use",
+            "event": "No record was sent for this line"
+          }
         },
         "rule": {
           "TARGETED": "This cost was TARGETED at this variety: the record's amount in this {{Term}} goes entirely to it.",
