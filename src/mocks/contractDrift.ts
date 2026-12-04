@@ -54,6 +54,15 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the organisation’s recommendation targets, the base list and its additions (AG4, AN-364); a 404 leaves the «Hədəf» select with «Başqa» only: BR-135',
   },
+  ...(['target', 'materials', 'method', 'dueDate', 'varietyIds'] as const).map(
+    (key): ContractDrift => ({
+      op: 'POST /v1/agro-tasks',
+      key,
+      kind: 'body',
+      slice: 'pending',
+      note: 'the structured recommendation (AG5, owner Q686 a, AN-366), sent to the mock only: the real backend refuses the key (422) and gets text, parcel and priority: BR-129, BR-135',
+    }),
+  ),
   {
     op: 'GET /v1/audit',
     key: 'sort',

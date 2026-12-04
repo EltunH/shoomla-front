@@ -5728,7 +5728,31 @@
       "note": "Qeyd",
       "notePlaceholder": "istəyə görə — məs. küləksiz səhər saatlarında",
       "cancel": "İmtina",
-      "submit": "Tövsiyəni yaz"
+      "submit": "Tövsiyəni yaz",
+      "missing": "Doldurun: {{parts}}",
+      "missingPart": {
+        "parcel": "{{term}}",
+        "target": "hədəf",
+        "preparation": "preparat"
+      },
+      "duplicate": "«{{name}}» iki dəfə seçilib — bir sətirdə saxlayın, dozanı orada yazın",
+      "doseInvalid": "Doza düzgün deyil",
+      "parcelGone": "Bu {{term}} artıq aktiv deyil — başqasını seçin",
+      "textInvalid": "Qeyd ən az 5, ən çox 200 simvol olmalıdır"
+    },
+    "toast": {
+      "created": "Tövsiyə yazıldı — {{no}}",
+      "createdNoNumber": "Tövsiyə yazıldı",
+      "done": "Tövsiyə bağlandı"
+    },
+    "done": {
+      "title": "Tövsiyə görülüb?",
+      "text": "Bağlayan şəxs profildən yazılır; istəsəniz qeyd əlavə edin (məs. hansı iş qeydi ilə görüldü).",
+      "note": "qeyd — istəyə bağlı",
+      "cancel": "İmtina",
+      "confirm": "Görülüb",
+      "stale": "Bu tövsiyə artıq bağlanıb.",
+      "noteInvalid": "Qeyd 200 simvoldan uzun ola bilməz"
     },
     "safety": {
       "phi": "PHI {{n}} gün (yığıma qədər)",

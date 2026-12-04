@@ -11,10 +11,14 @@ import {
   linksOf,
   stateOf,
   type AgroTaskRecord,
+  type DoseUnit,
 } from '../agroTasks';
+import { logAudit } from '../audit';
 import { db } from '../db';
 import { USERS } from '../fixtures';
 import { http } from '../journal';
+import { materialOf } from '../materials';
+import { varietyNameOf } from '../plantings';
 import { apiError, ok } from '../respond';
 import { guard, userFromRequest } from '../session';
 
@@ -33,6 +37,7 @@ const EXECUTORS: readonly Role[] = ['OWNER', 'MANAGER'];
 const module = { module: 'agronomy' } as const;
 const STATUSES = ['OPEN', 'DONE'] as const;
 const PRIORITIES = ['NORMAL', 'IMPORTANT', 'URGENT'] as const;
+const METHODS = ['SPRAY', 'FERTIGATION', 'ROOT'] as const;
 /** `AGRONOMY_LIMIT` (agronomy.constant.ts). */
 const TEXT_MIN = 5;
 const TEXT_MAX = 200;
@@ -161,11 +166,20 @@ export const agroTasksHandlers = [
       (record) => record.clientUuid === body.clientUuid && record.farmId === farmId,
     );
     if (earlier) return ok(answerOf(earlier), 201);
+    // Mock only (BR-129): the structured keys; with them the text is optional (owner Q689 a).
+    const materials = Array.isArray(body.materials)
+      ? (body.materials as { materialId: string; dose?: number; doseUnit: DoseUnit }[])
+      : [];
+    const target = typeof body.target === 'string' ? body.target.trim() : '';
+    const structured = target !== '' || materials.length > 0;
     const text = typeof body.text === 'string' ? body.text.trim() : '';
-    if (text.length < TEXT_MIN) return invalid('text', 'minLength');
+    if (text.length < (structured ? 0 : TEXT_MIN)) return invalid('text', 'minLength');
     if (text.length > TEXT_MAX) return invalid('text', 'maxLength');
     if (body.priority !== undefined && !oneOf(PRIORITIES, body.priority))
       return invalid('priority', 'isEnum');
+    // One preparation once per recommendation (BR-137).
+    if (new Set(materials.map((line) => line.materialId)).size < materials.length)
+      return invalid('materials', 'unique');
     const parcelId = typeof body.parcelId === 'string' ? body.parcelId : null;
     if (
       parcelId !== null &&
@@ -188,6 +202,22 @@ export const agroTasksHandlers = [
         .filter((record) => farms.has(record.farmId))
         .map((record) => Number(record.docNo.slice(3))),
     );
+    // A target the organisation's list has under the name fold takes the list's name; a new one is added with its
+    // journal row (owner Q699 a, BR-135).
+    const listed = [
+      ...BASE_AGRO_TARGETS,
+      ...db.agroTargets.filter((item) => farms.has(item.farmId)).map((item) => item.name),
+    ].find((name) => nameKey(name) === nameKey(target));
+    if (target !== '' && !listed && user) {
+      db.agroTargets.push({ name: target, farmId });
+      logAudit(user, {
+        sourceModule: 'agronomy',
+        operation: 'agro_target_created',
+        farmId,
+        diff: [{ field: 'name', old: null, new: target }],
+      });
+    }
+    const varietyIds = Array.isArray(body.varietyIds) ? (body.varietyIds as string[]) : [];
     const now = new Date().toISOString();
     const record: AgroTaskRecord = {
       id: crypto.randomUUID(),
@@ -205,12 +235,16 @@ export const agroTasksHandlers = [
       doneAt: null,
       doneNote: null,
       docNo: `AQ-${String(highest + 1).padStart(3, '0')}`,
-      // The structured keys come with the form (AG4).
-      target: null,
-      materials: [],
-      method: null,
-      varieties: [],
-      dueDate: null,
+      target: target === '' ? null : (listed ?? target),
+      materials: materials.map((line) => ({
+        materialId: line.materialId,
+        name: materialOf(line.materialId)?.name ?? line.materialId,
+        dose: typeof line.dose === 'number' ? line.dose : null,
+        doseUnit: line.doseUnit,
+      })),
+      method: oneOf(METHODS, body.method) ? body.method : null,
+      varieties: varietyIds.map((id) => ({ id, name: varietyNameOf(id) ?? id })),
+      dueDate: typeof body.dueDate === 'string' ? body.dueDate : null,
       entryIds: [],
       evaluation: null,
     };

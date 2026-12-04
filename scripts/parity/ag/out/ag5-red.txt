@@ -1,0 +1,3088 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/ag5AgroTasksMock.test.ts (3 tests | 3 failed) 91ms
+   ❯ AG5 agro-tasks mock: the structured create (3)
+     × M1: structured keys stored and answered; text may be empty then; a text-only create still needs 5 59ms
+     × M2: the same preparation twice is refused on `materials` 15ms
+     × M3: a new target is added once with its journal row; a list name in another case takes the list name 9ms
+ ❯ src/test/ag5AgronomySaveDone.test.tsx (12 tests | 12 failed) 62636ms
+   ❯ AG5 «Tövsiyəni yaz» and «Görülüb» (12)
+     × T1 B5-1 .. B5-4: the line lists the missing fields in order, a duplicate preparation wins, empty rows and a blank «Başqa» behave, a grey save sends nothing 611ms
+     × T2 B5-5, B5-6: doses with comma or dot go as numbers; a dose that is not a positive number blocks the save with its message 350ms
+     × T2b B5-6: an empty dose is no dose (no `dose` key) 6277ms
+     × T3 B5-7, B5-8: the body: trimmed text, `varietyIds` only for a part of the sorts, no null keys, the note capped at 200 6239ms
+     × T4 B5-9 .. B5-11: one POST for a double click, the toast with the number, the list refetched; another orchard adds no card here 6223ms
+     × T4b B5-11: a save to another orchard: the toast, no card here, the head unchanged 6168ms
+     × T4c B5-14: the Aqronom saves: its name as the author, no execution buttons on its card 6133ms
+     × T5 B5-12: «Başqa» adds a new target once; a list name in another case or with spaces adds nothing 6155ms
+     × T6 B5-13: a 422 on the parcel marks Kvartal, a 422 on the text marks Qeyd, 403 / 500 show the toast; the modal keeps its values 6174ms
+     × T7 B5-15 .. B5-18: the done modal: İmtina sends nothing, Escape keeps it, the note is trimmed and capped, a double click sends one request 6092ms
+     × T7b B5-16: a blank note sends no `doneNote` 6105ms
+     × T8 B5-19: 409 and 404 close the modal with the stale toast and refetch; 403 / 500 keep it open with the error; a 422 note marks the note 6103ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T1 B5-1 .. B5-4: the line lists the missing fields in order, a duplicate preparation wins, empty rows and a blank «Başqa» behave, a grey save sends nothing
+Error: [2mexpect([22m[31mreceived[39m[2m).toHaveTextContent()[22m
+
+[31mreceived[39m value must be a Node.
+Received has type:  Null
+Received has value: [31mnull[39m
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:106:26
+    104|     const bodies = bodiesOf('/agro-tasks');
+    105|     const dialog = await openForm();
+    106|     expect(line(dialog)).toHaveTextContent('Doldurun: kvartal, hədəf, …
+       |                          ^
+    107|     expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
+    108|     await pickParcel(dialog, 'f1k1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T2 B5-5, B5-6: doses with comma or dot go as numbers; a dose that is not a positive number blocks the save with its message
+TestingLibraryElementError: Unable to find an element with the text: Doza düzgün deyil. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_s_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[85vh] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[540px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)] shadow-modal"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_r_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-leaf size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_s_"[39m
+      [36m>[39m
+        [0mYeni tövsiyə[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_u_"[39m
+        [36m>[39m
+          [0mBağ[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] px-[11px] pointer-coarse:min-h-11 min-h-11 rounded-control py-0"[39m
+          [33mid[39m=[32m"_r_u_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f2"[39m
+          [36m>[39m
+            [0mŞamaxı Bağı[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_v_"[39m
+        [36m>[39m
+          [0mKvartal[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] px-[11px] pointer-coarse:min-h-11 min-h-11 rounded-control py-0"[39m
+          [33mid[39m=[32m"_r_v_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0m— kvartal seçin[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k1"[39m
+          [36m>[39m
+            [0mAlma bağı · 1-ci kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k2"[39m
+          [36m>[39m
+            [0mAlma bağı · 2-ci kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k3"[39m
+          [36m>[39m
+            [0mAlma bağı · 3-cü kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k4"[39m
+          [36m>[39m
+            [0mŞaftalı bağı · 1-ci kvartal[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-3"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1.5 block text-label font-semibold text-ink-2"[39m
+        [33mid[39m=[32m"_r_o_"[39m
+      [36m>[39m
+        [0mSort[0m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-medium text-subtle"[39m
+        [36m>[39m
+          [0m — [0m
+          [0mbir neçəsini seçmək olar; heç biri seçilməsə bütün kvartal[0m
+        [36m</span>[39m
+      [36m</p>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-h-11 w-full rounded-[8px] border border-border bg-surface px-[10px] py-2 text-start text-compact text-muted"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mBütün sortlar (bütün kvartal)[0m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_10_"[39m
+        [36m>[39m
+          [0mHədəf (nəyə qarşı)[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-border b...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:143:29
+    141|     for (const bad of ['abc', '-3', '0']) {
+    142|       fireEvent.change(doses(dialog)[0]!, { target: { value: bad } });
+    143|       expect(within(dialog).getByText('Doza düzgün deyil')).toBeInTheD…
+       |                             ^
+    144|       expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
+    145|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T2b B5-6: an empty dose is no dose (no `dose` key)
+AssertionError: expected [] to have a length of 1 but got +0
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_14_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:166:22
+    164|     fireEvent.click(save(dialog));
+    165|     await waitFor(() => {
+    166|       expect(bodies).toHaveLength(1);
+       |                      ^
+    167|     });
+    168|     expect(bodies[0]!.materials).toEqual([{ materialId: 'mat-f1-topaz'…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T3 B5-7, B5-8: the body: trimmed text, `varietyIds` only for a part of the sorts, no null keys, the note capped at 200
+AssertionError: expected [] to have a length of 1 but got +0
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_1m_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:196:22
+    194|     fireEvent.click(save(dialog));
+    195|     await waitFor(() => {
+    196|       expect(bodies).toHaveLength(1);
+       |                      ^
+    197|     });
+    198|     const body = bodies[0]!;
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T4 B5-9 .. B5-11: one POST for a double click, the toast with the number, the list refetched; another orchard adds no card here
+Error: [2mexpect([22m[31melement[39m[2m).toBeDisabled()[22m
+
+Received element is not disabled:
+  [31m<button
+  aria-disabled="true"
+  class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 text-white disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input cursor-not-allowed bg-disabled hover:bg-disabled"
+  type="button"
+/>[39m
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_28_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:221:28
+    219|     fireEvent.click(save(dialog));
+    220|     await waitFor(() => {
+    221|       expect(save(dialog)).toBeDisabled();
+       |                            ^
+    222|     });
+    223|     expect(save(dialog)).toHaveAttribute('aria-busy', 'true');
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T4b B5-11: a save to another orchard: the toast, no card here, the head unchanged
+TestingLibraryElementError: Unable to find role="list" and name "Aqronom tövsiyələri"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_2q_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_2q_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ list src/test/ag5AgronomySaveDone.test.tsx:86:33
+     84| }
+     85|
+     86| const list = async () => screen.findByRole('list', { name: 'Aqronom tö…
+       |                                 ^
+     87| async function card(docNo: string) {
+     88|   const items = within(await list()).getAllByRole('listitem');
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:242:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T4c B5-14: the Aqronom saves: its name as the author, no execution buttons on its card
+TestingLibraryElementError: Unable to find an element with the text: /^Tövsiyə yazıldı — AQ-\d{3}$/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_3c_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_3c_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:261:31
+    259|     await fill(dialog);
+    260|     fireEvent.click(save(dialog));
+    261|     const text = await screen.findByText(/^Tövsiyə yazıldı — AQ-\d{3}$…
+       |                               ^
+    262|     const docNo = text.textContent!.split(' — ')[1]!;
+    263|     const item = await waitFor(() => card(docNo));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T5 B5-12: «Başqa» adds a new target once; a list name in another case or with spaces adds nothing
+TestingLibraryElementError: Unable to find an element with the text: /^Tövsiyə yazıldı — AQ-\d{3}$/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_3u_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_3u_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:278:18
+    276|     });
+    277|     fireEvent.click(save(dialog));
+    278|     await screen.findByText(/^Tövsiyə yazıldı — AQ-\d{3}$/);
+       |                  ^
+    279|     expect(bodies[0]!.target).toBe('Unlu şeh');
+    280|     expect(db.agroTargets).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T6 B5-13: a 422 on the parcel marks Kvartal, a 422 on the text marks Qeyd, 403 / 500 show the toast; the modal keeps its values
+TestingLibraryElementError: Unable to find an element with the text: /artıq aktiv deyil/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_4q_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[85vh] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[540px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)] shadow-modal"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_4p_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-leaf size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_4q_"[39m
+      [36m>[39m
+        [0mYeni tövsiyə[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_4s_"[39m
+        [36m>[39m
+          [0mBağ[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] px-[11px] pointer-coarse:min-h-11 min-h-11 rounded-control py-0"[39m
+          [33mid[39m=[32m"_r_4s_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f2"[39m
+          [36m>[39m
+            [0mŞamaxı Bağı[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_4t_"[39m
+        [36m>[39m
+          [0mKvartal[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] px-[11px] pointer-coarse:min-h-11 min-h-11 rounded-control py-0"[39m
+          [33mid[39m=[32m"_r_4t_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0m— kvartal seçin[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k1"[39m
+          [36m>[39m
+            [0mAlma bağı · 1-ci kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k2"[39m
+          [36m>[39m
+            [0mAlma bağı · 2-ci kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k3"[39m
+          [36m>[39m
+            [0mAlma bağı · 3-cü kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k4"[39m
+          [36m>[39m
+            [0mŞaftalı bağı · 1-ci kvartal[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-3"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1.5 block text-label font-semibold text-ink-2"[39m
+        [33mid[39m=[32m"_r_4m_"[39m
+      [36m>[39m
+        [0mSort[0m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-medium text-subtle"[39m
+        [36m>[39m
+          [0m — [0m
+          [0mbir neçəsini seçmək olar; heç biri seçilməsə bütün kvartal[0m
+        [36m</span>[39m
+      [36m</p>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-h-11 w-full rounded-[8px] border border-border bg-surface px-[10px] py-2 text-start text-compact text-muted"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mBütün sortlar (bütün kvartal)[0m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_4u_"[39m
+        [36m>[39m
+          [0mHədəf (nəyə qarşı)[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-...
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_4q_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[85vh] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[540px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)] shadow-modal"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_4p_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-leaf size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_4q_"[39m
+      [36m>[39m
+        [0mYeni tövsiyə[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_4s_"[39m
+        [36m>[39m
+          [0mBağ[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] px-[11px] pointer-coarse:min-h-11 min-h-11 rounded-control py-0"[39m
+          [33mid[39m=[32m"_r_4s_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f2"[39m
+          [36m>[39m
+            [0mŞamaxı Bağı[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_4t_"[39m
+        [36m>[39m
+          [0mKvartal[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-control text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] px-[11px] pointer-coarse:min-h-11 min-h-11 rounded-control py-0"[39m
+          [33mid[39m=[32m"_r_4t_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0m— kvartal seçin[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k1"[39m
+          [36m>[39m
+            [0mAlma bağı · 1-ci kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k2"[39m
+          [36m>[39m
+            [0mAlma bağı · 2-ci kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k3"[39m
+          [36m>[39m
+            [0mAlma bağı · 3-cü kvartal[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1k4"[39m
+          [36m>[39m
+            [0mŞaftalı bağı · 1-ci kvartal[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-3"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mb-1.5 block text-label font-semibold text-ink-2"[39m
+        [33mid[39m=[32m"_r_4m_"[39m
+      [36m>[39m
+        [0mSort[0m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-medium text-subtle"[39m
+        [36m>[39m
+          [0m — [0m
+          [0mbir neçəsini seçmək olar; heç biri seçilməsə bütün kvartal[0m
+        [36m</span>[39m
+      [36m</p>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-h-11 w-full rounded-[8px] border border-border bg-surface px-[10px] py-2 text-start text-compact text-muted"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mBütün sortlar (bütün kvartal)[0m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_4u_"[39m
+        [36m>[39m
+          [0mHədəf (nəyə qarşı)[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:321:33
+    319|     fireEvent.change(within(dialog).getByLabelText('Qeyd'), { target: …
+    320|     fireEvent.click(save(dialog));
+    321|     expect(await within(dialog).findByText(/artıq aktiv deyil/)).toBeI…
+       |                                 ^
+    322|     await waitFor(() => {
+    323|       expect(save(dialog)).not.toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T7 B5-15 .. B5-18: the done modal: İmtina sends nothing, Escape keeps it, the note is trimmed and capped, a double click sends one request
+TestingLibraryElementError: Unable to find role="dialog" and name "Tövsiyə görülüb?"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_52_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_52_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openDone src/test/ag5AgronomySaveDone.test.tsx:99:17
+     97|   renderApp(MODULE_PATHS.agronomy);
+     98|   fireEvent.click(within(await card(docNo)).getByRole('button', { name…
+     99|   return screen.findByRole('dialog', { name: DONE_TITLE });
+       |                 ^
+    100| }
+    101|
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:344:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T7b B5-16: a blank note sends no `doneNote`
+TestingLibraryElementError: Unable to find role="dialog" and name "Tövsiyə görülüb?"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_58_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_58_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openDone src/test/ag5AgronomySaveDone.test.tsx:99:17
+     97|   renderApp(MODULE_PATHS.agronomy);
+     98|   fireEvent.click(within(await card(docNo)).getByRole('button', { name…
+     99|   return screen.findByRole('dialog', { name: DONE_TITLE });
+       |                 ^
+    100| }
+    101|
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:382:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T8 B5-19: 409 and 404 close the modal with the stale toast and refetch; 403 / 500 keep it open with the error; a 422 note marks the note
+TestingLibraryElementError: Unable to find role="dialog" and name "Tövsiyə görülüb?"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_5e_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_5e_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ openDone src/test/ag5AgronomySaveDone.test.tsx:99:17
+     97|   renderApp(MODULE_PATHS.agronomy);
+     98|   fireEvent.click(within(await card(docNo)).getByRole('button', { name…
+     99|   return screen.findByRole('dialog', { name: DONE_TITLE });
+       |                 ^
+    100| }
+    101|
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:406:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  src/test/ag5AgroTasksMock.test.ts > AG5 agro-tasks mock: the structured create > M1: structured keys stored and answered; text may be empty then; a text-only create still needs 5
+AssertionError: expected 422 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 422
+
+ ❯ src/test/ag5AgroTasksMock.test.ts:45:25
+     43|       varietyIds: ['var-f1-golden'],
+     44|     });
+     45|     expect(made.status).toBe(201);
+       |                         ^
+     46|     expect(made.data).toMatchObject({
+     47|       text: '',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  src/test/ag5AgroTasksMock.test.ts > AG5 agro-tasks mock: the structured create > M2: the same preparation twice is refused on `materials`
+AssertionError: expected { code: 'VALIDATION', …(3) } to match object { code: 'VALIDATION', …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "code": "VALIDATION",
+    "details": [
+      {
++       "constraints": [
++         "property target should not exist",
++       ],
++       "field": "target",
++     },
++     {
++       "constraints": [
++         "property materials should not exist",
++       ],
+        "field": "materials",
+      },
+    ],
+  }
+
+ ❯ src/test/ag5AgroTasksMock.test.ts:63:27
+     61|     const refused = await create({ text: '', target: 'Gənə', materials…
+     62|     expect(refused.status).toBe(422);
+     63|     expect(refused.error).toMatchObject({ code: 'VALIDATION', details:…
+       |                           ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  src/test/ag5AgroTasksMock.test.ts > AG5 agro-tasks mock: the structured create > M3: a new target is added once with its journal row; a list name in another case takes the list name
+AssertionError: expected undefined to be 'Monilioz' // Object.is equality
+
+- Expected:
+"Monilioz"
+
++ Received:
+undefined
+
+ ❯ src/test/ag5AgroTasksMock.test.ts:68:33
+     66|   test('M3: a new target is added once with its journal row; a list na…
+     67|     const listed = await create({ text: '', target: ' MONİLİOZ ', mate…
+     68|     expect(listed.data?.target).toBe('Monilioz');
+       |                                 ^
+     69|     expect(db.agroTargets).toHaveLength(0);
+     70|     const added = await create({ text: '', target: ' Yeni zərərverici …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  15 failed (15)
+   Start at  07:29:18
+   Duration  68.77s (tests 84%, setup 7%, environment 5%, transform 4%)
+

@@ -35,7 +35,8 @@ Mənbə: xəritə Q1; P:3564-3591; canlı POST `ag0-backend.txt`
 - Tövsiyəm: a (modulun əsas dəyəri strukturlu tövsiyədir; mətn ilə «İş qeydinə çevir» və gecikmə işləmir) [Ehtimal].
 - Default: a
 - Built: a qismən (AG2 2026-12-04: kartda hədəf, preparat + doza, üsul, son tarix, sortlar göstərilir; AG4 2026-12-04:
-  formanın bütün sahələri; yadda saxlama AG5-də; BR-129, BR-135, BR-136)
+  formanın bütün sahələri; AG5 2026-12-04: yadda saxlama mock-da strukturlu sahələrlə, real backend-də yalnız mətn,
+  sahə və prioritet gedir; BR-129, BR-135, BR-136, BR-137)
 
 Cavab:
 
@@ -61,7 +62,8 @@ Mənbə: xəritə Q3
 - b) istəyə bağlı, «— bütün bağ» seçimi ilə.
 - Tövsiyəm: b (bütün bağa verilən tövsiyə real haldır, backend də buna icazə verir) [Təxmin edirəm].
 - Default: a
-- Built: a (AG4 2026-12-04: «bütün bağ» seçimi yoxdur, kvartal məcburi işarəlidir; yoxlama sətri AG5-də)
+- Built: a (AG4 2026-12-04: «bütün bağ» seçimi yoxdur, kvartal məcburi işarəlidir; AG5 2026-12-04: kvartalsız
+  «Doldurun: kvartal, …», yadda saxlama getmir)
 
 Cavab:
 
@@ -74,7 +76,8 @@ Mənbə: xəritə Q4; backend `text` ən az 5 hərf
 - b) mətn məcburi, ≥ 5 hərf.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a (AG5 2026-12-04: «Qeyd» istəyə bağlıdır, mock strukturlu tövsiyəni boş mətnlə qəbul edir; real backend-də
+  5 hərfdən az mətn 422 verir və xəta «Qeyd» altında görünür; BR-129)
 
 Cavab:
 
@@ -99,7 +102,8 @@ Mənbə: xəritə Q6 (canlı: prototipdə heç biri bağlamır)
 - b) Escape bağlasın.
 - Tövsiyəm: a (yarımçıq forma təsadüfən itmir; Audit Q679 ilə eyni) [Subyektiv].
 - Default: a
-- Built: a (AG4 2026-12-04: «Yeni tövsiyə» Escape və kənara kliklə bağlanmır; qalan modallar AG5 / AG6-da)
+- Built: a (AG4 2026-12-04: «Yeni tövsiyə» Escape və kənara kliklə bağlanmır; AG5 2026-12-04: «Tövsiyə görülüb?» də
+  bağlanmır; qalan modallar AG6-da)
 
 Cavab:
 
@@ -196,7 +200,7 @@ Mənbə: `ag5-agronomy-save-done.md` AG5-10; P:11922
 - b) prototip kimi səssizcə atılsın.
 - Tövsiyəm: a [Əminəm].
 - Default: a
-- Built: -
+- Built: a (AG5 2026-12-04: «abc», «-3», «0» sətrin altında «Doza düzgün deyil», düymə boz qalır; boş doza = dozasız)
 
 Cavab:
 
@@ -209,7 +213,9 @@ Mənbə: `ag5-agronomy-save-done.md` AG5-19 (canlı S2)
 - b) prototip kimi hərf ölçüsünə həssas.
 - Tövsiyəm: a [Əminəm].
 - Default: a
-- Built: a qismən (AG4 2026-12-04: hədəf siyahısında bir ad bir dəfə, `nameKey` qatlaması ilə; yeni hədəfin əlavəsi AG5-də)
+- Built: a (AG4 2026-12-04: hədəf siyahısında bir ad bir dəfə, `nameKey` qatlaması ilə; AG5 2026-12-04: «Başqa»da
+  siyahı adı başqa hərf ölçüsü ilə yazılanda siyahı hədəfi götürülür, yeni ad bir dəfə əlavə olunur, jurnal sətri ilə;
+  real backend-də siyahı yoxdur, BR-135)
 
 Cavab:
 

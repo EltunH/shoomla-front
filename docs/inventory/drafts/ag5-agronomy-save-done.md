@@ -1,6 +1,6 @@
 # Inventory: agronomy - «Yeni tövsiyə» validation, save, toast, journal rows, new target; the «Tövsiyə görülüb?» modal (group AG, slice AG5)
 
-Status: draft (inventory 2026-12-03, group AG; not built)
+Status: draft (built 2026-12-04, group AG; group gate pending)
 Scope: group AG, AG5: what «Tövsiyəni yaz» checks and sends, what one save writes (record, new target, journal rows),
 the toast and the list after it; the «Tövsiyə görülüb?» modal (look, note, İmtina, «Görülüb», its write, toast, journal)
 and the failed answers of both writes. The form's fields are AG4; the «Təkrar» save with its evaluation row is AG6; who
@@ -170,6 +170,45 @@ overrides in the tests for 403 / 500 / 422 `3.10.5-fk`.
 - Target addition in the create, with its own journal operation (AG5-18, AG5-20).
 - The created journal diff with the structured fields and the number (AG5-21), and one transaction for the rows of one
   save (AG5-22).
+
+## Build evidence (2026-12-04)
+
+Endings as planned: built 33, api-need 7 (AG5-7, AG5-9, AG5-13, AG5-18, AG5-20, AG5-21, AG5-22 → AN-366 with BR-129,
+BR-135, BR-137). Owner answers used: Q686 a, Q688 a, Q689 a, Q691 a, Q698 a, Q699 a (all Default).
+
+Code: `src/features/agronomy/components/RecommendationForm.tsx` (line, ok look, save, refused fields),
+`DoneDialog.tsx` (new), `AgronomyCard.tsx` («Görülüb» opens it), `api/agronomyApi.ts` (`create` sends the structured
+keys only when `env.isApiMocking`; `useCreateAgroTask`, `useDoneAgroTask`), `src/shared/ui/Modal.tsx` (`doneAsk` 400),
+mock `src/mocks/handlers/agroTasks.ts` (structured create, text 0..200 with them, duplicate `materials` 422, target
+addition + `agro_target_created` journal row), `src/mocks/contractDrift.ts` (five pending body keys, BR-129).
+
+Tests (`src/test/ag5AgronomySaveDone.test.tsx` 13, `src/test/ag5AgroTasksMock.test.ts` 3; all 15 first ones seen red in
+`scripts/parity/ag/out/ag5-red.txt`; T3b was added after the code, when the env switch was found, and was not seen red;
+green `ag5-green.txt`):
+
+| rows                     | evidence                                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AG5-1 .. AG5-6           | T1; live `ag5-agronomy-save-done-app-all-1280.txt` / `-390.txt` «V»: line 12px `rgb(185,28,28)` mt 10px, grey / green look                                     |
+| AG5-8, AG5-10            | T2, T2b; live «S1 dose»: «abc» / «-3» / «0» one message and not ok, « 2,25 » → `dose 2.25` in the body                                                         |
+| AG5-7, AG5-9, AG5-11     | T3 (trimmed text, `varietyIds` for a part, no null keys, `maxLength` 200), T3b (real backend: five backend keys only)                                          |
+| AG5-12 .. AG5-16         | T4, T4b, T4c; live «X»: one write per double click, toast 360×48 (358 at 390) «Tövsiyə yazıldı — AQ-011», head +1, Aqronom card «yazdı: Zaur Əliyev» 0 buttons |
+| AG5-17                   | T6 (422 parcel → Kvartal, 422 text → Qeyd, 403 / 500 toast, values kept)                                                                                       |
+| AG5-18 .. AG5-22         | T5, mock M1 .. M3; live «S2 target list after» has «Yeni zərərverici» before «Başqa»                                                                           |
+| AG5-23 .. AG5-36, AG5-39 | T7, T7b; live «D»: overlay .42, body hidden, Escape / outside click keep it, focus on the note, one write per double click                                     |
+| AG5-37, AG5-38           | T8 (409 / 404 close + stale toast + list read again; 403 / 500 toast, modal stays; 422 note → message under the note)                                          |
+| AG5-40                   | live 390: duplicate line 302×30 (wraps), done modal 350 wide                                                                                                   |
+
+Differences left (recorded, not fixed): the done card is 400×246 at 1280 and 350×226 at 390 against the prototype's
+400×242 / 350×222: the shared confirm modal keeps 20px above the button row (prototype 16) and its head hairline. The
+done note input keeps the backend's 200 cap (prototype none), the form's Qeyd too. The mock writes the
+«hədəf siyahısı» journal row before the «tövsiyə» row (prototype: newer); the backend's one-transaction order is BR-137.
+
+Real backend (`ag5-agronomy-save-done-app-backend.txt`, http://localhost:5180, Sahib): the form's line and grey button as
+on the mock; Hədəf offers «Başqa» only (BR-135); the orchard's catalogue has no preparation, so the form cannot be ok and
+no create was sent (the create body is covered by T3b; a blank Qeyd would get the backend's 422 `text`, shown under Qeyd,
+T6). «Görülüb» on the open «AG0 probe sahib whole farm» (id `9eff3ded-835c-4cff-8c47-c19917deb20f`, farm
+`014d4396-037e-499c-b91e-5e6270d42d20`): 200, Zod parse ok, toast «Tövsiyə bağlandı», head «Açıq: 1» → «Açıq: 0»; the
+only write on the real backend. Done modal 400×246 there too.
 
 ## Not verified
 

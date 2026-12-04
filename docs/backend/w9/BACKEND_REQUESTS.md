@@ -1515,6 +1515,20 @@ list read of plantings for the Agronomist (view only, as `LandSubject.PARCEL_LIS
 - Owner decision: Q686 a; LND-27 (the Aqronom reads land fully, AN-178).
 - Source: `docs/inventory/drafts/ag4-agronomy-new-fields.md` AG4-16, AG4-17, AN-365.
 
+### BR-137 Agronomy: the create's checks and its journal rows
+
+One recommendation names a preparation once (the form refuses a second row with the same one, P:11911-11915:
+««{name}» iki dəfə seçilib — bir sətirdə saxlayın, dozanı orada yazın»). One save writes, newest first, the evaluation
+row of a repeat (AG6), the «hədəf siyahısı» row of a new target (BR-135) and the «tövsiyə» row whose text names the
+number, target, kvartal, preparations with dose and unit, method, due day and priority (P:11923-11926). The create
+has no structured fields (BR-129) and its `agro_task_created` diff has `parcelId, text, priority, taskDate` only
+(agro-task.service.ts:87-94, live `ag0-backend.txt` :33). Requested with BR-129: 422 `VALIDATION` `details
+[{field: 'materials'}]` for a repeated `materialId`; the created diff with `docNo`, `target`, `materials` (name, dose,
+unit), `method`, `dueDate`, `varietyIds`; the rows of one save in one transaction in that order.
+
+- Owner decision: Q686 a, Q699 a, rule 2026-11-30.
+- Source: `docs/inventory/drafts/ag5-agronomy-save-done.md` AG5-3, AG5-21, AG5-22, AN-366.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1663,3 +1677,4 @@ them without the backend.
 | BR-132 | Agronomy fact of an executed recommendation     | ag.md decisions, rule 2026-11-30   |
 | BR-133 | Agronomy evaluation due days                    | Q690 a                             |
 | BR-134 | Agronomy list order (late, state, day)          | ag.md decisions                    |
+| BR-137 | Agronomy create checks and journal rows         | Q686 a, Q699 a                     |

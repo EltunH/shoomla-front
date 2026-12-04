@@ -44,6 +44,8 @@ const WIDTHS = {
   salaryStart: 'max-w-[440px]',
   // «Audit qeydinin təfsilatı» (P:449 `max-width:880px` on every screen width).
   audit: 'max-w-[880px]',
+  // Aqronomluq «Tövsiyə görülüb?» (P:3602 `max-width:400px`).
+  doneAsk: 'max-w-[400px]',
 } as const;
 
 /** The prototype widens a card with five or more children to min(880px, 92vw) from 960px up (L59). */

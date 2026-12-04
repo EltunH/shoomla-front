@@ -5728,7 +5728,31 @@
       "note": "Note",
       "notePlaceholder": "optional — e.g. calm morning hours",
       "cancel": "Cancel",
-      "submit": "Write the recommendation"
+      "submit": "Write the recommendation",
+      "missing": "Fill in: {{parts}}",
+      "missingPart": {
+        "parcel": "{{term}}",
+        "target": "target",
+        "preparation": "preparation"
+      },
+      "duplicate": "«{{name}}» is picked twice — keep it in one row and write the dose there",
+      "doseInvalid": "The dose is not valid",
+      "parcelGone": "This {{term}} is no longer active — pick another one",
+      "textInvalid": "The note must be 5 to 200 characters"
+    },
+    "toast": {
+      "created": "Recommendation written — {{no}}",
+      "createdNoNumber": "Recommendation written",
+      "done": "Recommendation closed"
+    },
+    "done": {
+      "title": "Recommendation done?",
+      "text": "The person closing it is taken from the profile; add a note if you wish (e.g. which work entry did it).",
+      "note": "note — optional",
+      "cancel": "Cancel",
+      "confirm": "Done",
+      "stale": "This recommendation is already closed.",
+      "noteInvalid": "The note cannot be longer than 200 characters"
     },
     "safety": {
       "phi": "PHI {{n}} days (before harvest)",

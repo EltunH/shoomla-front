@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -12,12 +12,14 @@ import {
   isApiError,
   signalOption,
 } from '@/shared/api';
+import { env } from '@/shared/config/env';
 import {
   agroTargetSchema,
   agroTaskMetaSchema,
   agroTaskSchema,
   preparationSchema,
   type AgroTask,
+  type DoseUnit,
   type Preparation,
 } from '../schemas';
 
@@ -102,7 +104,68 @@ async function targets(signal?: AbortSignal) {
   }
 }
 
-export const agronomyApi = { list, feed, preparations, targets };
+/**
+ * `POST /v1/agro-tasks`: the backend's keys (`create-agro-task-request.dto.ts:9-37`) and, on the mock only, the structured
+ * ones (BR-129); the real backend refuses an unknown key (422), so they wait for the BR there (owner Q686 a).
+ */
+export type AgroTaskCreate = {
+  clientUuid: string;
+  farmId: string;
+  parcelId: string;
+  text: string;
+  priority: AgroTask['priority'];
+  target: string;
+  materials: { materialId: string; dose?: number; doseUnit: DoseUnit }[];
+  method?: NonNullable<AgroTask['method']>;
+  dueDate?: string;
+  varietyIds?: string[];
+};
+
+function create({ clientUuid, farmId, parcelId, text, priority, ...structured }: AgroTaskCreate) {
+  return apiRequest('/agro-tasks', agroTaskSchema, {
+    method: 'POST',
+    body: {
+      clientUuid,
+      farmId,
+      parcelId,
+      text,
+      priority,
+      ...(env.isApiMocking ? structured : {}),
+    },
+  });
+}
+
+/** `POST /v1/agro-tasks/{id}/done` (200); a blank note is left out. */
+const done = (task: Pick<AgroTask, 'id' | 'farmId'>, doneNote: string) =>
+  apiRequest(`/agro-tasks/${task.id}/done`, agroTaskSchema, {
+    method: 'POST',
+    body: { farmId: task.farmId, ...(doneNote ? { doneNote } : {}) },
+  });
+
+export const agronomyApi = { list, feed, preparations, targets, create, done };
+
+/** The save of «Yeni tövsiyə»: its orchard's list and the target list read again (a new «Başqa» target). */
+export function useCreateAgroTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: create,
+    onSuccess: (_task, body) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: agronomyKeys.list(body.farmId) }),
+        queryClient.invalidateQueries({ queryKey: agronomyKeys.targets }),
+      ]),
+  });
+}
+
+/** «Görülüb»: the card's orchard read again, whatever the answer (a 409 / 404 means the list is stale). */
+export function useDoneAgroTask() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ task, doneNote }: { task: AgroTask; doneNote: string }) => done(task, doneNote),
+    onSettled: (_answer, _error, { task }) =>
+      queryClient.invalidateQueries({ queryKey: agronomyKeys.list(task.farmId) }),
+  });
+}
 
 /** Active preparations, a base row by its label, sorted by name (P:11888-11898). */
 export function usePreparations(farmId: string) {

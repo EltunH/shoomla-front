@@ -2,8 +2,8 @@ import type { TFunction } from 'i18next';
 import { Check, Leaf, ShieldAlert, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addDaysIso, fromScaled, MILLI } from '@/features/field-work';
-import { termVars, useTerm } from '@/features/farm-scope';
+import { addDaysIso, fromScaled, isDecimal, MILLI } from '@/features/field-work';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { useParcelLabel, useProductName } from '@/features/land';
 import {
   distinctVarietyIds,
@@ -11,9 +11,22 @@ import {
   useActiveParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
+import { isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout, ErrorState, Field, IconButton, Input, Modal, Select } from '@/shared/ui';
-import { useAgroTargets, usePreparations } from '../api/agronomyApi';
+import { nameKey } from '@/shared/lib/nameKeys';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import {
+  Button,
+  Callout,
+  ErrorState,
+  Field,
+  IconButton,
+  Input,
+  Modal,
+  Select,
+  toast,
+} from '@/shared/ui';
+import { useAgroTargets, useCreateAgroTask, usePreparations } from '../api/agronomyApi';
 import type { AgroTask, DoseUnit, Preparation } from '../schemas';
 
 type Method = NonNullable<AgroTask['method']>;
@@ -45,6 +58,16 @@ const pickRow = (isOn: boolean) =>
     isOn ? 'bg-brand-50 font-bold text-brand-700' : 'bg-surface text-ink-2',
   );
 
+/**
+ * A typed dose: none when empty, the number when it is a positive decimal («1,5» / «1.5»), else `null`: not a dose
+ * (owner Q698 a: the row says so and the save waits; the prototype dropped it silently, P:11922).
+ */
+function doseOf(dose: string): number | undefined | null {
+  if (dose.trim() === '') return undefined;
+  const value = Number(dose.trim().replace(',', '.'));
+  return isDecimal(dose) && value > 0 ? value : null;
+}
+
 /** «PHI … · sahəyə çıxış: əl … · maşın … · suvarma gözləməsi …» of a catalogue preparation (P:11893). */
 function safetyText(prep: Preparation, t: TFunction) {
   const over = (value: number | null) => (value ?? 0) > 0;
@@ -71,8 +94,8 @@ type Props = {
 
 /**
  * «Yeni tövsiyə» (P:3560-3599, map §6): the form's fields, their options, defaults, prefill and the way a field clears
- * another. Mounted per open, so İmtina and a new open start fresh (P:11919). The save, the validation line and the
- * journal rows come with AG5.
+ * another. Mounted per open, so İmtina and a new open start fresh (P:11919). The validation line, the save, its toast and
+ * the refused fields (AG5); the journal rows are the backend's.
  */
 export function RecommendationForm({
   farms,
@@ -93,6 +116,13 @@ export function RecommendationForm({
   const [due, setDue] = useState(() => addDaysIso(todayIso(), 5));
   const [priority, setPriority] = useState<Priority>('NORMAL');
   const [note, setNote] = useState('');
+  // The backend's refusal of a field (422): the Kvartal or the Qeyd field shows it until the next save.
+  const [refused, setRefused] = useState<{ parcelId?: string; text?: string }>({});
+  // One retry key per open form: a retry after a failed answer returns the record it made (P:11927, B5-10).
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  const createTask = useCreateAgroTask();
+  const { pending, run } = useInFlight();
+  const writeErrorText = useWriteErrorText();
 
   const term = termVars(useTerm(farmId));
   const parcelLabel = useParcelLabel(farmId);
@@ -116,6 +146,70 @@ export function RecommendationForm({
   // The planted sorts of the kvartal (as the plan drawer); none, or no plantings read (the Aqronom on the backend
   // today, AN-178): no Sort field.
   const planted = parcelId ? distinctVarietyIds(plantings.plantingsOf(parcelId)) : [];
+
+  // The validation line (map §6, P:11911-11915): rows without a name are ignored; a blank «Başqa» is no target; a name
+  // of the list in any case is that list target (owner Q699 a).
+  const named = rows.filter((row) => row.materialId !== '');
+  const typed = target === OTHER ? other.trim() : target;
+  const targetName =
+    (targets.data ?? []).find((item) => nameKey(item.name) === nameKey(typed))?.name ?? typed;
+  const missing = [
+    parcelId === '' && t('agronomy.form.missingPart.parcel', term),
+    typed === '' && t('agronomy.form.missingPart.target'),
+    named.length === 0 && t('agronomy.form.missingPart.preparation'),
+  ].filter(Boolean);
+  const twice = named.find((row, index) =>
+    named.some((item, at) => at < index && item.materialId === row.materialId),
+  );
+  const problem = twice
+    ? t('agronomy.form.duplicate', {
+        name: preps.find((item) => item.id === twice.materialId)?.name ?? twice.materialId,
+      })
+    : missing.length > 0
+      ? t('agronomy.form.missing', { parts: missing.join(', ') })
+      : null;
+  const isOk = problem === null && named.every((row) => doseOf(row.dose) !== null);
+
+  const save = () => {
+    if (!isOk) return;
+    setRefused({});
+    const sorts = varietyIds.length > 0 && varietyIds.length < planted.length;
+    run(() =>
+      createTask
+        .mutateAsync({
+          clientUuid,
+          farmId,
+          parcelId,
+          text: note.trim(),
+          priority,
+          target: targetName,
+          materials: named.map((row) => {
+            const dose = doseOf(row.dose);
+            return { materialId: row.materialId, ...(dose ? { dose } : {}), doseUnit: row.unit };
+          }),
+          ...(method ? { method } : {}),
+          ...(due ? { dueDate: due } : {}),
+          ...(sorts ? { varietyIds } : {}),
+        })
+        .then(
+          (task) => {
+            toast.success(
+              task.docNo
+                ? t('agronomy.toast.created', { no: task.docNo })
+                : t('agronomy.toast.createdNoNumber'),
+            );
+            onClose();
+          },
+          (error: unknown) => {
+            if (isFieldRefusal(error) && error.field === 'parcelId')
+              setRefused({ parcelId: t('agronomy.form.parcelGone', term) });
+            else if (isFieldRefusal(error) && error.field === 'text')
+              setRefused({ text: t('agronomy.form.textInvalid') });
+            else toast.error(writeErrorText(error));
+          },
+        ),
+    );
+  };
 
   const setRow = (key: number, change: (row: Row) => Row) => {
     setRows((current) => current.map((row) => (row.key === key ? change(row) : row)));
@@ -159,11 +253,14 @@ export function RecommendationForm({
           <Button variant="secondary" size="lg" onClick={onClose}>
             {t('agronomy.form.cancel')}
           </Button>
-          {/* The save and its ok look are AG5; until then the not-ok look of P:3595 (no `disabled`, a click does nothing). */}
+          {/* Not ok: the grey look of P:3595 (no `disabled`, focusable, a click does nothing); while it saves: disabled
+              with the spinner (request buttons rule). */}
           <Button
             size="lg"
-            aria-disabled
-            className="cursor-not-allowed bg-disabled hover:bg-disabled"
+            loading={pending}
+            {...(isOk ? {} : { 'aria-disabled': true })}
+            className={cn(!isOk && 'cursor-not-allowed bg-disabled hover:bg-disabled')}
+            onClick={save}
           >
             {t('agronomy.form.submit')}
           </Button>
@@ -195,7 +292,7 @@ export function RecommendationForm({
             </Select>
           )}
         </Field>
-        <Field label={term.Term} required size="compact">
+        <Field label={term.Term} required size="compact" error={refused.parcelId}>
           {(control) => (
             <Select
               {...control}
@@ -203,6 +300,7 @@ export function RecommendationForm({
               value={parcelId}
               onChange={(event) => {
                 setParcelId(event.target.value);
+                setRefused({});
                 setVarietyIds([]);
                 setSortsOpen(false);
               }}
@@ -344,6 +442,7 @@ export function RecommendationForm({
         <div className="flex flex-col gap-2">
           {rows.map((row) => {
             const prep = preps.find((item) => item.id === row.materialId);
+            const badDose = row.materialId !== '' && doseOf(row.dose) === null;
             return (
               <div key={row.key}>
                 <div className="grid grid-cols-[minmax(0,1fr)_76px_92px_auto] gap-1.5">
@@ -365,6 +464,7 @@ export function RecommendationForm({
                     inputMode="decimal"
                     placeholder={t('agronomy.form.dosePlaceholder')}
                     value={row.dose}
+                    aria-invalid={badDose}
                     onChange={(event) => {
                       const dose = event.target.value;
                       setRow(row.key, (current) => ({ ...current, dose }));
@@ -398,6 +498,11 @@ export function RecommendationForm({
                     />
                   )}
                 </div>
+                {badDose && (
+                  <p className="mt-1 text-label text-danger-strong">
+                    {t('agronomy.form.doseInvalid')}
+                  </p>
+                )}
                 {prep && (
                   <p
                     data-testid="agro-safety"
@@ -482,7 +587,7 @@ export function RecommendationForm({
       </div>
 
       <div className="mt-3">
-        <Field label={t('agronomy.form.note')} size="compact">
+        <Field label={t('agronomy.form.note')} size="compact" error={refused.text}>
           {(control) => (
             <Input
               {...control}
@@ -491,11 +596,24 @@ export function RecommendationForm({
               placeholder={t('agronomy.form.notePlaceholder')}
               className={cn(CONTROL, 'px-3')}
               value={note}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => {
+                setNote(event.target.value);
+                setRefused({});
+              }}
             />
           )}
         </Field>
       </div>
+      {/* P:3592: 12px #b91c1c, 10px under the fields, there from the open. */}
+      {problem && (
+        <p
+          data-testid="agro-missing"
+          aria-live="polite"
+          className="mt-2.5 text-label text-danger-strong"
+        >
+          {problem}
+        </p>
+      )}
     </Modal>
   );
 }

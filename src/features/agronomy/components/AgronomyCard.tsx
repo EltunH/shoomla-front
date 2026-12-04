@@ -1,11 +1,12 @@
 import { Check, ClipboardList } from 'lucide-react';
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatUpTo } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { Button } from '@/shared/ui';
 import type { AgroTask, DoseUnit } from '../schemas';
+import { DoneDialog } from './DoneDialog';
 import { useParcelPlace } from './useParcelPlace';
 
 // Prototype colours as measured (ag2-agronomy-cards-proto-1280 / -390; map §5 «Card», P:11822, P:11833).
@@ -44,11 +45,13 @@ const milli = (value: number, unit: string) => `${formatUpTo(value / 1000, 2)} $
  * One recommendation (P:2256-2297, P:11849-11870, map §5 «Card»): the number, the chips, the meta line, the structured
  * part, the late line, the text, the linked work, the fact, the result, the evaluation block, the execution buttons and
  * the closed line. Every value comes from the row; a key the backend does not send yet shows «—» or nothing (BR-127 ..
- * BR-133). The buttons' actions come with AG5 («Görülüb») and AG6 (the others).
+ * BR-133). «Görülüb» opens its modal (AG5); the other buttons' actions come with AG6.
  */
 export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, onMatch }: Props) {
   const { t } = useTranslation();
   const place = useParcelPlace(task.farmId, task.parcelId);
+  // «Tövsiyə görülüb?» of this card (AG5).
+  const [asking, setAsking] = useState(false);
 
   // The real backend has `status` only (BR-128): OPEN / DONE name the same chip.
   const state = task.state ?? task.status;
@@ -273,12 +276,13 @@ export function AgronomyCard({ task, farmName, canExecute, canEvaluate, query, o
               {t('agronomy.card.toWork')}
             </Button>
           )}
-          <Button variant="secondary" className={ACTION}>
+          <Button variant="secondary" className={ACTION} onClick={() => setAsking(true)}>
             <Check aria-hidden className="size-3.5" />
             {t('agronomy.card.done')}
           </Button>
         </div>
       )}
+      {asking && <DoneDialog task={task} onClose={() => setAsking(false)} />}
       {state === 'DONE' && task.doneAt && (
         <p className="text-[11.5px] font-semibold text-brand-700">
           {t(task.doneNote ? 'agronomy.card.closedNote' : 'agronomy.card.closed', {
