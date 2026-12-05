@@ -1,7 +1,7 @@
 # AV3 - finance record detail (fuel «Təsvir», no ×, sale lines), transfer sub, movement «Bağla», payment / void padding; Maya «Sezonları idarə et», Xərc-izahat filter colour
 
 Gate: docs/inventory/gates/av-group.md
-Status: draft (built 2026-12-05, group AV; group gate pending)
+Status: draft (built 2026-12-05, group AV; group gate `docs/inventory/gates/av-group.md` Result: pass in round 1 (0 bug / 0 risk / 6 nit); nits handled in AVF or kept, see the gate report)
 
 Slice AV3 of group AV (`scripts/parity/av/BUILD-BRIEF.md`). Rows of `docs/AUDIT_2026-11-03.md` (M-12, M-14, M-15, M-20,
 M-22, M-23, Y-11, Y-12), measured in `docs/inventory/drafts/av-not-verified-b.md` (live outputs

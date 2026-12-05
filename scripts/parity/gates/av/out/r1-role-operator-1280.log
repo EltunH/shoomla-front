@@ -1,0 +1,19 @@
+(lock wait 0 s)
+ROLE operator 1280 landing: /field-work
+NAV rows: ["Sahə işləri 39 @74 pad 10px 12px","Materiallar & Anbar 39 @115 pad 10px 12px","Suvarma & Göllər 39 @156 pad 10px 12px"]
+REC url: /field-work
+REC openers: 11
+REC head: {"buttons":[],"text":"Sİ-015 · 27.10.2026 · Budama gözləyir Alma bağı · 1-ci kvartal"}
+REC footer Bağla: BUTTON @841,696.5 75.7x39 14px/600 pad 10px 18px rgb(51, 65, 85) bg rgb(255, 255, 255) pos static
+REC lines: ["Sİ-015 · 27.10.2026 · Budama","gözləyir","Alma bağı · 1-ci kvartal","İŞƏ GÖRƏ ÖDƏNİŞ","Ağac başı qiymət","—","hər ağac üçün","Ümumi iş haqqı","Tamamlamada hesablanır","Səhər: plan","Budama, ağac başına","Axşam: fakt","—","KİM — tapşırıq · məsuliyyət · icra · ödəniş"]
+REC after Escape dialogs: 0
+ZY url: /field-work
+ZY Yeni: 1
+ZY FAILED: TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+LOT Yeni lot: 0
+MAYA url: /field-work
+MAYA seasons link: none
+FW url: /field-work
+FW th: TH @1065,337 184x31.5 10.5px/700 pad 9px 16px 9px 8px rgb(148, 163, 184) bg rgb(248, 250, 252) pos sticky
+ROLE machine calls: ["200 /machines/options?farmId=f1&page=1&limit=100"]
+ROLE console errors: []

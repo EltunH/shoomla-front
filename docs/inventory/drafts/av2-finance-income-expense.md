@@ -1,7 +1,7 @@
 # AV2 - finance income chip, other-income grid, channel segment, PHI entry text, due-late / PHI inputs; expense closed season and farm change
 
 Gate: docs/inventory/gates/av-group.md
-Status: draft (built 2026-12-05, group AV; group gate pending)
+Status: draft (built 2026-12-05, group AV; group gate `docs/inventory/gates/av-group.md` Result: pass in round 1 (0 bug / 0 risk / 6 nit); nits handled in AVF or kept, see the gate report)
 
 Slice AV2 of group AV (`scripts/parity/av/BUILD-BRIEF.md`). Rows of `docs/AUDIT_2026-11-03.md` (F-10 :452, D-11 :457,
 D-12 :458, D-14 .. D-17 :459-462), measured in `docs/inventory/drafts/av-not-verified-a.md` (live outputs

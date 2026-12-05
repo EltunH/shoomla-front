@@ -1,7 +1,7 @@
 # AV4 - finance part II: Ziyan machinery options and price hint, lot purchase «Ödəyən», Ziyan value card, lot card cap, expense load links
 
 Gate: docs/inventory/gates/av-group.md
-Status: draft (built 2026-12-05, group AV; group gate pending)
+Status: draft (built 2026-12-05, group AV; group gate `docs/inventory/gates/av-group.md` Result: pass in round 1 (0 bug / 0 risk / 6 nit); nits handled in AVF or kept, see the gate report)
 
 Slice AV4 (the last) of group AV (`scripts/parity/av/BUILD-BRIEF.md`). Rows of `docs/AUDIT_2026-11-03.md` (F2-04, F2-08,
 F2-11, F2-12, F2-16), measured in `docs/inventory/drafts/av-not-verified-b.md` (live outputs

@@ -1,7 +1,7 @@
 # AV1 - shell nav rows, login column, journal actions column, dose header + no-recommendation box, transfer card
 
 Gate: docs/inventory/gates/av-group.md
-Status: draft (built 2026-12-05, group AV; group gate pending)
+Status: draft (built 2026-12-05, group AV; group gate `docs/inventory/gates/av-group.md` Result: pass in round 1 (0 bug / 0 risk / 6 nit); nits handled in AVF or kept, see the gate report)
 
 Slice AV1 of group AV (`scripts/parity/av/BUILD-BRIEF.md`). Rows of `docs/AUDIT_2026-11-03.md` (AR-20 :390, AR-22 :392,
 FW-18 :429, FW-21 :431, M-13 materials :442), measured in `docs/inventory/drafts/av-not-verified-a.md` (live outputs

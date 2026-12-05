@@ -1,0 +1,33 @@
+(lock wait 0 s)
+landing: http://localhost:5180/
+FW 1280 th: TH @1065,337 184x31.5 10.5px/700 pad 9px 16px 9px 8px rgb(148, 163, 184) pos sticky
+FW 1280 Tamamla buttons: 1
+FW 1280 dialog: []
+ZY 1280 options: ["— maşın seçin (reyestrdən)","TX0 MTZ-82 — Kombayn · alış 45 000 ₼"]
+ZY 1280 hint: «Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: 45 000 ₼. Reyestr toxunulmur — qeyd jurnala düşür.
+REC 1280 openers: 6
+REC 1280 head buttons: []
+REC 1280 lines: ["YN-006 · Yanacaq","Tərəf","DS3 Təchizatçı","Yaranma tarixi","04.12.2026","Qeydin məbləği","1 ₼","Status","ödənilib — yaranarkən nağd","Tapşırıq verən","DS1 Sifarişçi","Ödəyən","Sahib Əliyev","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur."]
+EXPDRAWER 1280 note label: ["Qeyd (istəyə görə)"]
+EXPDRAWER 1280 save: BUTTON @1090.3,843 141.7x39 14px/600 pad 10px 18px rgb(255, 255, 255) pos static
+INC 1280 Yerli: BUTTON @488,441 180x42 13px/600 pad 0px rgb(21, 128, 61) pos static
+INC 1280 İxrac: BUTTON @674,441 180x42 13px/600 pad 0px rgb(71, 85, 105) pos static
+LOTS 1280 main: ["Maliyyə","İxrac","Yeni lot","Gəlir","Məsrəf","Kassa","Maya","Saxlama lotları","Daha çox ▾","Dövr kilidi","Hamısı","Açıq"]
+MAYA 1280 seasons link: A @1089.5,223 141.5x30 11.5px/700 pad 7px 11px rgb(51, 65, 85) pos static
+FW 390 th: TH @1031,509.5 184x31.5 10.5px/700 pad 9px 16px 9px 8px rgb(148, 163, 184) pos static
+FW 390 Tamamla buttons: 1
+FW 390 dialog: []
+ZY 390 options: ["— maşın seçin (reyestrdən)","TX0 MTZ-82 — Kombayn · alış 45 000 ₼"]
+ZY 390 hint: «Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: 45 000 ₼. Reyestr toxunulmur — qeyd jurnala düşür.
+REC 390 openers: 6
+REC 390 head buttons: []
+REC 390 lines: ["YN-006 · Yanacaq","Tərəf","DS3 Təchizatçı","Yaranma tarixi","04.12.2026","Qeydin məbləği","1 ₼","Status","ödənilib — yaranarkən nağd","Tapşırıq verən","DS1 Sifarişçi","Ödəyən","Sahib Əliyev","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur."]
+EXPDRAWER 390 note label: ["Qeyd (istəyə görə)"]
+EXPDRAWER 390 save: BUTTON @224.3,843 141.7x39 14px/600 pad 10px 18px rgb(255, 255, 255) pos static
+INC 390 Yerli: BUTTON @24,432 79.5x42 13px/600 pad 0px rgb(21, 128, 61) pos static
+INC 390 İxrac: BUTTON @109.5,432 79.5x42 13px/600 pad 0px rgb(71, 85, 105) pos static
+LOTS 390 main: ["Maliyyə","İxrac","Yeni lot","Gəlir","Məsrəf","Kassa","Maya","Saxlama lotları","Daha çox ▾","Dövr kilidi","Hamısı","Açıq"]
+MAYA 390 seasons link: A @33,323 141.5x30 11.5px/700 pad 7px 11px rgb(51, 65, 85) pos static
+still logged in: true
+HTTP >= 400: ["POST /v1/auth/refresh 422","GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d4 422","POST /v1/work-entries/2c4768eb-5e42-4c4c-81ba-927523aac0de/complete-preview 404","GET /v1/finance/income-summary?farmId=014d4396-037e-499c-b91e-5e6270d4 422","GET /v1/finance/other-income?farmId=014d4396-037e-499c-b91e-5e6270d4 404","POST /v1/finance/write-offs/preview 404","GET /v1/finance/summary?farmId=014d4396-037e-499c-b91e-5e6270d4 404","GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d4 404","GET /v1/finance/events?farmId=014d4396-037e-499c-b91e-5e6270d4 422","GET /v1/finance/storage-lots?farmId=014d4396-037e-499c-b91e-5e6270d4 404","POST /v1/finance/events/preview 404","POST /v1/finance/sales/preview 404","GET /v1/finance/maya/overview?farmId=014d4396-037e-499c-b91e-5e6270d4 404"]
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsu"]

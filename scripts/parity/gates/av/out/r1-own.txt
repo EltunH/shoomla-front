@@ -1,0 +1,37 @@
+== shell-ar21 16:51:29
+exit 0
+== auth-390 16:51:46
+exit 0
+== auth-1280 16:51:53
+exit 0
+== fw-1280 16:52:00
+exit 0
+== fw-390 16:53:21
+exit 0
+== exp-1280 16:54:40
+exit 0
+== exp-390 16:54:57
+exit 0
+== capex-1280 16:55:15
+exit 0
+== role-sahib-1280 16:55:23
+exit 0
+== role-muhasib-1280 16:56:11
+exit 0
+== role-menecer-1280 16:56:59
+exit 0
+== role-aqronom-1280 16:57:13
+exit 0
+== role-operator-1280 16:57:25
+exit 0
+== role-baxis-1280 16:58:11
+exit 0
+== role-teskilat-1280 16:58:26
+exit 0
+== role-sahib-390 16:59:11
+exit 0
+== role-operator-390 17:00:00
+exit 0
+== role-muhasib-390 17:00:51
+exit 0
+done 17:01:40

@@ -1,0 +1,21 @@
+(lock wait 0 s)
+FW pending sprays: ["27.10.2026 Sİ-014 Dərmanlama Alma bağı · 3-cü kvartal Alətli","26.10.2026 Sİ-031 Dərmanlama Alma bağı · 2-ci kvartal Alətli","21.10.2026 Sİ-029 Suvarma Alma bağı · 3-cü kvartal Qonaqkənd"]
+FW Sİ-014 open head/dose: ["DOZA YOXLAMASI","hədd ±20%"]
+FW Sİ-014 open no-rec: ["Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur."]
+FW Sİ-014 open reason input: 1
+FW save button: none
+FW after ab: errors: ["Dərmanlama — material tələb edən işdir, sərf isə yazılmayıb: anbardan çıxış olmayacaq, maya dəyərinə düşməyəcək. Ya sərf əlavə edin, ya səbəblə tamamlayın.","Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar kvartal sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür.","Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur."]
+FW complete POSTs: 0
+FW Sİ-014 materialsız head/dose: ["DOZA YOXLAMASI","hədd ±20%"]
+FW Sİ-014 materialsız no-rec: []
+FW Sİ-014 materialsız reason input: 0
+FW Sİ-015 head/dose: []
+FW Sİ-015 no-rec: []
+FW Sİ-015 reason input: 0
+FW Sİ-031 head/dose: ["DOZA YOXLAMASI","hədd ±20%"]
+FW Sİ-031 no-rec: []
+FW Sİ-031 reason input: 1
+FW set f1 dosePct: 35
+FW Sİ-014 dose35 head/dose: ["DOZA YOXLAMASI","hədd ±20%"]
+FW Sİ-014 dose35 no-rec: ["Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur."]
+FW Sİ-014 dose35 reason input: 1

@@ -1,0 +1,22 @@
+(lock wait 0 s)
+ROLE muhasib 1280 landing: /
+NAV rows: ["İdarə paneli 39 @74 pad 10px 12px","Bağlar & Torpaq 39 @115 pad 10px 12px","Materiallar & Anbar 39 @156 pad 10px 12px","Maliyyə 39 @197 pad 10px 12px"]
+REC url: /finance?tab=opex
+REC openers: 20
+REC head: {"buttons":[],"text":"MS-002 · Qablaşdırma"}
+REC footer Bağla: BUTTON @970.3,684.6 75.7x39 14px/600 pad 10px 18px rgb(51, 65, 85) bg rgb(255, 255, 255) pos static
+REC lines: ["MS-002 · Qablaşdırma","Tərəf","Box Pak MMC","Yaranma tarixi","15.09.2026 · Elçin Şəfa","Qeydin məbləği","1 200 ₼","Status","veriləcək","Qeyd","Karton qutu və etiketlər — avqust","Tapşırıq verən","—","Ödənilib"]
+REC after Escape dialogs: 0
+ZY url: /finance?tab=write-offs
+ZY Yeni: 1
+ZY options: ["— maşın seçin (reyestrdən)","Belarus MTZ-82 — Traktor Trl-45 · alış 45 000 ₼","Çiləyici — Çiləyici · alış 14 000 ₼","MTZ-80 — Traktor · alış 0,01 ₼"]
+ZY description: Belarus MTZ-82 — Traktor Trl-45
+ZY hint: «Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: 45 000 ₼. Reyestr toxunulmur — qeyd jurnala düşür.
+LOT Yeni lot: 1
+LOT FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+MAYA url: /finance?tab=cost-price
+MAYA seasons link: none
+FW url: /
+FW th: none
+ROLE machine calls: ["200 /machines/options?farmId=f1&page=1&limit=100","200 /machines?farmId=f1&page=1&limit=100"]
+ROLE console errors: []
