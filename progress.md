@@ -417,6 +417,16 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     BR-154); 8 tests red first; full vitest 328 / 5034 (before a last line-height fix; own + finance.test re-run 144
     green); real backend: sale preview 404 (AN-96), D-14 / D-15 not reachable there. D-16 term / date notes recorded in
     `av.md` decided list (Q128). AV3 builder running.
+    AV3 built: `b7212122` budget (app 804.5, at the limit), `50b47b55` code, `0999c08a` docs; 8 / 8 built (M-12 real
+    side AN-384 / BR-155; M-20 «Bütün bağlar» half n-a OQ-2 c); `Modal` new `closeButton` option; 7 tests (three red
+    gaps listed by the builder); full vitest 5040 + 1 fail `financeIncomeLotTake` I-1 under load (16 / 16 alone;
+    L-20261204-1: if the push run fails it again, a deterministic reproducer first). AV4 builder running; gate brief
+    `scripts/parity/gates/av/BRIEF.md` written.
+    AV4 built: `ea294a8f` budget (app 804.7 / 804.8), `c63a5ce7` code, `707acc03` docs; 5 / 5 built, no new AN / BR
+    (real `/machines` already sends model / buyPrice; the dialog joins them from the register read); 5 tests + 2 changed
+    in finance.test (6 red first); full vitest 5044 + 2 fails (the 22px assertion added mid-run, green now; `ag6`
+    T1c green alone 13 / 13, load). Leftovers for the gate: lot card 700 vs 880 at 1280, value card +8 px. e2e by hand
+    42 / 42 (`scripts/parity/av/out/e2e-pre-gate.txt`). AV gate round 1 (worker-medium) running.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
