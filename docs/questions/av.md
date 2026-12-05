@@ -18,6 +18,9 @@ Mənbələrin cavab verdiyi və sual olmayanlar (qərar kimi tətbiq olunur):
   P:15832, R-42 «BAŞQA BAĞIN lotuna xərc yazıla bilməz»). App prototip kimi edir.
 - AR-20, AR-22, FW-18, M-13, F-10, D-11, D-12, D-17, M-12, M-14, M-15, M-22, M-23, Y-11, Y-12, F2-04, F2-08, F2-12:
   prototipin ölçülmüş dəyəri (P:sətri ölçmə faylındadır) qəbul olunur, sual yoxdur.
+- D-16 PHI sətri (AV2): mətn bağın öz termini ilə qalır («bu kvartal sahəsinə», Q128), ona görə 80 hərflik kəsim
+  prototipdən fərqli yerdə bitir; məhsul yığım tarixi app-ın vahid formatı ilə dd.mm.yyyy (prototip xam `w.date`
+  yazır, P:15651).
 
 ### Q711 - Bağlı sezona düşən xərc: «Yadda saxla» aktiv qalsın, yoxsa qeyd yazılana qədər bağlı
 

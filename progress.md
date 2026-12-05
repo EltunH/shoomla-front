@@ -408,6 +408,15 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     index in `MORNING_QUESTIONS.md`. Build brief `scripts/parity/av/BUILD-BRIEF.md`, slices AV1 (AR-20, AR-22, FW-18,
     FW-21, M-13), AV2 (F-10, D-11, D-12, D-16, D-17, D-14, D-15), AV3 (M-12, M-14, M-15, M-20, M-22, M-23, Y-11,
     Y-12), AV4 (F2-04, F2-08, F2-11, F2-12, F2-16). Servers started (5173, 5180, 8090, API 5000). AV1 builder running.
+    Backlog row 29 done `c1d301ac` (all 15 Q ids built; trace `docs/inventory/drafts/bl29-trace.md`); rows 52, 53, 55
+    stay blocked on owner answers (Q685 / Q678 / Q679 / Q688, Q611, Q703).
+    AV1 built: `9b8cf117` budget (app 804.0), `05c1a191` code, `6dec32fc` docs; 5 / 5 built (FW-21 real side AN-382 /
+    BR-153); 9 tests (8 red first); full vitest 327 / 5026; live 1280 / 390 matches (residuals in the inventory). Mock
+    change made two older Sİ-014 tests need the no-recommendation reason (fixed). AV2 builder running.
+    AV2 built: `da0a580a` budget (app 804.3), `7e411618` code, `0d62e1e7` docs; 7 / 7 built (D-16 real side AN-383 /
+    BR-154); 8 tests red first; full vitest 328 / 5034 (before a last line-height fix; own + finance.test re-run 144
+    green); real backend: sale preview 404 (AN-96), D-14 / D-15 not reachable there. D-16 term / date notes recorded in
+    `av.md` decided list (Q128). AV3 builder running.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

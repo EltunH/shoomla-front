@@ -1754,7 +1754,8 @@ them without the backend.
 - Per-range variety / date / age on a planting (land row 22, AN-137): either the backend splits or the frontend posts
   one planting per group; needs the owner's word on atomicity.
 - Agronomist recommendations as data and the agronomy reason on completion (land row 34, F15 `agronomyReason`,
-  AN-75): Z-28, nothing changes until the owner brings the data (`recheck-2026-11-19.md:89`).
+  AN-75): Z-28, nothing changes until the owner brings the data (`recheck-2026-11-19.md:89`). The no-recommendation
+  case is now BR-153 (Q713 a, 2026-12-05).
 - Orchard name uniqueness (land row 32, Q435 open).
 - Task group names (Y-14: two groups Adi / Dərman-gübrə; backend GENERAL / WATER / CHEMICAL; frontend GENERAL /
   IRRIGATION / SPRAY_FERT): with Z-25 b the irrigation group leaves Sahə işləri; no decision on the names.
