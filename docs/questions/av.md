@@ -34,7 +34,9 @@ Mənbə: audit D-14; ölçmə `av-not-verified-a.md` D-14, canlı `scripts/parit
 - Tövsiyəm: a. Sizin qaydanız prototipə uyğunluqdur və audit bunu fərq kimi yazıb; qayda hər iki halda qorunur
   [Ehtimal]. b-nin üstünlüyü: səbəb tələbi açılmadan görünür, «(istəyə görə)» etiketi yanıltmır [Subyektiv].
 - Default: a
-- Built: (AV xərc slice-ında doldurulacaq)
+- Built: a (AV2, 2026-12-05): bağlı sezon tarixində qutu qalır, «Qeyd» etiketi «(istəyə görə)», sahənin altında mətn
+  yoxdur, «Məsrəfi qeyd et» aktivdir; qeyd 3 hərfdən qısadırsa klikdə toast «Tarix bağlı sezona düşür — Qeyd sahəsində
+  səbəb yazın.» və heç nə yazılmır; real backend-in 422 `lateReason` cavabı sahənin altında qalır.
 
 Cavab:
 
@@ -106,7 +108,9 @@ Mənbə: audit D-16; ölçmə `av-not-verified-a.md` D-16
 - b) Backend əlavə edənə qədər bugünkü mətn.
 - Tövsiyəm: a.
 - Default: a
-- Built: (AV maliyyə gəlir slice-ında doldurulacaq)
+- Built: a (AV2, 2026-12-05): preview-un PHI sətrində nullable `sprayedOn` / `phiDays`; mock öz PHI bayrağından
+  göndərir; app Sahə işlərinin PHI xəbərdarlığı mətnini (bağın termini ilə: «bu kvartal sahəsinə», Q128) 80 hərfə qədər
+  göstərir, sahələr gəlməyəndə bugünkü qısa mətn. Real backend: AN-383, BR-154.
 
 Cavab:
 

@@ -1,0 +1,182 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/finance.test.tsx (136 tests | 1 failed) 79551ms
+   × Məsrəf drawer: a date in the closed apple season needs a reason, sent as lateReason 882ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/finance.test.tsx > Məsrəf drawer: a date in the closed apple season needs a reason, sent as lateReason
+TestingLibraryElementError: Unable to find an element with the text: Tarix bağlı sezona düşür — Qeyd sahəsində səbəb yazın.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_hc_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_hb_"[39m
+  [33mclass[39m=[32m"fixed inset-y-0 end-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer md:w-[min(80vw,840px)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_ha_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between border-b border-divider px-6 py-5 lg:px-12"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-drawer-title font-bold text-ink"[39m
+        [33mid[39m=[32m"radix-_r_hb_"[39m
+      [36m>[39m
+        [0mYeni məsrəf[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-compact text-muted"[39m
+        [33mid[39m=[32m"radix-_r_hc_"[39m
+      [36m>[39m
+        [0mKvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Bağla"[39m
+      [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+      [33mtitle[39m=[32m"Bağla"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-x size-[19px] text-muted"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M18 6 6 18"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 6 12 12"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex-1 overflow-y-auto px-6 py-[22px] lg:px-12 lg:py-[30px]"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mx-auto max-w-[1060px]"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"flex flex-col gap-[15px] md:gap-[19px]"[39m
+        [33mid[39m=[32m"finance-expense"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+              [33mfor[39m=[32m"_r_hd_"[39m
+            [36m>[39m
+              [0mBağ[0m
+            [36m</label>[39m
+            [36m<select[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] text-control pointer-coarse:min-h-11"[39m
+              [33mid[39m=[32m"_r_hd_"[39m
+            [36m>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"f1"[39m
+              [36m>[39m
+                [0mQuba Bağı[0m
+              [36m</option>[39m
+              [36m<option[39m
+                [33mvalue[39m=[32m"f2"[39m
+              [36m>[39m
+                [0mŞamaxı Bağı[0m
+              [36m</option>[39m
+            [36m</select>[39m
+          [36m</div>[39m
+          [36m<div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+              [33mfor[39m=[32m"_r_he_"[39m
+            [36m>[39m
+              [0mTarix[0m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-danger"[39m
+                [33mtitle[39m=[32m"məcburi"[39m
+              [36m>[39m
+                [0m *[0m
+              [36m</span>[39m
+            [36m</label>[39m
+            [36m<div>[39m
+              [36m<input[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33maria-required[39m=[32m"true"[39m
+                [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] text-control pointer-coarse:min-h-11"[39m
+                [33mid[39m=[32m"_r_he_"[39m
+                [33mtype[39m=[32m"date"[39m
+                [33mvalue[39m=[32m"2025-06-10"[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mt-1.5 flex items-center gap-1.5 rounded-chip border border-warning-border bg-warning-tint px-[9px] py-[5px] text-[11px] font-semibold text-warning"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-triangle-alert lucide-alert-triangle size-3 shrink-0"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 9v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 17h.01"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [0mKeçmiş tarixə yazırsınız: 10.06.2025 (507 gün əvvəl)[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+   ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/finance.test.tsx:2058:19
+    2056|       ),
+    2057|     ).toBeVisible();
+    2058|     expect(drawer.getByText(t('finance.expenseForm.lateNeeded'))).toBe…
+       |                   ^
+    2059|     expect(drawer.getByText(/^Keçmiş tarixə yazırsınız: 10\.06\.2025/)…
+    2060|     await user.type(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 192 passed (193)
+   Start at  14:49:34
+   Duration  87.72s (tests 83%, setup 8%, environment 5%, transform 3%)
+

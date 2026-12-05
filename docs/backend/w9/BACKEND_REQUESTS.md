@@ -1731,6 +1731,19 @@ and no `agronomyReason`, so the box never shows on the real backend.
 - Owner decision: Q713 a (`docs/questions/av.md`; Q34's condition «with the agronomy module» is met).
 - Source: `docs/inventory/drafts/av1-shell-fieldwork.md` FW-21; AN-382; with AN-75, BR-08.
 
+### BR-154 Spray day and PHI days on the sale preview's PHI entries
+
+A sale whose FIFO range falls on a harvest taken inside the PHI wait shows the amber «PHI POZULMUŞ YIĞIM» box; each
+harvest entry reads «{docNo} · {date} · partiya {a} – {b} · {the harvest's PHI warning, first 80 characters}», the
+warning being «PHI XƏBƏRDARLIĞI: «{material}» {spray date}-də bu {term} sahəsinə vurulub, gözləmə {n} gündür — təhlükəsiz
+yığım {safe date}-dən başlayır. …» (P:15651, P:15047). The sale preview's `phi.entries[]` items carry `materialName` and
+`safeFrom` only. Add `sprayedOn` (ISO date of the spray the flag came from) and `phiDays` (int, the preparation's PHI
+days) to each item, from the harvest's stored PHI flag. Until then the app shows the short entry «{material}:
+{safe date} tarixinə qədər».
+
+- Owner decision: Q715 a (`docs/questions/av.md`).
+- Source: `docs/inventory/drafts/av2-finance-income-expense.md` D-16; AN-383; with AN-96.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1898,3 +1911,4 @@ them without the backend.
 | BR-151 | Season of a Maya carry line                     | Q708 a                             |
 | BR-152 | Names a finance record was written with         | F-7 audit answer                   |
 | BR-153 | Spray without an agronomist recommendation      | Q713 a                             |
+| BR-154 | Spray day and PHI days on sale PHI entries      | Q715 a                             |
