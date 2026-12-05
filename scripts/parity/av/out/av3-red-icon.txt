@@ -1,0 +1,46 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+stderr | src/test/av3FinanceRecordsMaya.test.tsx > Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/av3FinanceRecordsMaya.test.tsx > Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/av3FinanceRecordsMaya.test.tsx > Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/av3FinanceRecordsMaya.test.tsx > Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+stderr | src/test/av3FinanceRecordsMaya.test.tsx > Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink
+[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.
+
+ ❯ src/test/av3FinanceRecordsMaya.test.tsx (7 tests | 1 failed | 6 skipped) 706ms
+   × Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink 699ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/av3FinanceRecordsMaya.test.tsx > Y-11 / Y-12: «Sezonları idarə et» is 11.5px / 700 with 7px 11px; the Xərc-izahat filters read text-ink
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"size-3.5 text-brand-600"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  size-3.5 text-brand-600[39m
+Received:
+[31m  lucide lucide-calendar-range size-[13px][39m
+ ❯ src/test/av3FinanceRecordsMaya.test.tsx:127:40
+    125|   expect(seasons).toHaveClass('px-[11px]', 'text-[11.5px]', 'font-bold…
+    126|   // The icon: 14px, #16a34a (av3-proto-maya.txt).
+    127|   expect(seasons.querySelector('svg')).toHaveClass('size-3.5', 'text-b…
+       |                                        ^
+    128|   const controls = [
+    129|     await screen.findByRole('combobox', { name: t('finance.maya.explai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  15:33:52
+   Duration  7.30s (setup 38%, environment 27%, transform 23%, tests 10%, import 2%)
+

@@ -1,0 +1,51 @@
+tab: /^Məsrəf/ → ?tab=opex
+1280 opex records: 6
+1280 REC head buttons: []
+1280 REC lines: ["YN-006 · Yanacaq","Tərəf","DS3 Təchizatçı","Yaranma tarixi","04.12.2026","Qeydin məbləği","1 ₼","Status","ödənilib — yaranarkən nağd","Tapşırıq verən","DS1 Sifarişçi","Ödəyən","Sahib Əliyev","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","Bağla"]
+dialogs open: 0
+1280 Ödə buttons: 2
+1280 PAD pay card: {"box":"880x556","padding":"26px 34px","title":"Ödə — DS3 Təchizatçı"}
+dialogs open: 0
+1280 void openers: 3
+1280 PAD void card: {"box":"880x285","padding":"26px 34px","title":"Maliyyə qeydini ləğv et?"}
+dialogs open: 0
+tab: /^Gəlir/ → 
+1280 sales: 1
+1280 SALE: {"lines":["GS-001 · DS4 alma","Tərəf","DS4 Müştəri","Yaranma tarixi","15.09.2026","Qeydin məbləği","1 500 ₼","Status","köhnə qeyd (pul hərəkətsiz)","Qeyd","DS4 live run","Tapşırıq verən","—","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","PARTİYA KARTI — yükün tam mayası (canlı)","Yerli","+ Xərc əlavə et","MADDƏ","DETAL","PAY"],"fifo":false}
+1280 SALE head buttons: []
+dialogs open: 0
+tab: /^Kassa/ → ?tab=cash
+1280 CASHOP subs: [["DIV","Demo Bağı kassası · qalıq 3 314,50 ₼","604x37","12.5px","600","rgb(100, 116, 139)"],["P","— · qalıq 0 ₼","604x14","11px","600","rgb(148, 163, 184)"]]
+dialogs open: 0
+1280 movements: 4
+1280 CLOSE movement Bağla: [["BUTTON","Bağla","74.4x36","13.5px","600","9px 18px","rgb(51, 65, 85)"]]
+dialogs open: 0
+tab: /^Maya/ → ?tab=cost-price
+1280 MAYA seasons parts: {"el":"A 1089.5,223 141.5x30 gap 6px lh normal radius 8px border rgb(226, 232, 240)","icon":"1101.5,231 14x14 rgb(22, 163, 74)","text":"1121.5,231 97.5x14"}
+1280 MAYA filters: ["SELECT Kvartal: hamısı rgb(15, 23, 42) 12.5px","INPUT Bütün sortlar rgb(15, 23, 42) 12.5px","SELECT Bütün tiplər rgb(15, 23, 42) 12.5px","INPUT axtar: tərəf, sənəd №, təsvir rgb(15, 23, 42) 12.5px"]
+tab: /^Məsrəf/ → ?tab=opex
+390 opex records: 6
+390 REC head buttons: []
+390 REC lines: ["YN-006 · Yanacaq","Tərəf","DS3 Təchizatçı","Yaranma tarixi","04.12.2026","Qeydin məbləği","1 ₼","Status","ödənilib — yaranarkən nağd","Tapşırıq verən","DS1 Sifarişçi","Ödəyən","Sahib Əliyev","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","Bağla"]
+dialogs open: 0
+390 Ödə buttons: 2
+390 PAD pay card: {"box":"350x676","padding":"16px 22px","title":"Ödə — DS3 Təchizatçı"}
+dialogs open: 0
+390 void openers: 3
+390 PAD void card: {"box":"350x285","padding":"16px 22px","title":"Maliyyə qeydini ləğv et?"}
+dialogs open: 0
+tab: /^Gəlir/ → 
+390 sales: 1
+390 SALE: {"lines":["GS-001 · DS4 alma","Tərəf","DS4 Müştəri","Yaranma tarixi","15.09.2026","Qeydin məbləği","1 500 ₼","Status","köhnə qeyd (pul hərəkətsiz)","Qeyd","DS4 live run","Tapşırıq verən","—","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","PARTİYA KARTI — yükün tam mayası (canlı)","Yerli","+ Xərc əlavə et","MADDƏ","DETAL","PAY"],"fifo":false}
+390 SALE head buttons: []
+dialogs open: 0
+tab: /^Kassa/ → ?tab=cash
+390 CASHOP subs: [["DIV","Demo Bağı kassası · qalıq 3 314,50 ₼","342x37","12.5px","600","rgb(100, 116, 139)"],["P","— · qalıq 0 ₼","342x14","11px","600","rgb(148, 163, 184)"]]
+dialogs open: 0
+390 movements: 4
+390 CLOSE movement Bağla: [["BUTTON","Bağla","74.4x36","13.5px","600","9px 18px","rgb(51, 65, 85)"]]
+dialogs open: 0
+tab: /^Maya/ → ?tab=cost-price
+390 MAYA seasons parts: {"el":"A 33,-503 141.5x30 gap 6px lh normal radius 8px border rgb(226, 232, 240)","icon":"45,-495 14x14 rgb(22, 163, 74)","text":"65,-495 97.5x14"}
+390 MAYA filters: ["SELECT Kvartal: hamısı rgb(15, 23, 42) 12.5px","INPUT Bütün sortlar rgb(15, 23, 42) 12.5px","SELECT Bütün tiplər rgb(15, 23, 42) 12.5px","INPUT axtar: tərəf, sənəd №, təsvir rgb(15, 23, 42) 12.5px"]
+requests: ["GET /v1/finance/payroll-today 200","GET /v1/finance/income-summary 422","GET /v1/finance/events 200","GET /v1/finance/other-income 404","GET /v1/finance/product-balance 200","GET /v1/finance/income-summary 200","GET /v1/finance/summary 404","GET /v1/finance/events 422","GET /v1/finance/salaries 200","GET /v1/finance/events/311836a9-70eb-4c0c-9b22-9adbe8e3369d 200","GET /v1/finance/events/8caa50a1-f0b5-41ea-90b4-f9df7c8acf7e 200","GET /v1/finance/sales/8caa50a1-f0b5-41ea-90b4-f9df7c8acf7e/card 200","GET /v1/finance/salaries/pending 200","GET /v1/finance/maya/overview 404","GET /v1/finance/maya/forecast 200","GET /v1/finance/maya 200","GET /v1/finance/maya/explain 200","GET /v1/finance/maya/categories 200"]

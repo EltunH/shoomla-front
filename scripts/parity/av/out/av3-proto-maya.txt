@@ -1,0 +1,4 @@
+(lock wait 0 s)
+MAYA seasons parts: {"el":"BUTTON 1089.5,211 141.5x30 gap 6px lh normal radius 8px border rgb(226, 232, 240)","icon":"1101.5,219 14x14 rgb(22, 163, 74)","text":"1121.5,219 97.5x14"}
+(lock wait 0 s)
+MAYA seasons parts: {"el":"BUTTON 33,307 141.5x30 gap 6px lh normal radius 8px border rgb(226, 232, 240)","icon":"45,315 14x14 rgb(22, 163, 74)","text":"65,315 97.5x14"}

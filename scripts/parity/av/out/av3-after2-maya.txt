@@ -1,0 +1,8 @@
+(lock wait 0 s)
+MAYA seasons: [["A","Sezonları idarə et","141.5x30","11.5px","700","rgb(51, 65, 85)","7px 11px","normal"]]
+MAYA filters: ["SELECT Bağ növü üzrə süz rgb(51, 65, 85) 12px 107x36","SELECT Sezon rgb(15, 23, 42) 12.5px 158x35","SELECT Kvartal: hamısı rgb(15, 23, 42) 12.5px 170x35","INPUT Bütün sortlar rgb(15, 23, 42) 12.5px 136x33","SELECT Bütün tiplər rgb(15, 23, 42) 12.5px 158x35","INPUT axtar: tərəf, sənəd №, təsvir rgb(15, 23, 42) 12.5px 293x35"]
+MAYA seasons parts: {"el":"A 1089.5,223 141.5x30 gap 6px lh normal radius 8px border rgb(226, 232, 240)","icon":"1101.5,231 14x14 rgb(22, 163, 74)","text":"1121.5,231 97.5x14"}
+(lock wait 0 s)
+MAYA seasons: [["A","Sezonları idarə et","141.5x30","11.5px","700","rgb(51, 65, 85)","7px 11px","normal"]]
+MAYA filters: ["SELECT Bağ növü üzrə süz rgb(51, 65, 85) 12px 107x36","SELECT Sezon rgb(15, 23, 42) 12.5px 324x35","SELECT Kvartal: hamısı rgb(15, 23, 42) 12.5px 170x35","INPUT Bütün sortlar rgb(15, 23, 42) 12.5px 146x33","SELECT Bütün tiplər rgb(15, 23, 42) 12.5px 324x35","INPUT axtar: tərəf, sənəd №, təsvir rgb(15, 23, 42) 12.5px 324x33"]
+MAYA seasons parts: {"el":"A 33,323 141.5x30 gap 6px lh normal radius 8px border rgb(226, 232, 240)","icon":"45,331 14x14 rgb(22, 163, 74)","text":"65,331 97.5x14"}

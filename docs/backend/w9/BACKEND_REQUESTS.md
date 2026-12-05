@@ -1744,6 +1744,18 @@ days) to each item, from the harvest's stored PHI flag. Until then the app shows
 - Owner decision: Q715 a (`docs/questions/av.md`).
 - Source: `docs/inventory/drafts/av2-finance-income-expense.md` D-16; AN-383; with AN-96.
 
+### BR-155 Fuel-stock flag on the finance record detail
+
+A fuel purchase (`POST /v1/fuel-moves/purchases`) writes its expense in the farm's Yanacaq category; that money is stock
+in the tank and reaches the maya only when the fuel is used (R-46). The prototype's record detail says so in a
+«Təsvir» line after «Status»: «Yanacaq anbarına mədaxil (YN) — maya SƏRF olunanda düşür (R-46)» (P:16057, the scope text
+P:8217-8222), only for that expense, not for a hand-written Yanacaq expense. `GET /v1/finance/events/{id}` does not say
+which one a record is. Add `fuelStock` (boolean): true for the expense a fuel purchase wrote. The app holds the text in
+its locales; until the field lands the real backend shows no «Təsvir» line.
+
+- Owner decision: none (prototype element, audit M-12).
+- Source: `docs/inventory/drafts/av3-finance-records-maya.md` M-12; AN-384; with AN-95.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1913,3 +1925,4 @@ them without the backend.
 | BR-152 | Names a finance record was written with         | F-7 audit answer                   |
 | BR-153 | Spray without an agronomist recommendation      | Q713 a                             |
 | BR-154 | Spray day and PHI days on sale PHI entries      | Q715 a                             |
+| BR-155 | Fuel-stock flag on the finance record detail    | none (prototype element)           |

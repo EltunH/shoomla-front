@@ -1,0 +1,3 @@
+(lock wait 0 s)
+REC head: {"card":"DIV «MS-095 · Yanacaq\nTərəf\nQA-S Tə» 20,149.9 350x600.3 pad 0px 24px bb 16px mb 0px","head":"DIV «MS-095 · Yanacaq» 44,165.9 302x45 pad 0px 0px 10px bb 1px mb 14px","kids":["SPAN «» 44,165.9 34x34 pad 0px bb 0px mb 0px","DIV «MS-095 · Yanacaq» 87,172.9 144.5x20 pad 0px bb 0px mb 0px"],"next":"DIV «Tərəf\nQA-S Təchizatçı Yanacaq » 44,224.9 302x297 pad 0px bb 0px mb 0px"}
+REC lines: ["MS-095 · Yanacaq","Tərəf","QA-S Təchizatçı Yanacaq Stansiyası","Yaranma tarixi","21.10.2026 · Elçin Şəfa","Qeydin məbləği","540 ₼","Status","ödənilib — yaranarkən nağd","Təsvir","Yanacaq anbarına mədaxil (YN) — maya SƏRF olunanda düşür (R-46)","Qeyd","YN-014 · 300 L × 1,80 ₼/L → QA-S Əsas çən","Tapşırıq verən"]
