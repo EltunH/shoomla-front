@@ -1143,6 +1143,9 @@ export const incomePreviewSchema = z.object({
           toGram: z.number().int(),
           materialName: z.string(),
           safeFrom: z.string(),
+          /** AN-383 / BR-154 (owner Q715 a): the spray day and PHI days of the flag; null until the backend sends them. */
+          sprayedOn: z.string().nullable().default(null),
+          phiDays: z.number().int().nullable().default(null),
         }),
       ),
     })

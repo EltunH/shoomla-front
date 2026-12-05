@@ -2055,7 +2055,8 @@ test('Məsrəf drawer: a date in the closed apple season needs a reason, sent as
         }),
       ),
     ).toBeVisible();
-    expect(drawer.getByText(t('finance.expenseForm.lateNeeded'))).toBeVisible();
+    // Owner Q711 a (AV2 D-14): no text under «Qeyd»; the save asks the reason.
+    expect(drawer.queryByText(t('finance.expenseForm.lateNeeded'))).toBeNull();
     expect(drawer.getByText(/^Keçmiş tarixə yazırsınız: 10\.06\.2025/)).toBeVisible();
     await user.type(
       drawer.getByRole('textbox', {
@@ -2064,7 +2065,9 @@ test('Məsrəf drawer: a date in the closed apple season needs a reason, sent as
       '20',
     );
     await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
-    expect(saveButton(drawer)).toBeDisabled();
+    await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+    await user.click(saveButton(drawer));
+    expect(await screen.findByText(t('finance.expenseForm.lateNeeded'))).toBeVisible();
     await user.type(
       drawer.getByPlaceholderText(t('finance.expenseForm.notePlaceholder')),
       'gec faktura',

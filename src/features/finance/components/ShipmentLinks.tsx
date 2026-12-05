@@ -1,4 +1,5 @@
 import { Truck, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
@@ -52,8 +53,16 @@ export function ShipmentLinks({
       // `qtyKgStr` (P:15814, P:15816): tons from 1 000 kq (owner OQ-15).
       formatWeight(load.quantityGram, { exactKg: true }),
     ].join(' · ');
-  const loadOf = (id: string) =>
+  const freshLoadOf = (id: string) =>
     shares?.find((item) => item.id === id) ?? rows.find((item) => item.id === id);
+  // A chip keeps the load it showed once: after a farm change the old farm's load is in neither read (P:15800).
+  const [known, setKnown] = useState<Record<string, Share | (typeof rows)[number]>>({});
+  const unseen = ids.flatMap((id) => {
+    const load = known[id] ? undefined : freshLoadOf(id);
+    return load ? [[id, load] as const] : [];
+  });
+  if (unseen.length > 0) setKnown({ ...known, ...Object.fromEntries(unseen) });
+  const loadOf = (id: string) => freshLoadOf(id) ?? known[id];
   const chipText = (id: string) => {
     const share = shares?.find((item) => item.id === id);
     const load = loadOf(id);

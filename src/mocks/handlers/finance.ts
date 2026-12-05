@@ -2970,6 +2970,16 @@ function phiOfSale(farmId: string, varietyId: string, quantityGram: number) {
       toGram: end,
       materialName: entry.phi?.materialName ?? '',
       safeFrom: entry.phi?.safeFrom ?? '',
+      // AN-383: the flag's own spray day and PHI days (the check's days, else spray → safe day).
+      sprayedOn: entry.phi?.sprayedOn ?? null,
+      phiDays: entry.phi
+        ? (entry.phi.phiDays ??
+          Math.round(
+            (Date.parse(`${entry.phi.safeFrom}T00:00:00Z`) -
+              Date.parse(`${entry.phi.sprayedOn}T00:00:00Z`)) /
+              86_400_000,
+          ))
+        : null,
     })),
   };
 }

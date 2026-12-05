@@ -324,10 +324,12 @@ export function ExpenseDrawer({
     (payment !== 'OWED' || partyId !== '') &&
     (isSplit ? linesOk : isMoney(amount) && toScaled(amount, QEPIK_PER_MANAT) > 0) &&
     (!needsAssigned || assignedById !== '') &&
-    (!needsPayer || paidById !== '') &&
-    !isReasonShort;
+    (!needsPayer || paidById !== '');
   // A closed load takes no new expense (P:15665): the link goes, or the Sahib reopens it.
   const hasClosedLoad = figures?.shipments.some((item) => item.isClosed) ?? false;
+  // Nor a gone or other-farm load (owner Q714 b, like R-42): the backend leaves those out of the split. A farm change
+  // keeps the links (P:15800), so this is how the old farm's load shows.
+  const isLoadMissing = figures !== undefined && figures.shipments.length < shipmentIds.length;
   // Nor does a closed, gone or other-farm lot (R-42, P:15650): the backend leaves those out of the split.
   const isLotBad =
     figures !== undefined &&
@@ -339,6 +341,7 @@ export function ExpenseDrawer({
         figures.total > 0 &&
         figures.lineErrors.length === 0 &&
         !hasClosedLoad &&
+        !isLoadMissing &&
         !isLotBad &&
         overdraft === null)) &&
     !save.isPending;
@@ -462,6 +465,11 @@ export function ExpenseDrawer({
   const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
+    // A closed season asks the reason at the save, the button stays on (owner Q711 a, P:15848): nothing is written.
+    if (isReasonShort) {
+      toast.error(t('finance.expenseForm.lateNeeded'));
+      return;
+    }
     setOverdraftFor(null);
     // A split's total is the backend's (C13; owner Q561 re-decided b): the preview's Σ, else left out and the backend
     // sums the lines (pending BR-79). A whole-farm expense is the typed amount.
@@ -585,7 +593,7 @@ export function ExpenseDrawer({
                   setAssignedById('');
                   setPaidById('');
                   setMachineId('');
-                  linkShipments([]);
+                  // The load / lot links stay: another farm's one shows red and blocks the save (P:15800, P:15832).
                   touch();
                 }}
                 className={FORM_INPUT}
@@ -859,7 +867,10 @@ export function ExpenseDrawer({
             ids={shipmentIds}
             shares={shown?.shipments}
             isClosed={hasClosedLoad}
-            error={errors.shipments}
+            error={
+              errors.shipments ??
+              (isLoadMissing && !hasClosedLoad ? t('finance.expenseForm.shipLink') : undefined)
+            }
             onChange={(ids) => {
               linkShipments(ids);
               touch();
@@ -1034,10 +1045,9 @@ export function ExpenseDrawer({
 
         <Field
           label={t('finance.expenseForm.note')}
-          labelNote={isLate ? undefined : t('finance.expenseForm.noteHint')}
+          labelNote={t('finance.expenseForm.noteHint')}
           size="compact"
-          required={isLate}
-          error={errors.note ?? (isReasonShort ? t('finance.expenseForm.lateNeeded') : undefined)}
+          error={errors.note}
         >
           {(control) => (
             <Input

@@ -1,4 +1,5 @@
 import { Archive, X } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import type { TermVars } from '@/features/farm-scope';
@@ -48,8 +49,17 @@ export function LotLinks({
       lot.product,
       lot.quantityGram === null ? '—' : formatWeight(lot.quantityGram, { exactKg: true }),
     ].join(' · ');
-  const lotOf = (id: string) =>
+  const freshLotOf = (id: string) =>
     shares?.find((item) => item.id === id) ?? rows.find((item) => item.id === id);
+  // A chip keeps the lot it showed once: after a farm change the old farm's lot is in neither read, and the prototype
+  // keeps its label (P:15800).
+  const [known, setKnown] = useState<Record<string, Share | StorageLotRow>>({});
+  const unseen = ids.flatMap((id) => {
+    const lot = known[id] ? undefined : freshLotOf(id);
+    return lot ? [[id, lot] as const] : [];
+  });
+  if (unseen.length > 0) setKnown({ ...known, ...Object.fromEntries(unseen) });
+  const lotOf = (id: string) => freshLotOf(id) ?? known[id];
   const chipText = (id: string) => {
     const share = shares?.find((item) => item.id === id);
     const lot = lotOf(id);

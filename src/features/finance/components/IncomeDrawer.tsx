@@ -3,7 +3,7 @@ import { CircleAlert, Plus, Scale, ShieldAlert, TriangleAlert, X } from 'lucide-
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { termVars, useTerm, useWriteErrorText, type TermVars } from '@/features/farm-scope';
 import { isDecimal, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useProductName } from '@/features/land';
 import { useTaraTypesQuery } from '@/features/materials';
@@ -117,20 +117,43 @@ const FORM_FIELD: Record<string, keyof Errors> = {
 /** openapi `CreateSaleRequestDTO.note` maxLength 200 (owner Q572 a; BG6 G-26). */
 const MAX_NOTE = 200;
 
+/** The PHI warning of a harvest cut to 80 characters (P:15651); the backend sends the spray date and days (AN-383). */
+const PHI_MSG_CHARS = 80;
+
 /** The amber PHI text (P:15469): every figure and batch is the backend's. */
-function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: TFunction) {
+function phiText(
+  phi: NonNullable<IncomePreview['phi']>,
+  isExport: boolean,
+  term: TermVars,
+  t: TFunction,
+) {
   const entries = phi.entries
     .slice(0, 3)
-    .map((entry) =>
-      t('finance.incomeForm.phiEntry', {
+    .map((entry) => {
+      const head = {
         docNo: entry.docNo,
         date: formatDate(entry.businessDate),
         from: formatKg(entry.fromGram),
         to: formatKg(entry.toGram),
-        material: entry.materialName,
-        safeFrom: formatDate(entry.safeFrom),
-      }),
-    )
+      };
+      // Owner Q715 a: the field-work PHI warning (P:15047) when both values came, else the short text.
+      return entry.sprayedOn !== null && entry.phiDays !== null
+        ? t('finance.incomeForm.phiEntryWarn', {
+            ...head,
+            warn: t('fieldWork.phi.warn', {
+              ...term,
+              name: entry.materialName,
+              sprayed: formatDate(entry.sprayedOn),
+              days: entry.phiDays,
+              safe: formatDate(entry.safeFrom),
+            }).slice(0, PHI_MSG_CHARS),
+          })
+        : t('finance.incomeForm.phiEntry', {
+            ...head,
+            material: entry.materialName,
+            safeFrom: formatDate(entry.safeFrom),
+          });
+    })
     .join(' | ');
   const more = phi.entries.length > 3 ? ` +${String(phi.entries.length - 3)}` : '';
   return [
@@ -172,6 +195,8 @@ export function IncomeDrawer({
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [isSale, setIsSale] = useState(!tara);
   const [farmId, setFarmId] = useState(tara?.farmId ?? activeFarmId);
+  // The form orchard's term (owner Q128): the PHI warning names it.
+  const term = termVars(useTerm(farmId));
   // The tara income opens without a date, like the prototype (owner Q92 a).
   const [date, setDate] = useState(tara ? '' : todayIso());
   const [categoryId, setCategoryId] = useState('');
@@ -604,14 +629,16 @@ export function IncomeDrawer({
     <div className="flex flex-col gap-[9px] rounded-[10px] border border-warning-ring bg-warning-tint px-[14px] py-3">
       <div className="flex items-start gap-2">
         <ShieldAlert aria-hidden className="mt-px size-4 flex-none text-warning" />
-        <p className="text-label leading-[1.55] text-warning-strong">{phiText(phi, isExport, t)}</p>
+        <p className="text-label leading-[1.55] text-warning-strong">
+          {phiText(phi, isExport, term, t)}
+        </p>
       </div>
       <Input
         aria-label={t('finance.incomeForm.phiReason')}
         value={phiReason}
         onChange={(event) => setPhiReason(event.target.value)}
         placeholder={t('finance.incomeForm.phiReason')}
-        className={FORM_INPUT}
+        className={cn(FORM_INPUT, 'min-h-11 border-warning-border')}
       />
     </div>
   );
@@ -933,7 +960,7 @@ export function IncomeDrawer({
           isSale && phi && phiBox
         )}
 
-        <div className={cn('grid gap-3', isSale && 'grid-cols-2')}>
+        <div className="grid grid-cols-2 gap-3">
           {isSale && (
             <div>
               <span className={FORM_LABEL}>{t('finance.incomeForm.channel')}</span>
@@ -947,7 +974,11 @@ export function IncomeDrawer({
                       setIsExport(exported);
                       touch();
                     }}
-                    className={cn(SEG, 'min-h-[42px]', isExport === exported ? SEG_ON : SEG_OFF)}
+                    // `_giSeg2` (P:15634): 13px, radius 9, no padding, off text #475569.
+                    className={cn(
+                      'min-h-[42px] flex-1 rounded-control border p-0 text-center text-body font-semibold',
+                      isExport === exported ? SEG_ON : 'border-border bg-surface text-ink-3',
+                    )}
                   >
                     {t(`finance.income.channel.${exported ? 'EXPORT' : 'LOCAL'}`)}
                   </button>
@@ -999,7 +1030,7 @@ export function IncomeDrawer({
                     className={FORM_INPUT}
                   />
                   {destCountry.trim().length < MIN_DEST && !errors.dest && (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
+                    <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-danger">
                       <CircleAlert aria-hidden className="size-3 flex-none" />
                       {t('finance.incomeForm.destNeeded')}
                     </p>
@@ -1109,7 +1140,7 @@ export function IncomeDrawer({
                         aria-hidden
                         className="mt-0.5 size-[13px] flex-none text-warning"
                       />
-                      <span className="text-label leading-normal text-warning-strong">
+                      <span className="text-badge leading-[normal] font-semibold text-warning-strong">
                         {t('finance.incomeForm.dueLate', {
                           date: formatDate(dueDate),
                           days: dueLateDays ?? '—',
@@ -1123,7 +1154,7 @@ export function IncomeDrawer({
                       onChange={(event) => setDueReason(event.target.value)}
                       placeholder={t('finance.incomeForm.dueReason')}
                       maxLength={120}
-                      className={FORM_INPUT}
+                      className={cn(FORM_INPUT, 'min-h-11 border-warning-ring')}
                     />
                     {errors.dueReason && (
                       <p className="flex items-center gap-1.5 text-badge font-semibold text-danger">

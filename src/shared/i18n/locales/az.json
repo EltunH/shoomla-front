@@ -4929,6 +4929,7 @@
       "phiLocal": "PHI POZULMUŞ YIĞIM: ",
       "phiText": "bu satış (FIFO: {{from}} – {{to}}) «{{variety}}» sortunun gözləmə müddəti bitmədən yığılmış partiyasına düşür — {{entries}}. ",
       "phiEntry": "{{docNo}} · {{date}} · partiya {{from}} – {{to}} · {{material}}: {{safeFrom}} tarixinə qədər",
+      "phiEntryWarn": "{{docNo}} · {{date}} · partiya {{from}} – {{to}} · {{warn}}",
       "phiTailExport": "İdxalçı ölkədə qalıq (MRL) aşılarsa bütün partiya geri qaytarıla bilər. Laboratoriya analizi varsa nömrəsini yazın; təmiz yığımı ayrıca lota ayırıb ondan satmaq daha təhlükəsizdir.",
       "phiTailLocal": "Səbəb yazın (məs. analiz nəticəsi, hansı partiyadır).",
       "phiReason": "Səbəb (məcburi) — məs. analiz №, təmiz partiya",

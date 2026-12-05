@@ -158,15 +158,18 @@ export function SalesSummaryCard({
           type="button"
           onClick={onOpenWriteOffs}
           title={t('finance.income.writeOffsTitle')}
-          className="mt-[10px] block w-full rounded-[10px] border border-warning-border bg-warning-tint px-3 py-2 text-start text-label leading-[1.4] text-warning-strong"
+          className="mt-[9px] inline-flex rounded-[9px] border border-warning-border bg-warning-tint px-3 py-[7px] text-start text-label leading-[1.4] text-warning-strong"
         >
-          <span className="font-bold">
-            {t('finance.income.writeOffs', {
-              amount: formatMoney(writeOffs.amount),
-              count: writeOffs.count,
-            })}
+          {/* One flex item: the note's leading « · » keeps its space after the bold part. */}
+          <span>
+            <span className="font-bold">
+              {t('finance.income.writeOffs', {
+                amount: formatMoney(writeOffs.amount),
+                count: writeOffs.count,
+              })}
+            </span>
+            {t('finance.income.writeOffsNote')}
           </span>
-          {t('finance.income.writeOffsNote')}
         </button>
       )}
       {children}

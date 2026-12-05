@@ -4929,6 +4929,7 @@
       "phiLocal": "PHI-BREACHING HARVEST: ",
       "phiText": "this sale (FIFO: {{from}} – {{to}}) falls on a batch of «{{variety}}» harvested before the waiting period ended — {{entries}}. ",
       "phiEntry": "{{docNo}} · {{date}} · batch {{from}} – {{to}} · {{material}}: until {{safeFrom}}",
+      "phiEntryWarn": "{{docNo}} · {{date}} · batch {{from}} – {{to}} · {{warn}}",
       "phiTailExport": "If residues (MRL) exceed the importer's limit the whole batch can be returned. Enter the lab analysis number if there is one; selling a clean harvest from its own lot is safer.",
       "phiTailLocal": "Enter a reason (e.g. analysis result, which batch).",
       "phiReason": "Reason (required) — e.g. analysis no., clean batch",
