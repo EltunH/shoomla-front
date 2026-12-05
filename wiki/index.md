@@ -20,9 +20,11 @@ F2-06, mock machine prices, payer by name); gate `docs/inventory/gates/av-group.
 nit).** Verify: vitest 5049, e2e 42 / 42; the push was running at ingest time (result not seen). AN-382 .. AN-384 /
 BR-153 .. BR-155 ([[API Needs]]); Q711 .. Q715 built on Default ([[Open Questions]]). Pages [[Finance]], [[Field Work]],
 [[Materials and Stock]], [[Auth and Shell]], [[Machinery]].
-NEXT: (1) AV follow-ups: the lot card head × the prototype lacks, the 390 lot SORT column 46 vs 31 (`task_plan.md`,
-`docs/inventory/drafts/avf-gate-nits.md`); (2) backlog rows 52 / 53 / 55 are blocked on owner answers (Q685 / Q678 /
-Q679 / Q688, Q611, Q703). Super Admin last by owner decision, not started. Owner answers still open: Q611, Q674 /
+Pushed `889a19a3..2540ae48` (pre-push vitest 5049, e2e 42 / 42). Then slice AVG (lot card head without ×, 390 SORT
+column = prototype; `2ab179f8`, gate `docs/inventory/gates/avg-lot-card.md` round 1 pass, its two head nits fixed
+after it); backlog rows 29 and 38 closed as already done.
+NEXT: nothing unblocked is left: backlog rows 14, 37, 52, 53, 55 wait for the owner (AN-149 from the backend, the
+backend document, Q685 / Q678 / Q679 / Q688, Q611, Q703). Super Admin last by owner decision, not started. Owner answers still open: Q611, Q674 /
 Q684, Q676 .. Q683, Q685, Q688, Q701 .. Q715. Details in [[log]] 2026-12-05 and repo `progress.md` «RESUME HERE».
 
 **Earlier (2026-12-05): phase CF — shared [[ConfirmDialog]] frames as the prototype (audit F2-05): CF1a `068e5722`

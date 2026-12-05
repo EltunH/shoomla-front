@@ -2086,3 +2086,12 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   each), [[Modal]], [[Module Status]], [[API Needs]], [[Open Questions]] (Q711 .. Q715), [[index]] «Resume here».
 - NEXT: AV follow-ups (lot card × the prototype lacks, 390 lot SORT column 46 vs 31; `task_plan.md`); backlog rows 52 /
   53 / 55 blocked on owner answers (Q685 / Q678 / Q679 / Q688, Q611, Q703).
+
+## [2026-12-05] build | slice AVG (lot card head and sort table), gate passed
+
+- Group AV pushed `889a19a3..2540ae48` (pre-push vitest 331 / 5049, e2e 42 / 42).
+- AVG `2ab179f8`: lot card without the head ×, sort table without the 420 px min width; gate
+  `docs/inventory/gates/avg-lot-card.md` round 1 pass (0 bug / 2 nit: chip 9 px low, sub line style), both fixed after
+  it with a red-first test and a live re-measure equal to the prototype. e2e 42 / 42 before the gate. Page [[Finance]].
+- Backlog rows 29 (15 questions all built) and 38 (DOC2 R-24 fixed, R-9 a proposal) closed as already done.
+- NEXT: nothing unblocked: backlog 14, 37, 52, 53, 55 wait for the owner; Super Admin last, not started.

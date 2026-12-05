@@ -834,7 +834,11 @@ Group AV («the 25 open "not verified" audit rows», `docs/process/BACKLOG-2026-
 - Kept gate nits: G-2 (value card 8 px taller, shared confirm frame padding), G-4 (weak red evidence of some AV1 / AV3 /
   AV4 tests, covered live), G-5 (FW-18 th rests at x 1031 vs 950 at 390, see [[Field Work]]).
 - Residuals seen in AVF, not built (follow-ups): the lot card head keeps a 28×28 × the prototype card lacks; the 390
-  lot sort table SORT column 46 vs 31 (`avf-gate-nits.md`).
+  lot sort table SORT column 46 vs 31 (`avf-gate-nits.md`). Built in slice AVG (`2ab179f8`): the lot card passes
+  `closeButton={false}` (closes with the footer «Bağla», Escape and an outside click per OQ-18 / OQ-24; the prototype
+  only with «Bağla»), the sort table lost its `min-w-[420px]` (only the sort box scrolls sideways at 390), and after
+  the gate (`docs/inventory/gates/avg-lot-card.md`, pass) the head is top-aligned with the prototype's sub line
+  (`classNames` header / title / description; chip, title, sub equal at 1280 / 390).
 - Real backend 5180 (gate `r1-backend.log`, no write): Ziyan Texnika «TX0 MTZ-82 — Kombayn · alış 45 000 ₼» with the
   hint; record YN-006 no head buttons, no «Təsvir» (AN-384); Gəlir segment as the mock; no PHI box (`sales/preview` 404).
   Not verified there: lots / loads / Ziyan value (`storage-lots`, `shipments` 404), D-14 / D-15 / F2-16 (need a write).

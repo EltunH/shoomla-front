@@ -442,6 +442,10 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     the prototype), `10bc5b3d` docs; 4 tests (2 behaviour reds); Escape / outside click kept per OQ-18 / OQ-24. Backlog
     row 38 was stale: DOC2 R-24 fixed and R-9 a labelled proposal already (`DOC2-review-2026-12-04.md:54-57`), marked
     done; left: owner hands the file to the backend. e2e 42 / 42; AVG gate round 1 (worker-medium) running.
+    AVG gate round 1 (18:26-18:33, ~7 min): PASS, 0 bug / 2 nit (chip 9 px low, sub line style), both fixed by me with a
+    red-first test and a live re-measure equal to the prototype at 1280 / 390 (commit «fix(finance): AVG gate G-1 /
+    G-2»). Phase AV done. Everything left is blocked on the owner (backlog 14, 37, 52, 53, 55; Q611 .. Q715) or Super
+    Admin (owner: last, not started).
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

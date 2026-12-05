@@ -1163,7 +1163,8 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   `docs/inventory/gates/av-group.md` round 1 pass 0 bug / 0 risk / 6 nit; AVF `a8709ff6` fixed G-1 (F2-06 lot card
   880), G-3, G-6; new AN-382 .. AN-384 / BR-153 .. BR-155)
 - AV follow-ups (found by AVF, not audit rows of AV): lot card head has a 28 px × the prototype card lacks (map
-  `Finance Lots Logic.md:84-85`); 390 lot SORT column 46 vs 31 px. Status: pending
+  `Finance Lots Logic.md:84-85`); 390 lot SORT column 46 vs 31 px. Status: complete 2026-12-05 (slice AVG `2ab179f8`,
+  gate `docs/inventory/gates/avg-lot-card.md` round 1 pass 0 bug / 2 nit, both fixed after it)
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
