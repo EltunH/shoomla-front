@@ -1,7 +1,7 @@
 # Inventory AVG: lot card head × and the 390 sort table (AV follow-ups)
 
 Gate: docs/inventory/gates/avg-lot-card.md
-Status: draft (built 2026-12-05, slice AVG; gate pending)
+Status: draft (built 2026-12-05, slice AVG; gate `docs/inventory/gates/avg-lot-card.md` Result: pass in round 1 (0 bug / 2 nit); G-1 / G-2 fixed after it, see the report)
 
 Scope: the two residuals the AVF live run found (`avf-gate-nits.md` «Build evidence», last bullet): the app lot card
 «LT-n · {məhsul}» (`src/features/finance/components/StorageLotDialog.tsx`) has a 28 × 28 × («Bağla») in its head the

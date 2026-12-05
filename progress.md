@@ -438,6 +438,10 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     **Group AV CLOSED and pushed** `889a19a3..2540ae48` (pre-push vitest 331 / 5049, e2e 42 / 42). Wiki ingest
     `708b8214`. NEXT: AV follow-ups (lot card ×, 390 SORT column; `task_plan.md` Phase AV); backlog rows 52 / 53 / 55
     blocked on owner answers. Super Admin last.
+    AVG built `2ab179f8` code (lot card `closeButton={false}`, sort table without `min-w-[420px]`; 390 columns equal
+    the prototype), `10bc5b3d` docs; 4 tests (2 behaviour reds); Escape / outside click kept per OQ-18 / OQ-24. Backlog
+    row 38 was stale: DOC2 R-24 fixed and R-9 a labelled proposal already (`DOC2-review-2026-12-04.md:54-57`), marked
+    done; left: owner hands the file to the backend. e2e 42 / 42; AVG gate round 1 (worker-medium) running.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

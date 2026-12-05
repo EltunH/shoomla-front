@@ -1,0 +1,38 @@
+(lock wait 0 s)
+ALOT openers: ["LT-002 — lot kartını aç","LT-001 — lot kartını aç"]
+ALOT 0: CARD @20,67.5 350x765 pad 16px 24px border 0px maxH 765px overflowX hidden scrollW 350 clientW 350
+    TITLE «LT-002 · Alma» @93,85.5 190.1x20 16px/700 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 0px rad 0px
+    HEAD @44,83.5 302x49 border-b 1px rgb(238, 242, 247) padB 10px position static children 3 buttons 0 
+      HCHILD SPAN «» @44,83.5 38x38 16px/400 rgb(15, 23, 42) bg rgb(240, 249, 255) pad 0px rad 10px
+      HCHILD DIV «LT-002 · Alma /  / saxlama lotu — kart CANLIDIR» @93,83.5 190.1x36 16px/400 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 0px rad 0px
+      HCHILD SPAN «AÇIQ» @294.1,83.5 51.9x20 11px/800 rgb(21, 128, 61) bg rgb(220, 252, 231) pad 3px 12px rad 7px
+    SUB «saxlama lotu — kart CANLIDIR» @93,105.5 190.1x14 11.5px/400 rgb(148, 163, 184) bg rgba(0, 0, 0, 0) pad 0px rad 0px
+    CHIP «AÇIQ» @294.1,83.5 51.9x20 11px/800 rgb(21, 128, 61) bg rgb(220, 252, 231) pad 3px 12px rad 7px tt none
+    FOCUS BUTTON «Bağla» in card true @270.3,777.5 75.7x39 focusVisible false
+    VSCROLL DIV top 0 h 634/784
+    BUTTONS «+ Xərc əlavə et» @218.6,599.4 113.4x31 | «Yekunlaşdır» @144.9,777.5 115.4x39 | «Bağla» @270.3,777.5 75.7x39
+    TEXT ["LT-002 · Alma","saxlama lotu — kart CANLIDIR","AÇIQ","Tarix","05.10.2026","Mənbə","Öz yığımı","Mənbə bağ","Quba Bağı","Yer","Quba Bağı — öz","Yaş","61 gün","Xəbərdarlıq həddi","90 gün — lotun öz sahəsi","Qeyd","Soyuq anbar, 2-ci kamera","Yaradıb","Elçin Şəfa · 05.10.2026 13:30","SORT-SORT QALIQ — satış lotdan götürdükcə azalır","SORT","İLKİN","SATILIB","QALIQ","₼/KQ","Golden","1 500 kq","0 kq","1 500 kq","0,2845","LOT MAYA KARTI — istehsal + bağlı xərclər (canlı)","+ Xərc əlavə et","MADDƏ","DETAL","PAY","MƏBLƏĞ","₼/KQ","İstehsal — Golden","1 500 kq × 0,2845 ₼/kq — canlı sort-maya","100%"]
+      SWRAP DIV @58,506.9 274x49 overflowX auto minW 0px scrollW 418 clientW 274 bg rgba(0, 0, 0, 0) pad 0px
+      SWRAP DIV @44,459.9 302x108 overflowX visible minW 0px scrollW 300 clientW 300 bg rgb(248, 250, 252) pad 11px 13px
+      SWRAP DIV @40,132.5 310x634 overflowX auto minW auto scrollW 310 clientW 310 bg rgba(0, 0, 0, 0) pad 6px 4px 16px
+    SROW0 @58,506.9 274x21 gap 10px bb 1px rgb(226, 232, 240) pad 2px 0px 5px
+      «SORT» @58,508.9 31.2x13 10.5px/800 rgb(100, 116, 139) start ws normal
+      «İLKİN» @99.2,508.9 86x13 10.5px/800 rgb(100, 116, 139) end ws normal
+      «SATILIB» @195.2,508.9 86x13 10.5px/800 rgb(100, 116, 139) end ws normal
+      «QALIQ» @291.2,508.9 86x13 10.5px/800 rgb(100, 116, 139) end ws normal
+      «₼/KQ» @387.2,508.9 76x13 10.5px/800 rgb(100, 116, 139) end ws normal
+    SROW1 @58,527.9 274x28 gap 10px bb 1px rgb(241, 245, 249) pad 6px 0px
+      «Golden» @58,533.9 43.5x15 12.5px/700 rgb(15, 23, 42) start ws normal
+      «1 500 kq» @111.5,533.9 86x15 12.5px/400 rgb(71, 85, 105) end ws normal
+      «0 kq» @207.5,533.9 86x15 12.5px/400 rgb(71, 85, 105) end ws normal
+      «1 500 kq» @303.5,533.9 86x15 12.5px/700 rgb(15, 23, 42) end ws normal
+      «0,2845» @399.5,533.9 76x15 12px/400 rgb(71, 85, 105) end ws normal
+ALOT 0 focus after Bağla: BODY «»
+ALOT 1: CARD @20,67.5 350x765 pad 16px 24px border 0px maxH 765px overflowX hidden scrollW 350 clientW 350
+    TITLE «LT-001 · Alma» @93,85.5 190.1x20 16px/700 rgb(15, 23, 42) bg rgba(0, 0, 0, 0) pad 0px rad 0px
+    HEAD @44,83.5 302x49 border-b 1px rgb(238, 242, 247) padB 10px position static children 3 buttons 0 
+    CHIP «AÇIQ» @294.1,83.5 51.9x20 11px/800 rgb(21, 128, 61) bg rgb(220, 252, 231) pad 3px 12px rad 7px tt none
+    FOCUS BUTTON «Bağla» in card true @270.3,777.5 75.7x39 focusVisible false
+    VSCROLL DIV top 0 h 634/736
+    BUTTONS «+ Xərc əlavə et» @218.6,568.3 113.4x31 | «Yekunlaşdır» @144.9,777.5 115.4x39 | «Bağla» @270.3,777.5 75.7x39
+ALOT 1 focus after Bağla: BODY «»
