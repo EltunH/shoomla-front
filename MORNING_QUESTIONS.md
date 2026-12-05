@@ -4752,3 +4752,9 @@ Builder cavab gözləmir, «Default» ilə qurur.
 
 Tam mətn `docs/questions/cf.md`-dədir (cavab orada yazılır): prototipdə çərçivəsi olmayan 14 təsdiq pəncərəsinin
 görünüşü (Q709), Escape / kənar klik üçün vahid qayda (Q710). Builder «Default» ilə qurur.
+
+### Q711 .. Q715 - AV, auditin yoxlanmamış sətirləri (2026-12-05)
+
+Tam mətn `docs/questions/av.md`-dədir (cavab orada yazılır): bağlı sezon xərcində «Yadda saxla» (Q711), Ziyan yazılmış
+dəyər düyməsi (Q712), tövsiyəsiz dərmanlama qutusu indi (Q713), göndərmə siyahısının bağ əhatəsi (Q714), PHI sətrinin
+mətni (Q715). Builder «Default» ilə qurur.
