@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -397,3 +397,11 @@ the close until the stock reads ended; now they follow the write's answer. Live 
 own dry run (`ImportModal.tsx:156-160`; `contractBW8h3.test.tsx` F-11 green). Test `ntfGateNits.test.tsx` NT-38.
 NT-31 (opening-stock mock without a 400 body cap) stays n-a, as accepted in gate FX5 round 2. The Materiallar view-only
 banner uses the [[Callout]] `readOnly` tone (NT-10, `381c46c7`).
+
+## Transfer card size (AV1 M-13, group AV, 2026-12-05)
+
+AV1 `05c1a191`, inventory `docs/inventory/drafts/av1-shell-fieldwork.md` M-13, gate `docs/inventory/gates/av-group.md`
+round 1 pass. The «Transfer» dialog (`TransferDialog.tsx`) has 22 px side padding below 960 (`max-lg:px-[22px]`) and the
+quantity row's hint line at `line-height: normal`: card 880 × 536.5 at 1280 and 350 × 598 at 390, equal to the prototype
+(P:6478, P:6501-6508). Residuals kept: date input 38 vs 39 px, at 390 the inputs split 147 / 147 vs the prototype's
+142 / 152 (native date min-content).

@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [module, field-work, attendance]
 ---
 # Field Work
@@ -793,3 +793,24 @@ until every field-work refresh ended; now the toast and the close follow the wri
 `GET /v1/work-entries` held 4 s: toast 126 / 84 ms, closed 465 / 920 ms (1280 / 390). Test `ntfGateNits.test.tsx`
 NT-37; `fieldWorkImportIm4.test.tsx` green in the full run. The Sahə işləri view-only banner uses the [[Callout]]
 `readOnly` tone (NT-10, `381c46c7`).
+
+## Changes 2026-12-05 (group AV, slice AV1)
+
+AV1 `05c1a191` (budget `9b8cf117`), inventory `docs/inventory/drafts/av1-shell-fieldwork.md`, group gate
+`docs/inventory/gates/av-group.md` round 1 pass. Tests `av1ShellFieldWork.test.tsx` (9; 8 seen red, the 9th pins an
+existing detail text).
+
+- **FW-18 journal «Əməliyyat» column**: pinned (`md:sticky md:end-0`) only from 820 px; below it the th and the row's
+  last td are static and scroll with the table, as the prototype (P:63; `JournalCard.tsx`). Gate nit G-5 kept: at 390 the
+  th rests at x 1031 vs the prototype's 950 (both scroll away by the same 400 px; cause not located).
+- **FW-21 complete dialog (Q713 a)**: the DOZA box header «hədd ±{pct}%» shows at open, before any quantity (the
+  preview's figure, else the farm's `dosePct` from `GET /v1/farm-settings`, `farm-scope/api/farmSettings.ts`). A
+  Dərmanlama / çiləmə entry linked to no recommendation shows at open «Bu dərmanlama aqronom tövsiyəsi olmadan
+  aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur.» and a reason input (P:14917):
+  save refused until the trimmed reason has ≥ 3 characters (`CompleteDialog.tsx`), the reason goes as `agronomyReason`
+  and the detail names it. The mock `agronomyOf` (`src/mocks/agronomy.ts`) answers `NO_RECOMMENDATION` for such an entry
+  (seed Sİ-014; Sİ-031 linked to AQ-001 has no box). «Materialsız tamamla» removes the box (Q38 b). Real backend: no
+  complete preview and no `NO_RECOMMENDATION` yet (AN-382, BR-153). `fieldWork.test.tsx` and
+  `fieldWorkNormDose.test.tsx` and `e2e/fieldWork.spec.ts` now give the reason when they complete Sİ-014.
+- Not verified: «hədd ±35%» from a changed farm `dosePct` live (test only, gate «Not verified»); the dose header on the
+  real backend (no pending spray there).

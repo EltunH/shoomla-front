@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [questions]
 ---
 # Open Questions
@@ -413,3 +413,17 @@ Owner-only chip rule (gate AM G-1 doc fix).
 |---|---|---|---|---|
 | Q707 | How the Kassa «Verəcək» crew pay schedule chip binds to the backend's category schedule | a: the chip writes the crew's own period exception (həftəlik / 2 həftəlik / aylıq / general), mock + BR; b: writes the category's own schedule; c: not clickable, opens the category edit | a (AM1 `f69fa28d`, AN-378 / BR-149; clickable for the Owner only, backend `writesPaySchedules`) | [[Finance]] |
 | Q708 | Where Maya «Tam qeydə bax» leads on a season carry line (CARRY_IN / CARRY_OUT) | a: opens that season's Maya view; b: no button on these lines; c: shown, off, with a reason | a (AM2 `dbcc72d0`; off with a reason `title` until `carrySeasonId`, AN-380 / BR-151, AMF `92368002`) | [[Finance]] |
+
+### Q711 .. Q715 - group AV (the open «not verified» audit rows), open on 2026-12-05
+
+Owner file `docs/questions/av.md` (its decided list also covers M-20 «Bütün bağlar» = OQ-2 c, D-15 links kept and
+blocking, D-16 term text); «Cavab:» empty, built 2026-12-05 on Default. Tövsiyəm = Default = Built for all five, so no
+fix slice is owed. (Q709, Q710 of phase CF are in `docs/questions/cf.md`, see [[ConfirmDialog]].)
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q711 | Expense dated in a closed season: Save on with a toast, or off until the note is written | a: as the prototype (on, «(istəyə görə)», toast); b: as the app was («Qeyd *», off) | a (AV2 `7e411618`, audit D-14) | [[Finance]] |
+| Q712 | Ziyan written ₼ value: a button or plain text | a: button for writers (fix a wrong value); b: plain text as the prototype | a (AV4 `c63a5ce7`; card 360, audit F2-11) | [[Finance]] |
+| Q713 | Field-work complete: open the «spray without a recommendation» box now (Q34's condition) | a: now, mock + BR; b: wait for the backend | a (AV1 `05c1a191`, AN-382 / BR-153, audit FW-21) | [[Field Work]] |
+| Q714 | Expense load links: list other farms' loads too | a: every farm as the prototype; b: the form's farm only | b (AV4 `c63a5ce7`, audit F2-16) | [[Finance]] |
+| Q715 | PHI entry text of the sale preview until the backend sends the spray day and PHI days | a: nullable `sprayedOn` / `phiDays`, mock sends, prototype text; b: today's text | a (AV2 `7e411618`, AN-383 / BR-154, audit D-16) | [[Finance]] |

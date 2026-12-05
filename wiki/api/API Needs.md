@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -656,3 +656,15 @@ not sent yet. Module pages [[Finance]] (all five).
 | AN-379 | BR-150 | void cash check on open: `GET …/void-check` for payments, cash operations, finance events → `{block: null \| {code OVERDRAFT \| HARD_CAP_RETRO, …}}` (audit M-18) | mock only; real backend: the block after the save's 409 |
 | AN-380 | BR-151 | `carrySeasonId` on a Maya CARRY_IN / CARRY_OUT line (Q708 a, audit Y-8) | button shown, off, reason `title` (AMF G-8) |
 | AN-381 | BR-152 | `formerNames: string[]` on finance list rows (Məsrəf, Sərmayə, Gəlir): names the record was written with that differ from today's (audit F-7) | mock only; real backend no text |
+
+## 2026-12-05 group AV: the open «not verified» audit rows
+
+Repo rows `docs/API_NEEDS.md:392-394` (AN-382 .. AN-384, all `open`); backend requests BR-153 .. BR-155 in
+`docs/backend/w9/BACKEND_REQUESTS.md:1719-1760` (gate `docs/inventory/gates/av-group.md` «Holds»). Module pages
+[[Field Work]] (AN-382), [[Finance]] (AN-383, AN-384).
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-382 | BR-153 | complete preview `agronomy {kind: 'NO_RECOMMENDATION', …}` for a spray no recommendation is linked to; the complete takes `agronomyReason` (trimmed ≥ 3) and stores it on the entry (audit FW-21, Q713 a) | mock only (`src/mocks/agronomy.ts` `agronomyOf`); real backend: no box, no reason asked |
+| AN-383 | BR-154 | `sprayedOn` (ISO date) and `phiDays` (int) on each sale preview `phi.entries[]` item (audit D-16, Q715 a) | mock only; real backend the short «{material}: {safe} tarixinə qədər» text |
+| AN-384 | BR-155 | `fuelStock` (boolean) on `GET /v1/finance/events/{id}`: true for the expense a fuel purchase wrote (audit M-12) | mock only; real backend no «Təsvir — Yanacaq anbarına mədaxil …» line |

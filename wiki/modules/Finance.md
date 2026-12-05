@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -786,3 +786,55 @@ nit). Questions `docs/questions/am.md` Q707, Q708 (built on Default a, [[Open Qu
   on the dev mock (tests only); the gate reached them live (repo `progress.md` AM gate line).
 - Not verified: AM2 on the real backend (a FUEL line target, a received-payment void; gate «Not verified»); AM1-3 «+ k
   qeyd» and the EVERY_N label (tests only).
+
+## Changes 2026-12-05 (group AV)
+
+Group AV («the 25 open "not verified" audit rows», `docs/process/BACKLOG-2026-12-04.md` row 50; measured in
+`docs/inventory/drafts/av-not-verified-a.md`, `-b.md`). Finance rows in inventories
+`docs/inventory/drafts/av2-finance-income-expense.md`, `av3-finance-records-maya.md`, `av4-finance-part2.md`, gate nits
+`avf-gate-nits.md` («Build evidence» in each). Gate `docs/inventory/gates/av-group.md` round 1 **pass** (0 bug / 0 risk
+/ 6 nit, worker-medium, ~29 min). Questions `docs/questions/av.md` Q711, Q712, Q714, Q715 (built on Default,
+[[Open Questions]]). New AN-383 / BR-154, AN-384 / BR-155 ([[API Needs]]).
+
+- **AV2 Gəlir / Məsrəf (`7e411618`, budget `da0a580a`; tests `av2FinanceIncomeExpense.test.tsx` 8, all seen red).**
+  F-10 «Ziyan — bu il» chip content width, pad 7px 12px, radius 9 (`IncomeCards.tsx`); D-11 «Xidmət / Digər gəlir»
+  Müştəri row keeps the half-width grid; D-12 Yerli / İxrac segment 13px / 600, radius 9; D-17 due-late text 11.5px /
+  600, due-late reason and PHI inputs 44 tall (`IncomeDrawer.tsx`). D-16 PHI entry (Q715 a): nullable `sprayedOn` /
+  `phiDays` on the sale preview `phi.entries[]` (`schemas.ts`), the mock sends them, the app prints the field-work PHI
+  warning text `fieldWork.phi.warn` with the orchard term («bu kvartal sahəsinə», Q128) cut to 80 characters; without
+  the fields the old short text (AN-383, BR-154). D-14 closed season (Q711 a): Save stays on, «Qeyd (istəyə görə)», a
+  note under 3 characters → toast «Tarix bağlı sezona düşür — Qeyd sahəsində səbəb yazın.», nothing written; the real
+  backend's 422 `lateReason` still shows under the field (`ExpenseDrawer.tsx`). D-15 farm change keeps the lot / load
+  links (`LotLinks.tsx`, `ShipmentLinks.tsx`); an other-farm lot or load shows red and blocks the save (P:15800, R-42).
+- **AV3 record detail, Kassa, Maya (`50b47b55`, budget `b7212122`; tests `av3FinanceRecordsMaya.test.tsx` 7).** M-12
+  «Təsvir — Yanacaq anbarına mədaxil (YN) — maya SƏRF olunanda düşür (R-46)» after «Status» on the expense a fuel
+  purchase wrote, from the nullable `fuelStock` flag on `GET /v1/finance/events/{id}` (applied in the detail query's
+  `select`, `useFinanceQueries.ts`; mock `ev-fuel-{move}`; a hand-written Yanacaq expense has no line; AN-384, BR-155).
+  M-14 the record detail head has no × (new [[Modal]] prop `closeButton={false}`; Escape and footer «Bağla» close).
+  M-15 a sale debt has no «Ödənilib» / «QALIQ» lines and no FIFO note (expense / capex debts keep them). M-20 transfer
+  «Digər bağ» sub «— · qalıq 0 ₼» before a pick (`CashOperationDrawer.tsx`; «Bütün bağlar» n-a, OQ-2 c). M-22 movement
+  detail «Bağla» 13.5px / 600, pad 9px 18px; M-23 payment and void cards 22px side padding below 960. Y-11 «Sezonları
+  idarə et» 141.5 × 30, icon 14 brand green (`CostPriceView.tsx`); Y-12 Xərc-izahat filters `text-ink` at the use
+  (`MayaExplain.tsx`; shared `FILTER_CONTROL` unchanged).
+- **AV4 Ziyan, lots, load links (`c63a5ce7`, budget `ea294a8f`; tests `av4FinancePart2.test.tsx` 5 + two changed in
+  `finance.test.tsx`).** F2-04 Ziyan «Texnika» options «{name} — {type}[ {model}][ · alış {price}]», description
+  «{name} — {type}[ {model}]», hint «Bu maşının alış qiyməti: …» (`WriteOffRecordDialog.tsx`): model and price joined
+  by id from the register read `GET /v1/machines` (`buyPrice`, MACHINERY readers); a role on `/machines/options` gets
+  `buyPrice: null` and no price text; no new AN. F2-08 «Yeni lot» → Alış «Ödəyən» prefilled with the signed-in user
+  (`StorageLotForm.tsx`). F2-11 «İtkinin ₼ dəyəri» card max 360 (Q712 a: the written value stays a button for writers).
+  F2-12 lot card `maxHeight="85vh"` (765 at 900 high), body scrolls (`StorageLotDialog.tsx`). F2-16 a closed linked
+  load: no inline alert, Save on, the click toasts «Bağlanmış göndərməyə xərc yazıla bilməz — bağlantını çıxarın və ya
+  göndərməni Sahib yenidən açsın.» and writes nothing; the «+ başqa göndərməni də bağla…» list stays farm-scoped (Q714
+  b; the prototype lists every farm).
+- **AVF gate nits (`a8709ff6`; tests `avfGateNits.test.tsx` 3, all seen red).** G-1 = audit F2-06: the lot card
+  «LT-n · {məhsul}» `grows` to `min(880px,92vw)` from 960 (880 at 1280, 350 at 390; `docs/inventory/drafts/
+  A4-open-2026-11-19.md:146` had it `built` at 700, corrected to `open` then fixed). G-3: every seed machine carries a
+  price (`src/mocks/machinery.ts`; backend `buy_price` NOT NULL `@Min(1)`, so no null, «Decision AVF-2»). G-6: «Ödəyən»
+  falls back to the option named as the user (P:12322 `currentUserName()`) when the user's id is not an option.
+- Kept gate nits: G-2 (value card 8 px taller, shared confirm frame padding), G-4 (weak red evidence of some AV1 / AV3 /
+  AV4 tests, covered live), G-5 (FW-18 th rests at x 1031 vs 950 at 390, see [[Field Work]]).
+- Residuals seen in AVF, not built (follow-ups): the lot card head keeps a 28×28 × the prototype card lacks; the 390
+  lot sort table SORT column 46 vs 31 (`avf-gate-nits.md`).
+- Real backend 5180 (gate `r1-backend.log`, no write): Ziyan Texnika «TX0 MTZ-82 — Kombayn · alış 45 000 ₼» with the
+  hint; record YN-006 no head buttons, no «Təsvir» (AN-384); Gəlir segment as the mock; no PHI box (`sales/preview` 404).
+  Not verified there: lots / loads / Ziyan value (`storage-lots`, `shipments` 404), D-14 / D-15 / F2-16 (need a write).

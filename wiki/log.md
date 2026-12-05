@@ -2063,3 +2063,26 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   kept, reason in the backlog row. [[Module Status]] Auth cell updated.
 - Row 54: stale statuses `ac2adcab`.
 - NEXT: group AV (fix the 25 open rows), question file first.
+
+## [2026-12-05] build | group AV (the 25 open «not verified» audit rows), gate passed
+- Questions `docs/questions/av.md` Q711 .. Q715 («Cavab:» empty, built on Default: Q711 a, Q712 a, Q713 a, Q714 b,
+  Q715 a). Inventories `docs/inventory/drafts/av1-shell-fieldwork.md`, `av2-finance-income-expense.md`,
+  `av3-finance-records-maya.md`, `av4-finance-part2.md`, `avf-gate-nits.md`.
+- Slices: AV1 `05c1a191` (budget `9b8cf117`) shell nav rows AR-20, login column AR-22, journal actions column FW-18,
+  FW-21 dose header + no-recommendation box (Q713), materials transfer card M-13; AV2 `7e411618` (`da0a580a`) income
+  Ziyan chip, other-income grid, channel segment, PHI entry (Q715), due-late inputs, closed-season save (Q711), farm
+  change keeps links; AV3 `50b47b55` (`b7212122`) fuel-stock «Təsvir», record detail without × (new [[Modal]]
+  `closeButton`), sale debt lines, kassa sub text, movement «Bağla», card paddings, Maya button and filter colours; AV4
+  `c63a5ce7` (`ea294a8f`) Ziyan machine price, lot payer prefill, value card 360 (Q712), lot card 85vh, closed load
+  toast (Q714); AVF `a8709ff6` gate nits G-1 (lot card 880 at 1280 = audit F2-06), G-3 (mock machine prices), G-6
+  (payer by name); docs `2540ae48`.
+- Gate `docs/inventory/gates/av-group.md` round 1 (worker-medium, ~29 min) **pass**, 0 bug / 0 risk / 6 nit; G-1, G-3,
+  G-6 fixed in AVF, G-2, G-4, G-5 kept.
+- New AN-382 .. AN-384 / BR-153 .. BR-155, all open.
+- Verify: full vitest 331 files / 5049 tests (`scripts/parity/av/out/avf-full-vitest.txt`), e2e 42 / 42 (builder
+  `scripts/parity/av/out/e2e-pre-gate.txt`, read by the gate). The push was running at ingest time; its result was not
+  seen by the ingest.
+- Pages: [[Finance]], [[Field Work]], [[Materials and Stock]], [[Auth and Shell]], [[Machinery]] («Changes 2026-12-05»
+  each), [[Modal]], [[Module Status]], [[API Needs]], [[Open Questions]] (Q711 .. Q715), [[index]] «Resume here».
+- NEXT: AV follow-ups (lot card × the prototype lacks, 390 lot SORT column 46 vs 31; `task_plan.md`); backlog rows 52 /
+  53 / 55 blocked on owner answers (Q685 / Q678 / Q679 / Q688, Q611, Q703).

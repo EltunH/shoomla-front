@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [module, machinery, texnika, fuel, yanacaq]
 ---
 # Machinery («Texnika», route `/machinery`, with the «Yanacaq» fuel tab)
@@ -215,3 +215,14 @@ work entries (BR-143). Document 2 is not sent yet.
 `tx0-backend-probe.mjs`, per slice `tx<n>-*-proto.mjs` / `-app.mjs`, `txf-app.mjs`, `txf-return-proto.mjs`; outputs
 `out/`); gate `scripts/parity/gates/tx/` (`BRIEF.md`, `r1-gate.mjs`, `r2-gate.mjs`, outputs `out/r1-*.txt`,
 `out/r2-*.txt`).
+
+## Changes 2026-12-05 (group AV)
+
+- AV4 `c63a5ce7` (audit F2-04, Ziyan «Texnika» in [[Finance]]): `machinery/schemas.ts` and `machineryApi.ts` carry
+  `buyPrice` on the register read `GET /v1/machines` (MACHINERY readers, backend `machine-response.dto.ts:28`); the
+  `/machines/options` path (Operator, no register read) maps to `buyPrice: null` (`machineryApi.ts:79`), so no price
+  text there (backend options DTO has no money on purpose).
+- AVF `a8709ff6` (gate `av-group.md` G-3): the mock seed (`src/mocks/machinery.ts`) no longer defaults a missing price to
+  1 qəpik; every seed machine names a price, as the backend's `buy_price` NOT NULL `@Min(1)`: MTZ-80 12 500 ₼, Qoşqu
+  2PTS-4 14 000 ₼, QA-Traktor 5 000 ₼ (owner-data counterparts), Kotan PLN-3 3 500 ₼ and Belarus MTZ-1221 85 000 ₼
+  (mock values). Source `docs/inventory/drafts/avf-gate-nits.md` «Decision AVF-2».

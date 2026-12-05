@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-05
+updated: 2026-12-05
 tags: [component, dialog]
 ---
 # Modal
@@ -88,3 +88,13 @@ Source: `src/shared/ui/Modal.tsx`; usages: `grep -rn 'width="' src/features`.
 ## Changes 2026-11-05 (A3-PD)
 - Escape in an open search list closes only the list, the dialog stays (owner OQ-32 a); checked live on the
   materials «Transfer» dialog.
+
+## Changes 2026-12-05 (group AV)
+- New prop `closeButton?: boolean` (default `true`, `src/shared/ui/Modal.tsx:126-127`, used at `:307`): `false` drops
+  the × from the head of a `form` card; Escape and the footer still close. One caller: the finance record detail
+  (`ExpenseDetailDialog.tsx`, audit M-14, P:3445; AV3 `50b47b55`). Every other caller keeps its ×.
+- Props this page did not list yet (seen in the code 2026-12-05): width `record` (`max-w-[700px]`, finance record
+  detail P:3358, `Modal.tsx:24-25`) and `maxHeight` (`'85vh' | '86vh' | '88vh' | '90vh'`, `:108`). AV4 `c63a5ce7` puts
+  the lot card on `maxHeight="85vh"` (F2-12); AVF `a8709ff6` gives the lot card `grows` (880 at 1280, audit F2-06),
+  `Modal` itself untouched.
+- Gate `docs/inventory/gates/av-group.md` round 1 pass; see [[Finance]] «Changes 2026-12-05 (group AV)».

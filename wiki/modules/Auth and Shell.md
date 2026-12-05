@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-05
 tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
@@ -418,3 +418,16 @@ Built against the mock (`f4b51017`, docs `8641465d`); the disabled `ComingSoon` 
   typing).
 - Owner questions Q618, Q619 (built a, blank «Cavab:»). Pushed with `2a5df3d` (pre-push 4155 unit tests in 247 files,
   e2e 42, repo `progress.md` session 10).
+
+## Phone nav rows and login column (AV1, group AV, 2026-12-05)
+
+AV1 `05c1a191`, inventory `docs/inventory/drafts/av1-shell-fieldwork.md` (AR-20, AR-22), gate
+`docs/inventory/gates/av-group.md` round 1 pass; tests `av1ShellFieldWork.test.tsx` rows 1-2.
+
+- **AR-20** `SidebarNav.tsx` `itemClasses`: nav rows `py-3` (43 px, pitch 45) on the phone menu, `md:py-[10px]` (39 px)
+  from 820, as the prototype P:8606; «Çıxış» keeps 10px 12px. Measured equal at 390 (74 / 119 / 299 / 479) and 1280 for
+  all seven roles (gate «Holds»).
+- **AR-22** `AuthLayout.tsx`: at 390 the form column is content-tall (no `flex-1`) under the 84 px brand bar (logo
+  `h-10 md:h-9`): form 350 × 414 at 110 vs the prototype's 350 × 413 (P:8527, P:8532); 1280 unchanged. Same on the real
+  backend. «Parolu bərpa et» (same layout) measured by the gate; the set-password page `/parol-teyin-et` not measured
+  (not verified).

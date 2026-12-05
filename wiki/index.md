@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,7 +10,22 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-05): phase CF — shared [[ConfirmDialog]] frames as the prototype (audit F2-05): CF1a `068e5722`
+**Latest (2026-12-05): group AV — the 25 open «not verified» audit rows fixed and its group gate passed: AV1
+`05c1a191` (shell nav rows, login column, journal actions column, FW-21 dose header + no-recommendation box Q713,
+materials transfer card), AV2 `7e411618` (income Ziyan chip, other-income grid, channel segment, PHI entry Q715,
+due-late inputs, closed-season save Q711, farm change keeps links), AV3 `50b47b55` (fuel-stock «Təsvir», record detail
+without × via [[Modal]] `closeButton`, sale debt lines, kassa sizes, Maya colours), AV4 `c63a5ce7` (Ziyan machine
+price, lot payer, value card 360 Q712, lot card 85vh, closed load toast Q714), AVF `a8709ff6` (lot card 880 = audit
+F2-06, mock machine prices, payer by name); gate `docs/inventory/gates/av-group.md` round 1 pass (0 bug / 0 risk / 6
+nit).** Verify: vitest 5049, e2e 42 / 42; the push was running at ingest time (result not seen). AN-382 .. AN-384 /
+BR-153 .. BR-155 ([[API Needs]]); Q711 .. Q715 built on Default ([[Open Questions]]). Pages [[Finance]], [[Field Work]],
+[[Materials and Stock]], [[Auth and Shell]], [[Machinery]].
+NEXT: (1) AV follow-ups: the lot card head × the prototype lacks, the 390 lot SORT column 46 vs 31 (`task_plan.md`,
+`docs/inventory/drafts/avf-gate-nits.md`); (2) backlog rows 52 / 53 / 55 are blocked on owner answers (Q685 / Q678 /
+Q679 / Q688, Q611, Q703). Super Admin last by owner decision, not started. Owner answers still open: Q611, Q674 /
+Q684, Q676 .. Q683, Q685, Q688, Q701 .. Q715. Details in [[log]] 2026-12-05 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-05): phase CF — shared [[ConfirmDialog]] frames as the prototype (audit F2-05): CF1a `068e5722`
 (variants lot / shipment / card / lake / ziyan), CF1b `bef8ceea` (app-only confirms 400, Q709 a; Escape / outside-click
 rule Q710 a; focus return), CF1F `9fffd52f` (stale focus fallback, field confirms stay open); gate
 `docs/inventory/gates/cf1-confirm-frame.md` round 1 fail (1 risk), round 2 pass.** Pushed `eb944d9f..dadc3885`
@@ -18,11 +33,7 @@ rule Q710 a; focus return), CF1F `9fffd52f` (stale focus fallback, field confirm
 Then (2026-12-05) backlog row 50: the 26 «not verified» audit rows measured live (1 built AR-21, 25 open;
 `docs/inventory/drafts/av-not-verified-a.md`, `-b.md`); row 51: AU5 G-12 fixed `46920af4`, G-11 kept (farm store sync
 vs router transition); row 54 stale statuses `ac2adcab`.
-Group AV started 2026-12-05: question file `docs/questions/av.md` (Q711 .. Q715, built on Default), build brief
-`scripts/parity/av/BUILD-BRIEF.md`, slices AV1 (shell / login / field work / materials) .. AV4 (finance part II).
-NEXT: AV1 .. AV4 one after another, then one group gate, push, wiki ingest; then backlog rows 29, 52, 53, 55. Super
-Admin last by owner decision, not started. Owner answers still open: Q611, Q674 / Q684, Q676 .. Q683, Q685, Q688,
-Q701 .. Q715.
+Group AV started 2026-12-05 (done, see «Latest» above).
 
 **Earlier (2026-12-04): group AM (audit rows the mock can carry + Texnika leftovers) built, group gate passed — AM1
 `f69fa28d`, AM2 `dbcc72d0`, AM3 `3567fdd6`, AM4 `7d8e9e9e`, AM5 `db8560f7`; gate `docs/inventory/gates/am-group.md`
