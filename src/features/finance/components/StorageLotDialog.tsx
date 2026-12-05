@@ -59,6 +59,8 @@ export function StorageLotDialog({
       variant="list"
       // P:4339 `max-height:85vh` (audit F2-12).
       maxHeight="85vh"
+      // The prototype head is the tile, the title and the status chip (P:4342-4345, slice AVG); the footer «Bağla» closes.
+      closeButton={false}
       icon={
         <span className="flex size-[38px] flex-none items-center justify-center rounded-callout bg-info-tint">
           <Archive aria-hidden className="size-[18px] text-info" />
@@ -232,44 +234,39 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
         <div className="mb-[7px] text-[11px] font-bold tracking-[.03em] text-subtle">
           {t('finance.lots.sortsTitle')}
         </div>
+        {/* No min width (P:4352-4370): at 390 the SORT column shrinks to its own text and the columns scroll sideways. */}
         <div className="overflow-x-auto">
-          <div className="min-w-[420px]">
-            <div className="flex gap-[10px] border-b border-border pt-0.5 pb-[5px]">
-              <span className={cn('flex-1 text-muted', HEAD)}>{t('finance.lots.colSort')}</span>
-              <span className={cn(SORT_COL, 'text-muted', HEAD)}>
-                {t('finance.lots.colInitialUp')}
+          <div className="flex gap-[10px] border-b border-border pt-0.5 pb-[5px]">
+            <span className={cn('flex-1 text-muted', HEAD)}>{t('finance.lots.colSort')}</span>
+            <span className={cn(SORT_COL, 'text-muted', HEAD)}>
+              {t('finance.lots.colInitialUp')}
+            </span>
+            <span className={cn(SORT_COL, 'text-muted', HEAD)}>{t('finance.lots.colSold')}</span>
+            <span className={cn(SORT_COL, 'text-muted', HEAD)}>{t('finance.lots.colLeftUp')}</span>
+            <span className={cn('w-[76px] flex-none text-end text-muted', HEAD)}>
+              {t('finance.shipments.card.colPerKg')}
+            </span>
+          </div>
+          {lot.varietyRows.map((variety, index) => (
+            <div
+              key={`${variety.varietyName}-${String(index)}`}
+              className="flex gap-[10px] border-b border-divider py-1.5 tnum"
+            >
+              <span className="flex-1 text-compact font-bold text-ink">{variety.varietyName}</span>
+              <span className={cn(SORT_COL, 'text-compact text-ink-3')}>
+                {formatKg(variety.quantityGram)}
               </span>
-              <span className={cn(SORT_COL, 'text-muted', HEAD)}>{t('finance.lots.colSold')}</span>
-              <span className={cn(SORT_COL, 'text-muted', HEAD)}>
-                {t('finance.lots.colLeftUp')}
+              <span className={cn(SORT_COL, 'text-compact text-ink-3')}>
+                {formatKg(variety.soldGram)}
               </span>
-              <span className={cn('w-[76px] flex-none text-end text-muted', HEAD)}>
-                {t('finance.shipments.card.colPerKg')}
+              <span className={cn(SORT_COL, 'text-compact font-bold text-ink')}>
+                {formatKg(Math.max(0, variety.remainingGram))}
+              </span>
+              <span className="w-[76px] flex-none text-end text-label text-ink-3">
+                {perKgText(variety.costPerKgE4)}
               </span>
             </div>
-            {lot.varietyRows.map((variety, index) => (
-              <div
-                key={`${variety.varietyName}-${String(index)}`}
-                className="flex gap-[10px] border-b border-divider py-1.5 tnum"
-              >
-                <span className="flex-1 text-compact font-bold text-ink">
-                  {variety.varietyName}
-                </span>
-                <span className={cn(SORT_COL, 'text-compact text-ink-3')}>
-                  {formatKg(variety.quantityGram)}
-                </span>
-                <span className={cn(SORT_COL, 'text-compact text-ink-3')}>
-                  {formatKg(variety.soldGram)}
-                </span>
-                <span className={cn(SORT_COL, 'text-compact font-bold text-ink')}>
-                  {formatKg(Math.max(0, variety.remainingGram))}
-                </span>
-                <span className="w-[76px] flex-none text-end text-label text-ink-3">
-                  {perKgText(variety.costPerKgE4)}
-                </span>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
       <div className="rounded-callout border border-info-border bg-info-tint px-[13px] py-[11px]">
