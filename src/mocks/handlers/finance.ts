@@ -5485,6 +5485,10 @@ function detailOf(request: Request, id: string) {
     destination: event?.isExport && event.dest ? event.dest : null,
     // BR-98: the record takes its party once (owner Q631 a, Q639 a).
     partyFix: takesParty(event),
+    // AN-384 / BR-155: the expense a fuel purchase wrote (`ev-fuel-{move}`, fuel.ts), not a hand-written Yanacaq one.
+    fuelStock: db.fuelMoves.some(
+      (move) => move.kind === 'PURCHASE' && `ev-fuel-${move.id}` === row.id,
+    ),
     // «Lotdan götürülüb» (P:12782, AN-111): the lots the sale took.
     lotTakes: (event?.lotTake ?? []).map((take) => ({
       docNo: db.storageLots.find((lot) => lot.id === take.lotId)?.docNo ?? '',

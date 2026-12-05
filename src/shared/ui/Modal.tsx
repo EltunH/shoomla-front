@@ -123,6 +123,8 @@ type ModalProps = {
   overlay?: 'agri' | 'import';
   /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
   dismissible?: boolean;
+  /** false: no × in the head of a form / list card (the finance record detail, P:3445); Escape and the footer close. */
+  closeButton?: boolean;
   /**
    * The Tara detail cards (P:6383-6447): no card padding; header 18px 22px 12px, body 8px 22px 14px, footer 12px 22px
    * 16px, each strip with its own divider (gate B11c G-5).
@@ -158,6 +160,7 @@ export function Modal({
   overlay,
   maxHeight,
   dismissible = true,
+  closeButton = true,
   sections = false,
   focusField = true,
   onCloseAutoFocus,
@@ -301,7 +304,7 @@ export function Modal({
                 )}
               </div>
               {headerAction}
-              {!isConfirm && !isCard && (
+              {!isConfirm && !isCard && closeButton && (
                 <Dialog.Close
                   aria-label={t('common.actions.close')}
                   className="flex size-7 shrink-0 items-center justify-center rounded-[7px] text-subtle hover:brightness-[0.955]"

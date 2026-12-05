@@ -872,7 +872,10 @@ export function useSalaryPreviewQuery(body: SalaryPreviewRequest, enabled: boole
 export function useExpenseDetailQuery(id: string, farmId: string | null) {
   const { names, farmName } = useRecordNames(farmId);
   const select = useCallback(
-    (raw: ExpenseDetailRaw) => recordDetail(raw, names, farmName(raw.farmId)),
+    (raw: ExpenseDetailRaw) => ({
+      ...recordDetail(raw, names, farmName(raw.farmId)),
+      fuelStock: raw.fuelStock === true,
+    }),
     [names, farmName],
   );
   return useQuery({

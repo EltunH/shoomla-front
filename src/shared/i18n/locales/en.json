@@ -5341,6 +5341,8 @@
       "state": "Status",
       "machine": "Machine",
       "machineValue": "{{name}} — the cost goes to «Repair / service» on the machine card",
+      "scope": "Description",
+      "fuelStockScope": "Fuel stock receipt (YN) — reaches the cost price when it is USED (R-46)",
       "note": "Note",
       "assigned": "Ordered by",
       "paidBy": "Paid by",

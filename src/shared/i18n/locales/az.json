@@ -5341,6 +5341,8 @@
       "state": "Status",
       "machine": "Texnika",
       "machineValue": "{{name}} — xərci Texnika kartındakı «Təmir/baxım» cəminə düşür",
+      "scope": "Təsvir",
+      "fuelStockScope": "Yanacaq anbarına mədaxil (YN) — maya SƏRF olunanda düşür (R-46)",
       "note": "Qeyd",
       "assigned": "Tapşırıq verən",
       "paidBy": "Ödəyən",

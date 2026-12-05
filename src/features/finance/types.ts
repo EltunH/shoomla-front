@@ -723,4 +723,6 @@ export type ExpenseDetail = {
   updatedAt: string | null;
   /** The record takes its party once (BR-98, owner Q631 a, Q639 a). */
   partyFix: boolean;
+  /** A fuel purchase's expense (AN-384): set by the detail query's `select`; absent = no. */
+  fuelStock?: boolean;
 };

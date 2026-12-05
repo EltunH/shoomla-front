@@ -430,7 +430,12 @@ export function CashOperationDrawer({
               {(control) => (
                 <div>
                   {farmSelect(control, other, setOther, activeFarmId)}
-                  <p className={SUB}>{other ? balanceLine(other) : '—'}</p>
+                  {/* Before a pick the prototype prints «— · qalıq 0 ₼» (P:6095, audit M-20). */}
+                  <p className={SUB}>
+                    {other
+                      ? balanceLine(other)
+                      : t('finance.cashOp.balanceOf', { farm: '—', amount: formatMoney(0) })}
+                  </p>
                 </div>
               )}
             </Field>

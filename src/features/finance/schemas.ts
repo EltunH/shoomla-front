@@ -1666,6 +1666,11 @@ export const expenseDetailSchema = finEventSchema.extend({
    * takes its party once, `PATCH /v1/finance/events/{id}/party`. Absent = no.
    */
   partyFix: z.boolean().optional(),
+  /**
+   * NOT IN BACKEND YET (AN-384, BR-155, audit M-12): the expense a fuel purchase wrote (`POST /v1/fuel-moves/purchases`),
+   * the stock that reaches the maya when it is used (R-46, P:16057). Absent = no «Təsvir» line.
+   */
+  fuelStock: z.boolean().nullable().optional(),
 });
 
 /**

@@ -208,13 +208,14 @@ export function MayaExplain({
         )}
       </div>
 
+      {/* The filters write #0f172a (P:1688-1691, audit Y-12): `text-ink` over the shared control's `text-ink-2`. */}
       <div className="mb-3 flex flex-wrap gap-2">
         {seasons.length > 1 && (
           <Select
             value={season?.seasonId ?? ''}
             onChange={(event) => onSeason(event.target.value)}
             aria-label={t('finance.maya.explain.season')}
-            className={cn(FILTER_CONTROL, 'w-0 min-w-[150px] flex-1')}
+            className={cn(FILTER_CONTROL, 'w-0 min-w-[150px] flex-1 text-ink')}
           >
             {seasons.map((item) => (
               <option key={item.seasonId} value={item.seasonId}>
@@ -227,7 +228,7 @@ export function MayaExplain({
           value={filters.parcelId}
           onChange={(event) => onFilters({ ...filters, parcelId: event.target.value })}
           aria-label={t('finance.maya.explain.allParcels', terms)}
-          className={cn(FILTER_CONTROL, 'w-0 min-w-[170px] flex-1')}
+          className={cn(FILTER_CONTROL, 'w-0 min-w-[170px] flex-1 text-ink')}
         >
           <option value="">{t('finance.maya.explain.allParcels', terms)}</option>
           {parcelOptions.map((parcel) => (
@@ -244,7 +245,11 @@ export function MayaExplain({
             placeholder={t('finance.maya.explain.varietySearch')}
             emptyText={t('finance.maya.explain.noMatch')}
             aria-label={t('finance.maya.explain.allVarieties')}
-            inputClassName={cn(FILTER_CONTROL, 'w-full', !filters.varietyId && 'pe-[10px]!')}
+            inputClassName={cn(
+              FILTER_CONTROL,
+              'w-full text-ink',
+              !filters.varietyId && 'pe-[10px]!',
+            )}
           />
         </div>
         <Select
@@ -254,7 +259,7 @@ export function MayaExplain({
             onFilters({ ...filters, type: TYPE_FILTERS.find((type) => type === value) ?? '' });
           }}
           aria-label={t('finance.maya.explain.allTypes')}
-          className={cn(FILTER_CONTROL, 'w-0 min-w-[150px] flex-1')}
+          className={cn(FILTER_CONTROL, 'w-0 min-w-[150px] flex-1 text-ink')}
         >
           <option value="">{t('finance.maya.explain.allTypes')}</option>
           {TYPE_FILTERS.map((type) => (
@@ -268,7 +273,7 @@ export function MayaExplain({
           onChange={(event) => onFilters({ ...filters, q: event.target.value })}
           placeholder={t('finance.maya.explain.search')}
           aria-label={t('finance.maya.explain.search')}
-          className={cn(FILTER_CONTROL, 'w-0 min-w-[180px] flex-[2]')}
+          className={cn(FILTER_CONTROL, 'w-0 min-w-[180px] flex-[2] text-ink')}
         />
         {isFiltered && (
           <button

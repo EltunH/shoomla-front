@@ -286,6 +286,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       onOpenChange={(isOpen) => !isOpen && !inFlight.pending && onClose()}
       width="movement"
       grows
+      // 22px at the sides below 960 px (P:3262, audit M-23).
+      className="max-lg:px-[22px]"
       variant="confirm"
       title={
         t(isOut ? 'finance.payment.titleOut' : 'finance.payment.titleIn', {

@@ -102,7 +102,8 @@ export function MovementDialog({
         </span>
       }
       footer={
-        <Button variant="secondary" onClick={onClose}>
+        // P:3409: 13.5px with 9px 18px (audit M-22).
+        <Button variant="secondary" className="px-[18px] py-[9px] text-[13.5px]" onClick={onClose}>
           {t('common.actions.close')}
         </Button>
       }

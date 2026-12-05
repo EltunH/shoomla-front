@@ -46,6 +46,8 @@ export function ExpenseDetailDialog({
       // Five or more children in the prototype card (title, lines, buttons + two blocks): 880px from 960px up.
       grows={data !== undefined && blockCount(data) >= 2}
       variant="list"
+      // The prototype head is the tile and the title only (P:3445, audit M-14); the footer «Bağla» closes.
+      closeButton={false}
       icon={
         <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-caution-tint">
           <Receipt aria-hidden className="size-[18px] text-caution" />
@@ -71,8 +73,10 @@ export function ExpenseDetailDialog({
   );
 }
 
+/** An expense / capex debt or a credit purchase; a sale's collection takes no FIFO lines (P:16044 `fdAlloc`, M-15). */
 const isDebtOf = (data: ExpenseDetail) =>
-  data.state === 'OWED' || data.state === 'PARTIAL' || data.state === 'SETTLED';
+  data.kind !== 'INCOME' &&
+  (data.state === 'OWED' || data.state === 'PARTIAL' || data.state === 'SETTLED');
 
 /**
  * The blocks `DetailBody` shows under the lines (P:3454-3510): the date fix box or the no-edit note, the crew, the load
@@ -84,7 +88,7 @@ const blockCount = (data: ExpenseDetail) =>
     true,
     data.workers.length > 0,
     data.isShipment,
-    data.payments.length > 0 || Boolean(data.generalPaid),
+    data.payments.length > 0 || (isDebtOf(data) && Boolean(data.generalPaid)),
     isDebtOf(data),
   ].filter(Boolean).length;
 
@@ -105,6 +109,10 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
     [t('finance.expenseDetail.amount'), formatMoney(data.amount)],
     [t('finance.expenseDetail.state'), stateText(data, t)],
   ];
+  // A fuel purchase's expense (P:16057, AN-384): the stock note; the backend's flag, none on the real backend yet.
+  if (data.fuelStock) {
+    lines.push([t('finance.expenseDetail.scope'), t('finance.expenseDetail.fuelStockScope')]);
+  }
   if (data.machineName) {
     lines.push([
       t('finance.expenseDetail.machine'),
@@ -193,7 +201,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
         </div>
       )}
       {data.isShipment && <ShipmentCard detail={data} />}
-      {(data.payments.length > 0 || Boolean(data.generalPaid)) && (
+      {(data.payments.length > 0 || (isDebt && Boolean(data.generalPaid))) && (
         <div className={BLOCK}>
           <div className={BLOCK_TITLE}>{t('finance.expenseDetail.paymentsTitle')}</div>
           {data.payments.map((payment) => (
@@ -215,7 +223,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
                 .join(' · ')}
             </div>
           ))}
-          {data.generalPaid !== null && data.generalPaid > 0 && (
+          {isDebt && data.generalPaid !== null && data.generalPaid > 0 && (
             <div className="py-[3px] text-label text-ink-2 tnum">
               {t('finance.expenseDetail.generalLine', { amount: formatMoney(data.generalPaid) })}
             </div>

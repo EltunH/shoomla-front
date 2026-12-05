@@ -127,6 +127,8 @@ export function VoidExpenseDialog({
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width="narrow"
       grows
+      // 22px at the sides below 960 px (P:3995, audit M-23).
+      className="max-lg:px-[22px]"
       variant="confirm"
       title={t('finance.voidPayment.title')}
       icon={

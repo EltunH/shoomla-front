@@ -298,9 +298,10 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
             {canSee(access, 'plantings') && (
               <Link
                 to={MODULE_PATHS.plantings}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-[7px] text-label font-semibold text-ink-2 hover:bg-canvas"
+                // P:1577: 11.5px / 700, padding 7px 11px (audit Y-11).
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-[11px] py-[7px] text-[11.5px] font-bold text-ink-2 hover:bg-canvas"
               >
-                <CalendarRange aria-hidden className="size-[13px]" />
+                <CalendarRange aria-hidden className="size-3.5 text-brand-600" />
                 {t('finance.maya.manageSeasons')}
               </Link>
             )}
