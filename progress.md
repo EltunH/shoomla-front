@@ -403,6 +403,11 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     D-11, D-12, D-16, D-17; expense D-14, D-15; records M-12, M-14, M-15, M-20, M-22, M-23; cost Y-11, Y-12; part II
     F2-04, F2-08, F2-11, F2-12, F2-16); first the group question file `docs/questions/av.md` (D-14, F2-11, FW-21, F2-16
     scope), then slices. App bundle 803.7 / 803.7 KB: first code slice needs a `chore(budget)` raise.
+    Session 2026-12-05 (never-stop mode): AV-Q done, `docs/questions/av.md` Q711 .. Q715 (defaults D-14 a prototype
+    Save + toast, F2-11 a keep button, FW-21 a turn on now + BR, F2-16 b farm-scoped, D-16 a nullable fields + BR),
+    index in `MORNING_QUESTIONS.md`. Build brief `scripts/parity/av/BUILD-BRIEF.md`, slices AV1 (AR-20, AR-22, FW-18,
+    FW-21, M-13), AV2 (F-10, D-11, D-12, D-16, D-17, D-14, D-15), AV3 (M-12, M-14, M-15, M-20, M-22, M-23, Y-11,
+    Y-12), AV4 (F2-04, F2-08, F2-11, F2-12, F2-16). Servers started (5173, 5180, 8090, API 5000). AV1 builder running.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes

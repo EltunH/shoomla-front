@@ -18,9 +18,11 @@ rule Q710 a; focus return), CF1F `9fffd52f` (stale focus fallback, field confirm
 Then (2026-12-05) backlog row 50: the 26 «not verified» audit rows measured live (1 built AR-21, 25 open;
 `docs/inventory/drafts/av-not-verified-a.md`, `-b.md`); row 51: AU5 G-12 fixed `46920af4`, G-11 kept (farm store sync
 vs router transition); row 54 stale statuses `ac2adcab`.
-NEXT: group AV, fix the 25 open rows in slices; question file `docs/questions/av.md` first (D-14, F2-11, FW-21 / Q34,
-F2-16 scope); the first code slice needs a `chore(budget)` raise (app 803.7 / 803.7 KB). Super Admin last by owner decision, not started. Owner answers still open: Q688 / Q701,
-Q678 / Q679 / Q685, Q702 / Q703, Q704 .. Q710.
+Group AV started 2026-12-05: question file `docs/questions/av.md` (Q711 .. Q715, built on Default), build brief
+`scripts/parity/av/BUILD-BRIEF.md`, slices AV1 (shell / login / field work / materials) .. AV4 (finance part II).
+NEXT: AV1 .. AV4 one after another, then one group gate, push, wiki ingest; then backlog rows 29, 52, 53, 55. Super
+Admin last by owner decision, not started. Owner answers still open: Q611, Q674 / Q684, Q676 .. Q683, Q685, Q688,
+Q701 .. Q715.
 
 **Earlier (2026-12-04): group AM (audit rows the mock can carry + Texnika leftovers) built, group gate passed — AM1
 `f69fa28d`, AM2 `dbcc72d0`, AM3 `3567fdd6`, AM4 `7d8e9e9e`, AM5 `db8560f7`; gate `docs/inventory/gates/am-group.md`
