@@ -1159,7 +1159,11 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
 - AV slices (group run order): shell / login AR-20, AR-22; field work FW-18, FW-21; materials M-13; finance income
   F-10, D-11, D-12, D-16, D-17; expense D-14, D-15; records M-12, M-14, M-15, M-20, M-22, M-23; cost Y-11, Y-12; part
   II F2-04, F2-08, F2-11, F2-12, F2-16. One group gate. First code slice: `chore(budget)` raise (app 803.7 / 803.7 KB).
-  Status: pending
+  Status: complete 2026-12-05 (AV1 `05c1a191`, AV2 `7e411618`, AV3 `50b47b55`, AV4 `c63a5ce7`; gate
+  `docs/inventory/gates/av-group.md` round 1 pass 0 bug / 0 risk / 6 nit; AVF `a8709ff6` fixed G-1 (F2-06 lot card
+  880), G-3, G-6; new AN-382 .. AN-384 / BR-153 .. BR-155)
+- AV follow-ups (found by AVF, not audit rows of AV): lot card head has a 28 px × the prototype card lacks (map
+  `Finance Lots Logic.md:84-85`); 390 lot SORT column 46 vs 31 px. Status: pending
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 

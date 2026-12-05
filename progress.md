@@ -427,6 +427,17 @@ line, G-2 card frame, G-4 writer-true mock journal `src/mocks/journal.ts`); full
     in finance.test (6 red first); full vitest 5044 + 2 fails (the 22px assertion added mid-run, green now; `ag6`
     T1c green alone 13 / 13, load). Leftovers for the gate: lot card 700 vs 880 at 1280, value card +8 px. e2e by hand
     42 / 42 (`scripts/parity/av/out/e2e-pre-gate.txt`). AV gate round 1 (worker-medium) running.
+    AV gate round 1 (16:38-17:07, ~29 min, worker-medium): PASS, 0 bug / 0 risk / 6 nit (`docs/inventory/gates/av-group.md`,
+    committed with the inventory status lines). G-1 lot card 700 vs 880 = open audit F2-06 (A4-open wrongly said built),
+    G-3 mock 1-qəpik machine prices, G-6 payer prefill by id only -> fix slice AVF (worker-deep) running; G-2 shared
+    confirm padding, G-4 red-evidence gaps, G-5 resting x kept. Gate trial: medium round 1 found no bug / risk here.
+    AVF built `a8709ff6` code, `2540ae48` docs: lot card `grows` 880 at 1280 (= prototype, 390 equal), mock machines get
+    real prices (backend `buy_price` NOT NULL, so not null; owner-data prices where they exist), payer prefill by id
+    then name; 3 tests red first; full vitest 331 / 5049. Follow-ups in task_plan (lot card ×, 390 SORT column). Push
+    of group AV running (`scripts/parity/av/out/push-av.txt`).
+    **Group AV CLOSED and pushed** `889a19a3..2540ae48` (pre-push vitest 331 / 5049, e2e 42 / 42). Wiki ingest
+    `708b8214`. NEXT: AV follow-ups (lot card ×, 390 SORT column; `task_plan.md` Phase AV); backlog rows 52 / 53 / 55
+    blocked on owner answers. Super Admin last.
     Self-log for harness-tune (end of night): subagents broke the no-heredoc / no-stdin rule about 6 times tonight (empty
     heredocs, `python -`, `<<<`, `node -e ""`), each a no-op; one hung 120 s. Wiki ingest `90ad175b` (new `wiki/modules/Audit.md`). LGF brief
     `scripts/parity/lg/LGF-BRIEF.md`. Backend document 2: frame + Part L Audit `d2e36cbb`, review fixes
