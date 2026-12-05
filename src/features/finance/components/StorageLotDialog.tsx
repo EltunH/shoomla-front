@@ -54,6 +54,8 @@ export function StorageLotDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       width="record"
+      // P:4339 inline 700 widened to min(880px, 92vw) from 960 px by the ≥ 5-children rule (P:56-59, audit F2-06).
+      grows
       variant="list"
       // P:4339 `max-height:85vh` (audit F2-12).
       maxHeight="85vh"

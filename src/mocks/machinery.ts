@@ -107,13 +107,16 @@ export type MachineRecord = {
 };
 
 const card = (
-  record: Pick<MachineRecord, 'id' | 'farmId' | 'name' | 'class' | 'typeId' | 'typeName'> &
+  // Every card names its price: the backend has none without one (`buy_price` NOT NULL, `@Min(1)`; gate AV G-3).
+  record: Pick<
+    MachineRecord,
+    'id' | 'farmId' | 'name' | 'class' | 'typeId' | 'typeName' | 'buyPrice'
+  > &
     Partial<MachineRecord>,
 ): MachineRecord => ({
   driverId: null,
   model: null,
   buyYear: null,
-  buyPrice: 1,
   lifeYears: 10,
   baseHoursMilli: 0,
   nextServiceMilli: null,
@@ -178,6 +181,8 @@ function seedMachines(): MachineRecord[] {
       class: 'SELF_PROPELLED',
       typeId: 'mt-f1-TRACTOR',
       typeName: 'Traktor',
+      // (mock) «dwadwwq»'s price in the owner data (Ziyan option «… · alış 12 500 ₼», avf-proto-1280.txt).
+      buyPrice: 1_250_000,
     }),
     // (mock) one tractor on the second orchard (golden M1, PM:374), driven by a monthly-paid driver.
     card({
@@ -200,6 +205,8 @@ function seedMachines(): MachineRecord[] {
       class: 'SELF_PROPELLED',
       typeId: 'mt-f4-TRACTOR',
       typeName: 'Traktor',
+      // (mock) the owner data's QA-Traktor «5 000 ₼» (its register audit line).
+      buyPrice: 500_000,
       baseHoursMilli: 106_000,
       nextServiceMilli: 105_000,
     }),
@@ -223,6 +230,8 @@ function seedMachines(): MachineRecord[] {
       class: 'IMPLEMENT',
       typeId: 'mt-f4-PLOUGH',
       typeName: 'Kotan',
+      // (mock) no owner-data counterpart.
+      buyPrice: 350_000,
     }),
     // (mock) «Böyük Bağ»: one of each class, so «Bütün bağlar» of teskilat@ reads two orchards.
     card({
@@ -232,6 +241,8 @@ function seedMachines(): MachineRecord[] {
       class: 'SELF_PROPELLED',
       typeId: 'mt-f5-TRACTOR',
       typeName: 'Traktor',
+      // (mock) no owner-data counterpart.
+      buyPrice: 8_500_000,
       baseHoursMilli: 540_000,
       nextServiceMilli: 600_000,
     }),
@@ -243,6 +254,8 @@ function seedMachines(): MachineRecord[] {
       typeId: 'mt-f5-TRAILER',
       typeName: 'Qoşqu',
       model: 't-722',
+      // (mock) the owner data's «Test aqreqati — Qoşqu t-722 · alış 14 000 ₼».
+      buyPrice: 1_400_000,
     }),
   ];
 }
