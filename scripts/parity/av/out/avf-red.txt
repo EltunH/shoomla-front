@@ -1,0 +1,226 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/avfGateNits.test.tsx (3 tests | 3 failed) 6947ms
+   × AVF-1 (F2-06): the lot card widens to min(880px, 92vw) from 960 px and keeps 700 below (P:56-59) 645ms
+   × AVF-2 (G-3): every seed machine has a purchase price; the Ziyan options never read «0,01 ₼» 7ms
+   × AVF-3 (G-6): «Ödəyən» falls back to the option named as the signed-in user (P:12322) 6290ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/avfGateNits.test.tsx > AVF-1 (F2-06): the lot card widens to min(880px, 92vw) from 960 px and keeps 700 below (P:56-59)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)] max-w-[700px]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)] max-w-[700px][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[85vh] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[700px][39m
+ ❯ src/test/avfGateNits.test.tsx:23:16
+     21|   );
+     22|   const card = await screen.findByRole('dialog', { name: /^LT-001 · / …
+     23|   expect(card).toHaveClass('lg:w-[min(880px,92vw)]', 'lg:max-w-[min(88…
+       |                ^
+     24| });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/test/avfGateNits.test.tsx > AVF-2 (G-3): every seed machine has a purchase price; the Ziyan options never read «0,01 ₼»
+AssertionError: expected [ 'mc-f1-mtz80', 'mc-f4-deere', …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "mc-f1-mtz80",
++   "mc-f4-deere",
++   "mc-f4-plough",
++   "mc-f5-mtz1221",
++   "mc-f5-trailer",
++ ]
+
+ ❯ src/test/avfGateNits.test.tsx:27:93
+     25|
+     26| test('AVF-2 (G-3): every seed machine has a purchase price; the Ziyan …
+     27|   expect(MACHINES.filter((machine) => machine.buyPrice < 100).map((mac…
+       |                                                                                             ^
+     28|     [],
+     29|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/test/avfGateNits.test.tsx > AVF-3 (G-6): «Ödəyən» falls back to the option named as the signed-in user (P:12322)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveValue([22m[32mElçin Şəfa[39m[2m)[22m
+
+Expected the element to have value:
+[32m  Elçin Şəfa[39m
+Received:
+[31m[39m
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_9_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[3...
+ ❯ src/test/avfGateNits.test.tsx:64:37
+     62|     name: new RegExp(`^${t('finance.lotForm.paidBy')}`),
+     63|   });
+     64|   await waitFor(() => expect(payer).toHaveValue('Elçin Şəfa'));
+       |                                     ^
+     65| });
+     66|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  17:12:42
+   Duration  12.51s (tests 56%, setup 19%, environment 13%, transform 11%, import 1%)
+

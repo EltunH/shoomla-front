@@ -1,0 +1,6 @@
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-BwbsvfrN.js 239.8/245 KB, app 804.7/804.8 KB, mock 344.4/344.4 KB (gzip)
+bundle exit 0
