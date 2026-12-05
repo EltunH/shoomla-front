@@ -70,7 +70,10 @@ Mənbə: audit FW-21; ölçmə `av-not-verified-a.md` FW-21, canlı `a-FW-21.txt
 - b) Backend göndərənə qədər gözlə.
 - Tövsiyəm: a. Q34-ün şərti yerinə yetib; «əvvəl frontend məntiqi» qaydasına görə backend-in olmaması gözləmə səbəbi deyil.
 - Default: a
-- Built: (AV sahə işləri slice-ında doldurulacaq)
+- Built: a (AV1, 2026-12-05): mock `agronomyOf` dərmanlama / çiləmə növlü, tövsiyəyə bağlı olmayan işə
+  `NO_RECOMMENDATION` göndərir; app qutunu və səbəbi pəncərə açılan kimi göstərir, səbəbsiz saxlamır, səbəb qeydə
+  yazılır; «hədd ±{pct}%» doza qutusu görünəndə həmişə (preview-un rəqəmi, yoxdursa bağın `dosePct`-i). Real backend:
+  AN-382, BR-153.
 
 Cavab:
 

@@ -26,7 +26,8 @@ export const step = async (tag, fn) => {
 };
 export function save(id) {
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, `a-${id}.txt`), `${lines.join('\n')}\n`);
+  // AV_OUT names a build run's file (e.g. `av1-before`), so the part A measurement files stay as measured.
+  writeFileSync(join(OUT, `${process.env.AV_OUT ?? 'a'}-${id}.txt`), `${lines.join('\n')}\n`);
 }
 
 /** In-page: box + computed style of an element. */

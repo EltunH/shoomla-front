@@ -1716,6 +1716,21 @@ back is equal again). The list `q` decides on its own whether an old name matche
 - Owner decision: none (the prototype and the audit answer F-7 decide); rule 2026-11-30, front logic first.
 - Source: `docs/inventory/drafts/am3-old-name.md` AM3-2 .. AM3-9; AN-381.
 
+### BR-153 Spray without an agronomist recommendation
+
+Completing a spraying work entry (a spraying task, not an observation) that no agronomist recommendation is linked to
+shows an amber box «Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi
+dedi) — qeydə mane olmur.» with a reason field (trimmed ≥ 3), from the moment the dialog opens (P:14917, P:4857-4862,
+P:15094-15103). It is a reason, never a block: with the reason the entry is written and keeps it (`agNoRec {reason}`),
+and the entry detail shows it. The complete-preview answers `agronomy {kind: 'NO_RECOMMENDATION', recommendationNo: null,
+missing: [], extra: []}` for such an entry (the same `agronomy` object the recommendation diff uses, AN-75); the complete
+needs `agronomyReason` then (422 `agronomyReason` without it) and stores it on the entry's `agronomy`. A completion with
+no material at all takes the no-material reason instead (owner Q38 b). Today the backend has no complete-preview (BR-08)
+and no `agronomyReason`, so the box never shows on the real backend.
+
+- Owner decision: Q713 a (`docs/questions/av.md`; Q34's condition «with the agronomy module» is met).
+- Source: `docs/inventory/drafts/av1-shell-fieldwork.md` FW-21; AN-382; with AN-75, BR-08.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1882,3 +1897,4 @@ them without the backend.
 | BR-150 | Void cash check before the save                 | M-18 audit answer                  |
 | BR-151 | Season of a Maya carry line                     | Q708 a                             |
 | BR-152 | Names a finance record was written with         | F-7 audit answer                   |
+| BR-153 | Spray without an agronomist recommendation      | Q713 a                             |

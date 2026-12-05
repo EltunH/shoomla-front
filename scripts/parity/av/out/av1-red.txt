@@ -1,0 +1,1122 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/av1ShellFieldWork.test.tsx (8 tests | 8 failed) 20580ms
+   ❯ AR-20 nav rows (P:8606) (1)
+     × a module row is 12px tall-padded on the phone and 10px from 820 px; «Çıxış» keeps 10px 313ms
+   ❯ AR-22 login column (P:8527, P:8532, P:90-93) (1)
+     × the form column takes its content height on the phone; the brand bar logo is 40px there 48ms
+   ❯ FW-18 journal actions column (P:63) (1)
+     × the «Əməliyyat» column is pinned only from 820 px 477ms
+   ❯ FW-21 dose header and the no-recommendation box (P:14917, P:15094-15103, owner Q713 a) (4)
+     × a spray with no recommendation shows «hədd ±20%» and the box at open, before any quantity 6534ms
+     × the header is the farm’s dose limit while the preview has no dose 6332ms
+     × a spray linked to its recommendation has no no-recommendation box 6515ms
+     × the completion needs the reason and keeps it on the entry 187ms
+   ❯ M-13 transfer card (P:6478, P:6501-6505) (1)
+     × the phone side padding is 22px and the quantity hint keeps the normal line height 167ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > AR-20 nav rows (P:8606) > a module row is 12px tall-padded on the phone and 10px from 820 px; «Çıxış» keeps 10px
+AssertionError: expected [ 'mb-0.5', 'flex', …(10) ] to deeply equal { Object (sample, inverse, ...) }
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   "py-3",
++ [
++   "mb-0.5",
++   "flex",
++   "items-center",
++   "gap-3",
++   "rounded-control",
++   "px-3",
++   "py-[10px]",
++   "text-control",
+    "md:py-[10px]",
++   "bg-brand-50",
++   "font-semibold",
++   "text-brand-700",
+  ]
+
+ ❯ src/test/av1ShellFieldWork.test.tsx:44:28
+     42|     const nav = (await screen.findAllByRole('navigation', { name: t('s…
+     43|     const row = within(nav).getByRole('link', { name: t('shell.nav.das…
+     44|     expect(classesOf(row)).toEqual(expect.arrayContaining(['py-3', 'md…
+       |                            ^
+     45|     expect(classesOf(row)).not.toContain('py-[10px]');
+     46|     const logout = screen.getAllByRole('button', { name: t('auth.logou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > AR-22 login column (P:8527, P:8532, P:90-93) > the form column takes its content height on the phone; the brand bar logo is 40px there
+AssertionError: expected [ 'flex', 'flex-1', 'flex-col', …(6) ] to not include 'flex-1'
+ ❯ src/test/av1ShellFieldWork.test.tsx:55:53
+     53|     renderApp(ROUTES.login);
+     54|     await screen.findByRole('heading', { name: t('auth.loginTitle') });
+     55|     expect(classesOf(screen.getByRole('main'))).not.toContain('flex-1'…
+       |                                                     ^
+     56|     expect(classesOf(screen.getAllByRole('img', { name: 'Shoomla' })[0…
+     57|       expect.arrayContaining(['h-10', 'md:h-9']),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > FW-18 journal actions column (P:63) > the «Əməliyyat» column is pinned only from 820 px
+AssertionError: expected [ 'px-2', 'py-[9px]', …(12) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   "md:sticky",
+-   "md:end-0",
++ [
++   "px-2",
++   "py-[9px]",
++   "text-caption",
++   "font-bold",
++   "tracking-[0.06em]",
++   "whitespace-nowrap",
++   "text-subtle",
++   "uppercase",
++   "sticky",
++   "end-0",
++   "w-[184px]",
++   "bg-canvas",
++   "pe-4",
++   "text-end",
+  ]
+
+ ❯ src/test/av1ShellFieldWork.test.tsx:68:34
+     66|     const cell = rowOf('Sİ-014').lastElementChild!;
+     67|     for (const element of [head, cell]) {
+     68|       expect(classesOf(element)).toEqual(expect.arrayContaining(['md:s…
+       |                                  ^
+     69|       expect(classesOf(element)).not.toContain('sticky');
+     70|       expect(classesOf(element)).not.toContain('end-0');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > FW-21 dose header and the no-recommendation box (P:14917, P:15094-15103, owner Q713 a) > a spray with no recommendation shows «hədd ±20%» and the box at open, before any quantity
+TestingLibraryElementError: Unable to find an element with the text: Bu dərmanlama aqronom tövsiyəsi olmadan aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_n_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_m_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_l_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-check size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 14 2 2 4-4"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_m_"[39m
+      [36m>[39m
+        [0mİşi tamamla — axşam faktı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-muted text-[11px] font-medium"[39m
+        [33mid[39m=[32m"radix-_r_n_"[39m
+      [36m>[39m
+        [0mSİ-014 · Dərmanlama · Alma bağı · 3-cü kvartal · Alətli işçi 2 nəfər[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [33mid[39m=[32m"work-complete"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-label text-muted"[39m
+        [36m>[39m
+          [0mSəhər planı[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-body font-semibold text-ink-2"[39m
+        [36m>[39m
+          [0mTopaz, bütün kvartal[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_o_"[39m
+        [36m>[39m
+          [0mAxşam: faktiki kəmiyyət[0m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-stretch gap-1.5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"[39m
+              [33mid[39m=[32m"_r_o_"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mname[39m=[32m"actual"[39m
+              [33mplaceholder[39m=[32m"məs. 250"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted"[39m
+            [36m>[39m
+              [0mcərgə[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"[39m
+            [33mtitle[39m=[32m"Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-maximize size-[14px] shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 3H5a2 2 0 0 0-2 2v3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 8V5a2 2 0 0 0-2-2h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 16v3a2 2 0 0 0 2 2h3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 21h3a2 2 0 0 0 2-2v-3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mBütün kvartal · 44 cərgə[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-[11px] font-bold tracking-[0.03em] mb-2 text-subtle"[39m
+        [36m>[39m
+          [0mMATERİAL SƏRFİ — BİRBAŞA ANBARDAN[0m
+        [36m</p>...
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_n_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_m_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_l_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-check size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 14 2 2 4-4"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_m_"[39m
+      [36m>[39m
+        [0mİşi tamamla — axşam faktı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-muted text-[11px] font-medium"[39m
+        [33mid[39m=[32m"radix-_r_n_"[39m
+      [36m>[39m
+        [0mSİ-014 · Dərmanlama · Alma bağı · 3-cü kvartal · Alətli işçi 2 nəfər[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [33mid[39m=[32m"work-complete"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-label text-muted"[39m
+        [36m>[39m
+          [0mSəhər planı[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-body font-semibold text-ink-2"[39m
+        [36m>[39m
+          [0mTopaz, bütün kvartal[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_o_"[39m
+        [36m>[39m
+          [0mAxşam: faktiki kəmiyyət[0m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-stretch gap-1.5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"[39m
+              [33mid[39m=[32m"_r_o_"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mname[39m=[32m"actual"[39m
+              [33mplaceholder[39m=[32m"məs. 250"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted"[39m
+            [36m>[39m
+              [0mcərgə[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"[39m
+            [33mtitle[39m=[32m"Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-maximize size-[14px] shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 3H5a2 2 0 0 0-2 2v3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 8V5a2 2 0 0 0-2-2h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 16v3a2 2 0 0 0 2 2h3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 21h3a2 2 0 0 0 2-2v-3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mBütün kvartal · 44 cərgə[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-[11px] font-bold tracking-[0.03em] mb-2 text-subtle"[39m
+        [36m>[39m
+          [0mMATERİAL SƏRFİ — BİRBAŞA ANBARDAN[0m
+        [36m</p>...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/av1ShellFieldWork.test.tsx:79:28
+     77|     const dialog = await openComplete('Sİ-014');
+     78|     expect(
+     79|       await within(dialog).findByText(t('fieldWork.agronomy.noRecommen…
+       |                            ^
+     80|     ).toBeInTheDocument();
+     81|     expect(within(dialog).getByText(t('fieldWork.dose.threshold', { pc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > FW-21 dose header and the no-recommendation box (P:14917, P:15094-15103, owner Q713 a) > the header is the farm’s dose limit while the preview has no dose
+TestingLibraryElementError: Unable to find an element with the text: hədd ±35%. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_18_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_17_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_16_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-check size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 14 2 2 4-4"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_17_"[39m
+      [36m>[39m
+        [0mİşi tamamla — axşam faktı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-muted text-[11px] font-medium"[39m
+        [33mid[39m=[32m"radix-_r_18_"[39m
+      [36m>[39m
+        [0mSİ-014 · Dərmanlama · Alma bağı · 3-cü kvartal · Alətli işçi 2 nəfər[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [33mid[39m=[32m"work-complete"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-label text-muted"[39m
+        [36m>[39m
+          [0mSəhər planı[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-body font-semibold text-ink-2"[39m
+        [36m>[39m
+          [0mTopaz, bütün kvartal[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_19_"[39m
+        [36m>[39m
+          [0mAxşam: faktiki kəmiyyət[0m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-stretch gap-1.5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"[39m
+              [33mid[39m=[32m"_r_19_"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mname[39m=[32m"actual"[39m
+              [33mplaceholder[39m=[32m"məs. 250"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted"[39m
+            [36m>[39m
+              [0mcərgə[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"[39m
+            [33mtitle[39m=[32m"Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-maximize size-[14px] shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 3H5a2 2 0 0 0-2 2v3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 8V5a2 2 0 0 0-2-2h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 16v3a2 2 0 0 0 2 2h3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 21h3a2 2 0 0 0 2-2v-3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mBütün kvartal · 44 cərgə[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-[11px] font-bold tracking-[0.03em] mb-2 text-subtle"[39m
+        [36m>[39m
+          [0mMATERİAL SƏRFİ — BİRBAŞA ANBARDAN[0m
+        [3...
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_18_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_17_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_16_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-check size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 14 2 2 4-4"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_17_"[39m
+      [36m>[39m
+        [0mİşi tamamla — axşam faktı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-muted text-[11px] font-medium"[39m
+        [33mid[39m=[32m"radix-_r_18_"[39m
+      [36m>[39m
+        [0mSİ-014 · Dərmanlama · Alma bağı · 3-cü kvartal · Alətli işçi 2 nəfər[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [33mid[39m=[32m"work-complete"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-label text-muted"[39m
+        [36m>[39m
+          [0mSəhər planı[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-body font-semibold text-ink-2"[39m
+        [36m>[39m
+          [0mTopaz, bütün kvartal[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_19_"[39m
+        [36m>[39m
+          [0mAxşam: faktiki kəmiyyət[0m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-stretch gap-1.5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"[39m
+              [33mid[39m=[32m"_r_19_"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mname[39m=[32m"actual"[39m
+              [33mplaceholder[39m=[32m"məs. 250"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted"[39m
+            [36m>[39m
+              [0mcərgə[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"[39m
+            [33mtitle[39m=[32m"Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-maximize size-[14px] shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 3H5a2 2 0 0 0-2 2v3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 8V5a2 2 0 0 0-2-2h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 16v3a2 2 0 0 0 2 2h3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 21h3a2 2 0 0 0 2-2v-3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mBütün kvartal · 44 cərgə[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-[11px] font-bold tracking-[0.03em] mb-2 text-subtle"[39m
+        [36m>[39m
+          [0mMATERİAL SƏRFİ — BİRBAŞA ANBARDAN[0m
+        [3...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/av1ShellFieldWork.test.tsx:89:28
+     87|     const dialog = await openComplete('Sİ-014');
+     88|     expect(
+     89|       await within(dialog).findByText(t('fieldWork.dose.threshold', { …
+       |                            ^
+     90|     ).toBeInTheDocument();
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > FW-21 dose header and the no-recommendation box (P:14917, P:15094-15103, owner Q713 a) > a spray linked to its recommendation has no no-recommendation box
+TestingLibraryElementError: Unable to find an element with the text: hədd ±20%. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_1p_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_1o_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_1n_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-check size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 14 2 2 4-4"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_1o_"[39m
+      [36m>[39m
+        [0mİşi tamamla — axşam faktı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-muted text-[11px] font-medium"[39m
+        [33mid[39m=[32m"radix-_r_1p_"[39m
+      [36m>[39m
+        [0mSİ-031 · Dərmanlama · Alma bağı · 2-ci kvartal · Alətli işçi 2 nəfər[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [33mid[39m=[32m"work-complete"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-label text-muted"[39m
+        [36m>[39m
+          [0mSəhər planı[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-body font-semibold text-ink-2"[39m
+        [36m>[39m
+          [0mAqronom tövsiyəsi AQ-001: Topaz[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_1q_"[39m
+        [36m>[39m
+          [0mAxşam: faktiki kəmiyyət[0m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-stretch gap-1.5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"[39m
+              [33mid[39m=[32m"_r_1q_"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mname[39m=[32m"actual"[39m
+              [33mplaceholder[39m=[32m"məs. 250"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted"[39m
+            [36m>[39m
+              [0mcərgə[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"[39m
+            [33mtitle[39m=[32m"Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-maximize size-[14px] shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 3H5a2 2 0 0 0-2 2v3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 8V5a2 2 0 0 0-2-2h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 16v3a2 2 0 0 0 2 2h3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 21h3a2 2 0 0 0 2-2v-3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mBütün kvartal · 60 cərgə[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-[11px] font-bold tracking-[0.03em] mb-2 text-subtle"[39m
+        [36m>[39m
+          [0mMATERİAL SƏRFİ — BİRBAŞA ANBARDAN[0m
+...
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-describedby[39m=[32m"radix-_r_1p_"[39m
+  [33maria-labelledby[39m=[32m"radix-_r_1o_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_1n_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-check size-[18px] text-brand-600"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m9 14 2 2 4-4"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_1o_"[39m
+      [36m>[39m
+        [0mİşi tamamla — axşam faktı[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"mt-[3px] text-muted text-[11px] font-medium"[39m
+        [33mid[39m=[32m"radix-_r_1p_"[39m
+      [36m>[39m
+        [0mSİ-031 · Dərmanlama · Alma bağı · 2-ci kvartal · Alətli işçi 2 nəfər[0m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"flex flex-col gap-[14px]"[39m
+      [33mid[39m=[32m"work-complete"[39m
+      [33mnovalidate[39m=[32m""[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-3 rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-label text-muted"[39m
+        [36m>[39m
+          [0mSəhər planı[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-body font-semibold text-ink-2"[39m
+        [36m>[39m
+          [0mAqronom tövsiyəsi AQ-001: Topaz[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_1q_"[39m
+        [36m>[39m
+          [0mAxşam: faktiki kəmiyyət[0m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-stretch gap-1.5"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-40 flex-[1_1_180px] overflow-hidden rounded-control border border-border bg-surface has-[input:focus-visible]:border-brand-400 has-aria-invalid:border-danger-input"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-required[39m=[32m"false"[39m
+              [33mclass[39m=[32m"min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"[39m
+              [33mid[39m=[32m"_r_1q_"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mname[39m=[32m"actual"[39m
+              [33mplaceholder[39m=[32m"məs. 250"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted"[39m
+            [36m>[39m
+              [0mcərgə[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"flex min-h-11 min-w-0 flex-[1_1_auto] items-center justify-center gap-1.5 rounded-[9px] border border-brand-200 bg-brand-50 px-[14px] text-center text-compact font-bold text-brand-700 hover:brightness-[0.98]"[39m
+            [33mtitle[39m=[32m"Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-maximize size-[14px] shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 3H5a2 2 0 0 0-2 2v3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21 8V5a2 2 0 0 0-2-2h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M3 16v3a2 2 0 0 0 2 2h3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 21h3a2 2 0 0 0 2-2v-3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mBütün kvartal · 60 cərgə[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-[11px] font-bold tracking-[0.03em] mb-2 text-subtle"[39m
+        [36m>[39m
+          [0mMATERİAL SƏRFİ — BİRBAŞA ANBARDAN[0m
+...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/av1ShellFieldWork.test.tsx:95:33
+     93|   test('a spray linked to its recommendation has no no-recommendation …
+     94|     const dialog = await openComplete('Sİ-031');
+     95|     expect(await within(dialog).findByText(t('fieldWork.dose.threshold…
+       |                                 ^
+     96|     expect(within(dialog).queryByText(t('fieldWork.agronomy.noRecommen…
+     97|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > FW-21 dose header and the no-recommendation box (P:14917, P:15094-15103, owner Q713 a) > the completion needs the reason and keeps it on the entry
+AssertionError: expected false to be 422 // Object.is equality
+
+- Expected:
+422
+
++ Received:
+false
+
+ ❯ src/test/av1ShellFieldWork.test.tsx:111:51
+    109|     };
+    110|     const refused = await fieldWorkApi.complete(byDoc('Sİ-014').id, bo…
+    111|     expect(isApiError(refused) && refused.status).toBe(422);
+       |                                                   ^
+    112|     expect(JSON.stringify(isApiError(refused) && refused.details)).toC…
+    113|     const done = await fieldWorkApi.complete(byDoc('Sİ-014').id, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/test/av1ShellFieldWork.test.tsx > M-13 transfer card (P:6478, P:6501-6505) > the phone side padding is 22px and the quantity hint keeps the normal line height
+AssertionError: expected [ 'flex', 'w-full', …(13) ] to include 'max-lg:px-[22px]'
+ ❯ src/test/av1ShellFieldWork.test.tsx:133:31
+    131|       name: t('materials.transfer.title', { name: 'Topaz 100 EC' }),
+    132|     });
+    133|     expect(classesOf(dialog)).toContain('max-lg:px-[22px]');
+       |                               ^
+    134|     const quantity = within(dialog).getByPlaceholderText(
+    135|       t('materials.transfer.quantityPlaceholder', { unit: 'L' }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  14:12:59
+   Duration  30.58s (tests 68%, setup 15%, environment 11%, transform 4%, import 1%)
+
