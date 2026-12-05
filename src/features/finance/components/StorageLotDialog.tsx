@@ -61,6 +61,13 @@ export function StorageLotDialog({
       maxHeight="85vh"
       // The prototype head is the tile, the title and the status chip (P:4342-4345, slice AVG); the footer «Bağla» closes.
       closeButton={false}
+      // P:4340 head `align-items:flex-start`, gap 11; P:4343 sub line 11.5px / 400 #94a3b8 right under the title,
+      // the title 2 px below the tile top (gate AVG G-1 / G-2, live 95.5 / 115.5 at 1280).
+      classNames={{
+        header: 'items-start gap-[11px]',
+        title: 'mt-[2px]',
+        description: 'mt-0 text-[11.5px] font-normal text-subtle',
+      }}
       icon={
         <span className="flex size-[38px] flex-none items-center justify-center rounded-callout bg-info-tint">
           <Archive aria-hidden className="size-[18px] text-info" />
