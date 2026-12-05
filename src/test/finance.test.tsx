@@ -3832,7 +3832,12 @@ test('Ziyan record: machinery needs a machine of the registry', async () => {
   fireEvent.change(await dialog.findByRole('combobox', { name: /^Texnika/ }), {
     target: { value: 'mc-f1-mtz82' },
   });
-  expect(dialog.getByText(t('finance.writeOffForm.machineHint'))).toBeVisible();
+  // The hint names the machine's purchase price from the register (audit F2-04, P:13847).
+  expect(
+    await dialog.findByText(
+      t('finance.writeOffForm.machineHintPrice', { price: money(4_500_000) }),
+    ),
+  ).toBeVisible();
   await waitFor(() => expect(save).toBeEnabled());
 });
 
@@ -4077,7 +4082,7 @@ test('load card «+ Xərc əlavə et»: the Məsrəf drawer links the load, a se
   });
 });
 
-test('shipment cost: a load closed meanwhile blocks the save with the prototype text', async () => {
+test('shipment cost: a load closed meanwhile refuses the save with the prototype toast (P:15848)', async () => {
   const { user, drawer } = await openShipmentCost('GS-001');
   db.shipmentClosures.set('ev-gs-001', {
     closedAt: '2026-10-30T09:00:00.000Z',
@@ -4099,8 +4104,15 @@ test('shipment cost: a load closed meanwhile blocks the save with the prototype 
     '50',
   );
   await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.RETRO') }));
-  expect(await drawer.findByRole('alert')).toHaveTextContent(t('finance.expenseForm.shipClosed'));
-  expect(saveButton(drawer)).toBeDisabled();
+  // The fresh preview marks the chip closed; no inline alert, the save stays on (audit F2-16, P:15847).
+  expect(await drawer.findByText(new RegExp(t('finance.expenseForm.shipClosedTag')))).toBeVisible();
+  const written = db.financeEvents.length;
+  await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+  expect(drawer.queryByRole('alert')).toBeNull();
+  await user.click(saveButton(drawer));
+  expect(await screen.findByText(t('finance.expenseForm.shipClosed'))).toBeVisible();
+  expect(db.financeEvents).toHaveLength(written);
+  expect(screen.getByRole('dialog', { name: t('finance.expenseForm.title') })).toBeVisible();
   // The backend refuses it too.
   await expect(
     financeApi.createExpense({

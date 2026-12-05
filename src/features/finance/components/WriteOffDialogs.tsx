@@ -59,6 +59,8 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
       open
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       variant="confirm"
+      // P:6785 `max-width:360px` (audit F2-11), narrower than the shared 420; 22px at the sides below 960 px.
+      className="max-w-[360px] max-lg:px-[22px]"
       title={t('finance.writeOffs.valueTitle')}
       footer={
         <>

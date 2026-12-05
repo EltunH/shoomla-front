@@ -4457,6 +4457,8 @@
       "machinePick": "— maşın seçin (reyestrdən)",
       "machinesEmpty": "Bu bağın reyestrində texnika yoxdur — əvvəl Texnika səhifəsindən əlavə edin, ya da «Digər» kateqoriyasını işlədin.",
       "machineHint": "«Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Reyestr toxunulmur — qeyd jurnala düşür.",
+      "machineHintPrice": "«Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: {{price}}. Reyestr toxunulmur — qeyd jurnala düşür.",
+      "machineOption": "{{machine}} · alış {{price}}",
       "machineNeeded": "Reyestrdən canlı maşın seçin — Texnika ziyanı maşınsız yazılmır.",
       "infraHint": "İnfrastruktur — reyestrsiz obyektlərdir (hasar, su xətti, anbar damı, yol…): sərbəst təsvir yazın. QEYD: {{term}} quruluş materialları (şpaler, tros, boru, parsinka) üçün «Material» kateqoriyası + {{term}} seçimi daha düzgündür — stok real azalsın.",
       "journalOnly": "Bu kateqoriyada qeyd yalnız jurnala düşür — anbar/reyestr sayına toxunmur (məhsul stok modeli backend mərhələsinin işidir).",

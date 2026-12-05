@@ -101,7 +101,12 @@ export function StorageLotForm({
   const [payment, setPayment] = useState<'PAID' | 'OWED'>('PAID');
   const [dueDate, setDueDate] = useState('');
   const [assignedById, setAssignedById] = useState('');
-  const [paidById, setPaidById] = useState('');
+  // «Ödəyən» starts as the signed-in user when the farm's cash list has them (P:12322 `buyOd`, R-53); a pick or a
+  // clear replaces it (null = untouched).
+  const [pickedPayer, setPaidById] = useState<string | null>(null);
+  const payers = useCashPayerOptions(isPurchase ? farmId : '');
+  const paidById =
+    pickedPayer ?? (payers.some((option) => option.value === user.id) ? user.id : '');
 
   // The own lot's products and sorts and the orchard's warning days (pending BR-59); a purchase picks from the catalogue.
   const options = useStorageLotOptionsQuery(farmId);
@@ -198,7 +203,7 @@ export function StorageLotForm({
     setLines([newLine()]);
     setSellerId('');
     setAssignedById('');
-    setPaidById('');
+    setPaidById(null);
   };
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.

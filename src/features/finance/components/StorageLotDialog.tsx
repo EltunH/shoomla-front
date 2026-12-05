@@ -55,6 +55,8 @@ export function StorageLotDialog({
       onOpenChange={(open) => !open && onClose()}
       width="record"
       variant="list"
+      // P:4339 `max-height:85vh` (audit F2-12).
+      maxHeight="85vh"
       icon={
         <span className="flex size-[38px] flex-none items-center justify-center rounded-callout bg-info-tint">
           <Archive aria-hidden className="size-[18px] text-info" />

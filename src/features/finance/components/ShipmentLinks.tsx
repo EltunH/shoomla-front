@@ -22,7 +22,6 @@ export function ShipmentLinks({
   farmId,
   ids,
   shares,
-  isClosed,
   error,
   onChange,
 }: {
@@ -30,8 +29,7 @@ export function ShipmentLinks({
   ids: string[];
   /** The last preview's split, by load; undefined until one answered. */
   shares: Share[] | undefined;
-  /** A linked load is closed, from the fresh preview the save waits for. */
-  isClosed: boolean;
+  /** A closed load is the save's toast (P:15848); this is the backend's refusal or a gone / other-farm load. */
   error?: string | undefined;
   onChange: (ids: string[]) => void;
 }) {
@@ -120,9 +118,9 @@ export function ShipmentLinks({
             </option>
           ))}
       </Select>
-      {(isClosed || error) && (
+      {error && (
         <p role="alert" className="mt-[7px] text-[11px] font-semibold text-danger">
-          {error ?? t('finance.expenseForm.shipClosed')}
+          {error}
         </p>
       )}
       <p className="mt-[7px] text-caption leading-normal text-brand-800">

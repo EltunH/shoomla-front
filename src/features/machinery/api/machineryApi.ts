@@ -65,7 +65,7 @@ export const machineryApi = {
     ).meta.total,
   /**
    * The register rows other modules name machines by: `/machines` for a role with the MACHINERY read, else
-   * `/machines/options` (MACHINE_LIST READ, the Operator; no model there).
+   * `/machines/options` (MACHINE_LIST READ, the Operator; no model, no price there).
    */
   register: async (
     farmId: string,
@@ -76,7 +76,7 @@ export const machineryApi = {
     const query = { farmId, ...classQuery(machineClass) };
     if (!fromOptions) return apiAllPages('/machines', machineSchema, query, signal);
     const options = await apiAllPages('/machines/options', machineOptionSchema, query, signal);
-    return options.map((option) => ({ ...option, farmId, model: null }));
+    return options.map((option) => ({ ...option, farmId, model: null, buyPrice: null }));
   },
   types: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/machine-types', machineTypeSchema, { farmId }, signal),

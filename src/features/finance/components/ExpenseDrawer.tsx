@@ -325,7 +325,8 @@ export function ExpenseDrawer({
     (isSplit ? linesOk : isMoney(amount) && toScaled(amount, QEPIK_PER_MANAT) > 0) &&
     (!needsAssigned || assignedById !== '') &&
     (!needsPayer || paidById !== '');
-  // A closed load takes no new expense (P:15665): the link goes, or the Sahib reopens it.
+  // A closed load takes no new expense (P:15665): the link goes, or the Sahib reopens it. The save says so in a toast
+  // and writes nothing; the button stays on (P:15848, audit F2-16).
   const hasClosedLoad = figures?.shipments.some((item) => item.isClosed) ?? false;
   // Nor a gone or other-farm load (owner Q714 b, like R-42): the backend leaves those out of the split. A farm change
   // keeps the links (P:15800), so this is how the old farm's load shows.
@@ -340,7 +341,6 @@ export function ExpenseDrawer({
       (figures !== undefined &&
         figures.total > 0 &&
         figures.lineErrors.length === 0 &&
-        !hasClosedLoad &&
         !isLoadMissing &&
         !isLotBad &&
         overdraft === null)) &&
@@ -465,6 +465,11 @@ export function ExpenseDrawer({
   const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
+    // The prototype checks a closed load first, then the closed season (P:15848).
+    if (hasClosedLoad) {
+      toast.error(t('finance.expenseForm.shipClosed'));
+      return;
+    }
     // A closed season asks the reason at the save, the button stays on (owner Q711 a, P:15848): nothing is written.
     if (isReasonShort) {
       toast.error(t('finance.expenseForm.lateNeeded'));
@@ -866,10 +871,8 @@ export function ExpenseDrawer({
             farmId={farmId}
             ids={shipmentIds}
             shares={shown?.shipments}
-            isClosed={hasClosedLoad}
             error={
-              errors.shipments ??
-              (isLoadMissing && !hasClosedLoad ? t('finance.expenseForm.shipLink') : undefined)
+              errors.shipments ?? (isLoadMissing ? t('finance.expenseForm.shipLink') : undefined)
             }
             onChange={(ids) => {
               linkShipments(ids);

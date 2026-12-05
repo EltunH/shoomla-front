@@ -30,6 +30,8 @@ export const machineSchema = z.object({
   machineClass: machineClassSchema,
   typeId: z.string(),
   model: z.string().nullable(),
+  /** Qəpik (`MachineResponseDTO.buyPrice`): the Ziyan machine options name it (audit F2-04, P:13843). */
+  buyPrice: z.number().int(),
   nextServiceMilli: z.number().int().nullable(),
   driverId: z.string().nullable(),
   figures: figuresSchema,
@@ -55,7 +57,6 @@ export const machineDetailSchema = machineSchema.extend({
   sprayerTankMilli: z.number().int().nullable(),
   inspectionDueOn: z.string().nullable(),
   buyYear: z.number().int().nullable(),
-  buyPrice: z.number().int(),
   lifeYears: z.number().int(),
   baseHoursMilli: z.number().int(),
   fuelNormMilli: z.number().int().nullable(),
@@ -155,4 +156,7 @@ export type DetailTab = (typeof DETAIL_TABS)[number];
 export type MachineRegisterRow = Pick<
   Machine,
   'id' | 'farmId' | 'name' | 'machineClass' | 'typeId' | 'model'
->;
+> & {
+  /** Null from `/machines/options` (no money there, backend M-14). */
+  buyPrice: number | null;
+};

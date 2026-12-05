@@ -11,7 +11,9 @@ import {
   toScaled,
   useMachineOptionsQuery,
 } from '@/features/field-work';
+import type { MachineOption } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
+import { useMachineRegister } from '@/features/machinery';
 import { useStockQuery } from '@/features/materials';
 import { todayIso, useActiveParcels } from '@/features/plantings';
 import { catalogKeys, machineTypeName, readUnits, unitOption } from '@/features/registry';
@@ -120,6 +122,14 @@ export function WriteOffRecordDialog({
   const stock = useStockQuery(farmId, isMaterial && !isField);
   const field = useFieldMaterialsQuery(parcelId, isField);
   const machines = useMachineOptionsQuery(farmId);
+  // The model and the purchase price come from the register read (`/machines`); the options read has no money.
+  const register = useMachineRegister([farmId], null, isMachinery);
+  const registerRow = (id: string) => register.data?.find((row) => row.id === id);
+  // «{name} — {type}[ {model}]» (P:13843, P:13845).
+  const machineText = (item: MachineOption) => {
+    const model = registerRow(item.id)?.model;
+    return `${item.name} — ${machineTypeName(item.type, t)}${model ? ` ${model}` : ''}`;
+  };
   const stockRows = (stock.data ?? []).filter((row) => row.inStockMilli > 0);
   const sourceRows = isField
     ? (field.data ?? []).map((row) => {
@@ -146,6 +156,7 @@ export function WriteOffRecordDialog({
     ? t('finance.writeOffForm.fieldSource', { parcel: parcelName(parcelId) })
     : t('finance.writeOffForm.stockSource');
   const machine = machines.data?.find((item) => item.id === machineId);
+  const machinePrice = (machine && registerRow(machine.id)?.buyPrice) ?? null;
 
   const quantityText = quantity.trim();
   const isQuantityValid = quantityText === '' || isDecimal(quantityText);
@@ -508,16 +519,24 @@ export function WriteOffRecordDialog({
                   const next = machines.data?.find((item) => item.id === event.target.value);
                   setMachineId(event.target.value);
                   setErrors({});
-                  if (next) setDescription(`${next.name} — ${machineTypeName(next.type, t)}`);
+                  if (next) setDescription(machineText(next));
                 }}
                 className={cn(CONTROL, 'mb-2')}
               >
                 <option value="">{t('finance.writeOffForm.machinePick')}</option>
-                {(machines.data ?? []).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} — {machineTypeName(item.type, t)}
-                  </option>
-                ))}
+                {(machines.data ?? []).map((item) => {
+                  const price = registerRow(item.id)?.buyPrice ?? 0;
+                  return (
+                    <option key={item.id} value={item.id}>
+                      {price > 0
+                        ? t('finance.writeOffForm.machineOption', {
+                            machine: machineText(item),
+                            price: formatMoney(price),
+                          })
+                        : machineText(item)}
+                    </option>
+                  );
+                })}
               </Select>
             )}
           </Field>
@@ -528,7 +547,10 @@ export function WriteOffRecordDialog({
           )}
           {machine && (
             <p className={cn(NOTE, 'border-info-border bg-info-tint text-info')}>
-              {t('finance.writeOffForm.machineHint')}
+              {/* P:13847: the price sentence (also «0 ₼»); none when the register gave no price. */}
+              {machinePrice !== null
+                ? t('finance.writeOffForm.machineHintPrice', { price: formatMoney(machinePrice) })
+                : t('finance.writeOffForm.machineHint')}
             </p>
           )}
         </>

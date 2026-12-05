@@ -4457,6 +4457,8 @@
       "machinePick": "— pick a machine (registry)",
       "machinesEmpty": "This farm's registry has no machinery — add it on the Machinery page first, or use «Other».",
       "machineHint": "«Value» = the damage / repair amount — NOT the full machine price (write the full price if it is written off). The registry is untouched — the record goes to the journal.",
+      "machineHintPrice": "«Value» = the damage / repair amount — NOT the full machine price (write the full price if it is written off). This machine's purchase price: {{price}}. The registry is untouched — the record goes to the journal.",
+      "machineOption": "{{machine}} · bought {{price}}",
       "machineNeeded": "Pick a live machine from the registry — a Machinery loss needs one.",
       "infraHint": "Infrastructure — objects without a registry (fence, water line, store roof, road…): write a free description. NOTE: for {{Term}} build materials (trellis, wire, pipe, posts) «Material» plus a {{Term}} is better — the stock really goes down.",
       "journalOnly": "In this category the record only goes into the journal — it does not touch stock or registry counts (the produce stock model is backend work).",
