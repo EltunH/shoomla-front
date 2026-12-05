@@ -1,0 +1,31 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/av4FinancePart2.test.tsx (5 tests | 1 failed | 4 skipped) 727ms
+   × F2-11: the «İtkinin ₼ dəyəri» card is 360 px wide at most (P:6785) 720ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/av4FinancePart2.test.tsx > F2-11: the «İtkinin ₼ dəyəri» card is 360 px wide at most (P:6785)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"max-lg:px-[22px]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  max-lg:px-[22px][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[360px][39m
+ ❯ src/test/av4FinancePart2.test.tsx:94:16
+     92|   expect(card).not.toHaveClass('max-w-[420px]');
+     93|   // 22px at the sides below 960 px (`b-proto-390.txt` ZYVAL padding 0…
+     94|   expect(card).toHaveClass('max-lg:px-[22px]');
+       |                ^
+     95| });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  16:31:25
+   Duration  7.46s (setup 38%, environment 27%, transform 23%, tests 10%, import 2%)
+

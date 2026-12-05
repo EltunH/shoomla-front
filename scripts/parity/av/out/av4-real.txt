@@ -1,0 +1,26 @@
+tab: /^Ziyan/ → ?tab=write-offs
+1280 value openers: 0
+1280 ZYTEX selects: ["[Texnika (reyestrdən) *]  | — maşın seçin (reyestrdən) / TX0 MTZ-82 — Kombayn · alış 45 000 ₼"]
+1280 ZYTEX description: TX0 MTZ-82 — Kombayn
+1280 ZYTEX hint: ["«Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: 45 000 ₼. Reyestr toxunulmur — qeyd jurnala düşür."]
+dialogs open: 0
+tab: /^Saxlama/ → ?tab=storage-lots
+1280 lot openers: 0
+1280 LOTFORM Ödəyən: Sahib Əliyev
+dialogs open: 0
+tab: /^Göndərmə/ → ?tab=shipments
+1280 load openers: 0
+tab: /^Ziyan/ → ?tab=write-offs
+390 value openers: 0
+390 ZYTEX selects: ["[Texnika (reyestrdən) *]  | — maşın seçin (reyestrdən) / TX0 MTZ-82 — Kombayn · alış 45 000 ₼"]
+390 ZYTEX description: TX0 MTZ-82 — Kombayn
+390 ZYTEX hint: ["«Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: 45 000 ₼. Reyestr toxunulmur — qeyd jurnala düşür."]
+dialogs open: 0
+tab: /^Saxlama/ → ?tab=storage-lots
+390 lot openers: 0
+390 LOTFORM Ödəyən: Sahib Əliyev
+dialogs open: 0
+tab: /^Göndərmə/ → ?tab=shipments
+390 load openers: 0
+requests: ["GET /v1/machines/options 200","GET /v1/machine-types 200","GET /v1/machines 200","GET /v1/finance/lots 200","GET /v1/finance/shipments 404"]
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]

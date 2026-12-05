@@ -1,0 +1,906 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/av4FinancePart2.test.tsx (5 tests | 4 failed) 13924ms
+   × F2-04: the machine options name the model and the purchase price; a pick fills the text and the price hint 6903ms
+   × F2-08: a purchase lot starts with the signed-in user as «Ödəyən» 6301ms
+   × F2-11: the «İtkinin ₼ dəyəri» card is 360 px wide at most (P:6785) 224ms
+   × F2-12: the lot card is capped at 85vh (P:4339) 224ms
+ ❯ src/test/finance.test.tsx (136 tests | 2 failed | 134 skipped) 14274ms
+   × Ziyan record: machinery needs a machine of the registry 7248ms
+   × shipment cost: a load closed meanwhile refuses the save with the prototype toast (P:15848) 7019ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/av4FinancePart2.test.tsx > F2-04: the machine options name the model and the purchase price; a pick fills the text and the price hint
+AssertionError: expected [ '— maşın seçin (reyestrdən)', …(3) ] to include 'Belarus MTZ-82 — Traktor Trl-45 · alı…'
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_0_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[3...
+ ❯ src/test/av4FinancePart2.test.tsx:46:34
+     44|   // P:13843: «{name} — {type}[ {model}][ · alış {price}]».
+     45|   await waitFor(() =>
+     46|     expect(optionTexts(machine)).toContain('Belarus MTZ-82 — Traktor T…
+       |                                  ^
+     47|   );
+     48|   fireEvent.change(machine, { target: { value: 'mc-f1-mtz82' } });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/test/av4FinancePart2.test.tsx > F2-08: a purchase lot starts with the signed-in user as «Ödəyən»
+Error: [2mexpect([22m[31melement[39m[2m).toHaveValue([22m[32mElçin Şəfa[39m[2m)[22m
+
+Expected the element to have value:
+[32m  Elçin Şəfa[39m
+Received:
+[31m[39m
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_18_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+ ❯ src/test/av4FinancePart2.test.tsx:84:37
+     82|     name: new RegExp(`^${t('finance.lotForm.paidBy')}`),
+     83|   });
+     84|   await waitFor(() => expect(payer).toHaveValue('Elçin Şəfa'));
+       |                                     ^
+     85| });
+     86|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/test/av4FinancePart2.test.tsx > F2-11: the «İtkinin ₼ dəyəri» card is 360 px wide at most (P:6785)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"max-w-[360px]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  max-w-[360px][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[420px][39m
+ ❯ src/test/av4FinancePart2.test.tsx:91:16
+     89|   await user.click(screen.getAllByRole('button', { name: t('finance.wr…
+     90|   const card = await screen.findByRole('dialog', { name: t('finance.wr…
+     91|   expect(card).toHaveClass('max-w-[360px]');
+       |                ^
+     92|   expect(card).not.toHaveClass('max-w-[420px]');
+     93| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/test/av4FinancePart2.test.tsx > F2-12: the lot card is capped at 85vh (P:4339)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveClass([22m[32m[32m"max-h-[85vh]"[32m[39m[2m)[22m
+
+Expected the element to have class:
+[32m  max-h-[85vh][39m
+Received:
+[31m  flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[700px][39m
+ ❯ src/test/av4FinancePart2.test.tsx:102:16
+    100|   );
+    101|   const card = await screen.findByRole('dialog', { name: /^LT-001 · / …
+    102|   expect(card).toHaveClass('max-h-[85vh]');
+       |                ^
+    103|   expect(card).not.toHaveClass('max-h-[calc(100vh-40px)]');
+    104| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/test/finance.test.tsx > Ziyan record: machinery needs a machine of the registry
+TestingLibraryElementError: Unable to find an element with the text: finance.writeOffForm.machineHintPrice. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[460px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_6_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-produce-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-triangle-alert lucide-alert-triangle size-[18px] text-warning"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 9v4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 17h.01"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_7_"[39m
+      [36m>[39m
+        [0mZiyan qeydi[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mb-3 grid grid-cols-2 gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_9_"[39m
+        [36m>[39m
+          [0mTarix[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11 text-input"[39m
+          [33mid[39m=[32m"_r_9_"[39m
+          [33mmax[39m=[32m"2026-10-30"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m"2026-10-30"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_a_"[39m
+        [36m>[39m
+          [0mKateqoriya[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11 text-input"[39m
+          [33mid[39m=[32m"_r_a_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"PRODUCT"[39m
+          [36m>[39m
+            [0mMəhsul[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"MATERIAL"[39m
+          [36m>[39m
+            [0mMaterial[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"MACHINERY"[39m
+          [36m>[39m
+            [0mTexnika[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"INFRASTRUCTURE"[39m
+          [36m>[39m
+            [0mİnfrastruktur[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"OTHER"[39m
+          [36m>[39m
+            [0mDigər[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mb-3 grid grid-cols-2 gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_b_"[39m
+        [36m>[39m
+          [0mBağ[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11 text-input"[39m
+          [33mid[39m=[32m"_r_b_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f2"[39m
+          [36m>[39m
+            [0mŞamaxı Bağı[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_c_"[39m
+        [36m>[39m
+          [0mKvartal[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-medium text-subtle"[39m
+          [36m>[39m
+            [0m [0m
+            [0m(istəyə bağlı)[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33maria-autocomplete[...
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"radix-_r_7_"[39m
+  [33mclass[39m=[32m"flex w-full animate-fade flex-col rounded-modal bg-surface max-h-[calc(100vh-40px)] overflow-hidden px-6 py-4 lg:px-[34px] lg:py-[26px] max-w-[460px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]"[39m
+  [33mdata-state[39m=[32m"open"[39m
+  [33mid[39m=[32m"radix-_r_6_"[39m
+  [33mrole[39m=[32m"dialog"[39m
+  [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex justify-between gap-[10px] items-center border-b border-hairline pb-[10px]"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-produce-soft"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-triangle-alert lucide-alert-triangle size-[18px] text-warning"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 9v4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 17h.01"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-w-0 flex-1"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-bold text-ink text-modal-title"[39m
+        [33mid[39m=[32m"radix-_r_7_"[39m
+      [36m>[39m
+        [0mZiyan qeydi[0m
+      [36m</h2>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"-mx-1 flex-1 px-1 overflow-y-auto pt-3 pb-5"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mb-3 grid grid-cols-2 gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_9_"[39m
+        [36m>[39m
+          [0mTarix[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"text-danger"[39m
+            [33mtitle[39m=[32m"məcburi"[39m
+          [36m>[39m
+            [0m *[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"true"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11 text-input"[39m
+          [33mid[39m=[32m"_r_9_"[39m
+          [33mmax[39m=[32m"2026-10-30"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m"2026-10-30"[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_a_"[39m
+        [36m>[39m
+          [0mKateqoriya[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11 text-input"[39m
+          [33mid[39m=[32m"_r_a_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"PRODUCT"[39m
+          [36m>[39m
+            [0mMəhsul[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"MATERIAL"[39m
+          [36m>[39m
+            [0mMaterial[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"MACHINERY"[39m
+          [36m>[39m
+            [0mTexnika[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"INFRASTRUCTURE"[39m
+          [36m>[39m
+            [0mİnfrastruktur[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"OTHER"[39m
+          [36m>[39m
+            [0mDigər[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mb-3 grid grid-cols-2 gap-3"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_b_"[39m
+        [36m>[39m
+          [0mBağ[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33maria-invalid[39m=[32m"false"[39m
+          [33maria-required[39m=[32m"false"[39m
+          [33mclass[39m=[32m"w-full border border-border bg-surface text-ink outline-none placeholder:text-subtle focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted aria-invalid:border-danger-input aria-invalid:bg-danger-tint pointer-coarse:text-[16px] min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11 text-input"[39m
+          [33mid[39m=[32m"_r_b_"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f1"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"f2"[39m
+          [36m>[39m
+            [0mŞamaxı Bağı[0m
+          [36m</option>[39m
+        [36m</select>[39m
+      [36m</div>[39m
+      [36m<div>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-semibold text-ink-2 mb-1.5 text-label"[39m
+          [33mfor[39m=[32m"_r_c_"[39m
+        [36m>[39m
+          [0mKvartal[0m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-medium text-subtle"[39m
+          [36m>[39m
+            [0m [0m
+            [0m(istəyə bağlı)[0m
+          [36m</span>[39m
+        [36m</label>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33maria-autocomplete[...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/finance.test.tsx:3837:18
+    3835|   // The hint names the machine's purchase price from the register (au…
+    3836|   expect(
+    3837|     await dialog.findByText(
+       |                  ^
+    3838|       t('finance.writeOffForm.machineHintPrice', { price: money(4_500_…
+    3839|     ),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/test/finance.test.tsx > shipment cost: a load closed meanwhile refuses the save with the prototype toast (P:15848)
+Error: [2mexpect([22m[31melement[39m[2m).toBeEnabled()[22m
+
+Received element is not enabled:
+  [31m<button
+  class="inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 bg-brand-600 text-white hover:bg-brand-700 disabled:bg-disabled disabled:hover:bg-disabled px-[18px] py-[10px] text-input"
+  disabled=""
+  form="finance-expense"
+  type="submit"
+/>[39m
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_k_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<pat...
+ ❯ src/test/finance.test.tsx:4112:50
+    4110|   ).toBeVisible();
+    4111|   const written = db.financeEvents.length;
+    4112|   await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+       |                                                  ^
+    4113|   expect(drawer.queryByRole('alert')).toBeNull();
+    4114|   await user.click(saveButton(drawer));
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 1 passed | 134 skipped (141)
+   Start at  16:02:11
+   Duration  20.91s (tests 69%, setup 13%, environment 10%, transform 7%, import 1%)
+

@@ -1,0 +1,32 @@
+(lock wait 0 s)
+ZYTEX selects: ["[Kateqoriya] MACHINERY | Məhsul / Material / Texnika / İnfrastruktur / Digər","[Bağ] f1 | Quba Bağı / Şamaxı Bağı","[Texnika (reyestrdən) *]  | — maşın seçin (reyestrdən) / Belarus MTZ-82 — Traktor Trl-45 · alış 45 000 ₼ / Çiləyici — Çiləyici · alış 14 000 ₼ / MTZ-80 — Traktor · alış 0,01 ₼","[Vahid]  | — vahid seçin / əd / metr / kq / L / cərgə / ha / t / ₼ / dəst / test / QA-Qutu / QA-S Ağac / QA-S Yeşik / cüt"]
+ZYTEX machine select: SELECT @234,388.9 812x41 14px/400 pad 10px 12px rgb(15, 23, 42) bg rgb(255, 255, 255) border 1px rgb(226, 232, 240) radius 9px
+ZYTEX picked: Belarus MTZ-82 — Traktor Trl-45 · alış 45 000 ₼
+ZYTEX description: Belarus MTZ-82 — Traktor Trl-45
+ZYTEX hint text: «Dəyər» = zərərin/təmirin məbləği — maşının tam qiyməti DEYİL (tam sıradan çıxıbsa tam qiyməti yazın). Bu maşının alış qiyməti: 45 000 ₼. Reyestr toxunulmur — qeyd jurnala düşür.
+ZYTEX hint box: P @234,405.6 812x52.5 11.5px/400 pad 8px 11px rgb(3, 105, 161) bg rgb(240, 249, 255) border 1px rgb(186, 230, 253) radius 8px
+ZYTEX value input: INPUT @783.3,563.1 262.7x39 14px/400 pad 10px 12px rgb(15, 23, 42) bg rgb(255, 255, 255) border 1px rgb(226, 232, 240) radius 9px
+ZYVAL openers: 3
+ZYVAL card: {"box":"360x252","padding":"26px 34px","maxHeight":"860px","maxPx":860,"overflowY":"hidden","text":["İtkinin ₼ dəyəri","Ting/bərpa və ya itirilmiş dəyər — «Bilinən ziyan dəyəri» cəminə girir. Boş saxlasanız dəyər silinir.","İmtina","Saxla"],"buttons":["«İmtina» 79.7x39 14px/600 pad 10px 18px","«Saxla» 72.8x39 14px/600 pad 10px 18px"]}
+ZYVAL card geo: DIV @460,323.9 360x252.2 16px/400 pad 26px 34px rgb(15, 23, 42) bg rgb(255, 255, 255) border 0px rgb(15, 23, 42) radius 16px
+ZYVAL title: H2 @494,349.9 292x20 16px/700 pad 0px rgb(15, 23, 42) bg rgba(0, 0, 0, 0) border 0px rgb(15, 23, 42) radius 0px
+ZYVAL text: P @494,392.9 292x37.2 12px/400 pad 0px rgb(100, 116, 139) bg rgba(0, 0, 0, 0) border 0px rgb(100, 116, 139) radius 0px
+ZYVAL input: INPUT @494,442.1 292x38 13.5px/400 pad 10px 12px rgb(15, 23, 42) bg rgb(255, 255, 255) border 1px rgb(74, 222, 128) radius 9px
+ZYVAL İmtina: BUTTON @623.5,511.1 79.7x39 14px/600 pad 10px 18px rgb(51, 65, 85) bg rgb(255, 255, 255) border 1px rgb(226, 232, 240) radius 9px
+ZYVAL Saxla: BUTTON @713.2,511.1 72.8x39 14px/600 pad 10px 18px rgb(255, 255, 255) bg rgb(203, 213, 225) border 0px rgb(255, 255, 255) radius 9px
+LOTFORM Ödəyən value: Elçin Şəfa
+LOTFORM Ödəyən box: INPUT @249,598.9 254x38 13.5px/400 pad 10px 34px 10px 12px rgb(15, 23, 42) bg rgb(255, 255, 255) border 1px rgb(226, 232, 240) radius 9px
+LOTFORM Tapşıran value: none
+LOTFORM card: 880x860
+LOTCAP card: {"box":"700x765","maxHeight":"765px","padding":"26px 34px","overflowY":"hidden","title":"LT-002 · Alma"}
+LOTCAP card geo: DIV @290,67.5 700x765 16px/400 pad 26px 34px rgb(15, 23, 42) bg rgb(255, 255, 255) border 0px rgb(15, 23, 42) radius 16px
+LOTCAP scrollers: ["DIV.-mx-1 flex-1 px-1 overflow-y-auto pt-[6p client 614 scroll 640"]
+LOTCAP viewport: [1280,900]
+SHIP add list: ["[+ başqa göndərməni də bağla…]  | + başqa göndərməni də bağla… / GS-002 · 25.09.2026 · Aaf Meyvə MMC · 2 t / GS-004 · 10.08.2026 · — · 300 kq"]
+SHIP close GS-001: ev-gs-001
+SHIP chips: ["GS-001 · 20.09.2026 · Bakı Marketləri ASC · 1,2 t · sonlandırılıb"]
+SHIP alerts: []
+SHIP save: BUTTON @1090.3,843 141.7x39 14px/600 pad 10px 18px rgb(255, 255, 255) bg rgb(22, 163, 74) border 0px rgb(255, 255, 255) radius 9px disabled=false
+SHIP toasts: []
+SHIP written: 17 -> 17
+SHIP drawer open: 1

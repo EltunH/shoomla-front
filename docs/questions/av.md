@@ -56,7 +56,8 @@ Mənbə: audit F2-11; ölçmə `av-not-verified-b.md` F2-11; xəritə `wiki/prot
 - Tövsiyəm: a. Səhv yazılmış dəyəri düzəltmək real ehtiyacdır və düymə prototipin görünüşünü (13px / 700, sağda) dəyişmir;
   qayda «backend-də olmayan sağlam xüsusiyyət qalır» ilə uyğundur [Subyektiv].
 - Default: a (kart eni 420 → 360 hər halda düzəlir)
-- Built: (AV hissə II slice-ında doldurulacaq)
+- Built: a (AV4, 2026-12-05): yazılmış dəyər yazan rol üçün düymə qalır (klikdə dəyər kartı açılır), oxuyan üçün sadə
+  mətn; «İtkinin ₼ dəyəri» kartı ən çox 360 px enindədir (1280-də 360, 390-da 350).
 
 Cavab:
 
@@ -95,7 +96,10 @@ Mənbə: audit F2-16; ölçmə `av-not-verified-b.md` F2-16, canlı `b-proto-128
 - b) App-dakı kimi: yalnız formanın bağının yükləri (lotdakı R-42 qaydası ilə eyni).
 - Tövsiyəm: b. Bağlar arası xərc bölgüsü maya hesabını qarışdırır və lot üçün prototip özü bunu qadağan edir [Ehtimal].
 - Default: b (bağlı yük üçün sahə altındakı mesaj saxlama toast-u ilə əvəz olunur, P:15848; bu hissə sual deyil)
-- Built: (AV hissə II slice-ında doldurulacaq)
+- Built: b (AV4, 2026-12-05): «+ başqa göndərməni də bağla…» siyahısı yalnız formanın bağının açıq yükləridir; bağlı yük
+  olanda sahə altında qırmızı yazı yoxdur, «Məsrəfi qeyd et» aktiv qalır, klikdə toast «Bağlanmış göndərməyə xərc yazıla
+  bilməz — bağlantını çıxarın və ya göndərməni Sahib yenidən açsın.» və heç nə yazılmır; başqa bağın / silinmiş yükün
+  qırmızı yazısı (D-15) qalır.
 
 Cavab:
 
