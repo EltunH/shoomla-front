@@ -654,7 +654,7 @@ export const contractDrift: readonly ContractDrift[] = [
     key: 'agronomyReason',
     kind: 'body',
     slice: 'pending',
-    note: 'the reason for a spray that differs from the agronomist’s recommendation, asked only when the mock preview names the difference (BW8g3, owner Q541 b, Z-28); the real backend has no preview and no recommendation data, so the gate never opens there and the key is never sent: AN-75 (owner data first, no BR)',
+    note: 'the reason for a spray that differs from the agronomist’s recommendation, or has none (owner Q713 a), asked only when the mock preview names it (BW8g3, owner Q541 b, Z-28); the real backend has no preview and no recommendation data, so the gate never opens there and the key is never sent: AN-75, AN-382, BR-153',
   },
   {
     op: 'PATCH /v1/finance/events/{id}/party',

@@ -59,6 +59,8 @@ test('owner completes a spray with a batch line and a dose reason', async ({ pag
   await dialog.getByLabel('İşçi məhlul — su, cəm L', { exact: false }).fill('1000');
   await expect(dialog.getByText(/fakt 50 vs norma 40 ml\/100L \(\+25%\)/)).toBeVisible();
   await dialog.getByLabel('Səbəb * — məs. güclü sirayət, aqronom göstərişi').fill('Güclü sirayət');
+  // No recommendation is linked to Sİ-014: its reason is asked too (owner Q713 a, AV1).
+  await dialog.getByLabel('Tövsiyədən fərq səbəbi').fill('Təcili sirayət');
   await dialog.getByRole('button', { name: 'Veriləcək — işçi borcu' }).click();
   await dialog.getByLabel('Tapşırıq verən', { exact: false }).click();
   await dialog.getByRole('option', { name: 'Elşən Quliyev' }).click();

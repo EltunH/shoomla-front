@@ -212,6 +212,8 @@ test('a spray spends from a batch: stock sum and dose deviation come from the ba
     'Elşən Quliyev',
   );
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
+  // No recommendation is linked to Sİ-014: its reason is asked too (owner Q713 a, AV1).
+  await user.type(within(dialog).getByLabelText(t('fieldWork.agronomy.reason')), 'Təcili sirayət');
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
   expect(await within(dialog).findByText(t('validation.reasonTooShort'))).toBeInTheDocument();
   await user.type(within(dialog).getByLabelText(t('fieldWork.dose.reason')), 'Güclü sirayət');

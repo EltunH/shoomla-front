@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { termVars, useTerm } from '@/features/farm-scope';
+import { termVars, useFarmSettingsQuery, useTerm } from '@/features/farm-scope';
 import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -164,6 +164,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const { t } = useTranslation();
   // The record's own orchard names its land levels, also under «Bütün bağlar» (owner Q128, F2d I-19).
   const term = termVars(useTerm(farmId));
+  const farmSettings = useFarmSettingsQuery(farmId);
   const fieldError = useFieldError();
   const complete = useCompleteMutation(farmId);
   // A `3.6.5-crew` refusal of an attendee, shown under the attendees until the ticks change.
@@ -597,6 +598,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     ? (shown?.stockShort ?? []).filter((item) => linesOf(item.batchId) > 0)
     : [];
   const dose = materialPart ? (shown?.dose ?? null) : null;
+  // «hədd ±N%» whenever the box shows (P:14917, audit FW-21): the preview's figure, else the farm's setting (the
+  // settings read `useTerm` already makes).
+  const dosePct = dose?.thresholdPct ?? farmSettings.data?.dosePct;
   // A 422 holds for the lines and water it was given for; once they change, only the preview decides.
   const doseKey = JSON.stringify(materialPart);
   const [doseGatedFor, setDoseGatedFor] = useState<string | null>(null);
@@ -1433,9 +1437,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
           <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-3">
             <div className="mb-[9px] flex items-center justify-between">
               <span className={cn(sectionLabel, 'text-subtle')}>{t('fieldWork.dose.title')}</span>
-              {dose && (
+              {dosePct !== undefined && (
                 <span className="text-[11px] font-semibold text-subtle tnum">
-                  {t('fieldWork.dose.threshold', { pct: dose.thresholdPct })}
+                  {t('fieldWork.dose.threshold', { pct: dosePct })}
                 </span>
               )}
             </div>

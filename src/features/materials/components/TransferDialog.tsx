@@ -177,6 +177,8 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
       // The prototype card has ≥ 5 children, so its `:has(> *:nth-child(5))` rule widens it to 880px (P:59).
       width="wide"
       variant="confirm"
+      // The card's own side padding below 960 px is 22 (P:6478, audit M-13).
+      className="max-lg:px-[22px]"
       title={t('materials.transfer.title', { name: material.materialName })}
       icon={
         <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-info-soft">
@@ -246,7 +248,8 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
             )}
           </Field>
         </div>
-        <div className="mb-3 grid grid-cols-2 gap-3">
+        {/* The «mövcud» hint has the normal line height: the row is 79 px tall (P:6501-6505, audit M-13). */}
+        <div className="mb-3 grid grid-cols-2 gap-3 [&_p]:leading-[normal]">
           <Field
             label={t('materials.transfer.quantity', { unit: material.unit })}
             required

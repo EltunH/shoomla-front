@@ -20,7 +20,8 @@ import { NAV_ICONS } from './navItems';
 
 const itemClasses = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'mb-0.5 flex items-center gap-3 rounded-control px-3 py-[10px] text-control md:py-[10px]',
+    // 12px rows on the phone, 10px from 820 px (P:8606, audit AR-20).
+    'mb-0.5 flex items-center gap-3 rounded-control px-3 py-3 text-control md:py-[10px]',
     isActive
       ? 'bg-brand-50 font-semibold text-brand-700'
       : 'font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700',

@@ -321,7 +321,11 @@ export function JournalCard({
                   </th>
                   <th
                     scope="col"
-                    className={cn(thClasses, 'sticky end-0 w-[184px] bg-canvas pe-4 text-end')}
+                    // Pinned from 820 px only; on the phone it scrolls with the table (P:63, audit FW-18).
+                    className={cn(
+                      thClasses,
+                      'w-[184px] bg-canvas pe-4 text-end md:sticky md:end-0',
+                    )}
                   >
                     {t('fieldWork.journal.columns.actions')}
                   </th>
@@ -430,7 +434,7 @@ export function JournalCard({
                       </td>
                       <td
                         className={cn(
-                          'sticky end-0 border-s border-divider py-2 pe-4 ps-2 align-top',
+                          'border-s border-divider py-2 pe-4 ps-2 align-top md:sticky md:end-0',
                           isPending ? 'bg-pending-row' : 'bg-surface',
                         )}
                       >

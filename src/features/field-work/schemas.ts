@@ -14,8 +14,8 @@ export const genderSchema = z.enum(['MALE', 'FEMALE']);
 export const reEntryKindSchema = z.enum(['HAND', 'MACHINE', 'WASH']);
 /**
  * Spray against its agronomist recommendation (A3 / A7, P:14912-14919, AN-75): preparation names the recommendation
- * has but the spray did not use (`missing`) and used ones it does not name (`extra`). `NO_RECOMMENDATION` waits for
- * the agronomy module (Q34).
+ * has but the spray did not use (`missing`) and used ones it does not name (`extra`). `NO_RECOMMENDATION`: a spray
+ * with no linked recommendation (P:14917; owner Q713 a, on the mock until BR-153).
  */
 export const agronomyDiffSchema = z.object({
   kind: z.enum(['DIFF', 'NO_RECOMMENDATION']),

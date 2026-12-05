@@ -381,6 +381,8 @@ test('B-18: a completion below the norm and off the dose stores the figures at o
     solutionMilli: 1_000_000,
     tankCount: 4,
     doseReason: 'Güclü sirayət',
+    // No recommendation is linked to Sİ-014 (owner Q713 a, AV1).
+    agronomyReason: 'Təcili sirayət',
     attendeeIds: [],
     wageStatus: 'PAYABLE',
     assignedById: 'emp-f1-1',

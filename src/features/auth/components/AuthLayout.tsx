@@ -19,7 +19,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.16] [background:repeating-linear-gradient(135deg,#fff_0_2px,transparent_2px_26px)]"
         />
-        <Logo variant="white" className="relative h-9 self-start" />
+        {/* The phone bar is 84 px: the prototype's 40 px logo box in 22 px padding (P:90-93, audit AR-22). */}
+        <Logo variant="white" className="relative h-10 self-start md:h-9" />
         <div className="relative hidden md:block">
           <p className="max-w-[440px] text-headline leading-[1.18] font-bold tracking-[-0.02em]">
             {t('auth.brandHeadline')}
@@ -34,7 +35,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <span>{t('auth.brandLanguages')}</span>
         </p>
       </aside>
-      <main className="flex flex-1 flex-col items-center justify-center px-5 pt-[26px] pb-11 md:p-10">
+      {/* Content height on the phone (no flex:1, P:8532, audit AR-22); the grid cell stretches from 820 px. */}
+      <main className="flex flex-col items-center justify-center px-5 pt-[26px] pb-11 md:p-10">
         <div className="w-full max-w-[380px]">
           <div className="mb-7 flex justify-end">
             <LanguageToggle className="px-3 text-body font-semibold" />

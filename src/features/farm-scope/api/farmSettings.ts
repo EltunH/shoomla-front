@@ -47,14 +47,17 @@ export type LockNotice = z.infer<typeof lockNoticeSchema>;
 /**
  * What the lock chip, the terms, the kvartal wizard and the lock modal read of the settings: the R-52 lock day (null =
  * no lock), the token a lock PUT sends back (3.0.4) and the Sahib's notice of a delegate's forward move (Z-20 b; null
- * to every other role).
+ * to every other role). The complete dialog's dose header reads `dosePct` (audit FW-21); absent = no header.
  */
 export const farmSettingsSchema: z.ZodType<
-  Pick<SettingsDto, 'lockDate' | 'updatedAt' | 'lockNotice'> & TermExtras
+  Pick<SettingsDto, 'lockDate' | 'updatedAt' | 'lockNotice'> &
+    Partial<Pick<SettingsDto, 'dosePct'>> &
+    TermExtras
 > = z.object({
   lockDate: z.string().nullable(),
   updatedAt: z.string(),
   lockNotice: lockNoticeSchema.nullable(),
+  dosePct: z.number().int().optional(),
   ...termExtras,
 });
 

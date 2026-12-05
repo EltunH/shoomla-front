@@ -12,18 +12,23 @@ const nameOf = (id: string) => materialOf(id)?.name ?? id;
 
 /**
  * Recommendation diff of a spray (P:14913-14916): preparation names the linked recommendation has but the use does
- * not, and used ones it does not name. Null for an observation (`!cIsObs`), without a linked recommendation or when
- * they match. The no-recommendation case is not asked yet (Q34).
+ * not, and used ones it does not name. Null for an observation (`!cIsObs`) or when they match. A spraying task with no
+ * linked recommendation answers `NO_RECOMMENDATION` (P:14917 type `/dərmanlama|çiləmə/i`; owner Q713 a, BR-153).
  */
 export function agronomyOf(
   entry: WorkEntry,
   materials: { materialId: string }[],
 ): CompletePreview['agronomy'] {
-  if (TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.unit === null) return null;
+  const task = TASK_TYPES.find((item) => item.id === entry.taskTypeId);
+  if (task?.unit === null) return null;
   const recommendation = db.agroTasks.find(
     (item) => item.farmId === entry.farmId && item.entryIds.includes(entry.id),
   );
-  if (!recommendation) return null;
+  if (!recommendation) {
+    return task && /dərmanlama|çiləmə/i.test(task.name)
+      ? { kind: 'NO_RECOMMENDATION', recommendationNo: null, missing: [], extra: [] }
+      : null;
+  }
   const named = recommendation.materials.map((line) => line.materialId);
   const used = new Set(materials.map((line) => line.materialId));
   const missing = named.filter((id) => !used.has(id)).map(nameOf);
