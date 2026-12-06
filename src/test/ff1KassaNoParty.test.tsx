@@ -227,13 +227,14 @@ describe('FF1 the mock backend (OD-g-6)', () => {
     expect(cardAmount(view.card)).toBeCloseTo(before + 9, 2);
   });
 
-  test('B-10, FF1-9: «Bütün bağlar» → one line, the Σ of both orchards', async () => {
+  // Owner Q684 b (2026-12-06, OA2) replaced Q684 a (one line, the Σ): a line per orchard with its name.
+  test('B-10, FF1-9: «Bütün bağlar» → a line per orchard', async () => {
     seed('f1', 'TA-202', 900);
     seed('f2', 'TA-203', 1_100);
     useFarmScopeStore.setState({ selection: 'all' });
     const { section } = await openPayables();
-    expect(await section.findByText(LINE())).toBeVisible();
-    expect(section.getAllByText(LINE())).toHaveLength(1);
-    expect(plain(lineOf(section)!.textContent)).toContain('20 ₼');
+    const lines = await section.findAllByText(LINE());
+    expect(lines).toHaveLength(2);
+    expect(plain(lines[0]!.closest('[data-row]')!.textContent)).toContain('9 ₼');
   });
 });

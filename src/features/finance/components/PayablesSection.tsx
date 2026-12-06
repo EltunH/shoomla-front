@@ -2,6 +2,7 @@ import { ArrowUpRight, CalendarClock, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -56,10 +57,22 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   const list = useBalancesQuery(farmId, { side: 'PAYABLE', types, sort });
   const data = list.data;
   // Owner Q648 b (OD-g-6): the open party-less credit debt is one line without «Ödə», last, of the prototype's type
-  // «Təchizatçı» (P:8325; Q675 a).
-  const noParty = useBalanceSummaryQuery(farmId).data?.payableNoParty ?? 0;
+  // «Təchizatçı» (P:8325; Q675 a). «Bütün bağlar»: a line per orchard with its name, as the party rows (Q684 b, P:8317),
+  // when the backend sends the breakdown (BR-158); else the one Σ line.
+  const { farms } = useCurrentUser();
+  const summary = useBalanceSummaryQuery(farmId).data;
+  const noParty = summary?.payableNoParty ?? 0;
+  const byFarm = farmId === null ? summary?.payableNoPartyByFarm : undefined;
+  const noPartyLines = byFarm
+    ? byFarm.map((item) => ({
+        ...item,
+        farmName: farms.find((farm) => farm.id === item.farmId)?.name ?? '',
+      }))
+    : noParty > 0
+      ? [{ farmId: farmId ?? '', amount: noParty, farmName: null }]
+      : [];
   const showNoParty =
-    data !== undefined && noParty > 0 && types.every((item) => item === 'SUPPLIER');
+    data !== undefined && noPartyLines.length > 0 && types.every((item) => item === 'SUPPLIER');
 
   return (
     <section className={SECTION_CARD}>
@@ -192,36 +205,40 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
             <PayButton payee={{ ...row, direction: 'OUT', open: row.amount }} />
           </div>
         ))}
-        {showNoParty && (
-          <div data-row className={ROW}>
-            <div className="min-w-0 flex-1">
-              <div className="text-body font-semibold text-ink">
-                {t('finance.balances.noParty')}
+        {showNoParty &&
+          noPartyLines.map((line) => (
+            <div key={line.farmId} data-row className={ROW}>
+              <div className="min-w-0 flex-1">
+                <div className="text-body font-semibold text-ink">
+                  {t('finance.balances.noParty')}
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
+                  <TypeChip type="SUPPLIER" />
+                  {/* The backend gives only the Σ, no date (AN-346, BR-118; P:2153, Q646 a). */}
+                  <span>
+                    {line.farmName !== null && `${line.farmName} · `}
+                    {t('finance.balances.lastMovement', { date: '—' })}
+                  </span>
+                </div>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
-                <TypeChip type="SUPPLIER" />
-                {/* The backend gives only the Σ, no date (AN-346, BR-118; P:2153, Q646 a). */}
-                <span>{t('finance.balances.lastMovement', { date: '—' })}</span>
-              </div>
+              <span className="flex-none text-control font-bold text-info tnum">
+                {formatMoney(line.amount)}
+              </span>
+              {/* No «Ödə» (Q648 b): a hidden, inert copy keeps its width so the amount lines up with the rows'. */}
+              <span aria-hidden inert className="invisible contents">
+                <PayButton
+                  payee={{
+                    partyId: '',
+                    partyName: '',
+                    partyType: 'SUPPLIER',
+                    farmId: line.farmId,
+                    direction: 'OUT',
+                    open: line.amount,
+                  }}
+                />
+              </span>
             </div>
-            <span className="flex-none text-control font-bold text-info tnum">
-              {formatMoney(noParty)}
-            </span>
-            {/* No «Ödə» (Q648 b): a hidden, inert copy keeps its width so the amount lines up with the rows'. */}
-            <span aria-hidden inert className="invisible contents">
-              <PayButton
-                payee={{
-                  partyId: '',
-                  partyName: '',
-                  partyType: 'SUPPLIER',
-                  farmId: farmId ?? '',
-                  direction: 'OUT',
-                  open: noParty,
-                }}
-              />
-            </span>
-          </div>
-        )}
+          ))}
       </div>
     </section>
   );

@@ -897,6 +897,11 @@ const takesParty = (event: FinanceEvent | undefined) =>
   event.partyId === null &&
   !event.docNo.startsWith('MW-') &&
   !db.payments.some((payment) => payment.status !== 'VOID' && payment.targets.includes(event.id));
+/** The orchard's open party-less credit debt (OD-g-6 = Q648 b): Kassa «Verəcək — kənar» and the dashboard (Q674 b). */
+const noPartyOwed = (farmId: string) =>
+  db.financeEvents
+    .filter((item) => item.farmId === farmId && takesParty(item))
+    .reduce((sum, item) => sum + item.amount, 0);
 
 type Payee = { id: string; kind: Payment['partyKind']; farmId: string };
 
@@ -6879,9 +6884,11 @@ export const financeHandlers = [
           .filter((item) => item.kind === 'WAGE' && item.remaining < 0)
           .map((item) => item.remaining),
       ),
+      // Q674 b (BR-157): the open party-less credit debt, as Kassa «Verəcək — kənar» counts it (Q648 b).
+      noParty: total(farmIds.map(noPartyOwed)),
     };
     const owed = receivable.parties + receivable.employeeAdvances;
-    const owing = payable.parties + payable.employees + payable.wages;
+    const owing = payable.parties + payable.employees + payable.wages + payable.noParty;
     const year = Number(todayIso().slice(0, 4));
     const confirmed = db.financeEvents.filter(
       (item) => item.status !== 'VOID' && farmIds.includes(item.farmId),
@@ -6970,12 +6977,12 @@ export const financeHandlers = [
     const interFarm = interFarmOf(scoped.map((farm) => farm.id));
     const sumOf = (pairs: { amount: number }[]) =>
       pairs.reduce((sum, pair) => sum + pair.amount, 0);
-    // OD-g-6 = Q648 b: the open party-less credit debts (BR-98) count in «Verəcək — kənar» and come apart for the line.
-    const noParty = sumOf(
-      db.financeEvents.filter(
-        (item) => scoped.some((farm) => farm.id === item.farmId) && takesParty(item),
-      ),
-    );
+    // OD-g-6 = Q648 b: the open party-less credit debts (BR-98) count in «Verəcək — kənar» and come apart for the line,
+    // per orchard with one (Q684 b, BR-158).
+    const noPartyByFarm = scoped
+      .map((farm) => ({ farmId: farm.id, amount: noPartyOwed(farm.id) }))
+      .filter((item) => item.amount > 0);
+    const noParty = sumOf(noPartyByFarm);
     return ok({
       today: {
         payable: duePay.reduce((sum, row) => sum + row.amount, 0),
@@ -6986,6 +6993,7 @@ export const financeHandlers = [
       receivableExternal: receivables.reduce((sum, item) => sum + item.amount, 0),
       payableExternal: noParty - payables.reduce((sum, item) => sum + item.amount, 0),
       payableNoParty: noParty,
+      payableNoPartyByFarm: noPartyByFarm,
       receivableInterFarm: sumOf(interFarm.receivable),
       payableInterFarm: sumOf(interFarm.payable),
       receivableAging: AGE_BUCKETS.map((bucket) => ({
