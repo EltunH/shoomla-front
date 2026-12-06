@@ -2,7 +2,7 @@
 
 Gate: docs/inventory/gates/oa-group.md
 
-Status: draft (built 2026-12-06, group OA; group gate pending)
+Status: draft (built 2026-12-06, group OA; group gate `docs/inventory/gates/oa-group.md` Result: pass in round 1 (0 bug / 0 risk / 4 nit); G-1 / G-2 fixed in OAF `ca047770`, G-3 / G-4 kept, see the gate report)
 
 Screen `/audit` (`src/features/audit/`). Owner answers of 2026-12-06 (`docs/questions/lg.md` Q677 b, Q678 b, Q679 b);
 brief `scripts/parity/oa/BUILD-BRIEF.md`. Map `wiki/prototype/Audit Logic.md` §1-§10; the built state is LG1 .. LG4 +

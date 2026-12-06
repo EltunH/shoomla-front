@@ -1173,18 +1173,21 @@ merges). All others keep the built default. Two clarifications asked as Q716 (Q6
 every dialog) in `docs/questions/oa.md`; built unchanged until answered. Owner rule (Q685, Q701, Q713, Q715): every
 backend need goes into the backend document as a BR; code readable on both sides.
 
-- OA0 answers filed in each question file, Q716 / Q717 asked, `main` fast-forwarded (Q703). Status: in_progress
-- OA0b backend document 2 (`docs/backend/DOC2-2026-12.md`): owner decisions updated to the answers; BR-153 .. BR-155
-  (AV) added as a part; new BRs of Q611 / Q674 / Q684. Status: pending
-- OA1 Audit: Q678 b (`farmId` from the header orchard, export too), Q679 b (detail closes on Escape / outside click),
-  Q677 b (module, operation, «Rədd» filters; fits 1280 and 390). Status: pending
-- OA2 Kassa / dashboard: Q674 b (dashboard «Verəcək» counts the supplier-less debt), Q684 b («Bütün bağlar»: one
-  supplier-less row per orchard with its name); mock + BR. Status: pending
-- OA3 Agronomy: Q688 b (quarter optional, «— bütün bağ» choice). Status: pending
-- OA4 Q611: Finance ≥ «Baxır» ⇒ no money toggle (money on); money off ⇒ Finance closed; raising Finance on a role
-  whose money is off shows a toast; mock + BR. Status: pending
+- OA0 answers filed in each question file, Q716 / Q717 asked, `main` fast-forwarded (Q703). Status: complete
+  2026-12-06 (`b3a750f6`; `main` `f2a02ca5..040c337d`, vitest 5065, e2e 42 / 42; Q718 `040c337d`, Q719 after OA3)
+- OA0b backend document 2 (`docs/backend/DOC2-2026-12.md`): owner decisions updated to the answers; BR-153 .. BR-159
+  as Part Q; FINAL OD-X-1 / FF-X-5 superseded. Status: complete 2026-12-06 (`ebd3ef0e` and the BR-159 commit)
+- OA1 Audit: Q678 b, Q679 b, Q677 b. Status: complete 2026-12-06 (`022ce972` `4029eacc` `b89d86b3`; AN-385 /
+  BR-156)
+- OA2 Kassa / dashboard: Q674 b, Q684 b. Status: complete 2026-12-06 (`f7b57fd4` `1870350b` `0ed54479`; AN-386 /
+  AN-387, BR-157 / BR-158)
+- OA3 Agronomy: Q688 b. Status: complete 2026-12-06 (`1abbd180` `9d2ba9f8` `502b1e3d`; no BR)
+- OA4 Q611 owner rule. Status: complete 2026-12-06 (`758be1b6` `0b38ff60` `e43da43a`; AN-388 / BR-159)
+- OA5 per-orchard `lastDate` on the «Təchizatçısız» lines (BR-158). Status: complete 2026-12-06 (`df75fce0`
+  `4c219cb1`)
 - OA gate (one group gate, round 1 worker-medium, round 2 deep), push, wiki ingest, `main` fast-forward again.
-  Status: pending
+  Status: complete 2026-12-06 (round 1 21:29-21:57 pass 0 bug / 0 risk / 4 nit; OAF `ca047770` fixed G-1 / G-2;
+  G-3 / G-4 kept; push and `main` fast-forward with the wiki ingest)
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 

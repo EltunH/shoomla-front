@@ -1,6 +1,6 @@
 # Inventory: the party-less payable debt on the dashboard and per orchard in Kassa (group OA, slice OA2)
 
-Status: draft (built 2026-12-06, group OA; group gate pending)
+Status: draft (built 2026-12-06, group OA; group gate `docs/inventory/gates/oa-group.md` Result: pass in round 1 (0 bug / 0 risk / 4 nit); G-1 / G-2 fixed in OAF `ca047770`, G-3 / G-4 kept, see the gate report)
 Gate: docs/inventory/gates/oa-group.md
 Scope: the owner's 2026-12-06 answers (`docs/questions/ff.md`) Q674 b and Q684 b; Q675 a stays (`scripts/parity/oa/BUILD-BRIEF.md`).
 

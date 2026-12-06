@@ -1,6 +1,6 @@
 # Inventory: the date on the per-orchard «Təchizatçısız» lines (group OA, slice OA5)
 
-Status: draft (built 2026-12-06, group OA; group gate pending)
+Status: draft (built 2026-12-06, group OA; group gate `docs/inventory/gates/oa-group.md` Result: pass in round 1 (0 bug / 0 risk / 4 nit); G-1 / G-2 fixed in OAF `ca047770`, G-3 / G-4 kept, see the gate report)
 Gate: docs/inventory/gates/oa-group.md
 Scope: a follow-up of OA2 (owner Q684 b, `docs/questions/ff.md`). BR-158 (`docs/backend/DOC2-2026-12.md` «BR-158»,
 `docs/backend/w9/BACKEND_REQUESTS.md` «BR-158») asks each `payableNoPartyByFarm` item of `GET /v1/balances/summary` to

@@ -1,6 +1,6 @@
 # Inventory: «Pul məbləğlərini görür» and the Finance level (group OA, slice OA4)
 
-Status: draft (built 2026-12-06, group OA; group gate pending)
+Status: draft (built 2026-12-06, group OA; group gate `docs/inventory/gates/oa-group.md` Result: pass in round 1 (0 bug / 0 risk / 4 nit); G-1 / G-2 fixed in OAF `ca047770`, G-3 / G-4 kept, see the gate report)
 Gate: docs/inventory/gates/oa-group.md
 Scope: the owner's 2026-12-06 rule for Q611 (`MORNING_QUESTIONS.md:3770` «Cavab:», `scripts/parity/oa/BUILD-BRIEF.md`
 «Q611» points 1-5): Finance «Baxır» / «Tam» ⇒ no money switch and the money is on; money off ⇒ Finance «Görmür» and a

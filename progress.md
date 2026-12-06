@@ -53,9 +53,11 @@
 
 ## RESUME HERE (next session)
 
-**2026-12-05: phases TX, SS, AM, CF complete and pushed; backlog rows 46-51, 54 done (row 50 = measurement only).
-NEXT: group AV, fix the 25 open audit rows of `docs/inventory/drafts/av-not-verified-a.md` / `-b.md` (question file
-`docs/questions/av.md` first). Super Admin last, not started. Latest entries at the end of this section.**
+**2026-12-06: group OA (the owner's answers of 2026-12-06 to all 29 open questions) built OA1 .. OA5 + OAF, gate
+`docs/inventory/gates/oa-group.md` round 1 pass (0 bug / 0 risk / 4 nit, ~28 min, worker-medium), G-1 / G-2 fixed
+`ca047770`. `main` = the branch (Claude merges, Q703; fast-forward after each verified push). NEXT: wait for the owner
+on Q716 .. Q719 (`docs/questions/oa.md`; Q717 = one close rule for every dialog, a big change if a) and the blocked
+backlog rows (14, 37, 52, 53); Super Admin last, not started. Earlier entries below.**
 
 **Group LG (Audit log) CLOSED 2026-12-04 ~01:00.** Report:
 built LG1 .. LG4 (worker-deep builders, one after another; full vitest after each: green); gate round 1 23:05-23:20

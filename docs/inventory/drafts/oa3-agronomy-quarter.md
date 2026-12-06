@@ -1,6 +1,6 @@
 # Inventory: the optional kvartal of «Yeni tövsiyə» (group OA, slice OA3)
 
-Status: draft (built 2026-12-06, group OA; group gate pending)
+Status: draft (built 2026-12-06, group OA; group gate `docs/inventory/gates/oa-group.md` Result: pass in round 1 (0 bug / 0 risk / 4 nit); G-1 / G-2 fixed in OAF `ca047770`, G-3 / G-4 kept, see the gate report)
 Gate: docs/inventory/gates/oa-group.md
 Scope: the owner's 2026-12-06 answer Q688 b (`docs/questions/ag.md:57-69`, `scripts/parity/oa/BUILD-BRIEF.md`): the
 kvartal (the orchard's own term, Q128) of the agronomy recommendation form is optional, with a first choice for the whole
