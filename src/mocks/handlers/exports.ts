@@ -126,7 +126,7 @@ const safeRow = (row: string[]) => row.map(formulaSafe);
 /**
  * LG4 (AN-174): the audit journal file, the caller's journal in the page's filter (`from`, `to`, `q`; lg.md «sual
  * olmayanlar», vault 3.15.3), newest first, worded as the journal shows it (P:14252: Kim, Modul, Əməliyyat, Dəyişiklik,
- * Nə vaxt); the header orchard does not narrow it (Q678 a).
+ * Nə vaxt); the page sends its header orchard and filters (owner Q678 b, Q677 b).
  */
 function auditCsv(request: Request): Response | string[][] {
   const journal = readerJournal(request);
@@ -241,6 +241,8 @@ export const exportHandlers = [
     // The audit file writes its own journal row «Hesabat · ixrac» (P:14284; the operation code is to come, AN-174).
     if (result.type === 'audit' && user)
       logAudit(user, {
+        // The export's orchard, as the backend's export rows carry it (`parcel.service.ts:68-77`, OA1-4).
+        farmId: askedFarmId(request),
         sourceModule: 'report',
         operation: 'audit_exported',
         diff: [

@@ -233,16 +233,21 @@ describe('LG4 detail parts', () => {
 });
 
 describe('LG4 close and focus', () => {
-  test('T2 B4-4 .. B4-8: Escape and an outside click keep it; Tab stays inside; the page is locked; × closes and focus returns to «Bax»', async () => {
+  test('T2 B4-4 .. B4-8: Escape and an outside click close it (owner Q679 b, OA1); Tab stays inside; the page is locked; × closes and focus returns to «Bax»', async () => {
     serve();
     const { user } = open();
     const rows = await bodyRows();
     await user.click(viewOf(rows[1]!));
-    const dialog = await screen.findByRole('dialog', { name: DETAIL });
+    await screen.findByRole('dialog', { name: DETAIL });
     await user.keyboard('{Escape}');
-    expect(dialogs()).toHaveLength(1);
-    fireEvent.pointerDown(document.body);
-    expect(dialogs()).toHaveLength(1);
+    await waitFor(() => expect(dialogs()).toHaveLength(0));
+    await user.click(viewOf((await bodyRows())[1]!));
+    // A press on the overlay around the card.
+    await user.click((await screen.findByRole('dialog', { name: DETAIL })).parentElement!);
+    await waitFor(() => expect(dialogs()).toHaveLength(0));
+    expect(document.activeElement).toBe(viewOf((await bodyRows())[1]!));
+    await user.click(viewOf((await bodyRows())[1]!));
+    const dialog = await screen.findByRole('dialog', { name: DETAIL });
     for (let step = 0; step < 3; step += 1) {
       await user.tab();
       expect(dialog.contains(document.activeElement)).toBe(true);
@@ -288,7 +293,7 @@ beforeEach(() => {
 async function totalOf(email: string, params: URLSearchParams) {
   const user = USERS.find((item) => item.email === email)!;
   const query = new URLSearchParams({ limit: '1' });
-  for (const key of ['from', 'to', 'q']) {
+  for (const key of ['from', 'to', 'q', 'farmId']) {
     const value = params.get(key);
     if (value !== null) query.set(key, value);
   }
@@ -309,10 +314,12 @@ const typesOf = (drawer: Drawer) =>
   within(typeBox(drawer))
     .getAllByRole('option')
     .map((option) => (option as HTMLOptionElement).value);
-const HINT = /^Audit jurnalı — bütün bağlar · (\d+) sətir\. «İxrac et» faylı yükləyir\.$/;
+// The header orchard narrows the file and the hint names it (owner Q678 b, OA1).
+const HINT =
+  /^Audit jurnalı — Quba Bağı \(yuxarıda seçilmiş bağ\) · (\d+) sətir\. «İxrac et» faylı yükləyir\.$/;
 
 describe('LG4 export', () => {
-  test('T9 B4-20, B4-26: «İxrac» starts at fin; the audit type counts the current filter (from, to, q; no farmId) and names «bütün bağlar» (Q678 a)', async () => {
+  test('T9 B4-20, B4-26: «İxrac» starts at fin; the audit type counts the current filter (from, to, q, the orchard) and names the orchard (Q678 b)', async () => {
     const previews = recordRequests('GET', '/v1/exports/preview');
     const { user } = open();
     let drawer = await openExport(user);
@@ -321,7 +328,7 @@ describe('LG4 export', () => {
     let hint = await drawer.findByText(HINT);
     let params = new URL(previews.at(-1)!).searchParams;
     expect(params.get('type')).toBe('audit');
-    expect(params.has('farmId')).toBe(false);
+    expect(params.get('farmId')).toBe('f1');
     expect(params.get('from')).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00[+-]\d{2}:\d{2}$/);
     expect(params.get('to')).toMatch(/T23:59:59\.999[+-]\d{2}:\d{2}$/);
     expect(params.has('q')).toBe(false);
@@ -372,7 +379,7 @@ describe('LG4 export', () => {
       expect(line).toMatch(/^"[^"]*";"[^"]*";"[^"]*";"[^"]*";"\d\d\.\d\d\.\d{4} \d\d:\d\d"$/);
     const file = new URL(files.filter((url) => !url.includes('/preview')).at(-1)!).searchParams;
     expect(file.get('type')).toBe('audit');
-    expect(file.has('farmId')).toBe(false);
+    expect(file.get('farmId')).toBe('f1');
     // The newest row of the page is the export's own (P:14284): «Hesabat · ixrac · — → {file} …».
     await waitFor(async () => {
       const cells = within((await bodyRows())[0]!).getAllByRole('cell');

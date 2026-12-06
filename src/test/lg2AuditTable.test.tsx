@@ -252,11 +252,11 @@ describe('LG2 open the detail', () => {
       expect(dialogs()).toHaveLength(1);
       await close();
     }
-    // Escape keeps it open (owner Q679 a).
+    // Escape closes it (owner Q679 b, OA1).
     fireEvent.click(await viewOf(0));
     await screen.findByRole('dialog', { name: DETAIL });
     await user.keyboard('{Escape}');
-    expect(dialogs()).toHaveLength(1);
+    await waitFor(() => expect(dialogs()).toHaveLength(0));
   });
 });
 

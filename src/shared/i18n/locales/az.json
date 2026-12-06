@@ -6307,6 +6307,11 @@
     "clear": "× Təmizlə",
     "searchHint": "Axtarış üçün ən az 3 hərf və ya rəqəm yazın",
     "rangeReversed": "Aralıq tərsdir",
+    "filters": {
+      "moduleAll": "Modul — hamısı",
+      "operationAll": "Əməliyyat — hamısı",
+      "rejected": "Yalnız rədd"
+    },
     "more": "Daha {{n}} göstər ({{rest}} qalıb)",
     "empty": "Seçilmiş aralıqda qeyd yoxdur",
     "heads": {

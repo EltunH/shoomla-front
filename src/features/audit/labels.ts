@@ -44,6 +44,39 @@ const moduleKeys: Partial<Record<string, (typeof MODULE_KEYS)[keyof typeof MODUL
 /** Every module code the app has a word for, with its i18n key (the search looks the words up, LGF1). */
 export const moduleWords = Object.entries(MODULE_KEYS);
 
+/**
+ * The module codes business rows store (`audit.constant.ts:7-37`), in the menu's order: the «Modul» filter offers one
+ * choice per word and sends every code of it (owner Q677 b, OA1).
+ */
+export const AUDIT_SOURCES = [
+  'land',
+  'tenure',
+  'plantings',
+  'field-work',
+  'materials',
+  'finance',
+  'agronomy',
+  'irrigation',
+  'machinery',
+  'fuel',
+  'registry:employees',
+  'registry:fin-categories',
+  'registry:lakes',
+  'registry:loss-reasons',
+  'registry:materials',
+  'registry:parties',
+  'registry:products',
+  'registry:task-types',
+  'registry:units',
+  'registry:varieties',
+  'registry:worker-categories',
+  'registry:users',
+  'auth',
+  'report',
+  'settings:farm',
+  'platform',
+] as const;
+
 /** «Bağlar & Torpaq»; `registry:units` by its part before «:»; a code with no word as sent (Q683 a). */
 export function moduleLabel(code: string, t: TFunction) {
   const key = moduleKeys[code] ?? moduleKeys[code.split(':')[0] ?? code];

@@ -545,7 +545,8 @@ describe('LGF3 capped counts and the file cap (BR-119, BR-124)', () => {
     const drawer = within(dialog);
     await actor.selectOptions(drawer.getByRole('combobox'), 'audit');
     expect(plain((await drawer.findByText(/10\s000\+ sətir/)).textContent)).toBe(
-      'Audit jurnalı — bütün bağlar · 10 000+ sətir. «İxrac et» faylı yükləyir.',
+      // The header orchard narrows the file (owner Q678 b, OA1).
+      'Audit jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 10 000+ sətir. «İxrac et» faylı yükləyir.',
     );
     await actor.click(drawer.getByRole('button', { name: az('exports.download') }));
     await waitFor(() =>

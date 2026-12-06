@@ -10,16 +10,18 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Input, ListSkeleton, PageHeader } from '@/shared/ui';
+import { Button, ErrorState, Input, ListSkeleton, PageHeader, Select } from '@/shared/ui';
 import {
   AUDIT_PAGE,
   auditKeys,
   auditSearch,
+  filterQuery,
   searchQuery,
   useAuditQuery,
   type AuditSort,
   type AuditSortKey,
 } from '../api/auditApi';
+import { AUDIT_SOURCES, moduleLabel, OPERATION_KEYS } from '../labels';
 import type { AuditEntry } from '../schemas';
 import { defaultWindow, instantOf } from '../window';
 import { AuditDetail } from './AuditDetail';
@@ -27,6 +29,15 @@ import { AuditTable } from './AuditTable';
 
 // The bar's inputs (P:2850-2854): border `#e2e8f0`, radius 8, 12.5px.
 const BAR_CONTROL = 'min-h-0 rounded-[8px] py-[6px] text-compact';
+// The filter selects (owner Q677 b, no prototype): two share a 390 line, 170 wide from `sm` up.
+const FILTER_SELECT = 'min-w-[140px] flex-1 px-[9px] sm:w-[170px] sm:flex-none';
+
+/** One choice per word, its value every code with that word as a comma list. */
+function choicesOf<Code extends string>(codes: readonly Code[], word: (code: Code) => string) {
+  const byWord = new Map<string, string[]>();
+  for (const code of codes) byWord.set(word(code), [...(byWord.get(word(code)) ?? []), code]);
+  return [...byWord].map(([label, group]) => ({ label, value: group.join(',') }));
+}
 
 /** The rows of every page read, each once: a row written between two reads shifts the pages by one (repo :76). */
 function uniqueRows(pages: { items: AuditEntry[] }[] | undefined) {
@@ -38,8 +49,9 @@ function uniqueRows(pages: { items: AuditEntry[] }[] | undefined) {
 
 /**
  * «Audit jurnalı» `/audit` (map `wiki/prototype/Audit Logic.md` §1-§4): the page head with «İxrac» (P:8668, P:16620),
- * then one card with the filter bar (P:2847-2861) and the journal of `GET /v1/audit`. The backend picks the reader's
- * rows (role, farms) and filters them; the header orchard does not narrow them (Q678 a). No read-only banner (P:16791).
+ * then one card with the filter bar (P:2847-2861, plus the backend's module / operation / «Rədd» filters, owner Q677 b)
+ * and the journal of `GET /v1/audit`. The backend picks the reader's rows (role, farms) and filters them; the header
+ * orchard narrows them (owner Q678 b). No read-only banner (P:16791).
  */
 export function AuditView() {
   const { t } = useTranslation();
@@ -58,15 +70,21 @@ export function AuditView() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const access = useAccess();
   const { farm, farmId } = useSelectedFarm();
+  const [module, setModule] = useState('');
+  const [operation, setOperation] = useState('');
+  const [rejected, setRejected] = useState(false);
+  const filter = { farmId, module, operation, rejected };
   const queryClient = useQueryClient();
-  // The rows asked for (P:10178): 50, then 50 more per click; a new search starts at 50 again (P:17146), a date, the
-  // sort and «× Təmizlə» keep them (P:17144, P:17145, live P).
-  const [asked, setAsked] = useState({ q, rows: AUDIT_PAGE });
-  if (asked.q !== q) setAsked({ q, rows: AUDIT_PAGE });
-  const wanted = asked.q === q ? asked.rows : AUDIT_PAGE;
+  // The rows asked for (P:10178): 50, then 50 more per click; a new search, orchard or filter starts at 50 again
+  // (P:17146, OA1-11), a date, the sort and «× Təmizlə» keep them (P:17144, P:17145, live P).
+  const scopeOf = (text: string, ...rest: unknown[]) => JSON.stringify([text, farmId, ...rest]);
+  const scope = scopeOf(q, module, operation, rejected);
+  const [asked, setAsked] = useState({ scope, rows: AUDIT_PAGE });
+  if (asked.scope !== scope) setAsked({ scope, rows: AUDIT_PAGE });
+  const wanted = asked.scope === scope ? asked.rows : AUDIT_PAGE;
   // P:10132: from after to is shown, not sent (the backend refuses it, rule 3.15.5-range).
   const reversed = range.from > range.to;
-  const journal = useAuditQuery({ ...range, q, sort }, !reversed);
+  const journal = useAuditQuery({ ...range, q, sort, ...filter }, !reversed);
   const { hasNextPage, isFetching, isFetchNextPageError, isFetchingNextPage, fetchNextPage } =
     journal;
   const meta = journal.data?.pages.at(-1)?.meta;
@@ -85,11 +103,11 @@ export function AuditView() {
     const rows = shown.length + AUDIT_PAGE;
     // Rows read before (a window or search read again): shown at once, no request, so no busy flash.
     if (loaded.length >= rows || !hasNextPage) {
-      setAsked({ q, rows });
+      setAsked({ scope, rows });
       return;
     }
     more.run(() => {
-      setAsked({ q, rows });
+      setAsked({ scope, rows });
       return fetchNextPage({ cancelRefetch: false });
     });
   };
@@ -127,6 +145,50 @@ export function AuditView() {
         <div className="flex flex-wrap items-center gap-[9px] border-b border-divider px-5 py-[14px] text-body text-muted">
           <Lock aria-hidden className="size-[15px] text-brand-600" />
           <span>{t('audit.immutable')}</span>
+          {/* The backend's filters (owner Q677 b, no prototype): at 1280 right on the lock text's line, at 390 a line of
+              their own where the two selects share the width (OA1-14, OA1-15). */}
+          <div className="ms-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <Select
+              value={module}
+              onChange={(event) => setModule(event.target.value)}
+              aria-label={t('audit.heads.module')}
+              className={cn(BAR_CONTROL, FILTER_SELECT)}
+            >
+              <option value="">{t('audit.filters.moduleAll')}</option>
+              {choicesOf(AUDIT_SOURCES, (code) => moduleLabel(code, t)).map((choice) => (
+                <option key={choice.value} value={choice.value}>
+                  {choice.label}
+                </option>
+              ))}
+            </Select>
+            <Select
+              value={operation}
+              onChange={(event) => setOperation(event.target.value)}
+              aria-label={t('audit.heads.operation')}
+              className={cn(BAR_CONTROL, FILTER_SELECT)}
+            >
+              <option value="">{t('audit.filters.operationAll')}</option>
+              {choicesOf(OPERATION_KEYS, (key) => t(`audit.operations.${key}`)).map((choice) => (
+                <option key={choice.value} value={choice.value}>
+                  {choice.label}
+                </option>
+              ))}
+            </Select>
+            {/* PATTERNS §5 filter chip: on brand green, off white. */}
+            <button
+              type="button"
+              aria-pressed={rejected}
+              onClick={() => setRejected(!rejected)}
+              className={cn(
+                'flex-none cursor-pointer rounded-full border px-[14px] py-[6px] text-compact font-semibold pointer-coarse:min-h-11',
+                rejected
+                  ? 'border-brand-600 bg-brand-50 text-brand-700'
+                  : 'border-border bg-surface text-ink-3',
+              )}
+            >
+              {t('audit.filters.rejected')}
+            </button>
+          </div>
           <div className="ms-auto flex flex-wrap items-center gap-2">
             <div className="flex flex-col gap-1">
               <Input
@@ -202,7 +264,10 @@ export function AuditView() {
               onClick={() => {
                 setSearch('');
                 setRange(defaultWindow());
-                setAsked({ q: '', rows: wanted });
+                setModule('');
+                setOperation('');
+                setRejected(false);
+                setAsked({ scope: scopeOf('', '', '', false), rows: wanted });
               }}
               className="cursor-pointer rounded-[8px] border border-border bg-surface px-[11px] py-[6px] text-label font-semibold text-ink-3"
             >
@@ -269,14 +334,16 @@ export function AuditView() {
           initialType="fin"
           farmName={farm?.name ?? null}
           query={farmScopeQuery(farmId)}
-          // The journal file is the page's current filter (lg.md «sual olmayanlar», vault 3.15.3); the header orchard
-          // does not narrow it (Q678 a). A reversed range is sent as shown: the backend refuses it (count «—», B4-24).
+          // The journal file is the page's current filter (lg.md «sual olmayanlar», vault 3.15.3), the header orchard
+          // and the bar's filters too (owner Q678 b, Q677 b). A reversed range is sent as shown: the backend refuses it
+          // (count «—», B4-24).
           typeQuery={{
             audit: {
               from: instantOf(range.from, 'start'),
               to: instantOf(range.to, 'end'),
               // `q` and, on the mock, the codes its words name (BR-123, LGF1-6).
               ...searchQuery(q),
+              ...filterQuery(filter),
             },
           }}
           seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}

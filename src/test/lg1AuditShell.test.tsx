@@ -111,7 +111,8 @@ describe('LG1 route, head and roles', () => {
     expect(params.get('to')).toBe(`2026-12-03T23:59:59.999${offsetOf('2026-12-03')}`);
     expect(params.get('page')).toBe('1');
     expect(params.get('limit')).toBe('50');
-    expect(params.has('farmId')).toBe(false);
+    // The header orchard narrows the journal (owner Q678 b, OA1).
+    expect(params.get('farmId')).toBe('f1');
   });
 
   test('T2 B1-2: Mühasib, Menecer and Viewer read the page without a read-only banner; the mock gives them no auth rows', async () => {
@@ -207,7 +208,7 @@ describe('LG1 count, empty and failed read', () => {
     }
   });
 
-  test('T8 B1-12, B1-13: switching the header orchard or «Bütün bağlar» sends no farmId and does not refetch', async () => {
+  test('T8 B1-12, B1-13: «Bütün bağlar» sends no farmId; switching the header orchard reads that orchard (owner Q678 b, OA1)', async () => {
     const reads = recordRequests('GET', /\/v1\/audit$/);
     open(TESKILAT, ALL_FARMS);
     await countChip();
@@ -215,9 +216,8 @@ describe('LG1 count, empty and failed read', () => {
     expect(new URL(reads[0]!).searchParams.has('farmId')).toBe(false);
     const farm = USERS.find((item) => item.email === TESKILAT)!.farms[0]!;
     useFarmScopeStore.setState({ selection: farm.id });
-    await heading();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(reads).toHaveLength(1);
+    await waitFor(() => expect(reads).toHaveLength(2));
+    expect(new URL(reads[1]!).searchParams.get('farmId')).toBe(farm.id);
   });
 });
 

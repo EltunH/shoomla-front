@@ -409,16 +409,14 @@ describe('LG3 paging', () => {
     expect(new Set(names).size).toBe(60);
   });
 
-  test('T16 B3-28: a header orchard change reads nothing new and keeps the rows asked for', async () => {
+  test('T16 B3-28: a header orchard change reads that orchard and starts at 50 rows again (owner Q678 b, OA1)', async () => {
     serveMany(120);
     const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     fireEvent.click(await moreButton());
     await rowsShown(100);
-    const before = reads.length;
     useFarmScopeStore.setState({ selection: 'f2' });
-    await pause(100);
-    expect(reads).toHaveLength(before);
-    expect(bodyRows()).toHaveLength(100);
+    await waitFor(() => expect(params(reads.at(-1)!).get('farmId')).toBe('f2'));
+    await rowsShown(50);
   });
 });

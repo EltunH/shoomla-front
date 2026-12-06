@@ -6307,6 +6307,11 @@
     "clear": "× Clear",
     "searchHint": "Type at least 3 letters or digits to search",
     "rangeReversed": "Range is reversed",
+    "filters": {
+      "moduleAll": "Module — all",
+      "operationAll": "Operation — all",
+      "rejected": "Refused only"
+    },
     "more": "Show {{n}} more ({{rest}} left)",
     "empty": "No entries in the selected range",
     "heads": {

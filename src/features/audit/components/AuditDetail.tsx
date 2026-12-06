@@ -38,7 +38,7 @@ type AuditDetailProps = {
   returnTo: HTMLElement | null;
 };
 
-/** Only × closes it (owner Q679 a): Escape and an outside click keep it (P:448, P:8394). */
+/** ×, Escape and an outside click close it (owner Q679 b: read only, nothing to lose; the prototype keeps it, P:448). */
 export function AuditDetail({ row, onClose, returnTo }: AuditDetailProps) {
   const { t } = useTranslation();
   const { farms } = useSelectedFarm();
@@ -63,7 +63,6 @@ export function AuditDetail({ row, onClose, returnTo }: AuditDetailProps) {
       maxHeight="85vh"
       // P:449 `padding: … 26px`, from 960px `0 34px` (P:57): sides 26 / 34 (gate LG G-2).
       className="px-[26px] lg:px-[34px]"
-      dismissible={false}
       onCloseAutoFocus={(event) => {
         if (!returnTo?.isConnected) return;
         event.preventDefault();

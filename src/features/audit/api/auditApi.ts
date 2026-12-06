@@ -14,10 +14,41 @@ export type AuditSortKey = 'actorName' | 'occurredAt' | 'sourceModule' | 'operat
 export type AuditSort = { key: AuditSortKey; dir: 'asc' | 'desc' };
 
 /**
- * The shown days of the window (local `YYYY-MM-DD`), the search the backend takes (`''`: none) and the head sort
- * (none: the backend's newest first). The header orchard is not part of it (Q678 a).
+ * The bar's filters (OA1): the header orchard (`null`: «Bütün bağlar», owner Q678 b), the module and operation choices
+ * as comma lists of codes / action words (`''`: all) and «Yalnız rədd» (owner Q677 b).
  */
-export type AuditAsk = { from: string; to: string; q: string; sort: AuditSort | null };
+export type AuditFilter = {
+  farmId: string | null;
+  module: string;
+  operation: string;
+  rejected: boolean;
+};
+
+/**
+ * The shown days of the window (local `YYYY-MM-DD`), the search the backend takes (`''`: none), the head sort (none:
+ * the backend's newest first) and the filters.
+ */
+export type AuditAsk = AuditFilter & {
+  from: string;
+  to: string;
+  q: string;
+  sort: AuditSort | null;
+};
+
+/**
+ * The filters as the backend's keys (`audit-list-query.dto.ts:47-79`): `module` repeated, `operation`, `farmId`,
+ * `rejected=true`. The backend takes one exact operation code; an action word matching the codes that end with it is
+ * BR-156 (AN-385): the mock gets every word of the choice, the real backend the first one until then.
+ */
+export function filterQuery({ farmId, module, operation, rejected }: AuditFilter) {
+  const words = operation ? operation.split(',') : [];
+  return {
+    ...(farmId && { farmId }),
+    ...(module && { module: module.split(',') }),
+    ...(words.length > 0 && { operation: env.isApiMocking ? words : (words[0] ?? '') }),
+    ...(rejected && { rejected: 'true' }),
+  };
+}
 
 export const auditKeys = {
   all: queryRoots.audit,
@@ -59,6 +90,7 @@ export function useAuditQuery(ask: AuditAsk, enabled: boolean) {
           from: instantOf(ask.from, 'start'),
           to: instantOf(ask.to, 'end'),
           ...searchQuery(ask.q),
+          ...filterQuery(ask),
           page: pageParam,
           limit: AUDIT_PAGE,
           ...(ask.sort && { sort: ask.sort.key, dir: ask.sort.dir }),

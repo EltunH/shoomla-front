@@ -66,7 +66,8 @@ export function ExportDrawer({
   const [type, setType] = useState<ExportType>(
     types.some((item) => item.type === initialType) ? initialType : (types[0]?.type ?? 'ziyan'),
   );
-  // The audit journal ignores the header orchard (owner Q678 a): no farm in its query, «bütün bağlar» in its hint.
+  // The audit journal takes its orchard and filters from the page (`typeQuery`, owner Q678 b): the screen's
+  // `farmId=all` is not sent with it; the hint names the orchard as for every type.
   const followsOrchard = type !== 'audit';
   const query = { ...(followsOrchard && screenQuery), ...typeQuery?.[type] };
   const isBuilt = BUILT_EXPORTS.includes(type);
@@ -82,10 +83,7 @@ export function ExportDrawer({
   const inFlight = useInFlight();
   const hintOf = {
     type: t(`exports.types.${type}`, { term }),
-    scope:
-      farmName && followsOrchard
-        ? t('exports.farmScope', { farm: farmName })
-        : t('exports.allFarms'),
+    scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
   };
 
   const download = () =>

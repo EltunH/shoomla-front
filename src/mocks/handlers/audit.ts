@@ -59,14 +59,16 @@ function invalidFields(params: URLSearchParams) {
     [q.length < 3, 'q must be longer than or equal to 3 characters'],
     [q.length > 100, 'q must be shorter than or equal to 100 characters'],
   ]);
-  for (const field of ['actorId', 'entityId', 'farmId'])
+  // `farmId` is a uuid on the backend (dto :70-73); the mock's farms are `f<n>`, so it is not checked here (OA1-4).
+  for (const field of ['actorId', 'entityId'])
     check(field, [[!UUID.test(params.get(field) ?? ''), `${field} must be a UUID`]]);
-  check('operation', [
-    [
-      (params.get('operation') ?? '').length > 100,
-      'operation must be shorter than or equal to 100 characters',
-    ],
-  ]);
+  // BR-156 (owner Q677 b): `operation` repeated, each a code or an action word.
+  const operations = params.getAll('operation');
+  if (operations.some((value) => value.length > 100))
+    failures.push({
+      field: 'operation',
+      constraints: ['each value in operation must be shorter than or equal to 100 characters'],
+    });
   // BR-120 (owner Q682 a): the head sort the backend does not have yet.
   check('sort', [
     [
@@ -200,8 +202,10 @@ export function readerJournal(request: Request): { error: Response } | { rows: O
   const from = fromText === null ? monthBefore.getTime() : Date.parse(fromText);
   const modules = params.getAll('module');
   const rejected = params.get('rejected');
-  const exact = (field: 'actorId' | 'operation' | 'farmId', value: string | null) =>
+  const exact = (field: 'actorId' | 'farmId', value: string | null) =>
     value === null ? () => true : (row: OrgAuditRow) => row[field] === value;
+  // BR-156: the whole code (repo :61-62) or its last part (`created` → `parcel_created`), as the table words it.
+  const operations = params.getAll('operation');
   const user = accountFromRequest(request);
   if (!user) return { error: apiError(401, 'UNAUTHORIZED', 'Not signed in') };
   const rows = auditRows()
@@ -212,7 +216,11 @@ export function readerJournal(request: Request): { error: Response } | { rows: O
     })
     .filter((row) => modules.length === 0 || modules.includes(row.sourceModule))
     .filter(exact('actorId', params.get('actorId')))
-    .filter(exact('operation', params.get('operation')))
+    .filter(
+      (row) =>
+        operations.length === 0 ||
+        operations.some((word) => row.operation === word || row.operation.endsWith(`_${word}`)),
+    )
     .filter(exact('farmId', params.get('farmId')))
     .filter((row) => {
       const entityId = params.get('entityId');
