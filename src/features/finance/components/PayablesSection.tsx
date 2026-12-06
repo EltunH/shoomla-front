@@ -69,7 +69,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         farmName: farms.find((farm) => farm.id === item.farmId)?.name ?? '',
       }))
     : noParty > 0
-      ? [{ farmId: farmId ?? '', amount: noParty, farmName: null }]
+      ? [{ farmId: farmId ?? '', amount: noParty, farmName: null, lastDate: null }]
       : [];
   const showNoParty =
     data !== undefined && noPartyLines.length > 0 && types.every((item) => item === 'SUPPLIER');
@@ -214,10 +214,12 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
                   <TypeChip type="SUPPLIER" />
-                  {/* The backend gives only the Σ, no date (AN-346, BR-118; P:2153, Q646 a). */}
+                  {/* The orchard line's date is `lastDate` (BR-158, P:8325); the Σ line has none (AN-346, BR-118). */}
                   <span>
                     {line.farmName !== null && `${line.farmName} · `}
-                    {t('finance.balances.lastMovement', { date: '—' })}
+                    {t('finance.balances.lastMovement', {
+                      date: line.lastDate ? formatDate(line.lastDate) : '—',
+                    })}
                   </span>
                 </div>
               </div>

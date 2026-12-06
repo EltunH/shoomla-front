@@ -58,6 +58,6 @@ Mənbə: FF gate round 1 G-2 (`docs/inventory/gates/ff-group.md`), inventar FF1-
 - b) prototip kimi hər bağa bir sətir, bağ adı ilə (backend-dən bağ üzrə bölgü lazımdır: backend sənədi 2-yə BR).
 - Tövsiyəm: b (tərəf sətirləri ilə eyni qayda, borcun hansı bağda olduğu görünür) [Ehtimal].
 - Default: a
-- Built: a (FF1); OA2 2026-12-06: b: under «Bütün bağlar» one «Təchizatçısız» line per orchard, sub «Təchizatçı · {bağ} · son hərəkət —», its amount, no «Ödə», after the rows (Q675 a), from `payableNoPartyByFarm` of `/balances/summary` (mock; the name from the user's orchards, as the party rows); without the key one Σ line as before (BR-158 / AN-387); `PayablesSection.tsx`, `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-5 .. OA2-10
+- Built: a (FF1); OA2 2026-12-06: b: under «Bütün bağlar» one «Təchizatçısız» line per orchard, sub «Təchizatçı · {bağ} · son hərəkət —», its amount, no «Ödə», after the rows (Q675 a), from `payableNoPartyByFarm` of `/balances/summary` (mock; the name from the user's orchards, as the party rows); without the key one Σ line as before (BR-158 / AN-387); `PayablesSection.tsx`, `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-5 .. OA2-10; OA5 2026-12-06: each orchard line reads the item's `lastDate` (BR-158) as «son hərəkət {dd.mm.yyyy}», «—» when null or absent; the mock sends the newest businessDate of the orchard's open party-less OWED records; `docs/inventory/drafts/oa5-noparty-last-date.md` OA5-1 .. OA5-5
 
 Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)

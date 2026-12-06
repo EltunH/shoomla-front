@@ -453,9 +453,18 @@ export const balanceSummarySchema = z.object({
   payableExternal: z.number().int(),
   /** The open party-less credit debt, inside `payableExternal` (owner Q648 b, OD-g-6, BR-98); absent until it ships. */
   payableNoParty: z.number().int().nonnegative().optional(),
-  /** That debt per orchard of the scope with one, for «Bütün bağlar» (owner Q684 b, BR-158); absent until it ships. */
+  /**
+   * That debt per orchard of the scope with one, for «Bütün bağlar» (owner Q684 b, BR-158); absent until it ships.
+   * `lastDate`: the newest businessDate of the orchard's open party-less OWED records (P:8325 `lastIso`).
+   */
   payableNoPartyByFarm: z
-    .array(z.object({ farmId: z.string(), amount: z.number().int().nonnegative() }))
+    .array(
+      z.object({
+        farmId: z.string(),
+        amount: z.number().int().nonnegative(),
+        lastDate: z.string().nullable().optional(),
+      }),
+    )
     .optional(),
   receivableInterFarm: z.number().int(),
   payableInterFarm: z.number().int(),

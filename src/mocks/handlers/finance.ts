@@ -902,6 +902,14 @@ const noPartyOwed = (farmId: string) =>
   db.financeEvents
     .filter((item) => item.farmId === farmId && takesParty(item))
     .reduce((sum, item) => sum + item.amount, 0);
+/** Its date (BR-158 `lastDate`, BR-118): the newest businessDate of those open records; null when none. */
+const noPartyLastDate = (farmId: string) =>
+  db.financeEvents
+    .filter((item) => item.farmId === farmId && takesParty(item))
+    .reduce<string | null>(
+      (last, item) => (last === null || item.businessDate > last ? item.businessDate : last),
+      null,
+    );
 
 type Payee = { id: string; kind: Payment['partyKind']; farmId: string };
 
@@ -6980,7 +6988,11 @@ export const financeHandlers = [
     // OD-g-6 = Q648 b: the open party-less credit debts (BR-98) count in «Verəcək — kənar» and come apart for the line,
     // per orchard with one (Q684 b, BR-158).
     const noPartyByFarm = scoped
-      .map((farm) => ({ farmId: farm.id, amount: noPartyOwed(farm.id) }))
+      .map((farm) => ({
+        farmId: farm.id,
+        amount: noPartyOwed(farm.id),
+        lastDate: noPartyLastDate(farm.id),
+      }))
       .filter((item) => item.amount > 0);
     const noParty = sumOf(noPartyByFarm);
     return ok({

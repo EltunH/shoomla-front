@@ -13,7 +13,7 @@ import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -153,7 +153,7 @@ async function mockRead<T>(path: string) {
 type Dash = { payable: { total: number }; expected: number };
 type Kassa = {
   payableNoParty?: number;
-  payableNoPartyByFarm?: { farmId: string; amount: number }[];
+  payableNoPartyByFarm?: { farmId: string; amount: number; lastDate?: string | null }[];
 };
 const seed = (farmId: string, docNo: string, amount: number) => {
   db.financeEvents = [
@@ -206,16 +206,17 @@ describe('OA2 the mock backend', () => {
     seed('f2', 'TA-305', 1_100);
     const kassa = await mockRead<Kassa>('/balances/summary?farmId=all');
     expect(kassa.payableNoParty).toBe(2_000);
+    // OA5: each item also carries `lastDate` (BR-158); `event` dates a record 2026-09-15.
     expect(kassa.payableNoPartyByFarm).toEqual([
-      { farmId: 'f1', amount: 900 },
-      { farmId: 'f2', amount: 1_100 },
+      { farmId: 'f1', amount: 900, lastDate: '2026-09-15' },
+      { farmId: 'f2', amount: 1_100, lastDate: '2026-09-15' },
     ]);
     cleanup();
     const { section } = await openPayables();
     const lines = await linesOf(section);
     expect(lines.map((line) => plain(line.textContent))).toEqual([
-      expect.stringContaining('Quba Bağı · son hərəkət —'),
-      expect.stringContaining('Şamaxı Bağı · son hərəkət —'),
+      expect.stringContaining(`Quba Bağı · son hərəkət ${plain(formatDate('2026-09-15'))}`),
+      expect.stringContaining(`Şamaxı Bağı · son hərəkət ${plain(formatDate('2026-09-15'))}`),
     ]);
     expect(plain(lines[0]!.textContent)).toContain('9 ₼');
     expect(plain(lines[1]!.textContent)).toContain('11 ₼');
