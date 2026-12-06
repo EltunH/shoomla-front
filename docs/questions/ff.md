@@ -28,7 +28,7 @@ Mənbə: `ff1-kassa-noparty-alert-sign.md` (Q648 b-nin əhatəsi)
 - b) panel «Verəcək» də saysın (backend `payable.parties` və ya yeni `payable.noParty`; sənəd 2-yə BR).
 - Tövsiyəm: b (iki ekranda eyni borc eyni cəm olsun) [Ehtimal].
 - Default: a (app tərəfində dəyişiklik yoxdur; b olsa backend sənədi 2-yə gedir)
-- Built: a
+- Built: a; OA2 2026-12-06: b on the mock: `/dashboard/summary` `payable.noParty` (the scope's open party-less credit debt) inside `payable.total` and `expected`; the card «Verəcək», its «kənar» line and «Olacaq pul» show the backend figures as sent (no app sum; the real backend leaves the debt out until BR-157 / AN-386); `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-1 .. OA2-4
 
 Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
@@ -58,6 +58,6 @@ Mənbə: FF gate round 1 G-2 (`docs/inventory/gates/ff-group.md`), inventar FF1-
 - b) prototip kimi hər bağa bir sətir, bağ adı ilə (backend-dən bağ üzrə bölgü lazımdır: backend sənədi 2-yə BR).
 - Tövsiyəm: b (tərəf sətirləri ilə eyni qayda, borcun hansı bağda olduğu görünür) [Ehtimal].
 - Default: a
-- Built: a (FF1)
+- Built: a (FF1); OA2 2026-12-06: b: under «Bütün bağlar» one «Təchizatçısız» line per orchard, sub «Təchizatçı · {bağ} · son hərəkət —», its amount, no «Ödə», after the rows (Q675 a), from `payableNoPartyByFarm` of `/balances/summary` (mock; the name from the user's orchards, as the party rows); without the key one Σ line as before (BR-158 / AN-387); `PayablesSection.tsx`, `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-5 .. OA2-10
 
 Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)

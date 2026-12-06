@@ -1,0 +1,79 @@
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2996 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    18.47 kB │ gzip:   2.34 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-CWfhSvum.css                              86.16 kB │ gzip:  16.76 kB
+dist/assets/machinery-CQNsImqR.js                            0.05 kB │ gzip:   0.07 kB
+dist/assets/MachineFormDialog-B_BVrZU6.js                    0.06 kB │ gzip:   0.07 kB
+dist/assets/alerts-CElXXTt_.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-CyKZB5S4.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-DSXAOgln.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-D3HtS8eV.js                       0.15 kB │ gzip:   0.14 kB
+dist/assets/FieldWorkPage-DAc7jdg9.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-BqMKlrTh.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-KaSi93B9.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-DA4gHBqE.js                      0.19 kB │ gzip:   0.17 kB
+dist/assets/ForgotPasswordPage-CqqzaH_7.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-BYI24bf1.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-X_Dy9QcV.js                     0.29 kB │ gzip:   0.23 kB
+dist/assets/OrchardsPage-CTFoEe94.js                         0.33 kB │ gzip:   0.24 kB
+dist/assets/bell-ring-DRUuHI2Q.js                            0.42 kB │ gzip:   0.29 kB
+dist/assets/clipboard-list-Cx1A-ppn.js                       0.44 kB │ gzip:   0.27 kB
+dist/assets/useMachineCardMutations-BBktvcLw.js              0.59 kB │ gzip:   0.33 kB
+dist/assets/LoginPage-DAGYvOuq.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-BmMtRvbC.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-Dmsr6vWQ.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-Ct9X369A.js                         0.97 kB │ gzip:   0.41 kB
+dist/assets/useInfiniteQuery-BCAcQAKi.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/wallet-C40I8hf4.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/ParcelPage-BzX_k7Sa.js                           1.49 kB │ gzip:   0.71 kB
+dist/assets/MachineDeleteDialog-CBcejA3r.js                  1.71 kB │ gzip:   0.90 kB
+dist/assets/waves-horizontal-DP_Y6vWw.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-C33ddbxH.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/MachineServiceDialog-BfkD9d6L.js                 3.71 kB │ gzip:   1.70 kB
+dist/assets/exports-Csk83DpV.js                              4.22 kB │ gzip:   1.88 kB
+dist/assets/MachineFormDialog-BZsyqfGY.js                   10.01 kB │ gzip:   3.64 kB
+dist/assets/audit-k6B3EmeW.js                               19.73 kB │ gzip:   7.17 kB
+dist/assets/AlertsView-DRhNgHtQ.js                          20.18 kB │ gzip:   6.43 kB
+dist/assets/MachineryView-DWVljrOK.js                       23.90 kB │ gzip:   6.51 kB
+dist/assets/DashboardPage-DYZorzzJ.js                       24.27 kB │ gzip:   6.97 kB
+dist/assets/App-CWId1YUo.js                                 28.67 kB │ gzip:   9.48 kB
+dist/assets/AgronomyPage-C6zJVWcn.js                        31.34 kB │ gzip:   9.52 kB
+dist/assets/FuelTab-Mb1iS82Q.js                             46.51 kB │ gzip:  11.05 kB
+dist/assets/irrigation-C1czY6eN.js                          49.19 kB │ gzip:  12.84 kB
+dist/assets/browser-CQYNZtb1.js                             59.97 kB │ gzip:  18.28 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-B6BzpLm_.js                          68.06 kB │ gzip:  23.88 kB
+dist/assets/jsx-runtime-BEX3_I4n.js                        164.45 kB │ gzip:  50.02 kB
+dist/assets/registry-BfwXmTEc.js                           179.89 kB │ gzip:  48.88 kB
+dist/assets/index-BTwKSNeQ.js                              208.73 kB │ gzip:  65.82 kB
+dist/assets/en-xj7KA_LY.js                                 279.59 kB │ gzip:  89.72 kB
+dist/assets/az-Chd87Nf6.js                                 295.22 kB │ gzip:  94.45 kB
+dist/assets/auth-BsSf4Tga.js                               320.70 kB │ gzip: 104.94 kB
+dist/assets/db-nQ-kAXcL.js                                 442.07 kB │ gzip: 170.36 kB
+dist/assets/handlers-DC8_4CNw.js                           622.56 kB │ gzip: 167.40 kB
+dist/assets/finance-DW4i5_4-.js                            996.49 kB │ gzip: 246.65 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.49s[39m

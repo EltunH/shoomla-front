@@ -1772,6 +1772,33 @@ then the app sends the first word of the choice alone: the whole-code words (`lo
 - Owner decision: Q677 b (`docs/questions/lg.md`).
 - Source: `docs/inventory/drafts/oa1-audit.md` OA1-8; AN-385.
 
+### BR-157 Dashboard payable counts the party-less debt
+
+The owner wants the dashboard «Verəcək» to count the open party-less credit debt (a credit record written without a
+party, BR-98 «partyFix», e.g. a tara purchase on credit, Q593 a), as Kassa «Verəcək — kənar» does (Q648 b, OD-g-6).
+`GET /v1/dashboard/summary` builds `payable` from the parties' and the employees' balances and the wages
+(`dashboard.service.ts:91-99`); the DTO defines `parties` as the parties above zero on `GET /v1/balances`
+(`dashboard-summary-response.dto.ts:36-37`), so a debt without a party is in none of them. Keep `parties` as it is and
+add `payable.noParty` (int64 ≥ 0): the scope's open party-less credit records (the same set `payableNoParty` of
+`GET /v1/balances/summary` sums, BR-98); count it in `payable.total` (`parties + employees + wages + noParty`) and so in
+`expected`. The prototype does the same: its «—» row is inside `_supp` (P:8703), so the card, its «kənar» line and
+«Olacaq pul» (P:8708) move with it (live: Quba Bağı 94 559 → 94 568 ₼ after a 9 ₼ purchase). The app shows
+`payable.total` as sent.
+
+- Owner decision: Q674 b (`docs/questions/ff.md`).
+- Source: `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-1 .. OA2-4; AN-386.
+
+### BR-158 Party-less payable debt per orchard
+
+In «Bütün bağlar» the owner wants one «Təchizatçısız» line per orchard, with the orchard name, as the party rows
+(Q684 b; prototype P:8317 keys its rows by party | farm). `GET /v1/balances/summary` (AN-104, not built yet) gives the
+debt as one Σ `payableNoParty` (BR-98). Add `payableNoPartyByFarm: [{ farmId, amount }]`: each orchard of the scope with
+an open party-less credit debt (amount int64 > 0), in the scope's orchard order, their Σ = `payableNoParty`. The app
+takes the orchard name from the user's orchards, as for the party rows. Without the key the app keeps one Σ line.
+
+- Owner decision: Q684 b (`docs/questions/ff.md`).
+- Source: `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-5 .. OA2-10; AN-387.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1943,3 +1970,5 @@ them without the backend.
 | BR-154 | Spray day and PHI days on sale PHI entries      | Q715 a                             |
 | BR-155 | Fuel-stock flag on the finance record detail    | none (prototype element)           |
 | BR-156 | Audit operation filter by the action word       | Q677 b                             |
+| BR-157 | Dashboard payable counts the party-less debt    | Q674 b                             |
+| BR-158 | Party-less payable debt per orchard             | Q684 b                             |
