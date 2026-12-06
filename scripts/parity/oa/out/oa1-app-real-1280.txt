@@ -1,0 +1,18 @@
+open requests: ["200 /v1/audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 page=1 n=44 total=44"]
+G default: {"viewport":1280,"docScrollWidth":1280,"sideways":false,"bar":{"x":267,"y":155,"w":982,"h":100},"rows":2,"overlaps":[],"outside":[],"items":[{"tag":"span","name":"Dəyişməz jurnal — qeydlər si","x":311,"y":177,"w":333,"h":16},{"tag":"select","name":"Modul","x":776,"y":169,"w":170,"h":31},{"tag":"select","name":"Əməliyyat","x":954,"y":169,"w":170,"h":31},{"tag":"button","name":"Yalnız rədd","x":1132,"y":170,"w":97,"h":29},{"tag":"input","name":"jurnalda axtar — kim / modul / dəyişiklik…","x":487,"y":210,"w":210,"h":29},{"tag":"span","name":"Tarix:","x":705,"y":217,"w":33,"h":15},{"tag":"input","name":"Başlanğıc tarix","x":746,"y":209,"w":135,"h":31},{"tag":"span","name":"—","x":888,"y":216,"w":13,"h":16},{"tag":"input","name":"Son tarix","x":909,"y":209,"w":135,"h":31},{"tag":"span","name":"44 / — qeyd","x":1052,"y":213,"w":88,"h":22},{"tag":"button","name":"× Təmizlə","x":1148,"y":210,"w":81,"h":29}]}
+M requests: ["200 /v1/audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 module=finance page=1 n=6 total=6"]
+O requests: ["200 /v1/audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 module=finance operation=created page=1 n=0 total=0"]
+R requests: ["200 /v1/audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 module=finance operation=created rejected=true page=1 n=0 total=0"]
+R pressed: true
+G filtered: {"viewport":1280,"docScrollWidth":1280,"sideways":false,"bar":{"x":267,"y":155,"w":982,"h":100},"rows":2,"overlaps":[],"outside":[],"items":[{"tag":"span","name":"Dəyişməz jurnal — qeydlər si","x":311,"y":177,"w":333,"h":16},{"tag":"select","name":"Modul","x":776,"y":169,"w":170,"h":31},{"tag":"select","name":"Əməliyyat","x":954,"y":169,"w":170,"h":31},{"tag":"button","name":"Yalnız rədd","x":1132,"y":170,"w":97,"h":29},{"tag":"input","name":"jurnalda axtar — kim / modul / dəyişiklik…","x":495,"y":210,"w":210,"h":29},{"tag":"span","name":"Tarix:","x":713,"y":217,"w":33,"h":15},{"tag":"input","name":"Başlanğıc tarix","x":753,"y":209,"w":135,"h":31},{"tag":"span","name":"—","x":896,"y":216,"w":13,"h":16},{"tag":"input","name":"Son tarix","x":917,"y":209,"w":135,"h":31},{"tag":"span","name":"0 / — qeyd","x":1059,"y":213,"w":81,"h":22},{"tag":"button","name":"× Təmizlə","x":1148,"y":210,"w":81,"h":29}]}
+C requests: []
+C values: {"module":"","operation":"","pressed":"false"}
+D after Escape dialogs: 0
+D focus on Bax: true
+D after outside click dialogs: 0
+X hint: Audit jurnalı — Demo Bağı (yuxarıda seçilmiş bağ) · — sətir. «İxrac et» faylı yükləyir.
+X requests: ["404 /v1/exports/preview type=fin farmId=014d4396-037e-499c-b91e-5e6270d42d20 n=- total=- NOT_FOUND","404 /v1/exports/preview type=audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 module=finance n=- total=- NOT_FOUND"]
+X clear requests: ["200 /v1/audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 module=finance page=1 n=6 total=6","200 /v1/audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 page=1 n=44 total=44"]
+F orchards: ["Bütün bağlarTəşkilat","Demo BağıBağ"]
+F switched requests: []
+F count: 44 / — qeyd

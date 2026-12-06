@@ -50,7 +50,11 @@ Mənbə: xəritə §3; vault 3.15.8 #3 («UI dəsti ⏳ 3.15.9»)
 - b) üstəlik modul, əməliyyat və «Rədd» seçimləri.
 - Tövsiyəm: a (prototip sahibin son UI-ıdır; b sonra ayrıca əlavə edilə bilər) [Ehtimal].
 - Default: a
-- Built: -
+- Built: -; OA1 2026-12-06: b - bar-da «Modul» (hər söz bir seçim, sözün bütün backend kodları `module` kimi), «Əməliyyat»
+  (hərəkət sözləri, iki kodun ortaq sözü bir seçim; real backend bir dəqiq kod alır: sözlə süzgəc BR-156 / AN-385, o
+  vaxta qədər real backend-ə seçimin ilk sözü gedir) və «Yalnız rədd» (`rejected=true`); «× Təmizlə» onları da sıfırlayır,
+  yeni süzgəc siyahını 50 sətirdən başladır, ixrac süzgəcləri daşıyır; 1280-də kilid mətninin sətrində sağda, 390-da öz
+  sətrində, yan sürüşmə / üst-üstə düşmə yoxdur (`scripts/parity/oa/out/oa1-app-mock-*.txt`)
 
 Cavab: b, amma UI nəzərə alınmalıdır: nə mobildə, nə desktopda problem çıxmamalıdır (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
@@ -65,7 +69,9 @@ Mənbə: xəritə §2, §10
 - Tövsiyəm: b (digər bütün ekranlar seçilmiş bağa görədir, jurnal da eyni olsun) [Təxmin edirəm].
 - Default: a
 - Built: a (LG1, 2026-12-03: sorğuda `farmId` yoxdur, bağ dəyişəndə yenidən oxunmur; LG4: «Audit jurnalı» ixracı da
-  `farmId` göndərmir, ipucu «bütün bağlar» deyir)
+  `farmId` göndərmir, ipucu «bütün bağlar» deyir); OA1 2026-12-06: b - siyahı və «Audit jurnalı» ixracı seçilmiş bağın
+  `farmId`-ni göndərir, «Bütün bağlar»da heç nə; bağ dəyişəndə yenidən oxunur (50 sətirdən); ixrac ipucu bağın adını
+  deyir; mock-un ixrac sətri ixracın bağını daşıyır
 
 Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
@@ -80,7 +86,7 @@ Mənbə: xəritə §7 (P:448, P:8394)
 - Tövsiyəm: b [Subyektiv].
 - Default: a
 - Built: a (LG4, 2026-12-03: Escape və kənara klik modalı açıq saxlayır, yalnız × bağlayır; bağlananda fokus sətrin
-  «Bax» düyməsinə qayıdır)
+  «Bax» düyməsinə qayıdır); OA1 2026-12-06: b - Escape və kənara klik də bağlayır, fokus sətrin «Bax»-ına qayıdır
 
 Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 

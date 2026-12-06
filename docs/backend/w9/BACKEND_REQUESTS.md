@@ -1756,6 +1756,22 @@ its locales; until the field lands the real backend shows no «Təsvir» line.
 - Owner decision: none (prototype element, audit M-12).
 - Source: `docs/inventory/drafts/av3-finance-records-maya.md` M-12; AN-384; with AN-95.
 
+### BR-156 Audit operation filter by the action word
+
+The owner wants the backend's operation filter on the audit screen (Q677 b). The journal shows an operation by its
+action word («yaradıldı», «ləğv edildi»), the last part of the code (`parcel_created`, `cash_operation_voided`; 154 codes,
+`scripts/parity/lg/out/lg2-be-operations.txt`), so the filter offers those words; two codes can share a word
+(`created` / `planned` «yaradıldı», `voided` / `cancelled` «ləğv edildi», `done` / `completed`, `reissued` / `resent`,
+`marked` / `flagged`). `GET /v1/audit` takes one exact code today (`audit-list-query.dto.ts:59-63` `@IsString`,
+`audit.repo.ts:61-62` `a.operation = $`), so «yaradıldı» lists no row. Make `operation` repeatable (like `module`, at most
+50, each at most 100 characters) and let each value match the whole code or its last part
+(`a.operation = v OR a.operation LIKE '%\_' || v`, also in `audit_search_page`); the audit export takes the same key. Until
+then the app sends the first word of the choice alone: the whole-code words (`login`, `logout`, `password_reset`,
+`refresh_reuse_detected`) work, the others list nothing.
+
+- Owner decision: Q677 b (`docs/questions/lg.md`).
+- Source: `docs/inventory/drafts/oa1-audit.md` OA1-8; AN-385.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1926,3 +1942,4 @@ them without the backend.
 | BR-153 | Spray without an agronomist recommendation      | Q713 a                             |
 | BR-154 | Spray day and PHI days on sale PHI entries      | Q715 a                             |
 | BR-155 | Fuel-stock flag on the finance record detail    | none (prototype element)           |
+| BR-156 | Audit operation filter by the action word       | Q677 b                             |
