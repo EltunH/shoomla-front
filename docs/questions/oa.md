@@ -85,3 +85,17 @@ BR-156
   dəyişikliklər) görünmür, çünki backend bağa görə süzür; onlar «Bütün bağlar»da görünür.
 
 Cavab:
+
+### Q719 - Bütün bağa yazılan aqronom tövsiyəsinin kartında «bütün bağ» sözü
+
+Mənbə: OA3 (`docs/inventory/drafts/oa3-agronomy-quarter.md`), Q688 b; prototip P:11834
+
+- Kontekst: Q688 b ilə kvartal istəyə bağlı oldu. Kvartalsız tövsiyənin kartında prototip yalnız bağın adını yazır
+  («07.07.2026 · Quba Bağı · yazdı: …»). OA3 bağın adından sonra «· bütün bağ» əlavə etdi; axtarış da bu sözlə tapır.
+- a) «bütün bağ» qalsın: oxuyan kvartalın unudulmadığını, tövsiyənin bütün bağa verildiyini görür.
+- b) Prototip kimi yalnız bağın adı.
+- Tövsiyəm: a. Səbəb: kvartalı olan kartlarda kvartal yazılır; kvartalsız kartda heç nə yazılmasa, «kvartal unudulub»
+  və «bütün bağa» fərqlənmir [Ehtimal].
+- Default / Built: a (OA3).
+
+Cavab:
