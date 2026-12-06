@@ -1821,7 +1821,6 @@ switch alone gives money to a role at Finance «Görmür», Q488 a, e.g. the Ope
 
 - Owner decision: Q611 (`MORNING_QUESTIONS.md` Q611 «Cavab:», owner 2026-12-06).
 - Source: `docs/inventory/drafts/oa4-money-finance.md` OA4-1 .. OA4-9; AN-388.
-- Source: `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-5 .. OA2-10; AN-387.
 
 ## Rows not turned into requests
 

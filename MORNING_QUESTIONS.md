@@ -3764,7 +3764,14 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: a (düymənin adı «Pul məbləğlərini görür»dür; bağlı olub məbləğ göstərməsi çaşdırır) [Subyektiv].
   Default: a. Built: hələ b (prototip kimi, 2026-12-02): a böyük işdir (yuxarıdakı ölçü), sizin cavabınızdan sonra
   ayrıca dilimdə qurulur; o vaxta qədər Maliyyə tablarında məbləğlər Maliyyə səviyyəsinə görə görünür, ixrac isə
-  düyməyə görə (pul faylları yox, «₼» sütunları yox).
+  düyməyə görə (pul faylları yox, «₼» sütunları yox). OA4 2026-12-06: sahibin qaydası quruldu - Maliyyə «Baxır» /
+  «Tam» olan rolda rol redaktoru «Pul məbləğlərini görür» düyməsini göstərmir, rol pulu görür (orada yazılmış «bağlı»
+  açıq oxunur); pul bağlıdırsa Maliyyə «Görmür» qalır, qaldırmaq toast verir «Bu rol pul məbləğlərini görmür, ona
+  görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın.» və heç nə göndərilmir; pulu bağlamaq
+  üçün əvvəl Maliyyə «Görmür» olur, Maliyyəni endirmək pulu açıq saxlayır; mock hər iki yazını 422 `4.3-money-finance`
+  ilə rədd edir. Bugünkü backend pulu artıq Maliyyə oxumasına bağlayır (`money-visibility.helper.ts:15-17`), ona görə
+  düymə orada görünmür; ayrıca düymə üçün BR-159 / AN-388. Q611 a-nın Maliyyə tablarında «—» işi lazım deyil.
+  İnventar `docs/inventory/drafts/oa4-money-finance.md`, commit-lər `758be1b6`, `0b38ff60`.
 - BX4 (2026-12-02): backend sənədi bu sualı OD-X-1 kimi verir (`docs/backend/FINAL-2026-12.md:26-36`); İdarə paneli və
   Xəbərdarlıqlardakı məbləğlər də eyni sualdır (onları bu gün nə app, nə backend gizlədir).
 - Cavab: Maliyyəyə «Baxır» səviyyəsi olan rolda «Pul məbləğlərini görür» düyməsi olmamalıdır (pul açıqdır), çünki Maliyyə haqq-hesab üçündür. Pul düyməsi bağlıdırsa, Maliyyə avtomatik bağlıdır; rola Maliyyə açmaq istəyəndə toast çıxır ki, bu rol pul məbləğlərini görmür, Maliyyəni görə bilməz (mətni Claude düzəldir) (sahib 2026-12-06, `owner-open-2026-12-05.md`)
