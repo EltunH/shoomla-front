@@ -96,7 +96,7 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     const dialog = await openForm();
     expect(farmSelect(dialog)).toHaveValue('f1');
     expect(parcelSelect(dialog)).toHaveValue('');
-    expect(parcelSelect(dialog).options[0]).toHaveTextContent('— kvartal seçin');
+    expect(parcelSelect(dialog).options[0]).toHaveTextContent('— bütün bağ (hər kvartal)');
     expect(targetSelect(dialog)).toHaveValue('');
     expect(targetSelect(dialog).options[0]).toHaveTextContent('— hədəf seçin');
     expect(names(dialog)).toHaveLength(1);
@@ -146,7 +146,7 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     const dialog = await openForm();
     await waitFor(() => {
       expect(optionTexts(parcelSelect(dialog))).toEqual([
-        '— kvartal seçin',
+        '— bütün bağ (hər kvartal)',
         'Alma bağı · 1-ci kvartal',
         'Alma bağı · 2-ci kvartal',
         'Alma bağı · 3-cü kvartal',
@@ -163,7 +163,7 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     await waitFor(() => {
       expect(within(dialog).queryByText('— preparat seçin')).toBeInTheDocument();
     });
-    expect(optionTexts(parcelSelect(dialog))).toEqual(['— kvartal seçin']);
+    expect(optionTexts(parcelSelect(dialog))).toEqual(['— bütün bağ (hər kvartal)']);
   });
 
   test('T3c B4-25: a failed kvartal read shows the error with a retry inside the form', async () => {

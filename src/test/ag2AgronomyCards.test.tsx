@@ -293,7 +293,10 @@ describe('AG2 recommendation cards', () => {
       'font-medium',
     );
     expect(textOnly.textContent).not.toMatch(/Preparat:/);
-    expect(within(textOnly).getByText('20.11.2026 · Quba Bağı · yazdı: —')).toBeInTheDocument();
+    // A whole-orchard record says «bütün bağ» (owner Q688 b, OA3; the prototype names the orchard only, P:11834).
+    expect(
+      within(textOnly).getByText('20.11.2026 · Quba Bağı · bütün bağ · yazdı: —'),
+    ).toBeInTheDocument();
   });
 
   test.each([

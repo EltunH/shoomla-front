@@ -111,7 +111,8 @@ async function targets(signal?: AbortSignal) {
 export type AgroTaskCreate = {
   clientUuid: string;
   farmId: string;
-  parcelId: string;
+  /** Absent: the whole orchard (owner Q688 b; `create-agro-task-request.dto.ts:18-24`). */
+  parcelId?: string;
   text: string;
   priority: AgroTask['priority'];
   target: string;

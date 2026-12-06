@@ -5747,7 +5747,7 @@
     "form": {
       "title": "Yeni tövsiyə",
       "farm": "Bağ",
-      "parcelPlaceholder": "— {{term}} seçin",
+      "parcelWhole": "— bütün bağ (hər {{term}})",
       "sorts": "Sort",
       "sortsHint": "bir neçəsini seçmək olar; heç biri seçilməsə bütün {{term}}",
       "allSorts": "Bütün sortlar (bütün {{term}})",
@@ -5777,7 +5777,6 @@
       "submit": "Tövsiyəni yaz",
       "missing": "Doldurun: {{parts}}",
       "missingPart": {
-        "parcel": "{{term}}",
         "target": "hədəf",
         "preparation": "preparat"
       },
@@ -5829,6 +5828,7 @@
     "card": {
       "meta": "{{date}} · {{where}} · yazdı: {{name}}",
       "place": "{{product}} bağı · {{label}}",
+      "wholeOrchard": "bütün bağ",
       "materials": "Preparat:",
       "method": "Üsul:",
       "due": "Son tarix:",

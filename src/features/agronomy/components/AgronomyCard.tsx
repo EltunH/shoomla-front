@@ -90,7 +90,8 @@ export function AgronomyCard({
 
   const where = [
     farmName,
-    place,
+    // A whole-orchard recommendation says so (owner Q688 b; the prototype shows the orchard only, P:11834).
+    place ?? t('agronomy.card.wholeOrchard'),
     (task.varieties ?? []).map((item) => item.name).join(', ') || null,
   ]
     .filter(Boolean)

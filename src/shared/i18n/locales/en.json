@@ -5747,7 +5747,7 @@
     "form": {
       "title": "New recommendation",
       "farm": "Orchard",
-      "parcelPlaceholder": "— choose a {{term}}",
+      "parcelWhole": "— whole orchard (every {{term}})",
       "sorts": "Variety",
       "sortsHint": "several can be picked; none picked means the whole {{term}}",
       "allSorts": "All varieties (the whole {{term}})",
@@ -5777,7 +5777,6 @@
       "submit": "Write the recommendation",
       "missing": "Fill in: {{parts}}",
       "missingPart": {
-        "parcel": "{{term}}",
         "target": "target",
         "preparation": "preparation"
       },
@@ -5829,6 +5828,7 @@
     "card": {
       "meta": "{{date}} · {{where}} · by: {{name}}",
       "place": "{{product}} orchard · {{label}}",
+      "wholeOrchard": "whole orchard",
       "materials": "Preparation:",
       "method": "Method:",
       "due": "Due:",

@@ -115,7 +115,8 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
   test('T1 B5-1 .. B5-4: the line lists the missing fields in order, a duplicate preparation wins, empty rows and a blank «Başqa» behave, a grey save sends nothing', async () => {
     const bodies = bodiesOf('/agro-tasks');
     const dialog = await openForm();
-    expect(line(dialog)).toHaveTextContent('Doldurun: kvartal, hədəf, preparat');
+    // The kvartal is optional (owner Q688 b, OA3): the line asks for the target and the preparation only.
+    expect(line(dialog)).toHaveTextContent('Doldurun: hədəf, preparat');
     expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
     await pickParcel(dialog, 'f1k1');
     expect(line(dialog)).toHaveTextContent('Doldurun: hədəf, preparat');

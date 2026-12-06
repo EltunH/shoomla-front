@@ -211,8 +211,8 @@ export function RecommendationForm({
       ]
         .filter(Boolean)
         .join(' · ');
+  // The kvartal is optional: none is the whole orchard (owner Q688 b).
   const missing = [
-    parcelId === '' && t('agronomy.form.missingPart.parcel', term),
     typed === '' && t('agronomy.form.missingPart.target'),
     named.length === 0 && t('agronomy.form.missingPart.preparation'),
   ].filter(Boolean);
@@ -238,7 +238,8 @@ export function RecommendationForm({
         .mutateAsync({
           clientUuid,
           farmId,
-          parcelId,
+          // None: the whole orchard, no key (the backend reads absent as the whole farm, Q688 b).
+          ...(parcelId ? { parcelId } : {}),
           text,
           priority,
           target: targetName,
@@ -355,7 +356,7 @@ export function RecommendationForm({
             </Select>
           )}
         </Field>
-        <Field label={term.Term} required size="compact" error={refused.parcelId}>
+        <Field label={term.Term} size="compact" error={refused.parcelId}>
           {(control) => (
             <Select
               {...control}
@@ -368,7 +369,7 @@ export function RecommendationForm({
                 setSortsOpen(false);
               }}
             >
-              <option value="">{t('agronomy.form.parcelPlaceholder', term)}</option>
+              <option value="">{t('agronomy.form.parcelWhole', term)}</option>
               {kvartals.map(({ parcel, product }) => (
                 <option key={parcel.id} value={parcel.id}>
                   {t('agronomy.card.place', { product, label: parcelLabel(parcel) })}
