@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { delay, http } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { useStockViewStore } from '@/features/materials/store/useStockViewStore';
 import { usePlantSearchStore } from '@/features/plantings/store/usePlantSearchStore';
@@ -118,11 +118,19 @@ describe('mock GET /v1/search (BR-89)', () => {
     expect(sezon.hits.every((hit) => hit.farmId === 'f4' || hit.farmId === 'f5')).toBe(true);
   });
 
-  test('B-15: finance amounts only with «Pul məbləğlərini görür» (R-63)', async () => {
+  test('B-15: finance amounts with Maliyyə «Baxır» (owner rule Q611: it brings the money read)', async () => {
+    // Q611 (OA4): the money first, then Maliyyə; a role without money has no Maliyyə, so no finance hit.
+    expect((await ask(OPERATOR, 'q=GS-0')).hits).toEqual([]);
+    await sahibPut('/roles/OPERATOR/modules/finance/toggles/SEE_MONEY', {
+      role: 'OPERATOR',
+      on: true,
+    });
     await sahibPut('/roles/OPERATOR/modules/finance', { role: 'OPERATOR', level: 'VIEW' });
     const { hits } = await ask(OPERATOR, 'q=GS-0');
     expect(hits.length).toBeGreaterThan(0);
-    expect(hits.every((hit) => hit.kind === 'FINANCE' && hit.amount === null)).toBe(true);
+    expect(hits.every((hit) => hit.kind === 'FINANCE' && typeof hit.amount === 'number')).toBe(
+      true,
+    );
     expect((await ask(SAHIB, 'q=GS-0')).hits.every((hit) => typeof hit.amount === 'number')).toBe(
       true,
     );
@@ -278,9 +286,14 @@ describe('header search box', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  test('B-15: without money the finance row shows «—»', async () => {
-    await sahibPut('/roles/OPERATOR/modules/finance', { role: 'OPERATOR', level: 'VIEW' });
-    await search('GS-005', OPERATOR);
+  test('B-15: an amount the API leaves out shows «—» (owner rule Q611: no mock role reaches it, the hit is stubbed)', async () => {
+    const { hits } = await ask(SAHIB, 'q=GS-005');
+    server.use(
+      http.get(SEARCH, () =>
+        HttpResponse.json({ data: hits.map((hit) => ({ ...hit, amount: null })) }),
+      ),
+    );
+    await search('GS-005');
     expect(rows(await list())).toEqual(['GS-005 · Bakı Marketləri ASC | Quba Bağı · Gəlir · —']);
   });
 

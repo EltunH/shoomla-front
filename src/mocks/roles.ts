@@ -3,6 +3,7 @@ import {
   defaultAccess,
   defaultLevel,
   roleSchema,
+  seesMoneyWith,
   TOGGLES,
   withParents,
   type FarmAccess,
@@ -63,6 +64,13 @@ const defaults = (role: Role) =>
   Object.fromEntries(
     MODULES.map((module) => [module, LEVEL[defaultLevel(role, module)]]),
   ) as Record<ModuleId, MockRoleLevel>;
+
+export const isMoneySwitch = (toggle: Pick<MockRoleToggle, 'module' | 'key'>) =>
+  toggle.module === 'finance' && toggle.key === 'SEE_MONEY';
+
+/** Whether the role sees money (owner rule Q611, `seesMoneyWith`): its money switch, or Finance above «Görmür». */
+export const rowSeesMoney = (row: Pick<MockRoleRow, 'modules' | 'toggles'>) =>
+  seesMoneyWith(row.toggles.find(isMoneySwitch)?.on ?? false, row.modules.finance !== 'NONE');
 
 /** A write toggle is never on while its module is below Tam (owner Q484 a). */
 export const allowedOn = (

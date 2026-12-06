@@ -443,14 +443,15 @@ describe('LG4 export', () => {
     const stamp = async () =>
       (await call('GET', '/roles?farmId=f1')).data.find((item) => item.role === 'OPERATOR')!
         .updatedAt;
-    await call('PUT', '/roles/OPERATOR/modules/finance', {
-      farmId: 'f1',
-      level: 'VIEW',
-      updatedAt: await stamp(),
-    });
+    // Owner rule Q611 (OA4): the money first, then Maliyyə.
     await call('PUT', '/roles/OPERATOR/modules/finance/toggles/SEE_MONEY', {
       farmId: 'f1',
       on: true,
+      updatedAt: await stamp(),
+    });
+    await call('PUT', '/roles/OPERATOR/modules/finance', {
+      farmId: 'f1',
+      level: 'VIEW',
       updatedAt: await stamp(),
     });
     const { user } = open('operator@shoomla.az', '/finance?tab=opex');

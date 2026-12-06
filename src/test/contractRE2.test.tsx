@@ -193,14 +193,13 @@ describe('RE2 toggles in the role modal (RE2-1 .. RE2-4, RE2-12, RE2-15)', () =>
     expect(money.closest('label')!.textContent).not.toContain(NEEDS_FULL);
   });
 
-  test('RE2-12: Baxış (Baxır everywhere) has every Tam-bound write toggle disabled, money on', async () => {
+  test('RE2-12: Baxış (Baxır everywhere) has every Tam-bound write toggle disabled, no money switch', async () => {
     const { dialog } = await openRole('Baxış');
     const switches = within(dialog).getAllByRole<HTMLButtonElement>('switch');
-    const money = toggle(dialog, 'Maliyyə', MONEY);
-    expect(checked(money)).toBe(true);
-    expect(money.disabled).toBe(false);
+    // Owner rule Q611 (OA4): Maliyyə «Baxır» sees money, the switch is not shown.
+    expect(within(dialog).queryByRole('switch', { name: `Maliyyə: ${MONEY}` })).toBeNull();
     // The Reyestr salary and delete are not bound to Tam (Q575 c): rows Q575-5.
-    const free = [money, toggle(dialog, 'Reyestr', SALARY), toggle(dialog, 'Reyestr', DELETE)];
+    const free = [toggle(dialog, 'Reyestr', SALARY), toggle(dialog, 'Reyestr', DELETE)];
     for (const element of switches.filter((item) => !free.includes(item))) {
       expect(element.disabled).toBe(true);
       expect(checked(element)).toBe(false);

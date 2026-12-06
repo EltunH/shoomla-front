@@ -26,6 +26,7 @@ export {
   TOGGLE_CELLS,
   roleIn,
   roleLabelOf,
+  seesMoneyWith,
   toggleOn,
   allowsOn,
   TOGGLES,

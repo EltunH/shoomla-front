@@ -533,11 +533,14 @@ describe('FX3a texts and drift (FX3a-27)', () => {
     expect(az.registry.roles.errors).toEqual({
       grant: GRANT,
       needs: 'Əvvəlcə «{{module}}» modulunu açın — bu icazə onsuz işləmir.',
+      // Owner rule Q611 (OA4).
+      moneyOff:
+        'Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın.',
       limit: LIMIT,
       allFarms: ALL_FARMS_ONLY,
     });
     expect(Object.keys(en.registry.roles.errors).sort()).toEqual(
-      ['allFarms', 'grant', 'limit', 'needs'].sort(),
+      ['allFarms', 'grant', 'limit', 'moneyOff', 'needs'].sort(),
     );
     expect(en.registry.roles.usedNoteBare).toBeTruthy();
   });

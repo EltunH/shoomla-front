@@ -653,6 +653,7 @@
       "errors": {
         "grant": "Bu icazə bu rola bu səviyyədə verilə bilməz.",
         "needs": "Əvvəlcə «{{module}}» modulunu açın — bu icazə onsuz işləmir.",
+        "moneyOff": "Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın.",
         "limit": "Yaradılmış rolların sayı həddə çatıb — yeni rol üçün birini silin.",
         "allFarms": "Rolları yalnız bütün bağları əhatə edən Sahib dəyişə bilər."
       }

@@ -653,6 +653,7 @@
       "errors": {
         "grant": "This permission cannot be given to this role at this level.",
         "needs": "Open «{{module}}» first — this permission does not work without it.",
+        "moneyOff": "This role does not see money amounts, so it cannot open Finance. Turn on «Sees money amounts» first.",
         "limit": "The number of created roles is at its limit — delete one to add a new role.",
         "allFarms": "Only an Owner who covers every orchard can change roles."
       }

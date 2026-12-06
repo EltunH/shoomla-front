@@ -273,8 +273,9 @@ describe('RE5 toggles', () => {
   test('RE5-9: «Baxır» includes export: the Operator with Maliyyə Baxır and money gets the finance file', async () => {
     const path = '/exports/preview?type=fin&farmId=f1';
     expect((await send(OPERATOR, 'GET', path)).status).toBe(403);
-    await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
+    // Owner rule Q611 (OA4): the money first, then Maliyyə.
     await setToggle('f1', 'OPERATOR', 'finance.SEE_MONEY', true);
+    await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
     expect((await send(OPERATOR, 'GET', path)).status).toBe(200);
   });
 
@@ -428,6 +429,8 @@ describe('FF-X-2 tenure money follows the money toggle', () => {
   });
 
   test('the Mühasib with the toggle off gets no fee keys and reads no schedule', async () => {
+    // Owner rule Q611 (OA4): the money goes off only with Maliyyə at «Görmür».
+    await setLevel('f1', 'ACCOUNTANT', 'finance', 'NONE');
     await setToggle('f1', 'ACCOUNTANT', 'finance.SEE_MONEY', false);
     const tenure = await send(MUHASIB, 'GET', '/parcels/f1k2/tenure?farmId=f1');
     expect(tenure.data).not.toHaveProperty('leaseFee');

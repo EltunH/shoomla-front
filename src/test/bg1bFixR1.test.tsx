@@ -321,7 +321,8 @@ async function setLevel(farmId: string, role: string, module: string, level: str
   expect(result.status).toBe(200);
 }
 
-describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its default)', () => {
+// Owner rule Q611 (OA4): Maliyyə opens only after the money is on, so the Operator gets the money first here.
+describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money on first, Q611)', () => {
   const reads = ['/seasons?farmId=f1', '/fin-categories?farmId=f1', '/parties?farmId=f1'];
 
   test('G-28: the Maliyyə screen’s reads pass the mock once the level is raised; not before', async () => {
@@ -329,6 +330,7 @@ describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its d
     expect(before.map((answer) => [answer.status, answer.error?.code])).toEqual(
       reads.map(() => [403, 'FORBIDDEN_SCOPE']),
     );
+    await setToggle('f1', 'OPERATOR', 'finance.SEE_MONEY', true);
     await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
     const after = await Promise.all(reads.map((path) => send('operator@shoomla.az', 'GET', path)));
     expect(after.map((answer) => answer.status)).toEqual([200, 200, 200]);
@@ -336,24 +338,24 @@ describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its d
     expect((await send('operator@shoomla.az', 'GET', '/seasons?farmId=f2')).status).toBe(403);
   });
 
-  test('G-28 / G-29: the screen opens without a refusal; «İxrac» offers no money file', async () => {
+  test('G-28 / G-29: the screen opens without a refusal; «İxrac» offers the money file (Q611), not the audit', async () => {
+    await setToggle('f1', 'OPERATOR', 'finance.SEE_MONEY', true);
     await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
     useFarmScopeStore.setState({ selection: 'f1' });
     signInAs('operator@shoomla.az');
     const { user } = renderApp('/finance?tab=opex');
     await user.click(await screen.findByRole('button', { name: t('finance.export') }));
     const drawer = await screen.findByRole('dialog');
-    const offered = within(drawer).getByText(t('exports.types.ziyan'));
-    expect(offered).toBeTruthy();
-    for (const type of ['fin', 'maya', 'mayaiz', 'audit'] as const)
-      expect(within(drawer).queryByText(t(`exports.types.${type}`))).toBeNull();
+    expect(within(drawer).getByText(t('exports.types.ziyan'))).toBeTruthy();
+    expect(within(drawer).getByText(t('exports.types.fin'))).toBeTruthy();
+    expect(within(drawer).queryByText(t('exports.types.audit'))).toBeNull();
     expect(screen.queryByText(t('common.errors.forbidden'))).toBeNull();
   });
 
   // Round 2 note (G-58, «not verified»): the money-free files carry no «₼» column (P:14236 `_exRows`); the Mühasib
   // (money on) keeps it. A check of the mock as built (RE5), not a fix: Q611 holds the Maliyyə tabs' amounts.
   test('G-58 CSV (P:14236): money off, «Ziyan jurnalı» and «Anbar balansı» drop their «₼» columns; the Mühasib keeps them', async () => {
-    await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
+    // Money off now means Maliyyə «Görmür» (Q611): the Operator's default.
     const header = async (email: string, type: string) => {
       const user = USERS.find((item) => item.email === email)!;
       const response = await fetch(`${v1}/exports?type=${type}&farmId=f1`, {
@@ -362,10 +364,10 @@ describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its d
       expect(response.status).toBe(200);
       return (await response.text()).split('\r\n')[0];
     };
-    for (const type of ['ziyan', 'anbar']) {
-      expect(await header('operator@shoomla.az', type)).not.toContain('₼');
+    // «Ziyan jurnalı» needs Maliyyə, which now brings the money (Q611): only «Anbar balansı» is reachable without it.
+    expect(await header('operator@shoomla.az', 'anbar')).not.toContain('₼');
+    for (const type of ['ziyan', 'anbar'])
       expect(await header('muhasib@shoomla.az', type)).toContain('₼');
-    }
     expect((await send('operator@shoomla.az', 'GET', '/exports?type=fin&farmId=f1')).status).toBe(
       403,
     );

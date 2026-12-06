@@ -335,15 +335,24 @@ export const allows = (access: Access, rule: Rule) =>
     : access.some((entry) => allowsOn(entry, rule)));
 
 /**
- * A toggle on one farm: the Sahib always; else on, with its module visible (the money toggle needs no module, Q488 a;
- * the Tam rule is the backend's, it turns a `requiresFull` toggle off below Tam).
+ * Whether a role sees money (owner rule Q611, 2026-12-06: «Maliyyə haqq-hesab üçündür»). Finance «Baxır» or «Tam» sees
+ * it: the role editor shows no «Pul məbləğlərini görür» switch there and a stored «off» reads as on. Below that the
+ * switch alone decides (Q488 a); a role that does not see money cannot have Finance opened (the editor's toast, BR-159).
+ */
+export const seesMoneyWith = (moneySwitch: boolean, financeOpen: boolean) =>
+  moneySwitch || financeOpen;
+
+/**
+ * A toggle on one farm: the Sahib always; else on, with its module visible (the money toggle needs no module, Q488 a,
+ * and Finance «Baxır» turns it on, Q611; the Tam rule is the backend's, it turns a `requiresFull` toggle off below Tam).
  */
 export const toggleOn = (entry: FarmAccess, toggle: ToggleId) =>
   // On an archived farm only the money read stays (owner decision 6a); a settlement toggle reads `settling`.
   (!entry.archived || toggle === 'finance.SEE_MONEY') &&
   (entry.role === 'OWNER' ||
-    (entry.toggles.includes(toggle) &&
-      (toggle === 'finance.SEE_MONEY' || entry.modules[toggle.split('.')[0] as ModuleId] !== N)));
+    (toggle === 'finance.SEE_MONEY'
+      ? seesMoneyWith(entry.toggles.includes(toggle), entry.modules.finance !== N)
+      : entry.toggles.includes(toggle) && entry.modules[toggle.split('.')[0] as ModuleId] !== N));
 
 /** A toggle on every covered farm. */
 export const allowsToggle = (access: Access, toggle: ToggleId) =>

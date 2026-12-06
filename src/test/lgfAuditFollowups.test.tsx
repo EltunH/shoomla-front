@@ -402,19 +402,23 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
           updatedAt: string;
         }[]
       ).find((item) => item.role === 'ACCOUNTANT')!.updatedAt;
+    // Owner rule Q611 (OA4): the money goes off only with Maliyyə at «Görmür».
+    const down = await call(SAHIB, 'PUT', '/roles/ACCOUNTANT/modules/finance', {
+      farmId: 'f1',
+      level: 'NONE',
+      updatedAt: await stamp(),
+    });
+    expect(down.status).toBe(200);
     const off = await call(SAHIB, 'PUT', '/roles/ACCOUNTANT/modules/finance/toggles/SEE_MONEY', {
       farmId: 'f1',
       on: false,
       updatedAt: await stamp(),
     });
     expect(off.status).toBe(200);
-    const after = (await journal('muhasib@shoomla.az')).find(
-      (row) => row.sourceEntityId === 'lgf-ev-1',
-    )!;
-    expect(after.diff).toEqual([
-      { field: 'kind', old: null, new: 'EXPENSE' },
-      { field: 'lines', old: null, new: [{ parcelId: 'p-1' }] },
-    ]);
+    // Q611: money off means Maliyyə «Görmür», so the finance row is not read at all (no amount reaches it).
+    expect(
+      (await journal('muhasib@shoomla.az')).find((row) => row.sourceEntityId === 'lgf-ev-1'),
+    ).toBeUndefined();
     // The Sahib still sees money: unchanged.
     expect(
       (await journal(SAHIB)).find((row) => row.sourceEntityId === 'lgf-ev-1')!.diff,
@@ -434,14 +438,24 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
         { field: 'lines', old: null, new: [{ parcelId: 'p-1', amount: 9_876_543 }] },
       ],
     });
-    const roles = (await call(SAHIB, 'GET', '/roles?farmId=f1')).body.data as unknown as {
-      role: string;
-      updatedAt: string;
-    }[];
+    const stamp = async () =>
+      (
+        (await call(SAHIB, 'GET', '/roles?farmId=f1')).body.data as unknown as {
+          role: string;
+          updatedAt: string;
+        }[]
+      ).find((item) => item.role === 'ACCOUNTANT')!.updatedAt;
+    // Owner rule Q611 (OA4): the money goes off only with Maliyyə at «Görmür».
+    const down = await call(SAHIB, 'PUT', '/roles/ACCOUNTANT/modules/finance', {
+      farmId: 'f1',
+      level: 'NONE',
+      updatedAt: await stamp(),
+    });
+    expect(down.status).toBe(200);
     const off = await call(SAHIB, 'PUT', '/roles/ACCOUNTANT/modules/finance/toggles/SEE_MONEY', {
       farmId: 'f1',
       on: false,
-      updatedAt: roles.find((item) => item.role === 'ACCOUNTANT')!.updatedAt,
+      updatedAt: await stamp(),
     });
     expect(off.status).toBe(200);
   }
@@ -457,9 +471,9 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     // The Mühasib does not see it on f1: neither the number nor the field code finds the row.
     expect(await found(MUHASIB, '&q=9876543')).toBe(false);
     expect(await found(MUHASIB, '&q=zzqq&qField=amount')).toBe(false);
-    // The shown parts still match.
-    expect(await found(MUHASIB, '&q=zzqq&qField=kind')).toBe(true);
-    expect(await found(MUHASIB, '&q=zzqq&qValue=EXPENSE')).toBe(true);
+    // Q611 (OA4): with money off its Maliyyə is «Görmür», so the finance row is not read by any part either.
+    expect(await found(MUHASIB, '&q=zzqq&qField=kind')).toBe(false);
+    expect(await found(MUHASIB, '&q=zzqq&qValue=EXPENSE')).toBe(false);
   });
 
   test('T11c R2-2: the audit file and its preview agree with the list: no amount of a farm without money read', async () => {

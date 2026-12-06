@@ -5,6 +5,7 @@ import { z } from 'zod';
 import {
   isSystemRole,
   levelOfActions,
+  seesMoneyWith,
   SUBJECT_OF,
   TOGGLE_CELLS,
   TOGGLES,
@@ -272,6 +273,7 @@ export function roleErrorText(error: unknown, t: TFunction, perFarm = false) {
   if (isApiError(error)) {
     if (error.code === 'FORBIDDEN_SCOPE' && !perFarm) return t('registry.roles.errors.allFarms');
     if (error.rule === '4.3-grant') return t('registry.roles.errors.grant');
+    if (error.rule === '4.3-money-finance') return t('registry.roles.errors.moneyOff');
     if (error.rule === '3.2.5-role-limit') return t('registry.roles.errors.limit');
     if (error.rule === '4.3-money' || error.rule === '4.3-parent') {
       const { details } = error;
@@ -313,6 +315,26 @@ export function useCopyRoles(farmId: string) {
     onSuccess: (rows) => queryClient.setQueryData(rolesKey(farmId), rows),
   });
 }
+
+const isMoneySwitch = (toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
+  toggle.module === 'finance' && toggle.key === 'SEE_MONEY';
+
+/**
+ * Owner rule Q611 (`seesMoneyWith`): the money switch shows only while Finance is «Görmür», and Finance cannot be opened
+ * for a role that does not see money (the editor's toast; the backend's 422 `4.3-money-finance`, BR-159). Today's
+ * organisation rows carry no money switch (money is the Finance read there), so they never block.
+ */
+export const showsSwitch = (row: RoleRow, toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
+  !isMoneySwitch(toggle) || row.modules.finance === 'NONE';
+export const financeNeedsMoney = (row: RoleRow, module: ModuleId, level: RoleLevel) => {
+  const money = row.toggles.find(isMoneySwitch);
+  return (
+    module === 'finance' &&
+    level !== 'NONE' &&
+    money !== undefined &&
+    !seesMoneyWith(money.on, row.modules.finance !== 'NONE')
+  );
+};
 
 /** One cell of a role: its level in a module, or one of the module's toggles. */
 export type RoleWrite = { row: RoleRow; module: ModuleId } & (

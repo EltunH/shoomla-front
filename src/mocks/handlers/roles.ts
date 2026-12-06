@@ -13,6 +13,7 @@ import {
   allowedOn,
   copyMatrix,
   customRoles,
+  isMoneySwitch,
   nextToken,
   orgOverrides,
   removeCustomRole,
@@ -20,6 +21,7 @@ import {
   roleMatrixOf,
   roleToggleAudit,
   rolesHeld,
+  rowSeesMoney,
   type MockCustomRole,
   type MockRoleLevel,
 } from '../roles';
@@ -153,6 +155,16 @@ const copySchema = z.object({ sourceFarmId: z.string(), farmId: z.string() });
 const stale = () =>
   apiError(409, 'STALE_UPDATE', 'The role was changed meanwhile', { rule: '3.0.4' });
 
+/**
+ * Owner rule Q611 (BR-159, proposed rule id): Finance opens only for a role that sees money, and money goes off only
+ * with Finance at «Görmür».
+ */
+const moneyOff = (field: 'level' | 'on') =>
+  apiError(422, 'VALIDATION', 'Finance needs the money amounts', {
+    rule: '4.3-money-finance',
+    details: [{ field, constraints: ['finance above NONE needs SEE_MONEY on'] }],
+  });
+
 export const rolesHandlers = [
   // A matrix is one farm's (Müzakirə 1b): «Bütün bağlar» has none (owner Q481 a). FX3a: today's backend answers the
   // organisation's rows and ignores `farmId` (no query DTO, role.controller.ts:23-36): so does the mock without
@@ -214,9 +226,16 @@ export const rolesHandlers = [
       });
     if (body.updatedAt !== row.updatedAt) return stale();
     const from = row.modules[module];
+    const sawMoney = rowSeesMoney(row);
+    if (module === 'finance' && level !== 'NONE' && !sawMoney) return moneyOff('level');
     if (from !== level) {
       row.modules = { ...row.modules, [module]: level };
       row.toggles = row.toggles.map((toggle) => {
+        // Finance down to «Görmür» keeps the money the role saw by it (Q611): a stored «off» becomes on.
+        if (module === 'finance' && isMoneySwitch(toggle) && sawMoney && !toggle.on) {
+          roleToggleAudit.push({ farmId, role: row.role, module, key: toggle.key, on: true });
+          return { ...toggle, on: true };
+        }
         if (!toggle.on || allowedOn(toggle, row.modules)) return toggle;
         roleToggleAudit.push({
           farmId,
@@ -254,6 +273,8 @@ export const rolesHandlers = [
         return apiError(422, 'VALIDATION', 'The module is below FULL', {
           details: [{ field: 'on', constraints: ['the module must be FULL'] }],
         });
+      if (isMoneySwitch(toggle) && !body.on && row.modules.finance !== 'NONE')
+        return moneyOff('on');
       if (body.updatedAt !== row.updatedAt) return stale();
       if (toggle.on !== body.on) {
         row.toggles = row.toggles.map((item, at) =>

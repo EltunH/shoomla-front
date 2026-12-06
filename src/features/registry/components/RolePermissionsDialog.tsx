@@ -6,8 +6,10 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ConfirmDialog, LoadingLabel, Modal, Switch, toast } from '@/shared/ui';
 import {
+  financeNeedsMoney,
   isRoleToggle,
   roleErrorText,
+  showsSwitch,
   roleUsedRefusal,
   useDeleteRole,
   useRoleWrite,
@@ -81,6 +83,11 @@ export function RolePermissionsDialog({
   };
   const pick = (module: ModuleId, level: RoleLevel) => {
     if (row.modules[module] === level) return;
+    // Owner rule Q611: a role that does not see money gets no Finance; nothing is sent.
+    if (financeNeedsMoney(row, module, level)) {
+      toast.error(t('registry.roles.errors.moneyOff'));
+      return;
+    }
     send(`${module}:${level}`, { row, module, level });
   };
   const flip = (module: ModuleId, toggle: RoleToggle, on: boolean) =>
@@ -152,9 +159,9 @@ export function RolePermissionsDialog({
       {MODULES.map((module) => {
         const label = t(`shell.nav.${module}`);
         const current = row.modules[module];
-        // Keys the app has no label for yet stay out (RE2-16).
+        // Keys the app has no label for yet stay out (RE2-16); the money switch only below Finance «Baxır» (Q611).
         const toggles = row.toggles.flatMap((toggle) =>
-          toggle.module === module && isRoleToggle(toggle.key)
+          toggle.module === module && isRoleToggle(toggle.key) && showsSwitch(row, toggle)
             ? [{ ...toggle, key: toggle.key }]
             : [],
         );
