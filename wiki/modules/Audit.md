@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-06
 tags: [module, audit, audit-jurnali]
 ---
 # Audit log («Audit jurnalı», route `/audit`)
@@ -197,10 +197,43 @@ the mock; on the real backend at most one more 404) closed with reasons. Full vi
 Real backend (LGF, Sahib, 1280; round 1 fix run 1280 and 390): «giriş» sends `q` alone (200, 0 rows), «login» 105
 rows «105 / — qeyd», the catalogue one 404 per session, lines as before.
 
+## Changes 2026-12-06 (group OA, owner answers 2026-12-06)
+
+Slice OA1 (`4029eacc`, budget `022ce972`, docs `b89d86b3` / `040c337d`); inventory `docs/inventory/drafts/oa1-audit.md`
+(OA1-1 .. OA1-18, «Build evidence»); tests `src/test/oa1Audit.test.tsx` (+ the lg1 .. lg4 / lgf pins updated to Q678 b /
+Q679 b). Group gate `docs/inventory/gates/oa-group.md` round 1 **pass** (0 bug / 0 risk / 4 nit, worker-medium, ~28 min).
+Owner answers in `docs/questions/lg.md` (Q677 b, Q678 b, Q679 b, Q685 a).
+
+- **Q678 b — the header orchard narrows the journal.** The list sends `farmId` of the header orchard; «Bütün bağlar»
+  sends none (OA1-1). An orchard change is a new read and the rows asked start at 50 again (OA1-2). «İxrac» › «Audit
+  jurnalı» preview and file send the same `farmId`; the hint names it («Audit jurnalı — Quba Bağı (yuxarıda seçilmiş
+  bağ) · 1 sətir.», «… — bütün bağlar · 3 sətir.»; OA1-3). Mock `farmId` = the mock farm ids `f<n>` (OA1-4).
+- **G-1 / OA1-18 (OAF `ca047770`): `totalAll` follows the orchard.** The count «{n} / {hamısı} qeyd» under a picked
+  orchard read the reader's every-orchard total (Quba «1 / 129»); the mock `meta.totalAll` now counts the reader's rows of
+  the same `farmId` scope without the other filters (`src/mocks/handlers/audit.ts`; Quba «1 / 100», Şamaxı «1 / 28»,
+  «Bütün bağlar» «3 / 129»). BR-119 amended (`docs/backend/w9/BACKEND_REQUESTS.md`, `docs/backend/DOC2-2026-12.md`):
+  `totalAll` is per the `farmId` scope (`521e2a13`).
+- **Q679 b — detail close.** «Audit qeydinin təfsilatı» closes on Escape and on an outside click; focus returns to the
+  row's «Ətraflı bax»; Tab stays inside (gate: 880×308 at 1280, 350×371 at 390).
+- **Q677 b — backend filters.** «Modul» select (16 choices, no duplicate: «Bağlar & Torpaq» = `land,tenure`, «Reyestr» =
+  the 11 `registry:*` codes, sends `module` repeated), «Əməliyyat» select (one choice per action word, 45 on the mock,
+  sends `operation`), chip «Yalnız rədd» (`rejected=true`, `aria-pressed`, green on-state). A change of module /
+  operation / «Rədd» / orchard starts at 50 rows again; dates / sort keep the rows asked (OA1-11). «× Təmizlə» clears the
+  three too, keeps sort and rows asked (OA1-12). The filters ride on the export preview and file. Layout measured: 1280
+  two lines, 390 Modul + Əməliyyat on one line, chip below; 0 overlap, no overflow.
+- **Real backend:** `farmId` (44 rows on Demo Bağı), `module=land|tenure`, `rejected=true` work; `operation` takes one
+  exact code (`audit-list-query.dto.ts:59-63`), so a word like `created` returns 0 rows («giriş etdi» / «çıxış etdi»
+  work). Built on Q718 Default a (leave it, the backend fixes it): AN-385 / BR-156 (`operation` repeated, whole code or
+  its last part).
+- Kept nits: G-3 (the finance-row money mask path lost its test under the Q611 order), G-4 (pins green before the code;
+  each slice's new behaviour failed first).
+
 ## Open follow-ups
 
-- Owner: Q678, Q679, Q685 (fix slices if «Tövsiyəm» stands).
-- Backend: BR-119, BR-121, BR-123 (`qModule`, `qOperation`, `qField`, `qValue`, `qFrom`, `qTo`; money mask before
+- Owner: Q716 (Modul names of `tenure` / `platform`, Tövsiyəm b «Mülkiyyət / İcarə»), Q718 (operation filter on the
+  real backend until BR-156; Tövsiyəm b ≠ Built a) in `docs/questions/oa.md`. Q678 / Q679 answered b and built (OA1);
+  Q685 answered a (stays as built, the backend fixes the sort).
+- Backend: BR-119 (amended: `totalAll` per `farmId`), BR-156 (AN-385), BR-121, BR-123 (`qModule`, `qOperation`, `qField`, `qValue`, `qFrom`, `qTo`; money mask before
   search / file), BR-124, BR-125 in document 2 (not sent; waits for Part M Agronomy).
 
 ## Live scripts

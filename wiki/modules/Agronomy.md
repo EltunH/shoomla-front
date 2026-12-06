@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-06
 tags: [module, agronomy, aqronomluq]
 ---
 # Agronomy («Aqronomluq», route `/agronomy`)
@@ -117,13 +117,28 @@ OPEN) (`DOC2-2026-12.md:568-574`).
 mock, text on the real backend). The file's rule (`ag.md:9`): a blank «Cavab:» means «Tövsiyəm» is accepted, and where
 «Tövsiyəm» differs from «Built» a fix slice opens.
 
-- **Q688** (kvartal required): Tövsiyəm b (optional, «— bütün bağ»), Default a, Built a. Gate G-9 (q): which rule
-  applies is the owner's call; a fix slice follows if b stands (closeout). b would also ease G-2 (the backend takes a
-  whole-farm recommendation).
+- **Q688** (kvartal required): owner answered **b** on 2026-12-06; built in OA3 (see «Changes 2026-12-06» below).
+  Was Default a / Built a, gate G-9 (q).
 - **Q701** (`MORNING_QUESTIONS.md:4689`, from gate G-2): where the structured fields go on the real backend. Default a
   (fold into `text`), built a in `60755611`; «Cavab:» empty.
 
 Table in [[Open Questions]].
+
+## Changes 2026-12-06 (group OA, owner answer Q688 b)
+
+Slice OA3 (`9d2ba9f8`, budget `1abbd180`, docs `502b1e3d` / `2766b4a9`); inventory
+`docs/inventory/drafts/oa3-agronomy-quarter.md` (OA3-1 .. OA3-8); tests `src/test/oa3AgronomyQuarter.test.tsx` T1 .. T6
+(all red first) + ag2 T6, ag4 T1 / T3 / T3b, ag5 T1 updated. Group gate `docs/inventory/gates/oa-group.md` round 1
+**pass**. Q688 b overturns the map row «kvartal required» ([[Agronomy Logic]] :166, P:3566, P:11881) only.
+
+- «Yeni tövsiyə» «Kvartal» (the orchard's own term, Q128) is optional: no «*», first choice «— bütün bağ (hər
+  kvartal)» («(hər parsel)» on a parsel orchard), value ''; the «Doldurun:» line no longer names the kvartal. 400×44 at
+  1280, 302×44 at 390.
+- A save without a kvartal sends no `parcelId` (one POST 201 after a double click; answer `parcelId null`).
+- The card meta of a whole-orchard record reads «{date} · {orchard} · bütün bağ · yazdı: …» (the prototype P:11834 has
+  no «bütün bağ»; built on Q719 Default a, open); search «bütün bağ» finds them. «İş qeydinə çevir» unchanged (AG6).
+- Real backend: Demo Bağı form shows the whole-orchard choice; the AG0 whole-farm card reads «… · bütün bağ · …».
+- Open: Q719 (`docs/questions/oa.md`; keep «bütün bağ» a / prototype b; Tövsiyəm = Built a).
 
 ## API needs and backend requests
 

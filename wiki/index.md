@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,7 +10,21 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-05): group AV — the 25 open «not verified» audit rows fixed and its group gate passed: AV1
+**Latest (2026-12-06): group OA — the owner answered all 29 open questions; the changed answers built: OA1
+`4029eacc` [[Audit]] header orchard (Q678 b), detail close (Q679 b), «Modul» / «Əməliyyat» / «Yalnız rədd» filters
+(Q677 b); OA2 `1870350b` + OA5 `df75fce0` [[Finance]] dashboard «Verəcək» with the party-less debt (Q674 b) and one
+«Təchizatçısız» line per orchard with `lastDate` (Q684 b); OA3 `9d2ba9f8` [[Agronomy]] optional kvartal (Q688 b); OA4
+`0b38ff60` [[Registry]] money = Finance rule (Q611, `seesMoneyWith`); gate `docs/inventory/gates/oa-group.md` round 1
+pass (0 bug / 0 risk / 4 nit, ~28 min, worker-medium), G-1 / G-2 fixed OAF `ca047770` (BR-119 `totalAll` per
+orchard).** AN-385 .. AN-388 / BR-156 .. BR-159 ([[API Needs]]); answers and Q703 in [[Open Questions]] / [[Decision
+Log]]: Claude fast-forwards `main` to `feat/finance-17i` after each verified push. e2e 42 / 42 before the gate; the
+push was running at ingest time (result not seen).
+NEXT: wait for the owner on Q716 .. Q719 (`docs/questions/oa.md`; Q717 is a big change if answered a: one close rule
+for every dialog with an unsaved-changes guard, 34 Modal + 9 Drawer files) and the blocked backlog rows 14 (AN-149 from
+the backend) and 37 (the backend document). Super Admin last by owner decision, not started. Details in [[log]]
+2026-12-06 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-05): group AV — the 25 open «not verified» audit rows fixed and its group gate passed: AV1
 `05c1a191` (shell nav rows, login column, journal actions column, FW-21 dose header + no-recommendation box Q713,
 materials transfer card), AV2 `7e411618` (income Ziyan chip, other-income grid, channel segment, PHI entry Q715,
 due-late inputs, closed-season save Q711, farm change keeps links), AV3 `50b47b55` (fuel-stock «Təsvir», record detail

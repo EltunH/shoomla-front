@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-06
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -325,6 +325,8 @@ Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.
 - G-58 (an Operator at Maliyyə «Baxır» with «Pul məbləğlərini görür» off still sees the Maliyyə amounts) is owner
   question Q611: default a («—», backend R-63), Built still b (prototype P:7871) because a needs 146 nullable money
   fields (192 type errors in 37 files, probe reverted); exports already follow the toggle. Own slice after the answer.
+  Answered 2026-12-06 with an owner rule (Finance ≥ «Baxır» ⇒ money on, no switch); built in OA4, see «Changes
+  2026-12-06» below.
 
 ## Frontend fixes before the backend handoff (FF, 2026-12-02)
 
@@ -618,3 +620,28 @@ Gate `docs/inventory/gates/am-group.md` round 1 pass; inventories `docs/inventor
   for every active query: `onSettled` awaits the farm's settings detail + full read and starts the rest unawaited; the
   toast «Yadda saxlanıldı» comes ~107 ms after the PATCH with another read held ~3 s (`amf-live-1280.txt`). Also the term
   toggle and the alerts period chips. Tests `amfGateNits.test.tsx` AMF-1 .. AMF-4.
+
+## Changes 2026-12-06 (group OA, owner rule Q611)
+
+Slice OA4 (`0b38ff60`, budget `758be1b6`, docs `e43da43a`, backend document `107d1e83`); inventory
+`docs/inventory/drafts/oa4-money-finance.md` (OA4-1 .. OA4-13); tests `src/test/oa4MoneyFinance.test.tsx` (T1 .. T6 red
+first) + the older pins RE2-12, RE5-9, FF-X-2, lg4 T13, bg1b G-28 / G-29 / G-58, au5 B-15, lgf T11 / T11b reordered to the
+rule. Group gate `docs/inventory/gates/oa-group.md` round 1 **pass**.
+
+- **The owner rule (Q611, `MORNING_QUESTIONS.md:3770` «Cavab:», 2026-12-06):** a role with Maliyyə «Baxır» or «Tam» has
+  no «Pul məbləğlərini görür» switch and always sees money; money off ⇒ Maliyyə «Görmür». Raising Maliyyə while money is
+  off is refused with the toast «Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul
+  məbləğlərini görür» düyməsini açın.» and 0 writes; to switch money off, Maliyyə goes to «Görmür» first; Maliyyə down to
+  «Görmür» keeps money on. A stored row with Maliyyə ≥ «Baxır» and money off reads as money on. Q488 a stays for
+  Maliyyə «Görmür» (money with Finance closed, e.g. the Operator's driver pay). Close to the prototype `canSeeMoney` =
+  Finance ≥ view (P:7871).
+- **One helper `seesMoneyWith`** (`src/features/auth/permissions.ts`), read by `toggleOn` (every app money reader through
+  `allowsToggle`: audit, dashboard, field work, finance, write-offs, land, parcel attributes, materials), by the editor
+  (`rolesApi.ts` `showsSwitch`, `financeNeedsMoney`; `RolePermissionsDialog.tsx` hides the switch and refuses the raise;
+  `roleErrorText` maps 422 `4.3-money-finance` to the same text) and by the mock (`src/mocks/roles.ts` `rowSeesMoney`,
+  `handlers/roles.ts` both 422s). The seed is consistent, so no demo role's money view changed.
+- AN-388 / BR-159 (backend document 2 part Q): the backend enforces the rule on save once the money toggle is its own
+  per-farm flag (AN-309); today `seesMoney` already = Finance read (`money-visibility.helper.ts:15-17`). OD-X-1 / FF-X-5
+  superseded. Real backend: Baxış «Baxır» has no money switch at 1280 / 390.
+- Kept gate nit G-3: the finance-row money mask (BR-121 / BR-125) has no test now that no mock role reads a finance row
+  without money.

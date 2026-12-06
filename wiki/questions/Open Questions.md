@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [questions]
 ---
 # Open Questions
@@ -427,3 +427,38 @@ fix slice is owed. (Q709, Q710 of phase CF are in `docs/questions/cf.md`, see [[
 | Q713 | Field-work complete: open the «spray without a recommendation» box now (Q34's condition) | a: now, mock + BR; b: wait for the backend | a (AV1 `05c1a191`, AN-382 / BR-153, audit FW-21) | [[Field Work]] |
 | Q714 | Expense load links: list other farms' loads too | a: every farm as the prototype; b: the form's farm only | b (AV4 `c63a5ce7`, audit F2-16) | [[Finance]] |
 | Q715 | PHI entry text of the sale preview until the backend sends the spray day and PHI days | a: nullable `sprayedOn` / `phiDays`, mock sends, prototype text; b: today's text | a (AV2 `7e411618`, AN-383 / BR-154, audit D-16) | [[Finance]] |
+
+### Owner answers 2026-12-06 (all 29 open questions answered)
+
+The owner answered every question of `docs/questions/owner-open-2026-12-05.md` (Q611, Q674 .. Q685, Q688, Q701 .. Q715)
+on 2026-12-06; the answers are copied into each group file (`ff.md`, `lg.md`, `ag.md`, `tx.md`, `am.md`, `cf.md`,
+`av.md`, `MORNING_QUESTIONS.md`; commit `b3a750f6`). The tables above keep their history; where they say «open» for
+these ids, this section wins. Changes from what was built, built in group OA (gate `docs/inventory/gates/oa-group.md`
+round 1 pass):
+
+| Id | Answer | Built in | Pages |
+|---|---|---|---|
+| Q611 | owner rule: Finance ≥ «Baxır» ⇒ money on and no switch; money off ⇒ Finance «Görmür», a raise refused with a toast | OA4 `0b38ff60` (`seesMoneyWith`, AN-388 / BR-159) | [[Registry]], [[Finance]] |
+| Q674 | b: dashboard «Verəcək» counts the party-less debt | OA2 `1870350b` (AN-386 / BR-157) | [[Finance]], [[Dashboard]] |
+| Q684 | b: one «Təchizatçısız» line per orchard under «Bütün bağlar» | OA2 `1870350b`, date OA5 `df75fce0` (AN-387 / BR-158) | [[Finance]] |
+| Q677 | b: audit filters module / operation / «Yalnız rədd» | OA1 `4029eacc` (AN-385 / BR-156) | [[Audit]] |
+| Q678 | b: the header orchard narrows the journal and export | OA1 `4029eacc`, `totalAll` scope OAF `ca047770` (BR-119 amended) | [[Audit]] |
+| Q679 | b: audit detail closes on Escape / outside click | OA1 `4029eacc` | [[Audit]] |
+| Q688 | b: kvartal optional, «— bütün bağ» | OA3 `9d2ba9f8` | [[Agronomy]] |
+| Q703 | a, in the owner's words: Claude merges itself | `main` = the branch: fast-forward of `feat/finance-17i` into `main` after each verified push | [[Decision Log]] |
+| Q685 | a: stays as built; the backend is asked for what is missing | nothing to build | [[Audit]] |
+
+Every other id of the file was answered with the built letter (a; Q714 b; Q682 «as recommended»; Q701 with the note
+«ask the backend for that shape, readable code»); nothing to build. Q683 (a) asked
+for a clearer question (now Q716), Q710 added the one-close-rule question (now Q717).
+
+### Q716 .. Q719 - group OA, open on 2026-12-06
+
+Owner file `docs/questions/oa.md`; «Cavab:» empty, built on Default.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q716 | Audit «Modul» names of the backend codes `tenure` and `platform` (Q683 made clear) | a: `tenure` «Bağlar & Torpaq», `platform` «Shoomla dəstək» (today); Tövsiyəm b for `tenure`: «Mülkiyyət / İcarə» | a | [[Audit]] |
+| Q717 | One close rule for every dialog (Q710 a follow-up) | c: today's two rules (simple / read-only / Drawer close on outside click, forms with text do not); a: all close, an unsaved-changes guard asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?»; b: none close on outside click. Tövsiyəm a = a big change (34 Modal files + 9 Drawer files) | c | [[Modal]], [[ConfirmDialog]] |
+| Q718 | Audit «Əməliyyat» filter on the real backend until BR-156 | a: leave it (most words give 0 rows); b: offer only words with an exact code; c: send nothing. Tövsiyəm b | a (OA1) | [[Audit]] |
+| Q719 | «bütün bağ» on the card of a whole-orchard recommendation | a: keep it; b: only the orchard name as the prototype (P:11834). Tövsiyəm a | a (OA3) | [[Agronomy]] |

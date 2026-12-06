@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -842,3 +842,26 @@ Group AV («the 25 open "not verified" audit rows», `docs/process/BACKLOG-2026-
 - Real backend 5180 (gate `r1-backend.log`, no write): Ziyan Texnika «TX0 MTZ-82 — Kombayn · alış 45 000 ₼» with the
   hint; record YN-006 no head buttons, no «Təsvir» (AN-384); Gəlir segment as the mock; no PHI box (`sales/preview` 404).
   Not verified there: lots / loads / Ziyan value (`storage-lots`, `shipments` 404), D-14 / D-15 / F2-16 (need a write).
+
+## Changes 2026-12-06 (group OA, owner answers 2026-12-06)
+
+Owner answers `docs/questions/ff.md` Q674 b, Q684 b (Q675 a stays). Inventories `docs/inventory/drafts/
+oa2-kassa-dashboard.md` (OA2-1 .. OA2-10), `oa5-noparty-last-date.md` (OA5-1 .. OA5-6). Group gate
+`docs/inventory/gates/oa-group.md` round 1 **pass** (0 bug / 0 risk / 4 nit, worker-medium, ~28 min).
+
+- **OA2 (`1870350b`, budget `f7b57fd4`, docs `0ed54479`; tests `src/test/oa2KassaDashboardNoParty.test.tsx` + ff1 B-10).**
+  Q674 b: the dashboard «Verəcək» also counts the open party-less credit debt (BR-98 «partyFix», tara on credit without
+  a supplier): the app shows `payable.total` as sent (no app sum, `DebtsYearRow.tsx`); the mock `owing` adds
+  `payable.noParty` (f1 «Verəcək» 10 425 → 10 434 ₼, «Olacaq pul» −9, as the prototype's +9 / −9; «Bütün bağlar»
+  dashboard 10 505 = Kassa card). AN-386 / BR-157. Q684 b: under «Bütün bağlar» the Kassa «Verəcək — kənar» list has one
+  «Təchizatçısız» line per orchard with its name, as the party rows (P:8317 `party | farm`), from
+  `payableNoPartyByFarm: [{ farmId, amount }]` on `GET /v1/balances/summary` (AN-387 / BR-158). Real backend:
+  `payable` has no party-less part (`dashboard.service.ts:91-99`), `/balances/summary` 422 (card «—»).
+- **OA5 (`df75fce0`, docs `4c219cb1`; tests `src/test/oa5NoPartyLastDate.test.tsx` 5).** Each `payableNoPartyByFarm`
+  item carries nullable `lastDate` (newest `businessDate` of that orchard's open party-less OWED records; BR-158 / BR-118
+  amended); the line sub reads «{orchard} · son hərəkət {date}» (Quba 20.11.2026 9 ₼, Şamaxı 05.11.2026 11 ₼ on the
+  mock), «—» without a date. No «Ödə» on these lines (Q675 a / Q648 b).
+- **G-2 (OAF `ca047770`)**: a line whose `farmId` is not among the user's orchards names it «—» (`PayablesSection.tsx`,
+  OA5-6, test O5-6; not reachable with the seed).
+- Money visibility of every Finance reader now follows the Q611 rule (`seesMoneyWith`, see [[Registry]] «Changes
+  2026-12-06»): Finance «Baxır» / «Tam» always sees money. FF-X-5 / OD-X-1 superseded by it (`107d1e83`).

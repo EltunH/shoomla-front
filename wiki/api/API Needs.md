@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -668,3 +668,18 @@ Repo rows `docs/API_NEEDS.md:392-394` (AN-382 .. AN-384, all `open`); backend re
 | AN-382 | BR-153 | complete preview `agronomy {kind: 'NO_RECOMMENDATION', …}` for a spray no recommendation is linked to; the complete takes `agronomyReason` (trimmed ≥ 3) and stores it on the entry (audit FW-21, Q713 a) | mock only (`src/mocks/agronomy.ts` `agronomyOf`); real backend: no box, no reason asked |
 | AN-383 | BR-154 | `sprayedOn` (ISO date) and `phiDays` (int) on each sale preview `phi.entries[]` item (audit D-16, Q715 a) | mock only; real backend the short «{material}: {safe} tarixinə qədər» text |
 | AN-384 | BR-155 | `fuelStock` (boolean) on `GET /v1/finance/events/{id}`: true for the expense a fuel purchase wrote (audit M-12) | mock only; real backend no «Təsvir — Yanacaq anbarına mədaxil …» line |
+
+## 2026-12-06 group OA: the owner's answers of 2026-12-06
+
+Repo rows `docs/API_NEEDS.md:395-398` (AN-385 .. AN-388, all `open`); backend requests BR-156 .. BR-159 in
+`docs/backend/w9/BACKEND_REQUESTS.md` and backend document 2 part Q (`docs/backend/DOC2-2026-12.md`, `ebd3ef0e`,
+`107d1e83`); BR-119 amended (`totalAll` per `farmId`, `521e2a13`), BR-118 / BR-158 the app reads `lastDate` (`4c219cb1`).
+Gate `docs/inventory/gates/oa-group.md` «Holds». Module pages [[Audit]] (AN-385), [[Finance]] (AN-386, AN-387),
+[[Registry]] (AN-388).
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-385 | BR-156 | audit `operation` filter by the action word (Q677 b): `GET /v1/audit` and the export take `operation` repeated, each the whole code or its last part (`created` matches `parcel_created`); today one exact code (`audit-list-query.dto.ts:59-63`, `audit.repo.ts:61-62`) | mock full; real backend only «giriş etdi» / «çıxış etdi» find rows, other words 0 rows (Q718 Default a, open) |
+| AN-386 | BR-157 | dashboard «Verəcək» counts the open party-less credit debt (Q674 b): `payable.noParty` (int64 ≥ 0) on `GET /v1/dashboard/summary`, counted in `payable.total` and `expected` | mock; real backend `payable` without it (`dashboard.service.ts:91-99`) |
+| AN-387 | BR-158 | party-less payable debt per orchard (Q684 b): `payableNoPartyByFarm: [{ farmId, amount, lastDate }]` on `GET /v1/balances/summary` (Σ = `payableNoParty`; `lastDate` the newest open OWED `businessDate`, OA5) | mock; real backend `/balances/summary` 422, card «—» |
+| AN-388 | BR-159 | money switch and Finance level are one rule (Q611, 2026-12-06): Finance VIEW / FULL ⇒ money on; a write that breaks it is 422 `4.3-money-finance` (proposed id); stored inconsistent rows migrate to money on | app + mock enforce it (`seesMoneyWith`); real backend `seesMoney` = Finance read already (`money-visibility.helper.ts:15-17`), the separate flag waits for AN-309 |

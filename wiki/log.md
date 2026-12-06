@@ -2095,3 +2095,36 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   it with a red-first test and a live re-measure equal to the prototype. e2e 42 / 42 before the gate. Page [[Finance]].
 - Backlog rows 29 (15 questions all built) and 38 (DOC2 R-24 fixed, R-9 a proposal) closed as already done.
 - NEXT: nothing unblocked: backlog 14, 37, 52, 53, 55 wait for the owner; Super Admin last, not started.
+
+## [2026-12-06] build | group OA (owner answers 2026-12-06)
+
+- The owner answered all 29 open questions of `docs/questions/owner-open-2026-12-05.md` (filed in each group file,
+  `b3a750f6`). Changed from built: Q611 (rule), Q674 b, Q684 b, Q677 b, Q678 b, Q679 b, Q688 b, Q703 (Claude merges:
+  `main` fast-forwarded to the branch after each verified push). New questions `docs/questions/oa.md` Q716 .. Q719.
+  Plan `task_plan.md` «Phase OA - the owner's answers of 2026-12-06».
+- Slices: OA1 `4029eacc` (budget `022ce972`) audit header orchard `farmId` on list + export (Q678 b), detail closes on
+  Escape / outside click (Q679 b), «Modul» / «Əməliyyat» / «Yalnız rədd» filters (Q677 b); OA2 `1870350b` (`f7b57fd4`)
+  dashboard «Verəcək» counts the party-less debt (Q674 b), Kassa one «Təchizatçısız» line per orchard (Q684 b); OA3
+  `9d2ba9f8` (`1abbd180`) optional kvartal «— bütün bağ» (Q688 b); OA4 `0b38ff60` (`758be1b6`) role editor and every
+  money reader by the Q611 rule, helper `seesMoneyWith`; OA5 `df75fce0` `lastDate` on the per-orchard lines. Docs
+  `b89d86b3`, `040c337d`, `0ed54479`, `502b1e3d`, `2766b4a9`, `e43da43a`, `4c219cb1`; backend document 2 part Q
+  `ebd3ef0e`, `107d1e83`.
+- Gate `docs/inventory/gates/oa-group.md` round 1 (worker-medium, 21:29 - 21:57, ~28 min) **pass**, 0 bug / 0 risk / 4
+  nit / 0 q; all 53 inventory rows walked, mock + real backend at 1280 / 390. Fixes OAF `ca047770` (G-1 mock `totalAll`
+  per the `farmId` scope, BR-119 amended; G-2 unknown orchard line «—»), docs `521e2a13`, close `a1f75f57`. G-3 (lost
+  finance-row mask test under the Q611 order) and G-4 (some pins green before the code) kept.
+- BRs: BR-156 (AN-385 audit `operation` by word), BR-157 (AN-386 dashboard `payable.noParty`), BR-158 (AN-387
+  `payableNoPartyByFarm` + `lastDate`, BR-118 too), BR-159 (AN-388 money = Finance rule, 422 `4.3-money-finance`),
+  BR-119 amended. OD-X-1 / FF-X-5 superseded by Q611.
+- Verify: slice tests red first (`scripts/parity/oa/out/oa*-red.txt`), OAF green 15 files / 416 tests
+  (`oaf-green.txt`); full vitest after OA2 334 files / 5072 green, after OA5 5090 / 5091 (one fail
+  `ds2DashboardSignals` DS2-18 «Davamiyyət tabeli» at 1153 ms, not an OA file; `oa5-full-vitest.txt`); e2e 42 / 42
+  before the gate (`scripts/parity/oa/out/e2e-pre-gate.txt`). The push (pre-push full vitest + e2e) was running at ingest
+  time; its result was not seen by the ingest.
+- Backlog rows 52 / 53 / 55 done (`a1f75f57`).
+- Open: Q716 (audit «Modul» names `tenure` / `platform`), Q717 (one close rule for every dialog; a = unsaved-changes
+  guard on 34 Modal + 9 Drawer files, a big change), Q718 (audit operation filter on the real backend, Tövsiyəm b ≠
+  Built a), Q719 («bütün bağ» on the card, Built a).
+- Pages: [[Audit]], [[Finance]], [[Agronomy]], [[Registry]] («Changes 2026-12-06» each), [[Module Status]],
+  [[API Needs]], [[Open Questions]], [[Decision Log]], [[index]] «Resume here».
+- NEXT: wait for the owner on Q716 .. Q719 and the blocked backlog rows 14 and 37; Super Admin last, not started.

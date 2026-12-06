@@ -1,6 +1,6 @@
 ---
 type: decision
-updated: 2026-12-03
+updated: 2026-12-06
 tags: [decision, log, owner]
 ---
 # Decision Log
@@ -181,3 +181,6 @@ Deferred land items and reasons (per-row sorts, impact-gate modal, hard delete, 
 | 2026-10-30 | Continuous mode: move to the next phase without waiting for approval until the owner writes «dayan»; questions go to `MORNING_QUESTIONS.md` with defaults applied | owner instruction | [[Working Rules]] §2 |
 | 2026-12-03 | Live checks, own live runs, parity gates and e2e also run against the real local backend (API :5000, app `npx vite --mode backend --port 5180`), not only the MSW mock | owner rule; the backend is built and waits for the frontend | repo `docs/process/REAL_BACKEND.md:3-4`, commit `1c7a7267`, `task_plan.md` «Phase DS»; [[Real Backend]] |
 | 2026-12-03 (option C) | The backend document goes per finished set of modules, each one complete; document 1 = every module built today (`docs/backend/FINAL-2026-12.md` + BR-90 .. BR-117 + AN-326 .. AN-345 + the real-backend smoke), read end to end by a fresh agent as a backend developer, then to the owner (phase BD1); document 2 later for Audit, Aqronomluq, Super Admin. Replaces «one document only after the whole frontend» (2026-12-01, restated in `104c052a`) | owner: the backend has finished and waits for us | commit `a77322c3`; repo `task_plan.md` «Phase BD1» |
+| 2026-12-06 (Q703) | Claude merges `feat/finance-17i` into `main` itself: a fast-forward after each verified push (pre-push vitest + e2e green); `main` = the branch. Replaces Default b «stay on the branch until Super Admin and the backend document» | owner: «sen özün birləşdir» (the owner has never merged or pulled; every push was Claude's) | `docs/questions/owner-open-2026-12-05.md` Q703 «Cavab:»; repo `progress.md` «RESUME HERE» |
+| 2026-12-06 (Q611) | Money and Finance are one rule: Finance «Baxır» / «Tam» ⇒ money on, no «Pul məbləğlərini görür» switch; money off ⇒ Finance «Görmür», a raise refused with a toast; one helper `seesMoneyWith` | owner: Finance is about money, a role that sees Finance must see the amounts | `MORNING_QUESTIONS.md:3770` «Cavab:»; OA4 `0b38ff60`; [[Registry]] |
+| 2026-12-06 | The owner answered all 29 open questions at once (Q611, Q674 .. Q685, Q688, Q701 .. Q715); what is missing on the backend is asked of the backend and kept in the backend document (Q685 note) | owner answers | `docs/questions/owner-open-2026-12-05.md`; [[Open Questions]] «Owner answers 2026-12-06» |
