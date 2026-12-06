@@ -1,0 +1,378 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/ag2AgronomyCards.test.tsx (11 tests | 1 failed) 4321ms
+   ❯ AG2 recommendation cards (11)
+     × T6 B2-11 .. B2-13: structured lines with «—», a name-only dose, « + » join; a text-only main line; «yazdı: —» 398ms
+ ❯ src/test/ag5AgronomySaveDone.test.tsx (15 tests | 1 failed) 10860ms
+   ❯ AG5 «Tövsiyəni yaz» and «Görülüb» (15)
+     × T1 B5-1 .. B5-4: the line lists the missing fields in order, a duplicate preparation wins, empty rows and a blank «Başqa» behave, a grey save sends nothing 1116ms
+ ❯ src/test/ag4AgronomyForm.test.tsx (15 tests | 3 failed) 12929ms
+   ❯ AG4 «Yeni tövsiyə» form (15)
+     × T1 B4-1, B4-3, B4-4: the defaults on the orchard on screen, Escape and an outside click keep it, fresh after İmtina 1142ms
+     × T3 B4-7, B4-25: kvartal options are the ACTIVE parcels by product, then number; none on an empty orchard; a failed read shows the error 6479ms
+     × T3b B4-7: an orchard without kvartals offers only the placeholder 226ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/ag2AgronomyCards.test.tsx > AG2 recommendation cards > T6 B2-11 .. B2-13: structured lines with «—», a name-only dose, « + » join; a text-only main line; «yazdı: —»
+TestingLibraryElementError: Unable to find an element with the text: 20.11.2026 · Quba Bağı · yazdı: —. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<li[39m
+  [33mclass[39m=[32m"flex flex-col gap-[7px] rounded-xl border bg-surface px-[15px] py-[13px] border-border"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"text-xs font-bold text-ink tabular-nums leading-[normal]"[39m
+      [33mdata-docno[39m=[32m"true"[39m
+    [36m>[39m
+      [0mAQ-012[0m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"rounded-md px-[9px] py-0.5 text-[10.5px] font-bold border border-border bg-canvas text-ink-3"[39m
+    [36m>[39m
+      [0madi[0m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"rounded-md px-[9px] py-0.5 text-[10.5px] font-bold bg-divider text-ink-3"[39m
+    [36m>[39m
+      [0maçıq[0m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"text-[11.5px] text-muted tabular-nums"[39m
+    [36m>[39m
+      [0m20.11.2026 · Quba Bağı · bütün bağ · yazdı: —[0m
+    [36m</span>[39m
+  [36m</div>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"break-words text-[13.5px] leading-[1.55] font-medium text-ink"[39m
+    [33mdata-text[39m=[32m"true"[39m
+  [36m>[39m
+    [0mBütün bağa baxış[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap gap-2"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border hover:brightness-[0.955] disabled:text-subtle min-h-11 gap-1.5 rounded-lg px-[14px] py-0 text-[12.5px] border-brand-200 bg-brand-50 font-bold text-brand-700"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-clipboard-list size-3.5"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mheight[39m=[32m"4"[39m
+          [33mrx[39m=[32m"1"[39m
+          [33mry[39m=[32m"1"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+          [33my[39m=[32m"2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 11h4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 16h4"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M8 11h.01"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M8 16h.01"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [0mİş qeydinə çevir[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle min-h-11 gap-1.5 rounded-lg px-[14px] py-0 text-[12.5px]"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-check size-3.5"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M20 6 9 17l-5-5"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [0mGörülüb[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</li>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/ag2AgronomyCards.test.tsx:296:29
+    294|     );
+    295|     expect(textOnly.textContent).not.toMatch(/Preparat:/);
+    296|     expect(within(textOnly).getByText('20.11.2026 · Quba Bağı · yazdı:…
+       |                             ^
+    297|   });
+    298|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/test/ag4AgronomyForm.test.tsx > AG4 «Yeni tövsiyə» form > T1 B4-1, B4-3, B4-4: the defaults on the orchard on screen, Escape and an outside click keep it, fresh after İmtina
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  — kvartal seçin[39m
+Received:
+[31m  — bütün bağ (hər kvartal)[39m
+ ❯ src/test/ag4AgronomyForm.test.tsx:99:45
+     97|     expect(farmSelect(dialog)).toHaveValue('f1');
+     98|     expect(parcelSelect(dialog)).toHaveValue('');
+     99|     expect(parcelSelect(dialog).options[0]).toHaveTextContent('— kvart…
+       |                                             ^
+    100|     expect(targetSelect(dialog)).toHaveValue('');
+    101|     expect(targetSelect(dialog).options[0]).toHaveTextContent('— hədəf…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/test/ag4AgronomyForm.test.tsx > AG4 «Yeni tövsiyə» form > T3 B4-7, B4-25: kvartal options are the ACTIVE parcels by product, then number; none on an empty orchard; a failed read shows the error
+AssertionError: expected [ '— bütün bağ (hər kvartal)', …(5) ] to deeply equal [ '— kvartal seçin', …(5) ]
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mdata-scroll-locked[39m=[32m"1"[39m
+    [33mstyle[39m=[32m"pointer-events: none;"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+      [33mdata-radix-focus-guard[39m=[32m""[39m
+      [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+      [33mtabindex[39m=[32m"0"[39m
+    [36m/>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_14_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[...
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  [
+-   "— kvartal seçin",
++   "— bütün bağ (hər kvartal)",
+    "Alma bağı · 1-ci kvartal",
+    "Alma bağı · 2-ci kvartal",
+    "Alma bağı · 3-cü kvartal",
+    "Alma bağı · 5-ci kvartal",
+    "Şaftalı bağı · 1-ci kvartal",
+
+ ❯ src/test/ag4AgronomyForm.test.tsx:148:49
+    146|     const dialog = await openForm();
+    147|     await waitFor(() => {
+    148|       expect(optionTexts(parcelSelect(dialog))).toEqual([
+       |                                                 ^
+    149|         '— kvartal seçin',
+    150|         'Alma bağı · 1-ci kvartal',
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/test/ag4AgronomyForm.test.tsx > AG4 «Yeni tövsiyə» form > T3b B4-7: an orchard without kvartals offers only the placeholder
+AssertionError: expected [ '— bütün bağ (hər kvartal)' ] to deeply equal [ '— kvartal seçin' ]
+
+- Expected
++ Received
+
+  [
+-   "— kvartal seçin",
++   "— bütün bağ (hər kvartal)",
+  ]
+
+ ❯ src/test/ag4AgronomyForm.test.tsx:166:47
+    164|       expect(within(dialog).queryByText('— preparat seçin')).toBeInThe…
+    165|     });
+    166|     expect(optionTexts(parcelSelect(dialog))).toEqual(['— kvartal seçi…
+       |                                               ^
+    167|   });
+    168|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/test/ag5AgronomySaveDone.test.tsx > AG5 «Tövsiyəni yaz» and «Görülüb» > T1 B5-1 .. B5-4: the line lists the missing fields in order, a duplicate preparation wins, empty rows and a blank «Başqa» behave, a grey save sends nothing
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  Doldurun: kvartal, hədəf, preparat[39m
+Received:
+[31m  Doldurun: hədəf, preparat[39m
+ ❯ src/test/ag5AgronomySaveDone.test.tsx:118:26
+    116|     const bodies = bodiesOf('/agro-tasks');
+    117|     const dialog = await openForm();
+    118|     expect(line(dialog)).toHaveTextContent('Doldurun: kvartal, hədəf, …
+       |                          ^
+    119|     expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
+    120|     await pickParcel(dialog, 'f1k1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  5 failed | 71 passed (76)
+   Start at  20:29:36
+   Duration  22.43s (tests 50%, setup 26%, environment 14%, transform 9%, import 1%)
+

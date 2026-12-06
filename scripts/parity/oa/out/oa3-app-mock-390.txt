@@ -1,0 +1,13 @@
+M 390 B1 B2 open: {"label":"Kvartal","value":"","options":["— bütün bağ (hər kvartal)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"],"count":5,"box":"44,239 302x44","sortField":false,"line":"Doldurun: hədəf, preparat","overflow":"0 / dialog 0"}
+M 390 B5 kvartal picked: {"label":"Kvartal","value":"f1k1","options":["— bütün bağ (hər kvartal)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"],"count":5,"box":"44,239 302x44","sortField":true,"line":"Doldurun: hədəf, preparat","overflow":"0 / dialog 0"}
+M 390 B5 back to whole: {"label":"Kvartal","value":"","options":["— bütün bağ (hər kvartal)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"],"count":5,"box":"44,239 302x44","sortField":false,"line":"Doldurun: hədəf, preparat","overflow":"0 / dialog 0"}
+M 390 B2 all set: {"label":"Kvartal","value":"","options":["— bütün bağ (hər kvartal)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"],"count":5,"box":"44,169 302x44","sortField":false,"line":null,"overflow":"0 / dialog 0"}
+M 390 B3 writes: ["201 body {\"clientUuid\":\"7829ca5c-4468-48bb-9514-096b5552ed4e\",\"farmId\":\"f1\",\"text\":\"OA3 mock butun bag\",\"priority\":\"NORMAL\",\"target\":\"Alma meyvə qurdu\",\"materials\":[{\"materialId\":\"mat-f1-bordo\",\"dose\":3,\"doseUnit\":\"KG_PER_HA\"}],\"method\":\"SPRAY\",\"dueDate\":\"2026-12-11\"} → id a2ad09b0-e713-4f9f-8ee3-979d88456271 parcelId null docNo AQ-011 "]
+M 390 B3 dialog after: 0
+M 390 B10 new card: []
+M 390 B11 search «bütün bağ»: ["AQ-011 | adi | açıq | 06.12.2026 · Quba Bağı · bütün bağ · yazdı: Elçin Şəfa |  | Alma meyvə qurdu |  | Preparat: Bordo qarışığı 3 kq/ha | Üsul: çiləmə | Son tarix: 11.12","AQ-002 | vacib | açıq | 05.12.2026 · Quba Bağı · bütün bağ · yazdı: Zaur Əliyev |  | Yarpaq biti çoxalıb, çiləmə lazımdır |  | İş qeydinə çevir | Görülüb"]
+M 390 overflow: 0
+M 390 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+M 390 B7 farms: ["f4=Sezon Bağı","f5=Böyük Bağ"]
+M 390 B7 B8 Böyük Bağ: {"label":"Parsel","value":"","options":["— bütün bağ (hər parsel)","Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel"],"count":44,"box":"44,239 302x44","sortField":false,"line":"Doldurun: hədəf, preparat","overflow":"0 / dialog 0"}
+M 390 B12 Bütün bağlar whole cards: []

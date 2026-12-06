@@ -64,7 +64,10 @@ Mənbə: xəritə Q3
 - Tövsiyəm: b (bütün bağa verilən tövsiyə real haldır, backend də buna icazə verir) [Təxmin edirəm].
 - Default: a
 - Built: a (AG4 2026-12-04: «bütün bağ» seçimi yoxdur, kvartal məcburi işarəlidir; AG5 2026-12-04: kvartalsız
-  «Doldurun: kvartal, …», yadda saxlama getmir)
+  «Doldurun: kvartal, …», yadda saxlama getmir; OA3 2026-12-06: b - kvartal istəyə bağlıdır, ilk seçim «— bütün bağ
+  (hər {term})» (Parsel bağında «hər parsel»), kvartalsız yadda saxlama `parcelId` göndərmir (backend boş = bütün bağ,
+  `create-agro-task-request.dto.ts:18-24`), «Doldurun» sətrində kvartal yoxdur; kartda bağın adından sonra «bütün bağ»
+  yazılır və axtarış onu tapır; BR / AN lazım deyil)
 
 Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
