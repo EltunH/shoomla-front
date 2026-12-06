@@ -3767,7 +3767,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   düyməyə görə (pul faylları yox, «₼» sütunları yox).
 - BX4 (2026-12-02): backend sənədi bu sualı OD-X-1 kimi verir (`docs/backend/FINAL-2026-12.md:26-36`); İdarə paneli və
   Xəbərdarlıqlardakı məbləğlər də eyni sualdır (onları bu gün nə app, nə backend gizlədir).
-- Cavab:
+- Cavab: Maliyyəyə «Baxır» səviyyəsi olan rolda «Pul məbləğlərini görür» düyməsi olmamalıdır (pul açıqdır), çünki Maliyyə haqq-hesab üçündür. Pul düyməsi bağlıdırsa, Maliyyə avtomatik bağlıdır; rola Maliyyə açmaq istəyəndə toast çıxır ki, bu rol pul məbləğlərini görmür, Maliyyəni görə bilməz (mətni Claude düzəldir) (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q612 - Tara depozitində onluq vergül
 
@@ -4680,7 +4680,7 @@ Mənbə: `docs/inventory/drafts/lg2-audit-table.md` LG2-7, canlı ölçmə `scri
   oxunuşları 422 verir, sıralama axtarış, tarix və «× Təmizlə»dən sonra da qalır, başlıq sətri yoxdur. Real backend-də
   istifadəçi jurnalı yalnız səhifəni tərk edib qayıdanda görür. Ona görə bu sualı ilk cavablamağı tövsiyə edirəm.
 
-Cavab:
+Cavab: a; nə istəyiriksə backend-dən tələb edək (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q686 .. Q700 - AG qrupu, Aqronomluq (2026-12-03)
 
@@ -4703,7 +4703,7 @@ Mənbə: AG gate round 1 G-2 (`docs/inventory/gates/ag-group.md`), Q686 a, BR-12
 - Default: a
 - Built: a, AG gate round 1 fix (`60755611`)
 
-Cavab:
+Cavab: a; məcburidirsə backend-dən o formada düzəliş istəyək (BR-129); kod həm backend-də, həm frontda oxunaqlı olmalıdır (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q702 - Sortlar importu: söndürülmüş məhsul
 
@@ -4718,7 +4718,7 @@ Mənbə: NT2 NT-6 (`docs/inventory/drafts/nt-gate-nits.md`), canlı prototip `sc
 - Default: a
 - Built: a, NT2 (`0cdcf0de`)
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q703 - `feat/finance-17i` branch-ı nə vaxt `main`-ə keçsin
 
@@ -4734,7 +4734,7 @@ Mənbə: backlog auditi `docs/process/BACKLOG-2026-12-04.md` (sətir 55)
 - Default: b (sahib cavab verənə qədər heç nə dəyişmir)
 - Built: b
 
-Cavab:
+Cavab: Claude özü birləşdirsin (`main` fast-forward, 2026-12-06) (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q704 .. Q705 - TX qrupu, Texnika (2026-12-04)
 
@@ -4758,3 +4758,9 @@ görünüşü (Q709), Escape / kənar klik üçün vahid qayda (Q710). Builder �
 Tam mətn `docs/questions/av.md`-dədir (cavab orada yazılır): bağlı sezon xərcində «Yadda saxla» (Q711), Ziyan yazılmış
 dəyər düyməsi (Q712), tövsiyəsiz dərmanlama qutusu indi (Q713), göndərmə siyahısının bağ əhatəsi (Q714), PHI sətrinin
 mətni (Q715). Builder «Default» ilə qurur.
+
+### Q716 .. Q717 - OA, sahibin 2026-12-06 cavablarından aydınlaşdırma
+
+Tam mətn `docs/questions/oa.md`-dədir (cavab orada yazılır): audit jurnalında `tenure` və `platform` modul adları (Q716,
+Q683-ün aydın variantı), bütün pəncərələr üçün bir bağlanma qaydası (Q717, Q710-a əlavə). Cavaba qədər bu gün qurulan
+qalır.

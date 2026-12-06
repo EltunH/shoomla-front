@@ -37,7 +37,7 @@ Mənbə: TX3-22 (`docs/inventory/drafts/tx3-machinery-history.md`), canlı proto
 - Built: TX3 (2026-12-04) on the default a: the phone row shows «traktor: {ad}» under the task, as the 1280 table
   (`MachineCard.tsx` `HistoryTab`; test tx3MachineryHistory T6).
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q705 - Yanacaq verilişində yeni «kənar şəxs»in tərəf tipi
 
@@ -55,7 +55,7 @@ Mənbə: TX8-14 (`docs/inventory/drafts/tx8-fuel-issue-count-return.md`), P:3849
   a typed new name is quick-added as a Müştəri (`useQuickParty(farmId, 'CUSTOMER')`), «+ Yeni müştəri» opens the full
   party form (`FuelIssueDialog.tsx`; test tx8FuelIssueCountReturn T4).
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q706 - Operatorun Materiallar güzgüsündə texnikanın modeli
 
@@ -69,4 +69,4 @@ Mənbə: TX1 build (`36324745`), `docs/inventory/drafts/tx1-machinery-shell.md` 
 - Default: a
 - Built: a, TX1 (`36324745`)
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)

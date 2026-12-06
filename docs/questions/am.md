@@ -50,7 +50,7 @@ Mənbə: AM1-10 (`docs/inventory/drafts/am1-kassa-pay-schedule.md`), canlı prot
   ödəniş qrafikini yalnız Sahib dəyişir (`writesPaySchedules`, `worker-category.service.ts:222-225`); Mühasib, Menecer və
   «Bütün bağlar» çipi mətn kimi görür (prototipdə Mühasib də dəyişir, K4).
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q708 - Maya izahatında sezon keçidi sətrində «Tam qeydə bax» hara aparsın
 
@@ -72,4 +72,4 @@ Mənbə: AM2-16 (`docs/inventory/drafts/am2-void-block-maya-source.md`), audit Y
   istənildi (AN-380, BR-151); o gələnə qədər düymə görünür, amma söndürülüb. Mock-un Maya-sında keçid sətri yoxdur, davranış
   testlə yoxlanıb (`src/test/am2VoidBlockMayaSource.test.tsx` «AM2-16»).
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)

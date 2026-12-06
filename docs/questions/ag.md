@@ -66,7 +66,7 @@ Mənbə: xəritə Q3
 - Built: a (AG4 2026-12-04: «bütün bağ» seçimi yoxdur, kvartal məcburi işarəlidir; AG5 2026-12-04: kvartalsız
   «Doldurun: kvartal, …», yadda saxlama getmir)
 
-Cavab:
+Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q689 - Tövsiyə mətni
 

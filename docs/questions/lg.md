@@ -38,7 +38,7 @@ Mənbə: xəritə §3, §11; vault 3.15.8 #3
 - Built: a (LG3, 2026-12-03: `q` yalnız ardıcıl 3 hərf / rəqəmdən göndərilir, azında sahənin altında ipucu; etiketlə
   axtarış AN-351 / BR-123)
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q677 - Backend-in olan, prototipdə olmayan süzgəcləri
 
@@ -52,7 +52,7 @@ Mənbə: xəritə §3; vault 3.15.8 #3 («UI dəsti ⏳ 3.15.9»)
 - Default: a
 - Built: -
 
-Cavab:
+Cavab: b, amma UI nəzərə alınmalıdır: nə mobildə, nə desktopda problem çıxmamalıdır (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q678 - Başlıqdakı bağ seçimi jurnala təsir etsinmi
 
@@ -67,7 +67,7 @@ Mənbə: xəritə §2, §10
 - Built: a (LG1, 2026-12-03: sorğuda `farmId` yoxdur, bağ dəyişəndə yenidən oxunmur; LG4: «Audit jurnalı» ixracı da
   `farmId` göndərmir, ipucu «bütün bağlar» deyir)
 
-Cavab:
+Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q679 - Təfsilat modalı necə bağlanır
 
@@ -82,7 +82,7 @@ Mənbə: xəritə §7 (P:448, P:8394)
 - Built: a (LG4, 2026-12-03: Escape və kənara klik modalı açıq saxlayır, yalnız × bağlayır; bağlananda fokus sətrin
   «Bax» düyməsinə qayıdır)
 
-Cavab:
+Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q680 - Çıxışdan sonra jurnal neçə sətirlə başlayır
 
@@ -96,7 +96,7 @@ Mənbə: `lg3-audit-filters-paging.md` LG3-18
 - Default: a
 - Built: a (LG3 `630a4759`, 2026-12-03)
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q681 - Dəyişiklik mətnində id və xam vahidlər (backend adları göndərənə qədər)
 
@@ -113,7 +113,7 @@ Mənbə: `lg4-audit-detail-export.md` LG4-22, LG4-23
   ₼, tarix və vaxt; qalanı xam, AN-350 / BR-122, AN-352 / BR-125; gate LG G-1, 2026-12-03: cədvəlin «Köhnə → Yeni»
   sətri və audit faylı da eyni adları yazır, ixracın öz sətri «— → {fayl} ({n} sətir)»)
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q682 - Sütun sıralaması bugünkü backend-də
 
@@ -131,7 +131,7 @@ Mənbə: `lg2-audit-table.md` LG2-7
 - Default: a
 - Built: a (LG2, 2026-12-03: `sort` / `dir` göndərilir, mock cavab verir; real backend 422 → siyahı xətası; BR-120)
 
-Cavab:
+Cavab: tövsiyə etdiyin kimi (a) (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q683 - Mənbələrdə olmayan modul adları
 
@@ -145,4 +145,4 @@ Mənbə: `lg2-audit-table.md` (Modul sütunu)
 - Default: a
 - Built: a (LG2, 2026-12-03)
 
-Cavab:
+Cavab: a; «sistem deyəsən tənzimləmələrdir?» - aydın sual kimi soruşulsun: Q716 (`docs/questions/oa.md`) (sahib 2026-12-06, `owner-open-2026-12-05.md`)

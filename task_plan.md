@@ -1166,6 +1166,26 @@ Gate nits of BF / BF1x / FX5 / DS plus the AG Callout / Modal nits, one group. I
   `Finance Lots Logic.md:84-85`); 390 lot SORT column 46 vs 31 px. Status: complete 2026-12-05 (slice AVG `2ab179f8`,
   gate `docs/inventory/gates/avg-lot-card.md` round 1 pass 0 bug / 2 nit, both fixed after it)
 
+## Phase OA - the owner's answers of 2026-12-06 (`docs/questions/owner-open-2026-12-05.md`)
+
+Answers differing from the built default: Q611 (new rule), Q674 b, Q684 b, Q677 b, Q678 b, Q679 b, Q688 b, Q703 (Claude
+merges). All others keep the built default. Two clarifications asked as Q716 (Q683 names) and Q717 (one close rule for
+every dialog) in `docs/questions/oa.md`; built unchanged until answered. Owner rule (Q685, Q701, Q713, Q715): every
+backend need goes into the backend document as a BR; code readable on both sides.
+
+- OA0 answers filed in each question file, Q716 / Q717 asked, `main` fast-forwarded (Q703). Status: in_progress
+- OA0b backend document 2 (`docs/backend/DOC2-2026-12.md`): owner decisions updated to the answers; BR-153 .. BR-155
+  (AV) added as a part; new BRs of Q611 / Q674 / Q684. Status: pending
+- OA1 Audit: Q678 b (`farmId` from the header orchard, export too), Q679 b (detail closes on Escape / outside click),
+  Q677 b (module, operation, «Rədd» filters; fits 1280 and 390). Status: pending
+- OA2 Kassa / dashboard: Q674 b (dashboard «Verəcək» counts the supplier-less debt), Q684 b («Bütün bağlar»: one
+  supplier-less row per orchard with its name); mock + BR. Status: pending
+- OA3 Agronomy: Q688 b (quarter optional, «— bütün bağ» choice). Status: pending
+- OA4 Q611: Finance ≥ «Baxır» ⇒ no money toggle (money on); money off ⇒ Finance closed; raising Finance on a role
+  whose money is off shows a toast; mock + BR. Status: pending
+- OA gate (one group gate, round 1 worker-medium, round 2 deep), push, wiki ingest, `main` fast-forward again.
+  Status: pending
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:

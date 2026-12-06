@@ -41,7 +41,7 @@ Mənbə: audit D-14; ölçmə `av-not-verified-a.md` D-14, canlı `scripts/parit
   yoxdur, «Məsrəfi qeyd et» aktivdir; qeyd 3 hərfdən qısadırsa klikdə toast «Tarix bağlı sezona düşür — Qeyd sahəsində
   səbəb yazın.» və heç nə yazılmır; real backend-in 422 `lateReason` cavabı sahənin altında qalır.
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q712 - Ziyan siyahısında yazılmış ₼ dəyər: düymə, yoxsa sadə mətn
 
@@ -59,7 +59,7 @@ Mənbə: audit F2-11; ölçmə `av-not-verified-b.md` F2-11; xəritə `wiki/prot
 - Built: a (AV4, 2026-12-05): yazılmış dəyər yazan rol üçün düymə qalır (klikdə dəyər kartı açılır), oxuyan üçün sadə
   mətn; «İtkinin ₼ dəyəri» kartı ən çox 360 px enindədir (1280-də 360, 390-da 350).
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q713 - Sahə işi tamamlanması: «tövsiyəsiz dərmanlama» xəbərdarlığı indi açılsınmı (Q34-ün şərti)
 
@@ -81,7 +81,7 @@ Mənbə: audit FW-21; ölçmə `av-not-verified-a.md` FW-21, canlı `a-FW-21.txt
   yazılır; «hədd ±{pct}%» doza qutusu görünəndə həmişə (preview-un rəqəmi, yoxdursa bağın `dosePct`-i). Real backend:
   AN-382, BR-153.
 
-Cavab:
+Cavab: a; backend-dən lazımi sahələri və datanı istəməyi backend sənədinə yaz (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q714 - Xərcin göndərməyə bağlanması: siyahıda başqa bağların yükləri olsunmu
 
@@ -101,7 +101,7 @@ Mənbə: audit F2-16; ölçmə `av-not-verified-b.md` F2-16, canlı `b-proto-128
   bilməz — bağlantını çıxarın və ya göndərməni Sahib yenidən açsın.» və heç nə yazılmır; başqa bağın / silinmiş yükün
   qırmızı yazısı (D-15) qalır.
 
-Cavab:
+Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q715 - PHI xəbərdarlığı sətrinin mətni: backend səpilmə tarixini və gözləmə gününü göndərənə qədər
 
@@ -119,7 +119,7 @@ Mənbə: audit D-16; ölçmə `av-not-verified-a.md` D-16
   göndərir; app Sahə işlərinin PHI xəbərdarlığı mətnini (bağın termini ilə: «bu kvartal sahəsinə», Q128) 80 hərfə qədər
   göstərir, sahələr gəlməyəndə bugünkü qısa mətn. Real backend: AN-383, BR-154.
 
-Cavab:
+Cavab: a; backend-dən lazımi sahələri və datanı istəməyi backend sənədinə yaz (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ## Əvvəlki sessiyalardan cavabsız qalan suallar (hamısı Default ilə qurulub)
 

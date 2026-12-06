@@ -30,7 +30,7 @@ Mənbə: `ff1-kassa-noparty-alert-sign.md` (Q648 b-nin əhatəsi)
 - Default: a (app tərəfində dəyişiklik yoxdur; b olsa backend sənədi 2-yə gedir)
 - Built: a
 
-Cavab:
+Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q675 - «Təchizatçısız» sətrinin yeri və tip süzgəci
 
@@ -45,7 +45,7 @@ Mənbə: `ff1-kassa-noparty-alert-sign.md` FF1-6, FF1-8
 - Default: a
 - Built: a (FF1)
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q684 - «Bütün bağlar»da «Təchizatçısız» bir sətir, yoxsa hər bağa bir sətir
 
@@ -60,4 +60,4 @@ Mənbə: FF gate round 1 G-2 (`docs/inventory/gates/ff-group.md`), inventar FF1-
 - Default: a
 - Built: a (FF1)
 
-Cavab:
+Cavab: b (sahib 2026-12-06, `owner-open-2026-12-05.md`)

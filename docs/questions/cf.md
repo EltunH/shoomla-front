@@ -43,7 +43,7 @@ Mənbə: CF1-G1 .. G4, çağırışlar CF1-C1 .. C3, C9, C12, C13, C15, C17 .. C
   C22 leave date); the lake restore (C9) drops its 420. Live: 12 of 14 G confirms 400 at 1280, C15 / C22 880, all 350 at
   390 (`scripts/parity/cf/out/cf1b-app-g-1280.txt`, `-390.txt`).
 
-Cavab:
+Cavab: a (sahib 2026-12-06, `owner-open-2026-12-05.md`)
 
 ### Q710 - Sadə təsdiq pəncərəsi Escape və kənara kliklə bağlansınmı
 
@@ -71,4 +71,4 @@ DEACT, SAL, LOT, SHIP bağlanır)
   leave date) stay open too (`dismissible={false}`), the picked value is not lost; tests `src/test/cf1fFixes.test.tsx`
   CF1F-5 / CF1F-6.
 
-Cavab:
+Cavab: a; amma bəzi modallar kənara kliklə bağlanır, bəziləri yox, istifadəçi çaşır: ya hamısı bağlansın, ya heç biri - Q717 (`docs/questions/oa.md`) (sahib 2026-12-06, `owner-open-2026-12-05.md`)
