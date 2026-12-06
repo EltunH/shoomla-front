@@ -63,3 +63,25 @@ mərkəz pəncərə (Modal), onlardan 34 faylda pəncərə kənar kliklə bağla
 - Default / Built: c (cavaba qədər).
 
 Cavab:
+
+### Q718 - Audit «Əməliyyat» süzgəci real backend-də, backend söz üzrə süzgəci verənə qədər
+
+Mənbə: OA1 (`docs/inventory/drafts/oa1-audit.md` OA1-8), canlı `scripts/parity/oa/out/oa1-app-real-1280.txt`; AN-385 /
+BR-156
+
+- Kontekst: Q677 b ilə «Əməliyyat» süzgəci quruldu. Seçimlər sözdür («yaradıldı», «dəyişdi», «giriş etdi» ...); bir söz
+  backend-in bir neçə koduna uyğundur (məs. «yaradıldı» = `parcel_created`, `party_created` ...). Bugünkü backend yalnız
+  bir dəqiq kod qəbul edir. Mock-da süzgəc tam işləyir; real backend-də «giriş etdi» və «çıxış etdi» işləyir, qalan
+  sözlər boş siyahı verir (canlı: `operation=created` 200, 0 sətir). Backend-ə BR-156 yazılıb: söz üzrə və bir neçə
+  dəyərlə süzgəc.
+- a) Belə qalsın: real backend-də çox söz boş siyahı göstərir, backend BR-156-nı edəndə özü düzələcək.
+- b) Real backend-də yalnız işləyən sözlər (dəqiq kodu olanlar) siyahıda olsun, qalanları BR-156 gələnə qədər görünməsin.
+- c) Real backend-də süzgəc heç nə göndərməsin (seçim siyahını dəyişmir).
+- Tövsiyəm: b. Səbəb: a istifadəçiyə «belə qeyd yoxdur» deyə yalan nəticə göstərir; c seçimin heç nə etməməsi ilə eyni
+  dərəcədə çaşdırır; b-də görünən hər seçim düz nəticə verir [Ehtimal]. Sizin Q685 cavabınız (real backend-in çatışmazlığı
+  backend-dən tələb olunur) a-nı dəstəkləyir, ona görə Default a-dır.
+- Default / Built: a (OA1).
+- Qeyd (sual deyil, Q678 b-nin nəticəsi): bağ seçiləndə bağa aid olmayan qeydlər (girişlər, təşkilat səviyyəli
+  dəyişikliklər) görünmür, çünki backend bağa görə süzür; onlar «Bütün bağlar»da görünür.
+
+Cavab:
