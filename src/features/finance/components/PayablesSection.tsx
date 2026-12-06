@@ -66,7 +66,8 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   const noPartyLines = byFarm
     ? byFarm.map((item) => ({
         ...item,
-        farmName: farms.find((farm) => farm.id === item.farmId)?.name ?? '',
+        // A farm outside the user's list has no name here: the missing-value «—» (gate OA G-2).
+        farmName: farms.find((farm) => farm.id === item.farmId)?.name ?? '—',
       }))
     : noParty > 0
       ? [{ farmId: farmId ?? '', amount: noParty, farmName: null, lastDate: null }]

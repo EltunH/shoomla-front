@@ -108,6 +108,16 @@ describe('OA5 BR-158 `lastDate` on the per-orchard «Təchizatçısız» lines',
     expect(lines[0]).not.toContain('Quba Bağı');
   });
 
+  test('O5-6 (gate G-2): an orchard line whose farm is not among the user’s orchards names it «—»', async () => {
+    serve({
+      payableNoParty: 90_000,
+      payableNoPartyByFarm: [{ farmId: 'f-unknown', amount: 90_000, lastDate: '2026-11-20' }],
+    });
+    const lines = await linesOf(await openPayables());
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain(`— · ${sub(formatDate('2026-11-20'))}`);
+  });
+
   test('O5-5: the mock sends the newest businessDate of each orchard’s open party-less OWED records', async () => {
     const add = (farmId: string, docNo: string, businessDate: string, payment: 'OWED' | 'PAID') => {
       db.financeEvents = [

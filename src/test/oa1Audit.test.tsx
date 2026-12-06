@@ -59,6 +59,7 @@ async function mockRows(query: string) {
         operation: string;
         errorCode: string | null;
       }[];
+      meta?: { total: number; totalAll: number };
     },
   };
 }
@@ -115,6 +116,16 @@ describe('OA1 header orchard (Q678 b)', () => {
     expect(read.status).toBe(200);
     expect(read.body.data!.length).toBeGreaterThan(0);
     expect(read.body.data!.every((row) => row.farmId === 'f1')).toBe(true);
+  });
+
+  test('T1c mock (gate G-1): `totalAll` follows `farmId`, not the other filters (BR-119)', async () => {
+    const every = (await mockRows('')).body.meta!;
+    const orchard = (await mockRows('&farmId=f1')).body.meta!;
+    const filtered = (await mockRows('&farmId=f1&module=finance&rejected=true')).body.meta!;
+    // The orchard's own rows: fewer than every orchard's, at least the windowed list.
+    expect(orchard.totalAll).toBeLessThan(every.totalAll);
+    expect(orchard.totalAll).toBeGreaterThanOrEqual(orchard.total);
+    expect(filtered.totalAll).toBe(orchard.totalAll);
   });
 });
 

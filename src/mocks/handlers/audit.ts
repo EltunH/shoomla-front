@@ -252,8 +252,14 @@ export const auditHandlers = [
     const limit = Math.max(1, Number(params.get('limit') ?? 20));
     const start = (page - 1) * limit;
     const user = accountFromRequest(request);
-    // BR-119: every row the reader may see, no filter and no window, capped like `total`.
-    const all = user ? auditRows().filter(readableBy(user)).length : 0;
+    // BR-119: every row the reader may see in the same `farmId` scope (Q678 b, gate OA G-1), no other filter and no
+    // window, capped like `total`.
+    const farmId = params.get('farmId');
+    const all = user
+      ? auditRows()
+          .filter(readableBy(user))
+          .filter((row) => farmId === null || row.farmId === farmId).length
+      : 0;
     return HttpResponse.json({
       // The money mask is applied in `readerJournal`.
       data: rows.slice(start, start + limit).map(({ orgId: _orgId, ...row }) => row),
