@@ -1,0 +1,15 @@
+feat(registry): OA4 money switch follows the Finance level
+
+Owner rule Q611 (2026-12-06): a role with Finance «Baxır» or «Tam» sees
+money, so the role editor shows no «Pul məbləğlərini görür» switch there
+and a stored «off» reads as on; a role without money has Finance «Görmür»,
+and a Finance raise is refused with a toast until the money is on.
+
+One rule, seesMoneyWith (auth/permissions.ts), read by toggleOn (every app
+and mock money reader), by the editor (showsSwitch, financeNeedsMoney) and
+by the mock (rowSeesMoney). The mock answers both forbidden writes with
+422 4.3-money-finance (BR-159, AN-388) and keeps the money on when Finance
+goes down. Older tests that raised Finance with money off, or turned money
+off at Finance «Baxır», follow the rule now.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

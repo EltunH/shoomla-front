@@ -1799,6 +1799,28 @@ Added 2026-12-06 (DOC2 Part Q, with BR-118): each item also carries `lastDate` (
 orchard alone (the prototype's per-row `lastIso`, P:8325); the app does not read it yet (a frontend change).
 
 - Owner decision: Q684 b (`docs/questions/ff.md`).
+
+### BR-159 Money switch and Finance level: one rule on role save
+
+The owner's rule (Q611, 2026-12-06: «Maliyyə haqq-hesab üçündür»): a role with Finance «Baxır» or «Tam» sees money;
+a role whose «Pul məbləğlərini görür» is off has Finance «Görmür». Today the backend has no separate money flag:
+`seesMoney(principal)` is the Finance READ (`auth/models/rbac/money-visibility.helper.ts:15-17`), so the rule already
+holds. It must keep holding once the per-farm role rows carry the money switch as its own toggle (BR-10, BR-10c; the
+switch alone gives money to a role at Finance «Görmür», Q488 a, e.g. the Operator's driver pay, BR-20):
+
+- `seesMoney` = the money toggle on OR Finance READ.
+- A role write that sets Finance above NONE while the role's money toggle is off is refused: 422, rule
+  `4.3-money-finance` (proposed id, next to `4.3-money` / `4.3-parent`, `users.constant.ts:34-36`), details
+  `{ field, subject: 'finance', needs: 'SEE_MONEY' }`. The money toggle off while Finance is above NONE: the same 422.
+  The app refuses both before sending (a toast) and shows the same text for the 422.
+- Finance lowered to NONE keeps the money toggle on (the role saw money by its Finance); where a stored «off» is turned
+  on by it, a toggle journal row «verildi» is written too, as the mock does.
+- Stored rows (migration of BR-10c) with Finance above NONE and the money toggle off are written as money on.
+- Q611 a (the Finance tabs, Dashboard and Alerts showing «—» to a Finance reader without money, FF-X-5, OD-X-1 a) is
+  dropped: no Finance reader is without money.
+
+- Owner decision: Q611 (`MORNING_QUESTIONS.md` Q611 «Cavab:», owner 2026-12-06).
+- Source: `docs/inventory/drafts/oa4-money-finance.md` OA4-1 .. OA4-9; AN-388.
 - Source: `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-5 .. OA2-10; AN-387.
 
 ## Rows not turned into requests
@@ -1974,3 +1996,4 @@ them without the backend.
 | BR-156 | Audit operation filter by the action word       | Q677 b                             |
 | BR-157 | Dashboard payable counts the party-less debt    | Q674 b                             |
 | BR-158 | Party-less payable debt per orchard             | Q684 b                             |
+| BR-159 | Money switch and Finance level: one save rule   | Q611 (owner rule 2026-12-06)       |

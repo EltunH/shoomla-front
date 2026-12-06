@@ -1,0 +1,16 @@
+M 1280 B1 B3 B4 Baxış: {"finance":"Baxır","financeSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B1 B3 B4 Mühasib: {"finance":"Tam","financeSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=true"],"overflow":"0 / dialog 0"}
+M 1280 B1 B3 B4 Menecer: {"finance":"Tam","financeSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B1 B3 B4 Aqronom: {"finance":"Görmür","financeSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B1 B3 B4 Operator: {"finance":"Görmür","financeSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B5 raise with money off: toasts: ["alert «! Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın. ×» 904,16 360x83 in view=true"]
+M 1280 B5 writes: []
+M 1280 B5 state: {"finance":"Görmür","financeSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B5 «Tam» writes: []
+M 1280 B6 money on: {"finance":"Görmür","financeSwitches":["Maliyyə: Pul məbləğlərini görür=true","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B6 Baxır: {"finance":"Baxır","financeSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B7 back to Görmür: {"finance":"Görmür","financeSwitches":["Maliyyə: Pul məbləğlərini görür=true","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 B8 money off then Tam: toasts: ["status «✓ Yadda saxlanıldı ×» 904,16 360x48 in view=true","alert «! Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın. ×» 904,74 360x83 in view=true"]
+M 1280 B8 state: {"finance":"Görmür","financeSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"overflow":"0 / dialog 0"}
+M 1280 writes: ["200 /v1/roles/OPERATOR/modules/finance/toggles/SEE_MONEY {\"farmId\":\"f1\",\"on\":true,\"updatedAt\":\"2026-11-20T00:00:00.000Z\"} ","200 /v1/roles/OPERATOR/modules/finance {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-12-06T16:50:43.226Z\"} ","200 /v1/roles/OPERATOR/modules/finance {\"farmId\":\"f1\",\"level\":\"NONE\",\"updatedAt\":\"2026-12-06T16:50:44.589Z\"} ","200 /v1/roles/OPERATOR/modules/finance/toggles/SEE_MONEY {\"farmId\":\"f1\",\"on\":false,\"updatedAt\":\"2026-12-06T16:50:45.965Z\"} "]
+M 1280 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

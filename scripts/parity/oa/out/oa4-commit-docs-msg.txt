@@ -1,0 +1,9 @@
+docs(oa): OA4 inventory, AN-388 / BR-159, live runs
+
+The inventory of the money switch and Finance level slice (owner rule
+Q611) with its behaviour table and build evidence; AN-388 and BR-159 ask
+the backend to keep the rule once the per-farm money toggle lands (422
+4.3-money-finance on save). The live run script and its outputs on the
+mock (1280 / 390) and the real backend (read only).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,10 @@
+chore(budget): app 806.0 KB, mock 344.8 KB for OA4
+
+OA4 (owner rule Q611) couples the role's money switch with its Finance
+level: the editor hides the switch at Finance «Baxır» / «Tam» and refuses a
+Finance raise without money with a toast; the mock refuses both writes with
+422 4.3-money-finance. The build measures the app at 805.9 KB gzip against
+the 805.6 KB limit and the mock at 344.7 KB against 344.6 KB. Each limit
+becomes the measured value + 0.1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

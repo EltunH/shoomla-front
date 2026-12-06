@@ -1,0 +1,119 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/lgfAuditFollowups.test.tsx (24 tests | 2 failed) 10095ms
+   ❯ LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) (7)
+     × T11 the mock leaves out money parts and lines[].amount for a reader without money on the row farm 90ms
+     × T11b R2-1: the mock search matches the row as the reader gets it, so a hidden amount is not found 111ms
+ ❯ src/test/bg1bFixR1.test.tsx (23 tests | 1 failed) 11067ms
+   ❯ G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money on first, Q611) (3)
+     × G-58 CSV (P:14236): money off, «Ziyan jurnalı» and «Anbar balansı» drop their «₼» columns; the Mühasib keeps them 15ms
+stderr | src/test/au5GlobalSearch.test.tsx > header search box > B-15: an amount the API leaves out shows «—» (owner rule Q611: no mock role reaches it, the hit is stubbed)
+[TypeError: fetch failed] {
+  [cause]: SocketError: closed
+      at Socket.onHttpSocketClose (node:internal/deps/undici/undici:7846:35)
+      at Socket.emit (node:events:526:24)
+      at TcpSocketController.socket.emit (file:///C:/Users/user/Desktop/Shoomla%20Front/node_modules/@mswjs/interceptors/lib/node/net-BFTPbfnG.js:389:20)
+      at emitClose (file:///C:/Users/user/Desktop/Shoomla%20Front/node_modules/@mswjs/interceptors/lib/node/source-D-QvUWXC.js:2136:33)
+      at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:65:14)
+      at file:///C:/Users/user/Desktop/Shoomla%20Front/node_modules/@mswjs/interceptors/lib/node/source-D-QvUWXC.js:2148:50
+      at process.processTicksAndRejections (node:internal/process/task_queues:85:11) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 54620,
+      remoteAddress: '127.0.0.1',
+      remotePort: 3000,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 0,
+      bytesRead: 0
+    }
+  }
+}
+[MSW] Encountered an unhandled exception during the handler lookup for "GET http://localhost:3000/v1/search?q=GS-005". Please see the original error above.
+
+ ❯ src/test/au5GlobalSearch.test.tsx (34 tests | 1 failed) 24157ms
+   ❯ header search box (19)
+     × B-15: an amount the API leaves out shows «—» (owner rule Q611: no mock role reaches it, the hit is stubbed) 552ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/au5GlobalSearch.test.tsx > header search box > B-15: an amount the API leaves out shows «—» (owner rule Q611: no mock role reaches it, the hit is stubbed)
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "GS-005 · Bakı Marketləri ASC | Quba Bağı · Gəlir · —",
+- ]
++ []
+
+ ❯ src/test/au5GlobalSearch.test.tsx:297:32
+    295|     );
+    296|     await search('GS-005');
+    297|     expect(rows(await list())).toEqual(['GS-005 · Bakı Marketləri ASC …
+       |                                ^
+    298|   });
+    299|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/test/bg1bFixR1.test.tsx > G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money on first, Q611) > G-58 CSV (P:14236): money off, «Ziyan jurnalı» and «Anbar balansı» drop their «₼» columns; the Mühasib keeps them
+AssertionError: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ header src/test/bg1bFixR1.test.tsx:364:31
+    362|         headers: { Authorization: `Bearer ${issueSession(user.id).acce…
+    363|       });
+    364|       expect(response.status).toBe(200);
+       |                               ^
+    365|       return (await response.text()).split('\r\n')[0];
+    366|     };
+ ❯ src/test/bg1bFixR1.test.tsx:368:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) > T11 the mock leaves out money parts and lines[].amount for a reader without money on the row farm
+TypeError: Cannot read properties of undefined (reading 'diff')
+ ❯ src/test/lgfAuditFollowups.test.tsx:421:18
+    419|       (row) => row.sourceEntityId === 'lgf-ev-1',
+    420|     )!;
+    421|     expect(after.diff).toEqual([
+       |                  ^
+    422|       { field: 'kind', old: null, new: 'EXPENSE' },
+    423|       { field: 'lines', old: null, new: [{ parcelId: 'p-1' }] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/test/lgfAuditFollowups.test.tsx > LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125) > T11b R2-1: the mock search matches the row as the reader gets it, so a hidden amount is not found
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/test/lgfAuditFollowups.test.tsx:478:57
+    476|     expect(await found(MUHASIB, '&q=zzqq&qField=amount')).toBe(false);
+    477|     // The shown parts still match.
+    478|     expect(await found(MUHASIB, '&q=zzqq&qField=kind')).toBe(true);
+       |                                                         ^
+    479|     expect(await found(MUHASIB, '&q=zzqq&qValue=EXPENSE')).toBe(true);
+    480|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 4 passed (7)
+      Tests  4 failed | 164 passed (168)
+   Start at  20:45:57
+   Duration  34.77s (tests 57%, setup 22%, environment 11%, transform 8%, import 1%)
+
