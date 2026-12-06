@@ -1796,7 +1796,8 @@ debt as one Σ `payableNoParty` (BR-98). Add `payableNoPartyByFarm: [{ farmId, a
 an open party-less credit debt (amount int64 > 0), in the scope's orchard order, their Σ = `payableNoParty`. The app
 takes the orchard name from the user's orchards, as for the party rows. Without the key the app keeps one Σ line.
 Added 2026-12-06 (DOC2 Part Q, with BR-118): each item also carries `lastDate` (`YYYY-MM-DD`), BR-118's date for that
-orchard alone (the prototype's per-row `lastIso`, P:8325); the app does not read it yet (a frontend change).
+orchard alone (the prototype's per-row `lastIso`, P:8325); the app reads `lastDate` (OA5, 2026-12-06: optional /
+nullable, «son hərəkət {date}» on the orchard line, «—» without it).
 
 - Owner decision: Q684 b (`docs/questions/ff.md`).
 
