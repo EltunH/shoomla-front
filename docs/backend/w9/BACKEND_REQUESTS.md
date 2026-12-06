@@ -1323,6 +1323,9 @@ row the reader may see. `GET /v1/audit` sends `meta.total` (filtered, capped at 
 modules, 3.15.4 rule 7, W10 S3), capped like `total` (`totalAllCapped` when it stops at 10 000). The app reads
 `totalAll` when present.
 
+Amended 2026-12-06 (owner Q678 b, OA gate G-1): `totalAll` counts the rows of the same `farmId` scope, without the
+other filters: with `farmId` sent, that orchard's rows only; without it («Bütün bağlar»), every orchard's.
+
 - Owner decision: `docs/questions/lg.md` «sual olmayanlar» (the count stays), rule 2026-11-30 (frontend logic first).
 - Source: `docs/inventory/drafts/lg1-audit-shell.md` LG1-24.
 

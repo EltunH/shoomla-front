@@ -15,15 +15,16 @@ rows print `t('finance.balances.lastMovement', { date: formatDate(lastMovementDa
 Single-orchard scope stays as it is: one Σ line from `payableNoParty`, «son hərəkət —». Its date is BR-118's
 `payableNoPartyLastDate`, which the backend has not named for certain yet; not read in this slice (brief: unchanged).
 
-Element rows: 5 (built 4, api-need 1).
+Element rows: 6 (built 5, api-need 1).
 
-| id    | element                                                                                                                                                           | prototype / source       | status   | ref                                                        |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------- | ---------------------------------------------------------- |
-| OA5-1 | Schema: each `payableNoPartyByFarm` item takes `lastDate` (`YYYY-MM-DD`), optional and nullable                                                                   | BR-158                   | built    | `schemas.ts` `balanceSummarySchema`; test O5-1, O5-2, O5-3 |
-| OA5-2 | «Bütün bağlar» line sub «{orchard} · son hərəkət {date}» with the party rows' date format and words, when `lastDate` is sent                                      | P:8325 `lastIso`; Q646 a | built    | `PayablesSection.tsx`; test O5-1; live 1280 / 390          |
-| OA5-3 | `lastDate` null or absent → «son hərəkət —» (today's view)                                                                                                        | BR-158; OA2-7            | built    | test O5-2, O5-3                                            |
-| OA5-4 | Mock `/balances/summary` sends `lastDate` per item from its own records (newest `businessDate` of the open party-less OWED records); a paid record does not count | BR-158, BR-118 «Meaning» | built    | mock `handlers/finance.ts` `noPartyLastDate`; test O5-5    |
-| OA5-5 | Real backend: no `/balances/summary` (422 today), so no `lastDate`                                                                                                | OA2-10                   | api-need | AN-387, BR-158                                             |
+| id    | element                                                                                                                                                           | prototype / source       | status   | ref                                                            |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------- | -------------------------------------------------------------- |
+| OA5-1 | Schema: each `payableNoPartyByFarm` item takes `lastDate` (`YYYY-MM-DD`), optional and nullable                                                                   | BR-158                   | built    | `schemas.ts` `balanceSummarySchema`; test O5-1, O5-2, O5-3     |
+| OA5-2 | «Bütün bağlar» line sub «{orchard} · son hərəkət {date}» with the party rows' date format and words, when `lastDate` is sent                                      | P:8325 `lastIso`; Q646 a | built    | `PayablesSection.tsx`; test O5-1; live 1280 / 390              |
+| OA5-3 | `lastDate` null or absent → «son hərəkət —» (today's view)                                                                                                        | BR-158; OA2-7            | built    | test O5-2, O5-3                                                |
+| OA5-4 | Mock `/balances/summary` sends `lastDate` per item from its own records (newest `businessDate` of the open party-less OWED records); a paid record does not count | BR-158, BR-118 «Meaning» | built    | mock `handlers/finance.ts` `noPartyLastDate`; test O5-5        |
+| OA5-5 | Real backend: no `/balances/summary` (422 today), so no `lastDate`                                                                                                | OA2-10                   | api-need | AN-387, BR-158                                                 |
+| OA5-6 | A line whose `farmId` is not among the user's orchards: the orchard name prints «—» (the missing-value rule), «— · son hərəkət {date}», never an empty name       | gate OA G-2              | built    | `PayablesSection.tsx`; test O5-6 (not reachable with the seed) |
 
 ## Behaviour table
 

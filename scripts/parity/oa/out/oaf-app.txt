@@ -1,0 +1,21 @@
+(lock wait 0 s)
+1280 audit Quba Bağı count: 1 / 100 qeyd
+1280 audit Quba Bağı reads: ["farmId=f1 total=1 totalAll=100"]
+1280 audit Şamaxı Bağı count: 1 / 28 qeyd
+1280 audit Şamaxı Bağı reads: ["farmId=f2 total=1 totalAll=28"]
+1280 audit Bütün bağlar count: 3 / 129 qeyd
+1280 audit Bütün bağlar reads: ["farmId=- total=3 totalAll=129"]
+1280 kassa all party-less lines: []
+1280 overflow: 0
+1280 mock /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+1280 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+390 audit Quba Bağı count: 1 / 100 qeyd
+390 audit Quba Bağı reads: ["farmId=f1 total=1 totalAll=100"]
+390 audit Şamaxı Bağı count: 1 / 28 qeyd
+390 audit Şamaxı Bağı reads: ["farmId=f2 total=1 totalAll=28"]
+390 audit Bütün bağlar count: 3 / 129 qeyd
+390 audit Bütün bağlar reads: ["farmId=- total=3 totalAll=129"]
+390 kassa all party-less lines: []
+390 overflow: 0
+390 mock /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+390 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
