@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiPageWith, apiRequest, queryRoots, signalOption } from '@/shared/api';
 import { env } from '@/shared/config/env';
+import { backendOperation } from '../labels';
 import { auditEntrySchema, auditFieldSchema, auditMetaSchema } from '../schemas';
 import { searchKeys } from '../search';
 import { instantOf } from '../window';
@@ -38,14 +39,17 @@ export type AuditAsk = AuditFilter & {
 /**
  * The filters as the backend's keys (`audit-list-query.dto.ts:47-79`): `module` repeated, `operation`, `farmId`,
  * `rejected=true`. The backend takes one exact operation code; an action word matching the codes that end with it is
- * BR-156 (AN-385): the mock gets every word of the choice, the real backend the first one until then.
+ * BR-156 (AN-385): the mock gets every word of the choice, the real backend the word's one code (owner Q718 b: the bar
+ * offers it only those words).
  */
 export function filterQuery({ farmId, module, operation, rejected }: AuditFilter) {
   const words = operation ? operation.split(',') : [];
   return {
     ...(farmId && { farmId }),
     ...(module && { module: module.split(',') }),
-    ...(words.length > 0 && { operation: env.isApiMocking ? words : (words[0] ?? '') }),
+    ...(words.length > 0 && {
+      operation: env.isApiMocking ? words : (backendOperation(words) ?? ''),
+    }),
     ...(rejected && { rejected: 'true' }),
   };
 }

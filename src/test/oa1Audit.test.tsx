@@ -196,9 +196,29 @@ describe('OA1 filters (Q677 b)', () => {
     );
     choose(box, 'giriş etdi');
     await waitFor(() => expect(params(reads.at(-1)!).getAll('operation')).toEqual(['login']));
-    mutableEnv.isApiMocking = false;
-    choose(box, 'ləğv edildi');
-    await waitFor(() => expect(params(reads.at(-1)!).getAll('operation')).toEqual(['voided']));
+  });
+
+  test('T5c owner Q718 b: on the real backend only the words of exactly one backend code are offered, sent as that code', async () => {
+    const reads = recordRequests('GET', /\/v1\/audit$/);
+    open();
+    await countChip();
+    const box = operationBox();
+    const texts = optionTexts(box);
+    // Many codes each (`*_created`, `*_voided` + `*_cancelled`, agro_task_done + work_entry_completed): hidden until BR-156.
+    expect(texts).not.toContain('yaradıldı');
+    expect(texts).not.toContain('ləğv edildi');
+    expect(texts).not.toContain('tamamlandı');
+    expect(texts).toContain('giriş etdi');
+    choose(box, 'baxım');
+    await waitFor(() =>
+      expect(params(reads.at(-1)!).getAll('operation')).toEqual(['machine_serviced']),
+    );
+    choose(box, 'təsdiqləndi');
+    await waitFor(() =>
+      expect(params(reads.at(-1)!).getAll('operation')).toEqual(['attendance_day_approved']),
+    );
+    choose(box, 'giriş etdi');
+    await waitFor(() => expect(params(reads.at(-1)!).getAll('operation')).toEqual(['login']));
   });
 
   test('T5b mock: an action word matches the codes ending with it (BR-156)', async () => {
@@ -232,6 +252,8 @@ describe('OA1 filters (Q677 b)', () => {
   });
 
   test('T7 B1-19 .. B1-21: the filters go together with the search; a new filter asks 50 rows again; «× Təmizlə» clears them', async () => {
+    // The mock takes every action word (Q718 b hides «yazıldı» on the real backend).
+    mutableEnv.isApiMocking = true;
     serveMany();
     const reads = recordRequests('GET', /\/v1\/audit$/);
     const { user } = open();

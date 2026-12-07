@@ -1826,6 +1826,49 @@ switch alone gives money to a role at Finance «Görmür», Q488 a, e.g. the Ope
 - Owner decision: Q611 (`MORNING_QUESTIONS.md` Q611 «Cavab:», owner 2026-12-06).
 - Source: `docs/inventory/drafts/oa4-money-finance.md` OA4-1 .. OA4-9; AN-388.
 
+### BR-160 Audit operation codes for every write the app makes
+
+The owner wants every write of the app in the audit journal under its own operation code, and the codes the journal
+needs requested (Q718 b, 2026-12-07). The backend journals most writes (`*_OPERATION` constants, 154 codes + 4 auth
+literals), but some writes have no code: their route is still pending, or the route exists and writes no row. When
+each route below is built, write one `audit_entries` row with the code named here (snake_case `<object>_<verb>`, the
+last part one of the journal's action words, which BR-156 filters by), with the usual actor / farm / entity / diff,
+and the reason where the action asks one.
+
+New codes with their pending route:
+
+- agronomy: `agro_task_evaluated` (POST /v1/agro-tasks/{id}/evaluation, BR-131).
+- alerts: `alert_seen`, `alert_unseen` (PUT /v1/alerts/seen).
+- field-work: `work_entry_imported` (POST /v1/imports/work-entries; one row per batch, as the other imports).
+- finance: `storage_lot_recorded`, `storage_lot_closed`, `storage_lot_reopened` (BR-59); `write_off_recorded`
+  (POST /v1/finance/write-offs, BR-41); `damage_value_set` (BR-66); `worker_category_pay_period_set` (BR-149);
+  `cash_count_voided` (BR-68); `other_income_recorded` (POST /v1/finance/other-income; `fin_event_recorded` if it
+  writes a fin event); `fin_event_date_changed`, `fin_event_party_changed` (PATCH .../business-date, .../party).
+- land: `parcel_trellis_set` (POST /v1/parcels/{id}/trellis, BR-41).
+- materials: `field_material_returned`, `field_material_write_off_recorded` (POST /v1/materials/field/{id}/return,
+  /write-off); `stock_transfer_recorded` (POST /v1/stock-transfers).
+- plantings: `harvest_window_set` (PUT /v1/farms/{farmId}/varieties/{varietyId}/harvest-window).
+- registry: `material_imported`, `task_type_imported`, `variety_imported`, `worker_category_imported`
+  (POST /v1/imports/{materials|task-types|varieties|worker-categories}); `role_permissions_copied` (POST /v1/roles/copy).
+- report (R-20, source `report`): `damage_journal_exported`, `fin_events_exported`, `work_entries_exported`,
+  `maya_exported`, `maya_breakdown_exported`, `audit_exported`, `stock_exported`, `spraying_exported`
+  (GET /v1/exports?type=ziyan|fin|fw|maya|mayaiz|audit|anbar|cilame, BR-09).
+
+Reuse, no new code: task type norm → `task_type_updated`; variety colour → `variety_updated` (BR-34); farm-level role
+module / toggle → `role_permissions_changed`.
+
+Existing route without a row: POST /v1/auth/forgot-password writes none (only `password_reset` on the reset). Decide
+whether to journal an issued link as `password_reset_requested` in the account's organisation (never for an unknown
+address, so nothing leaks).
+
+The app adds the two new action words (`evaluated`, `unseen`) when the codes exist; every other last part is a word
+the journal already has.
+
+- Owner decision: Q718 b with «backend-dən lazım olanları istəyək» (`docs/questions/oa.md`, 2026-12-07).
+- Source: `docs/inventory/drafts/ob-audit-operations-research.md` §4b (each write with its frontend file:line).
+- Done when: each write above, made on the real backend, lists one row under its code in GET /v1/audit, and
+  `operation=<last part>` (BR-156) finds it.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -2000,3 +2043,4 @@ them without the backend.
 | BR-157 | Dashboard payable counts the party-less debt    | Q674 b                             |
 | BR-158 | Party-less payable debt per orchard             | Q684 b                             |
 | BR-159 | Money switch and Finance level: one save rule   | Q611 (owner rule 2026-12-06)       |
+| BR-160 | Audit operation codes for every app write       | Q718 b (2026-12-07)                |
