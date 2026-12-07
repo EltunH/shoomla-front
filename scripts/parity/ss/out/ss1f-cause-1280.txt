@@ -1,5 +1,0 @@
-(lock wait 0 s)
-A list open -> click plain field: {"focus":"DIV|","log":["pointerdown INPUT|Çiləyici baraban t","mousedown INPUT|Çiləyici baraban t","focusout INPUT|Sürücü — bu texnik related=INPUT|Çiləyici baraban t active=BODY","focus() call on DIV|dialog (active=BODY)","focusin DIV|dialog","mutation removed=1 active=DIV|dialog","mouseup INPUT|Çiləyici baraban t","click INPUT|Çiləyici baraban t"]}
-A plain field rect before / after: {"before":{"x":893.1875,"y":544.75,"width":152.8125,"height":36},"after":{"x":893.1875,"y":544.75,"width":152.8125,"height":36}}
-P1 list open -> click plain field: {"focus":"DIV|","log":["pointerdown INPUT|Tarix *","mousedown INPUT|Tarix *","focusout INPUT|Kateqoriya * — Rey related=INPUT|Tarix * active=BODY","focus() call on DIV|dialog (active=BODY)","focusin DIV|dialog","mutation removed=1 active=DIV|dialog","mouseup INPUT|Tarix *","click INPUT|Tarix *"]}
-P1 plain field rect before / after: {"before":{"x":866,"y":130,"width":366,"height":39.5},"after":{"x":866,"y":130,"width":366,"height":39.5}}

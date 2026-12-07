@@ -1,6 +1,0 @@
-DIV top+0.00 textNodes "\n                ","\n                ","\n              "
-svg top+11.00 textNodes 
-path top+12.75 textNodes 
-path top+12.75 textNodes 
-SPAN top+10.00 textNodes 
-SPAN top+11.00 textNodes "Damcı xətti 2-ci cərgədə dəyişilib"

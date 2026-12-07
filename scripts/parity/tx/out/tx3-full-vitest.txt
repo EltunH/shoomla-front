@@ -1,6 +1,0 @@
-TX3 full vitest (npx vitest run, 2026-12-04, after the machinery handlers gained GET /v1/machines/{id}/work-entries and the
-contract drift entry; raw log kept locally as tx3-full-vitest-raw.txt, not committed)
-
- Test Files  305 passed (305)
-      Tests  4795 passed (4795)
-exit 0

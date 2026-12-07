@@ -1,6 +1,0 @@
-mig flags: {"userPartyMig":1,"parties":16}
-head: ["Müştərilər","Reyestr · 5 qeyd","İmport","İxrac"]
-preview: ["1 yeni · 0 yeniləmə · 0 baza (keçilir) · 2 dəyişiksiz · 0 xəta","DƏYİŞİKSİZ","Bakı Marketləri ASC · 050 123 45 67","DƏYİŞİKSİZ","aaf meyvə mmc","YENİ","Baza Xaric Alıcı","Dublikat qaydası: mövcud qeydlə eyni adda sətir YALNIZ BOŞ sahələri doldurur (mövcud dəyər əzilmir); baza qeydləri toxunulmur. XƏTA sətirləri yazılmır — qalanlar yazılır.","Yaz — 1 qeyd"]
-BAZA badge: null
-after save: "✓\nİmport: 1 yeni, 0 yeniləndi\n×"
-export: {"file":"agri-reyestr-customers-2026-11-17.csv","lines":["\"Ad\";\"Növ\";\"Telefon\";\"Ünvan\";\"VÖEN\";\"Qeyd\";\"Mənbə\";\"Status\"","\"Bakı Marketləri ASC\";\"Hüquqi\";\"+994 12 555 10 20\";\"\";\"\";\"\";\"əlavə · Quba Bağı\";\"aktiv\"","\"Aaf Meyvə MMC\";\"Hüquqi\";\"+994 12 408 77 33\";\"\";\"\";\"\";\"əlavə · Quba Bağı\";\"aktiv\"","\"Şərab Zavodu №2\";\"Hüquqi\";\"+994 50 333 44 55\";\"\";\"\";\"\";\"əlavə · Quba Bağı\";\"aktiv\"","\"Gənclik Şərab MMC\";\"Hüquqi\";\"+994 55 212 90 11\";\"\";\"\";\"\";\"əlavə · Quba Bağı\";\"aktiv\"","\"Fermer Kooperativi\";\"Hüquqi\";\"+994 70 100 22 88\";\"\";\"\";\"\";\"əlavə · Quba Bağı\";\"aktiv\"","\"Baza Xaric Alıcı\";\"\";\"\";\"\";\"\";\"\";\"əlavə · Quba Bağı\";\"aktiv\""]}

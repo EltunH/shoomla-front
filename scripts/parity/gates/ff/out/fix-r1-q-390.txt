@@ -1,8 +1,0 @@
-(lock wait 0 s)
-Q622 new options: ["— bağlı deyil","Elşən Quliyev · Quba Bağı","Rauf Hüseynov · Quba Bağı","Elnur Məmmədov · Quba Bağı","Kamran Əliyev · Quba Bağı","Vasif Məmmədov · Şamaxı Bağı","Tural Həsənov · Şamaxı Bağı"]
-Q622 edit value: emp-f1-1
-Q622 untouched PATCH: ["PATCH /v1/users/u-elsen {\"name\":\"Elşən Quliyev\",\"role\":\"OPERATOR\",\"scope\":{\"allFarms\":false,\"farmIds\":[\"f1\"]},\"note\":\"Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir\",\"updatedAt\":\"2026-10-01T08:00:00.000Z\"}"]
-Q622 overflow: 0
-Q628 void button: GS-006 — ləğv et
-Q628 toast: ["!","Satışın tarası artıq hərəkət edib (məs. müştəri yeşikləri qaytarıb) — satış ləğv olunmur. Əvvəl tara qaytarmanı düzəldin.","×"]
-Q628 dialog after: Maliyyə qeydini ləğv et? GS-006 · Gəlir · 180 ₼ Qeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır. İmtina Ləğ

@@ -1,5 +1,0 @@
-B1 breakdown: [{"doc":"SR-001","date":"04.07.2026","desc":"Bağ salınma işçiliyi — podratçı · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal)","title":"Bağ salınma işçiliyi — podratçı · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal)","descLen":92,"w":561,"cut":false,"css":"11.5px rgb(100, 116, 139) ellipsis nowrap","rest":"100 ₼ | Seç"}]
-B1 count: 1
-T «Bu gün» around the crew: ["Ödə","Qonaqkənddən 4 nəfər","İşçi / briqada","gecikib 121 gün","1 qeyd · qrafik: həftəlik · C.","100 ₼","Ödə"]
-M Məsrəf row SR-001: []
-M Sərmayə row SR-001: ["Bağ salınma işçiliyi — podratçı SR-001 04.07.2026 Qonaqkənddən 4 nəfər Qonaqkənddən 4 nəfər · Avto — Sİ-014 Parsinka basdırma (Alma bağı · 1-ci kvartal) · Alma bağı · 1-ci kvartal · SR-001 veriləcək 100 ₼ Ödə"]

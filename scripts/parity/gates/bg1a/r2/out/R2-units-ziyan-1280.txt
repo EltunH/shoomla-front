@@ -1,7 +1,0 @@
-Z before: ["— vahid seçin","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt"]
-Z journal unit cells (before): ["35 əd"]
-Z add «Qutu9»: {"disabled":false,"modal":null,"toasts":["QA-Qutu — deaktiv edildi","Yadda saxlanıldı"],"writes":["sahib POST /v1/units {\"name\":\"Qutu9\",\"shortName\":\"q9\",\"clientUuid\":\"e3eb9e4d-ee73-4e2c-90fa-7b8fd934260a\"}"]}
-Z at once: ["— vahid seçin","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-S Ağac","QA-S Yeşik","cüt","Qutu9"]
-Z after switch on: ["— vahid seçin","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Qutu9"]
-writes: ["sahib POST /v1/finance/write-offs/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\"}","sahib POST /v1/finance/write-offs/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\"}","sahib PATCH /v1/units/unit-qa-box {\"active\":false,\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}","sahib POST /v1/units {\"name\":\"Qutu9\",\"shortName\":\"q9\",\"clientUuid\":\"e3eb9e4d-ee73-4e2c-90fa-7b8fd934260a\"}","sahib PATCH /v1/units/unit-qa-box {\"active\":true,\"updatedAt\":\"2026-12-01T15:50:30.068Z\"}"]
-console errors: []

@@ -1,4 +1,0 @@
-"Sİ-010";"25.10.2026";"Quba Bağı";"Alma bağı · 3-cü kvartal";"Budama";"5 cərgə";"5 cərgə";"tamamlandı";"Həmyəlidən gələnlər + Göylərdən · 5 nəfər"
-"Sİ-009";"25.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"Budama";"5 cərgə";"5 cərgə";"tamamlandı";"Həmyəlidən gələnlər + Göylərdən · 5 nəfər"
-"Sİ-032";"23.10.2026";"Quba Bağı";"Alma bağı · 2-ci kvartal";"Scouting";"Alma güvəsi tələləri";"Tələlərdə 3 kəpənək, hədd altı";"tamamlandı";""
-"Sİ-008";"22.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"İplə bağlama";"2 cərgə";"420 metr";"tamamlandı";"Elşən Quliyev + Rauf Hüseynov · 2 nəfər"

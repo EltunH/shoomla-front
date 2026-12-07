@@ -1,7 +1,0 @@
-P f1k1 crumb: Quba Bağı › Alma bağı › 1-ci kvartal
-P f1k1 cards: {"rowsCard":"14,709 362x417 pad 18px","scroll":"33,777 324x330 maxH 330px scrollH 2770","rowCard":null,"seksCols":null,"overflowX":false}
-P f1k1 r64 cards: {"rowsCard":"14,709 362x417 pad 18px","scroll":"33,777 324x330 maxH 330px scrollH 2770","rowCard":"14,1144 362x755","seksCols":"324px","overflowX":false}
-P f1k1 r64 crumb: Quba Bağı › Alma bağı › 1-ci kvartal › Cərgə 64
-P crumb label click: Quba Bağı › Alma bağı › 1-ci kvartal rowCard=null
-ERROR tile drawer: TypeError: Cannot read properties of null (reading 'click')
-P archive dialog: 350x371 | Kvartalı arxivə göndər? | Bağlı qeydlər: 4 əkmə · 16 iş qeydi · 23 maliyyə qeydi. Kvartal silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Ge | ta 306

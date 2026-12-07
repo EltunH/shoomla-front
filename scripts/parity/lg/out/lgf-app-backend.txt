@@ -1,9 +1,0 @@
-C count: 168 / — qeyd · göstərilir 50
-K fields read: ["404 n=-","404 n=-"]
-S «giriş» reads: ["200 q=giriş qModule=- qOperation=- qFrom=- qTo=- n=0 total=0 totalAll=- capped=-"]
-S «login» reads: ["200 q=login qModule=- qOperation=- qFrom=- qTo=- n=50 total=105 totalAll=- capped=-"]
-S «login» count: 105 / — qeyd · göstərilir 50
-K lines: ["SƏ Sahib Əliyev 04.12.2026 02:46 Giriş giriş etdi Son giriş: 04.12.2026 00:50 → 04.12.2026 02:46 ","SƏ Sahib Əliyev 04.12.2026 00:50 Giriş giriş etdi Son giriş: 03.12.2026 23:41 → 04.12.2026 00:50 ","SƏ Sahib Əliyev 03.12.2026 23:41 Giriş giriş etdi Son giriş: 03.12.2026 23:12 → 03.12.2026 23:41 "]
-X reads: ["404 /v1/exports/preview type=fin q=- qModule=- qOperation=- {\"code\":\"NOT_FOUND\",\"message\":\"Cannot GET /v1/exports/preview?type=fin&farmId=014d4396-037e-499c-b91e-5e6270d42d20\",\"requestId\":\"ffee6f4a-82f1-4a49-bf7b-2fdceb7","404 /v1/exports/preview type=audit q=- qModule=- qOperation=- {\"code\":\"NOT_FOUND\",\"message\":\"Cannot GET /v1/exports/preview?type=audit&from=2026-11-04T00%3A00%3A00%2B04%3A00&to=2026-12-04T23%3A59%3A59.999%2B04%3A00\",\"reque"]
-X hint: Audit jurnalı — bütün bağlar · — sətir. «İxrac et» faylı yükləyir.
-bad / contract: {"bad":["422 POST /v1/auth/refresh","422 GET /v1/balances/summary"],"contract":[]}

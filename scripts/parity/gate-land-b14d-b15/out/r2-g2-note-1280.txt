@@ -1,3 +1,0 @@
-dialog open after submit: 0
-journal row: 27.10.2026 Sİ-015 Budama Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 3 nəfər 210 ₼ 0,20 ₼/ağac · 1 050 ağac Budama, ağac başına 15 cərgə · Ugurlu oldu tamamlandı 
-timeline Sİ-015: Sİ-015 · Budama · tamamlandı | 15 cərgə · Ugurlu oldu · Həmyəlidən gələnlər 3 nəfər | 27.10.2026

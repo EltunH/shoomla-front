@@ -1,4 +1,0 @@
-E1 audits: ["İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Maliyyə: görmür → baxır (yalnız oxu)","İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Sahə işləri: tam → baxır (yalnız oxu)","İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Texnika: görmür → tam"]
-E2 resad@ nav: ["Sahə işləri","Materiallar & Anbar","Maliyyə","Suvarma & Göllər","Texnika","Çıxış"]
-E2b landing view: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport"]
-E3 .. E5 not reached at 390: the helper nav (scripts/parity/s3-rc/rc1-h.mjs:44) clicks the desktop .agri-nav, hidden at 390 (run 2026-11-20, RE5)

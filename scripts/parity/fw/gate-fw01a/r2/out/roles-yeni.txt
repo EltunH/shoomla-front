@@ -1,3 +1,0 @@
-R1 yeni@shoomla.az switcher: ["Test Bağı / Bağ"]
-R2 yeni@shoomla.az page: {"url":"/field-work","head":["İmport","İxrac","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Təmizlə"],"banner":false}
-R3 yeni@shoomla.az pending rows: {"chips":["0 / 0 qeyd"],"kvOpts":1,"acts":[]}

@@ -1,4 +1,0 @@
-driver body line: {"parcelId":"f1k1","taskTypeId":"tt-f1-mow","machineId":"mc-f1-mtz82","driverId":"emp-f1-3"}
-driver toasts: []
-driver new texts: ["Sürücü həm də aylıq işçi kimi yazılıb — bir nəfər iki dəfə sayıla bilməz. Onu işçi sətrindən çıxarın və ya başqa sürücü seçin."]
-driver invalid: ["_r_p_"]

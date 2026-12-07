@@ -1,6 +1,0 @@
-tenure OWNED: null
-tenure LEASE: {"label":"Torpaq sahibi *","options":3,"box":"24,806 342x43"}
-tenure SHARE_LEASE: {"label":"Torpaq sahibi *","options":3,"box":"24,806 342x43"}
-tenure SUBLEASE: {"label":"İcarəyə verən *","options":3,"box":"24,806 342x43"}
-overflow: false
-console errors: []

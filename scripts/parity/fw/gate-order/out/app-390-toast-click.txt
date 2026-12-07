@@ -1,4 +1,0 @@
-toast box: {"x":16,"y":16,"width":358,"height":82.53125}
-element at toast centre: "BUTTON absolute inset-0 cursor-pointer inToaster=true pe=auto"
-after a click on the toast: drawer open: 0
-toasts left: 0

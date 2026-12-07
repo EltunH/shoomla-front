@@ -1,4 +1,0 @@
-f1k1: ["Mülkiyyət","Mülkiyyət","Başlanğıc nöqtəsi","Suvarma","Damla","Göllər & Suvarma","— hansı göl hansı ərazini suvarır"]
-f1k2: ["Mülkiyyət","İcarə — Quba Bələdiyyəsi","Başlanğıc nöqtəsi","İcarə şərtləri","120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031","Suvarma","Damla","Göllər & Suvarma","— hansı göl hansı ərazini suvarır"]
-f2k1: ["Mülkiyyət / İcarə","Mülkiyyət 48% · İcarə 52%","KVARTAL","Mülkiyyət","84","İcarə","60","İcarə","44","Mülkiyyət","40","Göllər & Suvarma","— hansı göl hansı ərazini suvarır"]
-f2k2: ["Mülkiyyət / İcarə","Mülkiyyət 48% · İcarə 52%","KVARTAL","Mülkiyyət","84","İcarə","60","İcarə","44","Mülkiyyət","40","Göllər & Suvarma","— hansı göl hansı ərazini suvarır"]

@@ -1,8 +1,0 @@
-S dialog text: ["Dekabr 2026 maaşları","Quba Bağı · məsrəf (Əmək)","ⓘ necə işləyir","Dekabr 2026 hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək).","Bəxtiyar Vahabzadə","Fəhlə · ödəniş: 1-5","Ödənildi","Veriləcək","əvvəlki aylardan qalıq: 1200 ₼ (Avqust 2026 600, Sentyabr 2026 600)","Ödə","qismən ödə ›","Elnur Məmmədov","Suvarma operatoru · ödəniş: 1-5","Ödənildi","Veriləcək","əvvəlki aylardan qalıq: 1600 ₼ (Avqust 2026 800, Sentyabr 2026 800)","Ödə","qismən ödə ›","+ İşçi əlavə et (aylıq maaşlı)","Tapşırıq verən *"]
-S checkboxes: 2
-S checkboxes checked: [true,true]
-S picker inputs: 2
-S picker 0 full-form rows: []
-S picker 0 selbox text: ["QA-S Günel Abbasova","QA-S Kamran Sürücüyev","QA-S Fərid Saatçı","+ Yeni işçi əlavə et… (tam forma)"]
-S picker 1 full-form rows: []
-S picker 1 selbox text: ["Elçin Şəfa","QA-S Mühasib Aysel","QA-S Vəli Quliyev","+ Yeni işçi əlavə et… (tam forma)"]

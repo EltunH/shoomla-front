@@ -1,4 +1,0 @@
-B sahib@shoomla.az | oracle diff [] | legend want 1,5k/2,8k got 1,5k/2,8k | ticks want 0,1k,2k,3k got 0,1k,2k,3k | labels700 Dek
-B baxis@shoomla.az | oracle diff [] | legend want 1,5k/2,8k got 1,5k/2,8k | ticks want 0,1k,2k,3k got 0,1k,2k,3k | labels700 Dek
-B sahib@shoomla.az | oracle diff [] | legend want 1,5k/2,8k got 1,5k/2,8k | ticks want 0,1k,2k,3k got 0,1k,2k,3k | labels700 Dek
-B baxis@shoomla.az | oracle diff [] | legend want 1,5k/2,8k got 1,5k/2,8k | ticks want 0,1k,2k,3k got 0,1k,2k,3k | labels700 Dek

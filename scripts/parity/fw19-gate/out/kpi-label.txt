@@ -1,8 +1,0 @@
-az sezon@shoomla.az 840: no KPI tree label
-az sezon@shoomla.az 1000: lang az; grid h 94; Bağ h14 card h94 / Kvartal h14 card h94 / Ümumi sahə h28 card h94 / Ağac (tutum) h28 card h94 / Mülkiyyət / İcarə h14 card h94; tree hint «Tutum — cərgə uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr»
-az sezon@shoomla.az 1280: no KPI tree label
-en sezon@shoomla.az 840: lang en; grid h 122; Orchards h14 card h122 / Quarter h14 card h122 / Total area h28 card h122 / Trees (capacity) h28 card h122 / Owned / Leased h28 card h122; tree hint «Capacity is based on row length and tree spacing. Planted tree counts »
-en sezon@shoomla.az 850: lang en; grid h 122; Orchards h14 card h122 / Quarter h14 card h122 / Total area h28 card h122 / Trees (capacity) h28 card h122 / Owned / Leased h28 card h122; tree hint «Capacity is based on row length and tree spacing. Planted tree counts »
-en sezon@shoomla.az 1000: lang en; grid h 94; Orchards h14 card h94 / Quarter h14 card h94 / Total area h14 card h94 / Trees (capacity) h28 card h94 / Owned / Leased h14 card h94; tree hint «Capacity is based on row length and tree spacing. Planted tree counts »
-en sezon@shoomla.az 1024: lang en; grid h 94; Orchards h14 card h94 / Quarter h14 card h94 / Total area h14 card h94 / Trees (capacity) h28 card h94 / Owned / Leased h14 card h94; tree hint «Capacity is based on row length and tree spacing. Planted tree counts »
-en sezon@shoomla.az 1280: lang en; grid h 88; Orchards h14 card h88 / Quarter h14 card h88 / Total area h14 card h88 / Trees (capacity) h14 card h88 / Owned / Leased h14 card h88; tree hint «Capacity is based on row length and tree spacing. Planted tree counts »

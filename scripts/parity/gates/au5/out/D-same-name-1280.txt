@@ -1,8 +1,0 @@
-(lock wait 0 s)
-«Topaz» rows: ["Topaz 100 EC Anbarda · 7,50 L · Quba Bağı anbarı","Topaz 100 EC Anbarda · 1 L · Şamaxı Bağı anbarı"]
-«Topaz» row 0 opens: ["Topaz 100 EC | Quba Bağı | 7,50 L"]
-«Topaz» row 1 opens: ["Topaz 100 EC | Şamaxı Bağı | 1 L"]
-«Anker» rows: ["Anker Sahədə işlək · 120 ədəd · Alma · 1-ci kvartal · cərgə 1–90","Anker Anbarda · 0 ədəd · Şamaxı Bağı anbarı"]
-«Anker» row 0 opens: ["Ankerdiqqət | Quba Bağı | 120 ədəd"]
-«Anker» row 1 opens: ["Anker | Şamaxı Bağı | 0 əd"]
-Şamaxı «Topaz» rows: ["Topaz 100 EC Anbarda · 1 L · Şamaxı Bağı anbarı"]

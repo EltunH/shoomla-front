@@ -1,4 +1,0 @@
-proto 1280 actions column: {"th":"184x31@1065","sticky":"sticky","right":"0px","docW":1280,"scroller":"div client 982 scroll 1200 display block","afterScroll400":"184x31@1065"}
-app 1280 actions column: {"th":"184x32@1065","sticky":"sticky","right":"0px","docW":1280,"scroller":"div client 982 scroll 1200 display block","afterScroll400":"184x32@1065","firstActionTd":"184x70@1065 pos sticky"}
-proto 390 actions column: {"th":"184x31@950","sticky":"sticky","right":"0px","docW":390,"scroller":"div client 360 scroll 1200 display block","afterScroll400":"184x31@550"}
-app 390 actions column: {"th":"184x32@191","sticky":"sticky","right":"0px","docW":390,"scroller":"div client 360 scroll 1200 display block","afterScroll400":"184x32@191","firstActionTd":"184x70@191 pos sticky"}

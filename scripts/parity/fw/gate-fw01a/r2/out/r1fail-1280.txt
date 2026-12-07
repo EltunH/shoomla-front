@@ -1,2 +1,0 @@
-X1 fail main: {"text":["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport","Tezliklə","İxrac","Tezliklə","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Məlumat yüklənmədi","Xəta baş verdi. Yenidən cəhd edin.","Yenidən cəhd et"],"skeleton":0,"alert":["Məlumat yüklənmədi\n\nXəta baş verdi. Yenidən cəhd edin.\n\nYenidən cəhd et"]}
-X2 after retry: {"chips":["22 / 27 qeyd"],"rows":22}

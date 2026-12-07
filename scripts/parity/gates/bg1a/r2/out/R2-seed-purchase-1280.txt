@@ -1,4 +1,0 @@
-drawer head: ["Yeni anbar elementi","Əvvəlcə anbara daxil olur, sonra istifadəyə çıxır","Material — Reyestrdən","Miqdar *","Alış qiyməti (₼)","Tip"]
-first combobox: "material axtar… (yenisi üçün altdakı tam forma)"
-material options: ["Parsinka (stolba)","Anker","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)"]
-selects: [["Sərmayə","Məsrəf"],["Nağd","Köçürmə","Nisyə (borc)","Köhnə qeyd — pul hərəkəti yoxdur"]]

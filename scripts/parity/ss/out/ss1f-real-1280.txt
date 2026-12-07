@@ -1,9 +1,0 @@
-(lock wait 0 s)
-R K1 click: {"focus":"INPUT|Təchizatçı — nisyədə məcbu","expanded":"true","options":1,"marked":null,"dialogs":1}
-R K8 Tab list open: {"focus":"INPUT|Tarix *","expanded":"false","options":0,"marked":null,"dialogs":1}
-R K11 Shift+Tab list open: {"focus":"SELECT|Ödəniş","expanded":"false","options":0,"marked":null,"dialogs":1}
-R K5 ArrowDown to end: {"focus":"INPUT|Təchizatçı — nisyədə məcbu","expanded":"true","options":1,"marked":"BUTTON|+ Yeni təchizatçı əlavə et","dialogs":1}
-R K7 Escape: {"focus":"INPUT|Təchizatçı — nisyədə məcbu","expanded":"false","options":0,"marked":null,"dialogs":1}
-R K9 Tab with text: {"focus":"INPUT|Tarix *","expanded":"false","options":0,"marked":null,"dialogs":1,"value":""}
-R S1 list open -> mouse click «Tarix»: {"focus":"INPUT|Tarix *","expanded":"false","options":0,"marked":null,"dialogs":1}
-errors: ["422 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 GET /v1/balances/summary","404 GET /v1/materials/stock-summary","Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/materials/field","404 POST /v1/purchases/preview"]

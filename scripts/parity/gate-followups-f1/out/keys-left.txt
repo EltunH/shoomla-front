@@ -1,6 +1,0 @@
-farm.terms.level2	Kvartal	|| en: Quarter
-farm.terms.level3	Seksiya	|| en: Section
-land.wizard.steps.sections	Seksiya	|| en: Sections
-VARDIFF land.parcelLabel: az ordinal,term | en n,term
-VARDIFF land.rows.emptySection: az ordinal,term | en n,term
-VARDIFF land.paging.more: az count,step,term | en count,step

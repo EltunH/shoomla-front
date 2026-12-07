@@ -1,2 +1,0 @@
-F view: {"head":["Sortlar","Reyestr · 2 qeyd"],"th":[],"rows":[],"cards":["25,353 340x88|1|Golden Delicious | Alma · Payız · 6-8 | Aktiv","25,449 340x88|1|Fuji | Alma · Payız · 7-9 | Aktiv"],"primary":null}
-F detail Fuji: {"box":"20,266 350x369|pad 16px 24px|rad 16px","text":["Fuji","Məhsul","Alma","Yetişmə","Payız","Saxlama (ay)","7-9","Mənbə","baza qeydi","ƏLAQƏLİ QEYDLƏR — CANLI","Əkmə qeydləri","1 qeyd · 1 kvartal","Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı."],"fields":[],"buttons":[],"error":[]}

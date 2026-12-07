@@ -1,2 +1,0 @@
-before {"url":"/plantings?parcel=f1k1","h2":["Alma · 1-ci cənub yamacındakı meyvə sahəsi"],"back":1}
-after {"url":"/plantings","h2":["Cənub yamacındakı meyvə sahəsi siyahısı"],"back":0}

@@ -1,3 +1,0 @@
-R1 operator@shoomla.az switcher: ["Quba Bağı / Bağ"]
-R2 operator@shoomla.az page: {"url":"/field-work","head":["İmport","İxrac","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Təmizlə"],"banner":false}
-R3 operator@shoomla.az pending rows: {"chips":["11 / 25 qeyd"],"kvOpts":5,"acts":["Tamamla,Ətraflı bax","Tamamla,Ətraflı bax","Tamamla,Ətraflı bax"]}

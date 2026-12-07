@@ -1,5 +1,0 @@
-(lock wait 80 s)
-qa-aqronom SUVARMA «Sİ-087 · Suvarma — doza kənarı»: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport","İxrac"]
-qa-aqronom TORPAQ «Qoz-fındıq bağı · 1-ci kvartal — icarə müqaviləsinin vaxtı keçib»: ["Bağlar & Torpaq","Bağlar, kvartallar və onların sahəsi","Filtr","İxrac"]
-qa-aqronom ANBAR «QA-S Alıcı Rusiya Export (ixrac) — tara 81 gündür kənarda»: ["Bağlar & Torpaq","Bağlar, kvartallar və onların sahəsi","Filtr","İxrac"]
-qa-aqronom TEXNIKA «QA-S Traktor MTZ-1 — müayinə/sığorta VAXTI KEÇİB»: ["Bağlar & Torpaq","Bağlar, kvartallar və onların sahəsi","Filtr","İxrac"]

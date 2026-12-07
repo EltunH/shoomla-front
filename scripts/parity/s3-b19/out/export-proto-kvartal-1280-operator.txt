@@ -1,2 +1,0 @@
-farm: "Quba Bağı"
-nav: "Bağlar & Torpaq absent for operator"

@@ -1,9 +1,0 @@
-hours input attrs: {"type":"text","inputMode":"decimal","id":"work-complete-water-hours"}
-typed «abc» → value: "abc"
-«abc» after save: posts 0, hours field: {"invalid":"true","texts":["0-dan böyük rəqəm yazın (məs. 2,2)"]}
-typed «-2» → value: "-2"
-«-2» after save: posts 0, hours field: {"invalid":"true","texts":["0-dan böyük rəqəm yazın (məs. 2,2)"]}
-typed «4x» → value: "4x"
-«4x» after save: posts 0, hours field: {"invalid":"true","texts":["0-dan böyük rəqəm yazın (məs. 2,2)"]}
-double click → posts: 1
-water keys: [{"h":4000,"lake":"lake-f1-1"}]

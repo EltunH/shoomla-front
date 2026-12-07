@@ -1,2 +1,0 @@
-X rows: {"head":["Sortlar","Reyestr · 13 qeyd"],"rows":[]}
-X QA-SEZON rows (extra is per orchard): []

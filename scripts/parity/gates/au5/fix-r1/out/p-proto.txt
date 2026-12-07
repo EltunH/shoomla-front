@@ -1,7 +1,0 @@
-(lock wait 271 s)
-G-6 header: {"row":{"width":1280,"gap":"16px","padding":"0px 30px"},"children":["30+212 div «agri» flex:0 0 auto","258+147 div «Quba Bağı» flex:0 1 auto","421+255 div «» flex:1 1 0%","692+229 div «» flex:1 1 0%","937+74 div «» flex:0 1 auto","1027+41 button «EN» flex:0 1 auto","1084+36 button «26» flex:0 1 auto","1136+114 div «EŞ Elçin Şəfa Sahib» flex:0 1 auto"]}
-G-3 «bakı»: ["GS-031 · QA-S Alıcı Topdan Bakı (daxili) Gəlir · 3 000 ₼","GS-027 · Bakı Marketləri ASC Gəlir · 10 ₼","GS-009 · Bakı Marketləri ASC Gəlir · 20 ₼","GS-005 · Bakı Marketləri ASC Gəlir · 1 ₼","Bakı Marketləri ASC Müştəri · Reyestr"]
-G-3 «zzzz» at once: []
-G-4 row backgrounds: ["rgba(0, 0, 0, 0)","rgb(248, 250, 252)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)","rgba(0, 0, 0, 0)"]
-G-8 cleared: {"key":"agriUserData.v1","before":{"docNo":"GS-040","party":"QA-S Alıcı Kənd Dükanı (daxili)","cat":null,"product":"QA-S Kordia gilas"}}
-G-8 «GS-040» rows: ["GS-040 · Gəlir · 600 ₼"]

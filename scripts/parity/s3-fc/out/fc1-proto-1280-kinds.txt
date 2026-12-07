@@ -1,4 +1,0 @@
-K1 void record MS-005 detail: {"title":"MS-005 · Əmək","edit":{"box":false,"noEdit":["Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur."]}}
-K2 purchase detail: {"title":"MA-003 · Parsinka (stolba)","edit":{"box":false,"noEdit":["Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur."]}}
-K3 sale detail: {"title":"GS-030 · Golden alma","edit":{"box":"812x103","value":"2026-09-24","inputBox":"136x35","buttons":[],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]}}
-K4 salary row MS-111: {"title":"MS-111 · Əmək","edit":{"box":"632x103","value":"2026-10-26","inputBox":"136x35","buttons":[],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]}}

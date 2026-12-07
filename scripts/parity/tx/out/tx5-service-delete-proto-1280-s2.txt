@@ -1,9 +1,0 @@
-(lock wait 0 s)
-S2 counter empty: {"t":["Sayğac (motor-saat) yazılmalıdır."],"main":"Baxımı yaz|rgb(203, 213, 225)|not-allowed"}
-S2 counter 3100.5 lower, next empty: {"t":[],"main":"Baxımı yaz|rgb(22, 163, 74)|pointer"}
-S2 next = machine counter: {"t":["Növbəti baxım 3 208,5 saatdan böyük olmalıdır — texnika artıq 3 208,5 saat işləyib."],"main":"Baxımı yaz|rgb(203, 213, 225)|not-allowed"}
-S2 error box look: ["Növbəti baxım 3 208,5 saatdan böyük olma|502x15|fontSize 12.5px; fontWeight 600; color rgb(153, 27, 27); backgroundColor rgba(0, 0, 0, 0); border 0px none rgb(153, 27, 27); borderRadius 0px; padding 0px"]
-S2 next 3400.5: {"t":[],"main":"Baxımı yaz|rgb(22, 163, 74)|pointer"}
-S2 future date: "Baxımı yaz|rgb(22, 163, 74)|pointer"
-S2 save dblclick: {"open":false,"toasts":["✓\nBaxım qeydə alındı\n×"],"added":1,"svc":{"id":"msv1796371789572","mid":"mx1783427371419","date":"2026-12-04","atH":3100.5,"nextH":3400.5,"note":"abc","who":"Elçin Şəfa","when":"04.12.2026 12:09"},"audit":"Texnika · baxım · Belarus MTZ-82 · 04.12.2026 · 3100.5 h · abc · növbəti 3400.5 h"}
-S2 Baxım tab: ["TARIX","NƏ EDILDI","BAXIM ANINDA","NÖVBƏTI BAXIM","04.12.2026","abc","3 100,5 saat","3 400,5 saat","19.10.2026","Test ucun","3 208,5 saat","3 276 saat"]

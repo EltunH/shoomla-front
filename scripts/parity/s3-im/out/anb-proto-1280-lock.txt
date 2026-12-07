@@ -1,2 +1,0 @@
-L1 locked Quba: {"rows":["2 XƏTA Parsinka (stolba) · 10 — bu günün tarixi bağlı dövrdədir","3 XƏTA Yoxdur · abc — bu günün tarixi bağlı dövrdədir"],"sels":[["Material *","0",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]],["Miqdar *","1",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]],["Qiymət (₼/vahid)","-1",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]],["Qeyd","-1",["— yoxdur","Sütun 1 — Material","Sütun 2 — Miqdar"]]]}
-L2 save: [["Yaz — 0 qeyd","rgb(203, 213, 225)","not-allowed"]]

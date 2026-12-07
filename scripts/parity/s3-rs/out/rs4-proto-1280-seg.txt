@@ -1,9 +1,0 @@
-SEG İşçi ödəniş dövrü → 2 həftəlik: {"row":["2 həftəlik"],"toast":["✓","İşçi ödəniş dövrü: 2 həftəlik","×"],"audits":1,"audit":"Tənzimləmələr · dəyişdirildi · İşçi ödəniş dövrü: Həftəlik → 2 həftəlik","stored":"biweekly"}
-SEG İşçi ödəniş dövrü → 2 həftəlik: {"row":["2 həftəlik"],"toast":["✓","İşçi ödəniş dövrü: 2 həftəlik","×"],"audits":0,"audit":"Tənzimləmələr · dəyişdirildi · İşçi ödəniş dövrü: Həftəlik → 2 həftəlik","stored":"biweekly"}
-SEG Ödəniş günü (həftəlik dövrdə) → B.: {"row":["B."],"toast":["✓","İşçi ödəniş günü: B.","×"],"audits":1,"audit":"Tənzimləmələr · dəyişdirildi · İşçi ödəniş günü: C. → B.","stored":0}
-SEG Ödəniş günü (həftəlik dövrdə) → B.: {"row":["B."],"toast":["✓","İşçi ödəniş günü: B.","×"],"audits":0,"audit":"Tənzimləmələr · dəyişdirildi · İşçi ödəniş günü: C. → B.","stored":0}
-SEG Norma-altı siqnal pəncərəsi → Son 7 gün: {"row":["Son 7 gün"],"toast":["✓","Norma-altı pəncərə: Son 7 gün","×"],"audits":1,"audit":"Tənzimləmələr · dəyişdirildi · Norma-altı pəncərə: Hamısı → Son 7 gün","stored":"7"}
-SEG Norma-altı siqnal pəncərəsi → Son 7 gün: {"row":["Son 7 gün"],"toast":["✓","Norma-altı pəncərə: Son 7 gün","×"],"audits":0,"audit":"Tənzimləmələr · dəyişdirildi · Norma-altı pəncərə: Hamısı → Son 7 gün","stored":"7"}
-SEG pay day chips: ["B.e|rgb(255, 255, 255)|rgb(100, 116, 139)|7px 12px|11.5px/700|42x28","Ç.a|rgb(255, 255, 255)|rgb(100, 116, 139)|7px 12px|11.5px/700|43x28","Ç.|rgb(255, 255, 255)|rgb(100, 116, 139)|7px 12px|11.5px/700|36x28","C.a|rgb(255, 255, 255)|rgb(100, 116, 139)|7px 12px|11.5px/700|43x28","C.|rgb(255, 255, 255)|rgb(100, 116, 139)|7px 12px|11.5px/700|36x28","Ş.|rgb(255, 255, 255)|rgb(100, 116, 139)|7px 12px|11.5px/700|35x28","B.|rgb(22, 163, 74)|rgb(255, 255, 255)|7px 12px|11.5px/700|35x28"]
-SEG alerts page chips: []
-SEG after reload: {"period":["2 həftəlik"],"day":["B."],"na":["Son 7 gün"]}

@@ -1,6 +1,0 @@
-opened: /orchards/f2k3 state {"finderHit":"f2k3"} focus A /orchards/f2k3 «Şamaxı Bağı · Alma bağı · 1-ci parsel cə» [finder]
-after reload: /orchards/f2k3 state {"finderHit":"f2k3"} panel false
-Golden picked, words on their way: {"focus":"BUTTON «Golden» [finder]","scrollY":0,"hits":["Quba Bağı · Alma bağı · 1-ci kvartal cərgə 1–9, 11","Quba Bağı · Alma bağı · 2-ci kvartal cərgə 1–44 · ","Quba Bağı · Alma bağı · 3-cü kvartal cərgə 1–29 · ","Şamaxı Bağı · Alma bağı · 1-ci kvartal cərgə 1–30 "]}
-after body: {"focus":"BODY","scrollY":0,"hits":["Quba Bağı · Alma bağı · 1-ci kvartal cərgə 1–9, 11","Quba Bağı · Alma bağı · 2-ci kvartal cərgə 1–44 · ","Quba Bağı · Alma bağı · 3-cü kvartal cərgə 1–29 · ","Şamaxı Bağı · Alma bağı · 1-ci kvartal cərgə 1–30 "]}
-after the words came (or failed): {"focus":"BODY","scrollY":0,"hits":["Quba Bağı · Alma bağı · 1-ci kvartal cərgə 1–9, 11","Quba Bağı · Alma bağı · 2-ci kvartal cərgə 1–44 · ","Quba Bağı · Alma bağı · 3-cü kvartal cərgə 1–29 · ","Şamaxı Bağı · Alma bağı · 1-ci kvartal cərgə 1–30 "]}
-focus changes since: 13ms BODY

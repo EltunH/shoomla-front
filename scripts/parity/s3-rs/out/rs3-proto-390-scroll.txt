@@ -1,1 +1,0 @@
-H scroll chain: [["TABLE 360/826 ox=auto","DIV 360/360 ox=auto","DIV 360/360 ox=hidden"],["TABLE 520/799 ox=auto","DIV 360/520 ox=auto","DIV 360/360 ox=hidden"],["page 390/390"]]

@@ -1,3 +1,0 @@
-R1 baxis@shoomla.az switcher: ["Bütün bağlar / Təşkilat","Quba Bağı / Bağ","Şamaxı Bağı / Bağ"]
-R2 baxis@shoomla.az page: {"url":"/field-work","head":["İmport","İxrac","Jurnal","Davamiyyət tabeli","Təmizlə"],"banner":true}
-R3 baxis@shoomla.az pending rows: {"chips":["12 / 27 qeyd"],"kvOpts":6,"acts":["Ətraflı bax","Ətraflı bax","Ətraflı bax"]}

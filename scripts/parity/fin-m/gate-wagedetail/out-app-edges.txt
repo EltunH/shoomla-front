@@ -1,6 +1,0 @@
-MS-027 paid wage: {"lines":[{"k":"Tərəf","v":"Həmyəlidən gələnlər"},{"k":"Yaranma tarixi","v":"20.10.2026"},{"k":"Qeydin məbləği","v":"200 ₼"},{"k":"Status","v":"ödənilib — yaranarkən nağd"},{"k":"Qeyd","v":"Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal)"},{"k":"Tapşırıq verən","v":"Elşən Quliyev"},{"k":"Ödəyən","v":"Elşən Quliyev"}],"edit":{"value":"2026-10-20","disabled":true},"labour":["Həmyəlidən gələnlər — 8 nəfər × 25 ₼/gün · kişi","Mənbə iş qeydi: Sİ-007 · Məhsul yığımı · Alma bağı · 1-ci kvartal — hər sətir bir mənbədir"]}
-tab order: ["button Bağla","button Bağla","button Bağla","button Bağla","button Bağla"]
-date input: {"disabled":true,"cursor":"not-allowed","wrapperTitle":"Tezliklə","near":"Tezliklə"}
-after Escape dialogs: 0
-after double click dialogs: 1
-after outside click dialogs: 0

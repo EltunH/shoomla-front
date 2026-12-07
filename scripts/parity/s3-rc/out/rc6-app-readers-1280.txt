@@ -1,3 +1,0 @@
-S stock list text with the RC6 names: ["Əlcək: false","Mis kuporosu: false","Topaz 100 EC: true","Anker: true"]
-S horizontal scroll: false
-S purchase options: ["Parsinka (stolba)","Anker","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)","Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Əlcək"]

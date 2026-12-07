@@ -1,9 +1,0 @@
-P0 plantings rows «1-ci kvartal/parsel» visible 4 | url /plantings
-P1 after row click url /plantings?farm=f1&parcel=f1k1
-P2 rowMap tab count 1
-P3 link count 1 | url /plantings?farm=f1&parcel=f1k1&tab=rowMap
-P3 href /orchards/f1k1
-P4 landed /orchards/f1k1 | Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | Quba Bağı | › | Alma bağı | › | 1-ci kvartal | 1-ci kvartal · Alma | Sortlar | Golden, Fuji, Rozblov | Ölçü
-Z0 write-offs Maliyyə | İxrac | Yeni qeyd | Gəlir | Məsrəf | Kassa | Maya | Ziyan | Daha çox ▾ | Dövr kilidi | ÜMUMİ ZİYAN DƏYƏRİ | 68 ₼ | dəyəri yazılmış 1/4 qeyd — maya/mənfəətə GİRMİR | AĞAC İTKİSİ | 170 ağac | 2 qeyd — xəritədə cərgə detalından düşür, replant oradan | QEYDLƏR | 4 | 2 əl · 2 avto (ağac itkisi + sayım fərqi) | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfə
-Z1 dialog of row 0 Ziyan qeydi — detal Ağac itkisi TARİX 22.07.2026 KATEQORİYA Ağac itkisi NƏ İTİB / ZƏDƏLƏNİB Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62 MİQDAR 150 ağac — çıxarılıb DƏYƏR — yazılmayıb SƏBƏB Quruma YA
-Z2 landed /orchards/f1k1 | Bağlar & Torpaq | Bağlar, kvartallar və onların sahəsi | Filtr | Tezliklə | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin. | Quba Bağı | › | Alma bağı | › | 1-ci kvartal | 1-ci kvartal · Alma | Sortlar | Golden, Fuji, Rozblov | Ölçü

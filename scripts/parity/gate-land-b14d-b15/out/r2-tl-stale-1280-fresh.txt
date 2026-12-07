@@ -1,9 +1,0 @@
-[  8.4 s]   POST complete: /v1/work-entries/we-11/complete
-[  9.9 s] dialog open after submit: 0
-[  9.9 s] journal row: 26.10.2026 Sİ-016 Suvarma Alma bağı · 1-ci kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Damcı suvarma, bütün kvartal 20 cərgə Su: Göl №1 · 2 saat tamamlandı 
-[  9.9 s] go: /orchards/f1k1
-[  9.9 s]   GET timeline: ?farmId=f1&group=ALL&page=1&limit=15
-[  9.9 s]   GET timeline: ?farmId=f1&group=ALL&page=1&limit=15
-[ 13.3 s] after, f1k1 at once: Sİ-016 · Suvarma · tamamlandı | 20 cərgə · Qonaqkənddən 2 nəfər | 26.10.2026
-[ 16.3 s] after, f1k1 3 s later: Sİ-016 · Suvarma · tamamlandı | 20 cərgə · Qonaqkənddən 2 nəfər | 26.10.2026
-[ 16.3 s] page loads (must be 0): 0

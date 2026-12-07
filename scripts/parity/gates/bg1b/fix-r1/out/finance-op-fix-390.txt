@@ -1,5 +1,0 @@
-G-28 operator /finance @390: {"refusals":[],"bad":[]}
-G-29 operator Məsrəf export types: ["Ziyan jurnalı (filtrə tabe)","Sahə işləri jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Davamiyyət tabeli (seçilmiş ay)"]
-G-29 operator Ziyan export types: ["Ziyan jurnalı (filtrə tabe)","Sahə işləri jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Davamiyyət tabeli (seçilmiş ay)"]
-G-28 operator 4xx during the tabs: ["403 GET /v1/materials/catalog"]
-G-29 baxis (money on) Məsrəf export types: ["Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)","Audit jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə)","Davamiyyət tabeli (seçilmiş ay)"]

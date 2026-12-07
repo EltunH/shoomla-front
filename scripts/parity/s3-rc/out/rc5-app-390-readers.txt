@@ -1,4 +1,0 @@
-W task options: ["Dərmanlama","Suvarma","Fertiqasiya","Fertiqasiya (suvarma+dərman)","Budama","Gübrələmə","Parsinka basdırma","İplə bağlama","Ot biçini","Məhsul yığımı","Scouting","Kölgələmə toru","Baxış işi"]
-W full-form row: {"text":"+ Yeni əməliyyat növü… (tam forma)","disabled":false}
-W full form: ["Yeni əməliyyat növü","Ad *","Vahid *"]
-W save: {"toast":["✓","Yadda saxlanıldı","×"],"line":"Tor qurma"}

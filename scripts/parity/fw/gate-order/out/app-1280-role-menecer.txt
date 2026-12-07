@@ -1,8 +1,0 @@
-lock set: "2026-10-31"
-attendance seeded: 2
-open: {"date":"2026-11-08","n":["4"]}
-R1 lock alone: {"posts":[],"open":true,"toasts":["alert rgb(220, 38, 38) «! Dövr bağlıdır (Quba Bağı): 31.10.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.»"],"callout":null,"banner":[],"focus":"BUTTON  «Yadda saxla»","invalid":[],"msgs":["*","*"],"date":"2026-10-25"}
-R2 lock + N2: {"posts":[],"open":true,"toasts":["alert rgb(220, 38, 38) «! Dövr bağlıdır (Quba Bağı): 31.10.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.»"],"callout":null,"banner":[],"focus":"BUTTON  «Yadda saxla»","invalid":[],"msgs":["*","*"],"date":"2026-10-20"}
-R3 lock + implement: {"posts":[],"open":true,"toasts":["alert rgb(220, 38, 38) «! Dövr bağlıdır (Quba Bağı): 31.10.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.»"],"callout":null,"banner":["«Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin.» focused=false top=353 bottom=387"],"focus":"BUTTON  «Yadda saxla»","invalid":[],"msgs":["*","*"],"date":"2026-10-25"}
-R4 lock + harvest before planting: {"posts":[],"open":true,"toasts":["alert rgb(220, 38, 38) «! Dövr bağlıdır (Quba Bağı): 31.10.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər.»"],"callout":null,"banner":[],"focus":"BUTTON  «Yadda saxla»","invalid":[],"msgs":["*","*"],"date":"1990-01-01"}
-R5 implement alone (open day): {"posts":[],"open":true,"toasts":[],"callout":null,"banner":["«Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin.» focused=true top=353 bottom=387"],"focus":"P alert «Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin.»","invalid":[],"msgs":["*","*"],"date":"2026-11-01"}

@@ -1,5 +1,0 @@
-ziyan requests: ["/exports/preview?type=ziyan&farmId=f1&q=Golden","/exports/preview?type=ziyan&farmId=f1&q=Golden"]
-fw: "not offered"
-tabel: "not offered"
-kvartal hint: "Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir."
-kvartal requests: ["/exports/preview?type=kvartal&farmId=f1&q=Golden"]

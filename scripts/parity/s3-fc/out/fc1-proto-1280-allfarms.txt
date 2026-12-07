@@ -1,3 +1,0 @@
-A0 opened: true
-A1 edit box under «Bütün bağlar»: {"box":"812x103","value":"2026-10-26","inputBox":"136x35","buttons":[],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]}
-A2 modal box: "880x600"

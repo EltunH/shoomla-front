@@ -1,9 +1,0 @@
-width: 390
-login: sezon@shoomla.az
-start requests: []
-start errors: ["401 POST /v1/auth/refresh","Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
-S fuel row: {"input":{"value":"2","disabled":false,"box":"240x33"},"soonWrapper":false,"rowText":[],"overflow":"390/390"}
-settings requests: []
-A before chip: Texnika · 4
-A before rows: ["Sezon çəni — 2+ ardıcıl sayım ƏSKİK çıxır | itki/oğurluq/kalibr araşdırın — təkrarlanan əskik ciddi siqnaldır | TEXNİKA | Görüldü","Kamaz 5511 — müayinə/sığorta VAXTI KEÇİB | 24.11.2026 — 10 gün əvvəl bitib | TEXNİKA | Görüldü","QA-Traktor — BAXIM VAXTIDIR | BAXIM VAXTIDIR — hədəf 105 h, cari 106 h | TEXNİKA | Görüldü","Sezon çəni — sayım fərqi −15 L (4,2%) | tolerans 2% · itki dəyəri 18 ₼ — YN-004 | TEXNİKA | Görüldü"]
-alerts requests: ["GET /v1/alerts?farmId=f4&belowNormDays=7&category=MACHINERY&page=1&limit=20 200 [\"fuel_count_shortage_streak|RED|tk-f4-main\",\"machine_inspection_due|RED|mc-f4-kamaz\",\"machine_service_due|AMBER|mc-f4-deere\",\"fuel_count_variance|AMBER|tk-f4-main\"]"]

@@ -1,3 +1,0 @@
-R Mühasib «Yeni gəlir»: 1
-R Mühasib tara: {"box":"744x170","sw":"rgb(22, 163, 74)","rows":[{"type":"Plastik yeşik","opts":["Plastik yeşik","Taxta palet","Bim","dwadsaw"],"qty":"","seg":["Qayıdır:rgb(22, 163, 74)","Qayıtmır:rgb(255, 255, 255)"],"bal":"anbarda: 20anbarda: 20","del":true}],"msgs":["«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → dəyəri avto Məsrəfə (Qablaşdırma) yazılır — mayaya girir, kassaya toxunmur (pulu alışda çıxıb).|rgb(148, 163, 184)|10.5px"],"add":true}
-R QA-S Baxış «Yeni gəlir»: 0

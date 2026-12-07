@@ -1,2 +1,0 @@
-X-0 field-work: {"first":"fw","options":["fw","cilame","kvartal","tabel"]}
-alive: true

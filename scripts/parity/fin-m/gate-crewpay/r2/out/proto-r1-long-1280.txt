@@ -1,5 +1,0 @@
-B1 breakdown: [{"doc":"MS-026","date":"08.07.2026","desc":"Əmək · Avto — Sİ-026 Parsinka basdırma (Qoz-fındıq bağı · 11-ci kvartal","title":"Əmək · Avto — Sİ-026 Parsinka basdırma (Qoz-fındıq bağı · 11-ci kvartal","descLen":71,"w":558,"cut":false,"css":"11.5px rgb(100, 116, 139) ellipsis nowrap","rest":"100 ₼ | Seç"}]
-B1 count: 4
-T «Bu gün» around the crew: ["Ödə","Həmyəlidən gələnlər 4 nəfər","İşçi / briqada","gecikib 121 gün","4 qeyd · qrafik: həftəlik · C.","385 ₼","Ödə"]
-M Məsrəf row MS-026: ["Həmyəlidən gələnlər 4 nəfər · MS-026 08.07.2026 Əmək Alma bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-026 Parsinka basdırma (Qoz-fındıq bağı · 11-ci kvartal) · tapşırıq verən: Tural Babayev veriləcək 100 ₼ Ödə"]
-M Sərmayə row MS-026: []

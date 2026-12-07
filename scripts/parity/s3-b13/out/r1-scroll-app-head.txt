@@ -1,3 +1,0 @@
-820: 834 / 820 | 39 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 "" | header: DIV@header right 834 "EŞ
-Elçin Şəfa, Sahib" ; SPAN@header right 834 "EŞ"
-840: 840 / 840 | 37 past: SPAN@main right 1097 "AÇ" ; SPAN@main right 1097 ""

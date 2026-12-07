@@ -1,8 +1,0 @@
-S1 switch style: {"x":833,"y":585,"w":40,"h":22,"width":"40px","height":"22px","backgroundColor":"rgb(22, 163, 74)","borderRadius":"11px","cursor":"pointer"}
-S1b title: "Aktivdir — söndürsən girişi bağlanar (hesab silinmir)"
-S2 off: {"toast":"✓ Kamran Vəliyev deaktiv edildi — girişi bağlandı","audit":"İstifadəçilər · deaktiv edildi · Kamran Vəliyev (kamran@agroshefa.az)","title":"Hesab deaktivdir — giriş bağlıdır; klik → aktivləşdir","bg":"rgb(203, 213, 225)","rowOpacity":"1","keys":["sysusers|kamran@agroshefa.az"]}
-S3 on: {"toast":"✓ Kamran Vəliyev aktivləşdirildi","audit":"İstifadəçilər · aktivləşdirildi · Kamran Vəliyev (kamran@agroshefa.az)","keys":[]}
-S4 double click: {"audits":2,"toasts":["✓","Kamran Vəliyev deaktiv edildi — girişi bağlandı","×","✓","Kamran Vəliyev aktivləşdirildi","×"],"end":"Aktivdir — söndürsən girişi bağlanar (hesab silinmir)"}
-S5 sign-in kamran@ while off: {"toast":"","page":[]}
-S5b still on login: 1
-S5c audit: "Giriş · ⛔ giriş cəhdi · deaktiv hesab — giriş bloklanıb"

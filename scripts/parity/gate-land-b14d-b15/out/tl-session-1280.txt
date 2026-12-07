@@ -1,8 +1,0 @@
-run 1 f1k1 open + Əkmə & itki: {"url":"/orchards/f1k1","expanded":"true","pressed":"Əkmə & itki · 5","rows":5,"loads":0}
-run 1 list: {"url":"/orchards","loads":0}
-run 1 f1k3 via links: {"url":"/orchards/f1k3","expanded":"true","pressed":"Əkmə & itki · 2","rows":2,"loads":0}
-run 1 f1k2 via pushState: {"url":"/orchards/f1k2","expanded":"true","pressed":"Əkmə & itki · 2","rows":2,"loads":0}
-run 2 f1k1 open + Əkmə & itki: {"url":"/orchards/f1k1","expanded":"true","pressed":"Əkmə & itki · 5","rows":5,"loads":0}
-run 2 list: {"url":"/orchards","loads":0}
-run 2 f1k3 via links: {"url":"/orchards/f1k3","expanded":"true","pressed":"Əkmə & itki · 2","rows":2,"loads":0}
-run 2 f1k2 via pushState: {"url":"/orchards/f1k2","expanded":"true","pressed":"Əkmə & itki · 2","rows":2,"loads":0}

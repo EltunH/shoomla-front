@@ -1,3 +1,0 @@
-registry nav: ["Müştərilər","","Reyestr · 4 qeyd","","İmport","İxrac","Yeni müştəri","AD\tNÖV\tTELEFON\tÜNVAN\tVÖEN\tQEYD\tBALANS\tSTATUS\t"]
-products farm=f1: ["Alma|prd-f1-alma|25","Şaftalı|prd-f1-saftali|18","Nar|prd-f1-nar|20","Armud|prd-f1-armud|25","Fındıq|prd-f1-findiq|25"]
-varieties farm=f1: ["Golden|var-f1-golden|prd-f1-alma|true|#16a34a","Fuji|var-f1-fuji|prd-f1-alma|true|#f59e0b","Gala|var-f1-gala|prd-f1-alma|true|#0ea5e9","Rozblov|var-f1-rozblov|prd-f1-alma|true|#ef4444","Cresthaven|var-f1-cresthaven|prd-f1-saftali|true|#f97316","Redhaven|var-f1-redhaven|prd-f1-saftali|true|#e11d48","Elegant Lady|var-f1-elegant-lady|prd-f1-saftali|true|#2563eb","Gülöyşə|var-f1-guloyse|prd-f1-nar|true|#2563eb","Konfrans|var-f1-konfrans|prd-f1-armud|true|#0d9488"]

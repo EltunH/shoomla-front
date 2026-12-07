@@ -1,5 +1,0 @@
-B1 breakdown: [{"doc":"MS-082","date":"12.03.2026","desc":"Əmək · Avto — Sİ-079 Budama (Armud bağı · 2-ci kvartal) · işə görə: QA-","title":"Əmək · Avto — Sİ-079 Budama (Armud bağı · 2-ci kvartal) · işə görə: QA-","descLen":71,"w":547,"cut":false,"css":"11.5px rgb(100, 116, 139) ellipsis nowrap","rest":"3 600 ₼ | Seç"}]
-B1 count: 1
-T «Bu gün» around the crew: ["Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyanın qrafiki ilə) və təchizatçı.","QA-S Budamaçılar 5 nəfər","İşçi / briqada","gecikib 240 gün","1 qeyd · qrafik: həftəlik · C.","3 600 ₼","Ödə"]
-M Məsrəf row MS-082: ["QA-S Budamaçılar 5 nəfər · MS-082 12.03.2026 Əmək Armud bağı · 2-ci kvartal: 3 600 ₼ · qeyd: Avto — Sİ-079 Budama (Armud bağı · 2-ci kvartal) · işə görə: QA-S Budamaçı Akif 5000×0.3=1500, QA-S Budamaçı Bəhruz 7000×0.3=2100 · tapşırıq verən: Elçin Şəfa veriləcə"]
-M Sərmayə row MS-082: []

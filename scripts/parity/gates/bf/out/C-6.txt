@@ -1,5 +1,0 @@
-(lock wait 0 s)
-dose rows before: ["Sİ-019 2026-10-21 f1k3"]
-seasons f1: ["sz-f1-alma-2025 Alma CLOSED 2025-01-01..2025-12-31","sz-f1-alma Alma OPEN 2026-01-01..","sz-f1-saftali Şaftalı OPEN 2026-01-01.."]
-close sz-f1-alma: {"status":200,"err":null,"now":"CLOSED"}
-dose rows after: ["Sİ-019 2026-10-21 f1k3"]

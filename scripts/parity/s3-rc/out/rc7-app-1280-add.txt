@@ -1,9 +1,0 @@
-A0 open: {"box":"200,279 880x343 pad 26px 34px radius 16px","title":"Yeni maliyyə kateqoriyası","text":["Yeni maliyyə kateqoriyası","Tip *","Xərc","Gəlir","Sərmayə","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["SELECT||EXPENSE|812x42","INPUT|məs. Sığorta||812x44"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|28x28","Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]}
-A1 name «»: ["Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]
-A1 name «S»: ["Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]
-A1 name «  S  »: ["Əlavə et|rgb(203, 213, 225)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]
-A1 name «Sı»: ["Əlavə et|rgb(77, 178, 120)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]
-A1 name « Sı »: ["Əlavə et|rgb(22, 163, 74)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]
-A1 name «12»: ["Əlavə et|rgb(22, 163, 74)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|pointer|88x39"]
-A2 dup «əmək»: ["Yeni maliyyə kateqoriyası","Tip *","Xərc","Gəlir","Sərmayə","Ad *","«əmək» (Xərc) artıq var.","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
-A3 escape + outside keeps: null

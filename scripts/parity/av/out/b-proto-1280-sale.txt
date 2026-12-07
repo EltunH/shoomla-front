@@ -1,8 +1,0 @@
-(lock wait 20 s)
-SALE nisyə rows: 10
-SALE 0: {"title":"GS-011 · Golden alma","status":"alınacaq (nisyə)","paid":null,"qaliq":null,"fifo":false,"payBox":false}
-SALE 1: {"title":"GS-010 · Golden alma","status":"alınacaq (nisyə)","paid":null,"qaliq":null,"fifo":false,"payBox":false}
-SALE 2: {"title":"GS-009 · Cresthaven şaftalı","status":"ləğv edilib","paid":null,"qaliq":null,"fifo":false,"payBox":false}
-SALE 3: {"title":"GS-008 · Golden alma","status":"alınacaq (nisyə)","paid":null,"qaliq":null,"fifo":false,"payBox":false}
-SALE 4: {"title":"GS-007 · Golden alma","status":"alınacaq (nisyə)","paid":null,"qaliq":null,"fifo":false,"payBox":false}
-SALE 5: {"title":"GS-006 · Golden alma","status":"alınacaq (nisyə)","paid":null,"qaliq":null,"fifo":false,"payBox":false}

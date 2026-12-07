@@ -1,8 +1,0 @@
-0 seed: ["att-gate [{\"categoryId\":\"wc-f1-hemyeli\",\"gender\":\"MALE\",\"count\":3}]"]
-Q1 plan 2: box: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 2 = 4, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":""}
-Q2 right after 2 → 3: box: null
-Q2 save at once (prototype: saved, reason kept): ["status «Həmyəlidən gələnlər» — 08.11.2026 günü cəmi 5 adam-gün olur, davamiyyətdə 3 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın. [rgb(22, 163, 74), top 16]"]
-Q2 drawer open: 1
-Q2 box after: {"text":"«Həmyəlidən gələnlər»: bu gün artıq 2 adam-gün yazılıb + bu iş 3 = 5, davamiyyətdə isə 3 nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.","reason":"günorta keçdi"}
-Q2 entries today: ["Sİ-990 PENDING [\"wc-f1-hemyeli:2\"] reason=undefined"]
-Q3 double click while N2 refuses (4 > 3): {"toasts":["alert «Həmyəlidən gələnlər» — bu işdə 4 nəfər yazılıb, amma 08.11.2026 davamiyyətində 3 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli). [rgb(220, 38, 38), top 16]"],"posts":1}

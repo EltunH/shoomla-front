@@ -1,2 +1,0 @@
-1280 memo row x 0 from line, 445x15 gap 6px margin 3px/0px pad-start 26px margin-start 0px | svg 11x11
-390 memo row x 0 from line, 324x15 gap 6px margin 3px/0px pad-start 26px margin-start 0px | svg 11x11

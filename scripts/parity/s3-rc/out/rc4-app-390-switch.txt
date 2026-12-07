@@ -1,3 +1,0 @@
-W Golden Delicious off (Quba): {"confirm":["«Golden Delicious» deaktiv edilsin?","Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.","Ləğv et","Deaktiv et"],"toast":["✓","Golden Delicious — deaktiv edildi","×"],"card":"25,314 340x112|0.6|Golden Delicious | Alma · Payız · 6-8 | Deaktiv | Redaktə"}
-W Quba Məhsullar Alma: "AlmaMeyvəkq / tonGala, Rozblov"
-W Şamaxı Məhsullar Alma (no leak): "AlmaMeyvəkq / tonGolden"

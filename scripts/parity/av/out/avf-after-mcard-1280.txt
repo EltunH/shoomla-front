@@ -1,2 +1,0 @@
-(lock wait 0 s)
-MCARD value: ["Alış ili","—","Alış qiyməti","12 500 ₼","Faydalı ömür","10 il","Amortizasiya / il","—","Yığılmış amortizasiya","—","Qalıq dəyər","—","Amortizasiya düz xətt üsulu ilə, məlumat üçündür — maya dəyərinə girmir."]

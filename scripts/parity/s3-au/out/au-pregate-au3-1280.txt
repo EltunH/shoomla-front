@@ -1,9 +1,0 @@
-A3 created: {"toasts":["✓","Yadda saxlanıldı","×"],"path":"/orchards","trigger":"AU Xaçmaz Bağı"}
-A3 lock modal: {"lines":["Hazırkı kilid: Quba Bağı — yoxdur · Şamaxı Bağı — yoxdur · AU Xaçmaz Bağı — yoxdur","Yalnız AU Xaçmaz Bağı","Bütün bağlara eyni (3)"],"box":"200,265 880x370","overflow":{"docW":1280,"innerW":1280}}
-A3 dashboard all: ["İdarə paneli","İdarə paneli","Bu modul növbəti mərhələdə qurulacaq."]
-A3 finance all chip: "Dövr kilidi"
-A3 lock modal all: ["Hazırkı kilid: Quba Bağı — yoxdur · Şamaxı Bağı — yoxdur · AU Xaçmaz Bağı — yoxdur","Bütün bağlar seçilib — burada hər bağın kilidi yalnız göstərilir. Kilidi dəyişmək üçün yuxarıdan bir bağ seçin; orada «Bütün bağlara eyni» hamısına birdən qoyur."]
-A3 user form farm boxes: ["Bütün bağlar=true"]
-A3 user form farm boxes after «Bütün bağlar» off: ["Bütün bağlar=false","Quba Bağı=false","Şamaxı Bağı=false","AU Xaçmaz Bağı=false"]
-A3 kassa modal farms: ["Quba Bağı","Şamaxı Bağı","AU Xaçmaz Bağı","Bağlararası köçürmədə pul göndərən kimi yalnız sistem istifadəçiləri seçilir — bu şəxs «Pul verir» icazəsi olan bağdan göndərə bilər.","Yalnız irəli çəkə bilər (yeni dövrü bağlamaq). Bağlı dövrü açmaq yalnız Sahibdədir. Hər dəyişiklik sizə xəbərdarlıq kimi gəlir."]
-A3 watch: {"console":[],"http":[],"farmIdAll":["/v1/finance/events","/v1/finance/product-balance","/v1/finance/income-summary"]}

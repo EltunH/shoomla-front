@@ -1,2 +1,0 @@
-mouse 1280 (pointer fine): new form focus input «məs. Bim (böyük yeşik)»
-touch 390 (pointer coarse): new form focus button «İmtina»

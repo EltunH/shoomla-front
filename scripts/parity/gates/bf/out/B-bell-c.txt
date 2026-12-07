@@ -1,8 +1,0 @@
-(lock wait 0 s)
-c operator@shoomla.az: {"bell":"no bell","reads":[]}
-c aqronom@shoomla.az: {"bell":"no bell","reads":[]}
-c muhasib@shoomla.az: {"bell":"43","reads":["GET /v1/alerts/summary?farmId=f1&belowNormDays=7"]}
-c baxis@shoomla.az: {"bell":"43","reads":["GET /v1/alerts/summary?farmId=f1&belowNormDays=7"]}
-c menecer@shoomla.az: {"bell":"43","reads":["GET /v1/alerts/summary?farmId=f1&belowNormDays=7"]}
-c sezonbaxis@shoomla.az: {"bell":"2","reads":["GET /v1/alerts/summary?farmId=f4&belowNormDays=7"]}
-c bos@shoomla.az: {"bell":"(no badge)","reads":["GET /v1/alerts/summary?farmId=f3&belowNormDays=7"]}

@@ -1,9 +1,0 @@
-setup: {"product":201,"parcel":201}
-after rename land: ["Alma · Şaftalı · F3D Yeni","F3D YENİ BAĞI","F3D Yeni · —","F3D Yeni yeniləndi"]
-edit dialog buttons: ["","Yadda saxla","Ləğv et","Sil"]
-confirm: ["Silinsin?","","F3D Yeni — Məhsullar siyahısından silinəcək.","","Bu qeydlə bağlı 1 kvartal/sort var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).",""]
-after delete toasts: ["✓\nF3D Yeni silindi\n×"]
-products API: []
-after delete land: ["Alma · Şaftalı · F3D Meyvə","F3D MEYVƏ BAĞI","F3D Meyvə · —","F3D Yeni silindi"]
-after delete plantings: ["F3D MEYVƏ","F3D Yeni silindi"]
-/v1 >= 400: []

@@ -1,5 +1,0 @@
-B1 breakdown: [{"doc":"MS-079","date":"19.10.2026","desc":"Əmək · Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050","title":"Əmək · Avto — Sİ-074 Budama (Alma bağı · 1-ci kvartal) · işə görə: 1050","descLen":71,"w":558,"cut":false,"css":"11.5px rgb(100, 116, 139) ellipsis nowrap","rest":"315 ₼ | Seç"}]
-B1 count: 5
-T «Bu gün» around the crew: ["Ödə","Həmyəlidən gələnlər 4 nəfər","İşçi / briqada","gecikib 121 gün","5 qeyd · qrafik: həftəlik · C.","700 ₼","Ödə"]
-M Məsrəf row MS-079: []
-M Sərmayə row MS-079: []

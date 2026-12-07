@@ -1,8 +1,0 @@
-initial: ["Ədəd","metr","Kiloqram","litr","cərgə","Hektar","Ton","Manat","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama"]
-Vahid 1×: {"heads":"VAHİD ↑ | TİP | QISALTMA | STATUS | ƏMƏLİYYATLAR","rows":["Bağlama","cərgə","cüt","dəst","Ədəd","Hektar","Kiloqram","litr","Manat","metr","QA-Qutu","QA-S Ağac","QA-S Yeşik","test","Ton"]}
-Vahid 2×: {"heads":"VAHİD ↓ | TİP | QISALTMA | STATUS | ƏMƏLİYYATLAR","rows":["Ton","test","QA-S Yeşik","QA-S Ağac","QA-Qutu","metr","Manat","litr","Kiloqram","Hektar","Ədəd","dəst","cüt","cərgə","Bağlama"]}
-Vahid 3×: {"heads":"VAHİD | TİP | QISALTMA | STATUS | ƏMƏLİYYATLAR","rows":["Ədəd","metr","Kiloqram","litr","cərgə","Hektar","Ton","Manat","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama"]}
-Qısaltma 1×: {"heads":"VAHİD | TİP | QISALTMA ↑ | STATUS | ƏMƏLİYYATLAR","rows":["₼","ağ","bğl","cərgə","cüt","dəst","əd","ha","kq","L","metr","qut","t","tst","yşk"]}
-Status 1×: {"heads":"VAHİD | TİP | QISALTMA | STATUS ↑ | ƏMƏLİYYATLAR","rows":["Ədəd","metr","Kiloqram","litr","cərgə","Hektar","Ton","Manat","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama"]}
-losses: {"url":"http://localhost:5173/registry/losses","heads":"SƏBƏB | MƏNBƏ | STATUS | ƏMƏLİYYATLAR","search":""}
-back to units: {"url":"http://localhost:5173/registry/units","heads":"VAHİD ↑ | TİP | QISALTMA | STATUS | ƏMƏLİYYATLAR","search":"","rows":["Bağlama","cərgə","cüt","dəst","Ədəd","Hektar","Kiloqram","litr","Manat","metr","QA-Qutu","QA-S Ağac","QA-S Yeşik","test","Ton"]}

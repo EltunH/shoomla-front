@@ -1,5 +1,0 @@
-F Şamaxı rows: ["Quruma | baza | Aktiv|op=1","Məhsuldar deyil — çıxarıldı | baza | Aktiv|op=1","Zərərverici / xəstəlik | baza | Aktiv|op=1","Mexaniki zədə | baza | Aktiv|op=1","Şaxta / dolu | baza | Aktiv|op=1"]
-F all farms view: {"head":["İtki səbəbləri","Reyestr · 7 qeyd"],"banners":["Bütün bağlar — yalnız baxış. Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin."],"th":[],"rows":["Quruma | baza | Aktiv|op=1","Məhsuldar deyil — çıxarıldı | baza | Aktiv|op=1","Zərərverici / xəstəlik | baza | Aktiv|op=1","Mexaniki zədə | baza | Aktiv|op=1","Şaxta / dolu | baza | Aktiv|op=1","Dolu test | istifadəçi əlavəsi | Aktiv|op=1","Şamaxı səbəbi | istifadəçi əlavəsi | Aktiv|op=1"]}
-F + present: 0
-F switch present: 0
-F pencil present: 0

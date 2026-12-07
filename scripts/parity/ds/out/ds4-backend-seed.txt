@@ -1,6 +1,0 @@
-farm: "014d4396-037e-499c-b91e-5e6270d42d20"
-chart before: {"status":200,"year":2026,"months":["2026-01 g 0 x 0 cg 0 cx 0","2026-02 g 0 x 0 cg 0 cx 0","2026-03 g 0 x 0 cg 0 cx 0","2026-04 g 0 x 0 cg 0 cx 0","2026-05 g 0 x 0 cg 0 cx 0","2026-06 g 0 x 0 cg 0 cx 0","2026-07 g 0 x 0 cg 0 cx 0","2026-08 g 0 x 0 cg 0 cx 0","2026-09 g 150000 x 0 cg 150000 cx 0","2026-10 g 0 x 0 cg 150000 cx 0","2026-11 g 0 x 0 cg 150000 cx 0","2026-12 g 0 x 203450 cg 150000 cx 203450"],"error":null}
-staff, customer: {"employeeId":"bc6b47a0-9787-4936-921d-5e4303cc391c","customer":201,"partyId":"dc89b3df-8454-482d-9c1c-881f8002e6db"}
-SALE RETRO 2026-09-15: {"status":201,"error":null}
-EXPENSE RETRO 2026-07-15: {"status":201,"error":null}
-chart after: {"status":200,"year":2026,"months":["2026-01 g 0 x 0 cg 0 cx 0","2026-02 g 0 x 0 cg 0 cx 0","2026-03 g 0 x 0 cg 0 cx 0","2026-04 g 0 x 0 cg 0 cx 0","2026-05 g 0 x 0 cg 0 cx 0","2026-06 g 0 x 0 cg 0 cx 0","2026-07 g 0 x 70000 cg 0 cx 70000","2026-08 g 0 x 0 cg 0 cx 70000","2026-09 g 150000 x 0 cg 150000 cx 70000","2026-10 g 0 x 0 cg 150000 cx 70000","2026-11 g 0 x 0 cg 150000 cx 70000","2026-12 g 0 x 203450 cg 150000 cx 273450"],"error":null}

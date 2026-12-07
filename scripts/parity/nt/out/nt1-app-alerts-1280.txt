@@ -1,2 +1,0 @@
-A /alerts mount requests: ["GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true -> - FAILED net::ERR_ABORTED","GET /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20 -> - FAILED net::ERR_ABORTED","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true -> 200","GET /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20 -> 200"]
-console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

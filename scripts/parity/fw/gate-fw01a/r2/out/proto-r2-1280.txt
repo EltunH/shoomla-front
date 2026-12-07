@@ -1,6 +1,0 @@
-Q1 all + search «Elçin» + from 01.09: {"search":"Elçin","dates":["2026-09-01","2026-11-08"],"selects":["","",""],"kvShown":"Bütün kvartallar","kvOpts":13,"chip":"0 / 56 qeyd","rows":0,"empty":true}
-Q2 → Quba: {"search":"Elçin","dates":["2026-09-01","2026-11-08"],"selects":["","",""],"kvShown":"Bütün kvartallar","kvOpts":8,"chip":"0 / 29 qeyd","rows":0,"empty":true}
-Q3 all + «Alma bağı · 1-ci kvartal»: {"search":"","dates":["",""],"selects":["Alma bağı · 1-ci kvartal","",""],"kvShown":"Alma bağı · 1-ci kvartal","kvOpts":13,"chip":"30 / 56 qeyd","rows":30,"empty":false}
-Q4 → Quba (name present): {"search":"","dates":["",""],"selects":["Alma bağı · 1-ci kvartal","",""],"kvShown":"Alma bağı · 1-ci kvartal","kvOpts":8,"chip":"16 / 29 qeyd","rows":16,"empty":false}
-Q5 Quba + tamamlandı: {"search":"","dates":["",""],"selects":["Alma bağı · 1-ci kvartal","tamamlandı",""],"kvShown":"Alma bağı · 1-ci kvartal","kvOpts":8,"chip":"9 / 29 qeyd","rows":9,"empty":false}
-Q6 after reload (same tab): "agri\nBağ və üzümlüyü tək sistemdə idarə edin.\nÇox-bağ, tək təşkilat. Torpaq → əkmə → əməliyyat → mənfəət. AgroŞəfa MMC üçün operasiya platforması.\n7 bağ\n·\n12 modul\n·\nAZ / EN\nEN\nDaxil olun\nHesabınıza g"

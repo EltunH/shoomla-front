@@ -1,6 +1,0 @@
-base full button: {"text":"Bütün kvartal · 40 cərgə","button":"635..1046 (411x44)","parent":"234..1046","dialog":"200..1080","scrollW":409,"clientW":409,"pastDialog":-34,"dialogScrollX":false}
-base page overflow: {"scrollWidth":1280,"innerWidth":1280}
-Cənub yamacındakı meyvə sahəsi full button: {"text":"Bütün cənub yamacındakı meyvə sahəsi · 40 cərgə","button":"553..1046 (493x44)","parent":"234..1046","dialog":"200..1080","scrollW":491,"clientW":491,"pastDialog":-34,"dialogScrollX":false}
-Cənub yamacındakı meyvə sahəsi page overflow: {"scrollWidth":1280,"innerWidth":1280}
-Şimal-qərb suvarma zolağı №2 (köhnə) full button: {"text":"Bütün şimal-qərb suvarma zolağı №2 (köhnə) · 40 cərgə","button":"537..1046 (509x44)","parent":"234..1046","dialog":"200..1080","scrollW":507,"clientW":507,"pastDialog":-34,"dialogScrollX":false}
-Şimal-qərb suvarma zolağı №2 (köhnə) page overflow: {"scrollWidth":1280,"innerWidth":1280}

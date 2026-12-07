@@ -1,5 +1,0 @@
-(lock wait 0 s)
-R layout: {"card":"44,263 302x48","labels":["Çən *|44,323 302x15","Tarix *|44,394 302x15","Litr *|44,464 302x15"],"controls":["SELECT|select-one|44,344 302x38","INPUT|date|44,415 302x38","INPUT|text|44,485 302x36"],"docW":390}
-R dialog: {"box":"350x407","title":"Kənardan qayıdış — Aaf Meyvə MMC","labels":["Çən *","Tarix *","Litr *"],"placeholders":[],"kvartalWords":[]}
-R writes: []
-R console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,5 +1,0 @@
-U0 landed: "/field-work"
-U1 header farm: "Bağ seçimi: Quba Bağı"
-U2 tab enabled: true
-U3 main head: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport","Tezliklə","İxrac","Tezliklə","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Günlük davamiyyət — «bu gün gələnlər»","Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev","1 təsdiq gözləyir","Davamiyyət yaz"]
-U4 dialog: {"selects":[],"day":"2026-11-07","text":["Günlük davamiyyət","qol çəkmənin rəqəmsalı — briqadir hər səhər yazır","yazıla bilən pəncərə: 05.11.2026 — 08.11.2026 · keçmiş günə yazı Sahib təsdiqi ilə — hər düzəliş auditə düşür","Daimi işçilər — gələnlər (0 / 4 seçilib)","Hamısını seç","Təmizlə","Günəmuzd — kateqoriya üzrə say (adsız — say + cins)","+ Kateqoriya əlavə et","0 daimi işçi · günəmuzd 0 nəfər","Ləğv et","Saxla"]}

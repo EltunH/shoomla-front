@@ -1,2 +1,0 @@
-R wizard product list: ["Alma","Şaftalı","Armud","Fındıq"]
-R planting drawer product list: ["Alma","Şaftalı","Armud","Fındıq"]

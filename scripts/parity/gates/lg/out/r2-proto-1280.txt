@@ -1,3 +1,0 @@
-(lock wait 0 s)
-P card 1280: {"card":"880x308@200,296","padding":"0px 34px","border":"26px rgb(255, 255, 255) / 26px","radius":"16px","maxHeight":"765px","overflowY":"auto","scroll":"256/256","title":"280,330 16px/700","tile":"36x36@234,322 rgb(240, 253, 244) r10px","x":"26x29@1020,326","heads":["Qeyd 348x19@234,394","Dəyişiklik — təfərrüat 434x19@612,394"],"sections":["348x184@234,394","434x52@612,394"],"sectionGap":-184,"titleToHeads":64,"hairlines":["bottom@369","top@383"],"bottomGap":0,"text":["Audit qeydinin təfsilatı","QEYD","KIM","Elçin Şəfa","ROL","Sahib","MODUL","Giriş","ƏMƏLIYYAT","giriş etdi","NƏ VAXT","04.12.2026 00:48","DƏYIŞIKLIK — TƏFƏRRÜAT","SƏNƏD","sahib@agroshefa.az"]}
-P overlay 1280: {"z":"80","pad":"20px","bg":"rgba(15, 23, 42, 0.5)"}

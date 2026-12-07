@@ -1,2 +1,0 @@
-visit 1 f2k1, words failing [{"ms":3,"k":"title= pulse=0"},{"ms":464,"k":"title= pulse=5"},{"ms":515,"k":"title= pulse=6"},{"ms":3602,"k":"title=1-ci kvartal · Üzüm pulse=7"},{"ms":3651,"k":"title=1-ci kvartal · Üzüm pulse=0"}]
-visit 2 f2k2, words answer after 2000 ms [{"ms":7,"k":"title=1-ci kvartal · Üzüm pulse=0"},{"ms":53,"k":"title= pulse=6"},{"ms":2079,"k":"title=2-ci parsel · Üzüm pulse=6"},{"ms":2125,"k":"title=2-ci parsel · Üzüm pulse=0"}]

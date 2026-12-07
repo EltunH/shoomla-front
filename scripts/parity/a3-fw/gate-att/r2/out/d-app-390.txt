@@ -1,3 +1,0 @@
-D1 focus + Tab without typing: {"date":"2026-11-08","banner":null,"note":"klaviatura","staff":"Daimi işçilər — gələnlər (4 / 4 seçilib)"}
-D2 Backspace on a segment: {"date":"2026-11-08","banner":null,"note":"klaviatura","staff":"Daimi işçilər — gələnlər (0 / 4 seçilib)"}
-D3 typed 10 into the segment: {"date":"2026-10-08","banner":"Bu tarix yazı pəncərəsindən kənardır (05.11.2026 — 08.11.2026) — yalnız baxmaq olar, saxlanmır.","note":"klaviatura","staff":"Daimi işçilər — gələnlər (0 / 4 seçilib)"}

@@ -1,3 +1,0 @@
-R1 muhasib@shoomla.az switcher: ["Bütün bağlar / Təşkilat","Quba Bağı / Bağ","Şamaxı Bağı / Bağ"]
-R2 muhasib@shoomla.az page: {"url":"/","head":[],"banner":false}
-R3 muhasib@shoomla.az: "İdarə paneli\n\nİdarə paneli\n\nBu modul növbəti mərhələdə qurulacaq."

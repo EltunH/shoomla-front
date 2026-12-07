@@ -1,6 +1,0 @@
-L1 today untouched (lock 2026-11-06): {"date":"2026-11-08","banner":null,"save":"rgb(203, 213, 225)","toasts":["Dəyişiklik yoxdur — saxlamağa ehtiyac qalmadı. [rgb(220, 38, 38) alert]"],"open":true}
-L2 lock day untouched: {"date":"2026-11-06","banner":null,"save":"rgb(203, 213, 225)","toasts":["Dövr bağlıdır (Quba Bağı): 06.11.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər. [rgb(220, 38, 38) alert]"],"open":true}
-L3 lock day ticked: {"date":"2026-11-06","banner":null,"save":"rgb(22, 163, 74)","toasts":[],"open":true}
-L4 lock day + 1 untouched: {"date":"2026-11-07","banner":null,"save":"rgb(203, 213, 225)","toasts":["Dəyişiklik yoxdur — saxlamağa ehtiyac qalmadı. [rgb(220, 38, 38) alert]"],"open":true}
-L5 lock day - 1 untouched: {"date":"2026-11-05","banner":null,"save":"rgb(203, 213, 225)","toasts":["Dövr bağlıdır (Quba Bağı): 06.11.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər. [rgb(220, 38, 38) alert]"],"open":true}
-L6 today with a note: {"date":null,"banner":null,"save":null,"toasts":["Boş gün yazıldı — 08.11.2026 heç kim gəlməyib [rgb(22, 163, 74) status]"],"open":false}

@@ -1,7 +1,0 @@
-R 1280 B1 B3 B4 Baxış: {"finance":"Baxır","financeSwitches":[],"overflow":"0 / dialog 0"}
-R 1280 B1 B3 B4 Mühasib: {"finance":"Tam","financeSwitches":[],"overflow":"0 / dialog 0"}
-R 1280 B1 B3 B4 Menecer: {"finance":"Baxır","financeSwitches":[],"overflow":"0 / dialog 0"}
-R 1280 B1 B3 B4 Aqronom: {"finance":"Görmür","financeSwitches":[],"overflow":"0 / dialog 0"}
-R 1280 B1 B3 B4 Operator: {"finance":"Görmür","financeSwitches":[],"overflow":"0 / dialog 0"}
-R 1280 writes (must be none): []
-R 1280 console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

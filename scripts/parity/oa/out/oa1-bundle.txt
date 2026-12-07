@@ -1,7 +1,0 @@
-
-> shoomla-front@0.1.0 bundle:check
-> node scripts/check-bundle.mjs
-
-bundle check FAILED (bundle-budget.json):
-  app JS: 805.3 KB > 804.8 KB
-entry 63.6/125 KB, largest finance-DXh6E9tC.js 239.8/245 KB, app 805.3/804.8 KB, mock 344.4/344.4 KB (gzip)

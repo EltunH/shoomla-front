@@ -1,4 +1,0 @@
-== width 390 ==
-plan «0» field: {"describedby":null,"invalid":"true","texts":["Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68 [dy 4, color rgb(220, 38, 38)]"]}
-piece «0» field: {"describedby":null,"invalid":"true","texts":["Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68 [dy 6, color rgb(185, 28, 28)]"]}
-piece «0» dialog tail: ["Qeyd avtomatik Məsrəf/Sərmayə siyahısına düşür (sənəd №-si ilə); «veriləcək» seçilsə Kassa & Balanslarda işçi borcu yaranır və «Ödə» ilə bağlanır.","İştirak edən aylıq işçilər — davamiyyət üçün · 0 seçilib","Elşən Quliyev","Rauf Hüseynov","Qeyd — istəyə bağlı","Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə material sərfi birbaşa anbardan çıxır, iş maya dəyəri / AKEA jurnalına düşür.","Bağla","İşi tamamla"]

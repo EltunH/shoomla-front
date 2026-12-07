@@ -1,3 +1,0 @@
-L view: {"head":["İtki səbəbləri","Reyestr · 5 qeyd"],"banners":[],"search":{"x":31,"y":259,"w":328,"h":33,"fontSize":"12.5px","color":"rgb(51, 65, 85)","borderTopColor":"rgb(226, 232, 240)","borderRadius":"9px","padding":"8px 10px"},"searchPh":"bu siyahıda axtar…","th":[],"thStyle":null,"rowCount":0,"rows":[],"td0":null,"td1":null,"cardCount":5,"cards":[{"text":"Quruma | baza | Aktiv","op":"1","w":340,"h":90},{"text":"Məhsuldar deyil — çıxarıldı | baza | Aktiv","op":"1","w":340,"h":90},{"text":"Zərərverici / xəstəlik | baza | Aktiv","op":"1","w":340,"h":90},{"text":"Mexaniki zədə | baza | Aktiv","op":"1","w":340,"h":90},{"text":"Şaxta / dolu | baza | Aktiv","op":"1","w":340,"h":90}],"hScroll":false}
-L primary: "Yeni səbəb"
-L card click → modal: null

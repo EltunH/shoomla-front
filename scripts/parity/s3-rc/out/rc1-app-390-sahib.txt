@@ -1,4 +1,0 @@
-NAV url: "http://localhost:5173/registry/customers"
-NAV select: ["customers=Müştərilər","suppliers=Təchizatçılar","landowners=Torpaq sahibləri"]
-ROUTE /registry/units: {"url":"http://localhost:5173/registry/customers","title":"Müştərilər"}
-ROUTE /registry/losses: {"url":"http://localhost:5173/registry/customers","title":"Müştərilər"}

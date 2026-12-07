@@ -1,7 +1,0 @@
-R menecer@shoomla.az edit buttons: ["","Yadda saxla","Ləğv et"]
-R menecer@shoomla.az create: ["✓","Yadda saxlanıldı","×"]
-R menecer@shoomla.az «Sil» on QA Rol: 0
-R muhasib@shoomla.az edit buttons: ["","Yadda saxla","Ləğv et","Sil"]
-R muhasib@shoomla.az create: ["✓","Yadda saxlanıldı","×"]
-R muhasib@shoomla.az «Sil» on QA Rol: 1
-R muhasib@shoomla.az delete: ["✓","QA Rol silindi","×"]

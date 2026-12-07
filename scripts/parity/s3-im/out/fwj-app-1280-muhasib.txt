@@ -1,2 +1,0 @@
-A0 url: "http://localhost:5173/"
-A1 header buttons: "no İmport"

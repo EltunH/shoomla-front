@@ -1,8 +1,0 @@
-(lock wait 0 s)
-K recent row non-auto cursors: []
-K after recent row click url: /
-K dialogs: 0
-K after yield click url: /
-K after chart month click url: /
-K recent row bg before/after hover: rgba(0, 0, 0, 0) / rgb(248, 250, 252)
-K Tab stops inside the three cards (390): ["dashboard-recent DIV overflow-x-auto","after Enter /","dashboard-recent DIV overflow-x-auto","after Enter /","dashboard-recent DIV overflow-x-auto","after Enter /","dashboard-recent DIV overflow-x-auto","after Enter /"]

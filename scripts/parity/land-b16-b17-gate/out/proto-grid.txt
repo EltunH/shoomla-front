@@ -1,9 +1,0 @@
-1-ci kvartal rows 420px 0px | 188..608 (420) ; 188..626 (438)
-file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/land-b16-b17-gate/proto-grid.mjs:13
-  await h.asElement().click();
-                     ^
-
-TypeError: Cannot read properties of null (reading 'click')
-    at file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/land-b16-b17-gate/proto-grid.mjs:13:22
-
-Node.js v24.22.0

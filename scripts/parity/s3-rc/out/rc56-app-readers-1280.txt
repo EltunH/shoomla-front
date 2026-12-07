@@ -1,6 +1,0 @@
-A registry sidebar: ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Müştərilər","Təchizatçılar","Torpaq sahibləri","Xəbərdarlıqlar","Audit jurnalı"]
-A registry url: "http://localhost:5173/registry/customers"
-A plan task options: ["Dərmanlama","Suvarma","Fertiqasiya","Fertiqasiya (suvarma+dərman)","Budama","Gübrələmə","Ot biçini","İplə bağlama","Məhsul yığımı","Scouting"]
-A plan add row: ["BUTTON + Yeni əməliyyat növü… (tam forma)\nTezliklə disabled=true"]
-A purchase material options: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)","Anker","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)"]
-A purchase add row: ["BUTTON + Yeni material əlavə et… (tam forma — vahid, doza, PHI)\nTezliklə disabled=true"]

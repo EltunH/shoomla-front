@@ -1,8 +1,0 @@
-(lock wait 0 s)
-P1 tabbables before Kateqoriya: {"at":3,"before":["BUTTON|Bağla","SELECT|Bağ","INPUT|Tarix *","INPUT|Kateqoriya * — Reyestrdən","BUTTON|Təmizlə"]}
-P1 Shift+Tab list open: INPUT|Tarix * gateExpanded=false gateConnected=true
-P1 Shift+Tab list closed: INPUT|Tarix * gateExpanded=false gateConnected=true
-P2 option box / hit: {"bb":{"x":235,"y":549.625,"width":398,"height":35},"hit":"DIV role=option Elşən Quliyev"}
-P2 after real mouse pick: {"focus":"INPUT|Ödənişi tapşıran * gateExpanded=false gateConnected=true","log":["focusin INPUT|"]}
-P4 option box / hit: {"bb":{"x":235,"y":517,"width":398,"height":35},"hit":"DIV role=option Vasif Məmmədov"}
-P4 after real mouse pick: {"focus":"INPUT|İstəyən * — qəbul edən bağ gateExpanded=false gateConnected=true","log":["focusin INPUT|"]}

@@ -1,6 +1,0 @@
-hint: "Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 5 sətir. «İxrac et» faylı yükləyir."
-toasts: ["✓\nCSV yükləndi — Excel-də açılır\n×"]
-rows: 5
-lines: ["\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\"","\"05.09.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Syn Ali\";\"\";\"1\";\"təsdiq gözləyir\";\"Syn Yazan\";\"a;\"\"b\"\"\"","\"05.09.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Syn Vəli\";\"\";\"1\";\"təsdiq gözləyir\";\"Syn Yazan\";\"a;\"\"b\"\"\"","\"05.09.2026\";\"Quba Bağı\";\"Günəmuzd\";\"Syn briqada\";\"Qadın\";\"2.5\";\"təsdiq gözləyir\";\"Syn Yazan\";\"a;\"\"b\"\"\"","\"07.09.2026\";\"Quba Bağı\";\"Günəmuzd\";\"Syn boş say\";\"\";\"0\";\"qüvvədə\";\"Syn Yazan\";\"\"","\"23.09.2026\";\"Quba Bağı\";\"Aylıq işçi\";\"Bəxtiyar Vahabzadə\";\"\";\"1\";\"qüvvədə\";\"Elçin Şəfa\";\"\""]
-month input after emptying: "2026-11"
-hint after emptying: "Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 0 sətir. «İxrac et» faylı yükləyir."

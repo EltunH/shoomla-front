@@ -1,5 +1,0 @@
-(lock wait 0 s)
-reason maxlength / length: [null,255]
-toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
-DELETE answers: ["DELETE /v1/plantings/e2/losses/ls-e2-1?farmId=f1 {\"reason\":\"say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb say səhv yazılıb\"}"]
-dialog still open: true

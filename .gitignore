@@ -9,3 +9,6 @@ playwright-report
 .vite
 .claude/settings.local.json
 .playwright-mcp
+# Live-run / gate outputs: local evidence only, never committed (owner 2026-12-07).
+# Archive up to 2026-12-07: branch archive/parity-2026-12-07.
+scripts/parity/**/out/

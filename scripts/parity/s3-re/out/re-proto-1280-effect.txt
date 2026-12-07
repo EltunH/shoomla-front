@@ -1,7 +1,0 @@
-E1 audits: ["İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Maliyyə: görmür → baxır (yalnız oxu)","İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Sahə işləri: tam → baxır (yalnız oxu)","İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Texnika: görmür → tam"]
-E2 resad@ nav: ["Sahə işləri","Materiallar & Anbar","Maliyyə","Suvarma & Göllər","Texnika","Çıxış"]
-E2b landing view: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport"]
-E3 Sahə işləri read-only lines: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
-E3b write buttons visible: []
-E4 Maliyyə opens: ["Maliyyə","Yerli / İxrac satış və məhsul gəliri","İxrac","Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
-E5 Materiallar money («gizli» count): 0

@@ -1,6 +1,0 @@
-NAV sub-nav: ["TƏRƏFLƏR|text 53,497 59x12|box 45,489 178x22|10px/700|rgb(148, 163, 184)|rgba(0, 0, 0, 0)|8px 8px 2px|uppercase","Müştərilər|text 55,519 63x15|box 45,512 178x29|12.5px/700|rgb(21, 128, 61)|rgb(240, 253, 244)|7px 10px|none","Təchizatçılar|text 55,549 77x15|box 45,542 178x29|12.5px/500|rgb(71, 85, 105)|rgba(0, 0, 0, 0)|7px 10px|none","Torpaq sahibləri|text 55,579 97x15|box 45,572 178x29|12.5px/500|rgb(71, 85, 105)|rgba(0, 0, 0, 0)|7px 10px|none","KATALOQ|text 53,610 52x12|box 45,602 178x22|10px/700|rgb(148, 163, 184)|rgba(0, 0, 0, 0)|8px 8px 2px|uppercase","Vahidlər|text 55,632 49x15|box 45,625 178x29|12.5px/500|rgb(71, 85, 105)|rgba(0, 0, 0, 0)|7px 10px|none"]
-NAV units active item: {"x":45,"y":625,"w":178,"h":29,"fontSize":"12.5px","fontWeight":"700","color":"rgb(21, 128, 61)","backgroundColor":"rgb(240, 253, 244)","padding":"7px 10px","borderRadius":"8px"}
-NAV role muhasib@shoomla.az Reyestr: true
-NAV role baxis@shoomla.az Reyestr: true
-NAV role operator@shoomla.az Reyestr: false
-NAV role aqronom@shoomla.az Reyestr: false

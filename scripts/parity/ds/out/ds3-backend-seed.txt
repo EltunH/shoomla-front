@@ -1,8 +1,0 @@
-farm: "014d4396-037e-499c-b91e-5e6270d42d20"
-summary before: {"status":200,"data":{"cash":376550,"cashByFarm":[{"farmId":"014d4396-037e-499c-b91e-5e6270d42d20","balance":376550}],"receivable":{"total":0,"parties":0,"ofWhichNisye":0,"employeeAdvances":0},"payable":{"total":0,"parties":0,"employees":0,"wages":0},"expected":376550,"year":2026,"income":0,"expense":123450,"profit":-123450,"capexAllYears":0}}
-categories: {"EXPENSE":"Fuel","CAPEX":"Buildings (store, fence…)"}
-staff, person, party: {"employeeId":"bc6b47a0-9787-4936-921d-5e4303cc391c","person":"a45b24cb-32e5-4061-a177-03a762e79ac6","party":201,"partyId":"759199a1-bf01-4154-a3d2-582f96be308d"}
-EXPENSE OWED: {"status":201,"error":null}
-CAPEX PAID: {"status":201,"error":null}
-balances/summary: {"status":422,"error":"VALIDATION"}
-summary after: {"status":200,"data":{"cash":331550,"cashByFarm":[{"farmId":"014d4396-037e-499c-b91e-5e6270d42d20","balance":331550}],"receivable":{"total":0,"parties":0,"ofWhichNisye":0,"employeeAdvances":0},"payable":{"total":80000,"parties":80000,"employees":0,"wages":0},"expected":251550,"year":2026,"income":0,"expense":203450,"profit":-203450,"capexAllYears":45000}}

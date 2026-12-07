@@ -1,7 +1,0 @@
-farm: "Quba Bağı"
-H1 header buttons: ["İmport 925,100 93x34 title=CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac 1028,100 83x34 title=Bu tabın hesabatını CSV kimi çıxar","Yeni iş qeydi 1121,100 129x34 title="]
-H2 stored before: {"n":56,"imp":0}
-P1 mapping: ["Tarix * = Sütun 1 — Tarix","İş növü * = Sütun 2 — İş növü","Kvartal = Sütun 3 — Kvartal","Briqada/kateqoriya = Sütun 4 — Briqada/kateqori","İşçi sayı = Sütun 5 — İşçi sayı","Fakt (kəmiyyət) = Sütun 6 — Fakt (kəmiyyət)","Qeyd = Sütun 7 — Qeyd","options: — yoxdur | Sütun 1 — Tarix | Sütun 2 — İş növü | Sütun 3 — Kvartal | Sütun 4 — Briqada/kateqori | Sütun 5 — İşçi sayı | Sütun 6 — Fakt (kəmiyyət) | Sütun 7 — Qeyd"]
-P2 preview: {"counts":"1 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 1 xəta","rows":["2 YENİ 20.08.2026 · Ot biçini · Alma bağı · 2-ci kvartal · Daimi briqada · 3 · 12 · qeyd","3 XƏTA 20.08.2026 · Budama · x · y — «İşçi sayı» rəqəm deyil"],"shown":2}
-P3 english comma mapping: ["Tarix * = Sütun 1 — Date","İş növü * = Sütun 2 — Task","Kvartal = Sütun 3 — Block","Briqada/kateqoriya = — yoxdur","İşçi sayı = Sütun 4 — Count","Fakt (kəmiyyət) = Sütun 5 — Qty","Qeyd = — yoxdur","options: — yoxdur | Sütun 1 — Date | Sütun 2 — Task | Sütun 3 — Block | Sütun 4 — Count | Sütun 5 — Qty"]
-P3 preview: {"counts":"1 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 0 xəta","rows":["2 YENİ 2026-08-20 · Budama · Alma bağı · 1-ci kvartal · 2 · 3"],"shown":1}

@@ -1,3 +1,0 @@
-(lock wait 0 s)
-G-4 hover row 2: ["GS-031 · QA-S Alıcı Topd rgba(0, 0, 0, 0)","GS-027 · Bakı Marketləri rgba(0, 0, 0, 0)","GS-009 · Bakı Marketləri rgb(248, 250, 252)","GS-005 · Bakı Marketləri rgba(0, 0, 0, 0)","Bakı Marketləri ASC Müşt rgba(0, 0, 0, 0)"]
-G-4 pointer resting on row 2, text «bak»: ["GS-031 · QA-S Alıcı Topd rgba(0, 0, 0, 0)","GS-027 · Bakı Marketləri rgba(0, 0, 0, 0)","GS-009 · Bakı Marketləri rgb(248, 250, 252)","GS-005 · Bakı Marketləri rgba(0, 0, 0, 0)","Bakı Marketləri ASC Müşt rgba(0, 0, 0, 0)"]

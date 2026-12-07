@@ -1,7 +1,0 @@
-proto 1024:
-grid y 190 h 94 cols 136px 136px 136px 136px 136px mb 14px
-  266,190 136x94 | Bağ h14 / 1 h24
-  414,190 136x94 | Kvartal h14 / 38 h24
-  562,190 136x94 | Ümumi sahə h28 / 156,3 ha h24
-  710,190 136x94 | Ümumi ağac h28 / 74 640 h24
-  858,190 136x94 | Mülkiyyət / İcarə h14 / Mülkiyyət 83% · İcarə 17% h28

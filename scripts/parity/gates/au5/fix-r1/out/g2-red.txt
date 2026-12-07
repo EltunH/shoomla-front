@@ -1,3 +1,0 @@
-     × B-1: under 2 trimmed characters the backend answers no hit (vault 3.16-cross-cutting.md:77) 38ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  1 failed | 32 skipped (33)

@@ -1,3 +1,0 @@
-scope f2: {"url":"/orchards/f2k4","label":"Blok","value":"Kəsiklər 60 + 40 m · qruplar üzrə 2 / 1 blok","chips":["10 cərgə × 100 m · 2 blok","10 cərgə × 60 m · 1 blok"],"heading":"Bağlar & Torpaq","scopeButton":""}
-scope all: {"url":"/orchards/f2k4","label":null,"value":null,"chips":[],"heading":"Bağlar & Torpaq","scopeButton":""}
-scope f1: {"url":"/orchards/f2k4","label":null,"value":null,"chips":[],"heading":"Bağlar & Torpaq","scopeButton":""}

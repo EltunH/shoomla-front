@@ -1,6 +1,0 @@
-P Fuji → #7c3aed: {"toast":["✓","Yadda saxlanıldı","×"],"ring":"Fuji ¦ Alma ¦ Payız ¦ 7-9 ¦ PAL[#7c3aed] ¦ SW-on ¦ ED"}
-P Fuji same colour again: {"toast":["✓","Yadda saxlanıldı","×"],"ring":"Fuji ¦ Alma ¦ Payız ¦ 7-9 ¦ PAL[#7c3aed] ¦ SW-on ¦ ED"}
-P Golden Delicious → #ef4444: {"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"ring":"Golden Delicious ¦ Alma ¦ Payız ¦ 6-8 ¦ PAL[#ef4444] ¦ SW-on ¦ ED"}
-P Gala double click: {"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"ring":"Gala ¦ Alma ¦ Yay sonu ¦ 4-6 ¦ PAL[#2563eb] ¦ SW-on ¦ ED"}
-P Şamaxı Golden Delicious ring (one colour per name): "Golden Delicious ¦ Alma ¦ Payız ¦ 6-8 ¦ PAL[#ef4444] ¦ SW-on ¦ ED"
-P Əkmələr colour squares after the pick: 0

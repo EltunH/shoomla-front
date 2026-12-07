@@ -1,3 +1,0 @@
-W Golden Delicious off (Quba): {"confirm":["«Golden Delicious» deaktiv edilsin?","Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.","Ləğv et","Deaktiv et"],"toast":["✓","Golden Delicious — deaktiv edildi","×"],"row":"[op 0.5] Golden Delicious ¦ Alma ¦ Payız ¦ 6-8 ¦ PAL[#16a34a] ¦ SW-off ¦ ED"}
-W Quba Məhsullar Alma: "Alma Meyvə kq / ton Gala, Rozblov "
-W Şamaxı Məhsullar Alma (no leak): "Alma Meyvə kq / ton Golden "

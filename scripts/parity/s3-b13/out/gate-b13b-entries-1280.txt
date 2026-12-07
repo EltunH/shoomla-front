@@ -1,3 +1,0 @@
-/plantings?parcel=f2k1: links 0 | Əkmələr & Mövsümlər | Çoxillik əkmələr və illik məhsul mövsümləri | Əkili sahə | 20,1 ha | 7 kvartal | Ağac | 41 868 | 8 sort
-/plantings?parcel=f1k1: links 0 | Əkmələr & Mövsümlər | Çoxillik əkmələr və illik məhsul mövsümləri | Əkili sahə | 20,1 ha | 7 kvartal | Ağac | 41 868 | 8 sort
-/plantings: links 0 | Əkmələr & Mövsümlər | Çoxillik əkmələr və illik məhsul mövsümləri | Əkili sahə | 20,1 ha | 7 kvartal | Ağac | 41 868 | 8 sort

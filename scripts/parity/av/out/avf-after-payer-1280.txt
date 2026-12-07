@@ -1,4 +1,0 @@
-(lock wait 0 s)
-PAYER renamed: emp-f1-2 Elçin Şəfa payOut=true
-PAYER value: Elçin Şəfa
-PAYER options: ["Quba Bağı","Şamaxı Bağı","— məhsul seç","Alma","Armud","Nar","Şaftalı","Nağd (kassadan)","Nisyə","Elşən Quliyev","Elçin Şəfa","Leyla Məmmədova"]

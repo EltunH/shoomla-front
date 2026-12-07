@@ -1,6 +1,0 @@
-GS-001 toasts: ["✓\nTarix yeniləndi: 05.10.2026\n×"]
-D-17 Gəlir row GS-001: ["Bakı Marketləri ASC GS-001 05.10.2026 Alma — Golden GS-001 · 05.10.2026 1 200 kq 0,80 ₼/kq Yerli ödənilib 960 ₼ "]
-SR-001 toasts: ["✓\nTarix yeniləndi: 06.10.2026\n×"]
-D-17 Sərmayə row SR-001: ["Quyu / su infrastrukturu SR-001 06.10.2026 — SR-001 ödənilib 3 500 ₼ "]
-MS-060 toasts: ["✓\nTarix yeniləndi: 07.10.2026\n×"]
-Maya explain openers: 3

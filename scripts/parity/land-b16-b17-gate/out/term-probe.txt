@@ -1,2 +1,0 @@
-["Cərgə 1","Sort hər blok üzrə · material bütöv cərgəyə","Ağac sayı","≈ 136","Cərgə uzunluğu","205 m","Blok sayı","2","BLOK BÖLGÜSÜ — hər seksiyanın sortları və ağac sayı","1-ci blok","110 m · ≈73 ağac","Mədrəsə","× 73","2-ci blok","95 m · ≈63 ağac","Mədrəsə"]
-"Şamaxı Bağı\n›\nÜzüm bağı\n›\n1-ci parsel\n›\nCərgə 1"

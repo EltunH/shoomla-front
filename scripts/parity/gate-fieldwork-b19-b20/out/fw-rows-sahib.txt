@@ -1,8 +1,0 @@
-"Sİ-010";"25.10.2026";"Quba Bağı";"Alma bağı · 3-cü kvartal";"Budama";"5 cərgə";"5 cərgə";"tamamlandı";"Həmyəlidən gələnlər 3 nəfər, Göylərdən 2 nəfər"
-"Sİ-009";"25.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"Budama";"5 cərgə";"5 cərgə";"tamamlandı";"Həmyəlidən gələnlər 3 nəfər, Göylərdən 2 nəfər"
-"Sİ-032";"23.10.2026";"Quba Bağı";"Alma bağı · 2-ci kvartal";"Scouting";"Alma güvəsi tələləri";"Tələlərdə 3 kəpənək, hədd altı";"tamamlandı";""
-"Sİ-008";"22.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"İplə bağlama";"2 cərgə";"420 metr";"tamamlandı";"Elşən Quliyev, Rauf Hüseynov"
-"Sİ-019";"21.10.2026";"Quba Bağı";"Alma bağı · 3-cü kvartal";"Dərmanlama";"Topaz, bütün kvartal";"29 cərgə";"tamamlandı";"Alətli işçi 2 nəfər"
-"Sİ-007";"20.10.2026";"Quba Bağı";"Alma bağı · 1-ci kvartal";"Məhsul yığımı";"4 t";"4 t (Golden 3 t, Fuji 1 t)";"tamamlandı";"Həmyəlidən gələnlər 8 nəfər"
-"Sİ-017";"18.10.2026";"Quba Bağı";"Alma bağı · 2-ci kvartal";"Suvarma";"Damcı suvarma";"60 cərgə";"tamamlandı";"Qonaqkənddən 2 nəfər"
-"Sİ-006";"15.10.2026";"Quba Bağı";"Alma bağı · 2-ci kvartal";"Suvarma";"A blok";"Ləğv: Yağış yağdı, iş təxirə salındı";"ləğv";"Qonaqkənddən 2 nəfər"

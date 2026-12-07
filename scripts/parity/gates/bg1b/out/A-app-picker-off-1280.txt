@@ -1,5 +1,0 @@
-O off toast: ["✓","Rauf Hüseynov — deaktiv edildi","×"]
-O row: "Rauf Hüseynov\tBağban · Kişi · Quba Bağı\t800 ₼/ay\t1-5\t\nİşdən çıxıb · 01.12.2026\n\tİcazə yoxdur\t"
-O Məsrəf «Tapşırıq verən» options: ["Elşən Quliyev","Elnur Məmmədov","Kamran Əliyev"]
-O salary dialog has Rauf: true
-O salary dialog «Tapşırıq verən» options: ["Elşən Quliyev","Elnur Məmmədov","Kamran Əliyev"]

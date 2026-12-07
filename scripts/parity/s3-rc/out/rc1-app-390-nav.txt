@@ -1,6 +1,0 @@
-NAV select: {"opts":["customers=Müştərilər","suppliers=Təchizatçılar","landowners=Torpaq sahibləri","units=Vahidlər"],"box":{"x":62,"y":189,"w":314,"h":44,"fontSize":"14px","fontWeight":"600","color":"rgb(15, 23, 42)","borderTopColor":"rgb(226, 232, 240)","borderRadius":"10px","padding":"0px 12px","minHeight":"44px"},"label":{"x":14,"y":204,"w":38,"h":15,"fontSize":"12.5px","fontWeight":"600","color":"rgb(100, 116, 139)"},"row":{"x":14,"y":189,"w":362,"h":44,"gap":"10px","marginBottom":"14px"}}
-NAV select after units: {"value":"units","head":["Vahidlər","Reyestr · 11 qeyd"],"url":"http://localhost:5173/registry/units"}
-NAV role muhasib@shoomla.az Reyestr: true
-NAV role baxis@shoomla.az Reyestr: true
-NAV role operator@shoomla.az Reyestr: false
-NAV role aqronom@shoomla.az Reyestr: false

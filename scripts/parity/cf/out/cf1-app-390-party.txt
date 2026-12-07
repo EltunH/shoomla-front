@@ -1,3 +1,0 @@
-(lock wait 0 s)
-PARTY page buttons: ["Menyunu aç","Quba Bağı","EN","İmport","İxrac","Yeni müştəri","Aaf Meyvə MMC\nHüquqi · +994 12","Aaf Meyvə MMC — aktivlik","Redaktə","Araz Market ASC\n012 345 67 89 ","Araz Market ASC — aktivlik","Redaktə","Bakı Marketləri ASC\nHüquqi · +","Bakı Marketləri ASC — aktivlik","Redaktə","Fermer Kooperativi\nHüquqi · +9","Fermer Kooperativi — aktivlik","Redaktə"]
-PARTY FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.

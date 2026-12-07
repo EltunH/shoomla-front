@@ -1,3 +1,0 @@
-(lock wait 0 s)
-qaBaxis FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
-qaMuhasib FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."

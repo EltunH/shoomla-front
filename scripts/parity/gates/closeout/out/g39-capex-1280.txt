@@ -1,3 +1,0 @@
-after quick add «Quyu / su infrastrukturu.»: {"value":"","note":["Oxşar ad var: «Quyu / su infrastrukturu»\nMövcudu seç\nYenisini yaz"],"buttons":2,"writes":[]}
-after hand pick «Texnika …»: {"value":"Texnika (traktor, çiləyici…)","note":[],"buttons":0,"writes":[]}
-overflow: 0

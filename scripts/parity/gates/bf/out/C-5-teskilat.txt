@@ -1,4 +1,0 @@
-(lock wait 24 s)
-farms: ["f4","f5"]
-farm f4: {"parcels":38,"parcelsWithEmptyRows":38,"sample":["f4k1:4","f4k2:20","f4k3:14","f4k4:20","f4k5:20","f4k6:20","f4k7:20","f4k8:20","f4k9:20","f4k10:20","f4k11:20","f4k12:20"],"feedRowsUnplanted":[],"feedLeases":[],"feedCount":2}
-farm f5: {"parcels":44,"parcelsWithEmptyRows":44,"sample":["f5k1:20","f5k2:20","f5k3:20","f5k4:20","f5k5:20","f5k6:20","f5k7:20","f5k8:20","f5k9:20","f5k10:20","f5k11:20","f5k12:20"],"feedRowsUnplanted":[],"feedLeases":[],"feedCount":0}

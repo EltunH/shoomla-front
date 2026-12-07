@@ -1,5 +1,0 @@
-Quba @1280 headers: ["KATEQORİYA","ÖDƏNİŞ TİPİ","KİŞİ","QADIN","ÖDƏNİŞ QRAFİKİ","STATUS","ƏMƏLİYYATLAR"]
-all headers: ["KATEQORİYA","BAĞ","ÖDƏNİŞ TİPİ","KİŞİ","QADIN","ÖDƏNİŞ QRAFİKİ","STATUS"]
-all rows: ["Həmyəlidən gələnlər | Quba Bağı | Günəmuzd","Qonaqkənddən | Quba Bağı | Günəmuzd","Göylərdən | Quba Bağı | Günəmuzd","Alətli işçi | Quba Bağı | Günəmuzd","Yığım fəhləsi | Quba Bağı | Günəmuzd","Həmyəlidən gələnlər | Şamaxı Bağı | Günəmuzd","Qonaqkənddən | Şamaxı Bağı | Günəmuzd","Göylərdən | Şamaxı Bağı | Günəmuzd","Alətli işçi | Şamaxı Bağı | Günəmuzd"]
-detail of the second «Həmyəlidən gələnlər»: ["Həmyəlidən gələnlər","Bağ","Şamaxı Bağı","Ödəniş tipi","Günəmuzd","Qiymət — kişi","25 ₼/gün","Qiymət — qadın"]
-no side scroll: true

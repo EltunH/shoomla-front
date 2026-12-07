@@ -1,5 +1,0 @@
-P spaces: Təmizlə shown: 0
-P spaces: rows: 4
-P «Bakı»: Təmizlə: ["rgb(71, 85, 105)","12px","600",72,31]
-P after Təmizlə: {"value":"","rows":4}
-P sub-nav: ["TƏRƏFLƏR|700|rgb(148, 163, 184)","Müştərilər|700|rgb(21, 128, 61)","Təchizatçılar|500|rgb(71, 85, 105)","Torpaq sahibləri|500|rgb(71, 85, 105)","KATALOQ|700|rgb(148, 163, 184)","Vahidlər|500|rgb(71, 85, 105)"]

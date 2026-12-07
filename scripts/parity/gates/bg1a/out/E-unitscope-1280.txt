@@ -1,6 +1,0 @@
-units «Yeni vahid» buttons: 1
-units switches: 6
-HTTP: "403 POST http://localhost:3000/v1/units"
-toasts: ["!\nBu əməliyyat üçün icazəniz yoxdur.\n×"]
-dialog open: 1
-task form unit options: ["əd","metr","kq","L","cərgə","ha","t","₼","dəst","müşahidə","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt"]

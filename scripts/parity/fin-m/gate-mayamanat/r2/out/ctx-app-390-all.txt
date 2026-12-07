@@ -1,3 +1,0 @@
-fruit card closed: ["Bağ üzrə meyvə mayası — sortlar üçün meyvəyə klikləyin","MEYVƏ / SORT","YIĞIM","SEZON XƏRCİ","MAYA","SATIŞ","MARJA","Alma","Quba Bağı · 2 sort · 1 sort ortadan ±20%-dən çox fərqlənir","4·500·kq","1·389·₼","0,3086·₼/kq","0,77·₼/kq","+0,4614·₼/kq"]
-fruit card first opened: ["Bağ üzrə meyvə mayası — sortlar üçün meyvəyə klikləyin","MEYVƏ / SORT","YIĞIM","SEZON XƏRCİ","MAYA","SATIŞ","MARJA","Alma","Quba Bağı · 2 sort · 1 sort ortadan ±20%-dən çox fərqlənir","4·500·kq","1·389·₼","0,3086·₼/kq","0,77·₼/kq","+0,4614·₼/kq","Golden","3·500·kq","1·153·₼","0,3295·₼/kq","0,77·₼/kq satış","+0,4405·₼/kq marja","Fuji","MINUS24% ortadan","1·000·kq","236·₼","0,2356·₼/kq","— satış yoxdur"]
-unallocated notes: []

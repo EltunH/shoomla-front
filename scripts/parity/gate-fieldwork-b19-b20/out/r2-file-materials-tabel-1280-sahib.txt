@@ -1,8 +1,0 @@
-İxrac buttons: 1
-hint: "Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir."
-İxrac et disabled: false
-file: {"name":"agri-davamiyyet-tabeli-2026-11-15.csv","rows":8,"head":"\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\""}
-toasts: []
-requests: ["200 /exports/preview?type=anbar&farmId=f1","200 /exports/preview?type=tabel&farmId=f1","200 /exports?type=tabel&farmId=f1"]
-drawer open: false
-errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

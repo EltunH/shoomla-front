@@ -1,9 +1,0 @@
-(lock wait 0 s)
-R «Məftil | Sahədə işlək · 8 400 metr · Alma · 1-ci kvartal»: [{"label":"Məftil | 8 400 metr","group":"Sahədə işlək","detail":"Məftil 1 yer 8 400 metr"}]
-R «Parsinka (stolba) | Yararsız · 35 ədəd · Yolda qırıldı»: [{"label":"Parsinka (stolba) | 35 əd","group":"Yararsız","detail":"Parsinka (stolba) 1 yer 35 əd"}]
-R «Parsinka (stolba) | Anbarda · 1 465 ədəd · Quba Bağı anbarı»: [{"label":"Parsinka (stolba) | 1 465 əd","group":"Anbarda","detail":"Parsinka (stolba) 1 yer Transfer Sayım 1 465 əd"}]
-R all «Ting» rows: ["Alma tingi (M9) Anbarda · 200 ədəd · Quba Bağı anbarı","Sİ-032 · Scouting Alma bağı · 2-ci kvartal · 23.10.2026 · tamamlandı","MA-007 · Alma tingi (M9) — anbar alışı Sərmayə · 600 ₼"]
-R all «Bordo» rows: ["Bordo qarışığı Anbarda · 25 kq · Quba Bağı anbarı"]
-R all «Bordo qarışığı | Anbarda · 25 kq · Quba Bağı anbarı»: [{"label":"Bordo qarışığı | Quba Bağı | 25 kq","group":"Anbarda","detail":"Bordo qarışığı Quba Bağı 1 yer 25 kq"}]
-F Gəlir lines before: ["GS-006 · 20.07.2026","GS-007","GS-007 · 08.10.2026","GS-005","GS-005 · 02.10.2026","GS-002","GS-002 · 25.09.2026","GS-001","GS-001 · 20.09.2026","GS-004","GS-004 · 10.08.2026"]
-F Gəlir lines «Aaf»: ["GS-006 · 20.07.2026","GS-002","GS-002 · 25.09.2026"]

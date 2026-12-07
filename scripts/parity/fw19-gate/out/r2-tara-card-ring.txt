@@ -1,2 +1,0 @@
-touch 390 tap open 1: active dialog | focus-visible false | outline none 3px | box-shadow none
-touch 390 tap open 2: active dialog | focus-visible false | outline none 3px | box-shadow none

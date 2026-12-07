@@ -1,2 +1,0 @@
-F view: {"head":["Sortlar","Reyestr · 23 qeyd"],"th":[],"rows":[],"cards":["25,402 340x112|1|Golden Delicious | Alma · Payız · 6-8 | Aktiv | Redaktə","25,522 340x112|1|Fuji | Alma · Payız · 7-9 | Aktiv | Redaktə","25,642 340x112|1|Gala | Alma · Yay sonu · 4-6 | Aktiv | Redaktə"]}
-F header +: {"open":false,"toast":["!\n«Bütün bağlar» — yalnız baxış. Kataloqa əlavə etmək üçün yuxarıdan bağ seçin (hər bağın öz kataloqu var).\n×"]}

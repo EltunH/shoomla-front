@@ -1,3 +1,0 @@
-P0 open items before (2026-10-31): []
-P1 stored: [{"id":"pmi1794938448174-0","name":"Anker","unit":"ədəd","qty":3.5,"qty0":3.5,"state":"anbarda","farm":"f1","loc":"Quba Bağı anbarı","price":"—","buy":null,"imp":1,"note":"gate"}]
-P2 open items after (2026-10-31): ["Bağlanan dövrdə açıq işlər: 1 qiymətsiz material partiyası (Toplu qiymət ver). Kilid qoyulsa, bunlar o dövrdə dəyişdirilə bilməyəcək."]

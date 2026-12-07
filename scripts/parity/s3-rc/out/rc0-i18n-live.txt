@@ -1,9 +1,0 @@
-row1 start az: submit: "Daxil ol"
-row1 html lang: "az"
-row1 locale chunks fetched: ["az"]
-row2 after toggle: submit: "Sign in"
-row2 locale chunks fetched: ["az","en"]
-row3 offline, after toggle: submit: "Daxil ol"
-row3 html lang: "az"
-row3 stored: null
-row4a stored en: submit: "Sign in"

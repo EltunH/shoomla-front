@@ -1,3 +1,0 @@
-N busy during: "gone"
-N double click FAILED: "Error: page.waitForTimeout: Page crashed"
-A all farms FAILED: "Error: locator.click: Target crashed "

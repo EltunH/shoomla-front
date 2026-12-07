@@ -1,6 +1,0 @@
-list filtr: «Filtr» 1017,98 76x34 disabled=true bg rgb(255, 255, 255) col rgb(148, 163, 184) bd rgb(226, 232, 240) r 9px pad 8px 14px font 13px/600 op 1 cur not-allowed | wrap «Filtr | Tezliklə» 76x34 title=Tezliklə
-list header texts: Bağlar & Torpaq / Bağlar, kvartallar və onların sahəsi / Filtr / Tezliklə / Kvartal əlavə et / TERMİNOLOGİYA / Kvartal / Tezliklə / Seksiya / Tezliklə
-after click: panel?: false
-detail url: /orchards/f1k1
-detail filtr: «Filtr» 1017,98 76x34 disabled=true bg rgb(255, 255, 255) col rgb(148, 163, 184) bd rgb(226, 232, 240) r 9px pad 8px 14px font 13px/600 op 1 cur not-allowed | wrap «Filtr | Tezliklə» 76x34 title=Tezliklə
-detail rows card: 3,9 ha · tutum 5 880 ağac · 84 cərgə / Cərgə 2,2 m · ağac 3 m / Cərgələr / Cərgə 1 · başlanğıc: Kənd tərəfi / Cərgə üzrə sort bölgüsü Əkmələr modulu ilə gələcək. / Cərgə 1–84

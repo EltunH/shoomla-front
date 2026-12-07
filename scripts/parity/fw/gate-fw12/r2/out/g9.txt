@@ -1,1 +1,0 @@
-G9 preview dayOver / save: {"dayOver":{"categoryName":"Həmyəlidən gələnlər","used":2,"need":2,"sum":4,"came":3},"save":{"error":"Attendance gate","rule":"N2","details":{"kind":"OVER","categoryName":"Göylərdən","need":2,"came":1,"day":"2026-11-08"}}}

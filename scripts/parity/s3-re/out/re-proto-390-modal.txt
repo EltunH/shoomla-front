@@ -1,6 +1,0 @@
-M1 Operator column cells: ["İdarə paneli=·","Bağlar & Torpaq=·","Əkmələr & Mövsümlər=·","Sahə işləri=✓","Materiallar & Anbar=◐","Maliyyə=·","Aqronomluq=·","Suvarma & Göllər=✓","Texnika=·","Reyestr=·","Xəbərdarlıqlar=·","Audit jurnalı=·"]
-M2 Operator modal frame: {"z":"80","box":"20,99 350x703","title":"Rol icazələri — Operator (briqadir)","note":"Seçim dərhal yadda saxlanır və auditə düşür. Baxır = yalnız oxu (yazı-blok tətbiqi mərhələlidir), Tam = əlavə/redaktə daxil.","tail":["Görmür","Baxır","Tam"]}
-M3 Operator modal levels: ["İdarə paneli=Görmür","Bağlar & Torpaq=Görmür","Əkmələr & Mövsümlər=Görmür","Sahə işləri=Tam","Materiallar & Anbar=Baxır","Maliyyə=Görmür","Aqronomluq=Görmür","Suvarma & Göllər=Tam","Texnika=Görmür","Reyestr=Görmür","Xəbərdarlıqlar=Görmür","Audit jurnalı=Görmür"]
-M4 focus on open: "BODY Quba Bağı\nEN\n25\nEŞ\nS"
-M5 double click Texnika Baxır: {"audits":1,"audit":"İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Texnika: görmür → baxır (yalnız oxu)","seg":["Görmür rgb(255, 255, 255)","Baxır rgb(217, 119, 6)","Tam rgb(255, 255, 255)"]}
-M6 matrix after close: "◐ «Operator (briqadir) · Texnika: baxır (yalnız oxu)»"

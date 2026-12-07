@@ -1,9 +1,0 @@
-P1 İcarə: {"wizardOpen":true,"tenure":"İcarə","red":[]}
-P2 fee -5 value: "-5"
-P2 fee -5: {"wizardOpen":true,"tenure":"İcarə","red":[]}
-P2 fee 0 value: "0"
-P2 fee 0: {"wizardOpen":true,"tenure":"İcarə","red":[]}
-P3 start after end: {"wizardOpen":true,"tenure":"İcarə","red":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}
-P3 «Növbəti» disabled: false
-P4 after Escape: {"wizardOpen":true,"tenure":"İcarə","red":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}
-P5 after outside click: {"wizardOpen":true,"tenure":"İcarə","red":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}

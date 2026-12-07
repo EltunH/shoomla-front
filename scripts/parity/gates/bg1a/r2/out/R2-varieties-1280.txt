@@ -1,9 +1,0 @@
-V Fuji on Armud (Quba): {"toasts":["Yadda saxlanıldı"],"writes":["sahib@shoomla.az POST /v1/varieties {\"farmId\":\"f1\",\"productId\":\"prd-f1-armud\",\"name\":\"Fuji\",\"ripening\":null,\"storageMonthsMin\":null,\"storageMonthsMax\":null,\"clientUuid\":\"28c89d28-e7b3-478f-9541-b2c374"],"rows":["Fuji Alma Payız 7-9","Fuji Armud — —"]}
-V Bütün bağlar: {"subtitle":"Reyestr · 12 qeyd","fuji":["Fuji Alma Payız 7-9 aktiv","Fuji Armud — — aktiv"],"n":12,"rows":["Golden Delicious Alma Payız 6-8 aktiv","Fuji Alma Payız 7-9 aktiv","Gala Alma Yay sonu 4-6 aktiv","Mədrəsə Üzüm Payız — aktiv","Bayanşirə Üzüm Payız — deaktiv","Rozblov Alma Payız — aktiv","Cresthaven Şaftalı Yay sonu — aktiv","Redhaven Şaftalı Yay — aktiv","Elegant Lady Şaftalı Yay sonu — aktiv","Konfrans Armud Payız 4-6 aktiv","Gülöyşə Nar Payız 2-4 aktiv","Fuji Armud — — aktiv"]}
-V Bütün bağlar after Gala off in Quba: ["Gala Alma Yay sonu 4-6 deaktiv"]
-V products detail Alma (Bütün bağlar): ["Sortlar","3 sort: Golden, Fuji, Rozblov"]
-V products detail Armud (Bütün bağlar): ["Sortlar","2 sort: Konfrans, Fuji"]
-V overflow: 0
-V teskilat Bütün bağlar: {"subtitle":"Reyestr · 2 qeyd","chips":[],"rows":["Golden Delicious Alma Payız 6-8 aktiv","Fuji Alma Payız 7-9 aktiv"]}
-writes: ["sahib@shoomla.az POST /v1/varieties {\"farmId\":\"f1\",\"productId\":\"prd-f1-armud\",\"name\":\"Fuji\",\"ripening\":null,\"storageMonthsMin\":null,\"storageMonthsMax\":null,\"clientUuid\":\"28c89d28-e7b3-478f-9541-b2c374","sahib@shoomla.az PATCH /v1/varieties/var-f1-gala {\"farmId\":\"f1\",\"active\":false,\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}"]
-errors: []

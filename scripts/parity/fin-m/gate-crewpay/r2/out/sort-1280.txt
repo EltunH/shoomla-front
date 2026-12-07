@@ -1,2 +1,0 @@
-complete: {"status":200}
-Məsrəf row: ["Həmyəlidən gələnlər · MS-051","Alma bağı · Kvartal 2: 80 ₼ · qeyd: Avto — Sİ-012 Məhsul yığımı (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev"]

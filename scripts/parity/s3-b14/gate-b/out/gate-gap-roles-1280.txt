@@ -1,5 +1,0 @@
-proto crumb and next block: crumb y 380 h 16 mb 14px; next DIV y 414 mt 18px; gap 18
-proto qa-operator nav has «Bağlar & Torpaq»: 0
-app crumb and next block: crumb y 343 h 16 mb 18px; next DIV y 377; gap 18
-app operator@ path after /orchards: /field-work
-app operator@ links to /orchards: 0

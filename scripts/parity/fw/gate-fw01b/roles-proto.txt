@@ -1,4 +1,0 @@
-R qa-operator@qa.az: {"headerFarmButtons":["QA-SEZON"],"today":["Günlük davamiyyət — «bu gün gələnlər»","Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla","Davamiyyət yaz","Ay:"],"sheet":true,"dialogFarmOptions":[]}
-R qa-aqronom@qa.az: {"headerFarmButtons":["QA-SEZON"],"today":["Günlük davamiyyət — «bu gün gələnlər»","Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla","Davamiyyət yaz","Ay:"],"sheet":true,"dialogFarmOptions":[]}
-R qa-baxis@qa.az: {"headerFarmButtons":["QA-SEZON"],"today":["Günlük davamiyyət — «bu gün gələnlər»","Bu gün hələ yazılmayıb — «Davamiyyət yaz» ilə başla","Davamiyyət yaz","Ay:"],"sheet":true,"dialogFarmOptions":[]}
-R qa-muhasib@qa.az: "no «Sahə işləri» nav"

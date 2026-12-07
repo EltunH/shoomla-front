@@ -1,7 +1,0 @@
-N1 merged options before: ["Bütün kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Üzüm bağı · 1-ci parsel"]
-N2 drawer kvartal choices (Quba catalogue): ["Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]
-N3 picked (no journal line yet): null
-N4 drawer still open: false
-N5 merged after: {"opts":["Bütün kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Üzüm bağı · 1-ci parsel"],"first":["08.11.2026 Sİ-032 Budama Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 4 nəfər 100 ₼ 4×25 ₼ gate FW-01a r2 plan — gözləyi","27.10.2026 Sİ-012 Məhsul yığımı Alma bağı · 2-ci kvartal Golden Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~2 t, Golden — g"],"rows":28}
-N7 Quba after (filter kept): {"state":"skel 0 rows 26 empty false chip  kv «Bütün kvartallar» opts 5","opts":["Bütün kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]}
-N8 Quba cleared: "skel 0 rows 26 empty false chip  kv «Bütün kvartallar» opts 5"

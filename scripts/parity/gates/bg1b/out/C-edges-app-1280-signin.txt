@@ -1,9 +1,0 @@
-S Nigar switch: "false"
-S after logout url: "/login"
-S url: "/login"
-S alerts: []
-S page lines: ["Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın."]
-S box style: "rgb(185, 28, 28)|rgba(0, 0, 0, 0)|rgb(185, 28, 28)"
-S wrong password lines: ["E-poçt və ya parol yanlışdır."]
-S toasts: []
-S alive (no reload): true

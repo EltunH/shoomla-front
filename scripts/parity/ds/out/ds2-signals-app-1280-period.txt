@@ -1,5 +1,0 @@
-N Bu gün: {"chipFound":1,"norm":["chip Norma altı işlər — bu gün / yoxdur"]}
-N Son 30 gün: {"chipFound":1,"norm":["chip Norma altı işlər — son 30 gün / yoxdur"]}
-N Hamısı: {"chipFound":1,"norm":["card Norma altı işlər / 3 qeyd"]}
-N Son 7 gün: {"chipFound":1,"norm":["chip Norma altı işlər — son 7 gün / yoxdur"]}
-N reads: ["200 /v1/dashboard/signals?farmId=f1&belowNormDays=7","200 /v1/dashboard/signals?farmId=f1&belowNormDays=1","200 /v1/dashboard/signals?farmId=f1&belowNormDays=30","200 /v1/dashboard/signals?farmId=f1&belowNormDays=0","200 /v1/dashboard/signals?farmId=f1&belowNormDays=7"]

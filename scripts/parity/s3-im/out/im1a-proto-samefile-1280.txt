@@ -1,2 +1,0 @@
-S1 first pick: "Ad;Növ;Telefon\nFayl Alıcı Bir;Fiziki;050"
-S2 same file after an edit: "başqa mətn"

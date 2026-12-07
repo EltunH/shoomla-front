@@ -1,3 +1,0 @@
-registry nav: ["Müştərilər","","Reyestr · 0 qeyd","","İmport","İxrac","Yeni müştəri",""]
-products farm=f4: ["Alma|prd-f4-alma|25","Armud|prd-f4-armud|25","Gilas|prd-f4-gilas|20","Şaftalı|prd-f4-saftali|18","Qoz-fındıq|prd-f4-qoz|40","Albalı|prd-f4-albali|20"]
-varieties farm=f4: ["Golden|var-f4-golden|prd-f4-alma|true|#16a34a","Fuji|var-f4-fuji|prd-f4-alma|true|#f59e0b"]

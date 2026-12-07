@@ -1,8 +1,0 @@
-(lock wait 0 s)
-1280 url: ?tab=storage-lots
-1280 openers: 0
-1280 main: ["Hamısı","Açıq","Yekun","—","Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lotdan götürəndə maya satışa keçir. «Yekunlaşdır»dan sonra lota xərc yazılmır (yalnız Sahib).","Hələ saxlama lotu yoxdur. Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). «+ Yeni lot» ilə yaradın; xərclər Məsrəf formasında «Lota bağla» ilə yığılır; satış formasında «Lotdan götür» maya-nı satışa keçirir."]
-390 url: ?tab=storage-lots
-390 openers: 0
-390 main: ["Hamısı","Açıq","Yekun","—","Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lotdan götürəndə maya satışa keçir. «Yekunlaşdır»dan sonra lota xərc yazılmır (yalnız Sahib).","Hələ saxlama lotu yoxdur. Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). «+ Yeni lot» ilə yaradın; xərclər Məsrəf formasında «Lota bağla» ilə yığılır; satış formasında «Lotdan götür» maya-nı satışa keçirir."]
-requests: ["GET /v1/finance/storage-lots 404","GET /v1/finance/lots 200"]
