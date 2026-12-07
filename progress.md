@@ -61,9 +61,12 @@ filter only one-code words, sent as the code, BR-160 in both backend docs (`ccef
 shared shells: `dirty` / `busy` on Modal / Drawer, `DialogClose` footer cancel, discard ask «Yazdıqlarınız yadda
 saxlanmayıb. Bağlansın?» (`10da4633` budget, `2c1e8a7e`; inventory `docs/inventory/drafts/ob3-close-shared.md`;
 owner 2026-12-07: the ask and its red «Bəli, bağla» stay as built); owner's `AgronomyCard.tsx` token classes
-committed with the `gap- 1.75` typo fixed (`ad412055`). NEXT: (1) Super Admin backend prep: DOC2 Part O (backend
-needs of `sources/Super Admin.dc.html` against backend `src/modules/platform/`) and the owner's Super Admin questions
-in one file, so document 2 can be sent; (2) Q717 caller slices OB4 .. OB9 (guidance at the end of the OB3 report,
+committed with the `gap- 1.75` typo fixed (`ad412055`). Owner 2026-12-07: document 1 sent (backend works on it);
+document 2 goes WITHOUT Super Admin, Super Admin = document 3. NEXT: (1) DOC2 without Part O (scope lines say
+Super Admin → document 3), one end-to-end read by a fresh agent as a backend developer (Parts P, Q and BR-160 never
+read that way; last read `DOC2-review-2026-12-04.md`), fix every finding, tell the owner it is ready to send; then
+document 3 for Super Admin (`sources/Super Admin.dc.html` + `support.js` against backend `src/modules/platform/`)
+with the owner's questions in `docs/questions/sa.md`; (2) Q717 caller slices OB4 .. OB9 (guidance at the end of the OB3 report,
 copied in `task_plan.md` Phase OB and `ob3-close-shared.md`; slices in `ob-close-rule-research.md` §4), then one OB
 gate, push, wiki ingest. Owner to send backend document 1 (`docs/backend/FINAL-2026-12.md`, final since 2026-12-03);
 document 2 waits for Part O. `docs/process/PARITY_GATE.md` (owner) and `src/mocks/machinery.ts` (EOL only) stay
