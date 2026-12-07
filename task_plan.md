@@ -1208,8 +1208,10 @@ without asking; a prefilled form counts as dirty only after a change). Research:
   inventory `docs/inventory/drafts/ob3-close-shared.md`)
 - OB4 registry (Q717 a callers). Status: built 2026-12-07, group gate pending (`8d3ff4b2` budget, `be0df259`; inventory
   `docs/inventory/drafts/ob4-registry.md`)
-- OB5 .. OB9 Q717 a callers by feature (research §4 slices: machinery + irrigation; materials + agronomy + farm-scope;
-  finance A; finance B; field-work + plantings + land + exports + audit). Status: pending
+- OB5 machinery + irrigation (Q717 a callers). Status: built 2026-12-07, group gate pending (`1228bfd0` budget,
+  `dde03ecf`; inventory `docs/inventory/drafts/ob5-machinery-irrigation.md`)
+- OB6 .. OB9 Q717 a callers by feature (research §4 slices: materials + agronomy + farm-scope; finance A; finance B;
+  field-work + plantings + land + exports + audit). Status: pending
 - OB gate (one group gate), push, wiki ingest, `main` fast-forward. Status: pending. Push blocked until the owner's
   uncommitted `AgronomyCard.tsx` class change (fails `ag2AgronomyCards.test.tsx` T6 in the pre-push run) is committed
   with its test or set aside.
