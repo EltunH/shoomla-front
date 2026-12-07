@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, MILLI, toScaled } from '@/features/field-work';
 import { isApiError } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCreateFuelTankMutation, useUpdateFuelTankMutation } from '../api/useFuelMutations';
 import type { FuelTank, UpdateFuelTankBody } from '../fuelSchemas';
 
@@ -36,7 +37,7 @@ function litresOf(value: string): { milli: number | null; error?: 'negative' | '
  * «Yeni çən / depo» and «Çəni redaktə et — {ad}» (P:3781-3797, P:3958-3974, map Machinery Fuel Logic §5, §6). The
  * capacity is sent from 1 L (an empty or 0 capacity is «tutum yazılmayıb», the prototype's outcome); a negative litre
  * value is the field's message (the backend refuses it). The edit sends the changed keys only, an emptied one as null;
- * nothing changed closes without a request. Escape and an outside click keep it (owner Q691 a).
+ * nothing changed closes without a request. A changed form asks before it closes (owner Q717 a).
  */
 export function FuelTankDialog({ farmId, tank, defaultName = '', onClose }: Props) {
   const { t } = useTranslation();
@@ -54,6 +55,7 @@ export function FuelTankDialog({ farmId, tank, defaultName = '', onClose }: Prop
   );
   const [nameError, setNameError] = useState<string>();
   const [stale, setStale] = useState(false);
+  const dirty = useChanged(name.trim(), capacity.trim(), min.trim());
   const cap = litresOf(capacity);
   const low = litresOf(min);
   const trimmed = name.trim();
@@ -114,8 +116,9 @@ export function FuelTankDialog({ farmId, tank, defaultName = '', onClose }: Prop
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       variant="confirm"
       overlay="import"
       width="doneAsk"
@@ -136,9 +139,11 @@ export function FuelTankDialog({ farmId, tank, defaultName = '', onClose }: Prop
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('machinery.fuel.tankForm.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('machinery.fuel.tankForm.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!isValid}

@@ -10,7 +10,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useFuelCountMutation, useFuelCountPreviewQuery } from '../api/useFuelMutations';
 import type { CreateFuelCountBody, FuelCountPreviewBody, FuelTank } from '../fuelSchemas';
 import { litres } from './fuelNames';
@@ -108,8 +108,9 @@ export function FuelCountDialog({ farmId, farmName, tanks, onClose }: Props) {
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       variant="confirm"
       overlay="import"
       width="movement"
@@ -122,9 +123,11 @@ export function FuelCountDialog({ farmId, farmName, tanks, onClose }: Props) {
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('machinery.fuel.purchase.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('machinery.fuel.purchase.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!isComplete}

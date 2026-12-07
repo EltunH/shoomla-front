@@ -101,15 +101,15 @@ test('T2 B4-2: the save rule (2 trimmed characters, price > 0); a click on the g
   expect(posts).toEqual([]);
 });
 
-test('T3 B4-3, B4-4: Escape and an outside click keep it open; «İmtina» closes; the next open is fresh', async () => {
+test('T3 B4-3, B4-4: a typed form asks on Escape and «İmtina» (owner Q717 a); «Bəli, bağla» closes; the next open is fresh', async () => {
   const { user } = open();
   let dialog = await openAdd(user);
   await fill(user, dialog, /^Ad/, 'Köhnə');
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: 'Yeni özügedən texnika' })).toBeVisible();
-  fireEvent.pointerDown(document.body);
-  expect(screen.getByRole('dialog', { name: 'Yeni özügedən texnika' })).toBeVisible();
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+  expect(await screen.findByRole('dialog', { name: 'Yeni özügedən texnika' })).toBeVisible();
   await user.click(within(dialog).getByRole('button', { name: 'İmtina' }));
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   dialog = await openAdd(user);
   expect(field(dialog, /^Ad/)).toHaveValue('');

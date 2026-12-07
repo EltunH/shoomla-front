@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import { useDeleteFuelTankMutation } from '../api/useFuelMutations';
 import type { FuelTank } from '../fuelSchemas';
 
@@ -17,7 +17,7 @@ const isTankUsed = (error: unknown) => isApiError(error) && error.rule === '3.12
 
 /**
  * ««{ad}» silinsin?» (P:3911-3922, P:11407-11411, map Machinery Fuel Logic §7): a tank without movements, with the reason
- * the backend requires (owner Q547 a, TX-Q3). Escape and an outside click keep it.
+ * the backend requires (owner Q547 a, TX-Q3). A typed reason asks before it closes (owner Q717 a).
  */
 export function FuelTankDeleteDialog({ tank, onClose }: { tank: FuelTank; onClose: () => void }) {
   const { t } = useTranslation();
@@ -50,8 +50,9 @@ export function FuelTankDeleteDialog({ tank, onClose }: { tank: FuelTank; onClos
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={trimmed !== ''}
+      busy={inFlight.pending}
       variant="confirm"
       overlay="import"
       width="doneAsk"
@@ -63,9 +64,11 @@ export function FuelTankDeleteDialog({ tank, onClose }: { tank: FuelTank; onClos
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('machinery.fuel.tankForm.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('machinery.fuel.tankForm.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             variant="danger"
             size="lg"

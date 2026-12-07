@@ -440,12 +440,13 @@ describe('IR1 «Suvarma yaz» dialog (B-13 .. B-27)', () => {
     expect(posts).toHaveLength(1);
   });
 
-  test('B-25, B-26: Escape keeps the dialog; «Bağla» closes it without a request', async () => {
+  test('B-25, B-26: Escape closes the clean dialog (owner Q717 a); «Bağla» closes it without a request', async () => {
     const posts = recordRequests('POST', /\/irrigation\/logs$/);
     const app = await openJournal();
-    const dialog = await openLog(app);
+    await openLog(app);
     await app.user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: 'Suvarma yaz' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Suvarma yaz' })).toBeNull());
+    const dialog = await openLog(app);
     await app.user.click(within(dialog).getByRole('button', { name: 'Bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Suvarma yaz' })).toBeNull());
     expect(posts).toHaveLength(0);
@@ -496,8 +497,12 @@ describe('IR1 «Suvarma qeydini ləğv et» (B-28 .. B-30)', () => {
     expect(confirm).toBeDisabled();
     await app.user.type(reason, 'ab');
     expect(confirm).toBeDisabled();
+    // A typed reason asks before closing (owner Q717 a); «Formaya qayıt» keeps it.
     await app.user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: 'Suvarma qeydini ləğv et' })).toBeInTheDocument();
+    await app.user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Suvarma qeydini ləğv et' }),
+    ).toBeInTheDocument();
     await app.user.clear(reason);
     await app.user.type(reason, '  sınaq  ');
     expect(confirm).toBeEnabled();

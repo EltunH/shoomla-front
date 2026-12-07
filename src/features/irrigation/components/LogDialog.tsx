@@ -4,8 +4,9 @@ import { todayIso } from '@/features/plantings';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useCreateLogMutation, useSameDayQuery, type CreateLogBody } from '../api/irrigationApi';
 import { hoursMilliOf, hoursText } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
@@ -17,7 +18,7 @@ const NOTE_MAX = 500;
 /**
  * «Suvarma yaz» (P:2430-2444, P:10391-10404): kvartal, day (today; never later), hours, an optional lake of the farm, the
  * responsible person (me by default) and a note. The first failing rule shows after a try; the same-day facts of the
- * kvartal warn but never block. Escape and an outside click keep it open (no overlay handler). From a schedule's
+ * kvartal warn but never block. A changed form asks before it closes (owner Q717 a). From a schedule's
  * «Suvarıldı» (`fixed`, P:10356) the kvartal is fixed (its name, no select) and the hours are the schedule's.
  */
 export function LogDialog({
@@ -44,6 +45,7 @@ export function LogDialog({
   const [personId, setPersonId] = useState(lookups.me.id);
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
+  const dirty = useChanged(parcelId, day, hours.trim(), lakeId, personId, note.trim());
 
   const hoursMilli = hoursMilliOf(hours);
   // P:10394, in its order; the 24 h limit is IQ-10 a (owner Q590 default, the backend's maximum).
@@ -115,16 +117,19 @@ export function LogDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       variant="card"
       width="detail"
       title={t('irrigation.log.add')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('irrigation.log.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('irrigation.log.close')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             data-ready={error === null}

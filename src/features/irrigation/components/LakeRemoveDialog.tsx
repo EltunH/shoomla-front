@@ -36,7 +36,8 @@ type LakeRemoveDialogProps = {
  * «Sil / Arxiv» (P:3642-3654, P:10459-10471). The prototype counts the lake's records first and offers either a plain
  * delete or the archive with a reason. The backend has no such count on the read yet (AN-322, IQ-8): until then the
  * dialog confirms a delete, and a 422 R-33 with `factCount` / `parcelCount` (lake.service.ts `remove`) turns it into the
- * archive choice with that count (interim, session lead 2026-12-01). Escape and an outside click keep it open.
+ * archive choice with that count (interim, session lead 2026-12-01). A typed archive reason asks before it closes
+ * (owner Q717 a).
  */
 export function LakeRemoveDialog({ lake, onClose, onDone }: LakeRemoveDialogProps) {
   const { t } = useTranslation();
@@ -91,8 +92,7 @@ export function LakeRemoveDialog({ lake, onClose, onDone }: LakeRemoveDialogProp
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      // The archive asks a reason: it stays on Escape (owner Q691 a); the plain delete closes (Q710 a).
-      dismissible={usage === null}
+      dirty={trimmed !== ''}
       frame="lake"
       title={t(
         usage === null

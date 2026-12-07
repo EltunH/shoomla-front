@@ -465,7 +465,7 @@ test.each([
   expect(screen.getByRole('dialog', { name: /^Kənardan qayıdış — / })).toBeVisible();
 });
 
-test('T10 B8-19: Escape and an outside click keep the three forms', async () => {
+test('T10 B8-19: Escape and «İmtina» close the three clean forms (owner Q717 a)', async () => {
   const { user } = open();
   for (const [button, name] of [
     ['Verilmə', ISSUE],
@@ -475,8 +475,9 @@ test('T10 B8-19: Escape and an outside click keep the three forms', async () => 
     await user.click(await screen.findByRole('button', { name: button }));
     await screen.findByRole('dialog', { name });
     await user.keyboard('{Escape}');
-    fireEvent.pointerDown(document.body);
-    expect(screen.getByRole('dialog', { name })).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(await screen.findByRole('button', { name: button }));
+    await screen.findByRole('dialog', { name });
     await user.click(screen.getByRole('button', { name: 'İmtina' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   }

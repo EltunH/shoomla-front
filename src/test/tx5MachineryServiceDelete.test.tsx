@@ -159,13 +159,12 @@ test('T2 B5-2 .. B5-7: the save rule, the counter error, the next-service floor,
   expect(posts).toEqual([]);
 });
 
-test('T3 B5-8: Escape and an outside click keep the service modal; «İmtina» closes, focus back on «Baxım yaz»', async () => {
+test('T3 B5-8: Escape closes the clean service modal (owner Q717 a); «İmtina» closes, focus back on «Baxım yaz»', async () => {
   const { user } = open();
-  const dialog = await openService(user);
+  await openService(user);
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: TITLE })).toBeVisible();
-  fireEvent.pointerDown(document.body);
-  expect(screen.getByRole('dialog', { name: TITLE })).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const dialog = await openService(user);
   await user.click(within(dialog).getByRole('button', { name: 'İmtina' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Baxım yaz'));
@@ -280,9 +279,10 @@ test('T6 B5-13, B5-15, B5-16: the delete confirm needs a 3+ reason; Escape stays
   expect(removeOf(dialog)).toBeDisabled();
   await user.type(reason, ' ab ');
   expect(removeOf(dialog)).toBeDisabled();
+  // A typed reason asks before closing (owner Q717 a); «Formaya qayıt» keeps it.
   await user.keyboard('{Escape}');
-  fireEvent.pointerDown(document.body);
-  expect(screen.getByRole('dialog', { name: 'Texnikanı sil?' })).toBeVisible();
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+  expect(await screen.findByRole('dialog', { name: 'Texnikanı sil?' })).toBeVisible();
   await user.type(reason, 'c');
   expect(removeOf(dialog)).toBeEnabled();
   await user.dblClick(removeOf(dialog));

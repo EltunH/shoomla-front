@@ -441,8 +441,10 @@ describe('IR2 row actions (C-13 .. C-20)', () => {
     expect(confirm).toBeDisabled();
     await app.user.type(reason, '  ab  ');
     expect(confirm).toBeDisabled();
+    // A typed reason asks before closing (owner Q717 a); «Formaya qayıt» keeps it.
     await app.user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: 'Qrafiki sonlandır' })).toBeInTheDocument();
+    await app.user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+    expect(await screen.findByRole('dialog', { name: 'Qrafiki sonlandır' })).toBeInTheDocument();
     await app.user.clear(reason);
     await app.user.type(reason, ' sınaq ');
     await app.user.click(confirm);

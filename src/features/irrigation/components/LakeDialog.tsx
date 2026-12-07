@@ -7,8 +7,9 @@ import { fromScaled, MILLI } from '@/features/field-work';
 import { lakesQueryOptions, type Lake } from '@/features/land';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import {
   useCreateLakeMutation,
   useLakesRefresh,
@@ -119,7 +120,7 @@ type LakeDialogProps = {
 /**
  * «Yeni göl» / «Gölü redaktə et» (P:3614-3640, P:10442-10489): name (unique in the farm), stage, how it fills, the volume
  * typed or the three dimensions (the backend computes the volume: «= … m³» only from its figure, AN-324), the kvartals it waters, a
- * note; «Sil / Arxiv» opens the delete or archive dialog. Escape and an outside click keep it open (no overlay handler).
+ * note; «Sil / Arxiv» opens the delete or archive dialog. A changed form asks before it closes (owner Q717 a).
  */
 export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialogProps) {
   const { t } = useTranslation();
@@ -137,6 +138,16 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
   const set = (next: Partial<Draft>) => setDraft((current) => ({ ...current, ...next }));
 
   const name = draft.name.trim();
+  // Chips sorted: one toggled off and on again is no change.
+  const dirty = useChanged(
+    name,
+    draft.status,
+    [...draft.sources].sort(),
+    draft.mode,
+    [...draft.parcelIds].sort(),
+    draft.note.trim(),
+    NUMBER_FIELDS.map((field) => draft[field].trim()),
+  );
   // P:10456 `lkDup`: the farm's other lakes, archived ones too.
   const isDuplicate =
     name !== '' &&
@@ -259,8 +270,9 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
     <>
       <Modal
         open
-        onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-        dismissible={false}
+        onOpenChange={(open) => !open && onClose()}
+        dirty={dirty}
+        busy={inFlight.pending}
         variant="confirm"
         overlay="import"
         width="medium"
@@ -284,9 +296,11 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
                 {t('irrigation.lakes.form.remove')}
               </button>
             )}
-            <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-              {t('irrigation.lakes.form.cancel')}
-            </Button>
+            <DialogClose asChild>
+              <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+                {t('irrigation.lakes.form.cancel')}
+              </Button>
+            </DialogClose>
             <Button
               size="lg"
               data-ready={isReady}

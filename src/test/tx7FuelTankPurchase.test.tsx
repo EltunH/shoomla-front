@@ -120,18 +120,15 @@ test('T2 B7-4, B7-5: a used name answers on the field; a double click sends one 
   expect(await screen.findByRole('heading', { name: 'Üçüncü çən' })).toBeVisible();
 });
 
-test('T3 B7-6: Escape and an outside click keep the fuel forms', async () => {
+test('T3 B7-6: Escape closes the clean fuel forms (owner Q717 a)', async () => {
   const { user } = open();
   await openTankForm(user);
   await user.keyboard('{Escape}');
-  fireEvent.pointerDown(document.body);
-  expect(screen.getByRole('dialog', { name: 'Yeni çən / depo' })).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'İmtina' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await user.click(screen.getByRole('button', { name: 'Alış (mədaxil)' }));
   await screen.findByRole('dialog', { name: 'Yanacaq alışı — çənə mədaxil' });
   await user.keyboard('{Escape}');
-  fireEvent.pointerDown(document.body);
-  expect(screen.getByRole('dialog', { name: 'Yanacaq alışı — çənə mədaxil' })).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 test('T4 B7-7 .. B7-9: tank edit: no change sends nothing; the changed keys with null; 409 stays', async () => {
@@ -206,8 +203,10 @@ test('T5 B7-10, B7-11: a tank with moves is refused without a request; the confi
   const remove = within(dialog).getByRole('button', { name: 'Sil' });
   await user.type(reason, 'ab');
   expect(remove).toBeDisabled();
+  // A typed reason asks before closing (owner Q717 a); «Formaya qayıt» keeps it.
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: '«Boş çən» silinsin?' })).toBeVisible();
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+  expect(await screen.findByRole('dialog', { name: '«Boş çən» silinsin?' })).toBeVisible();
   await user.type(reason, 'c');
   await user.dblClick(remove);
   expect(await screen.findByText('Çən silindi')).toBeVisible();

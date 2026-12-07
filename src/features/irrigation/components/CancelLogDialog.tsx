@@ -15,7 +15,7 @@ const REASON_MAX = 200;
 
 /**
  * «Suvarma qeydini ləğv et» (P:2445-2450, P:10405-10411): a module log with a reason; it stays in the journal struck
- * through and leaves the sums. Escape and an outside click keep it open (no overlay handler, live).
+ * through and leaves the sums. A typed reason asks before it closes (owner Q717 a).
  */
 export function CancelLogDialog({
   row,
@@ -56,7 +56,7 @@ export function CancelLogDialog({
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      dismissible={false}
+      dirty={trimmed !== ''}
       // The prototype's plain 440 card (P:2445 `max-width:440px`).
       frame="card"
       title={t('irrigation.cancel.title')}

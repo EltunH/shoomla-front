@@ -12,7 +12,17 @@ import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, FormSearchSelect, Input, Modal, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Field,
+  FormSearchSelect,
+  Input,
+  Modal,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useMachineEntries } from '../api/fuelApi';
 import { machineryApi, machineryKeys } from '../api/machineryApi';
 import { useFuelIssueMutation } from '../api/useFuelMutations';
@@ -212,8 +222,10 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !isBusy && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      // The fields the user changed: the machine put in by the effect above is a start value (Q722 a).
+      dirty={Object.keys(form.formState.dirtyFields).length > 0}
+      busy={isBusy}
       variant="confirm"
       overlay="import"
       width="movement"
@@ -226,9 +238,11 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={isBusy}>
-            {t('machinery.fuel.purchase.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={isBusy}>
+              {t('machinery.fuel.purchase.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!isComplete}
@@ -252,7 +266,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
                 type="button"
                 role="radio"
                 aria-checked={values.target === target}
-                onClick={() => form.setValue('target', target)}
+                onClick={() => form.setValue('target', target, { shouldDirty: true })}
                 // P:3831-3834: flex 1, r 10, 9px 10px, 12.5px / 700; the chosen one green.
                 className={cn(
                   'flex-1 cursor-pointer rounded-[10px] border px-[10px] py-[9px] text-[12.5px] font-bold',

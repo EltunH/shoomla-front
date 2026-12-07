@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import { useDeleteMachineMutation } from '../api/useMachineCardMutations';
 import type { Machine } from '../schemas';
 
@@ -21,7 +21,7 @@ type Props = {
 /**
  * «Texnikanı sil?» (P:3767-3778, P:11196-11200, map Machinery Logic §9): the prototype's text and buttons, and the reason
  * the backend requires (`DELETE /v1/machines/{id}?farmId&reason`, 3+; owner Q547 a, as the Tara type delete). Soft: the
- * work rows, expenses and fuel moves keep the machine. Escape and an outside click keep it open.
+ * work rows, expenses and fuel moves keep the machine. A typed reason asks before it closes (owner Q717 a).
  */
 export function MachineDeleteDialog({ machine, onClose, onDeleted }: Props) {
   const { t } = useTranslation();
@@ -53,17 +53,20 @@ export function MachineDeleteDialog({ machine, onClose, onDeleted }: Props) {
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={trimmed !== ''}
+      busy={inFlight.pending}
       variant="confirm"
       overlay="import"
       width="taraDelete"
       title={t('machinery.delete.title')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('machinery.form.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('machinery.form.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             variant="danger"
             size="lg"

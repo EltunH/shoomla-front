@@ -7,8 +7,9 @@ import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatUpTo } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useServiceMachineMutation } from '../api/useMachineCardMutations';
 import type { MachineDetail } from '../schemas';
 
@@ -29,8 +30,8 @@ type Props = {
 /**
  * «{ad} — baxım qeydi» (P:3748-3766, P:11180-11195, map Machinery Logic §8): a line of the service journal, no money
  * (`POST /v1/machines/{id}/services`). The box shows the prototype's two rules with the floor the form knows (a
- * comparison of served and typed numbers only); the backend's refusals land on their field. Escape and an outside click
- * keep it open (owner Q691 a).
+ * comparison of served and typed numbers only); the backend's refusals land on their field. A changed form asks before
+ * it closes (owner Q717 a).
  */
 export function MachineServiceDialog({ machine, onClose, onCloseAutoFocus }: Props) {
   const { t } = useTranslation();
@@ -47,6 +48,7 @@ export function MachineServiceDialog({ machine, onClose, onCloseAutoFocus }: Pro
     nextH: machine.nextServiceMilli === null ? '' : fromScaled(machine.nextServiceMilli, MILLI),
   }));
   const [server, setServer] = useState<ServerErrors>({});
+  const dirty = useChanged(draft.date, draft.atH.trim(), draft.note.trim(), draft.nextH.trim());
   const set = (next: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...next }));
     setServer({});
@@ -130,9 +132,10 @@ export function MachineServiceDialog({ machine, onClose, onCloseAutoFocus }: Pro
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
       onCloseAutoFocus={onCloseAutoFocus}
-      dismissible={false}
+      dirty={dirty}
+      busy={inFlight.pending}
       variant="confirm"
       overlay="import"
       width="compact"
@@ -145,9 +148,11 @@ export function MachineServiceDialog({ machine, onClose, onCloseAutoFocus }: Pro
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('machinery.form.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('machinery.form.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             aria-disabled={!isReady}

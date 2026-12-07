@@ -20,8 +20,8 @@ const isStale = (error: unknown) =>
   (error.status === 404 || error.status === 409 || error.rule === '3.18-plan-finished');
 
 /**
- * «Qrafiki sonlandır» (P:2423-2428, P:10374-10377): a reason of 3 .. 200 characters; no more alerts for it. Escape and
- * an outside click keep it open (no overlay handler, live `irr-proto` «end dialog after Escape: 1»).
+ * «Qrafiki sonlandır» (P:2423-2428, P:10374-10377): a reason of 3 .. 200 characters; no more alerts for it. A typed
+ * reason asks before it closes (owner Q717 a).
  */
 export function EndPlanDialog({ plan, parcelName, onClose }: PlanDialogProps) {
   const { t } = useTranslation();
@@ -53,7 +53,7 @@ export function EndPlanDialog({ plan, parcelName, onClose }: PlanDialogProps) {
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      dismissible={false}
+      dirty={trimmed !== ''}
       // The prototype's plain 440 card (P:2423 `max-width:440px`).
       frame="card"
       title={t('irrigation.plans.endDialog.title')}

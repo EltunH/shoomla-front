@@ -16,8 +16,9 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { similarKey } from '@/shared/lib/nameKeys';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, SearchSelect, Select, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, SearchSelect, Select, toast } from '@/shared/ui';
 import {
   useCreateMachineMutation,
   useCreateMachineTypeMutation,
@@ -123,7 +124,7 @@ type Props = {
 /**
  * «Yeni özügedən texnika» / «Yeni aqreqat» / «{ad} — redaktə» (P:3710-3747, P:11134-11179, map Machinery Logic §7). The
  * add writes the card (`POST /v1/machines`), the edit only the five fields the prototype offers, the changed ones
- * (`PATCH`, emptied → null). Escape and an outside click keep it open (owner Q691 a / Q679 a).
+ * (`PATCH`, emptied → null). A changed form asks before it closes (owner Q717 a).
  */
 export function MachineFormDialog({
   farmId,
@@ -146,6 +147,8 @@ export function MachineFormDialog({
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [draft, setDraft] = useState(() => draftOf(machine?.machineClass ?? machineClass, machine));
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, string>>>({});
+  // The raw type pick, not the shown first type (that one arrives with the type list, not from the user).
+  const dirty = useChanged(...Object.values(draft).map((value) => value.trim()));
   const set = (next: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...next }));
     // A field's error goes once the field is changed.
@@ -403,8 +406,9 @@ export function MachineFormDialog({
     <>
       <Modal
         open
-        onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-        dismissible={false}
+        onOpenChange={(open) => !open && onClose()}
+        dirty={dirty}
+        busy={inFlight.pending || typeFlight.pending}
         variant="confirm"
         overlay="import"
         width="movement"
@@ -418,9 +422,11 @@ export function MachineFormDialog({
         }
         footer={
           <>
-            <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-              {t('machinery.form.cancel')}
-            </Button>
+            <DialogClose asChild>
+              <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+                {t('machinery.form.cancel')}
+              </Button>
+            </DialogClose>
             <Button
               size="lg"
               aria-disabled={!isReady}

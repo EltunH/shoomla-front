@@ -380,11 +380,12 @@ describe('IR3 lake dialog (D-6 .. D-17)', () => {
     await waitFor(() => expect(reads.length).toBeGreaterThan(0));
   });
 
-  test('D-17: Escape and an outside click keep the lake dialog open; «İmtina» closes it', async () => {
+  test('D-17: Escape closes the clean lake dialog (owner Q717 a); «İmtina» closes it', async () => {
     const app = await openLakes();
     await openNew(app);
     await app.user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: 'Yeni göl' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Yeni göl' })).toBeNull());
+    await openNew(app);
     await app.user.click(
       within(screen.getByRole('dialog', { name: 'Yeni göl' })).getByRole('button', {
         name: 'İmtina',

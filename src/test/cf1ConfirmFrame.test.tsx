@@ -65,15 +65,17 @@ test('CF1-A1 / G1 callers: registry delete and the field confirms grow; the lake
   expect(lakesTabSrc).not.toContain('width="compact"');
 });
 
-test('CF1-B1 / B2 / B9 (Q710 a): only a confirm with a reason field keeps Escape and an outside click', () => {
+test('CF1-B1 / B2 / B9 (Q710 a, Q717 a): plain confirms close; a confirm with a reason field asks or keeps', () => {
   // Plain confirms close (OQ-18 / OQ-24): no `dismissible` left on the registry deletes and the plan delete.
   expect(catalogDeleteSrc).not.toContain('dismissible');
   expect(deletePartySrc).not.toContain('dismissible');
-  expect(planSrc.match(/dismissible=\{false\}/g)).toHaveLength(1);
-  // A typed reason keeps them open (Q691 a): plan end, log cancel, Ziyan delete, lake archive, lot / shipment reopen.
-  expect(cancelLogSrc).toContain('dismissible={false}');
+  // A typed reason asks before closing (owner Q717 a, slice OB5): plan end, log cancel, lake archive.
+  for (const src of [planSrc, cancelLogSrc, lakeSrc]) {
+    expect(src).not.toContain('dismissible');
+    expect(src).toContain("dirty={trimmed !== ''}");
+  }
+  // Not moved yet (slice OB8): a typed reason keeps them open (Q691 a): Ziyan delete, lot / shipment reopen.
   expect(ziyanSrc).toContain('dismissible={false}');
-  expect(lakeSrc).toContain('dismissible={usage === null}');
   expect(lotSrc).toContain('dismissible={!isReopen}');
   expect(shipSrc).toContain('dismissible={!isReopen}');
 });

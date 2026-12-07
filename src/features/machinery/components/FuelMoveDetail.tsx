@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fuel } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { workEntrySchema } from '@/features/field-work';
@@ -19,26 +19,18 @@ type Props = {
 };
 
 /**
- * «{YN} — yanacaq qeydi» (P:3975-3990, P:11412-11440, map §12): rows per kind, read-only. It has no form, so Escape and
- * «Bağla» close it and an outside click keeps it (OQ-18 / OQ-24 for plain dialogs); no edit, no void (TX6-49).
+ * «{YN} — yanacaq qeydi» (P:3975-3990, P:11412-11440, map §12): rows per kind, read-only. It has no form, so Escape, an
+ * outside click, × and «Bağla» close it (owner Q717 a); no edit, no void (TX6-49).
  */
 export function FuelMoveDetail({ move: row, tankName, farmName, onClose }: Props) {
   const { t } = useTranslation();
   const detail = useFuelMove(row.farmId, row.id);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
   return (
     <Modal
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      dismissible={false}
       width="detail"
       grows
       variant="confirm"

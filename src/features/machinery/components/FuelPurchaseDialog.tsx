@@ -12,7 +12,17 @@ import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, FormSearchSelect, Input, Modal, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Field,
+  FormSearchSelect,
+  Input,
+  Modal,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useFuelPurchaseMutation, useFuelPurchasePreviewQuery } from '../api/useFuelMutations';
 import type { CreateFuelPurchaseBody, FuelPurchasePreviewBody, FuelTank } from '../fuelSchemas';
 
@@ -183,8 +193,10 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !isBusy && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      // The fields the user changed: the payer put in by the effect above is a start value (Q722 a).
+      dirty={Object.keys(form.formState.dirtyFields).length > 0}
+      busy={isBusy}
       variant="confirm"
       overlay="import"
       width="movement"
@@ -197,9 +209,11 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={isBusy}>
-            {t('machinery.fuel.purchase.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={isBusy}>
+              {t('machinery.fuel.purchase.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!isComplete || isOver}
@@ -317,7 +331,9 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
                 options={personOptions}
                 placeholder={t('machinery.fuel.purchase.personPlaceholder')}
                 emptyText={t('machinery.fuel.purchase.noPerson')}
-                add={staff.add(farmId, (id) => form.setValue('assignedById', id))}
+                add={staff.add(farmId, (id) =>
+                  form.setValue('assignedById', id, { shouldDirty: true }),
+                )}
               />
             )}
           </Field>

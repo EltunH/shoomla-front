@@ -6,7 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useFuelReturnMutation } from '../api/useFuelMutations';
 import type { CreateFuelReturnBody, FuelDebt, FuelTank } from '../fuelSchemas';
 import { litres, litresMilliOf } from './fuelNames';
@@ -89,8 +89,9 @@ export function FuelReturnDialog({ farmId, farmName, tanks, debt, onClose }: Pro
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       variant="confirm"
       overlay="import"
       width="movement"
@@ -99,9 +100,11 @@ export function FuelReturnDialog({ farmId, farmName, tanks, debt, onClose }: Pro
       description={t('machinery.fuel.return.owed', { litres: litres(debt.openMilli) })}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('machinery.fuel.purchase.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('machinery.fuel.purchase.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!isComplete}
