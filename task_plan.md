@@ -1189,6 +1189,27 @@ backend need goes into the backend document as a BR; code readable on both sides
   Status: complete 2026-12-06 (round 1 21:29-21:57 pass 0 bug / 0 risk / 4 nit; OAF `ca047770` fixed G-1 / G-2;
   G-3 / G-4 kept; push and `main` fast-forward with the wiki ingest)
 
+## Phase OB - the owner's answers of 2026-12-07 (`docs/questions/oa.md` Q716 .. Q719)
+
+Q716 b + a, Q717 a, Q718 b (+ «backend-dən lazım olanları istəyək»), Q719 a (built in OA3). Q717 a brought Q720 ..
+Q722 (filed in `oa.md`, built on Default a: «İmtina» asks too; Planting / Purchase drawers that keep their draft close
+without asking; a prefilled form counts as dirty only after a change). Research: `docs/inventory/drafts/ob-close-rule-research.md`,
+`docs/inventory/drafts/ob-audit-operations-research.md`.
+
+- OB-A parity scripts archive (owner 2026-12-07): old `scripts/parity` groups on branch `archive/parity-2026-12-07`
+  (`000f16ed`), `out/` ignored. Status: complete (`a28b6f98`)
+- OB1 Q716 b: audit `tenure` reads «Mülkiyyət / İcarə». Status: complete (`a1873acd`)
+- OB2 Q718 b: real backend operation filter only one-code words, sent as the code; BR-160. Status: complete
+  (`ccef10b5` budget, `09115ce3`)
+- OB3 Q717 a shared: Modal / Drawer / ConfirmDialog / CatalogFormModal / ImportModal close on Escape and outside click,
+  `dirty` asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?», `busy` never closes, a guarded close for the footer
+  «İmtina» (Q720 a). Status: pending
+- OB4 .. OB9 Q717 a callers by feature (research §4 slices: registry; machinery + irrigation; materials + agronomy +
+  farm-scope; finance A; finance B; field-work + plantings + land + exports + audit). Status: pending
+- OB gate (one group gate), push, wiki ingest, `main` fast-forward. Status: pending. Push blocked until the owner's
+  uncommitted `AgronomyCard.tsx` class change (fails `ag2AgronomyCards.test.tsx` T6 in the pre-push run) is committed
+  with its test or set aside.
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:

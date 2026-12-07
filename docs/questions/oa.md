@@ -97,7 +97,7 @@ bloklanmır: Default ilə qurulur.
 - Tövsiyəm: a. Səbəb: bir qayda; «İmtina» ilə «Yadda saxla» yan-yanadır, səhvən basılır [Ehtimal].
 - Default / Built: a.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «3nüdə default qəbul edirəm»)
 
 ### Q721 - Bağlananda yazılanı özü saxlayan yan panellər (Əkin paneli, Alış paneli) soruşsun?
 
@@ -108,7 +108,7 @@ Cavab:
 - Tövsiyəm: a. Səbəb: sual yalnız yazı itəndə lazımdır; itməyən yerdə artıq klikdir [Ehtimal].
 - Default / Built: a.
 
-Cavab:
+Cavab: a (sahib 2026-12-07)
 
 ### Q722 - Açılanda dəyərlə gələn forma «dolu» sayılsın?
 
@@ -118,7 +118,7 @@ Cavab:
 - Tövsiyəm: a. Səbəb: istifadəçi heç nə dəyişməyibsə, itən bir şey yoxdur [Ehtimal].
 - Default / Built: a.
 
-Cavab:
+Cavab: a (sahib 2026-12-07)
 
 ### Q719 - Bütün bağa yazılan aqronom tövsiyəsinin kartında «bütün bağ» sözü
 
