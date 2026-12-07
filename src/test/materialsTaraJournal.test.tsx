@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
@@ -119,7 +119,7 @@ test('I-10: a transfer back shows the «Qaytarma» chip', async () => {
   expect(within(row).getByText('Qaytarma')).toBeVisible();
 });
 
-test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value; Escape keeps it', async () => {
+test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value; Escape closes it (OB6)', async () => {
   const { user } = await openTara();
   const card = await journal();
   const rowOf = async (id: string) =>
@@ -139,9 +139,11 @@ test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value;
       'YazanElçin Şəfa',
     ]),
   );
+  // OB6 (owner Q717 a): the read-only detail closes on Escape.
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: 'Tara qəbzi — TA-011' })).toBeVisible();
-  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: 'Tara qəbzi — TA-011' })).toBeNull(),
+  );
   await user.click(await rowOf('TA-004'));
   dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-004' }));
   expect(pairs()).toEqual(

@@ -203,10 +203,11 @@ test('I-14, I-15, I-16: delete — a type with receipts is refused, one without 
       'Bu növdə heç bir qəbz yoxdur — silinə bilər. Qəbzli növlər silinmir, deaktiv edilir.',
     ),
   ).toBeVisible();
-  await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: '«Köhnə səbət» silinsin?' })).toBeVisible();
-  // The backend's reason (3+, owner Q547 a, BW8h4).
+  // The backend's reason (3+, owner Q547 a, BW8h4); typed, Escape asks first (OB6, owner Q717 a).
   await user.type(card.getByRole('textbox', { name: /^Silmə səbəbi/ }), 'səhv yaradılıb');
+  await user.keyboard('{Escape}');
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+  expect(screen.getByRole('dialog', { name: '«Köhnə səbət» silinsin?' })).toBeVisible();
   await user.dblClick(card.getByRole('button', { name: 'Sil' }));
   expect(await screen.findByText('Köhnə səbət silindi')).toBeVisible();
   expect(db.taraTypes.some((type) => type.id === 'tt-f1-basket')).toBe(false);

@@ -6,7 +6,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
 import {
   useDeleteTaraType,
   useSetTaraTypeActive,
@@ -270,9 +270,10 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
       {isAsking && (
         <Modal
           open
-          // Escape and an outside click keep it (Modals map §0).
-          onOpenChange={() => undefined}
-          dismissible={false}
+          onOpenChange={(open) => !open && setIsAsking(false)}
+          // A typed reason asks before it closes (owner Q717 a).
+          dirty={reason.trim() !== ''}
+          busy={inFlight.pending}
           width="taraDelete"
           // Card padding 22 (P:6464) under 960 px.
           className="max-lg:px-[22px]"
@@ -286,14 +287,11 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
           }
           footer={
             <>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => setIsAsking(false)}
-                disabled={inFlight.pending}
-              >
-                {t('materials.tara.move.cancel')}
-              </Button>
+              <DialogClose asChild>
+                <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+                  {t('materials.tara.move.cancel')}
+                </Button>
+              </DialogClose>
               <Button
                 variant="danger"
                 size="lg"

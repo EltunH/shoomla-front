@@ -424,6 +424,8 @@ describe('H4-4 .. H4-8, H4-15: the create', () => {
       await waitFor(() => expect(nameBox(form)).toHaveAttribute('aria-invalid', 'true'));
       expect(form.getByText(DUP)).toBeVisible();
       await user.click(form.getByRole('button', { name: 'İmtina' }));
+      // OB6 (owner Q717 a): the typed form asks first.
+      await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     }
   });
 

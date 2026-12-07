@@ -102,7 +102,7 @@ test('B-23: a kvartal without field records has no block', async () => {
   expect(screen.queryByText(/Sahədəki materiallar/)).not.toBeInTheDocument();
 });
 
-test('B-24, B-26: «Anbara qaytar» prefills the whole record; Escape keeps it; «İmtina» closes; reopen is full again', async () => {
+test('B-24, B-26: «Anbara qaytar» prefills the whole record; a changed qty asks first (OB6); reopen is full again', async () => {
   const { user } = open('f1k1');
   await user.click(await head(4));
   await user.click(rowOf('Məftil').getByRole('button', { name: 'Anbara qaytar' }));
@@ -114,9 +114,12 @@ test('B-24, B-26: «Anbara qaytar» prefills the whole record; Escape keeps it; 
   expect(qty).toHaveValue('8400');
   await user.clear(qty);
   await user.type(qty, '5');
+  // OB6 (owner Q717 a, Q722 a): the changed qty asks on Escape and «İmtina»; «Bəli, bağla» closes.
   await user.keyboard('{Escape}');
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
   expect(screen.getByRole('dialog', { name: o('returnTitle') })).toBeVisible();
   await user.click(dialog.getByRole('button', { name: o('cancel') }));
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   await user.click(rowOf('Məftil').getByRole('button', { name: 'Anbara qaytar' }));
   expect(
@@ -311,6 +314,8 @@ test('B-35: Ziyan, Ziyan again, Maya; over the record; «İmtina» and reopen re
   await user.type(qty, '99999');
   expect(dialog.getByText(o('lossOver', { max: '8 400 metr' }))).toBeVisible();
   await user.click(dialog.getByRole('button', { name: o('cancel') }));
+  // OB6 (owner Q717 a): the changed form asks first.
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   await user.click(rowOf('Məftil').getByRole('button', { name: 'Yararsız' }));
   const again = within(await screen.findByRole('dialog', { name: LOSS_TITLE }));

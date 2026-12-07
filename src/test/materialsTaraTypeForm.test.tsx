@@ -59,7 +59,7 @@ async function retype(user: UserEvent, box: HTMLElement, value: string) {
 const settles = (form: Form, enabled: boolean) =>
   waitFor(() => (enabled ? expect(save(form)).toBeEnabled() : expect(save(form)).toBeDisabled()));
 
-test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keeps it, «İmtina» closes, a reopen is empty', async () => {
+test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; typed, Escape and «İmtina» ask (OB6), a reopen is empty', async () => {
   const { user } = await openTara();
   const header = await screen.findByRole('button', { name: 'Tara növü' });
   expect(header).toBeEnabled();
@@ -102,10 +102,13 @@ test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keep
   ).toBeVisible();
   expect(save(form)).toBeDisabled();
   await user.type(nameBox(form), 'Səbət');
+  // OB6 (owner Q717 a): a typed form asks first on Escape and «İmtina».
   await user.keyboard('{Escape}');
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
   expect(screen.getByRole('dialog', { name: NEW })).toBeVisible();
   await user.click(form.getByRole('button', { name: 'İmtina' }));
-  expect(screen.queryByRole('dialog', { name: NEW })).toBeNull();
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: NEW })).toBeNull());
   const again = await openNew(user);
   expect(nameBox(again)).toHaveValue('');
 });

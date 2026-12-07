@@ -5,7 +5,16 @@ import { QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Field, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  ErrorState,
+  Field,
+  Input,
+  ListSkeleton,
+  Modal,
+  toast,
+} from '@/shared/ui';
 import { usePriceOverridesMutation } from '../api/useMaterialsMutations';
 import { rawQuantity } from '../format';
 import { useBatchesQuery, useStockQuery } from '../api/useMaterialsQueries';
@@ -118,17 +127,23 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «Ləğv et» and × close it.
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      // A typed price or late reason asks before it closes (owner Q717 a).
+      dirty={
+        Object.values(prices).some((price) => price.trim() !== '') ||
+        (lateReason?.text.trim() ?? '') !== ''
+      }
+      busy={inFlight.pending}
       width="large"
       variant="list"
       title={t('materials.bulkPrice.title')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.close')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             onClick={() => inFlight.run(submit)}

@@ -16,10 +16,12 @@ import { env } from '@/shared/config/env';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
+  DialogClose,
   ErrorState,
   Field,
   IconButton,
@@ -122,6 +124,8 @@ export function RecommendationForm({
   const [pendingTarget, setPendingTarget] = useState(repeatOf?.target ?? null);
   const [target, setTarget] = useState('');
   const [other, setOther] = useState('');
+  // The target and «Başqa» text the form starts from once the repeat's target settles (owner Q722 a).
+  const [targetStart, setTargetStart] = useState(['', '']);
   const [rows, setRows] = useState<Row[]>(() =>
     repeatOf?.materials?.length
       ? repeatOf.materials.map((line) => ({
@@ -166,7 +170,21 @@ export function RecommendationForm({
     setPendingTarget(null);
     setTarget(listed ? listed.name : OTHER);
     if (!listed) setOther(pendingTarget);
+    setTargetStart([listed ? listed.name : OTHER, listed ? '' : pendingTarget.trim()]);
   }
+  // The defaults, or the repeat's values, are start values: only a change asks before closing (owner Q717 a, Q722 a).
+  const dirty =
+    useChanged(
+      farmId,
+      parcelId,
+      varietyIds,
+      rows.map((row) => [row.materialId, row.dose.trim(), row.unit]),
+      method,
+      due,
+      priority,
+      note.trim(),
+    ) ||
+    (pendingTarget === null && (target !== targetStart[0] || other.trim() !== targetStart[1]));
   const sortLabelId = useId();
   const prepLabelId = useId();
   const methodLabelId = useId();
@@ -297,6 +315,8 @@ export function RecommendationForm({
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
+      dirty={dirty}
+      busy={pending}
       title={t('agronomy.form.title')}
       icon={
         <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-brand-50">
@@ -308,15 +328,16 @@ export function RecommendationForm({
       grows
       maxHeight="85vh"
       overlay="import"
-      dismissible={false}
       onCloseAutoFocus={onCloseAutoFocus}
       // P:3562 `0 24px 70px rgba(15,23,42,.28)`.
       className="shadow-modal"
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose}>
-            {t('agronomy.form.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg">
+              {t('agronomy.form.cancel')}
+            </Button>
+          </DialogClose>
           {/* Not ok: the grey look of P:3595 (no `disabled`, focusable, a click does nothing); while it saves: disabled
               with the spinner (request buttons rule). */}
           <Button

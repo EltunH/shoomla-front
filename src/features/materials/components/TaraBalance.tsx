@@ -110,9 +110,7 @@ function LocationDialog({
   return (
     <Modal
       open
-      // Escape and an outside click keep it (Modals map §0); «Bağla» closes it.
-      onOpenChange={() => undefined}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
       width="large"
       variant="confirm"
       overlay="agri"
@@ -452,8 +450,7 @@ export function TaraTypePlacesDialog({
   return (
     <Modal
       open
-      onOpenChange={() => undefined}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
       width="taraPlaces"
       variant="confirm"
       overlay="agri"

@@ -428,7 +428,7 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
     expect(select(dialog, /^Kvartal/)).toHaveValue('f1k1');
   });
 
-  test('T7 B5-15 .. B5-18: the done modal: İmtina sends nothing, Escape keeps it, the note is trimmed and capped, a double click sends one request', async () => {
+  test('T7 B5-15 .. B5-18: the done modal: İmtina sends nothing, a clean Escape closes it (OB6), the note is trimmed and capped, a double click sends one request', async () => {
     const bodies = bodiesOf('/agro-tasks/:id/done');
     let dialog = await openDone('AQ-002');
     expect(dialog).toHaveTextContent(
@@ -442,9 +442,13 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
 
     fireEvent.click(within(await card('AQ-002')).getByRole('button', { name: 'Görülüb' }));
     dialog = await screen.findByRole('dialog', { name: DONE_TITLE });
+    // OB6 (owner Q717 a): the clean modal closes on Escape.
     fireEvent.keyDown(dialog, { key: 'Escape' });
-    fireEvent.pointerDown(dialog.parentElement!);
-    expect(screen.getByRole('dialog', { name: DONE_TITLE })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: DONE_TITLE })).not.toBeInTheDocument();
+    });
+    fireEvent.click(within(await card('AQ-002')).getByRole('button', { name: 'Görülüb' }));
+    dialog = await screen.findByRole('dialog', { name: DONE_TITLE });
     const note = within(dialog).getByRole('textbox', { name: 'qeyd — istəyə bağlı' });
     expect(note).toHaveAttribute('maxLength', '200');
     fireEvent.change(note, { target: { value: ' Sİ-090 ilə ' } });

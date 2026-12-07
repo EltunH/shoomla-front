@@ -13,7 +13,16 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { useFieldError } from '@/shared/i18n';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, FormSearchSelect, Input, Modal, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  Field,
+  FormSearchSelect,
+  Input,
+  Modal,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useTransferMutation } from '../api/useMaterialsMutations';
 import { useTransferPreviewQuery } from '../api/useMaterialsQueries';
 import { rawQuantity } from '../format';
@@ -171,9 +180,10 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «İmtina» closes it (a confirm modal has no ×, G-38).
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      // A changed form asks before it closes (owner Q717 a); the first other farm and today are start values.
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       // The prototype card has ≥ 5 children, so its `:has(> *:nth-child(5))` rule widens it to 880px (P:59).
       width="wide"
       variant="confirm"
@@ -187,9 +197,11 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('materials.stocktake.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('materials.stocktake.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="stock-transfer"

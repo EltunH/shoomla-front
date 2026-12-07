@@ -6,7 +6,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { looksAlike } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCreateFarmMutation } from '../api/farms';
 import { useSelectedFarm } from '../hooks/useSelectedFarm';
 import { useFarmScopeStore } from '../store/useFarmScopeStore';
@@ -66,7 +66,10 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // A typed name or region asks before it closes (owner Q717 a).
+      dirty={name.trim() !== '' || region.trim() !== ''}
+      busy={inFlight.pending}
       variant="confirm"
       grows
       title={t('shell.farmCreate.title')}
@@ -77,9 +80,11 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('shell.farmCreate.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('shell.farmCreate.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="farm-create-form"

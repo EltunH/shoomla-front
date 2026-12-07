@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
@@ -105,10 +105,9 @@ test('I-10, I-11, I-13, I-12: a party row opens its detail with the batches and 
   expect(dialog.getByText(`${formatDate(todayIso())} — bu gün gedib`)).toBeVisible();
   // S3 B11d1: «Qaytar» opens the return receipt (materialsTaraReceiptForm.test.tsx I-3).
   expect(dialog.getByRole('button', { name: 'Qaytar' })).toBeEnabled();
+  // OB6 (owner Q717 a): the read-only detail closes on Escape.
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: /Bakı Marketləri ASC/ })).toBeVisible();
-  await user.click(dialog.getByRole('button', { name: 'Bağla' }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 test('I-13: more than four batches → the first four and «+ daha n partiya»', async () => {

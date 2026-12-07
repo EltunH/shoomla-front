@@ -174,7 +174,7 @@ test('G-12: the seed orphan has a price: the loss names the full value (P:10295-
   expect(dialog.getByText(/Tam miqdarın dəyəri \(FIFO\)/)).toBeVisible();
 });
 
-test('G-6, G-7, G-8: text or a qty below a unit sends nothing; 0.004 over is allowed; Escape keeps the dialog', async () => {
+test('G-6, G-7, G-8: text or a qty below a unit sends nothing; 0.004 over is allowed; Escape asks first (OB6)', async () => {
   const sent = recordRequests('POST', '/materials/field/');
   const { user, group, row } = await openAnker();
   await user.click(row);
@@ -192,7 +192,9 @@ test('G-6, G-7, G-8: text or a qty below a unit sends nothing; 0.004 over is all
   await user.clear(qty);
   await user.type(qty, '120.004');
   expect(dialog.queryByText(plain(o('returnOver', { max: '120 ədəd' })))).toBeNull();
+  // OB6 (owner Q717 a, Q722 a): the changed qty asks first; «Formaya qayıt» keeps the dialog.
   await user.keyboard('{Escape}');
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
   expect(box).toBeInTheDocument();
 });
 

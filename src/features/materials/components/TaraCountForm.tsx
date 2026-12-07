@@ -6,8 +6,19 @@ import { MILLI, toScaled } from '@/features/field-work';
 import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Field, Input, ListSkeleton, Modal, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  ErrorState,
+  Field,
+  Input,
+  ListSkeleton,
+  Modal,
+  Select,
+  toast,
+} from '@/shared/ui';
 import {
   isMissingRoute,
   useCreateTaraCount,
@@ -42,6 +53,8 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   const [typeId, setTypeId] = useState(firstType);
   const [total, setTotal] = useState('');
   const [reason, setReason] = useState('');
+  // The opener's place and type are start values (owner Q722 a); the type the answer puts in follows a place change.
+  const dirty = useChanged(location, typeId, total.trim(), reason.trim());
   // '' = no figure; a negative one counts as 0 (`nn`, P:11806); the backend takes it as typed.
   const totalMilli = total.trim() === '' ? null : Math.max(0, toScaled(total, MILLI)) || 0;
   const typed = useDebouncedBody({ totalMilli });
@@ -154,9 +167,9 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   return (
     <Modal
       open
-      // Escape and an outside click keep it (Modals map §0).
-      onOpenChange={() => undefined}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       width="taraCount"
       grows
       // Card padding 22 (P:6297) under 960 px; the frame's 34px from there.
@@ -172,9 +185,11 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
       title={t('materials.tara.count.title')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('materials.tara.move.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('materials.tara.move.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!canSave}

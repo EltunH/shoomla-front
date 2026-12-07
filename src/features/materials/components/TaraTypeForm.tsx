@@ -16,8 +16,19 @@ import {
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Field, Input, ListSkeleton, Modal, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  ErrorState,
+  Field,
+  Input,
+  ListSkeleton,
+  Modal,
+  Select,
+  toast,
+} from '@/shared/ui';
 import {
   useSaveTaraType,
   useTaraTypePreviewQuery,
@@ -70,6 +81,16 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const [note, setNote] = useState(type?.note ?? '');
   const [life, setLife] = useState(type ? String(type.lifeYears) : '5');
   const [init, setInit] = useState('');
+  // A new type's start values, or the edited row's (owner Q717 a, Q722 a).
+  const dirty = useChanged(
+    name.trim(),
+    picked,
+    newUnit.trim(),
+    price.trim(),
+    note.trim(),
+    life.trim(),
+    init.trim(),
+  );
   const [nameError, setNameError] = useState<string>();
   const [unitError, setUnitError] = useState<string>();
   const [lifeError, setLifeError] = useState<string>();
@@ -208,9 +229,9 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   return (
     <Modal
       open
-      // Escape and an outside click keep it (Modals map §0).
-      onOpenChange={() => undefined}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       // Touch: no field takes the focus on open, also when the cached units render «Ad» at once (owner Q96 b, gate
       // fw19 G-1).
       focusField={finePointer}
@@ -230,9 +251,11 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
       })}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('materials.tara.move.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('materials.tara.move.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!canSave}

@@ -7,7 +7,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useStocktakeMutation } from '../api/useMaterialsMutations';
 import { useStocktakePreviewQuery } from '../api/useMaterialsQueries';
 import { stocktakeFormSchema } from '../schemas';
@@ -154,10 +154,11 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   return (
     <Modal
       open
+      onOpenChange={(open) => !open && onClose()}
+      // A typed count or reason asks before it closes (owner Q717 a).
+      dirty={counted.trim() !== '' || reason.trim() !== ''}
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «İmtina» closes it (a confirm modal has no ×, G-38).
-      dismissible={false}
+      busy={inFlight.pending}
       width="narrow"
       grows
       variant="confirm"
@@ -169,9 +170,11 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('materials.stocktake.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('materials.stocktake.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="material-stocktake"

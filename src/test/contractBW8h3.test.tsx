@@ -416,21 +416,17 @@ describe('H3-1 .. H3-7: the stocktake', () => {
   });
 });
 
-// Gate BG5 G-34: the prototype keeps these modals open on Escape and an outside click (map `Materials Stock Dialogs
-// Logic.md`; gate A/B runs P5, P2, X3); only «İmtina» / «Ləğv et» / × close them.
-describe('G-34: Escape and an outside click keep the stock dialogs open', () => {
-  const keepsOpen = async (user: ReturnType<typeof renderApp>['user'], name: string) => {
+// Gate BG5 G-34 is replaced by owner Q717 a (OB6): the untouched stock dialogs close on Escape; the changed ones ask
+// first (ob6MaterialsClose.test.tsx).
+describe('G-34 (Q717 a): Escape closes the untouched stock dialogs', () => {
+  const closesClean = async (user: ReturnType<typeof renderApp>['user'], name: string) => {
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name })).toBeVisible();
-    const overlay = screen.getByRole('dialog', { name }).parentElement!;
-    fireEvent.pointerDown(overlay);
-    fireEvent.mouseDown(overlay);
-    expect(screen.getByRole('dialog', { name })).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
   };
 
   test('stocktake', async () => {
     const { user } = await openStocktake();
-    await keepsOpen(user, t('materials.stocktake.title', { name: 'Topaz 100 EC' }));
+    await closesClean(user, t('materials.stocktake.title', { name: 'Topaz 100 EC' }));
   });
 
   test('transfer', async () => {
@@ -438,7 +434,7 @@ describe('G-34: Escape and an outside click keep the stock dialogs open', () => 
       t('materials.stock.transfer'),
       t('materials.transfer.title', { name: 'Topaz 100 EC' }),
     );
-    await keepsOpen(user, t('materials.transfer.title', { name: 'Topaz 100 EC' }));
+    await closesClean(user, t('materials.transfer.title', { name: 'Topaz 100 EC' }));
   });
 
   test('bulk price', async () => {
@@ -447,7 +443,7 @@ describe('G-34: Escape and an outside click keep the stock dialogs open', () => 
     await findStock();
     await user.click(screen.getByRole('button', { name: t('materials.stock.bulkPriceButton') }));
     await screen.findByRole('dialog', { name: t('materials.bulkPrice.title') });
-    await keepsOpen(user, t('materials.bulkPrice.title'));
+    await closesClean(user, t('materials.bulkPrice.title'));
   });
 });
 

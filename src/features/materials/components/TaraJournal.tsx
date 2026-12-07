@@ -181,9 +181,7 @@ function ReceiptDialog({
   return (
     <Modal
       open
-      // Escape and an outside click keep it (Modals map §0); «Bağla» closes it.
-      onOpenChange={() => undefined}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
       width="taraReceipt"
       variant="confirm"
       overlay="agri"

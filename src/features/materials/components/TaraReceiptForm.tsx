@@ -18,9 +18,11 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
+  DialogClose,
   ErrorState,
   Field,
   Input,
@@ -124,6 +126,10 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     paidById: '',
   }));
   const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
+  // The opener's prefill and today are start values (owner Q717 a, Q722 a); text as the save trims it.
+  const dirty = useChanged(
+    ...Object.values(form).map((value) => (typeof value === 'string' ? value.trim() : value)),
+  );
   const qtyMilli = positive(form.qty, MILLI);
   const [lastAnswer, setLastAnswer] = useState<TaraMovePreview | undefined>();
   // The money toggles and the kassa deposit write finance records: a role without finance write gets the receipt alone
@@ -365,9 +371,9 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   return (
     <Modal
       open
-      // Escape and an outside click keep it (Modals map §0); «İmtina» closes it.
-      onOpenChange={() => undefined}
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       width="list"
       maxHeight="90vh"
       variant="confirm"
@@ -386,9 +392,11 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('materials.tara.move.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('materials.tara.move.cancel')}
+            </Button>
+          </DialogClose>
           <Button size="lg" disabled={!canSave} loading={inFlight.pending} onClick={submit}>
             {t('materials.tara.move.submit')}
           </Button>

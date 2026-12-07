@@ -92,7 +92,7 @@ const safety = (dialog: HTMLElement) =>
     .map((item) => item.textContent);
 
 describe('AG4 «Yeni tövsiyə» form', () => {
-  test('T1 B4-1, B4-3, B4-4: the defaults on the orchard on screen, Escape and an outside click keep it, fresh after İmtina', async () => {
+  test('T1 B4-1, B4-3, B4-4: the defaults on the orchard on screen, a changed form asks on Escape and İmtina (OB6, Q717 a), fresh after', async () => {
     const dialog = await openForm();
     expect(farmSelect(dialog)).toHaveValue('f1');
     expect(parcelSelect(dialog)).toHaveValue('');
@@ -112,13 +112,18 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     // No close button in the head (P:3563); the head is the leaf tile and the title.
     expect(within(dialog).queryByRole('button', { name: 'Bağla' })).not.toBeInTheDocument();
 
-    fireEvent.keyDown(dialog, { key: 'Escape' });
-    fireEvent.pointerDown(dialog.parentElement!);
-    expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument();
-
     fireEvent.change(within(dialog).getByLabelText('Qeyd'), { target: { value: 'küləksiz' } });
     fireEvent.click(chip(dialog, 'fertiqasiya'));
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    const ask = 'Yazdıqlarınız yadda saxlanmayıb. Bağlansın?';
+    expect(await screen.findByRole('dialog', { name: ask })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Formaya qayıt' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: ask })).not.toBeInTheDocument();
+    });
+    expect(within(dialog).getByLabelText('Qeyd')).toHaveValue('küləksiz');
     fireEvent.click(within(dialog).getByRole('button', { name: 'İmtina' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -178,7 +183,7 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     });
   });
 
-  test('T4 B4-8 .. B4-11: planted sorts, toggles, «Bütün sortlar» clears, Escape keeps the list, «Bağla» closes it, a kvartal change clears the picks', async () => {
+  test('T4 B4-8 .. B4-11: planted sorts, toggles, «Bütün sortlar» clears, Escape asks and keeps the list (OB6), «Bağla» closes it, a kvartal change clears the picks', async () => {
     const { planted } = f1Parcels();
     const parcel = planted[0]!;
     // A kvartal without a planting (a copy of a seeded one under a new id).
@@ -218,7 +223,12 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     expect(button).toHaveTextContent(ALL_SORTS);
 
     fireEvent.click(rows[0]!);
+    // OB6 (owner Q717 a): Escape in the list is Escape on the changed form: it asks; «Formaya qayıt» keeps the list.
     fireEvent.keyDown(list, { key: 'Escape' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+    await waitFor(() => {
+      expect(within(dialog).getByRole('group', { name: /^Sort/ })).toBeInTheDocument();
+    });
     fireEvent.click(within(dialog).getByText('Prioritet'));
     expect(within(dialog).getByRole('group', { name: /^Sort/ })).toBeInTheDocument();
     fireEvent.click(within(list).getByRole('button', { name: 'Bağla' }));

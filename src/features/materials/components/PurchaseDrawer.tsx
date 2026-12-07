@@ -22,6 +22,7 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
+  DialogClose,
   Drawer,
   Field,
   FormSearchSelect,
@@ -297,16 +298,20 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   return (
     <Drawer
       open
-      // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !isBusy && close()}
+      onOpenChange={(open) => !open && close()}
+      // No `dirty`: every way out keeps the draft (owner Q721 a). A pending save keeps the drawer: its answer (toast,
+      // field errors) needs it mounted.
+      busy={isBusy}
       width="wide"
       title={t('materials.purchaseForm.title')}
       description={t('materials.purchaseForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={close} disabled={isBusy}>
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={isBusy}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="material-purchase"

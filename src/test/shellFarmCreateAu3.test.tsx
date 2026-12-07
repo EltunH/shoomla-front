@@ -92,11 +92,13 @@ test('N-4 .. N-7 (B-4 .. B-6): the form, its placeholders and note; «Bağı yar
   }
 });
 
-test('N-8 (B-8): «İmtina» closes; the next open starts empty', async () => {
+test('N-8 (B-8): «İmtina» asks (OB6) then closes; the next open starts empty', async () => {
   const { user, name, region, dialog } = await openForm();
   await user.type(name, 'Xaçmaz');
   await user.type(region, 'rayon');
   await user.click(within(dialog).getByRole('button', { name: t('shell.farmCreate.cancel') }));
+  // OB6 (owner Q717 a): the typed form asks first.
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   await user.click(
     await screen.findByRole('button', { name: new RegExp(`^${t('shell.farmSwitcher')}`) }),

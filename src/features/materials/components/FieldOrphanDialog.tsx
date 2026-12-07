@@ -5,8 +5,9 @@ import { MILLI } from '@/features/field-work';
 import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useFieldMoveMutation } from '../api/useMaterialsMutations';
 
 /** One orphan place of the «Sahədə işlək» group: what the dialogs move (AN-87). */
@@ -53,6 +54,8 @@ export function FieldOrphanDialog({
   const [mode, setMode] = useState<'ZIYAN' | 'MAYA' | null>(null);
   const writeError = useWriteErrorText();
   const [qty, setQty] = useState(String(orphan.quantityMilli / MILLI));
+  // The prefilled full qty is a start value: only a change asks (owner Q722 a).
+  const dirty = useChanged(qty.trim(), mode);
   const max = formatQuantity(orphan.quantityMilli, orphan.unit);
   // Read as a number field reads it («.5», «5.», «1e2», a decimal comma); text reads as nothing (P:3928).
   const typed = qty.trim().replace(',', '.');
@@ -115,8 +118,9 @@ export function FieldOrphanDialog({
   return (
     <Modal
       open
-      // Escape and an outside click keep it, as the prototype (P:3924, map §0): only «İmtina» closes it.
-      onOpenChange={() => undefined}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       width={isReturn ? 'narrow' : 'wide'}
       variant="confirm"
       title={t(
@@ -143,9 +147,11 @@ export function FieldOrphanDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('materials.stock.orphan.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('materials.stock.orphan.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="field-orphan"

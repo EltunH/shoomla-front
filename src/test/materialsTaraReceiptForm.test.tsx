@@ -256,13 +256,14 @@ test('I-2, G-1: «Bütün bağlar» is view only (OQ-2 c): no «Yeni tara qəbzi
   expect(detail.queryByRole('button', { name: 'Qaytar' })).toBeNull();
 });
 
-test('I-4: Escape and an outside click keep the form; «İmtina» closes it without a write', async () => {
+test('I-4: the untouched form closes on Escape (OB6, owner Q717 a); «İmtina» closes it without a write', async () => {
   const { user } = await openTara();
   await openForm(user);
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: 'Tara qəbzi' })).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await openForm(user);
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'İmtina' }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(db.taraMoves).toHaveLength(34);
 });
 
