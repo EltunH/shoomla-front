@@ -1216,7 +1216,10 @@ without asking; a prefilled form counts as dirty only after a change). Research:
   inventory `docs/inventory/drafts/ob7-finance-a.md`)
 - OB8 finance B (Q717 a callers). Status: built 2026-12-07, group gate pending (`30d65f00`, no budget raise; inventory
   `docs/inventory/drafts/ob8-finance-b.md`)
-- OB9 Q717 a callers by feature (research §4 slice: field-work + plantings + land + exports + audit). Status: pending
+- OB9a field-work + exports + audit (Q717 a callers). Status: built 2026-12-07, group gate pending (`79cc94e3` budget,
+  `71360b95`; inventory `docs/inventory/drafts/ob9a-fieldwork-exports-audit.md`)
+- OB9b plantings + land (Q717 a callers), then remove the legacy props `dismissible` / `closeOnEscape` and their tests /
+  source pins, full vitest once. Status: pending
 - OB gate (one group gate), push, wiki ingest, `main` fast-forward. Status: pending. Push blocked until the owner's
   uncommitted `AgronomyCard.tsx` class change (fails `ag2AgronomyCards.test.tsx` T6 in the pre-push run) is committed
   with its test or set aside.
