@@ -21,10 +21,12 @@ import { isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
+  DialogClose,
   ErrorState,
   Field,
   Input,
@@ -282,6 +284,21 @@ export function WriteOffRecordDialog({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // Text trimmed as the save trims it (Q717 a, Q722 a).
+  const dirty = useChanged(
+    date,
+    category,
+    farmId,
+    parcelId,
+    materialId,
+    machineId,
+    description.trim(),
+    quantity.trim(),
+    unit.trim(),
+    unitId,
+    value.trim(),
+    reason.trim(),
+  );
   const submit = () => {
     if (!canSave) return;
     setErrors({});
@@ -299,9 +316,10 @@ export function WriteOffRecordDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      // P:6715: Escape and an outside click keep the typed form (gate G-10).
-      dismissible={false}
+      onOpenChange={(open) => !open && onClose()}
+      // A changed form asks first (owner Q717 a); P:6715 kept it on Escape and an outside click (gate G-10).
+      dirty={dirty}
+      busy={inFlight.pending}
       width="detail"
       // Many children: the prototype card widens to 880px from 960px up (P:59).
       grows
@@ -314,9 +332,11 @@ export function WriteOffRecordDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('finance.writeOffForm.dismiss')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('finance.writeOffForm.dismiss')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             onClick={() => inFlight.run(submit)}

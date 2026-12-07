@@ -74,10 +74,11 @@ test('CF1-B1 / B2 / B9 (Q710 a, Q717 a): plain confirms close; a confirm with a 
     expect(src).not.toContain('dismissible');
     expect(src).toContain("dirty={trimmed !== ''}");
   }
-  // Not moved yet (slice OB8): a typed reason keeps them open (Q691 a): Ziyan delete, lot / shipment reopen.
-  expect(ziyanSrc).toContain('dismissible={false}');
-  expect(lotSrc).toContain('dismissible={!isReopen}');
-  expect(shipSrc).toContain('dismissible={!isReopen}');
+  // A typed reason asks too (owner Q717 a, slice OB8): Ziyan delete, lot / shipment reopen.
+  for (const src of [ziyanSrc, lotSrc, shipSrc]) {
+    expect(src).not.toContain('dismissible');
+    expect(src).toContain("dirty={reason.trim() !== ''}");
+  }
 });
 
 test('CF1-B1 / B2: a plain confirm closes on Escape; a reason confirm does not', async () => {

@@ -568,6 +568,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(form.getByRole('button', { name: t('finance.lotForm.cancel') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.lotForm.title'));
     release();
     expect(await screen.findByText(t('finance.lotForm.saved', { docNo: 'LT-003' }))).toBeVisible();
     expect(posts).toHaveLength(1);
@@ -624,6 +625,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.payment.dismiss') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.voidPayment.title'));
     release();
     expect(
       await screen.findByText(t('finance.voidPayment.doneOp', { docNo: withdrawal.docNo })),
@@ -650,6 +652,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.payment.dismiss') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.voidPayment.title'));
     release();
     expect(
       await screen.findByText(t('finance.voidExpense.done', { docNo: 'MS-001' })),
@@ -672,6 +675,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.writeOffs.dismiss') })).toBeDisabled();
+    await keepsWhileBusy(user, title);
     release();
     expect(await screen.findByText(t('finance.writeOffs.valueSaved'))).toBeVisible();
     expect(puts).toHaveLength(1);
@@ -714,6 +718,7 @@ describe('S4 request buttons (finance)', () => {
     const release = hold('post', '/v1/finance/damage-entries/:id/cancel');
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
+    await keepsWhileBusy(user, t('finance.writeOffs.deleteTitle'));
     release();
     expect(await screen.findByText(t('finance.writeOffs.deleted'))).toBeVisible();
     expect(deletes).toHaveLength(1);
@@ -739,6 +744,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.writeOffForm.dismiss') })).toBeDisabled();
+    await keepsWhileBusy(user, title);
     release();
     expect(await screen.findByText(t('finance.writeOffForm.done'))).toBeVisible();
     expect(posts).toHaveLength(1);

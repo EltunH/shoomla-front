@@ -8,7 +8,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
 import { checkedKassa, spentKassa, type SpentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
 import { useVoidCheckQuery } from '../api/useFinanceQueries';
@@ -124,7 +124,9 @@ export function VoidExpenseDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={trimmed !== ''}
+      busy={inFlight.pending}
       width="narrow"
       grows
       // 22px at the sides below 960 px (P:3995, audit M-23).
@@ -138,9 +140,11 @@ export function VoidExpenseDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('finance.payment.dismiss')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('finance.payment.dismiss')}
+            </Button>
+          </DialogClose>
           <Button
             variant="danger"
             size="lg"
@@ -249,9 +253,8 @@ function TaraStaleDialog({
   return (
     <Modal
       open
-      // Escape and an outside click keep it (Modals map §0).
-      onOpenChange={() => undefined}
-      dismissible={false}
+      // No input: Escape and an outside click close it (owner Q717 a).
+      onOpenChange={(open) => !open && onClose()}
       width="movement"
       // Card padding 22 (P:6450) under 960 px.
       className="max-lg:px-[22px]"

@@ -949,6 +949,8 @@ describe('BW8j4 voids and the date fix', () => {
       ),
     ).toBeVisible();
     await view.user.click(dialog.getByRole('button', { name: t('finance.payment.dismiss') }));
+    // A typed reason asks first (owner Q717 a, Q720 a, slice OB8).
+    await view.user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     // A closed load: the backend's 409 `3.8.5-shipment` says the Sahib reopens it first.
     db.shipmentClosures.set('ev-gs-001', {

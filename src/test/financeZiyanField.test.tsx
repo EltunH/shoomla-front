@@ -154,14 +154,16 @@ test('G-2, G-3: the field loss detail goes to its kvartal; like a store disposal
   ).toBeNull();
 });
 
-test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; +0.004 is not over; Escape keeps it', async () => {
+test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; +0.004 is not over; Escape asks first', async () => {
   server.use(
     http.get('*/v1/parcels/:id/field-materials', () =>
       HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
     ),
   );
   const { user, dialog } = await openRecord();
+  // The category changed: Escape asks (owner Q717 a, slice OB8), «Formaya qayıt» keeps the form.
   await user.keyboard('{Escape}');
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
   expect(screen.getByRole('dialog', { name: 'Ziyan qeydi' })).toBeVisible();
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
   expect(await dialog.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();

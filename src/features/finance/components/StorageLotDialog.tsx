@@ -488,8 +488,8 @@ function LotCloseDialog({
       frame="lot"
       // The reopen card has five children (reason label and field): 880 from 960px up (live cf1a-proto-1280.txt).
       grows={isReopen}
-      // The reopen asks a reason: it stays on Escape (owner Q691 a); the close confirm closes (Q710 a).
-      dismissible={!isReopen}
+      // A typed reopen reason asks first (owner Q717 a); the close confirm has no input and just closes.
+      dirty={reason.trim() !== ''}
       tone={isReopen ? 'primary' : 'dark'}
       description={t('finance.lots.cardTitle', { docNo: lot.docNo, product: lot.product })}
       icon={

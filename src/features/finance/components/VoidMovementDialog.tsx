@@ -6,7 +6,7 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
 import {
   useCancelCashOperationMutation,
   useCancelPaymentMutation,
@@ -121,7 +121,9 @@ export function VoidMovementDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={trimmed !== ''}
+      busy={inFlight.pending}
       width="narrow"
       // Five children in the prototype card: 880px from 960px up.
       grows
@@ -134,9 +136,11 @@ export function VoidMovementDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('finance.payment.dismiss')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('finance.payment.dismiss')}
+            </Button>
+          </DialogClose>
           <Button
             variant="danger"
             size="lg"

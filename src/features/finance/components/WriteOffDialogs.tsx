@@ -7,8 +7,18 @@ import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { ROUTES } from '@/shared/config/routes';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { isApiError } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, ConfirmDialog, Input, Modal, Textarea, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  ConfirmDialog,
+  DialogClose,
+  Input,
+  Modal,
+  Textarea,
+  toast,
+} from '@/shared/ui';
 import { useCancelWriteOffMutation, useSetWriteOffValueMutation } from '../api/useFinanceMutations';
 import { FORM_INPUT } from '../formInput';
 import { writeOffQuantity } from '../records';
@@ -35,6 +45,8 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
   // Nothing to save on an empty first value; an empty field clears a written one.
   const next = amount !== null && amount > 0 ? amount : null;
   const canSave = isValid && next !== row.value;
+  // The written value is the start (Q722 a).
+  const dirty = useChanged(typed);
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
@@ -57,16 +69,20 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       variant="confirm"
       // P:6785 `max-width:360px` (audit F2-11), narrower than the shared 420; 22px at the sides below 960 px.
       className="max-w-[360px] max-lg:px-[22px]"
       title={t('finance.writeOffs.valueTitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('finance.writeOffs.dismiss')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('finance.writeOffs.dismiss')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             onClick={() => inFlight.run(submit)}
@@ -218,8 +234,8 @@ export function WriteOffDeleteDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       frame="ziyan"
-      // It asks a reason: Escape and an outside click keep it (owner Q691 a, Q710 a).
-      dismissible={false}
+      // A typed reason asks first (owner Q717 a).
+      dirty={reason.trim() !== ''}
       title={t('finance.writeOffs.deleteTitle')}
       confirmLabel={t('finance.writeOffs.delete')}
       isPending={cancel.isPending}

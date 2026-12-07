@@ -17,10 +17,12 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatKg, formatMoney, formatWeight } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
+  DialogClose,
   Field,
   Input,
   Modal,
@@ -217,6 +219,24 @@ export function StorageLotForm({
   // The seller quick add lives here, so a close cannot drop its pick (gate G-4).
   const quickSeller = useQuickParty(farmId, 'SUPPLIER', setSellerId);
   const isBusy = inFlight.pending || quickSeller.isPending;
+  // The start values (Q717 a, Q722 a): the backend's warning days count only once typed over; a line without its key.
+  const dirty = useChanged(
+    isPurchase,
+    date,
+    farmId,
+    product,
+    lines.map(({ varietyId, kg, price }) => [varietyId, kg, price]),
+    overReason.trim(),
+    isExternal,
+    partyName.trim(),
+    warnText === String(defaultWarn ?? '') ? null : warnText,
+    note.trim(),
+    sellerId,
+    payment,
+    dueDate,
+    assignedById,
+    pickedPayer,
+  );
   const submit = () => {
     if (!canSave) return;
     const outside = { kind: 'EXTERNAL' as const, partyName: partyName.trim() };
@@ -272,7 +292,9 @@ export function StorageLotForm({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !isBusy && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={isBusy}
       width="lot"
       grows
       variant="list"
@@ -285,9 +307,11 @@ export function StorageLotForm({
       description={t('finance.lotForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={isBusy}>
-            {t('finance.lotForm.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={isBusy}>
+              {t('finance.lotForm.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             onClick={() => inFlight.run(submit)}
