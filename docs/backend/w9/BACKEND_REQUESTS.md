@@ -1672,8 +1672,10 @@ həftəlik → 2 həftəlik → aylıq, kept as the crew's own exception and rem
 audit row «S2d qrafik: {crew} → {label} (briqada istisnası | ümumi defolt)» (P:9238-9244, audit F-4). The backend has the
 category's own schedule (every N days / weekdays, AN-254) and the farm's general period, nothing per crew. Add `PUT
 /v1/worker-categories/{id}/pay-period {farmId, period: WEEKLY | BIWEEKLY | MONTHLY | null}` (the pay schedule right,
-`writesPaySchedules`: Owner; a day-paid category; equal to the general period or null clears it; journalled as a category
-update), read it back as the crew's `payPeriod` on the BR-78 crew rows and as the wage group `schedule {period, weekday}`
+`writesPaySchedules`: Owner, else 403 rule `3.10.5-pay-schedule`; a day-paid category, else 422 with the same rule; no
+`updatedAt`, last-write-wins; equal to the general period or null clears it; journalled as
+`worker_category_pay_period_set` (BR-160), diff `payPeriod`; a later general-period change leaves a stored own period as
+it is (Proposal); revised 2026-12-07, DOC2 review R-7, R-8), read it back as the crew's `payPeriod` on the BR-78 crew rows and as the wage group `schedule {period, weekday}`
 of `/finance/payroll-today` (the crew its own group), and date the crew's wages with it (`wage_due_on_general` with the
 crew's period). A category's own schedule still wins over it (P:7799).
 
@@ -1690,7 +1692,9 @@ before save, the kassa figure from a backend preview»). The backend refuses onl
 `GET /v1/cash-operations/{id}/void-check?farmId` and `GET /v1/finance/events/{id}/void-check?farmId` →
 `{block: null | {code: OVERDRAFT | HARD_CAP_RETRO, farmId, balance, amount, day?, closing?}}`: the same
 `farm_cash_shortfalls` walk the void's save runs (the receiving farm of a transfer), nothing written, the void's own roles,
-404 and 403; an outflow answers `null`.
+404 and 403; an outflow answers `null`. Revised 2026-12-07 (DOC2 review R-9): the query `farmId` is the one the void's
+body sends (the record's Kassa book); `balance` = the farm's cash now, before the void, as the cancel's 409
+`details.balance`; the check answers the cash rule only (`block: null` for a record the void refuses for another reason).
 
 - Owner decision: M-18 audit answer (`docs/OWNER_QUESTIONS_2026-11-03.md`); rule 2026-11-30, front logic first.
 - Source: `docs/inventory/drafts/am2-void-block-maya-source.md` AM2-1 .. AM2-9; AN-379; extends AN-93.
@@ -1715,6 +1719,8 @@ only a sale's typed `productName` :130 is stored as written), the app joins toda
 category, product, variety) and send `formerNames: string[]` on each `GET /v1/finance/events` row: the written names that
 differ from today's, party first, then category / product / variety, without repeats; empty when none (a name renamed
 back is equal again). The list `q` decides on its own whether an old name matches; exports keep their columns.
+Revised 2026-12-07 (DOC2 review R-10): the sale `channelId` is legacy (null on every later row) and not asked; rows
+written before the change: Proposal, today's names stored as the written ones at the migration.
 
 - Owner decision: none (the prototype and the audit answer F-7 decide); rule 2026-11-30, front logic first.
 - Source: `docs/inventory/drafts/am3-old-name.md` AM3-2 .. AM3-9; AN-381.
@@ -1729,7 +1735,11 @@ and the entry detail shows it. The complete-preview answers `agronomy {kind: 'NO
 missing: [], extra: []}` for such an entry (the same `agronomy` object the recommendation diff uses, AN-75); the complete
 needs `agronomyReason` then (422 `agronomyReason` without it) and stores it on the entry's `agronomy`. A completion with
 no material at all takes the no-material reason instead (owner Q38 b). Today the backend has no complete-preview (BR-08)
-and no `agronomyReason`, so the box never shows on the real backend.
+and no `agronomyReason`, so the box never shows on the real backend. Revised 2026-12-07 (DOC2 review R-11 .. R-14): a
+spraying entry = not an observation and its task type `systemKey = 'SPRAYING'` (owner Q728, default a; not
+`workGroup = CHEMICAL`, which holds FERTILIZING too); amends AN-75: `NO_RECOMMENDATION` and `DIFF` both requested now;
+ships with or after BR-128 (`DIFF` with BR-129); `agronomyReason` 3 .. 200; read back on `WorkEntryResponseDTO` (list
+rows) and the detail.
 
 - Owner decision: Q713 a (`docs/questions/av.md`; Q34's condition «with the agronomy module» is met).
 - Source: `docs/inventory/drafts/av1-shell-fieldwork.md` FW-21; AN-382; with AN-75, BR-08.
@@ -1742,7 +1752,9 @@ warning being «PHI XƏBƏRDARLIĞI: «{material}» {spray date}-də bu {term} s
 yığım {safe date}-dən başlayır. …» (P:15651, P:15047). The sale preview's `phi.entries[]` items carry `materialName` and
 `safeFrom` only. Add `sprayedOn` (ISO date of the spray the flag came from) and `phiDays` (int, the preparation's PHI
 days) to each item, from the harvest's stored PHI flag. Until then the app shows the short entry «{material}:
-{safe date} tarixinə qədər».
+{safe date} tarixinə qədər». Revised 2026-12-07 (DOC2 review R-15): one entry per harvest; `materialName`, `sprayedOn`
+(= the item's `appliedOn`) and `phiDays` come from the flag's head item, the first item whose `safeOn` equals the
+flag's `safeOn` (`safeFrom`), as the prototype's latest-safe-day rule (P:15041-15047).
 
 - Owner decision: Q715 a (`docs/questions/av.md`).
 - Source: `docs/inventory/drafts/av2-finance-income-expense.md` D-16; AN-383; with AN-96.
@@ -1754,7 +1766,9 @@ in the tank and reaches the maya only when the fuel is used (R-46). The prototyp
 «Təsvir» line after «Status»: «Yanacaq anbarına mədaxil (YN) — maya SƏRF olunanda düşür (R-46)» (P:16057, the scope text
 P:8217-8222), only for that expense, not for a hand-written Yanacaq expense. `GET /v1/finance/events/{id}` does not say
 which one a record is. Add `fuelStock` (boolean): true for the expense a fuel purchase wrote. The app holds the text in
-its locales; until the field lands the real backend shows no «Təsvir» line.
+its locales; until the field lands the real backend shows no «Təsvir» line. Withdrawn 2026-12-07 (DOC2 review R-16):
+the expense a fuel purchase writes already carries `sourceModule: "fuel"` (`fuel-purchase.service.ts:119`, on
+`FinEventResponseDTO`); the app reads that instead (frontend follow-up); the backend only confirms the literal stays.
 
 - Owner decision: none (prototype element, audit M-12).
 - Source: `docs/inventory/drafts/av3-finance-records-maya.md` M-12; AN-384; with AN-95.
@@ -1770,7 +1784,9 @@ action word («yaradıldı», «ləğv edildi»), the last part of the code (`pa
 50, each at most 100 characters) and let each value match the whole code or its last part
 (`a.operation = v OR a.operation LIKE '%\_' || v`, also in `audit_search_page`); the audit export takes the same key. Until
 then the app sends the first word of the choice alone: the whole-code words (`login`, `logout`, `password_reset`,
-`refresh_reuse_detected`) work, the others list nothing.
+`refresh_reuse_detected`) work, the others list nothing. Revised 2026-12-07 (DOC2 review R-17, R-18, R-28): 158 codes
+(154 constants + the 4 auth literals); the bounds are new and for `operation` only; match with
+`a.operation = v OR right(a.operation, length(v) + 1) = '_' || v` (no `LIKE`, so `_` / `%` in `v` are plain).
 
 - Owner decision: Q677 b (`docs/questions/lg.md`).
 - Source: `docs/inventory/drafts/oa1-audit.md` OA1-8; AN-385.
@@ -1786,7 +1802,7 @@ add `payable.noParty` (int64 ≥ 0): the scope's open party-less credit records 
 `GET /v1/balances/summary` sums, BR-98); count it in `payable.total` (`parties + employees + wages + noParty`) and so in
 `expected`. The prototype does the same: its «—» row is inside `_supp` (P:8703), so the card, its «kənar» line and
 «Olacaq pul» (P:8708) move with it (live: Quba Bağı 94 559 → 94 568 ₼ after a 9 ₼ purchase). The app shows
-`payable.total` as sent.
+`payable.total` as sent. Money rule (DOC2 review R-19): sent to a caller with money read, left out otherwise.
 
 - Owner decision: Q674 b (`docs/questions/ff.md`).
 - Source: `docs/inventory/drafts/oa2-kassa-dashboard.md` OA2-1 .. OA2-4; AN-386.
@@ -1796,7 +1812,8 @@ add `payable.noParty` (int64 ≥ 0): the scope's open party-less credit records 
 In «Bütün bağlar» the owner wants one «Təchizatçısız» line per orchard, with the orchard name, as the party rows
 (Q684 b; prototype P:8317 keys its rows by party | farm). `GET /v1/balances/summary` (AN-104, not built yet) gives the
 debt as one Σ `payableNoParty` (BR-98). Add `payableNoPartyByFarm: [{ farmId, amount }]`: each orchard of the scope with
-an open party-less credit debt (amount int64 > 0), in the scope's orchard order, their Σ = `payableNoParty`. The app
+an open party-less credit debt (amount int64 > 0), in farm id order (as `cashByFarm`; DOC2 review R-20), their Σ =
+`payableNoParty`; left out for a caller without money read (R-19). The app
 takes the orchard name from the user's orchards, as for the party rows. Without the key the app keeps one Σ line.
 Added 2026-12-06 (DOC2 Part Q, with BR-118): each item also carries `lastDate` (`YYYY-MM-DD`), BR-118's date for that
 orchard alone (the prototype's per-row `lastIso`, P:8325); the app reads `lastDate` (OA5, 2026-12-06: optional /
@@ -1817,9 +1834,14 @@ switch alone gives money to a role at Finance «Görmür», Q488 a, e.g. the Ope
   `4.3-money-finance` (proposed id, next to `4.3-money` / `4.3-parent`, `users.constant.ts:34-36`), details
   `{ field, subject: 'finance', needs: 'SEE_MONEY' }`. The money toggle off while Finance is above NONE: the same 422.
   The app refuses both before sending (a toast) and shows the same text for the 422.
-- Finance lowered to NONE keeps the money toggle on (the role saw money by its Finance); where a stored «off» is turned
-  on by it, a toggle journal row «verildi» is written too, as the mock does.
-- Stored rows (migration of BR-10c) with Finance above NONE and the money toggle off are written as money on.
+- Revised 2026-12-07 (DOC2 review R-21 .. R-23): «Finance» is the one `finance` cell (`NavModule.FINANCE`); the
+  `finance:*` sub-subjects are Owner-only or have `finance` as parent (`grant-rules.ts:67-69,81-83`, rule `4.3-parent`).
+  The rule holds per (role, farm) (BR-10a / BR-10c). The toggle-off refusal is a deliberate exception to «lowering is
+  never refused» (the app hides the switch at Finance ≥ «Baxır»; the backend may follow its cut rule instead: say so).
+- Finance lowered to NONE leaves the toggle as stored; after the migration below no stored «off» sits under Finance
+  above NONE, so no toggle row is written by it (the mock's «verildi» row is not asked of the backend).
+- Stored rows (migration of BR-10c) with Finance above NONE and the money toggle off are written as money on, one
+  `role_permissions_changed` row per role and farm.
 - Q611 a (the Finance tabs, Dashboard and Alerts showing «—» to a Finance reader without money, FF-X-5, OD-X-1 a) is
   dropped: no Finance reader is without money.
 
@@ -1861,8 +1883,18 @@ Existing route without a row: POST /v1/auth/forgot-password writes none (only `p
 whether to journal an issued link as `password_reset_requested` in the account's organisation (never for an unknown
 address, so nothing leaks).
 
-The app adds the two new action words (`evaluated`, `unseen`) when the codes exist; every other last part is a word
-the journal already has.
+The app adds the three new action words (`evaluated`, `unseen`, `copied`) when the codes exist; every other last part
+is a word the journal already has.
+
+Revised 2026-12-07 (DOC2 review R-24 .. R-28; the full table with route, item and `source_module` per code is DOC2
+BR-160): 24 writes, 32 codes; 158 existing codes (154 constants + 4 auth literals). Each code's `source_module`
+(Proposal): `agronomy`, `field-work`, `finance`, `land`, `materials`, `plantings`, `registry:<catalogue>`,
+`registry:users` for the role copy, the alert's own module for `alert_seen` / `alert_unseen` (`PUT /v1/alerts/seen`
+body `seen`, BR-90); the exports go under new `report:finance` (ziyan, fin, maya, mayaiz), `report:field-work` (fw,
+cilame), `report:materials` (anbar) and `report:audit` (audit), each read with that module's cell, not under
+`report` (which needs the attendance-days and land cells). Routes' items: BR-58 business date, BR-98 party, BR-57
+stock transfer, BR-65 other income, BR-39 harvest window, BR-96 + BR-99 + BR-101 + BR-103 imports, BR-12 role copy,
+BR-29 norm. `password_reset_requested` is optional, the backend's choice (entity = the user, empty diff).
 
 - Owner decision: Q718 b with «backend-dən lazım olanları istəyək» (`docs/questions/oa.md`, 2026-12-07).
 - Source: `docs/inventory/drafts/ob-audit-operations-research.md` §4b (each write with its frontend file:line).

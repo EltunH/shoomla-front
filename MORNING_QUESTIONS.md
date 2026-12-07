@@ -4771,3 +4771,25 @@ mətni (Q715). Builder «Default» ilə qurur.
 Tam mətn `docs/questions/oa.md`-dədir (cavab orada yazılır): audit jurnalında `tenure` və `platform` modul adları (Q716,
 Q683-ün aydın variantı), bütün pəncərələr üçün bir bağlanma qaydası (Q717, Q710-a əlavə). Cavaba qədər bu gün qurulan
 qalır.
+
+### Q728 - «Tövsiyəsiz dərmanlama» səbəbi: hansı iş növləri dərmanlama sayılır (BR-153)
+
+Mənbə: backend sənədi 2 rəyi R-11 (`docs/backend/DOC2-review-2026-12-07.md`); prototip P:15099 (`cIsSprayNoRec`, iş
+növünün adı `/dərmanlama|çiləmə/i`); backend `registry-seed.constant.ts:108,113`, `task-type.entity.ts:23-25`
+
+- Kontekst: Q713 a ilə tövsiyəyə bağlı olmayan dərmanlama işi tamamlananda səbəb soruşulur. Prototip bunu iş növünün
+  adına görə tanıyır («dərmanlama» və ya «çiləmə» sözü). Backend ekran sözlərini yoxlamır; onun dilində iş növünün iki
+  əlaməti var: sistem açarı (`SPRAYING` = hər bağa verilən «Dərmanlama») və qrup (`CHEMICAL` = «Dərman-gübrə»; bura
+  «Gübrələmə» də daxildir). Bağın özünün yaratdığı iş növünün (məs. «Fungisid çiləmə») sistem açarı yoxdur.
+- a) Yalnız sistem «Dərmanlama» növü (`systemKey = SPRAYING`). Bağın öz yaratdığı çiləmə növü sayılmır.
+- b) «Dərman-gübrə» qrupunun hər növü (`workGroup = CHEMICAL`): gübrələmə də səbəb soruşur.
+- c) «Dərman-gübrə» qrupunun hər növü, sistem «Gübrələmə» (`FERTILIZING`) istisna: bağın öz çiləmə növləri də sayılır,
+  amma bağın öz gübrə növləri də soruşacaq.
+- Tövsiyəm: a. Səbəb: prototipin demo datasında bu qutunu açan növ elə sistem «Dərmanlama»dır; b gübrələmədə də
+  lazımsız səbəb istəyir; c bağın öz gübrə növünü çiləmədən ayıra bilmir [Ehtimal]. Zəif tərəfi: bağın öz yaratdığı
+  çiləmə növündə qutu çıxmır; bu tez-tez olarsa, sonra iş növünə ayrıca «dərmanlamadır» əlaməti istəmək olar.
+- Default: a
+- Built: real backend-də qərarı backend verir (complete-preview); backend sənədi 2 BR-153 a ilə yazılıb. Mock hələ
+  prototip kimi ada baxır (`src/mocks/agronomy.ts:28`); cavabdan sonra mock həmin qaydaya keçirilir (frontend işi).
+
+Cavab:
