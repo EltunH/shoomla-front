@@ -2,7 +2,7 @@ import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Modal } from '@/shared/ui';
+import { Button, DialogClose, Modal } from '@/shared/ui';
 
 type CatalogFormModalProps = {
   title: string;
@@ -18,6 +18,8 @@ type CatalogFormModalProps = {
   width?: 'compact' | 'wide';
   /** false: Escape and an outside click keep the form (the role form, live L-6 N4). */
   dismissible?: boolean;
+  /** The fields differ from their start values: every close asks first (owner Q717 a, Q722 a). */
+  dirty?: boolean;
   /** false: no create note (the role form: there is no form to preselect a role in, draft RE C-4). */
   createNote?: boolean;
   children: ReactNode;
@@ -36,6 +38,7 @@ export function CatalogFormModal({
   onDelete,
   width = 'wide',
   dismissible = true,
+  dirty = false,
   createNote = true,
   children,
 }: CatalogFormModalProps) {
@@ -44,9 +47,11 @@ export function CatalogFormModal({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
       width={width}
       dismissible={dismissible}
+      dirty={dirty}
+      busy={inFlight.pending}
       title={title}
       footer={
         <>
@@ -59,9 +64,11 @@ export function CatalogFormModal({
           >
             {t(isEdit ? 'common.actions.save' : 'common.actions.add')}
           </Button>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           {onDelete && (
             <Button
               variant="dangerOutline"

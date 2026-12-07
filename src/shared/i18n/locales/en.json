@@ -30,6 +30,11 @@
       "requiredMark": "required",
       "optional": "(optional)"
     },
+    "discard": {
+      "title": "You have unsaved changes. Close anyway?",
+      "back": "Back to the form",
+      "confirm": "Yes, close"
+    },
     "readOnlyRole": "Your role is view-only in this module — write buttons are hidden. Ask the Owner if a change is needed.",
     "errors": {
       "generic": "Something went wrong. Please try again.",

@@ -3,7 +3,49 @@ import { Dialog } from 'radix-ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { Button } from './Button';
+import { DialogClose } from './DialogClose';
 import { keepOpenOnToast } from './toast';
+import { useCloseGuard } from './useCloseGuard';
+
+/**
+ * The ask over a dirty Modal or Drawer (owner Q717 a): «Formaya qayıt» closes only the ask, «Bəli, bağla» the dialog.
+ * Escape or a click outside the ask is «Formaya qayıt»: Radix gives Escape and outside clicks to the top layer only.
+ * The shell mounts it only while it asks (`useCloseGuard`), inside its own content.
+ */
+export function DiscardAsk({ onBack, onConfirm }: { onBack: () => void; onConfirm: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && onBack()}
+      variant="confirm"
+      width="doneAsk"
+      returnFocus
+      // The prototype's plain ask card (ConfirmDialog `card` frame, P:4043, P:2418): no lines; the question is the title.
+      className="gap-3 rounded-card p-5 lg:p-5"
+      classNames={{
+        header: 'border-b-0 pb-0',
+        title: 'text-card-title',
+        body: 'hidden',
+        footer: 'gap-2 border-t-0 pt-0',
+      }}
+      title={t('common.discard.title')}
+      footer={
+        <>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg">
+              {t('common.discard.back')}
+            </Button>
+          </DialogClose>
+          <Button variant="danger" size="lg" onClick={onConfirm}>
+            {t('common.discard.confirm')}
+          </Button>
+        </>
+      }
+    />
+  );
+}
 
 // Prototype `.agri-modal-card` (agri FMS.dc.html L38-59): 420px by default; content-rich modals (the prototype's
 // ":has(> *:nth-child(5))" rule) widen to min(880px, 92vw) from 960px up.
@@ -123,6 +165,10 @@ type ModalProps = {
   overlay?: 'agri' | 'import';
   /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
   dismissible?: boolean;
+  /** The form differs from its start values: every close asks first (owner Q717 a, Q722 a). */
+  dirty?: boolean;
+  /** A request runs: nothing closes it (Escape, outside click, ×, a `DialogClose`). */
+  busy?: boolean;
   /** false: no × in the head of a form / list card (the finance record detail, P:3445); Escape and the footer close. */
   closeButton?: boolean;
   /**
@@ -160,6 +206,8 @@ export function Modal({
   overlay,
   maxHeight,
   dismissible = true,
+  dirty = false,
+  busy = false,
   closeButton = true,
   sections = false,
   focusField = true,
@@ -189,8 +237,9 @@ export function Modal({
       }, 0);
     };
   }, [open]);
+  const guard = useCloseGuard(open, onOpenChange, dirty, busy);
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root open={open} onOpenChange={guard.close}>
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
@@ -347,6 +396,8 @@ export function Modal({
                 {footer}
               </div>
             )}
+            {/* Mounted only while it asks: the ask is a Modal too, so an always-mounted one would recurse. */}
+            {guard.asking && <DiscardAsk onBack={guard.back} onConfirm={guard.confirm} />}
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>

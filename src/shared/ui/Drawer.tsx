@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from './IconButton';
+import { DiscardAsk } from './Modal';
 import { keepOpenOnToast } from './toast';
+import { useCloseGuard } from './useCloseGuard';
 
 const WIDTHS = {
   md: 'md:w-[min(80vw,560px)]',
@@ -28,6 +30,13 @@ type DrawerProps = {
   width?: keyof typeof WIDTHS;
   /** false = Escape does not close it (kvartal wizard, owner OQ-18 b); a click outside still does. */
   closeOnEscape?: boolean;
+  /**
+   * The form differs from its start values: every close asks first (owner Q717 a, Q722 a). A drawer that keeps its
+   * draft on close passes none (Q721 a).
+   */
+  dirty?: boolean;
+  /** A request runs: nothing closes it (Escape, outside click, ×, a `DialogClose`). */
+  busy?: boolean;
   children?: ReactNode;
 };
 
@@ -40,11 +49,14 @@ export function Drawer({
   footer,
   width = 'lg',
   closeOnEscape = true,
+  dirty = false,
+  busy = false,
   children,
 }: DrawerProps) {
   const { t } = useTranslation();
+  const guard = useCloseGuard(open, onOpenChange, dirty, busy);
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root open={open} onOpenChange={guard.close}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay-drawer" />
         <Dialog.Content
@@ -87,6 +99,7 @@ export function Drawer({
               {footer}
             </div>
           )}
+          {guard.asking && <DiscardAsk onBack={guard.back} onConfirm={guard.confirm} />}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

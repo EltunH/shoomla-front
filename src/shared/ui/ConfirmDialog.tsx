@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button } from './Button';
+import { DialogClose } from './DialogClose';
 import { Modal } from './Modal';
 
 /**
@@ -114,6 +115,8 @@ type ConfirmDialogProps = {
    * and an outside click keep it open. A plain confirm closes on both (OQ-18 / OQ-24, owner Q710 a).
    */
   dismissible?: boolean;
+  /** The typed reason or field differs from its start value: every close asks first (owner Q717 a, Q722 a). */
+  dirty?: boolean;
 };
 
 /**
@@ -135,6 +138,7 @@ export function ConfirmDialog({
   icon,
   tone = 'danger',
   dismissible = true,
+  dirty = false,
   frame,
   description,
   grows = false,
@@ -149,8 +153,10 @@ export function ConfirmDialog({
   return (
     <Modal
       open={open}
-      onOpenChange={(next) => !busy && onOpenChange(next)}
+      onOpenChange={onOpenChange}
       dismissible={dismissible}
+      dirty={dirty}
+      busy={busy}
       width={look ? look.width : 'doneAsk'}
       grows={grows}
       variant="confirm"
@@ -180,15 +186,16 @@ export function ConfirmDialog({
       }
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            className={cn(look?.button, frame === 'card' && 'px-4')}
-            onClick={() => onOpenChange(false)}
-            disabled={busy}
-          >
-            {cancelLabel ?? t(`common.actions.${look?.cancelText ?? 'cancel'}`)}
-          </Button>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              size="lg"
+              className={cn(look?.button, frame === 'card' && 'px-4')}
+              disabled={busy}
+            >
+              {cancelLabel ?? t(`common.actions.${look?.cancelText ?? 'cancel'}`)}
+            </Button>
+          </DialogClose>
           <Button
             variant={tone}
             size="lg"

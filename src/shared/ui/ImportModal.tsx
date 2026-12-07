@@ -9,6 +9,7 @@ import { autoMapColumns, readImportTable, sheetToText } from '@/shared/lib/impor
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button } from './Button';
+import { DialogClose } from './DialogClose';
 import { Modal } from './Modal';
 import { Select } from './Select';
 import { Switch } from './Switch';
@@ -85,7 +86,7 @@ const STATUS_STYLE: Record<ImportRowStatus, string> = {
  * The shared import modal «S6» (P:4640-4689, map wiki/prototype/Registry Import Logic.md §3): paste or pick a file,
  * the header switch, the column mapping, the backend's dry run as the preview and «Yaz — N qeyd». Mount it to open it:
  * every open starts empty with the switch on (P:17126). Escape and an outside click close it (owner OQ-18 / OQ-24;
- * the prototype keeps it open), not while a save runs.
+ * the prototype keeps it open), not while a save runs; after any input every close asks first (owner Q717 a).
  */
 export function ImportModal<E extends ImportRowError>({
   title,
@@ -194,7 +195,10 @@ export function ImportModal<E extends ImportRowError>({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // Changed from the start (empty text, the header switch on, the auto map): every close asks (Q717 a, Q722 a).
+      dirty={raw !== '' || !hasHeader || manualMap !== null}
+      busy={inFlight.pending}
       title={title}
       // The sub sits right under the title (P:4645-4646): its -3px cancels the Modal's 3px description margin.
       description={
@@ -223,9 +227,11 @@ export function ImportModal<E extends ImportRowError>({
       focusField={finePointer}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.close')}
+            </Button>
+          </DialogClose>
           {/* N = the backend's `writable` (P:9522): 0 with any error row (owner Q160 b) and before its answer. */}
           <Button
             size="lg"

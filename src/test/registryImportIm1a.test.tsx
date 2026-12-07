@@ -123,11 +123,13 @@ test('B-1, I-3, I-6, I-17, I-18: the empty modal: title, sub, template, box, swi
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
-test('B-2, B-9 (OQ-18 / OQ-24): Escape and an outside click close; reopening starts empty with the switch on', async () => {
+test('B-2, B-9 (OQ-18 / OQ-24, Q717 a): Escape and an outside click close after the ask; reopening starts empty with the switch on', async () => {
   const { user, paste, dialog } = await openImport();
   await paste('Ad\nAb');
   await user.click(headerSwitch(dialog));
   await user.keyboard('{Escape}');
+  // Typed input: the close asks first (OB3-4, OB3-8).
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
   await user.click(screen.getByRole('button', { name: 'İmport' }));
@@ -137,6 +139,7 @@ test('B-2, B-9 (OQ-18 / OQ-24): Escape and an outside click close; reopening sta
   fireEvent.change(within(again).getByRole('textbox'), { target: { value: 'Ad\nAb' } });
   // A press on the overlay around the card.
   await user.click(again.parentElement as HTMLElement);
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 

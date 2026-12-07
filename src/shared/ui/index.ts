@@ -21,6 +21,7 @@ export {
 } from './ImportModal';
 export { KpiCard, kpiCardClasses } from './KpiCard';
 export { Input } from './Input';
+export { DialogClose } from './DialogClose';
 export { Modal } from './Modal';
 export { PageHeader } from './PageHeader';
 export { SearchInput } from './SearchInput';
