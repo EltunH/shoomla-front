@@ -1203,7 +1203,9 @@ without asking; a prefilled form counts as dirty only after a change). Research:
   (`ccef10b5` budget, `09115ce3`)
 - OB3 Q717 a shared: Modal / Drawer / ConfirmDialog / CatalogFormModal / ImportModal close on Escape and outside click,
   `dirty` asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?», `busy` never closes, a guarded close for the footer
-  «İmtina» (Q720 a). Status: pending
+  «İmtina» (Q720 a). Status: complete (`10da4633` budget, `2c1e8a7e`; API: `dirty` / `busy` props, `DialogClose`
+  for the footer cancel, `useCloseGuard`; legacy `dismissible` / `closeOnEscape` kept until the last caller slice;
+  inventory `docs/inventory/drafts/ob3-close-shared.md`)
 - OB4 .. OB9 Q717 a callers by feature (research §4 slices: registry; machinery + irrigation; materials + agronomy +
   farm-scope; finance A; finance B; field-work + plantings + land + exports + audit). Status: pending
 - OB gate (one group gate), push, wiki ingest, `main` fast-forward. Status: pending. Push blocked until the owner's

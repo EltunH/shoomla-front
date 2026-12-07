@@ -10,6 +10,15 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-07): phase OB — owner answers Q716 .. Q722.** [[Audit]] `tenure` rows read «Mülkiyyət / İcarə»
+(Q716 b, `a1873acd`); on the real backend the «Əməliyyat» filter offers only words of one backend code and sends that
+code (Q718 b, `09115ce3`), BR-160 asks the backend for an audit code for every app write ([[API Needs]]); shared
+dialogs got one close rule (Q717 a, `2c1e8a7e`): Escape / outside click / × / footer `DialogClose` close a clean form,
+a dirty one asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?», `busy` never closes (callers migrate in OB4 .. OB9).
+Old parity scripts live on branch `archive/parity-2026-12-07`; `scripts/parity/**/out/` is no longer committed.
+`main` = `ad412055`. NEXT: Super Admin backend prep (DOC2 Part O + owner questions), then Q717 caller slices OB4 ..
+OB9 and one gate. Repo `progress.md` «RESUME HERE» has the details.
+
 **Latest (2026-12-06): group OA — the owner answered all 29 open questions; the changed answers built: OA1
 `4029eacc` [[Audit]] header orchard (Q678 b), detail close (Q679 b), «Modul» / «Əməliyyat» / «Yalnız rədd» filters
 (Q677 b); OA2 `1870350b` + OA5 `df75fce0` [[Finance]] dashboard «Verəcək» with the party-less debt (Q674 b) and one

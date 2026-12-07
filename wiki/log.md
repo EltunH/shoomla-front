@@ -2128,3 +2128,14 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Pages: [[Audit]], [[Finance]], [[Agronomy]], [[Registry]] («Changes 2026-12-06» each), [[Module Status]],
   [[API Needs]], [[Open Questions]], [[Decision Log]], [[index]] «Resume here».
 - NEXT: wait for the owner on Q716 .. Q719 and the blocked backlog rows 14 and 37; Super Admin last, not started.
+
+## [2026-12-07] build | phase OB: owner answers Q716 .. Q722
+
+- Q716 b + a: audit `tenure` reads «Mülkiyyət / İcarə» (`a1873acd`); `platform` stays «Shoomla dəstək».
+- Q718 b: real backend «Əməliyyat» filter offers one-code words only, sent as the code (`09115ce3`); BR-160 (audit code
+  for every app write) in `docs/backend/w9/BACKEND_REQUESTS.md` and DOC2 Part Q.
+- Q717 a + Q720 .. Q722 a: shared close rule in Modal / Drawer / ConfirmDialog / CatalogFormModal / ImportModal
+  (`2c1e8a7e`); callers migrate in OB4 .. OB9. Q719 a was built in OA3.
+- Old `scripts/parity` groups on branch `archive/parity-2026-12-07`; `out/` gitignored (`a28b6f98`).
+- Verify: pre-push vitest 337 / 5113, e2e 42 / 42; `main` = `ad412055`.
+- NEXT: Super Admin backend prep (DOC2 Part O, owner questions); OB4 .. OB9; owner sends backend document 1.

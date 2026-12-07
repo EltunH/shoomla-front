@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-07: phase OB (owner answers Q716 .. Q722 in `docs/questions/oa.md`, all answered).** Pushed, `main` =
+branch = `ad412055` (vitest 337 / 5113, e2e 42 / 42). Done: OB-A old `scripts/parity` groups moved to branch
+`archive/parity-2026-12-07` (`000f16ed`, on origin), `scripts/parity/**/out/` gitignored (`a28b6f98`, README in
+`scripts/parity/`); OB1 Q716 b audit `tenure` «Mülkiyyət / İcarə» (`a1873acd`); OB2 Q718 b real-backend operation
+filter only one-code words, sent as the code, BR-160 in both backend docs (`ccef10b5` budget, `09115ce3`); OB3 Q717 a
+shared shells: `dirty` / `busy` on Modal / Drawer, `DialogClose` footer cancel, discard ask «Yazdıqlarınız yadda
+saxlanmayıb. Bağlansın?» (`10da4633` budget, `2c1e8a7e`; inventory `docs/inventory/drafts/ob3-close-shared.md`;
+owner 2026-12-07: the ask and its red «Bəli, bağla» stay as built); owner's `AgronomyCard.tsx` token classes
+committed with the `gap- 1.75` typo fixed (`ad412055`). NEXT: (1) Super Admin backend prep: DOC2 Part O (backend
+needs of `sources/Super Admin.dc.html` against backend `src/modules/platform/`) and the owner's Super Admin questions
+in one file, so document 2 can be sent; (2) Q717 caller slices OB4 .. OB9 (guidance at the end of the OB3 report,
+copied in `task_plan.md` Phase OB and `ob3-close-shared.md`; slices in `ob-close-rule-research.md` §4), then one OB
+gate, push, wiki ingest. Owner to send backend document 1 (`docs/backend/FINAL-2026-12.md`, final since 2026-12-03);
+document 2 waits for Part O. `docs/process/PARITY_GATE.md` (owner) and `src/mocks/machinery.ts` (EOL only) stay
+uncommitted on purpose.
+
 **2026-12-06: group OA (the owner's answers of 2026-12-06 to all 29 open questions) built OA1 .. OA5 + OAF, gate
 `docs/inventory/gates/oa-group.md` round 1 pass (0 bug / 0 risk / 4 nit, ~28 min, worker-medium), G-1 / G-2 fixed
 `ca047770`. `main` = the branch (Claude merges, Q703; fast-forward after each verified push). NEXT: wait for the owner
