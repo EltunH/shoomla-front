@@ -30,5 +30,5 @@ Every module, group OB 2026-12-07 (owner Q717 a with Q720 a / Q721 a / Q722 a): 
 ([[UI Patterns]] «Dialog close rule»): shared shells OB3 `2c1e8a7e`; callers OB4 registry `be0df259`, OB5 machinery +
 irrigation `dde03ecf`, OB6 materials + agronomy + farm-scope `e36efaac`, OB7 finance A `e0ce4836`, OB8 finance B
 `30d65f00`, OB9a field work + exports + audit `71360b95`, OB9b plantings + land `eb6a0029`, legacy props removed
-`0561214f`. Full vitest 350 files / 5265 tests (`ob9b-plantings-land-legacy.md` Result); group gate pending. Owner answers
+`0561214f`. Full vitest 350 files / 5265 tests (`ob9b-plantings-land-legacy.md` Result); group gate pass in round 2 (`docs/inventory/gates/ob-group.md`, `4a19ddf9`). Owner answers
 2026-12-07 that change built code wait in `task_plan.md` Phase OC (OC1 .. OC7).

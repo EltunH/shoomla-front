@@ -10,7 +10,7 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-07, evening): group OB built, group gate round 1 running.** One close rule for every dialog (owner
+**Latest (2026-12-07, evening): group OB CLOSED, pushed, `main` fast-forwarded.** Gate `docs/inventory/gates/ob-group.md`: r1 fail 2 bug / 2 risk / 1 nit, fixes `b9a8c287` `7a2f6c78` (Escape in an open list closes only the list, `src/shared/ui/openList.ts`; PurchaseDrawer asks when a not-kept field changed, Q729 b), r2 pass `4a19ddf9`; pre-push vitest 351 / 5270, e2e 42 / 42. NEXT: Phase OC (OC1 .. OC7), a backend-dev read of document 3 before it is sent, ag6 `saveDrawer` load timeout. One close rule for every dialog (owner
 Q717 a with Q720 a / Q721 a / Q722 a; [[UI Patterns]] «Dialog close rule»): shared OB3 `2c1e8a7e`, callers OB4 ..
 OB9b (`be0df259`, `dde03ecf`, `e36efaac`, `e0ce4836`, `30d65f00`, `71360b95`, `eb6a0029`), legacy props removed
 `0561214f`; full vitest 350 / 5265, e2e 42 / 42 (builder's report). Backend document 2 `docs/backend/DOC2-2026-12.md`

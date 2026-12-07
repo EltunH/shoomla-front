@@ -2176,3 +2176,10 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - The answers that change built code → `task_plan.md` Phase OC: OC1 Q604 b salary row days, OC2 Q616 b Gəlir cost of
   sold, OC3 Q617 b PHI reason box on 422, OC4 Q673 b chart decimals, OC5 Q667 b chart card without money, OC6 Q728 a
   mock spray rule by `systemKey`, OC7 Q589 a role name 60 / system name refused. All pending.
+
+## [2026-12-07] gate | OB group gate
+
+- Round 1 (worker-medium, 10 min) fail: G-1 / G-2 Escape in an open list asked or closed the dialog (owner OQ-32 a), G-3
+  PurchaseDrawer lost typed fields on close (Q721 premise wrong there), G-4 busy test helpers blind, G-5 nit. Fixes
+  `b9a8c287` `7a2f6c78` (shared `openList.ts`, Q729 b, `src/test/closeAttempts.ts`). Round 2 (worker-deep, 16 min) pass
+  `4a19ddf9`, nits R2-1 / G-5. Pushed `801fff98..4a19ddf9` (vitest 351 / 5270, e2e 42 / 42), `main` fast-forwarded.
