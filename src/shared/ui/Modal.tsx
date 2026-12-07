@@ -163,8 +163,6 @@ type ModalProps = {
    * of the import modal (P:4642).
    */
   overlay?: 'agri' | 'import';
-  /** false: Escape and an outside click keep it open; the close button and the footer still close it (P:4050). */
-  dismissible?: boolean;
   /** The form differs from its start values: every close asks first (owner Q717 a, Q722 a). */
   dirty?: boolean;
   /** A request runs: nothing closes it (Escape, outside click, ×, a `DialogClose`). */
@@ -205,7 +203,6 @@ export function Modal({
   variant = 'form',
   overlay,
   maxHeight,
-  dismissible = true,
   dirty = false,
   busy = false,
   closeButton = true,
@@ -283,14 +280,11 @@ export function Modal({
                     },
                   }
                 : {})}
-            onInteractOutside={(event) => {
-              if (!dismissible) event.preventDefault();
-              else keepOpenOnToast(event);
-            }}
+            onInteractOutside={keepOpenOnToast}
             // An open search list takes the first Escape and closes itself; the dialog stays (owner OQ-32 a).
             onEscapeKeyDown={(event: KeyboardEvent) => {
               const target = event.target instanceof Element ? event.target : null;
-              if (!dismissible || target?.closest('[role="combobox"][aria-expanded="true"]'))
+              if (target?.closest('[role="combobox"][aria-expanded="true"]'))
                 event.preventDefault();
             }}
             // Radix links a Description automatically; without one it expects an explicit opt-out.

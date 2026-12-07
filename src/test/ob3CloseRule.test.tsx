@@ -29,7 +29,7 @@ const ask = () => screen.queryByRole('dialog', { name: ASK });
 const form = () =>
   screen.getByText('Forma', { selector: 'h2' }).closest<HTMLElement>('[role="dialog"]')!;
 
-type Shell = { dirty?: boolean; busy?: boolean; dismissible?: boolean; closeOnEscape?: boolean };
+type Shell = { dirty?: boolean; busy?: boolean };
 
 function Harness({
   kind,
@@ -207,19 +207,6 @@ test('OB3-16 (T10): a confirm over a modal closes alone on Escape', async () => 
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog', { name: 'Silinsin?' })).toBeNull();
   expect(screen.getByRole('dialog', { name: 'Forma' })).toBeInTheDocument();
-});
-
-test('OB3-17 / 18 (T11): the legacy props still keep a clean dialog open', async () => {
-  let { user } = show('modal', { dismissible: false });
-  await user.keyboard('{Escape}');
-  await clickOverlay('modal');
-  expect(dialogs()).toHaveLength(1);
-  expect(ask()).toBeNull();
-  cleanup();
-
-  ({ user } = show('drawer', { closeOnEscape: false }));
-  await user.keyboard('{Escape}');
-  expect(dialogs()).toHaveLength(1);
 });
 
 test('OB3-19 (T12): a dirty ConfirmDialog asks on Escape and «Ləğv et»; a busy one keeps', async () => {

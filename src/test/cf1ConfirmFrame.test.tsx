@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
 import { ConfirmDialog } from '@/shared/ui';
@@ -81,13 +81,9 @@ test('CF1-B1 / B2 / B9 (Q710 a, Q717 a): plain confirms close; a confirm with a 
   }
 });
 
-test('CF1-B1 / B2: a plain confirm closes on Escape; a reason confirm does not', async () => {
+test('CF1-B1 / B2: a plain confirm closes on Escape (a reason confirm asks first: ob3CloseRule OB3-19)', async () => {
   const user = userEvent.setup();
   const onOpenChange = vi.fn();
-  open({ onOpenChange, dismissible: false });
-  await user.keyboard('{Escape}');
-  expect(onOpenChange).not.toHaveBeenCalled();
-  cleanup();
   open({ onOpenChange });
   await user.keyboard('{Escape}');
   expect(onOpenChange).toHaveBeenCalledWith(false);

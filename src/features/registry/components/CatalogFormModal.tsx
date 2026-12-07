@@ -16,8 +16,6 @@ type CatalogFormModalProps = {
   onDelete?: (() => void) | undefined;
   /** The prototype card widens to 880 from 960px up with five or more children (P:4229); one field stays 420. */
   width?: 'compact' | 'wide';
-  /** false: Escape and an outside click keep the form (the role form, live L-6 N4). */
-  dismissible?: boolean;
   /** The fields differ from their start values: every close asks first (owner Q717 a, Q722 a). */
   dirty?: boolean;
   /** false: no create note (the role form: there is no form to preselect a role in, draft RE C-4). */
@@ -37,7 +35,6 @@ export function CatalogFormModal({
   onClose,
   onDelete,
   width = 'wide',
-  dismissible = true,
   dirty = false,
   createNote = true,
   children,
@@ -49,7 +46,6 @@ export function CatalogFormModal({
       open
       onOpenChange={(open) => !open && onClose()}
       width={width}
-      dismissible={dismissible}
       dirty={dirty}
       busy={inFlight.pending}
       title={title}

@@ -57,7 +57,10 @@ removed, its `disabled` kept).
 | OB9b-X4 | `src/test/cf1ConfirmFrame.test.tsx` CF1-B1 / B2 Escape test, `src/test/ob3CloseRule.test.tsx` OB3-17 / 18 (T11), its `Shell` type | the legacy rows removed (the props are gone; `ob9bLegacyProps` X1 pins that no `dismissible` / `closeOnEscape` is left in `src/` outside the tests)               | built      |
 
 Callers left before the removal (grep 2026-12-07, outside `src/test/`): only ParcelWizard (`closeOnEscape={false}`,
-OB9b-11) and the LossVoidDialog comment; every other caller was migrated in OB4 .. OB9a.
+OB9b-11) and the LossVoidDialog comment; every other caller was migrated in OB4 .. OB9a. After the removal: `npm run
+typecheck` clean (no caller passes either prop), X1 green, CF1-B1 / B2 keeps its plain-confirm half; the OB3 rows
+OB3-17 / OB3-18 (`ob3-close-shared.md:43-44`) are retired with T11. The `not.toContain('dismissible')` pins of
+CF1-B1 / B2 / B9 stay (still true).
 
 ## Behaviour table (tests in `src/test/ob9bPlantingsClose.test.tsx`, `ob9bLandClose.test.tsx`, `ob9bLegacyProps.test.ts`)
 
@@ -97,6 +100,8 @@ Old tests changed with the rule:
 - Green: the slice files 18 / 18 (`ob9b-green-slice.txt`); the whole suite (`ob9b-green.txt`): 5183 passed, 8 failed
   (the seven old tests above and X1 before the removal); the seven updated files 126 / 126 (`ob9b-green-fix.txt`).
 - Typecheck and lint clean. Bundle: app 808.5 KB gzip against 808.6, no raise.
+- Full vitest once after the legacy removal (`npx vitest run`, `out/ob9b-full-vitest.txt`): 350 files, 5265 tests
+  passed, 0 failed (540 s).
 - Live, mock app (`scripts/parity/ob/ob9b-live.mjs`, `out/ob9b-live-<width>.txt`, `out/ob9b-ask-<form>-<width>.png`):
   «Ağac itkisi / köçürmə» and «Yeni kvartal» at 1280 and 390: clean Escape closes; clean outside click closes (1280,
   and the loss card at 390; the wizard at 390 is full width, x=0 w=390, no outside area); changed Escape, outside click

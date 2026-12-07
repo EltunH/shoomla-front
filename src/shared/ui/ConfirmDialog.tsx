@@ -110,11 +110,6 @@ type ConfirmDialogProps = {
   grows?: boolean;
   /** The confirm button's own extra classes (the plan delete «Sil» `padding:0 16px`, P:2421). */
   confirmClassName?: string;
-  /**
-   * false only for a confirm with a typed reason or another input field (a form, owner Q691 a; gate CF1 G-4): Escape
-   * and an outside click keep it open. A plain confirm closes on both (OQ-18 / OQ-24, owner Q710 a).
-   */
-  dismissible?: boolean;
   /** The typed reason or field differs from its start value: every close asks first (owner Q717 a, Q722 a). */
   dirty?: boolean;
 };
@@ -137,7 +132,6 @@ export function ConfirmDialog({
   isBlocked = false,
   icon,
   tone = 'danger',
-  dismissible = true,
   dirty = false,
   frame,
   description,
@@ -154,7 +148,6 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      dismissible={dismissible}
       dirty={dirty}
       busy={busy}
       width={look ? look.width : 'doneAsk'}

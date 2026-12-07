@@ -28,8 +28,6 @@ type DrawerProps = {
   description?: ReactNode;
   footer?: ReactNode;
   width?: keyof typeof WIDTHS;
-  /** false = Escape does not close it (kvartal wizard, owner OQ-18 b); a click outside still does. */
-  closeOnEscape?: boolean;
   /**
    * The form differs from its start values: every close asks first (owner Q717 a, Q722 a). A drawer that keeps its
    * draft on close passes none (Q721 a).
@@ -48,7 +46,6 @@ export function Drawer({
   description,
   footer,
   width = 'lg',
-  closeOnEscape = true,
   dirty = false,
   busy = false,
   children,
@@ -62,11 +59,10 @@ export function Drawer({
         <Dialog.Content
           onInteractOutside={keepOpenOnToast}
           // Radix hears Escape on the document before the field does: an open search list takes the first Escape and
-          // closes itself, the drawer stays (owner OQ-32 a); the wizard never closes on Escape (OQ-18 b).
+          // closes itself, the drawer stays (owner OQ-32 a).
           onEscapeKeyDown={(event: KeyboardEvent) => {
             const target = event.target instanceof Element ? event.target : null;
-            if (!closeOnEscape || target?.closest('[role="combobox"][aria-expanded="true"]'))
-              event.preventDefault();
+            if (target?.closest('[role="combobox"][aria-expanded="true"]')) event.preventDefault();
           }}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
