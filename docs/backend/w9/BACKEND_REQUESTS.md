@@ -1869,6 +1869,185 @@ the journal already has.
 - Done when: each write above, made on the real backend, lists one row under its code in GET /v1/audit, and
   `operation=<last part>` (BR-156) finds it.
 
+### BR-161 Super Admin: the administrator's live session, one read
+
+Today the live entry session is known only from the start answer and from the 409 `platform-session-active` of a second
+start (`platform-session.service.ts:63-70`); no route reads it, so after a reload the panel cannot show the banner or
+end the session (P:39-54, P:350-365). Add `GET /v1/platform/session` → `{ session: null }` or `{ session: { sessionId,
+orgId, orgName, mode, reason, startedAt, expiresAt, maxExpiresAt } }` (`maxExpiresAt` = start + 120 min). Priority P1.
+
+- Owner decision: Z-30.4 b; Handoff P-03.
+- Source: `docs/backend/DOC3-2026-12.md` BR-161; backend `cdf45683` `platform/repos/platform-session.repo.ts:36`.
+
+### BR-162 Super Admin: the customer app inside an entry session
+
+`GET /v1/auth/me` answers 403 to the org-entry token (`auth.service.ts:294-300`) and extend / end need the platform
+token, so the customer app cannot show the support banner or extend / end from inside (FMS P:7549-7571, FMS
+P:8386-8391). Requested: `/v1/auth/me` with the entry token returns `platformSession { sessionId, mode, startedAt,
+expiresAt, maxExpiresAt, platformAdminName }`, and extend / end accept the entry token for its own session (or the
+backend states that the app holds both tokens). Priority P1.
+
+- Owner decision: Z-30.2, Z-30.4 b; Handoff P-03, P-04.
+- Source: `docs/backend/DOC3-2026-12.md` BR-162.
+
+### BR-163 Super Admin: session history with its end state
+
+The history exists only as imp_start / imp_extend / imp_end journal rows; an expiry writes none
+(`platform-session.service.ts:129-134`). Add `GET /v1/platform/sessions?orgId=&page=&limit=`, row with `state:
+LIVE|ENDED|EXPIRED`, `durationMinutes`, `extensionCount`, `orgName`, mode, reason, times, computed by the backend
+(P:366-371, P:526 `imp_expire`). Priority P2.
+
+- Owner decision: Z-30.4 b, Z-30.5 b.
+- Source: `docs/backend/DOC3-2026-12.md` BR-163.
+
+### BR-164 Super Admin: platform journal customer name, search, action groups
+
+`GET /v1/platform/audit` rows carry `orgId` without a name (`platform-audit-log.repo.ts:37-45`); `action` takes one
+value; no text search (`platform-audit-log-query.dto.ts:7-27`). Add `orgName` per row, `action` as a comma list (the
+«Sessiyalar» group), `q` (2 .. 100 chars) over the organisation name and the reason (P:410-425, P:1039-1045). Priority
+P2.
+
+- Owner decision: Z-30.5 b.
+- Source: `docs/backend/DOC3-2026-12.md` BR-164.
+
+### BR-165 Super Admin: customers and platform journal exports, journalled
+
+The platform journal has «No export yet (W11-4)» (`platform-audit.controller.ts:25`); no customers export. Add
+`GET /v1/platform/exports?kind=organizations|platform-audit` with the list's filters, file and preview as BR-09, columns
+P:1100 / P:1118 (without `Rol` and `Tip`; licence columns per Q723), and one platform journal row `export` per file
+(P-10). Priority P3.
+
+- Owner decision: Handoff P-10; Q131 b (exports from the backend); Z-30.1 a (no role column).
+- Source: `docs/backend/DOC3-2026-12.md` BR-165.
+
+### BR-166 Super Admin: every platform action in the platform journal
+
+`CHK_platform_audit_action` allows only imp_start / imp_extend / imp_end / imp_change
+(`1790394700000-AddPlatformAuditActionCheck.ts:13`); organisation create, invite re-send, status and farm limit go to the
+organisation's journal only (`platform-organization.service.ts:147-166, :217-223, :303-309, :347-353`); platform
+sign-in writes nothing (ADR-0016 P5 b). Requested (depends on Q726, default a): also write platform journal rows
+`org_create`, `invite`, `status`, `lic`, `note`, `export`, `login` (P:526, Handoff `:580`), the organisation rows kept.
+Priority P2.
+
+- Owner decision: Z-30.5 b; Q726 (`docs/questions/sa.md`).
+- Source: `docs/backend/DOC3-2026-12.md` BR-166.
+
+### BR-167 Super Admin: audited (A) entry and its reason in the customer's journal
+
+A mode-A start writes only the platform journal (`platform-session.service.ts:72-74`); the customer sees the changes but
+not the entry or its reason, while the modal promises «müştəri bu səbəbi öz auditində görəcək» (P:454; FMS P:8390). On
+an A start write one `audit_entries` row in the organisation, operation `platform_session_started`, actor PLATFORM with
+the session id, `reason` = the session reason; B writes none. Priority P2.
+
+- Owner decision: Z-30.2 («normal giriş müştəri auditində görünür»); Handoff P-04.
+- Source: `docs/backend/DOC3-2026-12.md` BR-167.
+
+### BR-168 Super Admin: suspend / reactivate with a required reason
+
+`PATCH …/{orgId}/status` takes `{ status }` only and journals no reason (`change-organization-status-request.dto.ts:5-10`,
+`platform-organization.service.ts:303-309`). Add `reason` (trimmed 5 .. 500, 422 rule `platform-reason`), store it, put
+it in the journal rows and return `statusReason`, `statusChangedAt` on the list and profile reads (P:486-491, P:721, FMS
+P:127). Priority P2.
+
+- Owner decision: Handoff P-07 (reason ≥5).
+- Source: `docs/backend/DOC3-2026-12.md` BR-168.
+
+### BR-169 Super Admin: farm limit change with a required reason
+
+`PATCH …/{orgId}/farm-limit` takes `{ farmLimit }` only (`change-organization-farm-limit-request.dto.ts:5-12`). Add
+`reason` as BR-168, journalled (P:481-484, P:784, licence history P:296-301). Merged into BR-170 if Q723 is a or c.
+Priority P2.
+
+- Owner decision: Handoff P-06 (reason ≥5); farm limit in the panel (`OWNER-QERARLAR.md:655`).
+- Source: `docs/backend/DOC3-2026-12.md` BR-169.
+
+### BR-170 Super Admin: licence terms (plan, dates, trial, monthly amount)
+
+Only `farm_limit` exists. Depends on Q723 (default c) and Q724 (default b): one write `PUT …/{orgId}/licence { plan,
+farmLimit, startsOn, expiresOn, trialUntil, reason }`, journal row `organization_licence_changed` with a diff per field;
+reads return the terms and a backend `daysLeft`. Money (price list, `monthlyAmount`, the modal's preview, P:480, P:613)
+only with Q723 a; with Q723 b only BR-169. Priority P2.
+
+- Owner decision: Q723, Q724 (`docs/questions/sa.md`); `OWNER-QERARLAR.md:655` (licence key after MVP).
+- Source: `docs/backend/DOC3-2026-12.md` BR-170.
+
+### BR-171 Super Admin: customers list search, filters, sort and row figures
+
+`GET /v1/platform/organizations` takes page / limit only, newest first, with user counts, `lastLoginAt`, status
+(`organization-summary-response.dto.ts:9-38`). Add `q`, `status`, `attention`, `crop`, `sort` (area, sales, monthly,
+lastActivity, expiry, name), row `ownerName`, `ownerEmail`, `region` (Q727), `crops`, `areaHa`, `salesAmount`,
+`activeFarmCount`, `farmLimit`, licence fields, `health`, `alerts`, and `statusCounts` for the chips (P:161-199,
+P:896-932). Priority P1.
+
+- Owner decision: Handoff P-08, P-09; owner P3 (`OWNER-QERARLAR.md:521`).
+- Source: `docs/backend/DOC3-2026-12.md` BR-171.
+
+### BR-172 Super Admin: alerts per customer
+
+None today. Each customer carries `alerts [{ kind: SUSPENDED | LICENCE_EXPIRED | LICENCE_EXPIRING | TRIAL_EXPIRED |
+TRIAL_EXPIRING | INACTIVE | FARM_LIMIT_REACHED, tone, days?, date?, reason? }]` and `GET /v1/platform/alerts?limit=8`
+lists them across customers, red first (P:99-109, P:719-730, P:888-892). Thresholds 30 / 14 days; expiry kinds only with
+Q723 a or c. Priority P2.
+
+- Owner decision: Handoff P-08.
+- Source: `docs/backend/DOC3-2026-12.md` BR-172.
+
+### BR-173 Super Admin: platform statistics by crop
+
+None today. `GET /v1/platform/statistics`: customers by status, farms, limits, area, planted, harvest, sold, sales,
+₼/kq, `byCrop` with a stable crop code per fruit group (P:517, P:594-599), revenue only with Q723 a; the backend's own
+module figures (P:81-158, P:864-887). Priority P2.
+
+- Owner decision: owner P3 «indiki hamısı + gələcəkdə hamısı» (`OWNER-QERARLAR.md:521`); Handoff P-09; ADR-0016 §5.
+- Source: `docs/backend/DOC3-2026-12.md` BR-173.
+
+### BR-174 Super Admin: customer profile read
+
+No single-organisation read; farms are readable only inside an entry session. Add `GET /v1/platform/organizations/{orgId}`:
+status and reason, owner, phone / region (Q727), licence, counts, `lastActivityAt`, alerts, figures, `byCrop`, `farms
+[{ id, name, location, archived, crops, parcelCount, areaHa }]` (P:202-303, P:944-990). Priority P1.
+
+- Owner decision: Handoff P-09; owner P3.
+- Source: `docs/backend/DOC3-2026-12.md` BR-174.
+
+### BR-175 Super Admin: internal notes on a customer
+
+None today. `GET` / `POST /v1/platform/organizations/{orgId}/notes` (text 3 .. 2000, `clientUuid`, author and time),
+never visible to the organisation, platform journal row `note` (P:305-317, P:1106-1110). Priority P3.
+
+- Owner decision: frontend logic first (owner 2026-11-30); Handoff `:578` `tenant_notes`.
+- Source: `docs/backend/DOC3-2026-12.md` BR-175.
+
+### BR-176 Super Admin: customer phone and region, and an edit
+
+The organisation has only a name (`create-organization-request.dto.ts:14-51`). Depends on Q727 (default c): optional
+`phone` (max 32) and `region` (max 100) on create and in `PATCH /v1/platform/organizations/{orgId}`, journalled
+`organization_updated` (P:182, P:208, P:898). With Q727 a the backend derives `region` from the farms' `location`.
+Priority P3.
+
+- Owner decision: Q727 (`docs/questions/sa.md`).
+- Source: `docs/backend/DOC3-2026-12.md` BR-176.
+
+### BR-177 Super Admin: suspended customer refusal after a correct password
+
+A suspended organisation's member gets the generic 401 before the password check (`auth.service.ts:73-87`). Depends on
+Q725 (default a): after a correct password answer 403 `forbiddenScope`, rule `3.1-suspended`, `details.reason`, and
+journal `login_refused_suspended` in the organisation; a refresh of an open session answers the same 403 (FMS
+P:123-129, FMS P:8391). Same pattern as BR-04. Priority P2.
+
+- Owner decision: Handoff P-07 (owner 2026-10-28); OQ-7 a (BR-04 precedent); Q725 (`docs/questions/sa.md`).
+- Source: `docs/backend/DOC3-2026-12.md` BR-177; AN-AU-2 (`docs/questions/auth-shell-au.md:313`).
+
+### BR-178 Super Admin: platform sign-in that survives a reload
+
+The platform login returns `{ accessToken, expiresIn }` with no refresh (`platform-auth.controller.ts:28`,
+`platform-auth.service.ts:67-68`). Requested: a platform refresh cookie as BR-02 (path `/v1/platform/auth`, logout ends
+the live entry session, P-03), or the backend states that the app signs the administrator out on every reload.
+Priority P2.
+
+- Owner decision: none (ADR-0016 §3 «no refresh» is an architect decision); BR-02 / Q444 a for the customer app.
+- Source: `docs/backend/DOC3-2026-12.md` BR-178.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -2044,3 +2223,21 @@ them without the backend.
 | BR-158 | Party-less payable debt per orchard             | Q684 b                             |
 | BR-159 | Money switch and Finance level: one save rule   | Q611 (owner rule 2026-12-06)       |
 | BR-160 | Audit operation codes for every app write       | Q718 b (2026-12-07)                |
+| BR-161 | Super Admin: live session read                  | Z-30.4 b, P-03                     |
+| BR-162 | Super Admin: customer app in an entry session   | Z-30.2, Z-30.4 b, P-03, P-04       |
+| BR-163 | Super Admin: session history with end state     | Z-30.4 b, Z-30.5 b                 |
+| BR-164 | Super Admin: platform journal name, search      | Z-30.5 b                           |
+| BR-165 | Super Admin: customers / journal exports        | P-10, Q131 b, Z-30.1 a             |
+| BR-166 | Super Admin: every platform action journalled   | Z-30.5 b, Q726                     |
+| BR-167 | Super Admin: A entry and reason in org journal  | Z-30.2, P-04                       |
+| BR-168 | Super Admin: suspend with a required reason     | P-07                               |
+| BR-169 | Super Admin: farm limit with a required reason  | P-06                               |
+| BR-170 | Super Admin: licence terms                      | Q723, Q724                         |
+| BR-171 | Super Admin: customers list search and figures  | P-08, P-09, owner P3               |
+| BR-172 | Super Admin: alerts per customer                | P-08                               |
+| BR-173 | Super Admin: platform statistics by crop        | owner P3, P-09                     |
+| BR-174 | Super Admin: customer profile read              | P-09, owner P3                     |
+| BR-175 | Super Admin: internal notes                     | frontend logic first (2026-11-30)  |
+| BR-176 | Super Admin: customer phone and region          | Q727                               |
+| BR-177 | Super Admin: suspended refusal after password   | P-07, OQ-7 a, Q725                 |
+| BR-178 | Super Admin: platform sign-in across reloads    | none (architect choice)            |
