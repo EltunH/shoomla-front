@@ -220,7 +220,7 @@ export function AgronomyCard({
     // P:11859: the card has no click; executed and closed ones are dimmed.
     <li
       className={cn(
-        'flex flex-col gap-[7px] rounded-xl border bg-surface px-[15px] py-[13px]',
+        'flex flex-col gap-1.75 rounded-xl border bg-surface px-3.75 py-3.25',
         isLate ? 'border-warning-border' : 'border-border',
         (state === 'EXECUTED' || state === 'DONE') && 'opacity-70',
       )}
@@ -233,7 +233,7 @@ export function AgronomyCard({
           {t(`agronomy.priority.${task.priority}`)}
         </span>
         <span className={cn(CHIP, STATE_TONE[state])}>{t(`agronomy.state.${state}`)}</span>
-        <span className="text-[11.5px] text-muted tabular-nums">
+        <span className="text-badge text-muted tabular-nums">
           {t('agronomy.card.meta', {
             date: formatDate(task.taskDate),
             where,
@@ -246,7 +246,7 @@ export function AgronomyCard({
           <p data-target className={cn('text-sm font-bold text-ink', LINE)}>
             {task.target || '—'}
           </p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] leading-normal text-ink-2">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-compact leading-normal text-ink-2">
             <span>
               <b className="font-semibold text-muted">{t('agronomy.card.materials')}</b>{' '}
               {materialsText}
@@ -275,10 +275,10 @@ export function AgronomyCard({
         <p
           data-text
           className={cn(
-            'break-words',
+            'wrap-break-word',
             structured
-              ? 'text-[12.5px] leading-normal text-ink-3'
-              : 'text-[13.5px] leading-[1.55] font-medium text-ink',
+              ? 'text-compact leading-normal text-ink-3'
+              : 'text-control leading-[1.55] font-medium text-ink',
           )}
         >
           {task.text}
@@ -313,7 +313,7 @@ export function AgronomyCard({
         </p>
       )}
       {evaluable && (
-        <div className="flex flex-col gap-[7px]">
+        <div className="flex flex-col gap-1.75">
           {dueDays > 0 && (
             <p className={cn('text-xs font-semibold text-warning-strong', LINE)}>
               {t('agronomy.card.evaluationDue', { n: dueDays })}
@@ -358,7 +358,7 @@ export function AgronomyCard({
       )}
       {asking && <DoneDialog task={task} onClose={() => setAsking(false)} />}
       {state === 'DONE' && task.doneAt && (
-        <p className="text-[11.5px] font-semibold text-brand-700">
+        <p className="text-badge font-semibold text-brand-700">
           {t(task.doneNote ? 'agronomy.card.closedNote' : 'agronomy.card.closed', {
             name: task.doneByName ?? '—',
             when: formatDateTime(task.doneAt),

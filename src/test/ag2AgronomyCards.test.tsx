@@ -286,10 +286,10 @@ describe('AG2 recommendation cards', () => {
     expect(withText.textContent).toContain('Preparat: Bordo qarışığı 2,5 kq/ha');
     expect(withText.textContent).toContain('Üsul: fertiqasiya');
     expect(withText.textContent).toContain('Son tarix: —');
-    expect(within(withText).getByText('Küləksiz səhər')).toHaveClass('text-[12.5px]', 'text-ink-3');
+    expect(within(withText).getByText('Küləksiz səhər')).toHaveClass('text-compact', 'text-ink-3');
     const textOnly = await card('AQ-012');
     expect(within(textOnly).getByText('Bütün bağa baxış')).toHaveClass(
-      'text-[13.5px]',
+      'text-control',
       'font-medium',
     );
     expect(textOnly.textContent).not.toMatch(/Preparat:/);
