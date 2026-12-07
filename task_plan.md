@@ -1221,9 +1221,9 @@ without asking; a prefilled form counts as dirty only after a change). Research:
 - OB9b plantings + land (Q717 a callers), then remove the legacy props `dismissible` / `closeOnEscape` and their tests /
   source pins, full vitest once. Status: built 2026-12-07, group gate pending (`eb6a0029` callers, `0561214f` legacy
   props removed; full vitest 350 / 5265 passed; inventory `docs/inventory/drafts/ob9b-plantings-land-legacy.md`)
-- OB gate (one group gate), push, wiki ingest, `main` fast-forward. Status: pending. Push blocked until the owner's
-  uncommitted `AgronomyCard.tsx` class change (fails `ag2AgronomyCards.test.tsx` T6 in the pre-push run) is committed
-  with its test or set aside.
+- OB gate (one group gate), push, wiki ingest, `main` fast-forward. Status: complete 2026-12-07
+  (`docs/inventory/gates/ob-group.md` r1 fail 2 bug / 2 risk / 1 nit, fixes `b9a8c287` `7a2f6c78`, r2 pass `4a19ddf9`;
+  Q729 b filed; wiki `4eadcd13`; push and `main` fast-forward at the end of the session)
 
 ## Phase OC - owner answers 2026-12-07 that change built code
 

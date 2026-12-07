@@ -53,6 +53,28 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-07 evening: group OB CLOSED (owner: «işi bitirəndən sonra hər şeyi sinxron et və dayan»).** OB4 .. OB9b
+built (OB7 `e0ce4836`, OB8 `30d65f00`, OB9a `71360b95`, OB9b `eb6a0029` + legacy props removed `0561214f`); gate
+`docs/inventory/gates/ob-group.md` r1 fail 2 bug / 2 risk / 1 nit (10 min, worker-medium), fixes `b9a8c287` `7a2f6c78`
+(shared `src/shared/ui/openList.ts`: Escape in an open list closes only the list; PurchaseDrawer asks when a not-kept
+field changed = Q729 b; `src/test/closeAttempts.ts`), r2 pass `4a19ddf9` (16 min, worker-deep; nits R2-1 focus outside
+the list, G-5 change-and-back asks). e2e 42 / 42 before r1; full vitest after fixes 5268 + 2 failures (F-9 updated;
+ag6 T1c = old load timeout of `saveDrawer` 6000 ms, not OB, failed full runs since 2026-12-04: follow-up). Wiki
+`4eadcd13`. NEXT SESSION: (1) Phase OC (OC1 .. OC7, task_plan) on the owner's 2026-12-07 answers; (2) a backend-dev
+read of document 3 (DOC3, like DOC2's) before it is sent; (3) ag6 `saveDrawer` timeout follow-up; (4) owner: Q729.
+Document 2 is ready to send.
+
+**2026-12-07 (later): documents 2 and 3, OB4 .. OB6 built.** Not pushed since `801fff98`. DOC2 ready to send (head
+without Super Admin `02db230e`; backend-dev read `DOC2-review-2026-12-07.md` 29 findings, resolved `a5db0aa3`; BR-179
+Q616 b, BR-180 Q589 a `ccabad9f`). DOC3 Super Admin `docs/backend/DOC3-2026-12.md` BR-161 .. BR-178 (`1f854b8a`),
+questions `docs/questions/sa.md`. Owner answers 2026-12-07: Q724 a (TRIAL status), every other open question = its
+Tövsiyəm (Q723 c, Q725 a, Q726 a, Q727 c, Q728 a, 73 MORNING ones); built-differs → Phase OC (OC1 .. OC7, task_plan).
+OB builders follow `scripts/parity/ob/BUILD-BRIEF.md`: OB4 registry `be0df259`, OB5 machinery + irrigation `dde03ecf`,
+OB6 materials + agronomy + farm-scope `e36efaac` (each with its budget commit). For the OB gate: OB6 row C12 lets Escape
+in the open agronomy sort list open the discard ask (ag4 T4 changed to match): judge it (likely should close only the
+list); ag6 T1b failed once in an overlapped vitest run. NEXT: OB7 finance A (running), OB8, OB9 (+ remove legacy
+props, full vitest), e2e, OB group gate, push, wiki ingest, main fast-forward; then Phase OC.
+
 **2026-12-07: phase OB (owner answers Q716 .. Q722 in `docs/questions/oa.md`, all answered).** Pushed, `main` =
 branch = `ad412055` (vitest 337 / 5113, e2e 42 / 42). Done: OB-A old `scripts/parity` groups moved to branch
 `archive/parity-2026-12-07` (`000f16ed`, on origin), `scripts/parity/**/out/` gitignored (`a28b6f98`, README in
