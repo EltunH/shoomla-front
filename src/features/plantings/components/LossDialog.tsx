@@ -9,8 +9,9 @@ import { lossReasonName, useLossReasonPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { isNoRoute } from '../api/plantingsApi';
 import { useRowTreesQuery } from '../api/usePlantingQueries';
 import { useAddLossMutation, useMovePlantingMutation } from '../api/usePlantingMutations';
@@ -106,6 +107,18 @@ export function LossDialog({
   const choice = reasonChoice || firstReason;
   const isCustom = choice === CUSTOM;
   const reason = (isCustom ? values.reason : choice).trim();
+  // Every value against the one it opened with (owner Q717 a, Q722 a): the segment buttons and the reason picker set
+  // values RHF does not mark; the catalogue's first reason picked is the start one.
+  const isChanged = useChanged(
+    mode,
+    qtyText,
+    lossDate,
+    rowsText,
+    targetParcelId,
+    targetRows,
+    reasonChoice === firstReason ? '' : reasonChoice,
+    isCustom ? typedReason.trim() : '',
+  );
 
   const planted = formatRowRanges(planting.rowRanges);
   const span = spanOf(values.rows);
@@ -271,7 +284,9 @@ export function LossDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={isChanged}
+      busy={inFlight.pending}
       width="wide"
       variant="confirm"
       title={t('plantings.lossDialog.title')}
@@ -282,9 +297,11 @@ export function LossDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('plantings.lossDialog.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('plantings.lossDialog.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="loss-dialog"

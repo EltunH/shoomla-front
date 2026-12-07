@@ -362,7 +362,7 @@ test('a fast double click on «Növbəti» at step 3 lands on step 4 and saves n
   expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 
-test('Escape does not close the wizard (owner OQ-18 b)', async () => {
+test('Escape closes the untouched wizard (owner Q717 a, was OQ-18 b; the changed one asks: ob9bLandClose W1)', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.orchards);
   await findTable();
@@ -370,7 +370,7 @@ test('Escape does not close the wizard (owner OQ-18 b)', async () => {
   await screen.findByRole('dialog');
   await user.keyboard('{Escape}');
 
-  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 // The rows card lists every row since S3 B16a (src/test/landRowList.test.tsx); the section split is the row card's.

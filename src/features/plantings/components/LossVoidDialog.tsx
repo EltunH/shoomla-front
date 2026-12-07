@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateLong, formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import { isLossFilled, useVoidLossMutation } from '../api/usePlantingMutations';
 import { useLossReasonText } from '../hooks/useLossReasonText';
 import type { LossRef } from '../types';
@@ -67,8 +67,10 @@ export function LossVoidDialog({
   return (
     <Modal
       open
-      // Not dismissible while the void runs (Working Rules §5, gate G-9).
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // A typed reason asks first (owner Q717 a); nothing closes while the void runs (Working Rules §5, gate G-9).
+      dirty={reason.trim() !== ''}
+      busy={inFlight.pending}
       width="narrow"
       // Five children (P:6699-6709): 880 from 960px up.
       grows
@@ -77,9 +79,11 @@ export function LossVoidDialog({
       title={t('plantings.lossVoid.title')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('plantings.lossVoid.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('plantings.lossVoid.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             variant="danger"
             size="lg"

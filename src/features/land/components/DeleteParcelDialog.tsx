@@ -6,7 +6,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Modal, Textarea, toast } from '@/shared/ui';
+import { Button, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
 import { useDeleteParcelMutation, useUpdateParcelMutation } from '../api/useParcelMutations';
 import { parcelLinksSchema } from '../schemas';
 import type { Parcel, ParcelLinks } from '../types';
@@ -105,7 +105,10 @@ export function DeleteParcelDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // A typed archive reason asks first (owner Q717 a).
+      dirty={isArchive && reason.trim() !== ''}
+      busy={inFlight.pending}
       width={isArchive ? 'wide' : 'narrow'}
       variant="confirm"
       title={t(isArchive ? 'land.archive.title' : 'land.delete.title', term)}
@@ -125,15 +128,11 @@ export function DeleteParcelDialog({
       }
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="min-h-11"
-            onClick={onClose}
-            disabled={inFlight.pending}
-          >
-            {t('land.archive.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" className="min-h-11" disabled={inFlight.pending}>
+              {t('land.archive.cancel')}
+            </Button>
+          </DialogClose>
           {isArchive ? (
             <Button
               size="lg"

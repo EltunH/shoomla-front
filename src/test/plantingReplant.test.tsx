@@ -97,7 +97,9 @@ test('R-6: «İmtina» closes; the next open has the defaults again (P:6664)', a
   await within(rendered.dialog).findByText(r('maxFree', { max: '140' }));
   fireEvent.change(qty(rendered.dialog), { target: { value: '7' } });
   await rendered.user.click(within(rendered.dialog).getByRole('button', { name: r('cancel') }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  // A typed count asks first (owner Q717 a, Q720 a, slice OB9b).
+  await rendered.user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await rendered.user.click(rendered.buttons()[0]!);
   const again = await screen.findByRole('dialog', { name: r('title', { variety: 'Fuji' }) });
   await within(again).findByText(r('maxFree', { max: '140' }));

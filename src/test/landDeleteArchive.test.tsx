@@ -224,6 +224,8 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
     let dialog = await screen.findByRole('dialog', { name: ARCHIVE_TITLE });
     await user.type(within(dialog).getByRole('textbox'), 'sınaq');
     await user.click(within(dialog).getByRole('button', { name: 'İmtina' }));
+    // A typed reason asks first (owner Q717 a, Q720 a, slice OB9b).
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await user.click(await sil());
     dialog = await screen.findByRole('dialog', { name: ARCHIVE_TITLE });

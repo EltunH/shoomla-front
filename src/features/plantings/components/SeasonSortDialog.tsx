@@ -5,7 +5,7 @@ import { errorMessageKey } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import {
   useSetHarvestDoneMutation,
   useSetHarvestWindowMutation,
@@ -132,7 +132,9 @@ export function SeasonSortDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // No `dirty`: a window date is saved as it is typed, nothing is left to lose (owner Q717 a).
+      busy={inFlight.pending}
       width="movement"
       variant="card"
       title={title}
@@ -157,15 +159,11 @@ export function SeasonSortDialog({
           >
             {t('plantings.sortDialog.mayaLink')}
           </button>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={inFlight.pending}
-            className={BUTTON}
-          >
-            {t('plantings.sortDialog.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending} className={BUTTON}>
+              {t('plantings.sortDialog.close')}
+            </Button>
+          </DialogClose>
           {canManage && (
             <Button
               size="lg"

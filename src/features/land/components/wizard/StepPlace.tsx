@@ -211,7 +211,10 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
               value={String(
                 position === '' ? positionCount : Math.min(Number(position), positionCount),
               )}
-              onChange={(event) => form.setValue('position', event.target.value)}
+              // A pick is the user's change: the wizard asks before closing it away (owner Q717 a).
+              onChange={(event) =>
+                form.setValue('position', event.target.value, { shouldDirty: true })
+              }
             >
               {Array.from({ length: positionCount }, (_, index) => index + 1).map((n) => (
                 <option key={n} value={String(n)}>

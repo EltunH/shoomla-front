@@ -75,10 +75,12 @@ test('S-4: «Təsdiqlə» opens the salary modal on that farm and month', async 
   await user.click(first);
   const dialog = await screen.findByRole('dialog', { name: 'Oktyabr 2026 maaşları' });
   expect(dialog).toBeVisible();
-  // P:4050: the salary modal has no Escape and no outside click; × closes it.
+  // Untouched it closes on Escape (owner Q717 a, slice OB7; was P:4050 «no Escape»), and on ×.
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: 'Oktyabr 2026 maaşları' })).toBeVisible();
-  await user.click(within(dialog).getAllByRole('button', { name: t('common.actions.close') })[0]!);
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await user.click((await within(card).findAllByRole('button', { name: 'Təsdiqlə' }))[0]!);
+  const again = await screen.findByRole('dialog', { name: 'Oktyabr 2026 maaşları' });
+  await user.click(within(again).getAllByRole('button', { name: t('common.actions.close') })[0]!);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 

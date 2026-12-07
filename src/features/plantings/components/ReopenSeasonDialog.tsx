@@ -5,7 +5,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Modal, Textarea, toast } from '@/shared/ui';
+import { Button, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
 import { useReopenSeasonMutation } from '../api/usePlantingMutations';
 import { reopenSeasonFormSchema } from '../schemas';
 import type { ReopenSeasonFormValues, Season } from '../types';
@@ -63,21 +63,19 @@ export function ReopenSeasonDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       width="medium"
       variant="card"
       title={t('plantings.reopenDialog.title', { name })}
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={inFlight.pending}
-            className={BUTTON}
-          >
-            {t('plantings.reopenDialog.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending} className={BUTTON}>
+              {t('plantings.reopenDialog.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="reopen-season"

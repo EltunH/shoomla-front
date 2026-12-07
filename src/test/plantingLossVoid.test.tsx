@@ -101,7 +101,9 @@ test('V-4: «İmtina» closes; the next open has an empty reason (P:6706)', asyn
   let dialog = await openVoid(rendered);
   fireEvent.change(reason(dialog), { target: { value: 'səhv say' } });
   await rendered.user.click(within(dialog).getByRole('button', { name: 'İmtina' }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  // A typed reason asks first (owner Q717 a, Q720 a, slice OB9b).
+  await rendered.user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   dialog = await openVoid(rendered);
   expect(reason(dialog)).toHaveValue('');
 });

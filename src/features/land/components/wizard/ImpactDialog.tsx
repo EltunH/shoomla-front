@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import type { ImpactBlock, ParcelImpact, RowSpan } from '@/features/land/types';
-import { Button, Modal } from '@/shared/ui';
+import { Button, DialogClose, Modal } from '@/shared/ui';
 
 type ImpactDialogProps = {
   impact: ParcelImpact;
@@ -76,7 +76,8 @@ export function ImpactDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !isSaving && onCancel()}
+      onOpenChange={(open) => !open && onCancel()}
+      busy={isSaving}
       variant="confirm"
       // Prototype card max-width 520px (P:6870).
       width="large"
@@ -90,15 +91,11 @@ export function ImpactDialog({
       footer={
         // One row, the long labels wrap inside the buttons (P:6889-6893).
         <div className="flex min-w-0 flex-1 justify-end gap-[10px]">
-          <Button
-            variant="secondary"
-            size="lg"
-            className="whitespace-normal"
-            onClick={onCancel}
-            disabled={isSaving}
-          >
-            {t('land.impact.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" className="whitespace-normal" disabled={isSaving}>
+              {t('land.impact.cancel')}
+            </Button>
+          </DialogClose>
           {!isBlocked && (
             <Button
               size="lg"

@@ -10,7 +10,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatManat, formatWeight } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, Textarea, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, Textarea, toast } from '@/shared/ui';
 import { isNoRoute, plantingKeys } from '../api/plantingsApi';
 import { useCloseSeasonMutation } from '../api/usePlantingMutations';
 import { useCloseChecksQuery } from '../api/usePlantingQueries';
@@ -250,21 +250,20 @@ export function CloseSeasonDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // The end date comes prefilled with today: only a change of it or a typed reason asks (owner Q717 a, Q722 a).
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       width="large"
       variant="card"
       title={t('plantings.closeDialog.title', { name })}
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={inFlight.pending}
-            className={BUTTON}
-          >
-            {t('plantings.closeDialog.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending} className={BUTTON}>
+              {t('plantings.closeDialog.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="close-season"

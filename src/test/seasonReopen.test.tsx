@@ -98,11 +98,12 @@ test('I-8: the save sends the trimmed reason, says «Sezon yenidən açıldı» 
   expect(bodies).toEqual([expect.objectContaining({ reason: 'Səhv bağlanıb' })]);
 });
 
-test('I-9: Escape closes the dialog and nothing is saved (OQ-18 / OQ-24)', async () => {
+test('I-9: Escape closes the dialog and nothing is saved (OQ-18 / OQ-24; typed: asks first, Q717 a)', async () => {
   const { user, dialog, panel } = await openReopen();
   await user.type(reason(dialog), 'abc');
   await user.keyboard('{Escape}');
-  expect(screen.queryByRole('dialog')).toBeNull();
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(
     within(panel).getByRole('button', { name: t('plantings.season.reopen') }),
   ).toBeInTheDocument();
@@ -112,7 +113,9 @@ test('I-6, I-10: «Ləğv» closes without saving; the next open starts with an 
   const { user, dialog, panel } = await openReopen();
   await user.type(reason(dialog), 'xyz');
   await user.click(within(dialog).getByRole('button', { name: r('cancel') }));
-  expect(screen.queryByRole('dialog')).toBeNull();
+  // A typed reason asks first (owner Q717 a, Q720 a, slice OB9b).
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await user.click(within(panel).getByRole('button', { name: t('plantings.season.reopen') }));
   const again = await screen.findByRole('dialog', { name: r('title', { name: NAME }) });
   expect(reason(again)).toHaveValue('');

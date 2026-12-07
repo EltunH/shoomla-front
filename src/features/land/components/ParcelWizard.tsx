@@ -7,8 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { termVars, useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Drawer, toast } from '@/shared/ui';
 import { useParcelPreviewQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useSaveParcel } from '../hooks/useSaveParcel';
@@ -207,13 +208,15 @@ export function ParcelWizard({
   // One save at a time (the save and «Razıyam»): the 400 ms click lock alone let a second PATCH through on a busy
   // machine, where the validation before the request outlasts it (2026-11-09). Spinner and locked close meanwhile.
   const saveOnce = useInFlight();
+  // A typed field or a step 4 material change asks first (owner Q717 a); the registry defaults that fill untouched
+  // fields are start values (Q722 a), and a step change alone loses nothing.
+  const isTrellisChanged = useChanged(trellis);
 
   const handlePrimary = () => {
     if (!canGoOn || !takeClick()) return;
     if (step < LAST_STEP) goTo(step + 1);
     else saveOnce.run(submit);
   };
-  const close = () => !saveOnce.pending && onClose();
 
   const stepNames = WIZARD_STEPS.map((name) => {
     if (name === 'sections') return level3;
@@ -233,8 +236,9 @@ export function ParcelWizard({
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && close()}
-      closeOnEscape={false}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={form.formState.isDirty || isTrellisChanged}
+      busy={saveOnce.pending}
       // Prototype kvartal drawer min(80vw, 1150px) (P:8572).
       width="xl"
       title={
@@ -263,9 +267,11 @@ export function ParcelWizard({
               {t('land.wizard.back')}
             </Button>
           )}
-          <Button variant="secondary" size="lg" onClick={close} disabled={saveOnce.pending}>
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={saveOnce.pending}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           {/* One handler for every step, behind the 400 ms lock, so a double click on «Növbəti» never saves (LND-02). */}
           <Button
             key={isLast ? 'submit' : 'next'}

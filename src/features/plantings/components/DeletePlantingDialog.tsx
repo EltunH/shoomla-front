@@ -5,7 +5,7 @@ import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ComingSoon, Modal, Skeleton, toast } from '@/shared/ui';
+import { Button, ComingSoon, DialogClose, Modal, Skeleton, toast } from '@/shared/ui';
 import { useDeleteCheckQuery } from '../api/usePlantingQueries';
 import { useDeletePlantingMutation } from '../api/usePlantingMutations';
 import type { Planting } from '../types';
@@ -93,7 +93,8 @@ export function DeletePlantingDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      busy={inFlight.pending}
       width="narrow"
       grows={entries.length > 0 || hasSeasons}
       variant="confirm"
@@ -106,15 +107,11 @@ export function DeletePlantingDialog({
       }
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={inFlight.pending}
-            className={BUTTON}
-          >
-            {t('plantings.deleteDialog.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending} className={BUTTON}>
+              {t('plantings.deleteDialog.cancel')}
+            </Button>
+          </DialogClose>
           {noCheck ? (
             // AN-39 / BR-36, owner Q530 b: no delete without the backend's work-entry guard.
             <ComingSoon>

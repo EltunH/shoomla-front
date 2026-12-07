@@ -368,6 +368,8 @@ describe('step 6: status switch and the tree-loss reader', () => {
         await user.click(
           within(loss.dialog).getByRole('button', { name: t('plantings.lossDialog.cancel') }),
         );
+        // The typed form asks first (owner Q717 a, Q720 a, slice OB9b).
+        await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
       }
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }

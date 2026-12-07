@@ -3,8 +3,9 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate, formatDateLong, formatNumber } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, Skeleton, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { isNoRoute } from '../api/plantingsApi';
 import { isLossFilled, useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
 import { useReplantCheckQuery } from '../api/usePlantingQueries';
@@ -58,6 +59,8 @@ export function ReplantDialog({
   const lockedUntil = useRef(0);
   // One request at a time for the save and the mark (owner rule 2026-11-09); the dialog stays until the answer.
   const inFlight = useInFlight();
+  // The count prefilled with the maximum is a start value: only a typed count or another date asks (owner Q722 a).
+  const isChanged = useChanged(qty, plantDate);
   // The default is the maximum, once it is known (P:10759).
   const qtyValue = qty ?? (check.data ? String(max) : '');
   // As the prototype's number read (P:8379-8382): the leading digits only, so «1e1» is 1, «1.5» is 2.
@@ -150,7 +153,9 @@ export function ReplantDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={isChanged}
+      busy={inFlight.pending}
       width="narrow"
       // The form makes five children (P:6641-6669): 880 from 960px up; the blocked card has four and stays 430.
       grows={!isBlocked}
@@ -164,9 +169,11 @@ export function ReplantDialog({
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('plantings.replantDialog.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('plantings.replantDialog.cancel')}
+            </Button>
+          </DialogClose>
           {isBlocked ? (
             <Button
               size="lg"

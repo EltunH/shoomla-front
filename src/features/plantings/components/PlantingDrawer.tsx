@@ -16,6 +16,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import {
   Button,
   Callout,
+  DialogClose,
   Drawer,
   Field,
   FormSearchSelect,
@@ -749,15 +750,21 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // A create keeps its draft on every way out, so it closes at once (owner Q721 a, OQ-30 a); an edit keeps nothing
+      // and asks once changed (Q717 a).
+      dirty={isEdit && form.formState.isDirty}
+      busy={inFlight.pending}
       width="ml"
       title={t(isEdit ? 'plantings.drawer.editTitle' : 'plantings.drawer.newTitle')}
       description={t(isEdit ? 'plantings.drawer.editSubtitle' : 'plantings.drawer.newSubtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="planting-drawer"
