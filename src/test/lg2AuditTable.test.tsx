@@ -180,7 +180,8 @@ describe('LG2 rows and cells', () => {
     expect(pair(5)).toEqual(['Giriş', 'giriş etdi']);
     expect(pair(6)).toEqual(['Tənzimləmələr', 'rədd edildi']);
     expect(pair(7)).toEqual(['Reyestr', 'silindi']);
-    expect(pair(8)).toEqual(['Bağlar & Torpaq', 'lease_zapped']);
+    // Owner Q716 b: `tenure` reads «Mülkiyyət / İcarə».
+    expect(pair(8)).toEqual(['Mülkiyyət / İcarə', 'lease_zapped']);
     expect(pair(9)).toEqual(['İstifadəçilər', 'yaradıldı']);
     expect(cellsOf(rows[1]!)[2]).toHaveAttribute('title', 'Bağlar & Torpaq');
     const badge = (index: number) => within(cellsOf(rows[index]!)[3]!).getByText(/./);

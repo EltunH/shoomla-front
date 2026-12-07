@@ -9,8 +9,8 @@ import type { AuditEntry } from './schemas';
 const MODULE_KEYS = {
   dashboard: 'shell.nav.dashboard',
   land: 'shell.nav.orchards',
-  // Q683 a: the lease lives on the kvartal card.
-  tenure: 'shell.nav.orchards',
+  // Owner Q716 b: the lease changes have their own word, the orchard screen's «Mülkiyyət / İcarə».
+  tenure: 'audit.modules.tenure',
   plantings: 'shell.nav.plantings',
   'field-work': 'shell.nav.fieldWork',
   materials: 'shell.nav.materials',

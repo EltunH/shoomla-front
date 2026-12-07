@@ -160,7 +160,11 @@ describe('OA1 filters (Q677 b)', () => {
     expect(new Set(texts).size).toBe(texts.length);
     expect(params(reads.at(-1)!).has('module')).toBe(false);
     choose(box, 'Bağlar & Torpaq');
-    await waitFor(() => expect(params(reads.at(-1)!).getAll('module')).toEqual(['land', 'tenure']));
+    await waitFor(() => expect(params(reads.at(-1)!).getAll('module')).toEqual(['land']));
+    // Owner Q716 b: the lease changes have their own word, the orchard screen's «Mülkiyyət / İcarə».
+    expect(texts).toContain('Mülkiyyət / İcarə');
+    choose(box, 'Mülkiyyət / İcarə');
+    await waitFor(() => expect(params(reads.at(-1)!).getAll('module')).toEqual(['tenure']));
     choose(box, 'Reyestr');
     // The eleven registry lists; «İstifadəçilər» is its own choice (`audit.constant.ts:25-36`).
     await waitFor(() => expect(params(reads.at(-1)!).getAll('module')).toHaveLength(11));

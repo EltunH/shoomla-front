@@ -144,7 +144,9 @@ describe('LGF1 search words → codes (BR-123)', () => {
       ...none,
     });
     expect(searchKeys('Reyestr')).toEqual({ qModule: ['registry'], qOperation: [], ...none });
-    expect(searchKeys('Bağlar')).toEqual({ qModule: ['land', 'tenure'], qOperation: [], ...none });
+    expect(searchKeys('Bağlar')).toEqual({ qModule: ['land'], qOperation: [], ...none });
+    // Owner Q716 b: `tenure` reads «Mülkiyyət / İcarə».
+    expect(searchKeys('İcarə')).toEqual({ qModule: ['tenure'], qOperation: [], ...none });
     expect(searchKeys('rədd')).toEqual({ qModule: [], qOperation: ['forbidden'], ...none });
     expect(searchKeys('sahib')).toEqual({ qModule: [], qOperation: [], ...none });
   });
@@ -158,6 +160,7 @@ describe('LGF1 search words → codes (BR-123)', () => {
     });
     expect(searchKeys('signed in')).toEqual({ qModule: [], qOperation: ['login'], ...none });
     expect(searchKeys('refused')).toEqual({ qModule: [], qOperation: ['forbidden'], ...none });
+    expect(searchKeys('Lease')).toEqual({ qModule: ['tenure'], qOperation: [], ...none });
   });
 
   test('T3 a typed day, minute or month is sent as its instants in the browser zone; no such day adds none', () => {

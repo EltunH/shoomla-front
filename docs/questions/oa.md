@@ -41,7 +41,7 @@ Hissə 2 - `platform` (Shoomla administratorunun təşkilat üzərindəki işlə
   [Subyektiv].
 - Default / Built: a.
 
-Cavab:
+Cavab: hisse1:b, hisse2;a
 
 ### Q717 - Bütün pəncərələr üçün bir bağlanma qaydası (Q710-a əlavəniz)
 
@@ -62,7 +62,7 @@ mərkəz pəncərə (Modal), onlardan 34 faylda pəncərə kənar kliklə bağla
   seçimlərinizin əksidir.
 - Default / Built: c (cavaba qədər).
 
-Cavab:
+Cavab:a
 
 ### Q718 - Audit «Əməliyyat» süzgəci real backend-də, backend söz üzrə süzgəci verənə qədər
 
@@ -84,6 +84,40 @@ BR-156
 - Qeyd (sual deyil, Q678 b-nin nəticəsi): bağ seçiləndə bağa aid olmayan qeydlər (girişlər, təşkilat səviyyəli
   dəyişikliklər) görünmür, çünki backend bağa görə süzür; onlar «Bütün bağlar»da görünür.
 
+Cavab:b eger backendde bize lazim olacaq statuslar yoxdursa isteyekde ondan ya hamisin basa dusub yaza bileceksen ora?
+
+Q717 a-nın tətbiqindən çıxan üç kiçik sual (2026-12-07, mənbə `docs/inventory/drafts/ob-close-rule-research.md`). İş
+bloklanmır: Default ilə qurulur.
+
+### Q720 - Altdakı «İmtina» / «Ləğv et» düyməsi dolu formada da soruşsun?
+
+- Kontekst: Q717 a ilə ×, Escape və kənar klik dolu formada «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?» soruşur.
+- a) Bəli, «İmtina» da soruşsun: bağlamağın bütün yolları eyni davranır.
+- b) Xeyr, «İmtina» dərhal bağlasın: istifadəçi düyməni bilərək basıb.
+- Tövsiyəm: a. Səbəb: bir qayda; «İmtina» ilə «Yadda saxla» yan-yanadır, səhvən basılır [Ehtimal].
+- Default / Built: a.
+
+Cavab:
+
+### Q721 - Bağlananda yazılanı özü saxlayan yan panellər (Əkin paneli, Alış paneli) soruşsun?
+
+- Kontekst: Əkin paneli bağlananda qaralamanı saxlayır və yenidən açanda qaytarır (OQ-30 a,
+  `src/test/plantingDrawerGate.test.tsx:108`); Alış paneli də formanın bir hissəsini saxlayır. Bunlarda yazı itmir.
+- a) Soruşmasın, dərhal bağlansın: heç nə itmir.
+- b) Digərləri kimi soruşsun.
+- Tövsiyəm: a. Səbəb: sual yalnız yazı itəndə lazımdır; itməyən yerdə artıq klikdir [Ehtimal].
+- Default / Built: a.
+
+Cavab:
+
+### Q722 - Açılanda dəyərlə gələn forma «dolu» sayılsın?
+
+- Kontekst: bəzi pəncərələr dəyərlə açılır (məs. sahədəki materialın qaytarışında miqdar tam miqdarla gəlir).
+- a) Yox: yalnız istifadəçi açılış dəyərini dəyişibsə soruşsun.
+- b) Bəli: sahədə dəyər varsa soruşsun.
+- Tövsiyəm: a. Səbəb: istifadəçi heç nə dəyişməyibsə, itən bir şey yoxdur [Ehtimal].
+- Default / Built: a.
+
 Cavab:
 
 ### Q719 - Bütün bağa yazılan aqronom tövsiyəsinin kartında «bütün bağ» sözü
@@ -98,4 +132,4 @@ Mənbə: OA3 (`docs/inventory/drafts/oa3-agronomy-quarter.md`), Q688 b; prototip
   və «bütün bağa» fərqlənmir [Ehtimal].
 - Default / Built: a (OA3).
 
-Cavab:
+Cavab:a
