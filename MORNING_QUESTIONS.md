@@ -4801,3 +4801,23 @@ növünün adı `/dərmanlama|çiləmə/i`); backend `registry-seed.constant.ts:
 - Built: mock a deyil (ada baxır); a pending, Phase OC (task_plan.md) OC6
 
 Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
+
+### Q729 - Alış paneli bağlananda itən sahələr: soruşsun? (OB gate G-3, Q721-in davamı)
+
+Mənbə: OB qrup gate-i round 1, G-3 (`docs/inventory/gates/ob-group.md`); `PurchaseDrawer.tsx` `close` (yalnız material,
+Tip, Ödəniş və iki şəxs saxlanır); Q721 (`docs/questions/oa.md:102-111`)
+
+- Kontekst: Q721-də «Alış panelində yazı itmir» yazılmışdı, bu səhv idi. Alış paneli bağlananda yalnız material, Tip,
+  Ödəniş, «Təyin edən» və «Ödəyən» saxlanır; miqdar, qiymət, təchizatçı, son ödəniş tarixi, beh və tarix itir. Gate
+  ölçdü: miqdar 50 yazılıb, Escape → panel soruşmadan bağlandı, yenidən açanda «Miqdar» boş idi. Q721-də sizin səbəbiniz
+  «sual yalnız yazı itəndə lazımdır» idi.
+- a) İndiki kimi: heç vaxt soruşmasın; yazılan miqdar və s. səssiz itir.
+- b) Saxlanmayan sahələrdən biri (miqdar, qiymət, təchizatçı, son tarix, beh, tarix) dəyişibsə soruşsun; yalnız
+  saxlanan sahələr (material, Tip, Ödəniş, şəxslər) dəyişibsə dərhal bağlansın və onları saxlasın.
+- c) Əkin paneli kimi bütün formanı saxlasın, heç vaxt soruşmasın.
+- Tövsiyəm: b. Səbəb: Q721-dəki öz qaydanıza (yazı itəndə soruş) dəqiq uyğundur və kodda kiçik dəyişiklikdir; c-də
+  köhnə miqdar / qiymət / tarix növbəti alışa keçib səhv alış yazdıra bilər [Ehtimal].
+- Default: b
+- Built: b (OB gate r1 fix)
+
+Cavab:

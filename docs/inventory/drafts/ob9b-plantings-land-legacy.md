@@ -112,5 +112,11 @@ Old tests changed with the rule:
   preselected by an effect is not a change, but once any field is marked RHF compares every field with the defaults,
   so a field typed and put back can stay dirty while the fruit differs from the empty default (read from RHF's
   `isDirty` rule, not measured).
+- Gate round 1 G-5 (2026-12-07), measured with a throw-away vitest file (`scripts/parity/ob/out/r1fix-g5-measure.txt`,
+  each case expecting «closes, no ask»): untouched never asks: replant opened with its maximum, the create wizard on
+  step 2, the edit wizard on step 1 and step 2, the edit wizard row count typed back to its value: Escape closes, no
+  ask. Change and back asks: replant count cleared and the shown maximum (140) typed again; create wizard row count
+  typed «10» and cleared. Left as built (over-asking only, nothing is lost; RHF / `useChanged` compare with the start
+  «nothing typed»), per the gate's nit and the fix brief.
 - Not verified: `npm run e2e` (once before the group gate, per the group run order); the season, replant, void,
   delete, sort and impact dialogs live (tests only); the restore confirm (check only).
