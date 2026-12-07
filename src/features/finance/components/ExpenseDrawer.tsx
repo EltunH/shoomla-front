@@ -29,8 +29,19 @@ import {
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Drawer,
+  Field,
+  Input,
+  SearchSelect,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import {
@@ -463,6 +474,24 @@ export function ExpenseDrawer({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // Owner Q717 a: a form changed from its start values (a link's prefill included, Q722 a) asks first. A line's key is
+  // no value: a farm change back to the start farm with an untouched line is clean.
+  const dirty = useChanged(
+    farmId,
+    date,
+    categoryId,
+    partyId,
+    isSplit,
+    amount.trim(),
+    lines.map(({ key: _key, ...line }) => line),
+    payment,
+    assignedById,
+    paidById,
+    machineId,
+    note.trim(),
+    shipmentIds,
+    lotIds,
+  );
   const submit = () => {
     if (!canSave) return;
     // The prototype checks a closed load first, then the closed season (P:15848).
@@ -540,21 +569,24 @@ export function ExpenseDrawer({
   return (
     <Drawer
       open
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && !quickSupplier.isPending && onClose()}
+      busy={inFlight.pending || quickSupplier.isPending}
       width="wide"
       title={t('finance.expenseForm.title')}
       description={t('finance.expenseForm.subtitle', terms)}
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={inFlight.pending || quickSupplier.isPending}
-          >
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              size="lg"
+              disabled={inFlight.pending || quickSupplier.isPending}
+            >
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="finance-expense"

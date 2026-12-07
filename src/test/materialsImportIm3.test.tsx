@@ -320,6 +320,8 @@ test('B-46 (gate IM G-4, live K1): the lock dialog opened again after an import 
     const line = await dialog.findByText(/qiymətsiz material partiyası/);
     const text = line.textContent;
     await user.click(dialog.getByRole('button', { name: t('finance.lockDialog.close') }));
+    // The picked date is a change: «Bağla» asks first (owner Q717 a, Q720 a; OB7).
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     return text;
   };

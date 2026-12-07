@@ -323,10 +323,12 @@ test('I-18: «Geri» leaves the cancel view without a request', async () => {
   expect(posts).toHaveLength(0);
 });
 
-test('I-6: Escape keeps the modal open', async () => {
+test('I-6 (owner Q717 a, OB7): Escape closes the untouched modal', async () => {
   const { dialog } = await openModal();
   fireEvent.keyDown(dialog, { key: 'Escape' });
-  expect(screen.getByRole('dialog', { name: o('title', { farm: 'Quba Bağı' }) })).toBeVisible();
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: o('title', { farm: 'Quba Bağı' }) })).toBeNull(),
+  );
 });
 
 test('I-21: «Yaz» sends one request on a slow double click, busy, «Bağla» locked meanwhile', async () => {
@@ -342,6 +344,11 @@ test('I-21: «Yaz» sends one request on a slow double click, busy, «Bağla» l
       .getAllByRole('button', { name: o('close') })
       .at(-1)!,
   ).toBeDisabled();
+  // Owner Q717 a (OB7): nothing closes while the save runs.
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  fireEvent.pointerDown(dialog.parentElement!);
+  fireEvent.click(dialog.parentElement!);
+  expect(dialog).toBeInTheDocument();
   release();
   expect(await screen.findByText(o('saved'))).toBeVisible();
   expect(posts).toHaveLength(1);

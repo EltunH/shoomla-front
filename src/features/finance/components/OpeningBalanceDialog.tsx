@@ -8,7 +8,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, DialogClose, ErrorState, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import {
   useCancelOpeningBalanceMutation,
   useCreateOpeningBalanceMutation,
@@ -66,8 +66,8 @@ type OpeningBalanceDialogProps = {
 
 /**
  * «İlkin borc qalığı» (audit F-1, map Finance Kassa Logic.md §7, P:3325-3368, P:15889-15915): a party debt from before
- * the system, to the party balance only. The form, the farm's list and the cancel with a reason in one card; Escape
- * and an outside click keep it open (live B1-12). The backend writes, checks and books it (AN-167).
+ * the system, to the party balance only. The form, the farm's list and the cancel with a reason in one card; it
+ * closes by the owner's one rule (Q717 a). The backend writes, checks and books it (AN-167).
  */
 export function OpeningBalanceDialog({
   farmId,
@@ -88,6 +88,16 @@ export function OpeningBalanceDialog({
   const [reason, setReason] = useState('');
   // The pair the backend refused as taken (a record the list did not show yet), until the party or direction changes.
   const [taken, setTaken] = useState<{ partyId: string; direction: Direction } | null>(null);
+  // Owner Q717 a: a record or a cancel reason typed and not saved asks before the card closes; a save starts the next
+  // record from the direction and date it keeps.
+  const [start, setStart] = useState({ direction: initialDirection, date });
+  const dirty =
+    partyId !== '' ||
+    amountText.trim() !== '' ||
+    note.trim() !== '' ||
+    reason.trim() !== '' ||
+    direction !== start.direction ||
+    date !== start.date;
   const list = useOpeningBalancesQuery(farmId);
   // The rows carry the party id only: the name from the farm's parties, switched-off ones too (owner Q514 a, AN-288).
   const names = usePartyNamesQuery(farmId);
@@ -152,7 +162,8 @@ export function OpeningBalanceDialog({
       {
         onSuccess: () => {
           toast.success(t('finance.opening.saved'));
-          // The direction and date stay for the next one (P:15909).
+          // The direction and date stay for the next one (P:15909): its start values.
+          setStart({ direction, date });
           setPartyId('');
           setAmountText('');
           setNote('');
@@ -188,22 +199,24 @@ export function OpeningBalanceDialog({
   };
 
   const closeButton = (
-    <button
-      type="button"
-      aria-label={t('common.actions.close')}
-      onClick={onClose}
-      disabled={inFlight.pending}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-divider text-ink-3 disabled:cursor-not-allowed"
-    >
-      <X aria-hidden className="size-[18px]" />
-    </button>
+    <DialogClose asChild>
+      <button
+        type="button"
+        aria-label={t('common.actions.close')}
+        disabled={inFlight.pending}
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-divider text-ink-3 disabled:cursor-not-allowed"
+      >
+        <X aria-hidden className="size-[18px]" />
+      </button>
+    </DialogClose>
   );
 
   return (
     <Modal
       open
-      // Escape and an outside click keep it (live B1-12); × and «Bağla» close.
-      onOpenChange={() => undefined}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={inFlight.pending}
       width="large"
       variant="card"
       title={t('finance.opening.title', { farm: farmName })}
@@ -359,16 +372,17 @@ export function OpeningBalanceDialog({
               </p>
             )}
             <div className="flex justify-end gap-[10px]">
-              <Button
-                variant="secondary"
-                size="lg"
-                // P:3343, P:3351: no hover change.
-                className="min-h-11 hover:brightness-100"
-                onClick={onClose}
-                disabled={inFlight.pending}
-              >
-                {t('finance.opening.close')}
-              </Button>
+              <DialogClose asChild>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  // P:3343, P:3351: no hover change.
+                  className="min-h-11 hover:brightness-100"
+                  disabled={inFlight.pending}
+                >
+                  {t('finance.opening.close')}
+                </Button>
+              </DialogClose>
               <Button
                 size="lg"
                 // P:17120: no hover change.

@@ -8,7 +8,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import { useCreateCashCountMutation } from '../api/useFinanceMutations';
 import { useCashCountPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_LABEL } from '../formInput';
@@ -121,7 +121,10 @@ export function CashCountDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // Owner Q717 a: a typed count or reason asks first; a running save keeps it.
+      dirty={amount.trim() !== '' || reason.trim() !== ''}
+      busy={inFlight.pending}
       width="narrow"
       // Seven children: the prototype card widens to 880px from 960px up (P:59).
       grows
@@ -129,15 +132,11 @@ export function CashCountDialog({
       title={t('finance.count.title', { farm: farmName })}
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="min-h-11"
-            onClick={onClose}
-            disabled={inFlight.pending}
-          >
-            {t('finance.count.dismiss')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" className="min-h-11" disabled={inFlight.pending}>
+              {t('finance.count.dismiss')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             className="min-h-11"

@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Input, Modal, Skeleton, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { financeKeys } from '../api/financeApi';
 import { financePermissions } from '../permissions';
 
@@ -212,11 +212,24 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
     const notice = settings?.[farms.findIndex((farm) => farm.id === id)]?.lockNotice;
     return notice ? [{ farmId: id, notice }] : [];
   });
+  // A notice's «Gördüm» request (its PUT names the notice's `at`).
+  const isSeeing =
+    useIsMutating({
+      predicate: (mutation) =>
+        notices.some(
+          ({ notice }) =>
+            (mutation.state.variables as { at?: string } | undefined)?.at === notice.at,
+        ),
+    }) > 0;
 
   return (
     <Modal
       open
-      onOpenChange={(isOpen) => !isOpen && !inFlight.pending && onClose()}
+      onOpenChange={(isOpen) => !isOpen && onClose()}
+      // Owner Q717 a: a picked date other than the shown lock, a reason or «all farms» asks first; a running save or
+      // «Gördüm» keeps it.
+      dirty={(draft !== null && draft !== shownLock) || reason.trim() !== '' || isAll}
+      busy={inFlight.pending || isSeeing}
       width="lock"
       // Its many children widen the prototype card to 880px from 960px up (P:59), over its own 540px.
       grows
@@ -229,14 +242,15 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       }
       footer={
         <>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={inFlight.pending}
-            className={cn(FOOTER_BUTTON, 'text-ink-3')}
-          >
-            {t('finance.lockDialog.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              disabled={inFlight.pending}
+              className={cn(FOOTER_BUTTON, 'text-ink-3')}
+            >
+              {t('finance.lockDialog.close')}
+            </Button>
+          </DialogClose>
           {!isAllFarms && (
             <Button
               onClick={() => inFlight.run(save)}

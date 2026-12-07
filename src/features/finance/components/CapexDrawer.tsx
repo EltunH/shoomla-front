@@ -18,8 +18,19 @@ import { isApiError, isFieldRefusal } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Drawer,
+  Field,
+  Input,
+  SearchSelect,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
@@ -220,6 +231,19 @@ export function CapexDrawer({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // Owner Q717 a: a form changed from its start values asks before it closes.
+  const dirty = useChanged(
+    farmId,
+    date,
+    categoryId,
+    object,
+    partyId,
+    amount.trim(),
+    payment,
+    assignedById,
+    paidById,
+    note.trim(),
+  );
   const submit = () => {
     if (!canSave) return;
     setOverdraftFor(null);
@@ -281,21 +305,24 @@ export function CapexDrawer({
   return (
     <Drawer
       open
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && !quickSupplier.isPending && onClose()}
+      busy={inFlight.pending || quickSupplier.isPending}
       width="wide"
       title={t('finance.capexForm.title')}
       description={t('finance.capexForm.subtitle')}
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={inFlight.pending || quickSupplier.isPending}
-          >
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              size="lg"
+              disabled={inFlight.pending || quickSupplier.isPending}
+            >
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="finance-capex"

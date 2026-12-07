@@ -9,8 +9,18 @@ import { useNewStaff } from '@/features/registry';
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, SearchSelect, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Field,
+  Input,
+  Modal,
+  SearchSelect,
+  toast,
+} from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreatePaymentMutation } from '../api/useFinanceMutations';
 import {
@@ -108,19 +118,29 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   // The kassa balance and the earliest date do not depend on the typed amount: the last answer is good to show.
   const lastFigures = preview.data;
 
+  // Owner Q717 a, Q722 a: a change from the start values asks first. The backend's refill of the amount is no change of
+  // the user's: the refilled amount is the start (a refill after a pick toggle is dirty by the picks anyway).
+  const [amountStart, setAmountStart] = useState(values.amount);
   if (fillPending && figures) {
     setFillPending(false);
-    setValues((current) => ({
-      ...current,
-      // Only the record it was opened from, or nothing picked: the record's cap (P:16018); other picks: their sum.
-      amount: fromScaled(
-        selected.some((id) => id !== payee.target)
-          ? (figures.targetsRemaining ?? figures.open)
-          : figures.open,
-        QEPIK_PER_MANAT,
-      ),
-    }));
+    // Only the record it was opened from, or nothing picked: the record's cap (P:16018); other picks: their sum.
+    const filled = fromScaled(
+      selected.some((id) => id !== payee.target)
+        ? (figures.targetsRemaining ?? figures.open)
+        : figures.open,
+      QEPIK_PER_MANAT,
+    );
+    setValues((current) => ({ ...current, amount: filled }));
+    setAmountStart(filled);
   }
+  const dirty =
+    useChanged(
+      values.assignedById,
+      values.executedById,
+      values.date,
+      values.note.trim(),
+      selected,
+    ) || values.amount.trim() !== amountStart;
 
   // Q63 b: the signed-in user pays when the farm's cash list has them; a pick replaces it.
   const ownPayer =
@@ -282,8 +302,10 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   return (
     <Modal
       open
+      onOpenChange={(isOpen) => !isOpen && onClose()}
+      dirty={dirty}
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(isOpen) => !isOpen && !inFlight.pending && onClose()}
+      busy={inFlight.pending}
       width="movement"
       grows
       // 22px at the sides below 960 px (P:3262, audit M-23).
@@ -301,9 +323,11 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('finance.payment.dismiss')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('finance.payment.dismiss')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="finance-payment"

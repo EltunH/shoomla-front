@@ -8,8 +8,19 @@ import { useNewStaff, usePartyNamesQuery } from '@/features/registry';
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Drawer,
+  Field,
+  Input,
+  SearchSelect,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateCashOperationMutation } from '../api/useFinanceMutations';
 import {
@@ -252,6 +263,19 @@ export function CashOperationDrawer({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // Owner Q717 a: a form changed from its start values (a top-up or return prefill included, Q722 a) asks first.
+  const dirty = useChanged(
+    op,
+    isIncoming,
+    other,
+    debt,
+    amount.trim(),
+    date,
+    partyId,
+    note.trim(),
+    assignedById,
+    executedById,
+  );
   const submit = () => {
     if (!isComplete || overdraft || !farmId) return;
     setRefusedFor(null);
@@ -331,16 +355,20 @@ export function CashOperationDrawer({
   return (
     <Drawer
       open
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      busy={inFlight.pending}
       width="kassa"
       title={t('finance.cashOp.title')}
       description={t('finance.cashOp.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="finance-cash-operation"

@@ -35,6 +35,19 @@ const money = (qepik: number) => formatMoney(qepik).replace(/\u00a0/g, ' ');
 const strip = () => within(screen.getByRole('navigation', { name: t('finance.tabsLabel') }));
 const gone = (name: string) =>
   waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
+/** Owner Q717 a (OB7): while the request runs, Escape and an outside click keep the dialog and ask nothing. */
+async function keepsWhileBusy(user: User, name?: string) {
+  const box = name ? screen.getByRole('dialog', { name }) : screen.getByRole('dialog');
+  const ask = () =>
+    screen.queryByRole('dialog', { name: 'Yazdıqlarınız yadda saxlanmayıb. Bağlansın?' });
+  await user.keyboard('{Escape}');
+  // Checked before the outside click: that click would close an ask as «Formaya qayıt».
+  expect(ask()).toBeNull();
+  fireEvent.pointerDown(box.parentElement!);
+  fireEvent.click(box.parentElement!);
+  expect(box).toBeInTheDocument();
+  expect(ask()).toBeNull();
+}
 
 async function pick(user: User, combobox: HTMLElement, option: string) {
   await user.click(combobox);
@@ -110,6 +123,7 @@ async function quickAdd(
   row: string,
   name: string,
   cancel = t('common.actions.cancel'),
+  title?: string,
 ) {
   const posts = recordRequests('POST', /\/v1\/parties$/);
   await user.click(combobox);
@@ -121,6 +135,7 @@ async function quickAdd(
   expect(combobox).toBeDisabled();
   // Gate G-4: the drawer's «Ləğv et» waits for the add, so the new party is picked.
   expect(screen.getAllByRole('button', { name: cancel }).at(-1)).toBeDisabled();
+  if (title) await keepsWhileBusy(user, title);
   release();
   await waitFor(() => expect(combobox).toHaveValue(name));
   expect(posts).toHaveLength(1);
@@ -144,6 +159,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(drawer.getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.capexForm.title'));
     release();
     await gone(t('finance.capexForm.title'));
     expect(posts).toHaveLength(1);
@@ -156,6 +172,8 @@ describe('S4 request buttons (finance)', () => {
       drawer.getByRole('combobox', { name: /^Tərəf/ }),
       t('finance.expenseForm.quickParty', { name: 'Kənd Təchizat' }),
       'Kənd Təchizat',
+      undefined,
+      t('finance.capexForm.title'),
     );
   }, 20_000);
 
@@ -168,6 +186,8 @@ describe('S4 request buttons (finance)', () => {
       }),
       t('finance.expenseForm.quickParty', { name: 'Kənd Təchizat' }),
       'Kənd Təchizat',
+      undefined,
+      t('finance.expenseForm.title'),
     );
   }, 20_000);
 
@@ -178,6 +198,8 @@ describe('S4 request buttons (finance)', () => {
       drawer.getByRole('combobox', { name: /^Müştəri/ }),
       t('finance.incomeForm.quickCustomer', { name: 'Yeni Alıcı' }),
       'Yeni Alıcı',
+      undefined,
+      t('finance.incomeForm.title'),
     );
   }, 20_000);
 
@@ -207,6 +229,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.count.dismiss') })).toBeDisabled();
+    await keepsWhileBusy(user, title);
     release();
     await gone(title);
     expect(posts).toHaveLength(1);
@@ -292,6 +315,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(drawer.getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.cashOp.title'));
     release();
     await gone(t('finance.cashOp.title'));
     expect(posts).toHaveLength(1);
@@ -325,6 +349,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(drawer.getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.expenseForm.title'));
     release();
     await gone(t('finance.expenseForm.title'));
     expect(posts).toHaveLength(1);
@@ -345,6 +370,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(drawer.getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
+    await keepsWhileBusy(user, t('finance.incomeForm.title'));
     release();
     await gone(t('finance.incomeForm.title'));
     expect(posts).toHaveLength(1);
@@ -429,6 +455,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.payment.dismiss') })).toBeDisabled();
+    await keepsWhileBusy(user, title);
     release();
     await gone(title);
     expect(posts).toHaveLength(1);
@@ -456,6 +483,7 @@ describe('S4 request buttons (finance)', () => {
     expect(
       dialog.getAllByRole('button', { name: t('finance.lockDialog.close') }).at(-1),
     ).toBeDisabled();
+    await keepsWhileBusy(user, title);
     release();
     await gone(title);
     expect(puts).toHaveLength(1);
@@ -568,6 +596,7 @@ describe('S4 request buttons (finance)', () => {
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.salary.cancel') })).toBeDisabled();
+    await keepsWhileBusy(user);
     release();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(posts).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { useIsMutating } from '@tanstack/react-query';
 import { Info, Receipt } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useId, useState, type ReactNode } from 'react';
@@ -7,7 +8,16 @@ import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Field, ListSkeleton, Modal, SearchSelect, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  ErrorState,
+  Field,
+  ListSkeleton,
+  Modal,
+  SearchSelect,
+  toast,
+} from '@/shared/ui';
 import { useSetBusinessDateMutation, useSetPartyMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
@@ -37,11 +47,26 @@ export function ExpenseDetailDialog({
   const detail = useExpenseDetailQuery(row.id, row.farmId);
   const data = detail.data;
   const title = data ?? row;
+  // The inline fixes' drafts live here, so the close rule sees them (owner Q717 a): a date other than the stored one
+  // or a picked supplier asks first. A saved supplier closes its block (`partyFix` gone), so its pick no longer counts.
+  const date = useState<string | null>(null);
+  const party = useState('');
+  const dirty =
+    (date[0] !== null && date[0] !== '' && date[0] !== data?.businessDate) ||
+    (party[0] !== '' && Boolean(data?.partyFix));
+  // A fix being saved (its PATCH names this record) keeps the detail, as a form's save does.
+  const busy =
+    useIsMutating({
+      predicate: (mutation) =>
+        (mutation.state.variables as { id?: string } | undefined)?.id === row.id,
+    }) > 0;
 
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
+      busy={busy}
       width="record"
       // Five or more children in the prototype card (title, lines, buttons + two blocks): 880px from 960px up.
       grows={data !== undefined && blockCount(data) >= 2}
@@ -60,15 +85,17 @@ export function ExpenseDetailDialog({
       footer={
         <>
           {data?.isShipment && <ShipmentActions detail={data} />}
-          <Button variant="secondary" size="lg" onClick={onClose}>
-            {t('common.actions.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg">
+              {t('common.actions.close')}
+            </Button>
+          </DialogClose>
         </>
       }
     >
       {detail.isError && <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />}
       {detail.isPending && <ListSkeleton rows={5} />}
-      {data && <DetailBody data={data} />}
+      {data && <DetailBody data={data} date={date} party={party} />}
     </Modal>
   );
 }
@@ -92,7 +119,18 @@ const blockCount = (data: ExpenseDetail) =>
     isDebtOf(data),
   ].filter(Boolean).length;
 
-function DetailBody({ data }: { data: ExpenseDetail }) {
+/** An inline fix's draft, held by the dialog (`useState` pair). */
+type Draft<T> = [T, (next: T) => void];
+
+function DetailBody({
+  data,
+  date,
+  party,
+}: {
+  data: ExpenseDetail;
+  date: Draft<string | null>;
+  party: Draft<string>;
+}) {
   const { t } = useTranslation();
   // «Bütün bağlar» is view only (Q372 a, OQ-2 c): the hook turns the write off there.
   const { canWrite: canFixDate, canSettle } = useFinancePermissions();
@@ -153,11 +191,13 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
         ))}
       </dl>
       {/* Sahib and Mühasib, an archived farm too (a settlement write, decision 6a), not under «Bütün bağlar» (Q639 a). */}
-      {partyOpen && data.updatedAt && <PartyFix data={data} updatedAt={data.updatedAt} />}
+      {partyOpen && data.updatedAt && (
+        <PartyFix data={data} updatedAt={data.updatedAt} draft={party} />
+      )}
       {data.dateFix && canFixDate ? (
         // Writers only, and not under «Bütün bağlar» (owner Q372 a, OQ-2 c); the backend refuses the rest. Everyone
         // else gets the no-edit note: the prototype card always has one of the two (P:16090-16091, BG6 G-47).
-        <DateFix data={data} limits={data.dateFix} partyOpen={partyOpen} />
+        <DateFix data={data} limits={data.dateFix} partyOpen={partyOpen} draft={date} />
       ) : (
         <p className="mt-3 text-caption leading-normal text-subtle">
           {/* With the supplier block open the note names that one write (gate BF G-4). */}
@@ -250,18 +290,19 @@ function DateFix({
   data,
   limits,
   partyOpen,
+  draft: [draft, setDraft],
 }: {
   data: ExpenseDetail;
   limits: NonNullable<ExpenseDetail['dateFix']>;
   /** The supplier block above is open: the note must not say the party never changes (gate BF G-4). */
   partyOpen: boolean;
+  draft: Draft<string | null>;
 }) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   const mutation = useSetBusinessDateMutation();
   const inFlight = useInFlight();
   const errorId = useId();
-  const [draft, setDraft] = useState<string | null>(null);
   const isDirty = draft !== null && draft !== '' && draft !== data.businessDate;
   const { lockedThrough, latestAllowed } = limits;
   const refusal = !isDirty
@@ -342,12 +383,19 @@ function DateFix({
  * `_taraParties` P:11457-11461) or a new supplier; the backend decides the rest (`partyFix`, BR-98) and moves the debt
  * into the party's balance.
  */
-function PartyFix({ data, updatedAt }: { data: ExpenseDetail; updatedAt: string }) {
+function PartyFix({
+  data,
+  updatedAt,
+  draft: [partyId, setPartyId],
+}: {
+  data: ExpenseDetail;
+  updatedAt: string;
+  draft: Draft<string>;
+}) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   const mutation = useSetPartyMutation();
   const inFlight = useInFlight();
-  const [partyId, setPartyId] = useState('');
   const [isNotLive, setIsNotLive] = useState(false);
   const [isAddingParty, setIsAddingParty] = useState(false);
   const suppliers = usePartyPickerQuery(data.farmId, 'SUPPLIER');

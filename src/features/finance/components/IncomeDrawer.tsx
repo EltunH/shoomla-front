@@ -31,8 +31,18 @@ import {
   formatNumber,
   formatWeight,
 } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  Drawer,
+  Field,
+  Input,
+  SearchSelect,
+  Select,
+  toast,
+} from '@/shared/ui';
 import { useCreateIncomeMutation } from '../api/useFinanceMutations';
 import {
   useFinanceCategoriesQuery,
@@ -534,7 +544,36 @@ export function IncomeDrawer({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
-  // Closed without a save: a pending tara receipt is dropped with its notice (P:8486-8490).
+  // Owner Q717 a: a form changed from its start values (a tara prefill included, Q722 a) asks first.
+  const dirty = useChanged(
+    isSale,
+    farmId,
+    date,
+    categoryId,
+    amount.trim(),
+    productKey,
+    productName.trim(),
+    quantity.trim(),
+    price.trim(),
+    isExport,
+    partyId,
+    destCountry.trim(),
+    destMarket.trim(),
+    payment,
+    shipDays.trim(),
+    isShipDaysSet,
+    dueDate,
+    dueReason.trim(),
+    advance.trim(),
+    receivedById,
+    phiReason.trim(),
+    note.trim(),
+    lots,
+    isTaraOn,
+    taraLines,
+  );
+  // Closed without a save, by any way out (Escape, outside click, ×, «Ləğv et», the ask's «Bəli, bağla»): a pending
+  // tara receipt is dropped with its notice (P:8486-8490).
   const cancel = () => {
     if (tara) toast.success(t('finance.incomeForm.taraDropped'));
     onClose();
@@ -646,21 +685,24 @@ export function IncomeDrawer({
   return (
     <Drawer
       open
+      onOpenChange={(open) => !open && cancel()}
+      dirty={dirty}
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && !quickCustomer.isPending && cancel()}
+      busy={inFlight.pending || quickCustomer.isPending}
       width="wide"
       title={t('finance.incomeForm.title')}
       description={t('finance.incomeForm.subtitle')}
       footer={
         <>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={cancel}
-            disabled={inFlight.pending || quickCustomer.isPending}
-          >
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              size="lg"
+              disabled={inFlight.pending || quickCustomer.isPending}
+            >
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="finance-income"

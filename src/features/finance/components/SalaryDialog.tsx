@@ -9,8 +9,18 @@ import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, Field, ListSkeleton, Modal, SearchSelect, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  ErrorState,
+  Field,
+  ListSkeleton,
+  Modal,
+  SearchSelect,
+  toast,
+} from '@/shared/ui';
 import { useCalculateSalariesMutation } from '../api/useFinanceMutations';
 import {
   useCashPayerOptions,
@@ -187,6 +197,14 @@ export function SalaryDialog({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
+  // Owner Q717 a: a change from the start values asks first. A row changed back to its card values is clean.
+  const dirty =
+    useChanged(month, assignedById, paidById, earlyReason.trim(), lateReason.trim()) ||
+    rows.some(
+      (row) =>
+        JSON.stringify(draftOf(row)) !==
+        JSON.stringify({ ...DRAFT, amount: row.salary === null ? '' : text(row.salary) }),
+    );
   const submit = () => {
     if (!isOk) return;
     const sentIds = picked.map((row) => row.employeeId);
@@ -270,10 +288,10 @@ export function SalaryDialog({
   return (
     <Modal
       open
+      onOpenChange={(open) => !open && onClose()}
+      dirty={dirty}
       // A pending save keeps the modal: its answer (toast, row error) needs it mounted.
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      // P:4050: no outside click, no Escape.
-      dismissible={false}
+      busy={inFlight.pending}
       width="list"
       // More than five children in the prototype card: 880px from 960px up (P:4050 + P:59; live 880×765, BG6 G-35).
       grows
@@ -320,9 +338,11 @@ export function SalaryDialog({
                 .join(' · ')}
             </div>
           </div>
-          <Button variant="secondary" size="lg" disabled={inFlight.pending} onClick={onClose}>
-            {t('finance.salary.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('finance.salary.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             disabled={!isOk}
