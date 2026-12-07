@@ -1,0 +1,45 @@
+(lock wait 0 s)
+landed: http://localhost:5173/
+url: http://localhost:5173/audit
+farm switcher: Quba Bağı
+open reads: ["200 /v1/audit farmId=f1 page=1 limit=50 n=1 total=1"]
+geometry: {"bar":{"x":15,"y":190,"w":360,"h":276,"r":375},"card":{"x":14,"y":189,"w":362,"h":363,"r":376},"items":[{"tag":"span","name":"Dəyişməz jurnal — qeydlər ","x":35,"y":228,"w":320,"h":32,"r":355},{"tag":"select","name":"Modul","x":35,"y":269,"w":156,"h":31,"r":191},{"tag":"select","name":"Əməliyyat","x":199,"y":269,"w":156,"h":31,"r":355},{"tag":"button","name":"Yalnız rədd","x":35,"y":308,"w":97,"h":29,"r":132},{"tag":"input","name":"jurnalda axtar — kim / mod","x":35,"y":346,"w":210,"h":29,"r":245},{"tag":"span","name":"Tarix:","x":253,"y":353,"w":33,"h":15,"r":286},{"tag":"input","name":"Başlanğıc tarix","x":35,"y":383,"w":135,"h":31,"r":170},{"tag":"span","name":"—","x":178,"y":390,"w":13,"h":16,"r":191},{"tag":"input","name":"Son tarix","x":199,"y":383,"w":135,"h":31,"r":333},{"tag":"span","name":"1 / 129 qeyd","x":35,"y":425,"w":91,"h":22,"r":126},{"tag":"button","name":"× Təmizlə","x":134,"y":422,"w":81,"h":29,"r":215}],"overlaps":[],"outside":[],"docScroll":390,"cardScroll":"360/360","selects":["Modul: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31","Əməliyyat: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31"],"inputs":["jurnalda axtar — kim / modul / dəyişiklik…: 12.5px/400 pad 6px 10px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 29","Başlanğıc tarix: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31","Son tarix: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31"],"chip":"12.5px/600 pad 6px 14px rad 3.35544e+07px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(71, 85, 105) h 29"}
+module options: ["Modul — hamısı=","Bağlar & Torpaq=land,tenure","Əkmələr & Mövsümlər=plantings","Sahə işləri=field-work","Materiallar & Anbar=materials","Maliyyə=finance","Aqronomluq=agronomy","Suvarma & Göllər=irrigation","Texnika=machinery","Yanacaq=fuel","Reyestr=registry:employees,registry:fin-categories,registry:lakes,registry:loss-reasons,registry:materials,registry:parties,registry:products,registry:task-types,registry:units,registry:varieties,registry:worker-categories","İstifadəçilər=registry:users","Giriş=auth","Hesabat=report","Tənzimləmələr=settings:farm","Shoomla dəstək=platform"]
+operation options: ["Əməliyyat — hamısı=","giriş etdi=login","çıxış etdi=logout","şifrə yeniləndi=password_reset","sessiya təhlükəsi aşkarlandı=refresh_reuse_detected","yaradıldı=created,planned","dəyişdirildi=updated","silindi=deleted","yazıldı=recorded","dəyişdi=changed","ləğv edildi=voided,cancelled","təyin edildi=set","import=imported","yenidən açıldı=reopened","ixrac=exported","arxivə göndərildi=archived","arxivdən qaytarıldı=restored","kilid götürüldü=unlocked","kilidləndi=locked","bağlandı=closed","açıldı=opened","tamamlandı=done,completed","təsdiqləndi=approved","sayım=counted","sonlandırıldı=ended","yeri dolduruldu=filled","baxım=serviced","yenidən nömrələndi=renumbered","həvalə edildi=delegated","həvaləsi alındı=undelegated","görüldü=seen","bölündü=carved","yenidən göndərildi=reissued,resent","hesablandı=booked","təmizləndi=cleared","işarələndi=marked,flagged","həll edildi=resolved","verildi=issued","qaytarıldı=returned","yaradıldı (avto)=transfer","köçürüldü=moved","birləşdirildi=merged","təşkilat səviyyəsinə keçirildi=level","aktivləşdirildi=activated","deaktiv edildi=deactivated","istəndi=requested"]
+operation dup words: []
+operation has rədd: false
+start Bütün bağlar reads: ["200 /v1/audit page=1 limit=50 n=3 total=3"]
+rows all: 3
+module Maliyyə reads: ["200 /v1/audit module=finance page=1 limit=50 n=0 total=0"]
+module Maliyyə first cells: []
+module Reyestr reads: ["200 /v1/audit module=registry:employees|registry:fin-categories|registry:lakes|registry:loss-reasons|registry:materials|registry:parties|registry:products|registry:task-types|registry:units|registry:varieties|registry:worker-categories page=1 limit=50 n=0 total=0"]
+module all reads: []
+op yaradıldı reads: ["200 /v1/audit operation=created|planned page=1 limit=50 n=0 total=0"]
+op giriş etdi reads: ["200 /v1/audit operation=login page=1 limit=50 n=1 total=1"]
+op all reads: []
+chip hover cursor: pointer
+chip on: true
+chip on style: rgb(240, 253, 244) rgb(22, 163, 74) rgb(21, 128, 61)
+chip on reads: ["200 /v1/audit rejected=true page=1 limit=50 n=0 total=0"]
+chip on body: ildi qaytarıldı yaradıldı (avto) köçürüldü birləşdirildi təşkilat səviyyəsinə keçirildi aktivləşdirildi deaktiv edildi istəndi Yalnız rədd Tarix: — 0 / 129 qeyd × Təmizlə Seçilmiş aralıqda qeyd yoxdur
+chip after dblclick: true
+chip dbl reads: []
+chip off: false
+chip off reads: []
+combined reads: ["200 /v1/audit module=finance operation=created|planned page=1 limit=50 n=0 total=0","200 /v1/audit module=finance operation=created|planned rejected=true page=1 limit=50 n=0 total=0","200 /v1/audit module=finance operation=created|planned rejected=true q=fin page=1 limit=50 n=0 total=0"]
+combined geometry: {"bar":{"x":15,"y":190,"w":360,"h":276,"r":375},"card":{"x":14,"y":189,"w":362,"h":407,"r":376},"items":[{"tag":"span","name":"Dəyişməz jurnal — qeydlər ","x":35,"y":228,"w":320,"h":32,"r":355},{"tag":"select","name":"Modul","x":35,"y":269,"w":156,"h":31,"r":191},{"tag":"select","name":"Əməliyyat","x":199,"y":269,"w":156,"h":31,"r":355},{"tag":"button","name":"Yalnız rədd","x":35,"y":308,"w":97,"h":29,"r":132},{"tag":"input","name":"jurnalda axtar — kim / mod","x":35,"y":346,"w":210,"h":29,"r":245},{"tag":"span","name":"Tarix:","x":253,"y":353,"w":33,"h":15,"r":286},{"tag":"input","name":"Başlanğıc tarix","x":35,"y":383,"w":135,"h":31,"r":170},{"tag":"span","name":"—","x":178,"y":390,"w":13,"h":16,"r":191},{"tag":"input","name":"Son tarix","x":199,"y":383,"w":135,"h":31,"r":333},{"tag":"span","name":"0 / 129 qeyd","x":35,"y":425,"w":91,"h":22,"r":126},{"tag":"button","name":"× Təmizlə","x":134,"y":422,"w":81,"h":29,"r":215}],"overlaps":[],"outside":[],"docScroll":390,"cardScroll":"360/360","selects":["Modul: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31","Əməliyyat: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31"],"inputs":["jurnalda axtar — kim / modul / dəyişiklik…: 12.5px/400 pad 6px 10px rad 8px border rgb(74, 222, 128) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 29","Başlanğıc tarix: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31","Son tarix: 12.5px/400 pad 6px 9px rad 8px border rgb(226, 232, 240) bg rgb(255, 255, 255) color rgb(15, 23, 42) h 31"],"chip":"12.5px/600 pad 6px 14px rad 3.35544e+07px border rgb(22, 163, 74) bg rgb(240, 253, 244) color rgb(21, 128, 61) h 29"}
+after clear: {"module":"","op":"","chip":"false"}
+clear reads: []
+detail close FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+more before: none
+pre export reads: ["200 /v1/audit module=finance page=1 limit=50 n=0 total=0"]
+export hint: Audit jurnalı — bütün bağlar · 0 sətir. «İxrac et» faylı yükləyir.
+export preview reads: ["200 /v1/exports/preview type=fin farmId=all n=52 total=-","200 /v1/exports/preview type=audit module=finance n=0 total=-"]
+dialogs after export close: 1
+export f1 FAILED: TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+orchard FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+overflow end: 0
+bad: ["401 /v1/auth/refresh"]
+errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+writes: []
+still logged in: true

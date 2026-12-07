@@ -1,0 +1,167 @@
+warning: in the working copy of 'docs/API_NEEDS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/backend/w9/BACKEND_REQUESTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/inventory/drafts/am1-kassa-pay-schedule.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/questions/am.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/am/am1-kassa-app.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/api/financeApi.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/api/useFinanceMutations.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/components/PayablesSection.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/components/TodaySection.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/payScheduleLabel.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/schemas.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/contractDrift.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/fieldWork.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/handlers/finance.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/handlers/workerCategories.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/journal.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/az.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/am1KassaPaySchedule.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/bfGateR1AlertsFinance.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/financeDateFixFc1.test.tsx', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (8ac8170e)!
+⋯ Running tasks for staged files…
+    *.{ts,tsx} — 17 files
+      ⋯ node scripts/lint.mjs --no-error-on-unmatched-pattern
+      ⋯ prettier --write
+    *.test.{ts,tsx} — 4 files
+      ⋯ vitest run --passWithNoTests
+    *.{json,md,css,mjs,js} — 7 files
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/API_NEEDS.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/am1-kassa-pay-schedule.md" "C:/Users/user/Desktop/Shoomla Front/docs/questions/am.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/am/am1-kassa-app.mjs" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json"
+
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/API_NEEDS.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/am1-kassa-pay-schedule.md" "C:/Users/user/Desktop/Shoomla Front/docs/questions/am.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/am/am1-kassa-app.mjs" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json"
+✔ node scripts/lint.mjs --no-error-on-unmatched-pattern
+✔ prettier --write
+✔ vitest run --passWithNoTests
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: code staged, running npm run verify:fast
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (5439 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (4 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2996 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    18.34 kB │ gzip:   2.34 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-Cu1njEY_.css                              85.55 kB │ gzip:  16.63 kB
+dist/assets/machinery-BHPJj0QP.js                            0.05 kB │ gzip:   0.07 kB
+dist/assets/MachineFormDialog-DM5Eogm8.js                    0.06 kB │ gzip:   0.07 kB
+dist/assets/alerts-hWmIL0JB.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-oDdROGUy.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-CcyxKhOR.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-D5H75fTX.js                       0.15 kB │ gzip:   0.14 kB
+dist/assets/FieldWorkPage-D6KxIepz.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-C5A0Jr2h.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/OrchardsPage-BzDJey_6.js                         0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-CfiAx3P2.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-C1HoRlbD.js                      0.19 kB │ gzip:   0.17 kB
+dist/assets/ForgotPasswordPage-cpDCF8DU.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-BYWweo6H.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-zGnkeqF8.js                     0.29 kB │ gzip:   0.23 kB
+dist/assets/bell-ring-DUbnerpM.js                            0.42 kB │ gzip:   0.30 kB
+dist/assets/clipboard-list-CqU03IUP.js                       0.44 kB │ gzip:   0.27 kB
+dist/assets/useMachineCardMutations-CYnbo-Xs.js              0.59 kB │ gzip:   0.33 kB
+dist/assets/LoginPage-oF2-wnFo.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-DzX61HyB.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-CLZfzjGZ.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-6b4ZscHC.js                         0.97 kB │ gzip:   0.42 kB
+dist/assets/useInfiniteQuery-DDe86k7j.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/ParcelPage-CeTF6XYb.js                           1.41 kB │ gzip:   0.67 kB
+dist/assets/wallet-DBVGEEnL.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/MachineDeleteDialog-BQ_2kXE8.js                  1.71 kB │ gzip:   0.90 kB
+dist/assets/waves-horizontal-DRqOCoUb.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-CiL-mxik.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/MachineServiceDialog-BCNLVWvS.js                 3.71 kB │ gzip:   1.70 kB
+dist/assets/exports-BZEE_7hK.js                              4.23 kB │ gzip:   1.89 kB
+dist/assets/MachineFormDialog-DJ_KhCra.js                   10.01 kB │ gzip:   3.64 kB
+dist/assets/audit-DR5gYOop.js                               17.69 kB │ gzip:   6.58 kB
+dist/assets/AlertsView-CNGfsfaX.js                          20.18 kB │ gzip:   6.44 kB
+dist/assets/MachineryView-nmVFtu0-.js                       23.90 kB │ gzip:   6.51 kB
+dist/assets/DashboardPage-CxcgAob3.js                       24.27 kB │ gzip:   6.97 kB
+dist/assets/App-TW07pj1_.js                                 28.62 kB │ gzip:   9.45 kB
+dist/assets/AgronomyPage-5APXiR3t.js                        31.34 kB │ gzip:   9.52 kB
+dist/assets/FuelTab-d_AgEUFN.js                             46.51 kB │ gzip:  11.05 kB
+dist/assets/irrigation-Cau8ge4e.js                          49.26 kB │ gzip:  12.83 kB
+dist/assets/browser-DqSpYqVZ.js                             59.97 kB │ gzip:  18.28 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-QBn0012h.js                          67.92 kB │ gzip:  23.82 kB
+dist/assets/jsx-runtime-CVi80N2p.js                        164.45 kB │ gzip:  50.02 kB
+dist/assets/registry-CZtKNsDC.js                           179.99 kB │ gzip:  48.91 kB
+dist/assets/index-Dk8nWLWy.js                              208.73 kB │ gzip:  65.83 kB
+dist/assets/en-Cd9ofvIz.js                                 278.55 kB │ gzip:  89.45 kB
+dist/assets/az-Bg8zI6VT.js                                 294.13 kB │ gzip:  94.16 kB
+dist/assets/auth-BHXiaWeA.js                               318.55 kB │ gzip: 104.25 kB
+dist/assets/db-EJ4qQK7G.js                                 441.00 kB │ gzip: 170.00 kB
+dist/assets/handlers-CJ87W_5q.js                           619.20 kB │ gzip: 166.05 kB
+dist/assets/finance-5_4P8X-S.js                            989.61 kB │ gzip: 244.26 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.73s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-5_4P8X-S.js 237.6/245 KB, app 801.2/801.3 KB, mock 342.9/342.9 KB (gzip)
+[feat/finance-17i f69fa28d] feat(finance): AM1 Kassa salary months and crew pay schedule chip
+ 24 files changed, 895 insertions(+), 69 deletions(-)
+ create mode 100644 scripts/parity/am/am1-kassa-app.mjs
+ create mode 100644 src/features/finance/payScheduleLabel.ts
+ create mode 100644 src/test/am1KassaPaySchedule.test.tsx

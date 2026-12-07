@@ -1,0 +1,7 @@
+chore(budget): app 805.4 KB for OA1
+
+The audit filter bar gains the owner's module / operation / «Rədd» filters
+(Q677 b) and the header orchard on the list and export (Q678 b): measured
+app 805.3 KB gzip (was 804.7), limit measured + 0.1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

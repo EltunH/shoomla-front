@@ -1,0 +1,36 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/tx6FuelLayout.test.tsx (11 tests | 1 failed) 21408ms
+   × T9 B6-15: «Bütün bağlar» merges the orchards and writes nothing 616ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/tx6FuelLayout.test.tsx > T9 B6-15: «Bütün bağlar» merges the orchards and writes nothing
+AssertionError: expected [ <button …(3)>…(5)</button>, …(4) ] to have a length of 3 but got 5
+
+- Expected
++ Received
+
+- 3
++ 5
+
+ ❯ src/test/tx6FuelLayout.test.tsx:230:66
+    228|   expect(await text(t('machinery.allFarmsNotice'))).toBeVisible();
+    229|   expect(await row('YN-002')).toBeVisible();
+    230|   expect(screen.getAllByTitle(t('machinery.fuel.journal.open'))).toHav…
+       |                                                                  ^
+    231|   expect(screen.queryByRole('button', { name: t('machinery.fuel.action…
+    232|   expect(screen.queryByRole('button', { name: t('machinery.fuel.tank.e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 26 passed (27)
+      Tests  1 failed | 425 passed (426)
+   Start at  22:12:43
+   Duration  63.56s (tests 49%, setup 28%, environment 18%, transform 4%, import 1%)
+
+    Isolate  27 workers spawned · ~6.30s startup each (spawn + environment, per file)
+             at least ~5.04s faster with isolate: false — reuses workers across files instead of one per file
+

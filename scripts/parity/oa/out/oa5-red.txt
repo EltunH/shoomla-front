@@ -1,0 +1,61 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/oa5NoPartyLastDate.test.tsx (5 tests | 2 failed) 1591ms
+   ❯ OA5 BR-158 `lastDate` on the per-orchard «Təchizatçısız» lines (5)
+     × O5-1: `lastDate` sent → «{orchard} · son hərəkət {date}» in the party rows’ date format 696ms
+     × O5-5: the mock sends the newest businessDate of each orchard’s open party-less OWED records 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/oa5NoPartyLastDate.test.tsx > OA5 BR-158 `lastDate` on the per-orchard «Təchizatçısız» lines > O5-1: `lastDate` sent → «{orchard} · son hərəkət {date}» in the party rows’ date format
+AssertionError: expected 'TəchizatçısızTəchizatçıQuba Bağı · so…' to contain 'Quba Bağı · son hərəkət 20.11.2026'
+
+Expected: "Quba Bağı · son hərəkət 20.11.2026"
+Received: "TəchizatçısızTəchizatçıQuba Bağı · son hərəkət —900 ₼"
+
+ ❯ src/test/oa5NoPartyLastDate.test.tsx:80:22
+     78|     const lines = await linesOf(await openPayables());
+     79|     expect(lines).toHaveLength(2);
+     80|     expect(lines[0]).toContain(`Quba Bağı · ${sub(formatDate('2026-11-…
+       |                      ^
+     81|     expect(lines[1]).toContain(`Şamaxı Bağı · ${sub(formatDate('2026-1…
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/test/oa5NoPartyLastDate.test.tsx > OA5 BR-158 `lastDate` on the per-orchard «Təchizatçısız» lines > O5-5: the mock sends the newest businessDate of each orchard’s open party-less OWED records
+AssertionError: expected [ Array(2) ] to deeply equal [ { farmId: 'f1', …(2) }, …(1) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "amount": 1000,
+      "farmId": "f1",
+-     "lastDate": "2026-11-20",
+    },
+    {
+      "amount": 500,
+      "farmId": "f2",
+-     "lastDate": "2026-11-05",
+    },
+  ]
+
+ ❯ src/test/oa5NoPartyLastDate.test.tsx:140:39
+    138|       data: { payableNoPartyByFarm: { farmId: string; amount: number; …
+    139|     };
+    140|     expect(data.payableNoPartyByFarm).toEqual([
+       |                                       ^
+    141|       { farmId: 'f1', amount: 1_000, lastDate: '2026-11-20' },
+    142|       { farmId: 'f2', amount: 500, lastDate: '2026-11-05' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  21:09:39
+   Duration  8.05s (setup 36%, transform 21%, environment 21%, tests 20%, import 2%)
+

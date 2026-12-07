@@ -1,0 +1,7 @@
+chore(budget): raise app to 802.3 KB and mock to 343.8 KB for AM3
+
+AM3 «qeyddə köhnə ad» on the Məsrəf, Sərmayə and Gəlir rows measured
+app 802.2 KB and mock 343.7 KB gzip (npm run build + bundle:check);
+the limits go to measured + 0.1 KB.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,190 @@
+warning: in the working copy of 'docs/inventory/drafts/cf1-confirm-frame.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/questions/cf.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/registry/components/CopyRolesDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/registry/components/StaffStatusCell.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/ui/ConfirmDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/ui/Modal.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/inventory/drafts/cf1-confirm-frame.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/inventory/drafts/cf1f-fixes.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/questions/cf.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/cf1f-stale.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-app-1280-2.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-app-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-app-390-2.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-app-390.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-full-vitest.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-g-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-g-390.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-green-2.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-green.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-real-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-red-2.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-red.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-roles-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-stale-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/cf/out/cf1f-stale-390.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/registry/components/CopyRolesDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/registry/components/StaffStatusCell.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/ui/ConfirmDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/ui/Modal.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/cf1fFixes.test.tsx', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (25351517)!
+⋯ Running tasks for staged files…
+    *.{ts,tsx} — 5 files
+      ⋯ node scripts/lint.mjs --no-error-on-unmatched-pattern
+      ⋯ prettier --write
+    *.test.{ts,tsx} — 1 file
+      ⋯ vitest run --passWithNoTests
+    *.{json,md,css,mjs,js} — 4 files
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/cf1-confirm-frame.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/cf1f-fixes.md" "C:/Users/user/Desktop/Shoomla Front/docs/questions/cf.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/cf/cf1f-stale.mjs"
+
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/cf1-confirm-frame.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/cf1f-fixes.md" "C:/Users/user/Desktop/Shoomla Front/docs/questions/cf.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/cf/cf1f-stale.mjs"
+✔ node scripts/lint.mjs --no-error-on-unmatched-pattern
+✔ prettier --write
+✔ vitest run --passWithNoTests
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: code staged, running npm run verify:fast
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (5449 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (3 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2996 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    18.47 kB │ gzip:   2.34 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-CcO9K83W.css                              85.89 kB │ gzip:  16.69 kB
+dist/assets/machinery-BZ0q2nri.js                            0.05 kB │ gzip:   0.07 kB
+dist/assets/MachineFormDialog-Bks7jfmX.js                    0.06 kB │ gzip:   0.07 kB
+dist/assets/alerts-CV7nRlTp.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-BFP5KDIY.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-DrM-1IVm.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-TvLVV88b.js                       0.15 kB │ gzip:   0.14 kB
+dist/assets/FieldWorkPage-Zquctyzp.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-BX80xsaO.js                        0.16 kB │ gzip:   0.14 kB
+dist/assets/PlantingsPage-q94FYDfx.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-DnHr67Ro.js                      0.19 kB │ gzip:   0.16 kB
+dist/assets/ForgotPasswordPage-torjrH1p.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-CuWtC2fi.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-CEQlUpiS.js                     0.29 kB │ gzip:   0.23 kB
+dist/assets/OrchardsPage-NYK2wPIJ.js                         0.33 kB │ gzip:   0.24 kB
+dist/assets/bell-ring-WES1Ze1u.js                            0.42 kB │ gzip:   0.29 kB
+dist/assets/clipboard-list-CdGjRsKF.js                       0.44 kB │ gzip:   0.27 kB
+dist/assets/useMachineCardMutations-D1ujjWc2.js              0.59 kB │ gzip:   0.33 kB
+dist/assets/LoginPage-zEKVU2V9.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-rLlNAChN.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-D-nz7Qog.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-DJrnq0UJ.js                         0.97 kB │ gzip:   0.42 kB
+dist/assets/useInfiniteQuery-Qimttq8r.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/wallet-CSoDXt5a.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/ParcelPage-By_GmOIp.js                           1.49 kB │ gzip:   0.71 kB
+dist/assets/MachineDeleteDialog-D0UOTuuy.js                  1.71 kB │ gzip:   0.90 kB
+dist/assets/waves-horizontal-BZlfni7D.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-Bl1tq83y.js                            2.77 kB │ gzip:   1.38 kB
+dist/assets/MachineServiceDialog-Bt3wzf-C.js                 3.71 kB │ gzip:   1.70 kB
+dist/assets/exports-uVFtK0al.js                              4.23 kB │ gzip:   1.89 kB
+dist/assets/MachineFormDialog-DM7Y6Mc7.js                   10.01 kB │ gzip:   3.64 kB
+dist/assets/audit-BOIxzeRI.js                               17.69 kB │ gzip:   6.57 kB
+dist/assets/AlertsView-C3sWQPnL.js                          20.18 kB │ gzip:   6.42 kB
+dist/assets/MachineryView-CKQZddXk.js                       23.90 kB │ gzip:   6.51 kB
+dist/assets/DashboardPage-DTEw4XXz.js                       24.27 kB │ gzip:   6.97 kB
+dist/assets/App-JNMjRl5X.js                                 28.63 kB │ gzip:   9.44 kB
+dist/assets/AgronomyPage-e3QEr9wO.js                        31.34 kB │ gzip:   9.52 kB
+dist/assets/FuelTab-CKrx166R.js                             46.51 kB │ gzip:  11.04 kB
+dist/assets/irrigation-C0_fzXtG.js                          49.19 kB │ gzip:  12.84 kB
+dist/assets/browser-LBQoHRj3.js                             59.97 kB │ gzip:  18.27 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-CtewHncy.js                          68.03 kB │ gzip:  23.87 kB
+dist/assets/jsx-runtime-duZR4cSc.js                        164.45 kB │ gzip:  50.01 kB
+dist/assets/registry-Dh9zHNHC.js                           179.89 kB │ gzip:  48.88 kB
+dist/assets/index-kt6Nvn6c.js                              208.73 kB │ gzip:  65.82 kB
+dist/assets/en-D_o38-93.js                                 279.01 kB │ gzip:  89.59 kB
+dist/assets/az-mLWjrZrZ.js                                 294.63 kB │ gzip:  94.31 kB
+dist/assets/auth-B-Yrg7sm.js                               320.68 kB │ gzip: 104.92 kB
+dist/assets/db-C3GSC-z8.js                                 442.01 kB │ gzip: 170.34 kB
+dist/assets/handlers-yfBwcP1f.js                           621.93 kB │ gzip: 167.19 kB
+dist/assets/finance-CQBaR2ve.js                            994.23 kB │ gzip: 245.80 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.68s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-CQBaR2ve.js 239.1/245 KB, app 803.7/803.7 KB, mock 344.3/344.4 KB (gzip)
+[feat/finance-17i 9fffd52f] fix(ui): CF gate G-1 stale focus fallback, G-4 field confirms stay open
+ 24 files changed, 2297 insertions(+), 51 deletions(-)
+ create mode 100644 docs/inventory/drafts/cf1f-fixes.md
+ create mode 100644 scripts/parity/cf/cf1f-stale.mjs
+ create mode 100644 scripts/parity/cf/out/cf1f-app-1280-2.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-app-1280.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-app-390-2.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-app-390.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-full-vitest.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-g-1280.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-g-390.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-green-2.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-green.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-real-1280.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-red-2.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-red.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-roles-1280.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-stale-1280.txt
+ create mode 100644 scripts/parity/cf/out/cf1f-stale-390.txt
+ create mode 100644 src/test/cf1fFixes.test.tsx

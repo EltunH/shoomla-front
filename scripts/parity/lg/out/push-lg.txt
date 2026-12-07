@@ -1,0 +1,460 @@
+pre-push: code in this push, running npm run verify and npm run e2e
+
+> shoomla-front@0.1.0 verify
+> npm run verify:fast && npm run test
+
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (4933 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (5 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2953 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    14.30 kB │ gzip:   1.94 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-cjAetldt.css                              82.49 kB │ gzip:  16.05 kB
+dist/assets/alerts-BlskkZTb.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-0Y4GEHqg.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-ouHHrSSl.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-CBbneu-L.js                       0.15 kB │ gzip:   0.14 kB
+dist/assets/OrchardsPage-M78GVJTF.js                         0.15 kB │ gzip:   0.15 kB
+dist/assets/FieldWorkPage-fMcnsyHz.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-CY8445Wo.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-DAFyWZr7.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-Cu7jIjW2.js                      0.19 kB │ gzip:   0.17 kB
+dist/assets/ForgotPasswordPage-DvfYKsQM.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-BdWSHuDJ.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-XNK8rpuc.js                     0.29 kB │ gzip:   0.24 kB
+dist/assets/bell-ring-n0Itb3Dg.js                            0.42 kB │ gzip:   0.30 kB
+dist/assets/LoginPage-zFNGV0z8.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-goA15HX3.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-BUNqr77t.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-2ditszRZ.js                         0.97 kB │ gzip:   0.42 kB
+dist/assets/useInfiniteQuery-De-oPXcc.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/ParcelPage-9Y5r8oXG.js                           1.41 kB │ gzip:   0.67 kB
+dist/assets/wallet-Bk8o4tje.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/waves-horizontal-jnYvdydG.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-BH2e-G0H.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/exports-C-2JFSzw.js                              3.93 kB │ gzip:   1.75 kB
+dist/assets/audit-B4EMd_hl.js                               15.13 kB │ gzip:   5.67 kB
+dist/assets/AlertsView-DQ7lTjaQ.js                          20.00 kB │ gzip:   6.37 kB
+dist/assets/DashboardPage-Grij_epx.js                       24.26 kB │ gzip:   6.97 kB
+dist/assets/App-BLGu7Rq6.js                                 28.94 kB │ gzip:   9.60 kB
+dist/assets/irrigation-BmjhizB1.js                          49.26 kB │ gzip:  12.84 kB
+dist/assets/browser-Bdhg7Akm.js                             59.97 kB │ gzip:  18.26 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-BkMys1We.js                          67.90 kB │ gzip:  23.82 kB
+dist/assets/jsx-runtime-dcPUGe7Y.js                        164.44 kB │ gzip:  50.00 kB
+dist/assets/registry-CGsXpeiN.js                           179.99 kB │ gzip:  48.86 kB
+dist/assets/index-DqD9jLkE.js                              208.69 kB │ gzip:  65.80 kB
+dist/assets/en-DIEhAidR.js                                 257.23 kB │ gzip:  82.50 kB
+dist/assets/az-fNKTiQHa.js                                 272.28 kB │ gzip:  87.11 kB
+dist/assets/auth-BF64OgoU.js                               318.01 kB │ gzip: 104.06 kB
+dist/assets/db-CHMySMJQ.js                                 429.71 kB │ gzip: 166.56 kB
+dist/assets/handlers-DgGepONU.js                           570.52 kB │ gzip: 153.06 kB
+dist/assets/finance-B0dMT-Rq.js                            980.27 kB │ gzip: 240.75 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.23s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-B0dMT-Rq.js 234.2/245 KB, app 749.6/749.7 KB, mock 327/327.1 KB (gzip)
+
+> shoomla-front@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+ ❯ src/test/contractBW8j6.test.tsx (21 tests | 1 failed) 35181ms
+   ❯ BW8j6 shipments (9)
+     × J6-5 6451ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/contractBW8j6.test.tsx > BW8j6 shipments > J6-5
+TestingLibraryElementError: Unable to find an element with the text: Xatırlatma: 45 gün. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_1h_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [33mdata-aria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_1h_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[3...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/contractBW8j6.test.tsx:258:20
+    256|     // The toast follows the PUT; under the pre-push load it came afte…
+    257|     expect(
+    258|       await screen.findByText(
+       |                    ^
+    259|         t('finance.shipments.card.reminderSaved', { count: 45 }),
+    260|         {},
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 285 passed (286)
+      Tests  1 failed | 4590 passed (4591)
+   Start at  00:55:43
+   Duration  886.76s (tests 57%, setup 25%, environment 16%, import 2%)
+
+    Isolate  286 workers spawned · ~8.20s startup each (spawn + environment, per file)
+             at least ~148.07s faster with isolate: false — reuses workers across files instead of one per file
+
+husky - pre-push script failed (code 1)
+error: failed to push some refs to 'https://github.com/EltunH/shoomla-front.git'
+exit 1

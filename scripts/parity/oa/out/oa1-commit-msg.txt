@@ -1,0 +1,18 @@
+feat(audit): OA1 header orchard, detail close, module / operation / Rədd filters
+
+Owner answers of 2026-12-06 on «Audit jurnalı»:
+- Q678 b: the list and the «Audit jurnalı» export send the header
+  orchard's farmId («Bütün bağlar» none) and read again when it changes;
+  the export hint names the orchard; the mock export row carries it.
+- Q679 b: the read-only detail closes on Escape and an outside click,
+  focus back on the row's «Bax».
+- Q677 b: «Modul», «Əməliyyat» and «Yalnız rədd» in the filter bar (the
+  backend's module / operation / rejected keys), cleared by «× Təmizlə»,
+  sent with the export; a new filter starts at 50 rows. Operation by the
+  action word needs the backend (BR-156, AN-385); the real backend gets
+  the first word until then.
+
+Inventory docs/inventory/drafts/oa1-audit.md; tests src/test/oa1Audit.test.tsx
+and the LG tests that pinned the a answers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,186 @@
+warning: in the working copy of 'docs/API_NEEDS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/backend/w9/BACKEND_REQUESTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/inventory/drafts/tx7-fuel-tank-purchase.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/commit-tx7-budget.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-app-mock-1280-fix.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-app-mock-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-app-mock-390.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-app-real-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-app-real-390.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-build.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-bundle.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-full-vitest.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-own-tests.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/out/tx7-red.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/tx/tx7-fuel-tank-purchase-app.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/finance/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/machinery/api/useFuelMutations.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/machinery/components/FuelPurchaseDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/machinery/components/FuelTab.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/machinery/components/FuelTankDeleteDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/machinery/components/FuelTankDialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/machinery/fuelSchemas.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/contractDrift.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/handlers/fuel.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/az.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/tx7FuelMock.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/tx7FuelTankPurchase.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'task_plan.md', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (078705c5)!
+⋯ Running tasks for staged files…
+    *.{ts,tsx} — 11 files
+      ⋯ node scripts/lint.mjs --no-error-on-unmatched-pattern
+      ⋯ prettier --write
+    *.test.{ts,tsx} — 2 files
+      ⋯ vitest run --passWithNoTests
+    *.{json,md,css,mjs,js} — 7 files
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/API_NEEDS.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/tx7-fuel-tank-purchase.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/tx/tx7-fuel-tank-purchase-app.mjs" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json" "C:/Users/user/Desktop/Shoomla Front/task_plan.md"
+
+✔ node scripts/lint.mjs --no-error-on-unmatched-pattern
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/API_NEEDS.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/tx7-fuel-tank-purchase.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/tx/tx7-fuel-tank-purchase-app.mjs" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json" "C:/Users/user/Desktop/Shoomla Front/task_plan.md"
+✔ prettier --write
+✔ vitest run --passWithNoTests
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: code staged, running npm run verify:fast
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (5362 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (5 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2993 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                         8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2       10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2        11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                         13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                      13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                      17.07 kB │ gzip:   2.22 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2         18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2            18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2     25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2            48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2        85.06 kB
+dist/assets/index-CHudFt6_.css                                85.35 kB │ gzip:  16.59 kB
+dist/assets/alerts-BwnFpE8O.js                                 0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-CJMlz5uX.js                              0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-6xLMpOC3.js                            0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-LeP6fQu1.js                         0.15 kB │ gzip:   0.14 kB
+dist/assets/OrchardsPage-BBPwYwYG.js                           0.15 kB │ gzip:   0.15 kB
+dist/assets/FieldWorkPage-CQOY2ajA.js                          0.16 kB │ gzip:   0.15 kB
+dist/assets/MachineryPage-XIRzLYeq.js                          0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-D8hYhLwY.js                          0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-BpS5fzb8.js                          0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-C4okHAxh.js                        0.19 kB │ gzip:   0.16 kB
+dist/assets/ForgotPasswordPage-CnO0i7Ja.js                     0.19 kB │ gzip:   0.16 kB
+dist/assets/lock-CKX8wevK.js                                   0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-BkUwBYaw.js                       0.29 kB │ gzip:   0.23 kB
+dist/assets/bell-ring-BUAQfXPT.js                              0.42 kB │ gzip:   0.29 kB
+dist/assets/clipboard-list-cTA_L1_N.js                         0.44 kB │ gzip:   0.27 kB
+dist/assets/useMachineCardMutations-C9lS26IN.js                0.59 kB │ gzip:   0.32 kB
+dist/assets/LoginPage-DsT_MZF4.js                              0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-BsaFNlqb.js                                   0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-M2lS6F41.js                                 0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-DPmQ2imD.js                           0.97 kB │ gzip:   0.42 kB
+dist/assets/useInfiniteQuery-ZhLkzfFu.js                       1.11 kB │ gzip:   0.46 kB
+dist/assets/ParcelPage-DuvjOvXw.js                             1.41 kB │ gzip:   0.67 kB
+dist/assets/wallet-Bv9s1Gap.js                                 1.49 kB │ gzip:   0.69 kB
+dist/assets/MachineDeleteDialog-BALXXJnM.js                    1.71 kB │ gzip:   0.90 kB
+dist/assets/waves-horizontal-BlEW4ZNL.js                       2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-Akc_pdkp.js                              2.77 kB │ gzip:   1.39 kB
+dist/assets/MachineServiceDialog-DGOWI08e.js                   3.71 kB │ gzip:   1.70 kB
+dist/assets/exports-BrPCrbLR.js                                4.23 kB │ gzip:   1.89 kB
+dist/assets/audit-xVnQUOc9.js                                 17.69 kB │ gzip:   6.57 kB
+dist/assets/AlertsView-DuIyHxUQ.js                            20.18 kB │ gzip:   6.43 kB
+dist/assets/DashboardPage-CCPN3E8B.js                         24.26 kB │ gzip:   6.97 kB
+dist/assets/App-h9oEwBeh.js                                   28.62 kB │ gzip:   9.45 kB
+dist/assets/FuelTab-D6Z_q6jr.js                               30.92 kB │ gzip:   8.36 kB
+dist/assets/AgronomyPage-BvUfTQOQ.js                          31.33 kB │ gzip:   9.53 kB
+dist/assets/irrigation-BT7KUBbh.js                            49.26 kB │ gzip:  12.84 kB
+dist/assets/browser-DphShIhP.js                               59.97 kB │ gzip:  18.27 kB
+dist/assets/browser-BcxU7SJS.js                               66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-RUYcNdw2.js                            67.92 kB │ gzip:  23.82 kB
+dist/assets/jsx-runtime-C6h93jwg.js                          164.44 kB │ gzip:  50.01 kB
+dist/assets/registry-DbzZq7u2.js                             179.99 kB │ gzip:  48.92 kB
+dist/assets/index-CACV1pUu.js                                208.73 kB │ gzip:  65.82 kB
+dist/assets/en-DI8HK77K.js                                   275.02 kB │ gzip:  88.38 kB
+dist/assets/az-CdBcMo80.js                                   290.57 kB │ gzip:  93.09 kB
+dist/assets/auth-CeppB0lo.js                                 318.28 kB │ gzip: 104.16 kB
+dist/assets/db-GC92tx63.js                                   441.00 kB │ gzip: 170.00 kB
+dist/assets/handlers-oAgALLac.js                             609.12 kB │ gzip: 164.13 kB
+dist/assets/finance-DbEuhB63.js                            1,019.29 kB │ gzip: 251.24 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.15s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-DbEuhB63.js 244.4/245 KB, app 793.3/793.4 KB, mock 341/341.1 KB (gzip)
+[feat/finance-17i 16793a5b] feat(machinery): TX7 fuel tank create / edit / delete, fuel purchase
+ 29 files changed, 3022 insertions(+), 16 deletions(-)
+ create mode 100644 scripts/parity/tx/out/commit-tx7-budget.txt
+ create mode 100644 scripts/parity/tx/out/tx7-app-mock-1280-fix.txt
+ create mode 100644 scripts/parity/tx/out/tx7-app-mock-1280.txt
+ create mode 100644 scripts/parity/tx/out/tx7-app-mock-390.txt
+ create mode 100644 scripts/parity/tx/out/tx7-app-real-1280.txt
+ create mode 100644 scripts/parity/tx/out/tx7-app-real-390.txt
+ create mode 100644 scripts/parity/tx/out/tx7-build.txt
+ create mode 100644 scripts/parity/tx/out/tx7-bundle.txt
+ create mode 100644 scripts/parity/tx/out/tx7-full-vitest.txt
+ create mode 100644 scripts/parity/tx/out/tx7-own-tests.txt
+ create mode 100644 scripts/parity/tx/out/tx7-red.txt
+ create mode 100644 scripts/parity/tx/tx7-fuel-tank-purchase-app.mjs
+ create mode 100644 src/features/machinery/api/useFuelMutations.ts
+ create mode 100644 src/features/machinery/components/FuelPurchaseDialog.tsx
+ create mode 100644 src/features/machinery/components/FuelTankDeleteDialog.tsx
+ create mode 100644 src/features/machinery/components/FuelTankDialog.tsx
+ create mode 100644 src/test/tx7FuelMock.test.ts
+ create mode 100644 src/test/tx7FuelTankPurchase.test.tsx

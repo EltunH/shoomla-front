@@ -1,0 +1,18 @@
+warning: in the working copy of 'docs/backend/DOC2-2026-12.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/backend/w9/BACKEND_REQUESTS.md', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (9d5394c6)!
+⋯ Running tasks for staged files…
+    *.{json,md,css,mjs,js} — 2 files
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/backend/DOC2-2026-12.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md"
+
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/backend/DOC2-2026-12.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md"
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: docs only, verify skipped
+[feat/finance-17i 4c219cb1] docs(backend): BR-158 / BR-118 the app reads lastDate (OA5)
+ 2 files changed, 11 insertions(+), 7 deletions(-)

@@ -1,0 +1,43 @@
+(lock wait 0 s)
+sahib@shoomla.az switcher: Quba Bağı
+sahib@shoomla.az pages: ["/ → / ₼×16 Təchizatçısız×0","/finance?tab=cash → /finance?tab=cash ₼×33 Təchizatçısız×0","/field-work → /field-work ₼×21 Təchizatçısız×0","/materials → /materials ₼×5 Təchizatçısız×0","/audit → /audit ₼×0 Təchizatçısız×0","/agronomy → /agronomy ₼×0 Təchizatçısız×0"]
+sahib@shoomla.az overflow: 0
+sahib@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+sahib@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sahib@shoomla.az writes: []
+muhasib@shoomla.az switcher: Quba Bağı
+muhasib@shoomla.az pages: ["/ → / ₼×16 Təchizatçısız×0","/finance?tab=cash → /finance?tab=cash ₼×33 Təchizatçısız×0","/field-work → / ₼×16 Təchizatçısız×0","/materials → /materials ₼×5 Təchizatçısız×0","/audit → /audit ₼×0 Təchizatçısız×0","/agronomy → / ₼×16 Təchizatçısız×0"]
+muhasib@shoomla.az overflow: 0
+muhasib@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+muhasib@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+muhasib@shoomla.az writes: []
+menecer@shoomla.az switcher: Quba Bağı
+menecer@shoomla.az pages: ["/ → / ₼×16 Təchizatçısız×0","/finance?tab=cash → /finance?tab=cash ₼×31 Təchizatçısız×0","/field-work → /field-work ₼×21 Təchizatçısız×0","/materials → /materials ₼×5 Təchizatçısız×0","/audit → /audit ₼×0 Təchizatçısız×0","/agronomy → /agronomy ₼×0 Təchizatçısız×0"]
+menecer@shoomla.az overflow: 0
+menecer@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+menecer@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+menecer@shoomla.az writes: []
+aqronom@shoomla.az switcher: Quba Bağı
+aqronom@shoomla.az pages: ["/ → /orchards ₼×0 Təchizatçısız×0","/finance?tab=cash → /orchards ₼×0 Təchizatçısız×0","/field-work → /field-work ₼×0 Təchizatçısız×0","/materials → /orchards ₼×0 Təchizatçısız×0","/audit → /orchards ₼×0 Təchizatçısız×0","/agronomy → /agronomy ₼×0 Təchizatçısız×0"]
+aqronom@shoomla.az overflow: 0
+aqronom@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+aqronom@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+aqronom@shoomla.az writes: []
+operator@shoomla.az switcher: Quba Bağı
+operator@shoomla.az pages: ["/ → /field-work ₼×20 Təchizatçısız×0","/finance?tab=cash → /field-work ₼×20 Təchizatçısız×0","/field-work → /field-work ₼×20 Təchizatçısız×0","/materials → /materials ₼×0 Təchizatçısız×0","/audit → /field-work ₼×20 Təchizatçısız×0","/agronomy → /field-work ₼×20 Təchizatçısız×0"]
+operator@shoomla.az overflow: 0
+operator@shoomla.az bad: ["401 POST /v1/auth/refresh","403 GET /v1/materials/catalog"]
+operator@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+operator@shoomla.az writes: []
+baxis@shoomla.az switcher: Quba Bağı
+baxis@shoomla.az pages: ["/ → / ₼×16 Təchizatçısız×0","/finance?tab=cash → /finance?tab=cash ₼×31 Təchizatçısız×0","/field-work → /field-work ₼×21 Təchizatçısız×0","/materials → /materials ₼×5 Təchizatçısız×0","/audit → /audit ₼×0 Təchizatçısız×0","/agronomy → /agronomy ₼×0 Təchizatçısız×0"]
+baxis@shoomla.az overflow: 0
+baxis@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+baxis@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+baxis@shoomla.az writes: []
+teskilat@shoomla.az switcher: Sezon Bağı
+teskilat@shoomla.az pages: ["/ → / ₼×14 Təchizatçısız×0","/finance?tab=cash → /finance?tab=cash ₼×9 Təchizatçısız×0","/field-work → /field-work ₼×0 Təchizatçısız×0","/materials → /materials ₼×3 Təchizatçısız×0","/audit → /audit ₼×0 Təchizatçısız×0","/agronomy → /agronomy ₼×0 Təchizatçısız×0"]
+teskilat@shoomla.az overflow: 0
+teskilat@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+teskilat@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat@shoomla.az writes: []

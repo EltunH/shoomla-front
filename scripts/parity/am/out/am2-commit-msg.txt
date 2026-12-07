@@ -1,0 +1,17 @@
+feat(finance): AM2 void cash check before save, Maya line source
+
+Audit M-18: the void dialog of money that came in (a received payment,
+a KS opening / cash in / transfer, a sale paid in cash) reads a cash
+check when it opens and blocks «Ləğv et» with the prototype's text when
+the kassa would go below zero; a past day short shows the new retro
+text (HARD_CAP_RETRO). The check is mock-only (GET …/void-check,
+AN-379, BR-150); the mock walks the days as the backend does
+(cash-balance.service.ts:29-57) in the checks and the voids; the 409
+after the save stays the guard.
+
+Audit Y-8: «Tam qeydə bax» on every Maya line, routed by its source:
+the record, the work entry, Texnika › Yanacaq, Materiallar › Tara, and
+a carry line's season (Q708 a, pending carrySeasonId, AN-380, BR-151);
+without a target it shows, off.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

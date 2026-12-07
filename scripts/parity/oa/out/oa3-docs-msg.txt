@@ -1,0 +1,7 @@
+docs(oa): OA3 inventory, Q688 Built line, live runs
+
+Inventory docs/inventory/drafts/oa3-agronomy-quarter.md (behaviour table
+B1 .. B14, build evidence), the OA3 Built text on Q688, the live-run
+script and its outputs on the mock (1280, 390) and the real backend.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

@@ -1,0 +1,168 @@
+warning: in the working copy of 'docs/API_NEEDS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/backend/w9/BACKEND_REQUESTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/inventory/drafts/ag2-agronomy-cards.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/questions/ag.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/ag2-agronomy-cards-app.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/out/ag2-agronomy-cards-app-all-1280.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/out/ag2-agronomy-cards-app-all-390.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/out/ag2-agronomy-cards-app-backend.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/out/ag2-build.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/out/ag2-full-vitest.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/parity/ag/out/ag2-red.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/api/agronomyApi.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/components/AgronomyCard.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/components/AgronomyView.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/permissions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/schemas.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/agroTasks.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/agronomy.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mocks/handlers/agroTasks.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/az.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag2AgroTasksMock.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag2AgronomyCards.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'task_plan.md', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (b5d75713)!
+⋯ Running tasks for staged files…
+    *.{ts,tsx} — 10 files
+      ⋯ node scripts/lint.mjs --no-error-on-unmatched-pattern
+      ⋯ prettier --write
+    *.test.{ts,tsx} — 2 files
+      ⋯ vitest run --passWithNoTests
+    *.{json,md,css,mjs,js} — 8 files
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/API_NEEDS.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/ag2-agronomy-cards.md" "C:/Users/user/Desktop/Shoomla Front/docs/questions/ag.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/ag/ag2-agronomy-cards-app.mjs" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json" "C:/Users/user/Desktop/Shoomla Front/task_plan.md"
+
+✔ node scripts/lint.mjs --no-error-on-unmatched-pattern
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/docs/API_NEEDS.md" "C:/Users/user/Desktop/Shoomla Front/docs/backend/w9/BACKEND_REQUESTS.md" "C:/Users/user/Desktop/Shoomla Front/docs/inventory/drafts/ag2-agronomy-cards.md" "C:/Users/user/Desktop/Shoomla Front/docs/questions/ag.md" "C:/Users/user/Desktop/Shoomla Front/scripts/parity/ag/ag2-agronomy-cards-app.mjs" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json" "C:/Users/user/Desktop/Shoomla Front/task_plan.md"
+✔ prettier --write
+✔ vitest run --passWithNoTests
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: code staged, running npm run verify:fast
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (4998 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (5 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2964 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    14.95 kB │ gzip:   2.01 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-Bo_WvRHg.css                              82.85 kB │ gzip:  16.12 kB
+dist/assets/alerts-vdeyCPvh.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-um_NCtXV.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-7YD0obFk.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-91wSzIp1.js                       0.15 kB │ gzip:   0.15 kB
+dist/assets/OrchardsPage-2yATs0a8.js                         0.15 kB │ gzip:   0.15 kB
+dist/assets/FieldWorkPage-DF4O8y7f.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-D4UZmAqd.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-C6tjFhaT.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-DZO3aV2r.js                      0.19 kB │ gzip:   0.17 kB
+dist/assets/ForgotPasswordPage-CjGAdyjd.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-B9T_3Su3.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-CguysiRX.js                     0.29 kB │ gzip:   0.23 kB
+dist/assets/bell-ring-j25s9KMG.js                            0.42 kB │ gzip:   0.29 kB
+dist/assets/clipboard-list-Cg5DgFlq.js                       0.44 kB │ gzip:   0.27 kB
+dist/assets/LoginPage-CVZYHFw-.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-1_oHOOtL.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-BhfEh89V.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-Dy_8eOVQ.js                         0.97 kB │ gzip:   0.42 kB
+dist/assets/useInfiniteQuery-C1peAGQ3.js                     1.11 kB │ gzip:   0.47 kB
+dist/assets/ParcelPage-DPFJ_HGj.js                           1.41 kB │ gzip:   0.67 kB
+dist/assets/wallet-D5eRawii.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/waves-horizontal-Xa9G8dap.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-BcBuLr1P.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/exports-B1CFJF6c.js                              4.23 kB │ gzip:   1.89 kB
+dist/assets/AgronomyPage-BHwLxJr3.js                        10.98 kB │ gzip:   3.81 kB
+dist/assets/audit-C50LgOhF.js                               17.69 kB │ gzip:   6.57 kB
+dist/assets/AlertsView-DMvMzAu4.js                          20.00 kB │ gzip:   6.37 kB
+dist/assets/DashboardPage-YntffpFi.js                       24.26 kB │ gzip:   6.97 kB
+dist/assets/App-BnASP95w.js                                 28.88 kB │ gzip:   9.54 kB
+dist/assets/irrigation-lNJ5ehGc.js                          49.26 kB │ gzip:  12.84 kB
+dist/assets/browser-CLexP1aM.js                             59.97 kB │ gzip:  18.30 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-C_sE8Osm.js                          67.90 kB │ gzip:  23.82 kB
+dist/assets/jsx-runtime-DAR8d5bu.js                        164.44 kB │ gzip:  50.00 kB
+dist/assets/registry-CXZLtv2k.js                           179.97 kB │ gzip:  48.87 kB
+dist/assets/index-CiDDLxHA.js                              208.73 kB │ gzip:  65.82 kB
+dist/assets/en-Bls0EO_t.js                                 259.55 kB │ gzip:  83.38 kB
+dist/assets/az-CqbAX7E-.js                                 274.64 kB │ gzip:  88.04 kB
+dist/assets/auth-B8Bb8LE9.js                               318.09 kB │ gzip: 104.08 kB
+dist/assets/db-rKy1GiRi.js                                 433.53 kB │ gzip: 167.89 kB
+dist/assets/handlers-DAq4E7IR.js                           578.90 kB │ gzip: 155.63 kB
+dist/assets/finance-Bt6Wbowp.js                            980.20 kB │ gzip: 240.75 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.23s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-Bt6Wbowp.js 234.2/245 KB, app 756.4/756.5 KB, mock 330.7/330.8 KB (gzip)
+[feat/finance-17i d1cf783d] feat(agronomy): AG2 recommendation cards, their order and the card keys of the mock
+ 24 files changed, 1877 insertions(+), 65 deletions(-)
+ create mode 100644 scripts/parity/ag/ag2-agronomy-cards-app.mjs
+ create mode 100644 scripts/parity/ag/out/ag2-agronomy-cards-app-all-1280.txt
+ create mode 100644 scripts/parity/ag/out/ag2-agronomy-cards-app-all-390.txt
+ create mode 100644 scripts/parity/ag/out/ag2-agronomy-cards-app-backend.txt
+ create mode 100644 scripts/parity/ag/out/ag2-build.txt
+ create mode 100644 scripts/parity/ag/out/ag2-full-vitest.txt
+ create mode 100644 scripts/parity/ag/out/ag2-red.txt
+ create mode 100644 src/features/agronomy/components/AgronomyCard.tsx
+ create mode 100644 src/test/ag2AgroTasksMock.test.ts
+ create mode 100644 src/test/ag2AgronomyCards.test.tsx

@@ -1,0 +1,13 @@
+feat(finance): AM3 old name on the record after a registry rename
+
+Audit F-7: a finance record keeps the names it was written with. After
+a party or finance category rename the Məsrəf, Sərmayə and Gəlir lists
+show today's name and «qeyddə köhnə ad: …» (P:8199, P:8224, P:8228):
+in the Məsrəf description before the people part, at the end of the
+Gəlir lot line and of the Sərmayə note; the Kassa journal stays on
+today's names. The backend keeps no names as written: mock-only
+`formerNames` on the list rows (the mock's party and category renames
+keep the old name on the records written before), AN-381, BR-152; on
+the real backend the field is absent and no text shows.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

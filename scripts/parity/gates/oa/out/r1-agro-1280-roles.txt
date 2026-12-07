@@ -1,0 +1,55 @@
+(lock wait 0 s)
+sezon@shoomla.az url: http://localhost:5173/agronomy
+sezon@shoomla.az switcher: Sezon Bağı
+sezon@shoomla.az cards: 25; whole: []
+sezon@shoomla.az write button: 1
+sezon@shoomla.az form: {"farm":"Sezon Bağı","label":"Kvartal","required":"false","value":"","options":["— bütün bağ (hər kvartal)","Albalı bağı · 1-ci kvartal","Albalı bağı · 2-ci kvartal"],"count":39,"box":"646,201 400x44 13.5px pad 0px 11px","optionFits":true,"line":"Doldurun: hədəf, preparat","save":false,"overflow":"0 / dialog 0"}
+sezon farms: ["f4=Sezon Bağı","f5=Böyük Bağ"]
+sezon Böyük Bağ: {"farm":"Böyük Bağ","label":"Parsel","required":"false","value":"","options":["— bütün bağ (hər parsel)","Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel"],"count":44,"box":"646,178 400x44 13.5px pad 0px 11px","optionFits":true,"line":"Doldurun: hədəf, preparat","save":false,"overflow":"0 / dialog 0"}
+sezon@shoomla.az overflow: 0
+sezon@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+sezon@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat@shoomla.az url: http://localhost:5173/agronomy
+teskilat@shoomla.az switcher: Sezon Bağı
+teskilat@shoomla.az cards: 25; whole: []
+teskilat@shoomla.az write button: 1
+teskilat@shoomla.az form: {"farm":"Sezon Bağı","label":"Kvartal","required":"false","value":"","options":["— bütün bağ (hər kvartal)","Albalı bağı · 1-ci kvartal","Albalı bağı · 2-ci kvartal"],"count":39,"box":"646,201 400x44 13.5px pad 0px 11px","optionFits":true,"line":"Doldurun: hədəf, preparat","save":false,"overflow":"0 / dialog 0"}
+teskilat@shoomla.az overflow: 0
+teskilat@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+teskilat@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+aqronom@shoomla.az url: http://localhost:5173/agronomy
+aqronom@shoomla.az switcher: Quba Bağı
+aqronom@shoomla.az cards: 10; whole: ["AQ-002 | vacib | açıq | 05.12.2026 · Quba Bağı · bütün bağ · yazdı: Zaur Əliyev |  | Yarpaq biti çoxalıb, çiləmə lazımdır"]
+aqronom@shoomla.az write button: 1
+aqronom@shoomla.az form: {"farm":"Quba Bağı","label":"Kvartal","required":"false","value":"","options":["— bütün bağ (hər kvartal)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"],"count":5,"box":"646,201 400x44 13.5px pad 0px 11px","optionFits":true,"line":"Doldurun: hədəf, preparat","save":false,"overflow":"0 / dialog 0"}
+aqronom@shoomla.az overflow: 0
+aqronom@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+aqronom@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+menecer@shoomla.az url: http://localhost:5173/agronomy
+menecer@shoomla.az switcher: Quba Bağı
+menecer@shoomla.az cards: 10; whole: ["AQ-002 | vacib | açıq | 05.12.2026 · Quba Bağı · bütün bağ · yazdı: Zaur Əliyev |  | Yarpaq biti çoxalıb, çiləmə lazımdır |  | İş qeydinə çevir | Görülüb"]
+menecer@shoomla.az write button: 0
+menecer@shoomla.az overflow: 0
+menecer@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+menecer@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+operator@shoomla.az url: http://localhost:5173/field-work
+operator@shoomla.az switcher: Quba Bağı
+operator@shoomla.az cards: 0; whole: []
+operator@shoomla.az write button: 0
+operator@shoomla.az overflow: 0
+operator@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+operator@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+baxis@shoomla.az url: http://localhost:5173/agronomy
+baxis@shoomla.az switcher: Quba Bağı
+baxis@shoomla.az cards: 10; whole: ["AQ-002 | vacib | açıq | 05.12.2026 · Quba Bağı · bütün bağ · yazdı: Zaur Əliyev |  | Yarpaq biti çoxalıb, çiləmə lazımdır"]
+baxis@shoomla.az write button: 0
+baxis@shoomla.az overflow: 0
+baxis@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+baxis@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+muhasib@shoomla.az url: http://localhost:5173/
+muhasib@shoomla.az switcher: Quba Bağı
+muhasib@shoomla.az cards: 0; whole: []
+muhasib@shoomla.az write button: 0
+muhasib@shoomla.az overflow: 0
+muhasib@shoomla.az bad: ["401 POST /v1/auth/refresh"]
+muhasib@shoomla.az errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

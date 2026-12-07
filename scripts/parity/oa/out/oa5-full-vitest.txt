@@ -1,0 +1,37 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+ ❯ src/test/ds2DashboardSignals.test.tsx (17 tests | 1 failed) 22318ms
+   ❯ DS2 clicks (4)
+     × S5 opens «Davamiyyət tabeli» on the backend’s month (DS2-18) 1153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/ds2DashboardSignals.test.tsx > DS2 clicks > S5 opens «Davamiyyət tabeli» on the backend’s month (DS2-18)
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-pressed"[32m[39m[2m, [22m[32m[32m"true"[32m[39m[2m) // element.getAttribute("aria-pressed") === "true"[22m
+
+Expected the element to have attribute:
+[32m  aria-pressed="true"[39m
+Received:
+[31m  aria-pressed="false"[39m
+ ❯ src/test/ds2DashboardSignals.test.tsx:397:7
+    395|     expect(
+    396|       await screen.findByRole('button', { name: t('fieldWork.tabs.atte…
+    397|     ).toHaveAttribute('aria-pressed', 'true');
+       |       ^
+    398|     expect(await screen.findByLabelText(/^Ay/)).toHaveValue(MONTH);
+    399|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 336 passed (337)
+      Tests  1 failed | 5090 passed (5091)
+   Start at  21:10:49
+   Duration  939.42s (tests 55%, setup 25%, environment 17%, import 2%, transform 1%)
+
+    Isolate  337 workers spawned · ~7.45s startup each (spawn + environment, per file)
+             at least ~160.01s faster with isolate: false — reuses workers across files instead of one per file
+

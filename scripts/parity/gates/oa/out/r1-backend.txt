@@ -1,0 +1,42 @@
+(lock wait 0 s)
+login reads: ["200 dashboard payable {\"total\":84000,\"parties\":80000,\"employees\":0,\"wages\":4000} expected 247450"]
+R1280 audit open reads: ["200 audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 page=1 n=44 total=44"]
+R1280 audit bar: {"items":[{"n":"Modul","x":776,"y":169,"w":170,"h":31},{"n":"Əməliyyat","x":954,"y":169,"w":170,"h":31},{"n":"Yalnız rədd","x":1132,"y":170,"w":97,"h":29},{"n":"jurnalda axtar","x":487,"y":210,"w":210,"h":29},{"n":"Başlanğıc tari","x":746,"y":209,"w":135,"h":31},{"n":"Son tarix","x":909,"y":209,"w":135,"h":31},{"n":"× Təmizlə","x":1148,"y":210,"w":81,"h":29}],"over":[],"outside":[]}
+R1280 audit overflow: 0
+R1280 module land reads: ["200 audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 module=land|tenure page=1 n=1 total=1"]
+R1280 op yaradıldı reads: ["200 audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 operation=created page=1 n=0 total=0"]
+R1280 op yaradıldı body: tiv edildi istəndi Yalnız rədd Tarix: — 0 / — qeyd × Təmizlə Seçilmiş aralıqda qeyd yoxdur
+R1280 op çıxış etdi reads: ["200 audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 operation=logout page=1 n=0 total=0"]
+R1280 rejected reads: ["200 audit farmId=014d4396-037e-499c-b91e-5e6270d42d20 rejected=true page=1 n=0 total=0"]
+R1280 rejected rows: []
+R1280 clear reads: []
+R1280 orchard menu: ["Bütün bağlar\nTəşkilat","Demo Bağı\nBağ"]
+R1280 Bütün bağlar reads: ["200 audit page=1 n=50 total=290"]
+R1280 back to the orchard reads: []
+R1280 dashboard reads: ["200 dashboard payable {\"total\":84000,\"parties\":80000,\"employees\":0,\"wages\":4000} expected 247450"]
+R1280 Verəcək card: Verəcək | 840 ₼ | kənar tərəflər — təchizatçı, işçi/briqada, müştəri avansı | 840 ₼ | bağlararası — öz bizneslərin | —
+R1280 dashboard overflow: 0
+R1280 kassa card: Verəcək — kənar | — | Verəcək — bağlararası | — | Verəcəyik — bu gün
+R1280 Təchizatçısız lines: 0
+R1280 kassa overflow: 0
+R1280 agro cards: ["— | adi | görülüb | 03.12.2026 · Demo Bağı · bütün bağ · yazdı: Sahib Əliyev |  | AG0 probe sahib whole farm |  | ✓ görü"]
+R1280 agro form: {"label":"Kvartal","value":"","first":"— bütün bağ (hər kvartal)","n":2,"box":"400x44","line":"Doldurun: hədəf, preparat","overflow":0}
+R1280 role Baxış: {"finance":"Baxır","money":[],"overflow":"0 / 0"}
+R1280 role Operator: no edit button
+R390 audit open reads: []
+R390 audit bar: {"items":[{"n":"Modul","x":35,"y":269,"w":156,"h":31},{"n":"Əməliyyat","x":199,"y":269,"w":156,"h":31},{"n":"Yalnız rədd","x":35,"y":308,"w":97,"h":29},{"n":"jurnalda axtar","x":35,"y":346,"w":210,"h":29},{"n":"Başlanğıc tari","x":35,"y":383,"w":135,"h":31},{"n":"Son tarix","x":199,"y":383,"w":135,"h":31},{"n":"× Təmizlə","x":131,"y":422,"w":81,"h":29}],"over":[],"outside":[]}
+R390 audit overflow: 0
+R390 dashboard reads: ["200 dashboard payable {\"total\":84000,\"parties\":80000,\"employees\":0,\"wages\":4000} expected 247450"]
+R390 Verəcək card: Verəcək | 840 ₼ | kənar tərəflər — təchizatçı, işçi/briqada, müştəri avansı | 840 ₼ | bağlararası — öz bizneslərin | —
+R390 dashboard overflow: 0
+R390 kassa card: Verəcək — kənar | — | Verəcək — bağlararası | — | Verəcəyik — bu gün
+R390 Təchizatçısız lines: 0
+R390 kassa overflow: 0
+R390 agro cards: ["— | adi | görülüb | 03.12.2026 · Demo Bağı · bütün bağ · yazdı: Sahib Əliyev |  | AG0 probe sahib whole farm |  | ✓ görü"]
+R390 agro form: {"label":"Kvartal","value":"","first":"— bütün bağ (hər kvartal)","n":2,"box":"302x44","line":"Doldurun: hədəf, preparat","overflow":0}
+R390 role Baxış: {"finance":"Baxır","money":[],"overflow":"0 / 0"}
+R390 role Operator: no edit button
+writes (must be none): []
+bad: ["422 POST /v1/auth/refresh VALIDATION","422 GET /v1/balances/summary VALIDATION","404 GET /v1/audit/fields NOT_FOUND","422 GET /v1/balances/summary VALIDATION","422 GET /v1/balances/summary VALIDATION","422 GET /v1/balances/today VALIDATION","404 GET /v1/agro-targets NOT_FOUND","422 GET /v1/balances/summary VALIDATION","422 GET /v1/balances/summary VALIDATION"]
+errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+still logged in: true

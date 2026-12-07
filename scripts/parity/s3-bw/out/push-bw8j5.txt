@@ -1,0 +1,173 @@
+pre-push: code in this push, running npm run verify and npm run e2e
+
+> shoomla-front@0.1.0 verify
+> npm run verify:fast && npm run test
+
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (4533 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (7 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2901 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/.vite/manifest.json                                    10.36 kB │ gzip:   1.48 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-CdrZVW8e.css                              78.50 kB │ gzip:  15.44 kB
+dist/assets/FinancePage-BJVZ0iWc.js                          0.16 kB │ gzip:   0.15 kB
+dist/assets/OrchardsPage-BBs5ioW5.js                         0.16 kB │ gzip:   0.15 kB
+dist/assets/FieldWorkPage-1uxQSe2C.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-D3rdPLwD.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/PlantingsPage-CCXve2jd.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/SetPasswordPage-CgmFE6BJ.js                      0.19 kB │ gzip:   0.17 kB
+dist/assets/ForgotPasswordPage-CEgJtd5h.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/LoginPage-BjOnj5vh.js                            0.73 kB │ gzip:   0.48 kB
+dist/assets/auth-Dl-GchyK.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-gb5D7urk.js                         0.98 kB │ gzip:   0.42 kB
+dist/assets/wallet-CkV430CV.js                               1.21 kB │ gzip:   0.59 kB
+dist/assets/waves-horizontal-CMq16DOE.js                     1.25 kB │ gzip:   0.59 kB
+dist/assets/ParcelPage-OF_G5sQt.js                           1.39 kB │ gzip:   0.67 kB
+dist/assets/App-O4i72a_x.js                                 22.53 kB │ gzip:   7.29 kB
+dist/assets/IrrigationPage-CkGJqsn7.js                      48.58 kB │ gzip:  12.52 kB
+dist/assets/browser-Bv0UtXKf.js                             59.80 kB │ gzip:  18.17 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-krGKAjyg.js                          67.37 kB │ gzip:  23.58 kB
+dist/assets/jsx-runtime-D8wzVcV6.js                        164.44 kB │ gzip:  50.00 kB
+dist/assets/registry-CotEXcZ-.js                           166.79 kB │ gzip:  44.57 kB
+dist/assets/index-i1kxvL0g.js                              208.45 kB │ gzip:  65.66 kB
+dist/assets/en-CafgTMVf.js                                 238.22 kB │ gzip:  76.33 kB
+dist/assets/az-DNPEiwGY.js                                 251.95 kB │ gzip:  80.40 kB
+dist/assets/auth-Byh2BKku.js                               317.25 kB │ gzip: 103.77 kB
+dist/assets/db-DWHljQ3C.js                                 428.10 kB │ gzip: 166.21 kB
+dist/assets/handlers-CUZjP3QL.js                           494.13 kB │ gzip: 131.09 kB
+dist/assets/plantings-XQ12_iPH.js                          960.35 kB │ gzip: 232.97 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 915ms[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.4/125 KB, largest plantings-XQ12_iPH.js 226.7/245 KB, app 698.7/710 KB, mock 305.3/320 KB (gzip)
+
+> shoomla-front@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  230 passed (230)
+      Tests  3859 passed (3859)
+   Start at  12:26:25
+   Duration  384.61s (tests 62%, setup 21%, environment 15%, import 1%, transform 1%)
+
+    Isolate  230 workers spawned · ~4.07s startup each (spawn + environment, per file)
+             at least ~58.27s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> shoomla-front@0.1.0 e2e
+> playwright test
+
+
+Running 42 tests using 4 workers
+
+  ok  2 [desktop] › e2e\attendance.spec.ts:4:1 › owner records today’s attendance (5.4s)
+  ok  3 [desktop] › e2e\fieldWork.spec.ts:72:1 › owner completes a piece-paid pruning line (6.7s)
+  ok  4 [desktop] › e2e\fieldWork.spec.ts:12:1 › owner plans a mowing line and completes it (7.2s)
+  ok  1 [desktop] › e2e\fieldWork.spec.ts:44:1 › owner completes a spray with a batch line and a dose reason (7.5s)
+  ok  5 [desktop] › e2e\fieldWork.spec.ts:97:1 › owner completes a tractor line with motor-hours and fuel (6.5s)
+  ok  8 [desktop] › e2e\finance.spec.ts:5:1 › owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼ (4.5s)
+  ok  6 [desktop] › e2e\fieldWork.spec.ts:136:1 › owner completes an irrigation line with its water fact (5.3s)
+  ok  7 [desktop] › e2e\fieldWork.spec.ts:162:1 › owner completes a PHI harvest and resolves the stored lot (6.7s)
+  ok 10 [desktop] › e2e\finance.spec.ts:73:1 › owner records an investment and the initial capital (5.3s)
+  ok 11 [desktop] › e2e\finance.spec.ts:104:1 › owner records a cash sale (5.4s)
+  ok 12 [desktop] › e2e\finance.spec.ts:132:1 › owner locks last month and a void inside it gets the lock toast (4.6s)
+  ok  9 [desktop] › e2e\finance.spec.ts:33:1 › owner records a split expense over two kvartals (6.7s)
+  ok 13 [desktop] › e2e\land.spec.ts:4:1 › owner opens a parcel from the land list (3.9s)
+  ok 16 [desktop] › e2e\materials.spec.ts:13:1 › owner buys 10 L Topaz and sees it in Anbarda (4.4s)
+  ok 14 [desktop] › e2e\land.spec.ts:46:1 › wizard reaches step 4 before it creates the parcel (7.0s)
+  ok 15 [desktop] › e2e\land.spec.ts:59:1 › a double click on «Növbəti» at step 3 does not create the parcel (6.1s)
+  ok 17 [desktop] › e2e\materials.spec.ts:38:1 › owner counts Topaz short and the stock goes down (3.7s)
+  ok 18 [desktop] › e2e\materials.spec.ts:58:1 › operator reads the warehouse without «Alış» (2.7s)
+  ok 20 [desktop] › e2e\plantings.spec.ts:4:1 › owner opens a parcel and records a tree loss (4.2s)
+  ok 19 [desktop] › e2e\materials.spec.ts:66:1 › owner transfers 3 L Topaz to Şamaxı with the debt from the preview (4.5s)
+  ok 22 [phone] › e2e\attendance.spec.ts:4:1 › owner records today’s attendance (4.0s)
+  ok 21 [desktop] › e2e\registry.spec.ts:5:1 › owner signs in and creates a customer (6.3s)
+  ok 24 [phone] › e2e\fieldWork.spec.ts:44:1 › owner completes a spray with a batch line and a dose reason (5.3s)
+  ok 23 [phone] › e2e\fieldWork.spec.ts:12:1 › owner plans a mowing line and completes it (5.5s)
+  ok 25 [phone] › e2e\fieldWork.spec.ts:72:1 › owner completes a piece-paid pruning line (4.7s)
+  ok 26 [phone] › e2e\fieldWork.spec.ts:97:1 › owner completes a tractor line with motor-hours and fuel (6.1s)
+  ok 27 [phone] › e2e\fieldWork.spec.ts:136:1 › owner completes an irrigation line with its water fact (4.7s)
+  ok 29 [phone] › e2e\finance.spec.ts:5:1 › owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼ (4.2s)
+  ok 28 [phone] › e2e\fieldWork.spec.ts:162:1 › owner completes a PHI harvest and resolves the stored lot (6.2s)
+  ok 30 [phone] › e2e\finance.spec.ts:33:1 › owner records a split expense over two kvartals (6.0s)
+  ok 32 [phone] › e2e\finance.spec.ts:73:1 › owner records an investment and the initial capital (4.9s)
+  ok 31 [phone] › e2e\finance.spec.ts:104:1 › owner records a cash sale (5.2s)
+  ok 33 [phone] › e2e\finance.spec.ts:132:1 › owner locks last month and a void inside it gets the lock toast (4.3s)
+  ok 34 [phone] › e2e\land.spec.ts:4:1 › owner opens a parcel from the land list (3.7s)
+  ok 37 [phone] › e2e\materials.spec.ts:13:1 › owner buys 10 L Topaz and sees it in Anbarda (4.2s)
+  ok 38 [phone] › e2e\materials.spec.ts:38:1 › owner counts Topaz short and the stock goes down (2.9s)
+  ok 36 [phone] › e2e\land.spec.ts:59:1 › a double click on «Növbəti» at step 3 does not create the parcel (6.0s)
+  ok 35 [phone] › e2e\land.spec.ts:46:1 › wizard reaches step 4 before it creates the parcel (7.2s)
+  ok 39 [phone] › e2e\materials.spec.ts:58:1 › operator reads the warehouse without «Alış» (2.6s)
+  ok 41 [phone] › e2e\plantings.spec.ts:4:1 › owner opens a parcel and records a tree loss (3.5s)
+  ok 40 [phone] › e2e\materials.spec.ts:66:1 › owner transfers 3 L Topaz to Şamaxı with the debt from the preview (4.1s)
+  ok 42 [phone] › e2e\registry.spec.ts:5:1 › owner signs in and creates a customer (4.7s)
+
+  42 passed (59.5s)
+error: RPC failed; curl 28 Send failure: Connection was aborted
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+Everything up-to-date

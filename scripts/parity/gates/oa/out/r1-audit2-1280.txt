@@ -1,0 +1,24 @@
+(lock wait 0 s)
+rows / views: 3 / 3
+view box: 1201,298 32x32 top=svg.[object SVGAnimatedString] vis=visible
+detail open: 1 null Audit qeydinin təfsilatı
+detail box: {"x":200,"y":296,"width":880,"height":308}
+after Escape: 0 dialogs, focus BUTTON Ətraflı bax viewIndex=0
+after outside click 10,450: 0 dialogs, focus BUTTON Ətraflı bax viewIndex=0
+Tab ×3 inside: true
+after ×: 0 dialogs, focus BUTTON Ətraflı bax viewIndex=0
+hint all: Audit jurnalı — bütün bağlar · 3 sətir. «İxrac et» faylı yükləyir.
+focus in drawer: BUTTON null null
+after Escape 1: 1
+after Escape on the title: 1
+after outside click: 0
+reads: ["200 /v1/exports/preview?type=fin&farmId=all","200 /v1/exports/preview?type=audit&","200 /v1/audit?page=1&limit=50"]
+Şamaxı reads: ["200 /v1/audit?farmId=f2&page=1&limit=50"]
+Şamaxı rows: 1
+Quba reads: ["200 /v1/audit?farmId=f1&page=1&limit=50"]
+hint Quba: Audit jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 1 sətir. «İxrac et» faylı yükləyir.
+export reads: ["200 /v1/exports/preview?type=fin&farmId=f1","200 /v1/exports/preview?type=audit&farmId=f1"]
+after file: dialogs: 0
+after file reads: ["200 /v1/audit?farmId=f1&page=1&limit=50"]
+Quba first row: EŞ Elçin Şəfa 06.12.2026 21:51 Hesabat ixrac — → agri-audit-2026-12-06.csv (1 sətir) 
+overflow: 0

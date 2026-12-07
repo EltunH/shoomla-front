@@ -1,0 +1,8 @@
+chore(budget): app 805.6 KB for OA3
+
+OA3 (owner Q688 b) makes the agronomy kvartal optional and names a
+whole-orchard recommendation on its card; the build measures the app at
+805.5 KB gzip against the 805.4 KB limit. The limit becomes the measured
+value + 0.1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

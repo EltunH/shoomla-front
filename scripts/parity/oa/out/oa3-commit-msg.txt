@@ -1,0 +1,10 @@
+feat(agronomy): OA3 optional kvartal, whole-orchard recommendation
+
+Owner Q688 b: the kvartal (the orchard's own term) of «Yeni tövsiyə» is
+optional; its first choice is «— bütün bağ (hər {term})». A save
+without one sends no parcelId (the backend reads absent as the whole
+farm, create-agro-task-request.dto.ts:18-24). The «Doldurun» line no
+longer asks for the kvartal. A whole-orchard card says «bütün bağ»
+after the orchard, so the search finds it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

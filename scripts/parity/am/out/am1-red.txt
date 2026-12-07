@@ -1,0 +1,1880 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+stderr | src/test/am1KassaPaySchedule.test.tsx > T2 B1-5 .. B1-7: the crew row ends with the schedule label of each mode > general weekly on Friday, every 10 days from 01.11.2026, weekdays Monday and Thursday
+[api] Response of /finance/payroll-today does not match the contract [
+  {
+    expected: 'object',
+    code: 'invalid_type',
+    path: [ 'data' ],
+    message: 'Invalid input: expected object, received undefined'
+  }
+]
+
+stderr | src/test/am1KassaPaySchedule.test.tsx > T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per click, toast, refetch > B1-10: a crew whose category has its own schedule shows that label; the click stores the period
+[api] Response of /balances/wages/categories does not match the contract [
+  {
+    expected: 'object',
+    code: 'invalid_type',
+    path: [],
+    message: 'Invalid input: expected object, received array'
+  }
+]
+
+ ❯ src/test/am1KassaPaySchedule.test.tsx (10 tests | 10 failed) 32212ms
+   ❯ T1 B1-1 .. B1-4: the employee due row names the unpaid months, + k qeyd, or the record count (3)
+     × B1-1: two unpaid months «2 ay maaş (Avq, Sen)» 6544ms
+     × B1-2, B1-3: one month and two other open records «1 ay maaş (Sen) + 2 qeyd» 6155ms
+     × B1-4: no months, only other records «{n} qeyd» 6155ms
+   ❯ T2 B1-5 .. B1-7: the crew row ends with the schedule label of each mode (1)
+     × general weekly on Friday, every 10 days from 01.11.2026, weekdays Monday and Thursday 6128ms
+   ❯ T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per click, toast, refetch (3)
+     × B1-8: weekly → 2 weekly → monthly → weekly, a PUT per click, toast, the audit row 287ms
+     × B1-9, B1-13: a double click writes once; the chip is a native button 186ms
+     × B1-10: a crew whose category has its own schedule shows that label; the click stores the period 6197ms
+   ❯ T4 B1-11, B1-12: read-only roles and «Bütün bağlar» get text, failures keep the label (3)
+     × B1-11: Mühasib and Menecer see the label as text, no button 192ms
+     × B1-11: under «Bütün bağlar» the Sahib sees text, no button 176ms
+     × B1-12: a 403 and a 500 toast the error and keep the label 184ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T1 B1-1 .. B1-4: the employee due row names the unpaid months, + k qeyd, or the record count > B1-1: two unpaid months «2 ay maaş (Avq, Sen)»
+AssertionError: expected 'Elşən Quliyevİşçigecikib 95 gün' to contain '2 ay maaş (Avq, Sen)'
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_0_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 17h12"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+            [36m>[39m
+              [0mQuba Bağı[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+              [3...
+
+Expected: "2 ay maaş (Avq, Sen)"
+Received: "Elşən Quliyevİşçigecikib 95 gün"
+
+ ❯ src/test/am1KassaPaySchedule.test.tsx:127:63
+    125|     await openCash();
+    126|     const card = await todayCard();
+    127|     await waitFor(async () => expect(await employeeSub(card)).toContai…
+       |                                                               ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T1 B1-1 .. B1-4: the employee due row names the unpaid months, + k qeyd, or the record count > B1-2, B1-3: one month and two other open records «1 ay maaş (Sen) + 2 qeyd»
+AssertionError: expected 'Elşən Quliyevİşçigecikib 85 gün' to contain '1 ay maaş (Sen) + 2 qeyd'
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_6_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 17h12"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+            [36m>[39m
+              [0mQuba Bağı[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+              [3...
+
+Expected: "1 ay maaş (Sen) + 2 qeyd"
+Received: "Elşən Quliyevİşçigecikib 85 gün"
+
+ ❯ src/test/am1KassaPaySchedule.test.tsx:139:39
+    137|     const card = await todayCard();
+    138|     await waitFor(async () =>
+    139|       expect(await employeeSub(card)).toContain('1 ay maaş (Sen) + 2 q…
+       |                                       ^
+    140|     );
+    141|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T1 B1-1 .. B1-4: the employee due row names the unpaid months, + k qeyd, or the record count > B1-4: no months, only other records «{n} qeyd»
+AssertionError: expected 'Elşən Quliyevİşçigecikib 85 gün' to contain '2 qeyd'
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdir[39m=[32m"ltr"[39m
+  [33mlang[39m=[32m"az"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu aç"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+            [33mtitle[39m=[32m"Menyunu aç"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Menyunu yığ"[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+              [33mtitle[39m=[32m"Menyunu yığ"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mrx[39m=[32m"2"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mx[39m=[32m"3"[39m
+                  [33my[39m=[32m"3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M9 3v18"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"shrink-0"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<img[39m
+                [33malt[39m=[32m"Shoomla"[39m
+                [33mclass[39m=[32m"w-auto h-7"[39m
+                [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+              [36m/>[39m
+            [36m</a>[39m
+          [36m</div>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"size-[30px]"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<button[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33maria-haspopup[39m=[32m"menu"[39m
+            [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+            [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+            [33mdata-state[39m=[32m"closed"[39m
+            [33mid[39m=[32m"radix-_r_c_"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 13h12"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 17h12"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+            [36m>[39m
+              [0mQuba Bağı[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+              [3...
+
+Expected: "2 qeyd"
+Received: "Elşən Quliyevİşçigecikib 85 gün"
+
+ ❯ src/test/am1KassaPaySchedule.test.tsx:150:63
+    148|     await openCash();
+    149|     const card = await todayCard();
+    150|     await waitFor(async () => expect(await employeeSub(card)).toContai…
+       |                                                               ^
+    151|     expect(await employeeSub(card)).not.toContain('ay maaş');
+    152|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T2 B1-5 .. B1-7: the crew row ends with the schedule label of each mode > general weekly on Friday, every 10 days from 01.11.2026, weekdays Monday and Thursday
+TestingLibraryElementError: Unable to find role="heading" and name "Verəcəyik — bu gün"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_i_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-canvas"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"Menyunu aç"[39m
+          [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px] md:hidden"[39m
+          [33mtitle[39m=[32m"Menyunu aç"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mheight[39m=[32m"18"[39m
+              [33mrx[39m=[32m"2"[39m
+              [33mwidth[39m=[32m"18"[39m
+              [33mx[39m=[32m"3"[39m
+              [33my[39m=[32m"3"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M9 3v18"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+        [36m</button>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"hidden w-[212px] shrink-0 items-center gap-[10px] md:flex"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Menyunu yığ"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"inline-flex shrink-0 items-center justify-center transition-colors pointer-coarse:size-11 rounded-lg bg-transparent text-ink-3 hover:bg-divider size-[34px]"[39m
+            [33mtitle[39m=[32m"Menyunu yığ"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-panel-left lucide-sidebar size-[19px]"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mrx[39m=[32m"2"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mx[39m=[32m"3"[39m
+                [33my[39m=[32m"3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M9 3v18"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"shrink-0"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Shoomla"[39m
+              [33mclass[39m=[32m"w-auto h-7"[39m
+              [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-loqo.svg"[39m
+            [36m/>[39m
+          [36m</a>[39m
+        [36m</div>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"ms-1 shrink-0 md:hidden"[39m
+          [33mdata-discover[39m=[32m"true"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<img[39m
+            [33malt[39m=[32m"Shoomla"[39m
+            [33mclass[39m=[32m"size-[30px]"[39m
+            [33msrc[39m=[32m"/src/shared/assets/brand/shoomla-isare.svg"[39m
+          [36m/>[39m
+        [36m</a>[39m
+        [36m<button[39m
+          [33maria-expanded[39m=[32m"false"[39m
+          [33maria-haspopup[39m=[32m"menu"[39m
+          [33maria-label[39m=[32m"Bağ seçimi: Quba Bağı"[39m
+          [33mclass[39m=[32m"flex min-h-10 items-center gap-1.5 rounded-control border border-border bg-surface px-[9px] py-[7px] hover:bg-canvas md:min-h-0 md:gap-[9px] md:px-[13px]"[39m
+          [33mdata-state[39m=[32m"closed"[39m
+          [33mid[39m=[32m"radix-_r_i_"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-warehouse size-4 shrink-0 text-brand-600"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 13h12"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M6 17h12"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"max-w-[84px] truncate text-input font-semibold text-ink md:max-w-[140px]"[39m
+          [36m>[39m
+            [0mQuba Bağı[0m
+          [36m</span>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-chevron-down size-[15px] shrink-0 text-subtle"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"24"[39m
+            ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ todayCard src/test/am1KassaPaySchedule.test.tsx:31:19
+     29| const todayCard = async () =>
+     30|   within(
+     31|     (await screen.findByRole('heading', { name: 'Verəcəyik — bu gün' }…
+       |                   ^
+     32|   );
+     33|
+ ❯ src/test/am1KassaPaySchedule.test.tsx:184:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per click, toast, refetch > B1-8: weekly → 2 weekly → monthly → weekly, a PUT per click, toast, the audit row
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Ödəniş qrafiki (S2d) — klik dövrü dəyişir: həftəlik → 2 həftəlik → aylıq. Gün Tənzimləmələrdən."
+
+Here are the accessible roles:
+
+  button:
+
+  Name "həftəlik · növbəti 04.12.2026":
+  [36m<button[39m
+    [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Ödə — Həmyəlidən gələnlər":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]"[39m
+  [33mdata-row[39m=[32m"true"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 flex-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"text-body font-semibold text-ink"[39m
+    [36m>[39m
+      [0mHəmyəlidən gələnlər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"ms-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-alarm-clock size-[10px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"13"[39m
+            [33mr[39m=[32m"8"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 9v4l2 2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 3 2 6"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m22 6-3-3"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M6.38 18.7 4 21"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M17.64 18.67 20 21"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mödəniş gecikib 63 gün[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-block rounded-[6px] px-[9px] py-[2px] text-[11px] font-semibold bg-variety-soft text-variety"[39m
+      [36m>[39m
+        [0mİşçi / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex cursor-not-allowed *:pointer-events-none"[39m
+        [33mtitle[39m=[32m"Tezliklə"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mhəftəlik · növbəti 04.12.2026[0m
+        [36m</button>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mTezliklə[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mson hərəkət 25.10.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33mclass[39m=[32m"flex-none text-control font-bold text-info tnum"[39m
+  [36m>[39m
+    [0m465 ₼[0m
+  [36m</span>[39m
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-wallet size-3"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [0mÖdə[0m
+  [36m</button>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ chip src/test/am1KassaPaySchedule.test.tsx:198:42
+    196|     await list.findByText('Həmyəlidən gələnlər');
+    197|     const chip = () =>
+    198|       rowOf(list, 'Həmyəlidən gələnlər').getByRole('button', { name: T…
+       |                                          ^
+    199|     expect(chip()).toHaveAttribute('title', TITLE);
+    200|     expect(chip().textContent).toMatch(/^həftəlik · C\. · növbəti \d{2…
+ ❯ src/test/am1KassaPaySchedule.test.tsx:199:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per click, toast, refetch > B1-9, B1-13: a double click writes once; the chip is a native button
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Ödəniş qrafiki (S2d) — klik dövrü dəyişir: həftəlik → 2 həftəlik → aylıq. Gün Tənzimləmələrdən."
+
+Here are the accessible roles:
+
+  button:
+
+  Name "həftəlik · növbəti 04.12.2026":
+  [36m<button[39m
+    [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Ödə — Həmyəlidən gələnlər":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]"[39m
+  [33mdata-row[39m=[32m"true"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 flex-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"text-body font-semibold text-ink"[39m
+    [36m>[39m
+      [0mHəmyəlidən gələnlər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"ms-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-alarm-clock size-[10px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"13"[39m
+            [33mr[39m=[32m"8"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 9v4l2 2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 3 2 6"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m22 6-3-3"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M6.38 18.7 4 21"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M17.64 18.67 20 21"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mödəniş gecikib 63 gün[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-block rounded-[6px] px-[9px] py-[2px] text-[11px] font-semibold bg-variety-soft text-variety"[39m
+      [36m>[39m
+        [0mİşçi / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex cursor-not-allowed *:pointer-events-none"[39m
+        [33mtitle[39m=[32m"Tezliklə"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mhəftəlik · növbəti 04.12.2026[0m
+        [36m</button>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mTezliklə[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mson hərəkət 25.10.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33mclass[39m=[32m"flex-none text-control font-bold text-info tnum"[39m
+  [36m>[39m
+    [0m465 ₼[0m
+  [36m</span>[39m
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-wallet size-3"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [0mÖdə[0m
+  [36m</button>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/am1KassaPaySchedule.test.tsx:244:53
+    242|     const list = await openPayables(user);
+    243|     await list.findByText('Həmyəlidən gələnlər');
+    244|     const chip = rowOf(list, 'Həmyəlidən gələnlər').getByRole('button'…
+       |                                                     ^
+    245|     expect(chip.tagName).toBe('BUTTON');
+    246|     await slowDoubleClick(chip);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per click, toast, refetch > B1-10: a crew whose category has its own schedule shows that label; the click stores the period
+TestingLibraryElementError: Unable to find an element with the text: Qonaqkənddən. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33mclass[39m=[32m"mt-[14px] overflow-hidden rounded-card border border-border bg-surface"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-[10px] border-b border-divider px-[18px] py-[14px]"[39m
+  [36m>[39m
+    [36m<h3[39m
+      [33mclass[39m=[32m"flex items-center gap-2 text-input font-semibold text-ink"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-arrow-up-right size-4 text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 7h10v10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 17 17 7"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [0mVerəcək — kənar tərəflər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"text-label font-medium text-muted"[39m
+      [36m>[39m
+        [0m— təchizatçı və işçi/briqada, biz borcluyuq[0m
+      [36m</span>[39m
+    [36m</h3>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-[10px]"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"min-h-8 cursor-pointer rounded-[8px] border border-border bg-surface px-[10px] py-1.5 text-label font-semibold text-ink-2 hover:brightness-[0.955]"[39m
+        [33mtitle[39m=[32m"Sistemdən əvvəlki borc — kassaya düşmür"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+ İlkin qalıq[0m
+      [36m</button>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"text-input font-bold text-danger tnum"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-[6px] border-b border-divider px-[18px] py-[10px]"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"true"[39m
+      [33mclass[39m=[32m"rounded-lg border px-[10px] py-[5px] text-badge font-semibold border-danger bg-danger-tint text-danger-strong"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mHamısı[0m
+    [36m</button>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"mx-0.5 h-[18px] w-px bg-border"[39m
+    [36m/>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"true"[39m
+      [33mclass[39m=[32m"rounded-lg border px-[10px] py-[5px] text-badge font-semibold border-brand-600 bg-brand-50 text-brand-700"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mMəbləğ ↓[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"false"[39m
+      [33mclass[39m=[32m"rounded-lg border px-[10px] py-[5px] text-badge font-semibold border-border bg-surface text-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mTarix ↓[0m
+    [36m</button>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"mx-0.5 h-[18px] w-px bg-border"[39m
+    [36m/>[39m
+    [36m<input[39m
+      [33maria-label[39m=[32m"Bu tarixdən"[39m
+      [33mclass[39m=[32m"rounded-lg border border-border bg-surface px-2 py-1 text-badge text-ink-2 pointer-coarse:text-[16px]"[39m
+      [33mtitle[39m=[32m"Bu tarixdən"[39m
+      [33mtype[39m=[32m"date"[39m
+      [33mvalue[39m=[32m""[39m
+    [36m/>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"text-[11px] text-subtle"[39m
+    [36m>[39m
+      [0m—[0m
+    [36m</span>[39m
+    [36m<input[39m
+      [33maria-label[39m=[32m"Bu tarixə"[39m
+      [33mclass[39m=[32m"rounded-lg border border-border bg-surface px-2 py-1 text-badge text-ink-2 pointer-coarse:text-[16px]"[39m
+      [33mtitle[39m=[32m"Bu tarixə"[39m
+      [33mtype[39m=[32m"date"[39m
+      [33mvalue[39m=[32m""[39m
+    [36m/>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-col items-center gap-[10px] rounded-card border border-danger-border bg-danger-tint px-[22px] py-[30px] text-center"[39m
+    [33mrole[39m=[32m"alert"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-octagon-alert lucide-alert-octagon size-[22px] text-danger"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M12 16h.01"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M12 8v4"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"text-card-title font-bold text-danger-strong"[39m
+    [36m>[39m
+      [0mMəlumat yüklənmədi[0m
+    [36m</p>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"max-w-[420px] text-compact text-danger-strong"[39m
+    [36m>[39m
+      [0mXəta baş verdi. Yenidən cəhd edin.[0m
+    [36m</p>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[14px] py-2 text-body"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mYenidən cəhd et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33mclass[39m=[32m""[39m
+  [36m/>[39m
+[36m</section>[39m
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33mclass[39m=[32m"mt-[14px] overflow-hidden rounded-card border border-border bg-surface"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-[10px] border-b border-divider px-[18px] py-[14px]"[39m
+  [36m>[39m
+    [36m<h3[39m
+      [33mclass[39m=[32m"flex items-center gap-2 text-input font-semibold text-ink"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-arrow-up-right size-4 text-danger"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 7h10v10"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M7 17 17 7"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [0mVerəcək — kənar tərəflər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"text-label font-medium text-muted"[39m
+      [36m>[39m
+        [0m— təchizatçı və işçi/briqada, biz borcluyuq[0m
+      [36m</span>[39m
+    [36m</h3>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-[10px]"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"min-h-8 cursor-pointer rounded-[8px] border border-border bg-surface px-[10px] py-1.5 text-label font-semibold text-ink-2 hover:brightness-[0.955]"[39m
+        [33mtitle[39m=[32m"Sistemdən əvvəlki borc — kassaya düşmür"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+ İlkin qalıq[0m
+      [36m</button>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"text-input font-bold text-danger tnum"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-[6px] border-b border-divider px-[18px] py-[10px]"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"true"[39m
+      [33mclass[39m=[32m"rounded-lg border px-[10px] py-[5px] text-badge font-semibold border-danger bg-danger-tint text-danger-strong"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mHamısı[0m
+    [36m</button>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"mx-0.5 h-[18px] w-px bg-border"[39m
+    [36m/>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"true"[39m
+      [33mclass[39m=[32m"rounded-lg border px-[10px] py-[5px] text-badge font-semibold border-brand-600 bg-brand-50 text-brand-700"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mMəbləğ ↓[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"false"[39m
+      [33mclass[39m=[32m"rounded-lg border px-[10px] py-[5px] text-badge font-semibold border-border bg-surface text-muted"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mTarix ↓[0m
+    [36m</button>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"mx-0.5 h-[18px] w-px bg-border"[39m
+    [36m/>[39m
+    [36m<input[39m
+      [33maria-label[39m=[32m"Bu tarixdən"[39m
+      [33mclass[39m=[32m"rounded-lg border border-border bg-surface px-2 py-1 text-badge text-ink-2 pointer-coarse:text-[16px]"[39m
+      [33mtitle[39m=[32m"Bu tarixdən"[39m
+      [33mtype[39m=[32m"date"[39m
+      [33mvalue[39m=[32m""[39m
+    [36m/>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"text-[11px] text-subtle"[39m
+    [36m>[39m
+      [0m—[0m
+    [36m</span>[39m
+    [36m<input[39m
+      [33maria-label[39m=[32m"Bu tarixə"[39m
+      [33mclass[39m=[32m"rounded-lg border border-border bg-surface px-2 py-1 text-badge text-ink-2 pointer-coarse:text-[16px]"[39m
+      [33mtitle[39m=[32m"Bu tarixə"[39m
+      [33mtype[39m=[32m"date"[39m
+      [33mvalue[39m=[32m""[39m
+    [36m/>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-col items-center gap-[10px] rounded-card border border-danger-border bg-danger-tint px-[22px] py-[30px] text-center"[39m
+    [33mrole[39m=[32m"alert"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-octagon-alert lucide-alert-octagon size-[22px] text-danger"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M12 16h.01"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M12 8v4"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"text-card-title font-bold text-danger-strong"[39m
+    [36m>[39m
+      [0mMəlumat yüklənmədi[0m
+    [36m</p>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"max-w-[420px] text-compact text-danger-strong"[39m
+    [36m>[39m
+      [0mXəta baş verdi. Yenidən cəhd edin.[0m
+    [36m</p>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"inline-flex items-center justify-center gap-[7px] rounded-control font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed pointer-coarse:min-h-11 border border-border bg-surface text-ink-2 hover:brightness-[0.955] disabled:text-subtle px-[14px] py-2 text-body"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mYenidən cəhd et[0m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33mclass[39m=[32m""[39m
+  [36m/>[39m
+[36m</section>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/am1KassaPaySchedule.test.tsx:274:16
+    272|     const { user } = await openCash();
+    273|     const list = await openPayables(user);
+    274|     await list.findByText('Qonaqkənddən');
+       |                ^
+    275|     const chip = rowOf(list, 'Qonaqkənddən').getByRole('button', { nam…
+    276|     expect(chip).toHaveTextContent('həftə: B.e, C. · növbəti 07.12.202…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T4 B1-11, B1-12: read-only roles and «Bütün bağlar» get text, failures keep the label > B1-11: Mühasib and Menecer see the label as text, no button
+TestingLibraryElementError: Unable to find an element with the text: /^həftəlik · C\. · növbəti /. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]"[39m
+  [33mdata-row[39m=[32m"true"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 flex-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"text-body font-semibold text-ink"[39m
+    [36m>[39m
+      [0mHəmyəlidən gələnlər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"ms-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-alarm-clock size-[10px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"13"[39m
+            [33mr[39m=[32m"8"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 9v4l2 2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 3 2 6"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m22 6-3-3"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M6.38 18.7 4 21"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M17.64 18.67 20 21"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mödəniş gecikib 63 gün[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-block rounded-[6px] px-[9px] py-[2px] text-[11px] font-semibold bg-variety-soft text-variety"[39m
+      [36m>[39m
+        [0mİşçi / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex cursor-not-allowed *:pointer-events-none"[39m
+        [33mtitle[39m=[32m"Tezliklə"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mhəftəlik · növbəti 04.12.2026[0m
+        [36m</button>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mTezliklə[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mson hərəkət 25.10.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33mclass[39m=[32m"flex-none text-control font-bold text-info tnum"[39m
+  [36m>[39m
+    [0m465 ₼[0m
+  [36m</span>[39m
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-wallet size-3"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [0mÖdə[0m
+  [36m</button>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/am1KassaPaySchedule.test.tsx:294:18
+    292|       await list.findByText('Həmyəlidən gələnlər');
+    293|       const row = rowOf(list, 'Həmyəlidən gələnlər');
+    294|       expect(row.getByText(/^həftəlik · C\. · növbəti /)).toBeVisible(…
+       |                  ^
+    295|       expect(row.queryByRole('button', { name: TITLE })).toBeNull();
+    296|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T4 B1-11, B1-12: read-only roles and «Bütün bağlar» get text, failures keep the label > B1-11: under «Bütün bağlar» the Sahib sees text, no button
+TestingLibraryElementError: Unable to find an element with the text: /^həftəlik · C\. · növbəti /. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]"[39m
+  [33mdata-row[39m=[32m"true"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 flex-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"text-body font-semibold text-ink"[39m
+    [36m>[39m
+      [0mHəmyəlidən gələnlər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"ms-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-alarm-clock size-[10px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"13"[39m
+            [33mr[39m=[32m"8"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 9v4l2 2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 3 2 6"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m22 6-3-3"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M6.38 18.7 4 21"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M17.64 18.67 20 21"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mödəniş gecikib 63 gün[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-block rounded-[6px] px-[9px] py-[2px] text-[11px] font-semibold bg-variety-soft text-variety"[39m
+      [36m>[39m
+        [0mİşçi / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex cursor-not-allowed *:pointer-events-none"[39m
+        [33mtitle[39m=[32m"Tezliklə"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mhəftəlik · növbəti 04.12.2026[0m
+        [36m</button>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mTezliklə[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mQuba Bağı · [0m
+        [0mson hərəkət 25.10.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33mclass[39m=[32m"flex-none text-control font-bold text-info tnum"[39m
+  [36m>[39m
+    [0m465 ₼[0m
+  [36m</span>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/am1KassaPaySchedule.test.tsx:306:16
+    304|     const names = await list.findAllByText('Həmyəlidən gələnlər');
+    305|     const row = within(names[0]!.closest('[data-row]') as HTMLElement);
+    306|     expect(row.getByText(/^həftəlik · C\. · növbəti /)).toBeVisible();
+       |                ^
+    307|     expect(list.queryByRole('button', { name: TITLE })).toBeNull();
+    308|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/test/am1KassaPaySchedule.test.tsx > T4 B1-11, B1-12: read-only roles and «Bütün bağlar» get text, failures keep the label > B1-12: a 403 and a 500 toast the error and keep the label
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Ödəniş qrafiki (S2d) — klik dövrü dəyişir: həftəlik → 2 həftəlik → aylıq. Gün Tənzimləmələrdən."
+
+Here are the accessible roles:
+
+  button:
+
+  Name "həftəlik · növbəti 04.12.2026":
+  [36m<button[39m
+    [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Ödə — Həmyəlidən gələnlər":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]"[39m
+  [33mdata-row[39m=[32m"true"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 flex-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"text-body font-semibold text-ink"[39m
+    [36m>[39m
+      [0mHəmyəlidən gələnlər[0m
+      [36m<span[39m
+        [33mclass[39m=[32m"ms-2 inline-flex items-center gap-[3px] rounded-[6px] border border-danger-border bg-danger-tint px-[7px] py-px align-middle text-[10px] font-bold text-danger-strong"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-alarm-clock size-[10px]"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"13"[39m
+            [33mr[39m=[32m"8"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 9v4l2 2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 3 2 6"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m22 6-3-3"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M6.38 18.7 4 21"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M17.64 18.67 20 21"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mödəniş gecikib 63 gün[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-block rounded-[6px] px-[9px] py-[2px] text-[11px] font-semibold bg-variety-soft text-variety"[39m
+      [36m>[39m
+        [0mİşçi / briqada[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"relative inline-flex cursor-not-allowed *:pointer-events-none"[39m
+        [33mtitle[39m=[32m"Tezliklə"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"flex-none rounded-full border border-warning-border bg-warning-tint px-[9px] py-[2px] text-[10.5px] font-bold text-warning-strong"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mhəftəlik · növbəti 04.12.2026[0m
+        [36m</button>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"sr-only"[39m
+        [36m>[39m
+          [0mTezliklə[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mson hərəkət 25.10.2026[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33mclass[39m=[32m"flex-none text-control font-bold text-info tnum"[39m
+  [36m>[39m
+    [0m465 ₼[0m
+  [36m</span>[39m
+  [36m<button[39m
+    [33maria-label[39m=[32m"Ödə — Həmyəlidən gələnlər"[39m
+    [33mclass[39m=[32m"inline-flex flex-none items-center whitespace-nowrap pointer-coarse:min-h-11 gap-[5px] rounded-lg border border-brand-200 bg-brand-50 px-[11px] py-[6px] text-label font-semibold text-brand-700 hover:bg-brand-100"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-wallet size-3"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"[39m
+      [36m/>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [0mÖdə[0m
+  [36m</button>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ chip src/test/am1KassaPaySchedule.test.tsx:326:42
+    324|     await list.findByText('Həmyəlidən gələnlər');
+    325|     const chip = () =>
+    326|       rowOf(list, 'Həmyəlidən gələnlər').getByRole('button', { name: T…
+       |                                          ^
+    327|     await user.click(chip());
+    328|     expect(await screen.findByText(t('common.errors.forbidden'))).toBe…
+ ❯ src/test/am1KassaPaySchedule.test.tsx:327:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed (10)
+   Start at  20:22:13
+   Duration  37.65s (tests 86%, setup 6%, environment 5%, transform 3%)
+

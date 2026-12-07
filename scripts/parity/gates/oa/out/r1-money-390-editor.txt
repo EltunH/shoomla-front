@@ -1,0 +1,31 @@
+(lock wait 0 s)
+Baxış open: {"finance":"Baxır","finSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":8,"overflow":"0 / dialog 0"}
+Mühasib open: {"finance":"Tam","finSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=true"],"busy":6,"overflow":"0 / dialog 0"}
+Menecer open: {"finance":"Tam","finSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":0,"overflow":"0 / dialog 0"}
+Aqronom open: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":8,"overflow":"0 / dialog 0"}
+Operator open: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+B5 dbl Baxır toasts: ["alert «! Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın. ×» 16,16 358x83 inView=true"]
+B5 writes: []
+B5 state: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+money on: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=true","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+B6 dbl Baxır writes: ["200 PUT /v1/roles/OPERATOR/modules/finance {\"farmId\":\"f1\",\"level\":\"VIEW\",} "]
+B6 state: {"finance":"Baxır","finSwitches":["Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+B7 writes: ["200 PUT /v1/roles/OPERATOR/modules/finance {\"farmId\":\"f1\",\"level\":\"NONE\",} "]
+B7 state: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=true","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+B8 toasts: ["status «✓ Yadda saxlanıldı ×» 16,16 358x48 inView=true","alert «! Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın. ×» 16,74 358x83 inView=true"]
+B8 state: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+dialogs after Escape: 0
+arranged: VIEW money=false
+stored open: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+stored Tam writes: []
+stored Tam toasts: ["alert «! Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın. ×» 16,16 358x83 inView=true"]
+stored Görmür writes: []
+stored Görmür state: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":5,"overflow":"0 / dialog 0"}
+Yeni rol button: 1
+created writes: ["200 PUT /v1/roles/OPERATOR/modules/finance/toggles/SEE_MONEY {\"farmId\":\"f1\",\"on\":false,} ","201 POST /v1/custom-roles {\"clientUuid\":\"c3abbfb1-3cc9-4dbc-b613-3c3cedc60579\",\"name\":\"GateRol\"} "]
+created open: {"finance":"Görmür","finSwitches":["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"],"busy":8,"overflow":"0 / dialog 0"}
+created Baxır toasts: ["status «✓ Yadda saxlanıldı ×» 16,16 358x48 inView=true","alert «! Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın. ×» 16,74 358x83 inView=true"]
+created Baxır writes: []
+overflow: 0
+bad: ["401 POST /v1/auth/refresh"]
+errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

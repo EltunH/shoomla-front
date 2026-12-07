@@ -1,0 +1,61 @@
+
+ RUN  v5.0.5 C:/Users/user/Desktop/Shoomla Front
+
+ ❯ src/test/finance.test.tsx (136 tests | 2 failed) 82212ms
+   × payment mock rules: FIFO and advance, overdraft, date before the debt, spent cash void 41ms
+   × cash operation mock rules: one opening, scope, locks, spent transfer void 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/finance.test.tsx > payment mock rules: FIFO and advance, overdraft, date before the debt, spent cash void
+AssertionError: expected ApiError: The void would take the cash be… { …(5) } to match object { code: 'OVERDRAFT' }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "code": "OVERDRAFT",
++ ApiError {
++   "code": "HARD_CAP_RETRO",
+  }
+
+ ❯ src/test/finance.test.tsx:1196:4
+    1194|   await expect(
+    1195|     financeApi.cancelPayment(collected.id, { farmId: 'f2', reason: 'sə…
+    1196|   ).rejects.toMatchObject({
+       |    ^
+    1197|     code: 'OVERDRAFT',
+    1198|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/test/finance.test.tsx > cash operation mock rules: one opening, scope, locks, spent transfer void
+AssertionError: expected ApiError: The void would take the cash be… { …(5) } to match object { code: 'OVERDRAFT' }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "code": "OVERDRAFT",
++ ApiError {
++   "code": "HARD_CAP_RETRO",
+  }
+
+ ❯ src/test/finance.test.tsx:1386:4
+    1384|   await expect(
+    1385|     financeApi.cancelCashOperation(transfer.id, { farmId: 'f1', reason…
+    1386|   ).rejects.toMatchObject({
+       |    ^
+    1387|     code: 'OVERDRAFT',
+    1388|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  2 failed | 250 passed (252)
+   Start at  21:01:19
+   Duration  93.39s (tests 68%, setup 17%, environment 9%, transform 5%, import 1%)
+

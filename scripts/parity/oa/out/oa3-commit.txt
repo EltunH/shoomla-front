@@ -1,0 +1,160 @@
+warning: in the working copy of 'src/features/agronomy/api/agronomyApi.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/components/AgronomyCard.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/components/RecommendationForm.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/az.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag2AgronomyCards.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag4AgronomyForm.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag5AgronomySaveDone.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/api/agronomyApi.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/components/AgronomyCard.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/agronomy/components/RecommendationForm.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/az.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/shared/i18n/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag2AgronomyCards.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag4AgronomyForm.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/ag5AgronomySaveDone.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/test/oa3AgronomyQuarter.test.tsx', LF will be replaced by CRLF the next time Git touches it
+⋯ Backing up original state…
+✔ Done backing up original state (9496eb4d)!
+⋯ Running tasks for staged files…
+    *.{ts,tsx} — 7 files
+      ⋯ node scripts/lint.mjs --no-error-on-unmatched-pattern
+      ⋯ prettier --write
+    *.test.{ts,tsx} — 4 files
+      ⋯ vitest run --passWithNoTests
+    *.{json,md,css,mjs,js} — 2 files
+      ⋯ prettier --write "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json"
+
+✔ prettier --write "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/az.json" "C:/Users/user/Desktop/Shoomla Front/src/shared/i18n/locales/en.json"
+✔ node scripts/lint.mjs --no-error-on-unmatched-pattern
+✔ prettier --write
+✔ vitest run --passWithNoTests
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+pre-commit: code staged, running npm run verify:fast
+
+> shoomla-front@0.1.0 verify:fast
+> npm run typecheck && npm run lint && npm run toolchain:check && npm run api:check && npm run i18n:check && npm run guards && npm run build && npm run bundle:check
+
+
+> shoomla-front@0.1.0 typecheck
+> node scripts/typecheck.mjs
+
+
+> shoomla-front@0.1.0 lint
+> node scripts/lint.mjs
+
+
+> shoomla-front@0.1.0 toolchain:check
+> node scripts/check-toolchain.mjs
+
+toolchain check ok: 26 expected errors caught by typecheck and lint
+
+> shoomla-front@0.1.0 api:check
+> node scripts/api-gen.mjs --check
+
+api:check: generated files match api/openapi.json
+
+> shoomla-front@0.1.0 i18n:check
+> node scripts/check-i18n.mjs
+
+en: ok (5457 keys, parity with az)
+
+> shoomla-front@0.1.0 guards
+> node scripts/check-inventory.mjs && node scripts/check-coming-soon.mjs && node scripts/check-rtl.mjs
+
+inventory: ok (122 complete inventories)
+coming-soon: ok (3 uses; 1 still in the audit baseline)
+rtl: ok (logical direction utilities only)
+
+> shoomla-front@0.1.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2996 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.53 kB │ gzip:   0.32 kB
+dist/assets/shoomla-isare-C1ctQPqb.svg                       8.32 kB │ gzip:   2.29 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2     10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2      11.23 kB
+dist/assets/shoomla-loqo-CAVWisuQ.svg                       13.14 kB │ gzip:   4.23 kB
+dist/assets/shoomla-loqo-ag-BtX4fKXN.svg                    13.14 kB │ gzip:   4.22 kB
+dist/.vite/manifest.json                                    18.47 kB │ gzip:   2.34 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2       18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2          18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2   25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2          48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2      85.06 kB
+dist/assets/index-CWfhSvum.css                              86.16 kB │ gzip:  16.76 kB
+dist/assets/machinery-BxJD_m5P.js                            0.05 kB │ gzip:   0.07 kB
+dist/assets/MachineFormDialog-CiiYLRns.js                    0.06 kB │ gzip:   0.07 kB
+dist/assets/alerts-LV4MjN2y.js                               0.08 kB │ gzip:   0.09 kB
+dist/assets/AuditPage-CC2pIzdu.js                            0.14 kB │ gzip:   0.14 kB
+dist/assets/FinancePage-Dm5t-GZx.js                          0.15 kB │ gzip:   0.14 kB
+dist/assets/IrrigationPage-Bj87T-rg.js                       0.15 kB │ gzip:   0.14 kB
+dist/assets/FieldWorkPage-C3vErlwZ.js                        0.16 kB │ gzip:   0.15 kB
+dist/assets/MaterialsPage-CE1Vlypl.js                        0.16 kB │ gzip:   0.14 kB
+dist/assets/PlantingsPage-Frn5RxdJ.js                        0.16 kB │ gzip:   0.14 kB
+dist/assets/SetPasswordPage-CEviCXlw.js                      0.19 kB │ gzip:   0.16 kB
+dist/assets/ForgotPasswordPage-D5Op1kja.js                   0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-07bg9CNC.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/rotate-ccw-clock-BozLKDgh.js                     0.29 kB │ gzip:   0.23 kB
+dist/assets/OrchardsPage-C824-o_j.js                         0.33 kB │ gzip:   0.24 kB
+dist/assets/bell-ring-opMPi6GV.js                            0.42 kB │ gzip:   0.30 kB
+dist/assets/clipboard-list--EY7dsWs.js                       0.44 kB │ gzip:   0.27 kB
+dist/assets/useMachineCardMutations-ZPqmmGZX.js              0.59 kB │ gzip:   0.33 kB
+dist/assets/LoginPage-ecwXxZQH.js                            0.73 kB │ gzip:   0.47 kB
+dist/assets/auth-Ct5ScrMB.js                                 0.77 kB │ gzip:   0.44 kB
+dist/assets/alerts-E8ugYhiM.js                               0.78 kB │ gzip:   0.44 kB
+dist/assets/RegistryPage-Dj82eE2M.js                         0.97 kB │ gzip:   0.41 kB
+dist/assets/useInfiniteQuery-ss6PGwpR.js                     1.11 kB │ gzip:   0.46 kB
+dist/assets/wallet-8If-xPvK.js                               1.49 kB │ gzip:   0.69 kB
+dist/assets/ParcelPage-BgYN07uD.js                           1.49 kB │ gzip:   0.71 kB
+dist/assets/MachineDeleteDialog-DG1t72of.js                  1.71 kB │ gzip:   0.90 kB
+dist/assets/waves-horizontal-ClmvsdDd.js                     2.11 kB │ gzip:   0.86 kB
+dist/assets/alertsApi-CNLIdMxB.js                            2.77 kB │ gzip:   1.39 kB
+dist/assets/MachineServiceDialog-bVQPNicn.js                 3.71 kB │ gzip:   1.70 kB
+dist/assets/exports-DUt1n-TA.js                              4.22 kB │ gzip:   1.88 kB
+dist/assets/MachineFormDialog-D325WnfR.js                   10.01 kB │ gzip:   3.64 kB
+dist/assets/audit-CSk7tFab.js                               19.73 kB │ gzip:   7.17 kB
+dist/assets/AlertsView-DNk0qEA3.js                          20.18 kB │ gzip:   6.43 kB
+dist/assets/MachineryView-rKy5QWZl.js                       23.90 kB │ gzip:   6.51 kB
+dist/assets/DashboardPage-Bxe4arkD.js                       24.27 kB │ gzip:   6.97 kB
+dist/assets/App-Ddqpi9hX.js                                 28.67 kB │ gzip:   9.47 kB
+dist/assets/AgronomyPage-BrPYmOOI.js                        31.32 kB │ gzip:   9.53 kB
+dist/assets/FuelTab-DG9yOuX8.js                             46.51 kB │ gzip:  11.05 kB
+dist/assets/irrigation-PZW9dIvL.js                          49.19 kB │ gzip:  12.84 kB
+dist/assets/browser-CQQ3WJJ3.js                             59.97 kB │ gzip:  18.28 kB
+dist/assets/browser-BcxU7SJS.js                             66.27 kB │ gzip:  18.72 kB
+dist/assets/farm-scope-MVSFmycb.js                          68.06 kB │ gzip:  23.88 kB
+dist/assets/jsx-runtime-hWq8j-tV.js                        164.45 kB │ gzip:  50.02 kB
+dist/assets/registry-Clr3r-oM.js                           179.89 kB │ gzip:  48.88 kB
+dist/assets/index-BLsnAnY5.js                              208.73 kB │ gzip:  65.82 kB
+dist/assets/en-Tp4iehzO.js                                 279.61 kB │ gzip:  89.74 kB
+dist/assets/az-3VqoQj4Q.js                                 295.23 kB │ gzip:  94.47 kB
+dist/assets/auth-DTHMi_bM.js                               320.70 kB │ gzip: 104.93 kB
+dist/assets/db-CaEiKq4C.js                                 442.07 kB │ gzip: 170.36 kB
+dist/assets/handlers-D_qB_WkY.js                           622.56 kB │ gzip: 167.41 kB
+dist/assets/finance-DJ--yhq0.js                            996.49 kB │ gzip: 246.65 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 1.28s[39m
+
+> shoomla-front@0.1.0 bundle:check
+> node scripts/check-bundle.mjs
+
+bundle check ok: entry 63.6/125 KB, largest finance-DJ--yhq0.js 239.9/245 KB, app 805.5/805.6 KB, mock 344.5/344.6 KB (gzip)
+[feat/finance-17i 9d2ba9f8] feat(agronomy): OA3 optional kvartal, whole-orchard recommendation
+ 9 files changed, 228 insertions(+), 15 deletions(-)
+ create mode 100644 src/test/oa3AgronomyQuarter.test.tsx

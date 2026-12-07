@@ -1,0 +1,7 @@
+chore(budget): raise app to 802.1 KB and mock to 343.6 KB for AM2
+
+AM2 void cash check before the save (audit M-18) and «Tam qeydə bax» by
+the Maya line's source (audit Y-8): app measured 802 KB, mock 343.5 KB
+(the void-check routes and the day-by-day kassa walk, Z-06).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

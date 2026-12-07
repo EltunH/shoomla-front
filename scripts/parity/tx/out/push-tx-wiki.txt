@@ -1,0 +1,2 @@
+pre-push: docs only, full gate skipped
+Everything up-to-date
