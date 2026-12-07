@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-12-05
+updated: 2026-12-07
 tags: [component, dialog]
 ---
 # Modal
@@ -23,6 +23,7 @@ so on phones it is a near-full-width card, not a separate sheet. Header and foot
 | `width` | see below | `'compact'` | max width |
 | `variant` | `'form' \| 'confirm'` | `'form'` | layout |
 | `children` | `ReactNode` | - | scrolling body |
+| `dirty` / `busy` | `boolean` | `false` | close rule (Q717 a, OB3 `2c1e8a7e`): `dirty` asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?» before Escape / outside click / × / `DialogClose` close; `busy` closes nothing. See [[UI Patterns]] «Dialog close rule»; `dismissible` removed (`0561214f`) |
 
 ## Widths
 

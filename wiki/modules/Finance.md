@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -84,14 +84,14 @@ tags: [module, finance, kassa]
 > **S3 B3 part 1 (2026-11-10): Ziyan from the field (F2-02).** With a kvartal picked, Ziyan «Material» lists that
 > kvartal's field material (`GET /parcels/{id}/field-materials`, AN-87, mock seed on f1k1), takes the loss from it FIFO
 > with its value and names «sahədən (kvartal)» in the row, detail and delete warning. The «qalıqdan çox» text and the
-> 0.004 tolerance follow P:13855 for both sources; the dialog keeps Escape / outside click; journal rows name the
+> 0.004 tolerance follow P:13855 for both sources; the dialog closes on Escape / outside click, a changed one asks first (Q717 a, OB8 `30d65f00`); journal rows name the
 > kvartal «Alma bağı · 1-ci kvartal». Still AN-87: the loss in Materials «Yararsız» and a kvartal view of its field
 > figures. Q77 (kvartal changed after a pick). Inventory `docs/inventory/finance-ziyan-field-material.md`, gate 2
 > rounds + closeout. Next: F2-10 Ziyan CSV through the shared «Hesabat ixracı» drawer.
 
 > **S3 B2 (2026-11-10): Kassa tab rest.** «Verəcəyik — bu gün» lists the pending salary months first (amber row,
 > «Maaş · təsdiq gözləyir», outside the card total, AN-109); «Təsdiqlə» (finance write only) opens the salary modal on
-> that farm and month, which now keeps Escape / outside click (`Modal dismissible`, P:4050). The ÖD chips show the
+> that farm and month, which closes on Escape / outside click when untouched and asks when changed (Q717 a, OB7 `e0ce4836`; was `Modal dismissible`, P:4050). The ÖD chips show the
 > backend sum strip «Cəmi alınan / verilən» (AN-105, `GET /accounts/cashbook/summary`). A targeted receipt's detail
 > shows «Bağlı qeyd», «Qeydin məzmunu», «Qeydin cəmi», «Qeydin CARİ qalığı» (nisyə) and «Növ: Beh» (AN-169). The
 > browser mock seeds four demo `ÖD-` receipts (dev only). Prefill of the salary persons waits for AN-149 (Q63 b).

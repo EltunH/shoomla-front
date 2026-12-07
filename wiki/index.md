@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,7 +10,17 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-07): phase OB — owner answers Q716 .. Q722.** [[Audit]] `tenure` rows read «Mülkiyyət / İcarə»
+**Latest (2026-12-07, evening): group OB built, group gate round 1 running.** One close rule for every dialog (owner
+Q717 a with Q720 a / Q721 a / Q722 a; [[UI Patterns]] «Dialog close rule»): shared OB3 `2c1e8a7e`, callers OB4 ..
+OB9b (`be0df259`, `dde03ecf`, `e36efaac`, `e0ce4836`, `30d65f00`, `71360b95`, `eb6a0029`), legacy props removed
+`0561214f`; full vitest 350 / 5265, e2e 42 / 42 (builder's report). Backend document 2 `docs/backend/DOC2-2026-12.md`
+ready to send (review resolved `a5db0aa3`, BR-179 / BR-180 `ccabad9f`); document 3 Super Admin
+`docs/backend/DOC3-2026-12.md` BR-161 .. BR-178 (`1f854b8a`), screen not built. Owner answers 2026-12-07: Q724 a, the
+rest as Tövsiyəm; the ones that change built code are Phase OC (OC1 .. OC7). NEXT: group OB gate (round 1 running,
+result not seen), push, `main` fast-forward, then Phase OC; documents 2 and 3 go to the backend. Details in [[log]]
+2026-12-07 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-07): phase OB — owner answers Q716 .. Q722.** [[Audit]] `tenure` rows read «Mülkiyyət / İcarə»
 (Q716 b, `a1873acd`); on the real backend the «Əməliyyat» filter offers only words of one backend code and sends that
 code (Q718 b, `09115ce3`), BR-160 asks the backend for an audit code for every app write ([[API Needs]]); shared
 dialogs got one close rule (Q717 a, `2c1e8a7e`): Escape / outside click / × / footer `DialogClose` close a clean form,
@@ -501,7 +511,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 
 ## Design
 - [[Design System]] - tokens (colour, type, radius, shadow), breakpoints, prototype-to-class mapping.
-- [[UI Patterns]] - every UI pattern with prototype values and the app component.
+- [[UI Patterns]] - every UI pattern with prototype values and the app component; «Dialog close rule» (Q717 a).
 - [[Visual Parity]] - owner rule and the measuring method; remaining differences.
 
 ## Modules

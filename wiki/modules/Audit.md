@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [module, audit, audit-jurnali]
 ---
 # Audit log («Audit jurnalı», route `/audit`)
@@ -56,8 +56,8 @@ gate fixes (`705c47ed`): app 749.7 / mock 327.1 KB gzip (repo `progress.md`).
 - **LG4** `977e3a19` (budget `1863a52f`, test `2f1c5f91`, docs `42c9a9b8`): detail «Audit qeydinin təfsilatı» opened
   by «Bax», a row click or Enter: card 880 (one column, 350 wide at 390), the «Qeyd» fields of the row (e.g. Sənəd,
   Qayda; a refusal row gets its Azerbaijani text per `errorCode`, LG4-24) and «Dəyişiklik — təfərrüat» parts (`detailParts`: known field words, the reader's
-  farm id → orchard name, `…Cm` → metres, `amount` → ₼, dates and instants as local text, the rest raw, Q681 a). Only ×
-  closes it; Escape and an outside click keep it open (Q679 a); focus returns to the row's «Bax». Export: «İxrac» opens
+  farm id → orchard name, `…Cm` → metres, `amount` → ₼, dates and instants as local text, the rest raw, Q681 a). ×, Escape
+  and an outside click close it (Q679 b, OA1 `4029eacc`; checked under Q717 a in OB9a `71360b95`); focus returns to the row's «Bax». Export: «İxrac» opens
   the shared drawer on `fin`, type «Audit jurnalı» for journal readers with money (Q131 b), filter = the page's `from` /
   `to` / `q`, no `farmId` (hint «Audit jurnalı — bütün bağlar · N sətir.», Q678 a), CSV `agri-audit-{day}.csv` (BOM,
   CRLF, head «Kim;Modul;Əməliyyat;Dəyişiklik;Nə vaxt»), toast «CSV yükləndi — Excel-də açılır», the journal read again

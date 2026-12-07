@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-07
 tags: [module, plantings, seasons]
 ---
 > **A3-PR V (2026-11-07): loss void (PL-25).** Inventory `docs/inventory/plantings-loss-void.md` (gate 2 rounds +
@@ -38,7 +38,7 @@ tags: [module, plantings, seasons]
 > money whole manat; date errors while typing («Son tarixi seçin.», before start, future); reason only with an amber
 > check, the save grey until the date and a 3-character reason hold; 400 ms lock. «İlk qeydi aç» opens the work entry
 > over Əkmələr with «Tamamla» (`FieldWorkEntryDetail`). The card is the shared Modal `card` variant. A close keeps
-> the block order (the next season takes the closed one's place). Escape / outside click close it (OQ-18 / OQ-24).
+> the block order (the next season takes the closed one's place). Escape / outside click close it (OQ-18 / OQ-24); a typed reason or a changed date asks first (Q717 a, OB9b `eb6a0029`).
 >
 > **A3-PD D5 (2026-11-06, repo `555a875`): drawer date / age / lifespan, geometry, save.** Inventory
 > `docs/inventory/plantings-drawer-save.md` (gate 2 rounds + closeout G-10), from [[Planting Drawer Logic]] §7-§8.

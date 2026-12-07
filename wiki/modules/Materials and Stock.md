@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-05
+updated: 2026-12-07
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -46,7 +46,7 @@ tags: [module, materials, stock]
 > owner Q89 a; a new figure keeps the last difference of the same place and type until its answer lands, gate G-3); no
 > difference → error toast and nothing written, else `POST /tara/counts` (a shortfall also a Ziyan
 > row). The row trash (`DeleteType` in `TaraView.tsx`): «Bütün bağlar» → the «Əvvəl bağ seçin» toast, a type with
-> receipts → error toast (every «!» toast is the prototype's error kind, P:7538), else ««{name}» silinsin?» (380, Escape kept) → `DELETE /tara/types/{id}`. Finance:
+> receipts → error toast (every «!» toast is the prototype's error kind, P:7538), else ««{name}» silinsin?» (380; Escape closes, a typed reason asks first: Q717 a, OB6 `e36efaac`) → `DELETE /tara/types/{id}`. Finance:
 > `VoidExpenseDialog` reads `taraReceiptId` from the void answer and swaps to «Say balansı köhnə qaldı»; «Sayıma keç»
 > (tara writers) navigates to Materiallar with router state `{taraCount}`, which `MaterialsView` turns into the Tara tab
 > and the open count (the toasts of that path run in an effect, gate G-4). `Modal` takes an extra `className` (these cards pad 22 under 960 px). Inventory
@@ -327,7 +327,8 @@ Report `docs/inventory/gates/bg5-materials-tara.md`: round 1 (1 h 47 min, mostly
   amount, price, supplier and date reset (G-9, P:16648).
 - Stocktake: one key per count and reason as typed, so a retry after a written-but-lost answer sends the same key
   (G-10, G-36); import «Yaz» refusals (422 IM-rows, 423 lock) name the line and keep the modal (G-11); stocktake,
-  transfer and bulk price stay open on Escape / outside click, only «İmtina» closes the confirm modals (G-34, G-38).
+  transfer and bulk price close on Escape / outside click / «İmtina» when untouched and ask first when changed (Q717 a,
+  OB6 `e36efaac`; was «stay open», G-34, G-38).
 - Tara: the type form «Vahid» lists piece-like units only, no ha / t / ₼ / cərgə (G-18); places and «harada» follow the prototype order
   (G-23); a new type's opening stock is a «Sayım» receipt in the journal (G-24, BR-86 asks the backend's `kind=COUNT`
   to include OPENING); the deposit field is text and takes «12,5» as 12,50 ₼ (owner question Q612, default b built)

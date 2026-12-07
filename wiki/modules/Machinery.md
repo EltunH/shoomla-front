@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-05
+updated: 2026-12-07
 tags: [module, machinery, texnika, fuel, yanacaq]
 ---
 # Machinery («Texnika», route `/machinery`, with the «Yanacaq» fuel tab)
@@ -93,7 +93,7 @@ The Operator reads machines only through `/machines/options` (Materiallar mirror
 
 ## Decisions settled by the sources (`docs/questions/tx.md` head)
 
-Implement saved without «Növ»: backend 422, the app sends the type shown; forms do not close on Escape / outside click;
+Implement saved without «Növ»: backend 422, the app sends the type shown; forms close on Escape / outside click, a changed one asks first (Q717 a, OB5 `dde03ecf`, was «do not close»);
 read-only roles see no write button; depreciation and fuel value are backend figures (`machine-figures.dto.ts`); machine
 and tank delete need a 3+ reason (Q547 a); no «Baxım yaz» for an implement; fuel goes only to self-propelled machines; a
 count that differs needs a reason (R-12), a negative count is blocked; a return checks the period lock (423 R-52); kənar

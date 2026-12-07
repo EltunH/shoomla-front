@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-07
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
@@ -452,7 +452,8 @@ each with its P:line; the inventory is the detailed spec, this section is the su
 `docs/inventory/gates/land-parcel-wizard.md`.
 
 - [[Drawer]] width `xl` (`min(80vw, 1150px)`), stepper «Yer» → «Cərgələr» → «{Seksiya}» → «Material» (edit: «Xülasə»).
-- Closes on a click outside, X and «Ləğv et»; not on Escape (owner OQ-18, OQ-18 b).
+- Closes on Escape, a click outside, X and «İmtina»; a changed wizard asks first (Q717 a, OB9b `eb6a0029`; was «not on
+  Escape», OQ-18 b; `closeOnEscape` removed `0561214f`).
 - Primary button grey and inert until the step is valid and the backend preview is current (P:16662); stays grey on
   hover (OQ-21 a). 400 ms click lock per click (P:14786), so a double click on «Növbəti» at step 3 does not create.
   LND-02 root cause: the «Növbəti» node was reused as the submit button; fixed with distinct keys.
@@ -599,7 +600,7 @@ Source: `docs/design/LAND_SPEC.md` sections 3.6, 5, 7, `MORNING_QUESTIONS.md` Q1
 | detail Sıxlıq, Yaradan, per-row sort list, row detail V3 | not shown | AN-13, AN-19, L-27, L-28 |
 | owner picker also for Mülkiyyət | hidden for owned land | backend rejects it (L-11) |
 | archive with reason, linked-record count, hard delete of free parcels | archive only, reason disabled | AN-17, L-24 |
-| wizard: closes on outside click, not Escape; invalid button grey on hover; half-filled group blocked; empty spacing refused | prototype: no outside close, dark green hover, group dropped, fallback 2,2 / 3 | OQ-18, OQ-21 a, OQ-22 b, OQ-23 a |
+| wizard: closes on outside click and Escape, a changed one asks (Q717 a, OB9b `eb6a0029`); invalid button grey on hover; half-filled group blocked; empty spacing refused | prototype: no outside close, dark green hover, group dropped, fallback 2,2 / 3 | OQ-18, OQ-21 a, OQ-22 b, OQ-23 a |
 | title «Kvartalı arxivə göndər?» | «Arxivə göndərilsin?» | tenant term case suffix |
 | merged timeline (plantings, losses, work) | land audit rows only | L-26 |
 | «Filtr» sort finder, terminology toggle, «Bağ» and «Mülkiyyət / İcarə» KPI | disabled «Tezliklə» | L-35, L-36, L-31 (Q17) |
@@ -639,7 +640,7 @@ Source: `docs/API_NEEDS.md`, `docs/design/LAND_SPEC.md` section 7.
 ## Tests
 
 - `src/test/land.test.tsx` (32): list, detail, archive, tenure, and the wizard (create walk, preview texts, Escape
-  stays open, fruit kept on a «Bağ» change, half-filled group, number parsing, section tolerance, cleared norm, whole
+  closes the untouched wizard and asks on a changed one since OB9b `eb6a0029`, fruit kept on a «Bağ» change, half-filled group, number parsing, section tolerance, cleared norm, whole
   units, «0» select on focus, «Razıyam» double click).
 - `e2e/land.spec.ts` (desktop + phone, 3 tests): list and detail; the wizard reaches step 4 before it creates (LND-02);
   a double click on «Növbəti» at step 3 creates nothing.

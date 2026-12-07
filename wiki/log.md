@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-04
+updated: 2026-12-07
 tags: [log]
 ---
 # Log
@@ -2139,3 +2139,40 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Old `scripts/parity` groups on branch `archive/parity-2026-12-07`; `out/` gitignored (`a28b6f98`).
 - Verify: pre-push vitest 337 / 5113, e2e 42 / 42; `main` = `ad412055`.
 - NEXT: Super Admin backend prep (DOC2 Part O, owner questions); OB4 .. OB9; owner sends backend document 1.
+
+## [2026-12-07] build | group OB: one close rule for every dialog (Q717 a)
+
+- Owner Q717 a with Q720 a (footer cancel asks too), Q721 a (drawers that keep their draft close at once), Q722 a
+  (prefilled = start values) (`docs/questions/oa.md:46-121`). Rule in [[UI Patterns]] «Dialog close rule».
+- Shared OB3 `2c1e8a7e` (`docs/inventory/drafts/ob3-close-shared.md`): `dirty` / `busy` on Modal / Drawer, `dirty` on
+  ConfirmDialog / CatalogFormModal, `DialogClose`, `useCloseGuard`, ImportModal's own `dirty`; `useChanged`
+  (`src/shared/lib/useChanged.ts`) for `useState` forms.
+- Callers: OB4 registry `be0df259`, OB5 machinery + irrigation `dde03ecf`, OB6 materials + agronomy + farm-scope
+  `e36efaac`, OB7 finance A `e0ce4836`, OB8 finance B `30d65f00`, OB9a field work + exports + audit `71360b95`, OB9b
+  plantings + land `eb6a0029`; legacy `dismissible` / `closeOnEscape` removed `0561214f` (inventories
+  `docs/inventory/drafts/ob4-*.md` .. `ob9b-*.md`; `task_plan.md` Phase OB).
+- Verify: full vitest 350 files / 5265 tests after the removal (`ob9b-plantings-land-legacy.md` Result); e2e 42 / 42
+  as reported by the builder (no output file read by this ingest).
+- Wiki lines corrected (were «Escape / outside click keep it»): [[Audit]] detail, [[Machinery]] forms, [[Materials and
+  Stock]] tara delete / stocktake / transfer / bulk price, [[Orchards and Land]] kvartal wizard, [[Plantings and
+  Seasons]] close season, [[Registry]] party delete / import / role form, [[Finance]] Ziyan dialog / salary modal;
+  components [[Modal]], [[Drawer]], [[ConfirmDialog]], [[ImportModal]]; [[Module Status]].
+- Group gate round 1 pending (running at ingest time; result not seen).
+
+## [2026-12-07] decision | backend documents 2 and 3
+
+- Document 2 `docs/backend/DOC2-2026-12.md` final, ready to send: Super Admin moved out to document 3 (`02db230e`); the
+  backend-developer read `docs/backend/DOC2-review-2026-12-07.md` (29 findings, 5 blocking) resolved in `a5db0aa3`;
+  BR-179 (Q616 b, Gəlir cost of sold = Σ varieties' `costOfSold`) and BR-180 (Q589 a, system role name refused) in
+  `ccabad9f`.
+- Document 3 Super Admin `docs/backend/DOC3-2026-12.md` (BR-161 .. BR-178, `1f854b8a`), owner questions
+  `docs/questions/sa.md` Q723 .. Q727, answers in `ccabad9f`. No Super Admin screen built ([[Module Status]]).
+
+## [2026-12-07] decision | owner answers 2026-12-07
+
+- Owner: «q724-a / qalanlari hamisi tovsiyyene uygun» (`docs/questions/sa.md:174`): Q724 a (a third organisation status
+  TRIAL, `sa.md:44`); every other open question = its Tövsiyəm: Q723 c, Q725 a, Q726 a, Q727 c, Q728 a and the open
+  `MORNING_QUESTIONS.md` ones (Q586 .. Q673) (`ccabad9f`).
+- The answers that change built code → `task_plan.md` Phase OC: OC1 Q604 b salary row days, OC2 Q616 b Gəlir cost of
+  sold, OC3 Q617 b PHI reason box on 422, OC4 Q673 b chart decimals, OC5 Q667 b chart card without money, OC6 Q728 a
+  mock spray rule by `systemKey`, OC7 Q589 a role name 60 / system name refused. All pending.

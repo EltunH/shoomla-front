@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-12-05
+updated: 2026-12-07
 tags: [component, dialog]
 ---
 # ConfirmDialog
@@ -38,8 +38,8 @@ pass); commits `068e5722` (CF1a), `bef8ceea` (CF1b), `9fffd52f` (CF1F).
   deletes, role copy, leave date; lot / shipment reopen). The `width` prop is gone.
 - `tone="dark"` (Button `dark`, `bg-ink`) for the prototype's dark confirm; `description` line in the header;
   `confirmClassName`; `Modal` `classNames` per part. «İmtina» = `common.actions.dismiss`.
-- `dismissible` (Q710 a): a plain confirm closes on Escape / outside click; a confirm with a reason or an input field
-  stays open (`dismissible={false}`; lot / shipment reopen, lake archive only by condition).
+- Close (Q717 a, replaces the Q710 a `dismissible` prop, removed in `0561214f`): every confirm closes on Escape / outside
+  click / «Ləğv et»; one with a typed reason passes `dirty` and asks first ([[UI Patterns]] «Dialog close rule», OB3 `2c1e8a7e`).
 - Focus return (confirm-only, `Modal` `returnFocus`): the opener is the clicked control (one document capture-phase
   click listener, kept until the task ends) or the focused element; a confirm that replaces a detail modal in the same
   update takes the closing modal's opener (cleared after the task; a StrictMode guard). Radix returns focus only to a

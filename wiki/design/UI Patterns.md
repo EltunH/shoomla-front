@@ -1,6 +1,6 @@
 ---
 type: design
-updated: 2026-10-28
+updated: 2026-12-07
 tags: [design, patterns, components, prototype]
 ---
 # UI Patterns
@@ -363,8 +363,8 @@ phone list).
 - Footer `flex justify-end gap-[10px] border-t border-divider px-6 py-[18px] lg:px-12`: optional «Geri» (arrow-left,
   `margin-right:auto`, wizard step > 1), «Ləğv et» (secondary `lg`), save (primary `lg`). Save labels in P: «Yadda
   saxla», «Əməliyyatı qeyd et», «Növbəti» / «Kvartalı yarat», «Əkməni yarat».
-- Prototype: overlay click does not close, no Escape; body scroll locked. The app uses Radix defaults (Escape and
-  overlay click close).
+- Prototype: overlay click does not close, no Escape; body scroll locked. The app follows the owner's close rule
+  (see «Dialog close rule» below, Q717 a).
 
 Source: `C:\Users\user\Desktop\Shoomla Front\src\shared\ui\Drawer.tsx`; `docs\design\PATTERNS.md` section 10;
 prototype CSS P:44-55.
@@ -400,11 +400,40 @@ screen size. Details: [[Modal]].
 | `form` (default) | `text-drawer-title` 17px/700 | yes, 28px `rounded-[7px]`, `X` 17px `text-subtle` | left |
 | `confirm` | `text-modal-title` 16px/700 + icon tile | none | right |
 
-Prototype widths in use: 360-720 in many steps, and 880. Prototype modals ignore backdrop click and Escape; Radix
-closes on both.
+Prototype widths in use: 360-720 in many steps, and 880. Prototype modals ignore backdrop click and Escape; the app
+follows the owner's close rule below (Q717 a).
 
 Source: `C:\Users\user\Desktop\Shoomla Front\src\shared\ui\Modal.tsx`; `docs\design\PATTERNS.md` section 11;
 `docs\design\VISUAL_DIFF.md` «Aligned» (Modals) and «Typography and second pass» (Modals, Archive dialog).
+
+## Dialog close rule (owner Q717 a, 2026-12-07)
+
+One rule for every [[Modal]], [[Drawer]], [[ConfirmDialog]], `CatalogFormModal` and [[ImportModal]] (owner Q717 a with
+Q720 a / Q721 a / Q722 a, repo `docs/questions/oa.md:46-121`). It is the owner's rule, not a prototype element: the
+prototype closes its dialogs only with its own buttons.
+
+- Clean form (nothing changed from the start values): Escape, an outside click, × and the footer «İmtina» / «Ləğv et»
+  close at once.
+- Dirty form: each of those ways opens a small ask «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?» with «Formaya qayıt»
+  (only the ask closes, the input and focus stay) and «Bəli, bağla» (both close). Escape or an outside click on the ask
+  = «Formaya qayıt». en: «You have unsaved changes. Close anyway?» / «Back to the form» / «Yes, close». Ask card 400 wide
+  (350 at 390 px).
+- The footer cancel asks too (Q720 a): wrap it in `<DialogClose asChild>` (`src/shared/ui/DialogClose.ts`), never an own
+  `onClick` close.
+- Prefilled values count as start values (Q722 a): only a change by the user makes the form dirty; a value changed back
+  is clean again.
+- A drawer that keeps its draft on close (the create planting drawer, the purchase drawer) passes no `dirty` and closes
+  at once (Q721 a); the planting drawer's edit mode keeps nothing, so it asks.
+- `busy` (a request runs): nothing closes and no ask opens.
+- Read-only dialogs and plain confirms have no `dirty` and close on every way.
+- API: props `dirty?` on Modal / Drawer / ConfirmDialog / CatalogFormModal, `busy?` on Modal / Drawer; the guard is
+  `useCloseGuard` (`src/shared/ui/useCloseGuard.ts`); a `useState` form computes `dirty` with `useChanged`
+  (`src/shared/lib/useChanged.ts`), a react-hook-form one with `formState.isDirty`. The legacy props `dismissible` and
+  `closeOnEscape` are gone (`0561214f`).
+- Built: shared shells OB3 `2c1e8a7e` (inventory `docs/inventory/drafts/ob3-close-shared.md`); callers OB4 registry
+  `be0df259`, OB5 machinery + irrigation `dde03ecf`, OB6 materials + agronomy + farm-scope `e36efaac`, OB7 finance A
+  `e0ce4836`, OB8 finance B `30d65f00`, OB9a field work + exports + audit `71360b95`, OB9b plantings + land `eb6a0029`
+  (inventories `docs/inventory/drafts/ob4-*.md` .. `ob9b-*.md`). Group gate pending.
 
 ## Confirm-delete dialog
 

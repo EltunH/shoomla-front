@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-12-03
+updated: 2026-12-07
 tags: [component, import, modal]
 ---
 # ImportModal
@@ -26,6 +26,8 @@ import ([[Registry]]), the opening stock import `anb` ([[Materials and Stock]]) 
 - Save through [[useInFlight]]; Escape, an outside click and «Bağla» are blocked while it runs; the modal stays 400 ms
   after the click so the second click of a double click cannot reach the page. Escape and an outside click close it
   otherwise (owner OQ-18 / OQ-24; the prototype keeps it open). Every open starts empty with the switch on (P:17126).
+- Close rule (Q717 a / Q720 a, OB3 `2c1e8a7e`): with text typed, the switch off or a column picked by hand, Escape /
+  outside click / «Bağla» ask «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?» first ([[UI Patterns]] «Dialog close rule»).
 
 ## Import caps (group FX5, 2026-12-02)
 - `src/shared/lib/importCaps.ts` (owner Q654 a, FX5b `a0d20071`, gate FX5 G-4 `24f14398`): `checkImportCaps(body,
