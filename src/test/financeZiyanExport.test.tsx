@@ -72,9 +72,13 @@ test('I-1 .. I-7: «CSV» opens the drawer on the Ziyan journal; «İxrac et» d
       'Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.',
     ),
   ).toBeVisible();
+  // Untouched, Escape closes it (owner Q717 a, OB9a; it kept the drawer before).
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: 'Hesabat ixracı' })).toBeVisible();
-  await user.click(drawer.getByRole('button', { name: 'İxrac et' }));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hesabat ixracı' })).toBeNull());
+  await user.click(csvButton());
+  const again = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
+  await again.findByText(/ · \d+ sətir\./);
+  await user.click(again.getByRole('button', { name: 'İxrac et' }));
   expect(await screen.findByText('CSV yükləndi — Excel-də açılır')).toBeVisible();
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hesabat ixracı' })).toBeNull());
   await waitFor(() => expect(saved.find((item) => item.text)).toBeDefined());

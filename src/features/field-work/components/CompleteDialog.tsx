@@ -25,7 +25,7 @@ import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import {
   useCompletePreviewQuery,
@@ -295,16 +295,25 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     (((taskType?.needsMaterial ?? false) && !isFertSys) ||
       (isIrrigation && (entry.fertigation || isLegacyFert)));
   const seedsDoseBatch = taskType?.group === 'SPRAY_FERT' || entry.fertigation;
-  useEffect(() => {
-    if (isSeeded.current || !needsMaterial || !stock.isSuccess) return;
-    isSeeded.current = true;
-    const pick = !seedsOnOpen
+  const seedBatch =
+    !needsMaterial || !stock.isSuccess || !seedsOnOpen
       ? undefined
       : seedsDoseBatch
         ? spendable.find((batch) => batch.category === 'AGROCHEMICAL')
         : spendable[0];
-    if (pick) materialRows.replace([{ batchId: pick.id, quantity: '' }]);
-  }, [needsMaterial, stock.isSuccess, spendable, materialRows, seedsOnOpen, seedsDoseBatch]);
+  useEffect(() => {
+    if (isSeeded.current || !needsMaterial || !stock.isSuccess) return;
+    isSeeded.current = true;
+    if (seedBatch) materialRows.replace([{ batchId: seedBatch.id, quantity: '' }]);
+  }, [needsMaterial, stock.isSuccess, seedBatch, materialRows]);
+  // The close rule's «changed» (owner Q717 a, Q722 a): every value against its start, the seeded line a start value.
+  // Not `isDirty`: the segment buttons set their value without marking it, and the seed would mark the form.
+  const isChanged =
+    JSON.stringify(useWatch({ control: form.control })) !==
+    JSON.stringify({
+      ...form.formState.defaultValues,
+      materials: seedBatch ? [{ batchId: seedBatch.id, quantity: '' }] : [],
+    });
   const errors = form.formState.errors;
   const harvestError = errors.harvest?.root?.message ?? errors.harvest?.message;
 
@@ -1056,7 +1065,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={isChanged}
+      busy={inFlight.pending}
       width="wide"
       variant="confirm"
       title={t('fieldWork.complete.title')}
@@ -1068,9 +1079,11 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.close')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="work-complete"

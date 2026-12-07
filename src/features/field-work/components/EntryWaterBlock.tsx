@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Waves } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
@@ -22,6 +22,8 @@ type EntryWaterBlockProps = {
   lookups: FieldWorkLookups;
   /** Field-work writers write or correct the fact (Q30); everyone else reads it. */
   canWrite: boolean;
+  /** The open form changed from the fact it started from: the detail asks before it closes (owner Q717 a). */
+  onDirtyChange: (dirty: boolean) => void;
 };
 
 // Prototype controls: 44px, 0 12px padding, 9px radius, 13.5px (P:4502-4506).
@@ -33,7 +35,7 @@ const errorText = 'text-label text-danger-strong';
  * / partial one, and the inline form that writes it or corrects it with a reason (`PUT …/water`, the Sahib's and the
  * Menecer's, owner Q30 b). Hours only, no m³ (Q26); the lake named by id from the orchard's lakes, archived ones too.
  */
-export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockProps) {
+export function EntryWaterBlock({ entry, lookups, canWrite, onDirtyChange }: EntryWaterBlockProps) {
   const { t } = useTranslation();
   // The entry's own orchard names its land level, also under «Bütün bağlar» (owner Q128).
   const term = termVars(useTerm(entry.farmId));
@@ -53,6 +55,8 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
   const errors = form.formState.errors;
   // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
+  const isChanged = isOpen && form.formState.isDirty;
+  useEffect(() => onDirtyChange(isChanged), [isChanged, onDirtyChange]);
   if (!water && !needsWater) return null;
 
   const isCorrection = water !== null;
@@ -202,7 +206,7 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
             aria-label={t('fieldWork.water.lake')}
             aria-invalid={Boolean(lakeError)}
             value={lakeChoice.isReady ? lakeChoice.resolve(pickedLakeId) : ''}
-            onChange={(event) => form.setValue('lakeId', event.target.value)}
+            onChange={(event) => form.setValue('lakeId', event.target.value, { shouldDirty: true })}
             disabled={!lakeChoice.isReady}
             className={control}
           >

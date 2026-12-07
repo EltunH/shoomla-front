@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCancelMutation } from '../api/useFieldWorkMutations';
 import { crewTextOf } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -108,7 +108,9 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       width="narrow"
       grows
       variant="confirm"
@@ -120,9 +122,11 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
       }
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('fieldWork.cancel.back')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('fieldWork.cancel.back')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="work-cancel"

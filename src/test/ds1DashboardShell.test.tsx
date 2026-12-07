@@ -102,7 +102,7 @@ describe('DS1 page head and roles', () => {
 });
 
 describe('DS1 «İxrac» drawer', () => {
-  test('B1-5, B1-7: «İxrac» opens «Hesabat ixracı» on fin with the farm hint; Escape keeps it, «Ləğv et» closes (DS1-5, DS1-8, DS1-10)', async () => {
+  test('B1-5, B1-7: «İxrac» opens «Hesabat ixracı» on fin with the farm hint; Escape closes it untouched (owner Q717 a, OB9a), «Ləğv et» closes (DS1-5, DS1-8, DS1-10)', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'İxrac' }));
     const drawer = await screen.findByRole('dialog', { name: 'Hesabat ixracı' });
@@ -116,8 +116,10 @@ describe('DS1 «İxrac» drawer', () => {
       ),
     ).toBeInTheDocument();
     fireEvent.keyDown(drawer, { key: 'Escape' });
-    expect(screen.getByRole('dialog', { name: 'Hesabat ixracı' })).toBeInTheDocument();
-    fireEvent.click(within(drawer).getByRole('button', { name: t('exports.cancel') }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: 'İxrac' }));
+    const again = await screen.findByRole('dialog', { name: 'Hesabat ixracı' });
+    fireEvent.click(within(again).getByRole('button', { name: t('exports.cancel') }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 

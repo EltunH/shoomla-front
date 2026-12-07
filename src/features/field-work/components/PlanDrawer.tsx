@@ -35,6 +35,7 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
+  DialogClose,
   Drawer,
   Field,
   FormSearchSelect,
@@ -770,15 +771,21 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // Another orchard resets the form to its defaults (Q396 a), so the pick itself counts; the day-over reason lives
+      // outside the form values.
+      dirty={form.formState.isDirty || farmId !== entryFarmId || dayOverReason.trim() !== ''}
+      busy={inFlight.pending}
       width="xl"
       title={t('fieldWork.plan.title')}
       description={t('fieldWork.plan.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button id={saveId} type="submit" form="work-plan" size="lg" loading={inFlight.pending}>
             {t('common.actions.save')}
           </Button>

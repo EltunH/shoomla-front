@@ -1,5 +1,5 @@
 import { RotateCcw, ShieldAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -15,6 +15,8 @@ type EntryPhiBlockProps = {
   entry: WorkEntry;
   /** «Partiya həll edildi» / «Geri al»: Sahib and Menecer (owner Q37 b); the backend checks again. */
   canResolve: boolean;
+  /** A resolve reason typed in the open form: the detail asks before it closes (owner Q717 a). */
+  onDirtyChange: (dirty: boolean) => void;
 };
 
 const actionButton = 'min-h-11 rounded-control px-[14px] text-compact';
@@ -24,7 +26,7 @@ const actionButton = 'min-h-11 rounded-control px-[14px] text-compact';
  * several flagged it), and for the Sahib the lot resolution (reason ≥ 5, `POST …/phi-resolution`) or its undo
  * (`POST …/phi-reopen`) (AN-73). A resolved lot stops the sales warning (out of this module).
  */
-export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
+export function EntryPhiBlock({ entry, canResolve, onDirtyChange }: EntryPhiBlockProps) {
   const { t } = useTranslation();
   const resolution = usePhiResolutionMutation(entry.farmId);
   const [isAsking, setAsking] = useState(false);
@@ -83,6 +85,8 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
     }
     return send({ reason: reason.trim() });
   };
+  const isChanged = isAsking && reason.trim() !== '';
+  useEffect(() => onDirtyChange(isChanged), [isChanged, onDirtyChange]);
 
   if (!phi) return null;
 

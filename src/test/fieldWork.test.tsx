@@ -799,6 +799,8 @@ test('Q27 b: a role without money sees the driver pay amount but no rate (owner 
       }),
     ).toBeInTheDocument();
     await user.click(within(drawer).getByRole('button', { name: t('common.actions.cancel') }));
+    // A machine was picked: «Ləğv et» asks first (owner Q717 a, Q720 a; OB9a).
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
 
     // Sİ-007: the seeded hourly pay, the amount without the rate.
     await user.click(
@@ -1145,6 +1147,8 @@ test('a harvest of a variety marked «yığım bitdi» needs a reason; the windo
   expect(within(dialog).queryByText(/yığım pəncərəsindən kənardır/)).not.toBeInTheDocument();
   expect(within(dialog).queryByLabelText(t('fieldWork.season.doneReason'))).not.toBeInTheDocument();
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.close') }));
+  // The typed kg: «Bağla» asks first (owner Q717 a, Q720 a; OB9a).
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
 
   await user.click(
     within(rowOf('Sİ-024')).getByRole('button', { name: t('fieldWork.journal.complete') }),

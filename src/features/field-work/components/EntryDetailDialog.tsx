@@ -1,14 +1,14 @@
 import { Check, Droplets, Leaf, ShieldAlert, Split, Tractor, TrendingDown } from 'lucide-react';
 import { useIsMutating } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { factText } from '../fact';
 import { PiecePayBlock } from './PiecePayBlock';
 import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { Badge, Button, Modal } from '@/shared/ui';
+import { Badge, Button, DialogClose, Modal } from '@/shared/ui';
 import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { useMachineName } from '../hooks/useMachineName';
@@ -48,6 +48,9 @@ export function EntryDetailDialog({
         (mutation.state.variables as { entry?: { id: string } } | undefined)?.entry?.id ===
         entry.id,
     }) > 0;
+  // The inline water and PHI forms say when they hold an unsaved change (owner Q717 a).
+  const [isPhiDirty, setPhiDirty] = useState(false);
+  const [isWaterDirty, setWaterDirty] = useState(false);
   const unit = { text: lookups.taskUnit(entry), label: lookups.taskUnitLabel(entry) };
   // The material names the line keeps (BR-22 extra), else the catalogue's (BW8g1 G1-15).
   const materialName = useMaterialName(entry.farmId, [
@@ -125,7 +128,9 @@ export function EntryDetailDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !isWriting && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      dirty={isPhiDirty || isWaterDirty}
+      busy={isWriting}
       width="detail"
       // Always five or more children: 880 from 960px up (P:4501, map Field Work Detail Logic.md card row).
       grows
@@ -143,9 +148,11 @@ export function EntryDetailDialog({
       description={place}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={isWriting}>
-            {t('common.actions.close')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={isWriting}>
+              {t('common.actions.close')}
+            </Button>
+          </DialogClose>
           {isPending && onComplete && (
             <Button size="lg" onClick={() => onComplete(entry)}>
               <Check aria-hidden className="size-[15px]" />
@@ -251,7 +258,7 @@ export function EntryDetailDialog({
         </div>
       </div>
 
-      <EntryPhiBlock entry={entry} canResolve={canResolvePhi} />
+      <EntryPhiBlock entry={entry} canResolve={canResolvePhi} onDirtyChange={setPhiDirty} />
       {/* Re-entry reason stored at completion (AN-74): its own flag, not PHI, so no resolve (Q33). */}
       {entry.reEntry && (
         <p className="mt-3 flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px] text-compact leading-normal text-warning-strong">
@@ -274,7 +281,12 @@ export function EntryDetailDialog({
             : t('fieldWork.agronomy.detailNoRecommendation', { reason: entry.agronomy.reason })}
         </p>
       )}
-      <EntryWaterBlock entry={entry} lookups={lookups} canWrite={canWriteWater} />
+      <EntryWaterBlock
+        entry={entry}
+        lookups={lookups}
+        canWrite={canWriteWater}
+        onDirtyChange={setWaterDirty}
+      />
       {entry.machineId !== null && <MachineBox entry={entry} lookups={lookups} />}
       {entry.materials.length > 0 && (
         <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">

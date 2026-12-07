@@ -6,8 +6,9 @@ import { useAccess, useTerm } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { formatNumber } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, Field, Select, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Drawer, Field, Select, toast } from '@/shared/ui';
 import {
   BUILT_EXPORTS,
   EXPORT_TYPES,
@@ -44,8 +45,8 @@ const capOf = (details: unknown) =>
 
 /**
  * «Hesabat ixracı» (P:5732-5737, P:14226-14284, map `Field Work Journal Logic.md` §7): pick a report type, read how many
- * rows the file will have, download the CSV the backend builds (AN-115). Escape keeps it (live). Types whose export is
- * not built yet name their need.
+ * rows the file will have, download the CSV the backend builds (AN-115). It closes on Escape like every dialog (owner
+ * Q717 a). Types whose export is not built yet name their need.
  */
 export function ExportDrawer({
   initialType,
@@ -81,6 +82,7 @@ export function ExportDrawer({
     gcTime: 0,
   });
   const inFlight = useInFlight();
+  const isTypeChanged = useChanged(type);
   const hintOf = {
     type: t(`exports.types.${type}`, { term }),
     scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
@@ -105,16 +107,20 @@ export function ExportDrawer({
   return (
     <Drawer
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // Another report type picked is the drawer's one change (owner Q717 a).
+      dirty={isTypeChanged}
+      busy={inFlight.pending}
       title={t('exports.title')}
       description={t('exports.subtitle')}
       width="md"
-      closeOnEscape={false}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
-            {t('exports.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('exports.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             size="lg"
             onClick={() => inFlight.run(download)}

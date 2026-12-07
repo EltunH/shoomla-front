@@ -334,6 +334,8 @@ describe('LG4 export', () => {
     expect(params.has('q')).toBe(false);
     expect(Number(HINT.exec(hint.textContent)![1])).toBe(await totalOf(SAHIB, params));
     await user.click(drawer.getByRole('button', { name: t('exports.cancel') }));
+    // Another type was picked: «Ləğv et» asks first (owner Q717 a, Q720 a; OB9a).
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     const reads = recordRequests('GET', /\/v1\/audit$/);
     fireEvent.change(screen.getByLabelText(t('audit.from')), { target: { value: '2020-01-01' } });

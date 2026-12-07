@@ -289,7 +289,9 @@ test('FW-08 G-6, G-9, G-10: the note survives a date change, the last date reope
   expect(dayInput(dialog)).toHaveValue(todayIso());
   fireEvent.change(dayInput(dialog), { target: { value: yesterday() } });
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.cancel') }));
-  await user.click(screen.getByRole('button', { name: t('fieldWork.attendance.write') }));
+  // The typed note: «Ləğv et» asks first (owner Q717 a, Q720 a; OB9a).
+  await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.attendance.write') }));
   const again = await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') });
   expect(dayInput(again)).toHaveValue(yesterday());
 });

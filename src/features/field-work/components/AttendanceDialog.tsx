@@ -10,7 +10,7 @@ import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, Select, toast } from '@/shared/ui';
 import {
   useApproveAttendanceMutation,
   useSaveAttendanceMutation,
@@ -256,7 +256,10 @@ export function AttendanceDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !isBusy && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      // The day picked is kept by the page (`onDayChange`): only the ticks, rows and note are lost (owner Q717 a).
+      dirty={isDirty}
+      busy={isBusy}
       // A content-rich card: 880px from 960px up, like the prototype's :has(> *:nth-child(5)) rule.
       width="wide"
       title={t('fieldWork.attendance.dialogTitle')}
@@ -278,16 +281,17 @@ export function AttendanceDialog({
               heads: String(crewHeads),
             })}
           </span>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={onClose}
-            disabled={isBusy}
-            // «Ləğv et» 10px 15px, 13px / 600 (P:1279).
-            className="self-center px-[15px] text-[13px] leading-4 font-semibold"
-          >
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button
+              variant="secondary"
+              size="lg"
+              disabled={isBusy}
+              // «Ləğv et» 10px 15px, 13px / 600 (P:1279).
+              className="self-center px-[15px] text-[13px] leading-4 font-semibold"
+            >
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           <Button
             type="submit"
             form="attendance-day"
