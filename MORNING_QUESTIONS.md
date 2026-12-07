@@ -3357,7 +3357,7 @@ yeni). Qurulmuş kodu dəyişənlər `task_plan.md` Phase OA-da: OA7 .. OA13.
   («(armud)» əlavəsi, QS-005 a), Q493 b (BR-31 / BR-33 / BR-34 yenidən tələb), backend dəyişir.
 - Tövsiyəm: a (heç bir funksiya itmir; §48 bu üç mövzunu sizin açıq qərarınızla bağlayıb; b üç kataloqun verilənlər
   modelini dəyişir) [Ehtimal]. Default: a. Built: a.
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Backend `main` (`cdf4568`) yoxlamasının yeddi qərarı — 2026-11-30
 
@@ -3388,7 +3388,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (yalnız düzgün fakt yazılır; b və c ya səhv məlumat, ya rədd verir) [Ehtimal]. Default: a. Built: hələ
   yox (FX2 bununla qurulacaq).
 - Built: a (FX2, 2026-11-30)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q588 - Sahibin yaratdığı rolu istifadəçiyə verəndə hansı əsas rol göndərilir (FX2)
 
@@ -3406,7 +3406,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   `src/features/registry/api/usersApi.ts` `CUSTOM_ROLE_BASE`, mock `src/mocks/handlers/users.ts`).
 - Built: a (FX3a, 2026-11-30; «Yeni rol» də `baseRole: VIEWER` göndərir, `src/features/registry/api/rolesApi.ts`
   `CUSTOM_ROLE_BASE`; ekran başlanğıcı izah etmir, ona görə mətn əlavə olunmayıb)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## FX3a rol redaktoru — 2026-11-30
 
@@ -3423,7 +3423,9 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   sistem adı ilə rol yaranır; c) yalnız uzunluq 60-a endirilir, sistem adı backend kimi buraxılır.
 - Tövsiyəm: a («frontend məntiqi əvvəl»: prototip iki eyni adlı rola yol vermir; 60 simvol rol adı üçün kifayətdir)
   [Ehtimal]. Default: a. Built: hələ yox (FX3a formanı dəyişmədi).
-- Cavab:
+- Built (yoxlama 2026-12-07): hələ yox, `src/features/registry/components/NewRoleDialog.tsx:9` `NAME_MAX = 120`, sistem
+  rolunun adı yoxlanmır; a pending, Phase OC (task_plan.md) OC7; backend hissəsi BR-180.
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Suvarma & Göllər məntiq xəritəsi — 2026-11-30
 
@@ -3441,7 +3443,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Built: defaults, IR1 part (IR1, 2026-12-01)
 - Built: defaults, IR2 part (IR2, 2026-12-01)
 - Built: defaults, IR3 part (IR3, 2026-12-01; IQ-8 interim: DELETE then the archive choice from the 422 counts)
-- Cavab:
+- Cavab: default-lar (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Materiallar — anbar ilkin qalığı importu (BW8h3) — 2026-12-01
 
@@ -3459,7 +3461,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: c (kataloq yazılışı backend-in qərarıdır; frontda onun ad açarını təkrarlamaq iki yerdə fərqli nəticə riski
   yaradır) [Ehtimal]. Default: c.
 - Built: c with its interim a (BW8h3, 2026-12-01; the request is filed as BR-82, `docs/backend/REQUESTS-2026-12.md`)
-- Cavab:
+- Cavab: c (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Materiallar — tara növləri (BW8h4) — 2026-12-01
 
@@ -3475,7 +3477,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (prototipin qaydası qalır, yeni növdə nəticə eynidir; redaktədə 0 yazmaq səhv yazıdır və köhnə dəyəri
   pozmur) [Ehtimal]. Default: a.
 - Built: a (BW8h4, 2026-12-01)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Materiallar — tara qəbzləri backend-də (BW8h6) — 2026-12-01
 
@@ -3494,7 +3496,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   heç kim ödəyə bilməz [Ehtimal]. Default: a.
 - Built: a (BW8h6, 2026-12-01; mock nisyəni təchizatçısız da yazır)
 - BX4 (2026-12-02): backend sənədi bu sualı eyni üç seçimlə OD-e-1 kimi verir (`docs/backend/FINAL-2026-12.md:84`).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Maliyyə — kassa backend-də (BW8j1) — 2026-12-01
 
@@ -3511,7 +3513,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Built: a (BW8j1, 2026-12-01)
 - Built: b (fix after BW8j1, 2026-12-01) — `debt: true` yalnız «Borc münasibəti» açıq olanda gedir; açar söndürülübsə
   açar sorğuda yoxdur (real backend köçürməni bu gün qəbul edir), mock-da borc yazılmır (Q554 yenidən qərar b).
-- Cavab:
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q595 - Arxivlənmiş bağda kassa sayımının × ləğvi
 
@@ -3523,7 +3525,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (sayım arxivdə yazılmırsa, onun ləğvi də yazı deyil; arxivdə köhnə sayım səhvi nadirdir) [Təxmin edirəm].
   Default: a.
 - Built: a (BW8j1, 2026-12-01)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Maliyyə — Alacaq / Verəcək backend-də (BW8j2) — 2026-12-01
 
@@ -3543,7 +3545,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Built: b (fix after BW8j2, 2026-12-01) — «Verəcəyik — bu gün» tərəflərin (təchizatçı, torpaq sahibi) bu gün və ya
   gecikmiş borclarını `GET /v1/balances/today` oxumasından göstərir (`pending`, BR-62); real backend 404 / 422 verəndə
   tərəf sətri yoxdur, kartın cəmi «—» (xülasə BR-62), maaş və briqada sətirləri qalır.
-- Cavab:
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q597 - «Bu gün»də ümumi qrafikli briqadaların «Ödə»si
 
@@ -3553,7 +3555,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - a) indiki kimi: ödəniş «Verəcək — kənar» siyahısından kateqoriya üzrə; b) sətirdəki «Ödə» Verəcək bölməsini açır.
 - Tövsiyəm: a (yanlış kateqoriyaya ödəniş riski yoxdur) [Təxmin edirəm]. Default: a.
 - Built: a (BW8j2, 2026-12-01)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Maliyyə — qeyd siyahıları backend-də (BW8j3) — 2026-12-01
 
@@ -3568,7 +3570,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   göndərmək: real backend-də işləyir, amma sonradan bağlanmış nisyə qeydləri «Ödənilib» altında görünmür.
 - Tövsiyəm: a (çip prototip mənasını saxlayır, «frontend məntiqi əvvəl») [Ehtimal]. Default: a.
 - Built: a (BW8j3, 2026-12-01)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q599 - Sistemin özü yazdığı kateqoriyalar seçicilərdə
 
@@ -3578,7 +3580,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - a) seçicidə və süzgəcdə göstərməmək (BW8j3 kimi; qeyd sətirlərində adları id ilə qalır); b) göstərmək.
 - Tövsiyəm: a (əl ilə «Aylıq maaş» məsrəfi maaş hesabını ikiləşdirər) [Təxmin edirəm]. Default: a.
 - Built: a (BW8j3, 2026-12-01)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## Maliyyə — qeyd yazıları backend-də (BW8j4) — 2026-12-01
 
@@ -3596,7 +3598,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Built: a (fix after BW8j4, 2026-12-01): səbəb sahəsi tarix müqayisəsindən (satış günü ≤ ödəniş tarixi < bu gün,
   BE `sale.service.ts:319`) önbaxışsız da görünür, günlər önbaxışdan, yoxdursa «—»; backend-in `dueLateReason` 422-si
   sahənin altında yazılır. PHI yalnız önbaxışla qalır (partiya və təhlükəsiz gün backend rəqəmidir), 422-si bildirişlə.
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BW8j5 maya — 2026-12-01
 
@@ -3610,7 +3612,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   sort cədvəli bir cədvəldə mövsüm sütunu ilə; c) hər ikisi çıxsın, ümumi baxış (BR-64) gələnə qədər «—».
 - Tövsiyəm: a (backend mövsüm üzrə oxuyur; seçim olmadan istifadəçi başqa mövsümün xərcini görə bilmir) [Ehtimal].
   Default: a. Built: a (BW8j5, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BW8j6 göndərmələr və lotlar — 2026-12-01
 
@@ -3626,7 +3628,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   (yeni BR); c) b, amma seçimdən sonra proqram «Reyestrdə əlavə et» təklif edir.
 - Tövsiyəm: a (backend-in qaydasıdır, alınan mal bağın kataloqunda olmalıdır; seçim bir kliklə Reyestrdə əlavə olunur)
   [Ehtimal]. Default: a. Built: a (BW8j6, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BW8j7 maaşlar — 2026-12-01
 
@@ -3642,7 +3644,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   (yeni BR), proqram onları göstərsin.
 - Tövsiyəm: a (rəqəm frontend-də hesablanmır, hüquq backend-in qaydasıdır; sayları görmək lazımdırsa c) [Ehtimal].
   Default: a. Built: a (BW8j7, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q604 - Maaş pəncərəsində işçinin gəldiyi günlər
 
@@ -3653,7 +3655,8 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - a) göstərilməsin (indiki kimi); b) sətrin alt yazısında «{n} gün gəlib · {m} iş günü» kimi göstərilsin.
 - Tövsiyəm: b (məbləği dəyişəndə səbəb üçün faydalı faktdır, rəqəm backend-indir) [Təxmin edirəm]. Default: a.
   Built: a (BW8j7, 2026-12-01).
-- Cavab:
+- Built: a; b pending, Phase OC (task_plan.md)
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BW8j8 Ziyan — 2026-12-01
 
@@ -3669,7 +3672,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   b) prototip kimi anbar və sahə sətrində də «×» (yalnız jurnaldan çıxır, stok qayıtmır) — backend-ə yeni BR lazımdır.
 - Tövsiyəm: a (b jurnalla anbarı bir-birindən ayırar: stok azalıb, amma itki yazılmayıb görünərdi) [Ehtimal]. Default: a.
   Built: a (BW8j8, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BW8j9 İxrac — 2026-12-01
 
@@ -3684,7 +3687,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   (kvartal) say heç oxunmur, həmişə «—».
 - Tövsiyəm: a (qayda ilə uyğundur; real backend-də də fayl bloklanmır) [Ehtimal]. Default: a.
   Built: a (BW8j9, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BG4 closeout (gate G-36) — 2026-12-01
 
@@ -3706,7 +3709,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   (prototipin özü kimi).
 - Tövsiyəm: a (prototipə ən yaxın, müqaviləni pozmur; c yalnız hədəfli sətirlər üçün fərq yaradırsa) [Ehtimal].
   Default: a. Built: a (BG4 closeout, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q608 - Aqronom kvartalda icarə haqqını, payı və illik məbləği görsünmü
 
@@ -3718,7 +3721,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - a) indiki kimi: pul sahələri gizlidir, yalnız müddət görünür (backend-in hüquq qaydası);
   b) prototip kimi: Aqronom da görür; backend-ə istək (BR) - bu sahələr kvartal oxuyan hər rola getsin.
 - Tövsiyəm: a (Aqronom başqa yerdə də pul görmür; backend artıq belə qurub) [Ehtimal]. Default: a. Built: a (FX2).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q609 - «Bütün bağlar»da eyni adlı günəmuzd kateqoriyaları necə ayırd edilsin
 
@@ -3731,7 +3734,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   (rəqəmlər bağlar üzrə cəmlənir - backend-dən cəm lazımdır).
 - Tövsiyəm: a (heyət tabı da bağ adını göstərir; Q313 a-nın bağ-bağ sətirlərini saxlayır, yeni backend sahəsi istəmir)
   [Subyektiv]. Default: a. Built: a (BG1b G-12, 2026-12-01).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q610 - Tərəf importunda faylda təkrar ad: XƏTA, yoxsa DƏYİŞİKSİZ
 
@@ -3744,7 +3747,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   əlavə olunur; b) backend kimi: DƏYİŞİKSİZ «faylda təkrar», qalan sətirlər yazılır.
 - Tövsiyəm: a (OA13-ün bərpa etdiyi qaydalarla eyni növdür; faylda təkrar ad adətən xətadır və sahibi faylı düzəldir)
   [Ehtimal]. Default: a. Built: a (BG1b G-50, 2026-12-01; müştəri «Növ» yoxlaması da prototipin sözləri ilə, P:9491).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q611 - Maliyyə «Baxır» olan, amma «Pul məbləğlərini görür» bağlı rol Maliyyə tablarında pulu görsünmü
 
@@ -3783,7 +3786,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - a) rəqəm sahəsi qalır (prototip kimi); b) mətn sahəsi, «,» və «.» onluq ayırıcı kimi qəbul olunur.
 - Tövsiyəm: b (12,5 → 125 səhvi məbləği 10 dəfə artırır, istifadəçi görməyə bilər) [Ehtimal]. Default: b. Built: b
   (BG5 F5, 2026-12-02: mətn sahəsi, «12,5» → 12,50 ₼; rəqəm olmayan mətn sahənin altında xəta verir, heç nə göndərilmir).
-- Cavab:
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q613 - Anbar axtarışı heç nə tapmayanda (Q398 b ilə)
 
@@ -3795,7 +3798,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   siyahılarındakı kimi); c) qrup başlıqları boş, saysız qalır.
 - Tövsiyəm: b (boş ekran xəta kimi görünür; mətn heç bir rəqəm hesablamır) [Subyektiv]. Default: b. Built: b (BG5 F5,
   2026-12-02, `materials.stock.noMatch`).
-- Cavab:
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BG6 maliyyə gate-i, round 1 — 2026-12-02
 
@@ -3810,7 +3813,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: b (xatırlatmasız satış bu gün real backend-də yazılır, xatırlatmalı satış BR-67-ni gözləyir; Q594 b kimi)
   [Ehtimal]. Default: b. Built: b (BG6 fix round 1, 2026-12-02): sahəyə toxunulmayıbsa açar getmir; mock açarsız satışda
   30 günü özü götürür (load card əvvəlki kimi).
-- Cavab:
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q615 - Menecer Sərmayədə alışın × ləğvini görsünmü
 
@@ -3822,7 +3825,7 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   b) Maliyyədə yazma hüququ olmayan rol üçün alışın × gizlənsin (ləğv yalnız Materiallardan).
 - Tövsiyəm: a (eyni alışı Materiallarda onsuz da ləğv edə bilir; iki yerdə fərqli qayda çaşdırar) [Subyektiv].
   Default: a. Built: a (indiki kimi, dəyişiklik yoxdur).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q616 - «Satış xülasəsi»ndə eyni 3,2 t üçün iki maya
 
@@ -3841,7 +3844,8 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: b (eyni ekranda eyni satış üçün iki maya istifadəçini çaşdırır; sort mayası daha dəqiqdir) [Ehtimal].
   Default: a (indiki kimi: başlıqda Q54 a / Q71 a üzrə bağ × meyvə orta mayası; prototipin bütün sortlar qarışığı
   deyil). Built: a (dəyişiklik yoxdur).
-- Cavab:
+- Built: a; b pending, Phase OC (task_plan.md)
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q617 - Önbaxış olmadan PHI partiyalı sortun satışı: 422 `phiReason` gələndə nə görünsün
 
@@ -3858,7 +3862,8 @@ harvests` ilə (`api/openapi.json:43390-43394`). Sizin Q600 a bu halı açıq h�
   mətn), istifadəçi səbəbi yazıb `phiReason` ilə yenidən göndərsin (Q600 a-nın `dueLateReason` üçün etdiyi kimi).
 - Tövsiyəm: b (frontend məntiqi əvvəl: backend-in öz imtinası istifadəçiyə nə yazmalı olduğunu deyir; indi istifadəçi
   satışı yaza bilmir) [Ehtimal]. Default: a. Built: a (Q600 a, dəyişiklik yoxdur).
-- Cavab:
+- Built: a; b pending, Phase OC (task_plan.md)
+- Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## AU5 ümumi axtarış — 2026-12-02
 
@@ -3873,7 +3878,7 @@ harvests` ilə (`api/openapi.json:43390-43394`). Sizin Q600 a bu halı açıq h�
   c) qırmızı bildiriş (toast) «Xəta baş verdi».
 - Tövsiyəm: a (yazı əməliyyatı deyil, bildiriş artıqdır; amma səssiz qalmaq «nəticə yoxdur» kimi oxunur) [Subyektiv].
   Default: a. Built: a (`src/features/search/components/GlobalSearch.tsx`, test B-14).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q619 - Material nəticəsi «Bütün bağlar»da və klikdə Anbarın filtrləri
 
@@ -3887,7 +3892,7 @@ harvests` ilə (`api/openapi.json:43390-43394`). Sizin Q600 a bu halı açıq h�
   b) prototip kimi bağlar üzrə birləşmiş nəticə; klik yalnız vəziyyət filtrini qoyur.
 - Tövsiyəm: a (klik həmişə tapılan sətri göstərir; birləşmiş nəticənin açacağı tək sətir yoxdur) [Ehtimal].
   Default: a. Built: a (`src/mocks/handlers/materials.ts` `materialSearchRows`, `openStockRow`).
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## BX4 backend sənədinin sahib qərarları — 2026-12-02
 
@@ -4077,7 +4082,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   2026-11-30 qaydası: sağlam frontend funksiyası qalır, backend-ə tələb yazılır.
 - a) indi, hər istifadəçinin öz siyahısı (backend tələbi); b) indi, təşkilat üçün bir siyahı (prototip); c) sonra.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a, BR-90)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q633 - Suvarma siqnalları üçün kateqoriya çipi
 
@@ -4085,7 +4090,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   (P:14774; canlı qa-aqronom). Backend kateqoriyası `IRRIGATION` (`api/openapi.json:31737`).
 - a) «Göllər» yerinə «Suvarma · N»; b) prototip kimi.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q634 - «Aqronom» çipi və onun iki siqnalı
 
@@ -4093,7 +4098,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   kod, kateqoriya və marşrut yoxdur.
 - a) Aqronomluq modulu ilə birlikdə; b) indi backend tələbi + mock data; c) çip indi 0 ilə.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q635 - Norma-altı dövrü: kim dəyişir və «Bütün bağlar»da hansı dövr
 
@@ -4102,14 +4107,14 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) bağın ayarı: Sahib dəyişir, başqaları görür; «Bütün bağlar»da hər bağ öz ayarı ilə (backend tələbi); b) hər
   istifadəçinin öz ekran seçimi.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a, BR-92)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q636 - Xəbərdarlıq siyahısı səhifələnsinmi
 
 - Kontekst: prototip bir siyahıdır (canlı 98 sətir); backend `limit` ≤ 100, standart 20.
 - a) 20-lik səhifələr; b) bir uzun siyahı (app 100-lük səhifələri birləşdirir).
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q637 - Material importunda «Vahid» və «Doza vahidi» mətni
 
@@ -4119,14 +4124,14 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   «ml/100L»; b) tanınmayan vahid kataloqa əlavə olunur.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF1; doza vahidi «ml/100L», «g/100L» / «q/100L», «L/ha», «kq/ha» /
   «kg/ha», hərf fərqsiz; BR-96)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q638 - Material importunda «PHI (gün)» sütunu avtomatik tanınmır
 
 - Kontekst: prototip başlıqda «I»-ni «ı» edir (P:9441), «PHI (gün)» tanınmır; canlı: şablonunuzun PHI 14-ü itir.
 - a) app «PHI (gün)»-ü tanıyır; b) prototip kimi, əl ilə seçilir.
 - Tövsiyəm: a [Əminəm]. Default: a. Built: a (BF1: «phı» sinonimi)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q639 - Təchizatçısız nisyə tara alışına təchizatçı sonra harada və necə yazılır
 
@@ -4136,7 +4141,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   bağlar»da yox); b) a + sətirdə «Təchizatçı seç» düyməsi; c) ödəniş olana qədər hər zaman dəyişə bilər.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF3: «TƏCHİZATÇI YAZ» bloku detalda; arxiv bağda da, hesablaşma yazısı
   kimi, qərar 6a; BR-98)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q640 - Material ixracında baza materialların adı
 
@@ -4150,7 +4155,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - Tövsiyəm: a (fayl istifadəçinin gördüyü siyahıdır, prototip də belədir) [Ehtimal].
 - Default: a
 - Built: a (BF1, mock; BR-96 / BR-97)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q641 - Günəmuzd importunda boş «Kişi ₼/gün»
 
@@ -4160,7 +4165,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) boş «Kişi ₼/gün» XƏTA (formdakı kimi); b) prototip kimi qiymətsiz yazılır, backend-ə tələb.
 - Tövsiyəm: a [Ehtimal]. Default: a
 - Built: a (BF1b, BR-99)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q642 - Sort importunda «Yetişmə» mətni
 
@@ -4170,7 +4175,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   b) yalnız fəsil; c) tanınmayan səssiz atılır.
 - Tövsiyəm: a; cədvəl mənim təklifimdir [Təxmin edirəm]. Default: a
 - Built: a (BF1c, BR-101)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q643 - Sort importunda «Saxlama» mətni
 
@@ -4179,7 +4184,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) «5» / «5 ay» → 5-5, «4-6» / «4-6 ay» → 4-6, başqası XƏTA; b) yalnız «a-b».
 - Tövsiyəm: a [Ehtimal]. Default: a
 - Built: a (BF1c, BR-101)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q644 - Əməliyyat importunda boş «Vahid»
 
@@ -4188,7 +4193,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) boş → «cərgə», «müşahidə (kəmiyyətsiz)» mətni → müşahidə işi; b) boş → müşahidə işi.
 - Tövsiyəm: a [Ehtimal]. Default: a
 - Built: a (BF1d, BR-103)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q645 - «Bütün bağlar»da günəmuzd, sort və əməliyyat ixracı
 
@@ -4198,7 +4203,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) hər bağın sətri ayrıca, sonda «Bağ» sütunu; b) ad bir dəfə, fərqli dəyər boş; c) prototip kimi.
 - Tövsiyəm: a [Ehtimal]; a seçilsə BR-97 (material ixracı) da dəyişir. Default: a
 - Built: a (BF1b günəmuzd, BR-100; BF1c sort, BR-102; BF1d əməliyyat, BR-104)
-- Cavab:
+- Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q646 - Kassada «son ödəniş» əslində son hərəkətin tarixidir
 
@@ -4215,7 +4220,7 @@ Mənbə: gate BF round 1 (`docs/inventory/gates/bf-group.md` bf3 bölməsi, A-q1
 - Default: a
 - Built: a (FX5d, `PayablesSection.tsx:164-165`, açar `finance.balances.lastMovement`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q647 - Arxivdəki bağda təchizatçısız nisyə qeydinə təchizatçı yazmaq
 
@@ -4230,7 +4235,7 @@ Mənbə: gate BF round 1 (A-q2, inventar T-9)
 - Default: a
 - Built: a
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q648 - Təchizatçısız nisyə borcu Kassa «Verəcək — kənar»da görünsünmü (Q631 konteksti natamam idi)
 
@@ -4284,7 +4289,7 @@ Mənbə: `docs/questions/bf1x.md` Q650; BF1b qurulanda çıxdı (inventar
 - Default: a
 - Built: a (BF1b, BR-99)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q651 - «Bütün bağlar» ixrac faylını bir bağa geri yükləmək
 
@@ -4302,7 +4307,7 @@ Mənbə: gate BF1x round 2 G-11 (`docs/inventory/gates/bf1x-group.md`)
 - Default: a
 - Built: a (FX5d, `CatalogImportDialog.tsx`, `importConfig.ts` `catalogImportCsv`; mock `farmScopedRecords`; AN-333)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## FX5 qrupu (müqavilənin qalan xəta mətnləri, hədlər, Q385 / Q646 / Q651) — 2026-12-02
 
@@ -4323,7 +4328,7 @@ Mənbə: `docs/inventory/drafts/fx5a-error-mappings.md` FX5a-1
 - Default: a
 - Built: a (FX5a, `TaskTypeFormDialog.tsx:142`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q653 - Gündəlik məktub limiti (100 / 24 saat)
 
@@ -4339,7 +4344,7 @@ Mənbə: `fx5a-error-mappings.md` FX5a-7 .. FX5a-9
 - Default: a
 - Built: a (FX5a, `UserFormDialog.tsx:95`, `:313`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q654 - İmport faylının həddi: göndərmədən əvvəl yoxlama və mətnlər
 
@@ -4357,7 +4362,7 @@ Mənbə: `fx5b-import-amount-caps.md` FX5b-1 .. FX5b-9
   göndərmədən əvvəl həm 102 400 simvol, həm də göndəriləcək JSON gövdəsinin UTF-8 baytı 100 KB ilə yoxlanır, çünki
   backend-in 400-ü 102 400 simvoldan əvvəl gəlir: «ə» 2 bayt, sətir sonu JSON-da 2 bayt)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q655 - Məbləğ hədləri: Günəmuzd qiyməti, alış və tara məbləği, gec qiymət
 
@@ -4374,7 +4379,7 @@ Mənbə: `fx5b-import-amount-caps.md` FX5b-12 .. FX5b-17
 - Built: a (FX5b): Günəmuzd `WorkerCategoryFormDialog.tsx:117`, `:201`; gec qiymət `BulkPriceDialog.tsx:108`; alış / tara
   məbləği api-need AN-331, BR-105 (qayda adı openapi-də yoxdur, ümumi xəta qalır)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q656 - Kvartal ölçüsü dəyişəndə illik icarə məbləği həddi keçir
 
@@ -4389,7 +4394,7 @@ Mənbə: `fx5c-geometry-loss-salary.md` FX5c-1 .. FX5c-5
 - Default: a
 - Built: a (FX5c, `wizardErrors.ts:131-136`; cərgə qrupları və seksiyalar addımın qutusunda; BR-106)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q657 - Maaş borcu olan işçi: «icazəniz yoxdur» əvəzinə öz mətn
 
@@ -4403,7 +4408,7 @@ Mənbə: `fx5c-geometry-loss-salary.md` FX5c-13
 - Default: a
 - Built: a (FX5c: silmə, redaktədə tarix sahələri, status; maaş məbləği dəyişikliyi ümumi mətndə)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q658 - «Bağ» sütununda boş və ya tanınmayan bağ adı
 
@@ -4418,7 +4423,7 @@ Mənbə: `fx5d-owner-defaults.md` FX5d-13, FX5d-14
 - Default: a
 - Built: a (FX5d, mock `src/mocks/handlers/parties.ts` `farmScopedRecords`; mətn `registry.importRule.FARM_UNKNOWN`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ## DS qrupu (İdarə paneli) — 2026-12-03
 
@@ -4453,7 +4458,7 @@ Mənbə: `ds4-income-expense-chart.md` DS4-10; xəritə §6
 - Default: b
 - Built: b, DS4 2026-12-03 (`911269b1`): boş ildə Y oxunda yalnız «0» və bir əsas xətt.
 
-Cavab:
+Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q660 - «İşçilərə borc» kartında nəfər / briqada sayı
 
@@ -4467,7 +4472,7 @@ Mənbə: `ds2-signals.md` (S1); xəritə §3
 - Default: b
 - Built: b, DS2 2026-12-03: «{məbləğ} · — nəfər/briqada» (AN-336, BR-109).
 
-Cavab:
+Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q661 - Boş «Son əməliyyatlar»
 
@@ -4480,7 +4485,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-28; xəritə §8
 - Default: a
 - Built: a, DS5 2026-12-03 (`33f884cb`): iş yoxdursa yalnız cədvəl başlığı, mətn yoxdur.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q662 - Yığımda kq yazılışı
 
@@ -4493,7 +4498,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-10; xəritə §7
 - Default: b
 - Built: b, DS5 2026-12-03 (`33f884cb`): sətirdə «8 035 kq» (bir onluq, minlik boşluğu), başlıqda backend cəmi gələndə «19,61 t».
 
-Cavab:
+Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q663 - «Son əməliyyatlar» sətrinə klik
 
@@ -4506,7 +4511,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-30; xəritə §8
 - Default: a
 - Built: a, DS5 2026-12-03 (`33f884cb`): sətir klik etmir, fokus almır.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q664 - İcazəsi olmayan rol paneli açanda toast
 
@@ -4521,7 +4526,7 @@ Mənbə: `ds1-shell-hero.md` DS1-20; gate fw19 G-5
 - Default: a
 - Built: a, DS1 2026-12-03 (`a8872b2d`): `RequireModule` toasts «Bu modul rolunuza açıq deyil.» on every module.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q665 - Bağlararası borc rəqəmi backend-də olmayana qədər
 
@@ -4538,7 +4543,7 @@ Mənbə: `ds3-debts-year-cards.md`; xəritə §4
 - Built: c, DS3 2026-12-03 (`bf8bf454`): sətirlər `/balances/summary`-dən, cavab yoxdursa «—» (real backend 422); kart
   cəmləri backend-in (AN-337, BR-110).
 
-Cavab:
+Cavab: c (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q666 - Gələcək ayların tooltip-i
 
@@ -4553,7 +4558,7 @@ Mənbə: `ds4-income-expense-chart.md` DS4-32
 - Default: c
 - Built: c, DS4 2026-12-03 (`911269b1`): gələcək ay sütununda `title` yoxdur.
 
-Cavab:
+Cavab: c (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q667 - Məbləğ görməyən rolda qrafik
 
@@ -4567,8 +4572,9 @@ Mənbə: `ds4-income-expense-chart.md`; Q611 / OD-X-1 a
 - Tövsiyəm: b [Ehtimal].
 - Default: b
 - Built: - (DS4 2026-12-03: Q611 gələnə qədər qurulacaq bir şey yoxdur; bu gün 403 gəlsə kartda xəta və «Yenidən»).
+- Built: - (heç bir variant qurulmayıb, 403-də xəta kartı); b pending, Phase OC (task_plan.md)
 
-Cavab:
+Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q668 - Sahə işlərinə baxa bilməyən rolda «Son əməliyyatlar»
 
@@ -4583,7 +4589,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-31
 - Default: a
 - Built: a, DS5 2026-12-03 (`33f884cb`): 403 gəlsə «Son əməliyyatlar» kartı görünmür, xəta yoxdur.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q669 - Ödəniş günü kartı (S0) backend adları verməyənə qədər
 
@@ -4597,7 +4603,7 @@ Mənbə: `ds2-signals.md` DS2-5 (build zamanı çıxdı)
 - Default: a
 - Built: a, DS2 (`213cdda3`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q670 - `payroll-today` oxunmayanda siqnal zolağı
 
@@ -4611,7 +4617,7 @@ Mənbə: `ds2-signals.md` (build zamanı çıxdı)
 - Default: a
 - Built: a, DS2 (`213cdda3`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q671 - «Sərmayə (capex)» kartı «İlkin sərmayə» olmadan
 
@@ -4627,7 +4633,7 @@ Mənbə: `ds3-debts-year-cards.md` DS3-19 (DS3-QB)
 - Default: a
 - Built: a, DS3 (`bf8bf454`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q672 - «Ziyan — {il}» kartı backend rəqəmi olmadan
 
@@ -4642,7 +4648,7 @@ Mənbə: `ds3-debts-year-cards.md` DS3-20 (DS3-QC)
 - Default: a
 - Built: a, DS3 (`bf8bf454`)
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q673 - Çox kiçik məbləğli ildə qrafikin Y oxu
 
@@ -4655,8 +4661,9 @@ Mənbə: `ds4-income-expense-chart.md` DS4-9 (build zamanı çıxdı)
 - Tövsiyəm: b (oxun yalan rəqəmi olmasın) [Ehtimal].
 - Default: a (nadir hal; cavab b olsa ayrıca fix)
 - Built: a, DS4 (`911269b1`)
+- Built: a; b pending, Phase OC (task_plan.md)
 
-Cavab:
+Cavab: b (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q674 .. Q684 - FF və LG qrupları (2026-12-03)
 
@@ -4791,5 +4798,6 @@ növünün adı `/dərmanlama|çiləmə/i`); backend `registry-seed.constant.ts:
 - Default: a
 - Built: real backend-də qərarı backend verir (complete-preview); backend sənədi 2 BR-153 a ilə yazılıb. Mock hələ
   prototip kimi ada baxır (`src/mocks/agronomy.ts:28`); cavabdan sonra mock həmin qaydaya keçirilir (frontend işi).
+- Built: mock a deyil (ada baxır); a pending, Phase OC (task_plan.md) OC6
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)

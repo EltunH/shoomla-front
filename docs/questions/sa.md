@@ -30,7 +30,7 @@ lisenziyaları sayır.
   özünüz «təxmin» adlandırmısınız, backend-ə təsdiqsiz rəqəm yazdırmaq sonra köçürmə işi yaradır [Ehtimal].
 - Default: c.
 
-Cavab:
+Cavab: c (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q724 - «Sınaq» müştəri: ayrıca status, yoxsa lisenziyanın bir sahəsi; bitəndə nə olur
 
@@ -49,7 +49,7 @@ Kontekst: prototipdə üç status var: Aktiv, Sınaq, Dondurulub. Backend-də ik
   girir; prototip də bitəndə bağlamır, yalnız xəbər verir (P:723), c isə müştərini xəbərsiz kəsir [Ehtimal].
 - Default: b.
 
-Cavab:
+Cavab: a (sahib 2026-12-07)
 
 ### Q725 - Dondurulmuş müştəri girəndə nə görsün
 
@@ -68,7 +68,7 @@ yanlışdır» cavabını verir.
   sanıb bərpa edir və yenə girə bilmir, sizə zəng edir. Deaktiv hesabda seçdiyiniz qayda ilə də eynidir [Əminəm].
 - Default: a.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q726 - Platforma auditinə hansı əməliyyatlar yazılsın
 
@@ -93,7 +93,7 @@ dəyişiklikləri yazır.
   bir yerdə göstərir [Ehtimal].
 - Default: a.
 
-Cavab:
+Cavab: a (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ### Q727 - Yeni müştəri yaratma və dəvət linki ekranları, telefon və rayon
 
@@ -114,7 +114,7 @@ sahibin telefonunu və rayonu göstərir. Backend-də hər iki əməliyyat var, 
   üçündür (prototipin qeyd nümunəsi də «12.11-də zəng», P:308) [Ehtimal].
 - Default: c.
 
-Cavab:
+Cavab: c (sahib 2026-12-07: «qalanları hamısı tövsiyəyə uyğun»)
 
 ---
 
@@ -170,3 +170,7 @@ Qalan 68 sual (Tövsiyəm = Default = qurulan):
 
 Qeyd: Q594, Q596, Q600-da Tövsiyəm sonradan düzəlişlə qurulub; Q640 yalnız Claude-un faylında «Q640 a» kimi keçir, sizin
 cavab yoxdur.
+
+Cavablandı (sahib 2026-12-07: «q724-a / qalanlari hamisi tovsiyyene uygun»): Q724 a, qalan hamısı Tövsiyəm ilə; hər
+sualın «Cavab:» sətri öz yerində doldurulub. Qurulanı dəyişənlər (Q604 b, Q616 b, Q617 b, Q667 b, Q673 b, Q728 a və
+yoxlamada tapılan Q589 a: `NewRoleDialog.tsx:9` hələ 120 simvol) `task_plan.md` Phase OC-dədir.

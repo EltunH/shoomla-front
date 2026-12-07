@@ -1736,7 +1736,7 @@ missing: [], extra: []}` for such an entry (the same `agronomy` object the recom
 needs `agronomyReason` then (422 `agronomyReason` without it) and stores it on the entry's `agronomy`. A completion with
 no material at all takes the no-material reason instead (owner Q38 b). Today the backend has no complete-preview (BR-08)
 and no `agronomyReason`, so the box never shows on the real backend. Revised 2026-12-07 (DOC2 review R-11 .. R-14): a
-spraying entry = not an observation and its task type `systemKey = 'SPRAYING'` (owner Q728, default a; not
+spraying entry = not an observation and its task type `systemKey = 'SPRAYING'` (owner Q728 a, 2026-12-07; not
 `workGroup = CHEMICAL`, which holds FERTILIZING too); amends AN-75: `NO_RECOMMENDATION` and `DIFF` both requested now;
 ships with or after BR-128 (`DIFF` with BR-129); `agronomyReason` 3 .. 200; read back on `WorkEntryResponseDTO` (list
 rows) and the detail.
@@ -1946,10 +1946,10 @@ P2.
 
 The platform journal has «No export yet (W11-4)» (`platform-audit.controller.ts:25`); no customers export. Add
 `GET /v1/platform/exports?kind=organizations|platform-audit` with the list's filters, file and preview as BR-09, columns
-P:1100 / P:1118 (without `Rol` and `Tip`; licence columns per Q723), and one platform journal row `export` per file
-(P-10). Priority P3.
+P:1100 / P:1118 (without `Rol` and `Tip`; Q723 c: `Tarif` and `Bitmə` kept, `Aylıq AZN` dropped; «Sınaq» status per
+Q724 a), and one platform journal row `export` per file (P-10). Priority P3.
 
-- Owner decision: Handoff P-10; Q131 b (exports from the backend); Z-30.1 a (no role column).
+- Owner decision: Handoff P-10; Q131 b (exports from the backend); Z-30.1 a (no role column); Q723 c (2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-165.
 
 ### BR-166 Super Admin: every platform action in the platform journal
@@ -1957,11 +1957,11 @@ P:1100 / P:1118 (without `Rol` and `Tip`; licence columns per Q723), and one pla
 `CHK_platform_audit_action` allows only imp_start / imp_extend / imp_end / imp_change
 (`1790394700000-AddPlatformAuditActionCheck.ts:13`); organisation create, invite re-send, status and farm limit go to the
 organisation's journal only (`platform-organization.service.ts:147-166, :217-223, :303-309, :347-353`); platform
-sign-in writes nothing (ADR-0016 P5 b). Requested (depends on Q726, default a): also write platform journal rows
-`org_create`, `invite`, `status`, `lic`, `note`, `export`, `login` (P:526, Handoff `:580`), the organisation rows kept.
-Priority P2.
+sign-in writes nothing (ADR-0016 P5 b). Requested (owner Q726 a, 2026-12-07): also write platform journal rows
+`org_create`, `invite`, `status` (TRIAL transitions included, BR-168), `lic`, `note`, `export`, `login` (P:526, Handoff
+`:580`), the organisation rows kept. Priority P2.
 
-- Owner decision: Z-30.5 b; Q726 (`docs/questions/sa.md`).
+- Owner decision: Z-30.5 b; Q726 a (`docs/questions/sa.md`, 2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-166.
 
 ### BR-167 Super Admin: audited (A) entry and its reason in the customer's journal
@@ -1974,60 +1974,70 @@ the session id, `reason` = the session reason; B writes none. Priority P2.
 - Owner decision: Z-30.2 («normal giriş müştəri auditində görünür»); Handoff P-04.
 - Source: `docs/backend/DOC3-2026-12.md` BR-167.
 
-### BR-168 Super Admin: suspend / reactivate with a required reason
+### BR-168 Super Admin: status TRIAL; suspend / reactivate with a required reason
 
 `PATCH …/{orgId}/status` takes `{ status }` only and journals no reason (`change-organization-status-request.dto.ts:5-10`,
 `platform-organization.service.ts:303-309`). Add `reason` (trimmed 5 .. 500, 422 rule `platform-reason`), store it, put
 it in the journal rows and return `statusReason`, `statusChangedAt` on the list and profile reads (P:486-491, P:721, FMS
-P:127). Priority P2.
+P:127). Owner Q724 a (2026-12-07): a third status TRIAL (P:527): enum `organization-status.enum.ts:2-5` and type
+`organization_status` (migration `1790183599917-AddOrganizationStatus.ts:13`) gain `TRIAL` (`ALTER TYPE … ADD VALUE`,
+default stays ACTIVE); the sign-in / refresh / principal join (`auth/utils/active-organization.helper.ts:13-18`, today
+`status = 'ACTIVE'`) admits TRIAL as ACTIVE; the trial's end (licence `expiresOn`, BR-170) gives only the BR-172 alert
+(P:723), never a block. Transitions (Proposal, backend may change): ACTIVE <-> TRIAL <-> SUSPENDED and ACTIVE <->
+SUSPENDED, all on the same PATCH with the reason. Audit: the existing `organization_status_changed` (diff old / new may
+be TRIAL) plus platform `status` (BR-166). Priority P2.
 
-- Owner decision: Handoff P-07 (reason ≥5).
+- Owner decision: Handoff P-07 (reason ≥5); Q724 a (`docs/questions/sa.md`, 2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-168.
 
 ### BR-169 Super Admin: farm limit change with a required reason
 
 `PATCH …/{orgId}/farm-limit` takes `{ farmLimit }` only (`change-organization-farm-limit-request.dto.ts:5-12`). Add
-`reason` as BR-168, journalled (P:481-484, P:784, licence history P:296-301). Merged into BR-170 if Q723 is a or c.
-Priority P2.
+`reason` as BR-168, journalled (P:481-484, P:784, licence history P:296-301). Merged into BR-170 (owner Q723 c,
+2026-12-07). Priority P2.
 
 - Owner decision: Handoff P-06 (reason ≥5); farm limit in the panel (`OWNER-QERARLAR.md:655`).
 - Source: `docs/backend/DOC3-2026-12.md` BR-169.
 
-### BR-170 Super Admin: licence terms (plan, dates, trial, monthly amount)
+### BR-170 Super Admin: licence terms (plan and dates)
 
-Only `farm_limit` exists. Depends on Q723 (default c) and Q724 (default b): one write `PUT …/{orgId}/licence { plan,
-farmLimit, startsOn, expiresOn, trialUntil, reason }`, journal row `organization_licence_changed` with a diff per field;
-reads return the terms and a backend `daysLeft`. Money (price list, `monthlyAmount`, the modal's preview, P:480, P:613)
-only with Q723 a; with Q723 b only BR-169. Priority P2.
+Only `farm_limit` exists. Owner Q723 c and Q724 a (2026-12-07): one write `PUT …/{orgId}/licence { plan, farmLimit,
+startsOn, expiresOn, reason }`, journal row `organization_licence_changed` with a diff per field; reads return the terms
+and a backend `daysLeft`. No `trialUntil`: the trial is the status TRIAL (BR-168) and lasts until `expiresOn` (P:723
+reads one `expiry` for both). No money (price list, `monthlyAmount`, the modal's preview) until the owner confirms the
+prices. Priority P2.
 
-- Owner decision: Q723, Q724 (`docs/questions/sa.md`); `OWNER-QERARLAR.md:655` (licence key after MVP).
+- Owner decision: Q723 c, Q724 a (`docs/questions/sa.md`, 2026-12-07); `OWNER-QERARLAR.md:655` (licence key after MVP).
 - Source: `docs/backend/DOC3-2026-12.md` BR-170.
 
 ### BR-171 Super Admin: customers list search, filters, sort and row figures
 
 `GET /v1/platform/organizations` takes page / limit only, newest first, with user counts, `lastLoginAt`, status
-(`organization-summary-response.dto.ts:9-38`). Add `q`, `status`, `attention`, `crop`, `sort` (area, sales, monthly,
-lastActivity, expiry, name), row `ownerName`, `ownerEmail`, `region` (Q727), `crops`, `areaHa`, `salesAmount`,
-`activeFarmCount`, `farmLimit`, licence fields, `health`, `alerts`, and `statusCounts` for the chips (P:161-199,
-P:896-932). Priority P1.
+(`organization-summary-response.dto.ts:9-38`). Add `q`, `status` (ACTIVE | TRIAL | SUSPENDED, Q724 a), `attention`,
+`crop`, `sort` (area, sales, lastActivity, expiry, name; no `monthly` under Q723 c), row `ownerName`, `ownerEmail`,
+`region` (Q727 c), `crops`, `areaHa`, `salesAmount`, `activeFarmCount`, `farmLimit`, licence fields, `statusReason`,
+`health`, `alerts`, and `statusCounts { all, active, trial, suspended, attention }` for the chips (P:161-199,
+P:896-932, P:925). Priority P1.
 
-- Owner decision: Handoff P-08, P-09; owner P3 (`OWNER-QERARLAR.md:521`).
+- Owner decision: Handoff P-08, P-09; owner P3 (`OWNER-QERARLAR.md:521`); Q723 c, Q724 a, Q727 c (2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-171.
 
 ### BR-172 Super Admin: alerts per customer
 
 None today. Each customer carries `alerts [{ kind: SUSPENDED | LICENCE_EXPIRED | LICENCE_EXPIRING | TRIAL_EXPIRED |
 TRIAL_EXPIRING | INACTIVE | FARM_LIMIT_REACHED, tone, days?, date?, reason? }]` and `GET /v1/platform/alerts?limit=8`
-lists them across customers, red first (P:99-109, P:719-730, P:888-892). Thresholds 30 / 14 days; expiry kinds only with
-Q723 a or c. Priority P2.
+lists them across customers, red first (P:99-109, P:719-730, P:888-892). Thresholds 30 / 14 days. Expiry kinds from
+the licence `expiresOn` (Q723 c): `TRIAL_*` when the status is TRIAL, `LICENCE_*` otherwise (P:723, Q724 a); the alert
+is the whole effect, nothing is blocked or suspended on its own. Priority P2.
 
-- Owner decision: Handoff P-08.
+- Owner decision: Handoff P-08; Q723 c, Q724 a (2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-172.
 
 ### BR-173 Super Admin: platform statistics by crop
 
-None today. `GET /v1/platform/statistics`: customers by status, farms, limits, area, planted, harvest, sold, sales,
-₼/kq, `byCrop` with a stable crop code per fruit group (P:517, P:594-599), revenue only with Q723 a; the backend's own
+None today. `GET /v1/platform/statistics`: customers by status (active, trial, suspended; Q724 a, P:880), farms,
+limits, area, planted, harvest, sold, sales, ₼/kq, `byCrop` with a stable crop code per fruit group (P:517, P:594-599),
+no revenue (Q723 c); the backend's own
 module figures (P:81-158, P:864-887). Priority P2.
 
 - Owner decision: owner P3 «indiki hamısı + gələcəkdə hamısı» (`OWNER-QERARLAR.md:521`); Handoff P-09; ADR-0016 §5.
@@ -2052,22 +2062,22 @@ never visible to the organisation, platform journal row `note` (P:305-317, P:110
 
 ### BR-176 Super Admin: customer phone and region, and an edit
 
-The organisation has only a name (`create-organization-request.dto.ts:14-51`). Depends on Q727 (default c): optional
+The organisation has only a name (`create-organization-request.dto.ts:14-51`). Owner Q727 c (2026-12-07): optional
 `phone` (max 32) and `region` (max 100) on create and in `PATCH /v1/platform/organizations/{orgId}`, journalled
-`organization_updated` (P:182, P:208, P:898). With Q727 a the backend derives `region` from the farms' `location`.
-Priority P3.
+`organization_updated` (P:182, P:208, P:898); the app builds the create and «Linki yenilə» screens on the existing
+routes. Priority P3.
 
-- Owner decision: Q727 (`docs/questions/sa.md`).
+- Owner decision: Q727 c (`docs/questions/sa.md`, 2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-176.
 
 ### BR-177 Super Admin: suspended customer refusal after a correct password
 
-A suspended organisation's member gets the generic 401 before the password check (`auth.service.ts:73-87`). Depends on
-Q725 (default a): after a correct password answer 403 `forbiddenScope`, rule `3.1-suspended`, `details.reason`, and
+A suspended organisation's member gets the generic 401 before the password check (`auth.service.ts:73-87`). Owner
+Q725 a (2026-12-07; SUSPENDED only, a TRIAL member signs in, BR-168): after a correct password answer 403 `forbiddenScope`, rule `3.1-suspended`, `details.reason`, and
 journal `login_refused_suspended` in the organisation; a refresh of an open session answers the same 403 (FMS
 P:123-129, FMS P:8391). Same pattern as BR-04. Priority P2.
 
-- Owner decision: Handoff P-07 (owner 2026-10-28); OQ-7 a (BR-04 precedent); Q725 (`docs/questions/sa.md`).
+- Owner decision: Handoff P-07 (owner 2026-10-28); OQ-7 a (BR-04 precedent); Q725 a (`docs/questions/sa.md`, 2026-12-07).
 - Source: `docs/backend/DOC3-2026-12.md` BR-177; AN-AU-2 (`docs/questions/auth-shell-au.md:313`).
 
 ### BR-178 Super Admin: platform sign-in that survives a reload
@@ -2079,6 +2089,29 @@ Priority P2.
 
 - Owner decision: none (ADR-0016 §3 «no refresh» is an architect decision); BR-02 / Q444 a for the customer app.
 - Source: `docs/backend/DOC3-2026-12.md` BR-178.
+
+### BR-179 Gəlir head cost of sold = the sum of the varieties' costOfSold
+
+The Gəlir head («Maya dəyəri», «Xalis marja») and the per-season variety table showed two costs for the same sold
+weight (orchard × fruit average, Q54 a / Q71 a, against each variety's own maya; gate BG6 G-36 / G-48). Owner Q616 b:
+the farm read `GET /v1/finance/income-summary` without `seasonId` (document 1 BR-64) answers `cost` = Σ of the season
+reads' non-null `varieties[].costOfSold` over the viewed seasons of the scope (api/openapi.json:44569-44579), `margin`
+= Σ their `revenue` − `cost`; a variety without `costOfSold` goes to `uncosted` (Q70 a). Per-kg lines unchanged. The
+season read gains no total (owner §34 Q12 a, api/openapi.json:20009). Amends document 1 BR-64 (sent). Priority P2.
+
+- Owner decision: Q616 b (`MORNING_QUESTIONS.md`, 2026-12-07).
+- Source: `docs/backend/DOC2-2026-12.md` BR-179; mock `src/mocks/handlers/finance.ts:6456`; task_plan Phase OC2.
+
+### BR-180 Custom role name: not a system role's name
+
+`POST /v1/custom-roles` and `PATCH /v1/custom-roles/{id}` refuse only a live custom-role name of the organisation
+(`users/services/role.service.ts:111-141`, `:161-176`). Owner Q589 a: also 422 `3.10.5-unique` for a name whose fold
+equals a system role's name in az or en (Sahib / Owner, Mühasib / Accountant, Menecer / Manager, Aqronom / Agronomist,
+Operator, Baxış / Viewer; prototype P:16591, `_nrmNm` P:7747). The 60-character limit already exists in the backend;
+the app's form drops from 120 to 60 (Phase OC7). Priority P3.
+
+- Owner decision: Q589 a (`MORNING_QUESTIONS.md`, 2026-12-07).
+- Source: `docs/backend/DOC2-2026-12.md` BR-180; `src/features/registry/components/NewRoleDialog.tsx:9`.
 
 ## Rows not turned into requests
 
@@ -2260,16 +2293,18 @@ them without the backend.
 | BR-163 | Super Admin: session history with end state     | Z-30.4 b, Z-30.5 b                 |
 | BR-164 | Super Admin: platform journal name, search      | Z-30.5 b                           |
 | BR-165 | Super Admin: customers / journal exports        | P-10, Q131 b, Z-30.1 a             |
-| BR-166 | Super Admin: every platform action journalled   | Z-30.5 b, Q726                     |
+| BR-166 | Super Admin: every platform action journalled   | Z-30.5 b, Q726 a                   |
 | BR-167 | Super Admin: A entry and reason in org journal  | Z-30.2, P-04                       |
-| BR-168 | Super Admin: suspend with a required reason     | P-07                               |
-| BR-169 | Super Admin: farm limit with a required reason  | P-06                               |
-| BR-170 | Super Admin: licence terms                      | Q723, Q724                         |
-| BR-171 | Super Admin: customers list search and figures  | P-08, P-09, owner P3               |
-| BR-172 | Super Admin: alerts per customer                | P-08                               |
-| BR-173 | Super Admin: platform statistics by crop        | owner P3, P-09                     |
+| BR-168 | Super Admin: status TRIAL; suspend with reason  | P-07, Q724 a                       |
+| BR-169 | Super Admin: farm limit with a required reason  | P-06, Q723 c                       |
+| BR-170 | Super Admin: licence terms                      | Q723 c, Q724 a                     |
+| BR-171 | Super Admin: customers list search and figures  | P-08, P-09, owner P3, Q724 a       |
+| BR-172 | Super Admin: alerts per customer                | P-08, Q723 c, Q724 a               |
+| BR-173 | Super Admin: platform statistics by crop        | owner P3, P-09, Q723 c             |
 | BR-174 | Super Admin: customer profile read              | P-09, owner P3                     |
 | BR-175 | Super Admin: internal notes                     | frontend logic first (2026-11-30)  |
-| BR-176 | Super Admin: customer phone and region          | Q727                               |
-| BR-177 | Super Admin: suspended refusal after password   | P-07, OQ-7 a, Q725                 |
+| BR-176 | Super Admin: customer phone and region          | Q727 c                             |
+| BR-177 | Super Admin: suspended refusal after password   | P-07, OQ-7 a, Q725 a               |
 | BR-178 | Super Admin: platform sign-in across reloads    | none (architect choice)            |
+| BR-179 | Income head cost of sold = Σ sort costOfSold    | Q616 b (2026-12-07)                |
+| BR-180 | Custom role name: not a system role's name      | Q589 a (2026-12-07)                |

@@ -1214,6 +1214,37 @@ without asking; a prefilled form counts as dirty only after a change). Research:
   uncommitted `AgronomyCard.tsx` class change (fails `ag2AgronomyCards.test.tsx` T6 in the pre-push run) is committed
   with its test or set aside.
 
+## Phase OC - owner answers 2026-12-07 that change built code
+
+The owner's chat answer of 2026-12-07 «q724-a / qalanlari hamisi tovsiyyene uygun»: Q724 a, every other open question
+= its «Tövsiyəm» (`docs/questions/sa.md` Q723 .. Q727, `MORNING_QUESTIONS.md` Q586 .. Q673, Q728). These answers differ
+from what is built; each needs its behaviour table row, a test seen red, then the code (planned, not started; the
+files named are where the change lands, not edited yet).
+
+- OC1 Q604 b (`MORNING_QUESTIONS.md:3649`): the salary dialog row shows «{n} gün gəlib · {m} iş günü» from the backend's
+  `attendanceDays` / `workDays` (already sent and parsed, `src/features/finance/schemas.ts:1527-1528`; api/openapi.json
+  :44770-44777); rows in `src/features/finance/components/SalaryDialog.tsx`; i18n az + en. No backend request.
+  Status: pending
+- OC2 Q616 b (`MORNING_QUESTIONS.md:3830`): the Gəlir head cost of sold / margin = Σ of the varieties' `costOfSold`
+  (the season variety table's figure); mock `src/mocks/handlers/finance.ts:6456` (today the orchard × fruit average,
+  Q54 a / Q71 a), app head `src/features/finance/components/IncomeView.tsx:53` / `IncomeCards.tsx`; backend BR-179
+  (document 2). Status: pending
+- OC3 Q617 b (`MORNING_QUESTIONS.md:3850`): on a 422 `phiReason` without a preview the PHI reason box opens under the
+  field (range from the 422 `details.fromGram` / `toGram` / `harvests`, api/openapi.json:43390-43394, else plain text)
+  and the sale is re-sent with `phiReason`; `src/features/finance/components/IncomeDrawer.tsx:68` (`PREVIEW_FIELDS`),
+  `:388`, `:563`. No backend request (the 422 carries the details). Status: pending
+- OC4 Q673 b (`MORNING_QUESTIONS.md:4653`): the dashboard chart Y axis prints decimals for a small step («0, 0,4, 0,8,
+  1,2»); `src/features/dashboard/components/IncomeExpenseChart.tsx:69`. Frontend only. Status: pending
+- OC5 Q667 b (`MORNING_QUESTIONS.md:4563`): for a role without money the chart card shows its title and one line
+  «Məbləğlər gizlidir», no chart (today a 403 shows the error card); `IncomeExpenseChart.tsx:33`,
+  `src/features/dashboard/components/DashboardView.tsx:45`; the backend form is document 1 OD-h-12 option 1 (403,
+  `FINAL-2026-12.md:8322`), nothing new. Status: pending
+- OC6 Q728 a (`MORNING_QUESTIONS.md:4782`): the mock's spray rule from the task type's name to `systemKey = 'SPRAYING'`
+  (`src/mocks/agronomy.ts:28`, today `/dərmanlama|çiləmə/i`); backend already BR-153. Status: pending
+- OC7 Q589 a (`MORNING_QUESTIONS.md:3413`; found unbuilt while checking the bulk answers): the role name form takes 60
+  characters (`src/features/registry/components/NewRoleDialog.tsx:9`, today 120) and refuses a system role's name with
+  «artıq var» (prototype `_nrmNm` P:7747, P:16591; mock too); backend BR-180 (document 2). Status: pending
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:
