@@ -183,7 +183,7 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     });
   });
 
-  test('T4 B4-8 .. B4-11: planted sorts, toggles, «Bütün sortlar» clears, Escape asks and keeps the list (OB6), «Bağla» closes it, a kvartal change clears the picks', async () => {
+  test('T4 B4-8 .. B4-11: planted sorts, toggles, «Bütün sortlar» clears, Escape closes only the list (OQ-32 a, OB gate G-1), «Bağla» closes it, a kvartal change clears the picks', async () => {
     const { planted } = f1Parcels();
     const parcel = planted[0]!;
     // A kvartal without a planting (a copy of a seeded one under a new id).
@@ -223,15 +223,25 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     expect(button).toHaveTextContent(ALL_SORTS);
 
     fireEvent.click(rows[0]!);
-    // OB6 (owner Q717 a): Escape in the list is Escape on the changed form: it asks; «Formaya qayıt» keeps the list.
-    fireEvent.keyDown(list, { key: 'Escape' });
+    // Escape in the open list closes only the list, on a changed form too: no ask, the pick stays (owner OQ-32 a).
+    const ask = 'Yazdıqlarınız yadda saxlanmayıb. Bağlansın?';
+    fireEvent.keyDown(rows[0]!, { key: 'Escape' });
+    expect(within(dialog).queryByRole('group', { name: /^Sort/ })).not.toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveTextContent(first);
+    expect(screen.queryByRole('dialog', { name: ask })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: TITLE })).toBe(dialog);
+    // The next Escape is the form's: the changed form asks; «Formaya qayıt» keeps it.
+    fireEvent.keyDown(button, { key: 'Escape' });
     fireEvent.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
     await waitFor(() => {
-      expect(within(dialog).getByRole('group', { name: /^Sort/ })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog', { name: ask })).not.toBeInTheDocument();
     });
+    fireEvent.click(button);
+    const reopened = within(dialog).getByRole('group', { name: /^Sort/ });
     fireEvent.click(within(dialog).getByText('Prioritet'));
     expect(within(dialog).getByRole('group', { name: /^Sort/ })).toBeInTheDocument();
-    fireEvent.click(within(list).getByRole('button', { name: 'Bağla' }));
+    fireEvent.click(within(reopened).getByRole('button', { name: 'Bağla' }));
     expect(within(dialog).queryByRole('group', { name: /^Sort/ })).not.toBeInTheDocument();
     expect(button).toHaveAttribute('aria-expanded', 'false');
 

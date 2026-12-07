@@ -43,6 +43,8 @@ type PurchaseDrawerProps = {
 
 const KINDS = ['CAPEX', 'EXPENSE'] as const;
 const PAYS = ['CASH', 'BANK_TRANSFER', 'CREDIT', 'RETRO'] as const;
+/** The fields `close` keeps for the next open; a change to any other one is lost on close. */
+const KEPT = new Set<string>(['materialId', 'kind', 'pay', 'assignedById', 'paidById']);
 
 /** Request fields the backend blames (`details.field`) -> form field. */
 const FORM_FIELD: Record<string, keyof PurchaseFormValues> = {
@@ -179,7 +181,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     },
   });
   const values = useWatch({ control: form.control }) as PurchaseFormValues;
-  // Every way out keeps what P:16648 keeps for the next open.
+  // Every way out keeps what P:16648 keeps for the next open (KEPT).
   const close = () => {
     const { materialId, kind, pay, assignedById, paidById } = form.getValues();
     useStockViewStore
@@ -299,8 +301,10 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     <Drawer
       open
       onOpenChange={(open) => !open && close()}
-      // No `dirty`: every way out keeps the draft (owner Q721 a). A pending save keeps the drawer: its answer (toast,
-      // field errors) needs it mounted.
+      // `close` keeps only the material, Tip, Ödəniş and the persons (Q721 a): a change to any other field is lost, so
+      // it asks first (OB gate G-3, Q729 b). A pending save keeps the drawer: its answer (toast, field errors) needs it
+      // mounted.
+      dirty={Object.keys(form.formState.dirtyFields).some((name) => !KEPT.has(name))}
       busy={isBusy}
       width="wide"
       title={t('materials.purchaseForm.title')}

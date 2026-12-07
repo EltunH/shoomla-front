@@ -10,7 +10,7 @@ import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, DialogClose, Input, Modal, Select, toast } from '@/shared/ui';
+import { Button, DialogClose, Input, Modal, openListProps, Select, toast } from '@/shared/ui';
 import {
   useApproveAttendanceMutation,
   useSaveAttendanceMutation,
@@ -426,7 +426,7 @@ export function AttendanceDialog({
         {staff.length === 0 ? (
           <p className="text-label text-muted">{t('fieldWork.plan.noStaff')}</p>
         ) : (
-          <div>
+          <div {...openListProps(isPickerOpen, () => setPickerOpen(false))}>
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}

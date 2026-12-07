@@ -4,6 +4,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { keepsOnEveryClose } from './closeAttempts';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests } from './requests';
 
@@ -59,15 +60,11 @@ async function closeRule(
   await gone(name);
 }
 
-/** While the held request runs, Escape and an outside click keep the dialog and ask nothing. */
+/** While the held request runs, every close attempt keeps the dialog and asks nothing. */
 async function keepsWhileBusy(user: User, dialog: HTMLElement, save: HTMLElement) {
   fireEvent.click(save);
   await waitFor(() => expect(save).toHaveAttribute('aria-busy', 'true'));
-  await user.keyboard('{Escape}');
-  fireEvent.pointerDown(dialog.parentElement!);
-  fireEvent.click(dialog.parentElement!);
-  expect(dialog).toBeInTheDocument();
-  expect(ask()).toBeNull();
+  await keepsOnEveryClose(user, dialog, save);
 }
 
 describe('LogDialog «Suvarma yaz» (OB5-I1)', () => {

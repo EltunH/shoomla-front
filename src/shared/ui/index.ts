@@ -23,6 +23,7 @@ export { KpiCard, kpiCardClasses } from './KpiCard';
 export { Input } from './Input';
 export { DialogClose } from './DialogClose';
 export { Modal } from './Modal';
+export { openListProps } from './openList';
 export { PageHeader } from './PageHeader';
 export { SearchInput } from './SearchInput';
 export { SearchSelect, type SearchSelectAdd, type SearchSelectOption } from './SearchSelect';

@@ -40,6 +40,7 @@ import {
   Field,
   FormSearchSelect,
   Input,
+  openListProps,
   Select,
   toast,
 } from '@/shared/ui';
@@ -1055,6 +1056,9 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
                   <div
                     key={field.id}
                     className="rounded-[10px] border border-border bg-surface p-[9px]"
+                    {...openListProps(isMonthly && namesOpen === field.id, () =>
+                      setNamesOpen(null),
+                    )}
                   >
                     <div className="flex items-center gap-[7px]">
                       {isMonthly ? (
@@ -1373,7 +1377,10 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
                       </p>
                     )}
                     {planted.length > 0 && (
-                      <div className="mt-[7px]">
+                      <div
+                        className="mt-[7px]"
+                        {...openListProps(sortsOpen === field.id, () => setSortsOpen(null))}
+                      >
                         <button
                           type="button"
                           aria-expanded={sortsOpen === field.id}

@@ -145,6 +145,23 @@ describe('OB9a-A attendance', () => {
     await gone(TITLE);
   });
 
+  test('OB9a-A4 (OB gate G-2, OQ-32 a): Escape in the open staff search list closes only the list; the next Escape closes the clean dialog', async () => {
+    const { user } = await openTab();
+    const dialog = await openDialog(user);
+    const search = within(dialog).getByRole('textbox', {
+      name: t('fieldWork.attendance.staffSearch'),
+    });
+    await user.type(search, 'zzz');
+    expect(within(dialog).getByText(t('fieldWork.attendance.noMatch'))).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(within(dialog).queryByText(t('fieldWork.attendance.noMatch'))).toBeNull();
+    expect(ask()).toBeNull();
+    expect(formOf(TITLE)).toBe(dialog);
+    await user.keyboard('{Escape}');
+    await gone(TITLE);
+    expect(ask()).toBeNull();
+  });
+
   test('OB9a-A3: the staff month card (read-only) closes on Escape', async () => {
     const { user } = await openTab();
     fireEvent.change(screen.getByLabelText(t('fieldWork.attendance.month')), {
@@ -184,6 +201,41 @@ describe('OB9a-P plan drawer', () => {
       ),
       t('common.actions.cancel'),
     );
+  });
+
+  test('OB9a-P3 (OB gate G-1, OQ-32 a): Escape in the open sorts list closes only the list; the next Escape closes the clean drawer', async () => {
+    const { user } = await openJournal();
+    const drawer = await openDrawer(user);
+    const sorts = within(drawer).getByRole('button', {
+      name: t('fieldWork.plan.varieties', { list: t('fieldWork.plan.allVarieties') }),
+    });
+    await user.click(sorts);
+    expect(sorts).toHaveAttribute('aria-expanded', 'true');
+    await user.keyboard('{Escape}');
+    expect(sorts).toHaveAttribute('aria-expanded', 'false');
+    expect(ask()).toBeNull();
+    expect(formOf(TITLE)).toBe(drawer);
+    await user.keyboard('{Escape}');
+    await gone(TITLE);
+    expect(ask()).toBeNull();
+  });
+
+  test('OB9a-P4 (OB gate G-1, OQ-32 a): Escape in the open names list closes only the list; the next Escape asks on the changed drawer', async () => {
+    const { user } = await openJournal();
+    const drawer = await openDrawer(user);
+    await user.click(within(drawer).getByRole('button', { name: t('fieldWork.monthlyPaid') }));
+    const names = within(drawer).getByRole('button', { name: t('fieldWork.plan.pickNames') });
+    await user.click(names);
+    await user.click(within(drawer).getByRole('button', { name: 'Elşən Quliyev' }));
+    const picked = within(drawer).getByRole('button', { name: 'Elşən Quliyev', expanded: true });
+    await user.keyboard('{Escape}');
+    expect(picked).toHaveAttribute('aria-expanded', 'false');
+    expect(ask()).toBeNull();
+    expect(formOf(TITLE)).toBe(drawer);
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('dialog', { name: ASK })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: YES }));
+    await gone(TITLE);
   });
 
   test('OB9a-P2: another orchard picked asks; the save running keeps it', async () => {

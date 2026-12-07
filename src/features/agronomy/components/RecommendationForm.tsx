@@ -27,6 +27,7 @@ import {
   IconButton,
   Input,
   Modal,
+  openListProps,
   Select,
   toast,
 } from '@/shared/ui';
@@ -403,7 +404,7 @@ export function RecommendationForm({
       {parcels.error && <ErrorState error={parcels.error} onRetry={() => void parcels.refetch()} />}
 
       {planted.length > 0 && (
-        <div className="mt-3">
+        <div className="mt-3" {...openListProps(sortsOpen, () => setSortsOpen(false))}>
           <p id={sortLabelId} className={LABEL}>
             {t('agronomy.form.sorts')}
             <span className="font-medium text-subtle"> — {t('agronomy.form.sortsHint', term)}</span>

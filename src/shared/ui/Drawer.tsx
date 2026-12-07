@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from './IconButton';
 import { DiscardAsk } from './Modal';
+import { keepOpenOnListEscape } from './openList';
 import { keepOpenOnToast } from './toast';
 import { useCloseGuard } from './useCloseGuard';
 
@@ -58,12 +59,7 @@ export function Drawer({
         <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay-drawer" />
         <Dialog.Content
           onInteractOutside={keepOpenOnToast}
-          // Radix hears Escape on the document before the field does: an open search list takes the first Escape and
-          // closes itself, the drawer stays (owner OQ-32 a).
-          onEscapeKeyDown={(event: KeyboardEvent) => {
-            const target = event.target instanceof Element ? event.target : null;
-            if (target?.closest('[role="combobox"][aria-expanded="true"]')) event.preventDefault();
-          }}
+          onEscapeKeyDown={keepOpenOnListEscape}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cn(
             'fixed inset-y-0 end-0 z-50 flex w-full animate-drawer flex-col bg-surface shadow-drawer',

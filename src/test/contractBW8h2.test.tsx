@@ -170,6 +170,8 @@ test('F-9: a reopened purchase drawer keeps material, Tip, Ödəniş and persons
   const form = await openPurchase();
   await fillUrea(form, 'CREDIT');
   await form.user.click(form.drawer.getByRole('button', { name: t('common.actions.cancel') }));
+  // Quantity and price typed are lost on close, so «Ləğv et» asks first (OB gate G-3, Q729 b).
+  await form.user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await form.user.click(screen.getByRole('button', { name: t('materials.purchase') }));
   const drawer = within(

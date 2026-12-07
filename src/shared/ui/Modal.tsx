@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { Button } from './Button';
 import { DialogClose } from './DialogClose';
+import { keepOpenOnListEscape } from './openList';
 import { keepOpenOnToast } from './toast';
 import { useCloseGuard } from './useCloseGuard';
 
@@ -281,12 +282,7 @@ export function Modal({
                   }
                 : {})}
             onInteractOutside={keepOpenOnToast}
-            // An open search list takes the first Escape and closes itself; the dialog stays (owner OQ-32 a).
-            onEscapeKeyDown={(event: KeyboardEvent) => {
-              const target = event.target instanceof Element ? event.target : null;
-              if (target?.closest('[role="combobox"][aria-expanded="true"]'))
-                event.preventDefault();
-            }}
+            onEscapeKeyDown={keepOpenOnListEscape}
             // Radix links a Description automatically; without one it expects an explicit opt-out.
             {...(description ? {} : { 'aria-describedby': undefined })}
             className={cn(

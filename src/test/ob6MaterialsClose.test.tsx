@@ -1,10 +1,11 @@
 // Slice OB6 materials (docs/inventory/drafts/ob6-materials-agronomy.md, owner Q717 a, Q720 a, Q721 a, Q722 a): the
 // stock and tara dialogs close on Escape, an outside click, × and the footer cancel; a changed form asks first; a
-// prefilled form closes untouched; nothing closes while a request runs; the purchase drawer keeps its draft and asks
-// nothing (Q721 a).
+// prefilled form closes untouched; nothing closes while a request runs; the purchase drawer keeps part of its draft
+// (Q721 a) and asks only when a field it does not keep was changed (OB gate G-3, Q729 b).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { keepsOnEveryClose } from './closeAttempts';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests } from './requests';
 import { BASE_TERMS } from './terms';
@@ -83,15 +84,11 @@ async function closeRule(
   await gone(name);
 }
 
-/** While the held request runs, Escape and an outside click keep the dialog and ask nothing. */
+/** While the held request runs, every close attempt keeps the dialog and asks nothing. */
 async function keepsWhileBusy(user: User, dialog: HTMLElement, save: HTMLElement, cancel = CANCEL) {
   fireEvent.click(save);
   await waitFor(() => expect(within(dialog).getByRole('button', { name: cancel })).toBeDisabled());
-  await user.keyboard('{Escape}');
-  fireEvent.pointerDown(dialog.parentElement!);
-  fireEvent.click(dialog.parentElement!);
-  expect(dialog).toBeInTheDocument();
-  expect(ask()).toBeNull();
+  await keepsOnEveryClose(user, dialog, save);
 }
 
 describe('StocktakeDialog (OB6-M1)', () => {
@@ -365,16 +362,43 @@ describe('PurchaseDrawer (OB6-M10, Q721 a)', () => {
     return screen.findByRole('dialog', { name: NAME });
   };
 
-  test('OB6-M10a: a typed drawer closes on Escape without the ask and keeps its draft', async () => {
+  test('OB6-M10a (OB gate G-3, Q729 b): a kept field changed closes at once and is kept; a lost field typed asks', async () => {
     const { user } = await openStock();
+    const kind = (dialog: HTMLElement) => field(dialog, 'materials.purchaseForm.kind');
+    const quantity = (dialog: HTMLElement) => field(dialog, 'materials.purchaseForm.quantity');
     const dialog = await openIt(user);
-    await user.selectOptions(field(dialog, 'materials.purchaseForm.kind'), 'EXPENSE');
-    await user.type(field(dialog, 'materials.purchaseForm.quantity'), '50');
+    await user.selectOptions(kind(dialog), 'EXPENSE');
     await user.keyboard('{Escape}');
     await gone(NAME);
     expect(ask()).toBeNull();
+
     const again = await openIt(user);
-    expect(field(again, 'materials.purchaseForm.kind')).toHaveValue('EXPENSE');
+    expect(kind(again)).toHaveValue('EXPENSE');
+    await user.type(quantity(again), '50');
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('dialog', { name: ASK })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: BACK }));
+    await waitFor(() => expect(ask()).toBeNull());
+    expect(quantity(again)).toHaveValue('50');
+    // Typed back to its start (empty): nothing is lost, it closes at once.
+    await user.clear(quantity(again));
+    await user.keyboard('{Escape}');
+    await gone(NAME);
+    expect(ask()).toBeNull();
+
+    const third = await openIt(user);
+    await user.type(quantity(third), '50');
+    await user.click(
+      within(third)
+        .getAllByRole('button', { name: t('common.actions.cancel') })
+        .at(-1)!,
+    );
+    expect(await screen.findByRole('dialog', { name: ASK })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: YES }));
+    await gone(NAME);
+    const fourth = await openIt(user);
+    expect(kind(fourth)).toHaveValue('EXPENSE');
+    expect(quantity(fourth)).toHaveValue('');
   });
 
   test('OB6-M10b: a running save keeps it', async () => {
