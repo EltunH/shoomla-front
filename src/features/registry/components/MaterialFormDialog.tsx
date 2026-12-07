@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { ConfirmDialog, Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { materialsSource, useMaterialPreview } from '../api/materialsApi';
@@ -124,6 +125,16 @@ export function MaterialFormDialog({
   const [doseUnitError, setDoseUnitError] = useState<string>();
   const [numberErrors, setNumberErrors] = useState<Partial<Record<NumberField, string>>>({});
   const [clearing, setClearing] = useState<string | null>(null);
+  const dirty = useChanged(
+    name.trim(),
+    picked,
+    newName.trim(),
+    newShort.trim(),
+    category,
+    cropId,
+    numbers,
+    doseUnit,
+  );
 
   // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): its active rows, system then user (the list's order);
   // switched-off units leave the list (P:8172); an edited material keeps its own unit.
@@ -371,6 +382,7 @@ export function MaterialFormDialog({
         onSubmit={() => submit()}
         onClose={onClose}
         onDelete={row && onDelete ? () => onDelete(row) : undefined}
+        dirty={dirty}
       >
         <Field label={form('name')} required error={nameError}>
           {(control) => (

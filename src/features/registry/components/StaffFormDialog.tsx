@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { staffSource } from '../api/staffApi';
@@ -142,6 +143,20 @@ export function StaffFormDialog({
   const [nameError, setNameError] = useState<string>();
   const [leftError, setLeftError] = useState<string>();
   const [hireError, setHireError] = useState<string>();
+  const dirty = useChanged(
+    kind,
+    name.trim(),
+    surname.trim(),
+    gender,
+    position.trim(),
+    payMode,
+    salary,
+    payday,
+    hourRate,
+    dayRate,
+    hiredOn,
+    leftOn,
+  );
 
   const isDriver = kind === 'DRIVER';
   const isMonthly = payMode === 'MONTHLY';
@@ -291,6 +306,7 @@ export function StaffFormDialog({
       onSubmit={submit}
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
+      dirty={dirty}
     >
       {/* Under the title (P:16899): 11px / 500 #64748b. */}
       <p className="-mt-2 text-[11px] font-medium text-muted">

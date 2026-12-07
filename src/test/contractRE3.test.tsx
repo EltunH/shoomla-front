@@ -261,12 +261,19 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
     await waitFor(() => expect(save.disabled).toBe(false));
   });
 
-  test('RE3-9: Escape and an outside click keep the form; «Ləğv et» closes it', async () => {
-    const { form, user } = await openForm();
+  test('RE3-9 (OB4, owner Q717 a; was «Escape keeps»): empty, Escape, an outside click and «Ləğv et» close it', async () => {
+    const { user } = await openForm();
+    const reopen = async () => {
+      await user.click(screen.getByRole('button', { name: ADD }));
+      return screen.findByRole('dialog', { name: ADD });
+    };
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: ADD })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: ADD })).toBeNull());
+    let form = await reopen();
     fireEvent.pointerDown(form.parentElement!);
-    expect(screen.getByRole('dialog', { name: ADD })).toBeTruthy();
+    fireEvent.click(form.parentElement!);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: ADD })).toBeNull());
+    form = await reopen();
     await user.click(within(form).getByRole('button', { name: 'Ləğv et' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: ADD })).toBeNull());
   });

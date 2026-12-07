@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { unitsSource } from '../api/unitsApi';
@@ -43,6 +44,7 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
   );
   const [short, setShort] = useState(row?.shortName ?? '');
   const [nameError, setNameError] = useState<string>();
+  const dirty = useChanged(name.trim(), short.trim());
   const canSave = name.trim().length >= NAME_MIN && short.trim().length >= 1;
 
   const handleError = (error: unknown) => {
@@ -113,6 +115,7 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
       onSubmit={submit}
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
+      dirty={dirty}
     >
       <Field label={t('registry.catalog.units.form.name')} required error={nameError}>
         {(control) => (

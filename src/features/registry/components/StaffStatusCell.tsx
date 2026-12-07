@@ -90,8 +90,8 @@ export function StaffStatusCell({ row }: { row: StaffRow }) {
         isPending={update.isPending}
         // A field inside: the content-rich card, 880 from 960px up (owner Q709 a).
         grows
-        // A typed leave day is input: like a reason, Escape and an outside click keep it (Q710, gate CF1 G-4).
-        dismissible={false}
+        // A typed leave day is input: every close asks first (owner Q717 a; was «keep it», Q710, gate CF1 G-4).
+        dirty={leftOn !== ''}
         icon={<Ban aria-hidden className="size-4" />}
       >
         <p>{t('registry.catalog.staff.leave.text')}</p>

@@ -13,7 +13,8 @@ const NAME_MAX = 120;
  * «Rol adı *», open from two characters after trimming (P:16430). A name the organisation has is the backend's 422
  * `3.10.5-unique` (P:16591, `_nrmNm` P:7747; FX3a), shown under the field with the typed name; the form stays; the limit
  * and a Sahib without every farm are toasts (FX3a). The new role sees nothing
- * until the Sahib opens its modules (P:16592). Escape and an outside click keep the form (live L-6 N4). With a mouse the
+ * until the Sahib opens its modules (P:16592). Escape and an outside click close it, a typed name asks first (owner
+ * Q717 a; was «keep the form», live L-6 N4). With a mouse the
  * field takes the focus; a touch screen opens no keyboard (owner Q96 b, as TaraTypeForm).
  */
 export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClose: () => void }) {
@@ -46,7 +47,7 @@ export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClos
       onSubmit={submit}
       onClose={onClose}
       width="compact"
-      dismissible={false}
+      dirty={name.trim() !== ''}
       createNote={false}
     >
       <Field label={t('registry.roles.nameLabel')} required error={error}>

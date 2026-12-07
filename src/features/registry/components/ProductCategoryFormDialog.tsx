@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { productCategoriesSource, useProductCategoriesQuery } from '../api/productsApi';
@@ -44,6 +45,7 @@ export function ProductCategoryFormDialog({
   const update = useUpdateCatalogRow(productCategoriesSource);
   const [name, setName] = useState(row?.name ?? '');
   const [nameError, setNameError] = useState<string>();
+  const dirty = useChanged(name.trim());
   const label = (item: ProductCategory) => productCategoryName(item, t);
 
   const picked = (existing: ProductCategory) => {
@@ -120,6 +122,7 @@ export function ProductCategoryFormDialog({
       onSubmit={submit}
       onClose={onClose}
       width="compact"
+      dirty={dirty}
     >
       <Field label={t('registry.catalog.products.form.name')} required error={nameError}>
         {(control) => (

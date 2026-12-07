@@ -266,13 +266,17 @@ describe('RE1 role modal (RE1-2 .. RE1-16)', () => {
     expect(pressed(dialog, 'Texnika')).toEqual(['Görmür']);
   });
 
-  test('RE1-13: Escape and a click outside keep the modal open; × closes it', async () => {
-    const { dialog, user } = await openOperator();
+  test('RE1-13 (OB4, owner Q717 a; was «Escape keeps»): Escape, a click outside and × close it', async () => {
+    const { user, table } = await openOperator();
     await user.keyboard('{Escape}');
-    expect(screen.getByRole('dialog', { name: OPERATOR_MODAL })).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(within(table).getByRole('button', { name: `${EDIT}: Operator` }));
+    let dialog = await screen.findByRole('dialog', { name: OPERATOR_MODAL });
     fireEvent.pointerDown(dialog.parentElement!);
     fireEvent.click(dialog.parentElement!);
-    expect(screen.getByRole('dialog', { name: OPERATOR_MODAL })).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(within(table).getByRole('button', { name: `${EDIT}: Operator` }));
+    dialog = await screen.findByRole('dialog', { name: OPERATOR_MODAL });
     await user.click(within(dialog).getByRole('button', { name: t('common.actions.close') }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

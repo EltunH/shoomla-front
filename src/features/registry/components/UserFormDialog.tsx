@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
+import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Checkbox, Field, Input, Select, Textarea, toast } from '@/shared/ui';
 import { useCatalogListQuery } from '../api/catalogApi';
@@ -67,6 +68,16 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   const staff = useCatalogListQuery(staffSource, null);
   const [employeeId, setEmployeeId] = useState(row?.employee?.id ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
+  const dirty = useChanged(
+    name.trim(),
+    email.trim(),
+    role,
+    allFarms,
+    farmIds,
+    farmRoles,
+    note.trim(),
+    employeeId,
+  );
   // The picked farms in the session's order, each with its role.
   const picked = farms
     .filter((farm) => farmIds.includes(farm.id))
@@ -176,6 +187,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       canSave={canSave}
       onSubmit={submit}
       onClose={onClose}
+      dirty={dirty}
     >
       <Field label={t('registry.users.form.name')} required error={errors.name}>
         {(control) => (

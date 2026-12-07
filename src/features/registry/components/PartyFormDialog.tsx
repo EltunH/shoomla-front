@@ -4,7 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
+import {
+  Button,
+  Callout,
+  DialogClose,
+  Field,
+  Input,
+  Modal,
+  Select,
+  Textarea,
+  toast,
+} from '@/shared/ui';
 import { useClientUuid } from '../api/catalogApi';
 import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
 import { toFormValues, toPartyFields } from '../partyFields';
@@ -155,7 +165,9 @@ export function PartyFormDialog({
   return (
     <Modal
       open={open}
-      onOpenChange={(next) => !inFlight.pending && onOpenChange(next)}
+      onOpenChange={onOpenChange}
+      dirty={form.formState.isDirty}
+      busy={inFlight.pending}
       width="wide"
       title={title}
       footer={
@@ -170,14 +182,11 @@ export function PartyFormDialog({
           >
             {t(party ? 'common.actions.save' : 'common.actions.add')}
           </Button>
-          <Button
-            variant="secondary"
-            size="lg"
-            onClick={() => onOpenChange(false)}
-            disabled={inFlight.pending}
-          >
-            {t('common.actions.cancel')}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="secondary" size="lg" disabled={inFlight.pending}>
+              {t('common.actions.cancel')}
+            </Button>
+          </DialogClose>
           {party && canDelete && (
             <Button
               variant="dangerOutline"

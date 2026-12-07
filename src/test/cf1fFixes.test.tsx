@@ -189,7 +189,7 @@ test('CF1F-7 (G-1): the same under StrictMode (the dev app): its effect re-run m
 const withQuery = (ui: ReactNode) =>
   render(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>);
 
-test('CF1F-5 (G-4, C22): the leave confirm with its date field stays open on Escape and keeps the date', async () => {
+test('CF1F-5 (G-4, C22; OB4 Q717 a): a typed leave date asks on Escape; «Formaya qayıt» keeps the date', async () => {
   useFarmScopeStore.setState({ selection: 'f1' });
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(ROUTES.registryTab('staff'));
@@ -199,11 +199,14 @@ test('CF1F-5 (G-4, C22): the leave confirm with its date field stays open on Esc
   const date = within(dialog).getByLabelText(/^İşdən çıxma tarixi/);
   await user.type(date, '2026-10-20');
   await user.keyboard('{Escape}');
-  expect(screen.getByRole('dialog', { name: '«Rauf Hüseynov» deaktiv edilsin?' })).toBe(dialog);
+  await user.click(await screen.findByRole('button', { name: 'Formaya qayıt' }));
+  await waitFor(() =>
+    expect(screen.getByRole('dialog', { name: '«Rauf Hüseynov» deaktiv edilsin?' })).toBe(dialog),
+  );
   expect(date).toHaveValue('2026-10-20');
 });
 
-test('CF1F-6 (G-4, C15): the role copy confirm with its orchard select stays open on Escape', async () => {
+test('CF1F-6 (G-4, C15; OB4 Q717 a): a picked orchard asks on Escape and stays picked', async () => {
   const user = userEvent.setup();
   const onClose = vi.fn();
   const farm = { id: 'f1', name: 'Quba Bağı', status: 'ACTIVE' } as FarmSummary;
@@ -212,6 +215,9 @@ test('CF1F-6 (G-4, C15): the role copy confirm with its orchard select stays ope
   const select = within(await screen.findByRole('dialog')).getByRole('combobox');
   await user.selectOptions(select, 'f2');
   await user.keyboard('{Escape}');
+  expect(
+    await screen.findByRole('dialog', { name: 'Yazdıqlarınız yadda saxlanmayıb. Bağlansın?' }),
+  ).toBeInTheDocument();
   expect(onClose).not.toHaveBeenCalled();
   expect(select).toHaveValue('f2');
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import {
@@ -56,6 +57,7 @@ export function ProductFormDialog({ row, onClose, onDelete }: ProductFormDialogP
   const [fresh, setFresh] = useState('');
   const [unitId, setUnitId] = useState(row?.unitId ?? '');
   const [nameError, setNameError] = useState<string>();
+  const dirty = useChanged(name.trim(), choice, fresh.trim(), unitId);
   const options = categories.data ?? [];
   const category = choice || options[0]?.id || '';
   const isNew = category === NEW;
@@ -155,6 +157,7 @@ export function ProductFormDialog({ row, onClose, onDelete }: ProductFormDialogP
       onSubmit={submit}
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
+      dirty={dirty}
     >
       <Field label={t('registry.catalog.products.form.name')} required error={nameError}>
         {(control) => (

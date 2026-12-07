@@ -119,11 +119,11 @@ export function RolePermissionsDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      busy={inFlight.pending}
       width="large"
       grows
       maxHeight="86vh"
-      dismissible={false}
       title={t('registry.roles.dialogTitle', { role: roleLabel })}
       description={farmName}
       footer={

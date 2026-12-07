@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ConfirmDialog, Modal, Switch, toast } from '@/shared/ui';
+import { Button, ConfirmDialog, DialogClose, Modal, Switch, toast } from '@/shared/ui';
 import { useSetCashPermission, type CashPerson } from '../api/cashPermissionsApi';
 import type { KassaFarm } from '../kassaText';
 
@@ -89,7 +89,8 @@ export function KassaPermissionDialog({
   return (
     <Modal
       open
-      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      busy={inFlight.pending}
       width="movement"
       grows
       // No × (P:4413-4419: tile, 16px / 700 title, the name); «Bağla» closes.
@@ -106,9 +107,11 @@ export function KassaPermissionDialog({
         </span>
       }
       footer={
-        <Button size="lg" className="min-h-11 bg-ink hover:bg-ink-2" onClick={onClose}>
-          {t('registry.kassa.close')}
-        </Button>
+        <DialogClose asChild>
+          <Button size="lg" className="min-h-11 bg-ink hover:bg-ink-2">
+            {t('registry.kassa.close')}
+          </Button>
+        </DialogClose>
       }
     >
       <div className="flex flex-col gap-3">

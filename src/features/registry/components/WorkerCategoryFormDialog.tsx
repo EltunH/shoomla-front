@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { workersSource } from '../api/workersApi';
@@ -101,6 +102,7 @@ export function WorkerCategoryFormDialog({
   const [nameError, setNameError] = useState<string>();
   const [scheduleError, setScheduleError] = useState<string>();
   const [startError, setStartError] = useState<string>();
+  const dirty = useChanged(name.trim(), rate, rateFemale, mode, everyDays, startDate, weekdays);
 
   const everyDaysError =
     mode === 'EVERY_N' && everyDays !== '' && !isEveryDays(everyDays)
@@ -219,6 +221,7 @@ export function WorkerCategoryFormDialog({
       onSubmit={submit}
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
+      dirty={dirty}
     >
       {/* Under the title (P:16899): 11px / 500 #64748b. */}
       <p className="-mt-2 text-[11px] font-medium text-muted">

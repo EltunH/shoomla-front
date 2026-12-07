@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { normFailure, taskRefusal, tasksSource, useSetTaskNorm } from '../api/tasksApi';
@@ -92,6 +93,15 @@ export function TaskTypeFormDialog({
   const [unitError, setUnitError] = useState<string>();
   const [groupError, setGroupError] = useState<string>();
   const [materialError, setMaterialError] = useState<string>();
+  const dirty = useChanged(
+    name.trim(),
+    picked,
+    newName.trim(),
+    newShort.trim(),
+    group,
+    needsMaterial,
+    norm.trim(),
+  );
 
   // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): the active system rows, «müşahidə», the active user
   // rows (P:16334 order); switched-off units leave the list (P:8172); an edited task keeps its own unit.
@@ -246,6 +256,7 @@ export function TaskTypeFormDialog({
       onSubmit={submit}
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
+      dirty={dirty}
     >
       <Field label={t('registry.catalog.tasks.form.name')} required error={nameError}>
         {(control) => (

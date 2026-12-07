@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { productsSource } from '../api/productsApi';
@@ -62,6 +63,7 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
   const [high, setHigh] = useState(monthsText(row?.storageMonthsMax));
   const [nameError, setNameError] = useState<string>();
   const [storageErrors, setStorageErrors] = useState<StorageErrors>({});
+  const dirty = useChanged(name.trim(), choice, ripening, low.trim(), high.trim());
   // Switched-off products leave the select (P:7959); an edited sort keeps its own product.
   const options = (products.data ?? []).filter(
     (product) => product.active || product.id === row?.productId,
@@ -159,6 +161,7 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
       onSubmit={submit}
       onClose={onClose}
       onDelete={row && !isBase && onDelete ? () => onDelete(row) : undefined}
+      dirty={dirty}
     >
       {row && isBase ? (
         // Lock box (P:4234): #f8fafc, border #e2e8f0, radius 9, padding 9px 12px; lock 13 #64748b; 12px #475569.

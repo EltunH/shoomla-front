@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { lossReasonsSource } from '../api/lossReasonsApi';
@@ -34,6 +35,7 @@ export function LossReasonFormDialog({ row, onClose, onDelete }: LossReasonFormD
   const update = useUpdateCatalogRow(lossReasonsSource);
   const [name, setName] = useState(row?.name ?? '');
   const [nameError, setNameError] = useState<string>();
+  const dirty = useChanged(name.trim());
   const reasons = useCatalogListQuery(lossReasonsSource, row?.farmId ?? farmId);
   const length = name.trim().length;
   const canSave = length >= NAME_MIN && (row !== null || farmId !== null);
@@ -93,6 +95,7 @@ export function LossReasonFormDialog({ row, onClose, onDelete }: LossReasonFormD
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
       width="compact"
+      dirty={dirty}
     >
       <Field
         label={t('registry.catalog.losses.form.name')}

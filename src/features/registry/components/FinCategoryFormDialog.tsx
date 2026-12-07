@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { finCategoriesSource } from '../api/finCategoriesApi';
@@ -61,6 +62,7 @@ export function FinCategoryFormDialog({
     rows.data,
   );
   const [nameError, setNameError] = useState<string>();
+  const dirty = useChanged(kind, name.trim());
   const hasKindField = row === null && drawer === undefined;
   const canSave = name.trim().length >= NAME_MIN && (row !== null || farmId !== null);
   // The `fincat` title for the registry add and the Gəlir drawer (P:15526); `xcat` / `srcat` by their tip.
@@ -160,6 +162,7 @@ export function FinCategoryFormDialog({
       onClose={onClose}
       onDelete={row && onDelete ? () => onDelete(row) : undefined}
       width={hasKindField ? 'wide' : 'compact'}
+      dirty={dirty}
     >
       {hasKindField && (
         <Field label={t('registry.catalog.categories.columns.kind')} required>

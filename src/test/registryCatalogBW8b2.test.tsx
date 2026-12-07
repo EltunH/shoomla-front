@@ -501,6 +501,8 @@ describe('BW8b2 product categories', () => {
     await user.click(within(form).getByRole('button', { name: t('common.actions.save') }));
     expect(await screen.findByText(t('common.errors.notFound'))).toBeInTheDocument();
     await user.click(within(form).getByRole('button', { name: t('common.actions.cancel') }));
+    // The changed name asks first (OB4, owner Q717 a / Q720 a).
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(chipNames()).toContain('Sirf test ucun · 0');
     await user.click(
@@ -673,6 +675,8 @@ describe('BW8b2 products', () => {
       await within(dialog).findByText(t('registry.catalog.products.duplicate', { name: 'Fındıq' })),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: t('common.actions.cancel') }));
+    // The typed form asks first (OB4, owner Q717 a / Q720 a).
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(chipNames()).toContain('Ekzotik · 0'));
     expect(db.productCategories.filter((item) => item.name === 'Ekzotik')).toHaveLength(1);
