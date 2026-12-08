@@ -1297,19 +1297,15 @@ Then: back to Phase A3 at A3-SZ S2 («Yenidən aç», map Season Dialogs §4), S
 
 ## Phase SA - Super Admin (platform panel) (owner 2026-11-03)
 
-Status: pending (owner 2026-11-03: last, after every other phase of the project is done)
+Status: complete (2026-12-08, commits `b9644bd7`, `fabdebc8`, `7605a56e`)
 
 Owner: «super admin bizim üçün lazımdır, o olmasa müştərilərimizi izləyə bilmərik». Prototype: separate file
 `sources/Super Admin.dc.html` (copied from the 03.11 export; not part of the 03.11 audit). Product spec:
 `sources/wiki/modules/Super Admin.md`, `sources/hesabat/Super Admin planı - 2026-10-28.md`, Backend Handoff
-«PLATFORMA / SUPER ADMIN» (P-01..P-10), backend vault `decisions/0016-platform-admin.md`.
+«PLATFORMA / SUPER ADMIN» (P-01..P-10), backend vault `decisions/0016-platform-admin.md`, `docs/backend/DOC3-2026-12.md`.
 
-- SA0 (pending): inventories per screen (İcmal, Müştərilər, Profil 7 tabs, Lisenziya & tarif, Sessiyalar, Super
-  adminlər, Platforma auditi; roles Owner / Dəstək / Analitik), live from the prototype with the owner's
-  `saPlatform.v1` data; plus the tenant-side rules in agri FMS (frozen login P:7554, support session P:7549-7571,
-  P:8386).
-- SA1 (pending): architecture decision (separate app / route tree, auth, API needs), then build against MSW mocks.
-- Verify: inventories complete with a passing gate each; `npm run verify` green.
+- SA0 (complete, `b9644bd7`): prototype logic map (`wiki/prototype/Super Admin Logic.md`) incorporating owner answers (Q723 c, Q724 a, Q725 a, Q726 a, Q727 c, Z-30.1 a, Z-30.6 a).
+- SA1..SA6 (complete, `7605a56e`, budget `fabdebc8`): architecture option (a) — lazy-loaded `/platform/*` route tree with isolated platform auth, all 5 platform screens + customer profile (7 tabs, 4 modals), MSW mocks, and tenant-side suspended login card + support-session bar. `reviewer-high` review (7 bug / 6 risk / 4 nit) fixed; `verify:fast` + SA1..SA6 tests + full pre-push suite green.
 
 ## Phase W - Frontend wiki as the single entry point (owner 2026-10-28)
 
