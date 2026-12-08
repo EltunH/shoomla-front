@@ -6,6 +6,7 @@ import { logAudit, SUBJECT_CODE } from './audit';
 import { db } from './db';
 import { EMPLOYEES } from './fieldWork';
 import { USERS, type MockRoleId, type MockUser } from './fixtures';
+import { platformDb, type MockPlatformSession } from './platform';
 import { accessOn, roleOn } from './roles';
 
 // Stand-in for the browser's httpOnly refresh cookie. App code never reads it; only these mock handlers do, the way
@@ -41,6 +42,19 @@ export function issueSession(userId: string) {
   return { accessToken };
 }
 
+/** Live Super Admin org-entry session behind the request's bearer token, or null (BR-162). */
+export function entrySessionFromRequest(request: Request): MockPlatformSession | null {
+  const header = request.headers.get('Authorization') ?? '';
+  const token = header.replace(/^Bearer /, '');
+  const sessionId = platformDb.entryTokens.get(token);
+  if (!sessionId) return null;
+  const session = platformDb.sessions.find((s) => s.sessionId === sessionId);
+  if (!session || session.endedAt !== null || Date.parse(session.expiresAt) <= Date.now()) {
+    return null;
+  }
+  return session;
+}
+
 /**
  * The account behind the request's bearer token, whatever its role, or null. An account of a role the Sahib created
  * signs in once its role sees a module (group RE4, RE4-14; P:16727-16732) and reads `/me`.
@@ -49,7 +63,11 @@ export function accountFromRequest(request: Request): MockUser | null {
   const header = request.headers.get('Authorization') ?? '';
   const token = header.replace(/^Bearer /, '');
   const userId = db.tokens.get(token);
-  return USERS.find((candidate) => candidate.id === userId) ?? null;
+  if (userId) return USERS.find((candidate) => candidate.id === userId) ?? null;
+  if (entrySessionFromRequest(request)) {
+    return USERS.find((candidate) => candidate.id === 'u-owner') ?? null;
+  }
+  return null;
 }
 
 /** What `guard` settled for a request: its farm, the farms it may touch and the caller's role there (group RE5). */

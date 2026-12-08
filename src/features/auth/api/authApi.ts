@@ -1,7 +1,16 @@
+import { z } from 'zod';
 import { apiCommand, apiRequest, queryRoots, type ApiBody } from '@/shared/api';
 import { currentUserOf } from '../permissions';
 import { accessTokenSchema, meResponseSchema } from '../schemas';
 import type { ForgotPasswordForm, LoginForm } from '../types';
+
+const platformSessionStateSchema = z.object({
+  sessionId: z.string(),
+  mode: z.enum(['A', 'B']),
+  expiresAt: z.string(),
+  maxExpiresAt: z.string().optional(),
+  endedAt: z.string().nullable().optional(),
+});
 
 export const authKeys = {
   all: queryRoots.auth,
@@ -35,4 +44,8 @@ export const authApi = {
   // Either shape of `/me` (FX1): today's backend row or the per-farm one, normalised into `CurrentUser`.
   me: async (signal?: AbortSignal) =>
     currentUserOf(await apiRequest('/auth/me', meResponseSchema, signal ? { signal } : {})),
+  extendPlatformSession: () =>
+    apiRequest('/auth/platform-session/extend', platformSessionStateSchema, { method: 'POST' }),
+  endPlatformSession: () =>
+    apiRequest('/auth/platform-session/end', platformSessionStateSchema, { method: 'POST' }),
 };

@@ -1,5 +1,5 @@
 export { useIsLoggingOut, useLogoutMutation } from './api/useLogoutMutation';
-export { authKeys } from './api/authApi';
+export { authApi, authKeys } from './api/authApi';
 export { useMeQuery } from './api/useMeQuery';
 export { AuthLayout } from './components/AuthLayout';
 export { ForgotPasswordFlow } from './components/ForgotPasswordFlow';

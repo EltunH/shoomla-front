@@ -3,6 +3,7 @@ import { agroTasksHandlers } from './handlers/agroTasks';
 import { alertsHandlers } from './handlers/alerts';
 import { auditHandlers } from './handlers/audit';
 import { authHandlers } from './handlers/auth';
+import { platformHandlers } from './handlers/platform';
 import { dashboardHandlers } from './handlers/dashboard';
 import { exportHandlers } from './handlers/exports';
 import { farmSettingsHandlers } from './handlers/farmSettings';
@@ -65,4 +66,5 @@ export const handlers = [
   ...dashboardHandlers,
   ...auditHandlers,
   ...agroTasksHandlers,
+  ...platformHandlers,
 ];

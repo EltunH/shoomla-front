@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { RequireModule } from '@/features/farm-scope';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { MODULE_PATHS, ROUTES, type ModuleId } from '@/shared/config/routes';
+import { MODULE_PATHS, PLATFORM_ROUTES, ROUTES, type ModuleId } from '@/shared/config/routes';
 import { ListSkeleton } from '@/shared/ui';
 import { AppLayout } from './layout/AppLayout';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
@@ -54,6 +54,67 @@ export const routes: RouteObject[] = [
     lazy: async () => ({
       Component: (await import('@/pages/SetPasswordPage')).SetPasswordPage,
     }),
+  },
+  // Super Admin (platform panel) — lazy-loaded /platform/* route tree with isolated platform auth (SA1 a).
+  {
+    path: PLATFORM_ROUTES.login,
+    errorElement: <RouteErrorBoundary />,
+    hydrateFallbackElement,
+    lazy: async () => ({
+      Component: (await import('@/features/platform')).PlatformLoginPage,
+    }),
+  },
+  {
+    path: PLATFORM_ROUTES.overview,
+    errorElement: <RouteErrorBoundary />,
+    hydrateFallbackElement,
+    lazy: async () => ({
+      Component: (await import('@/features/platform')).PlatformLayout,
+    }),
+    children: [
+      {
+        index: true,
+        hydrateFallbackElement,
+        lazy: async () => ({
+          Component: (await import('@/features/platform')).PlatformOverviewView,
+        }),
+      },
+      {
+        path: 'customers',
+        hydrateFallbackElement,
+        lazy: async () => ({
+          Component: (await import('@/features/platform')).PlatformCustomersView,
+        }),
+      },
+      {
+        path: 'customers/:orgId',
+        hydrateFallbackElement,
+        lazy: async () => ({
+          Component: (await import('@/features/platform')).PlatformCustomerProfileView,
+        }),
+      },
+      {
+        path: 'licences',
+        hydrateFallbackElement,
+        lazy: async () => ({
+          Component: (await import('@/features/platform')).PlatformLicencesView,
+        }),
+      },
+      {
+        path: 'sessions',
+        hydrateFallbackElement,
+        lazy: async () => ({
+          Component: (await import('@/features/platform')).PlatformSessionsView,
+        }),
+      },
+      {
+        path: 'audit',
+        hydrateFallbackElement,
+        lazy: async () => ({
+          Component: (await import('@/features/platform')).PlatformAuditView,
+        }),
+      },
+    ],
   },
   {
     element: <AppLayout />,

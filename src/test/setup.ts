@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useSessionStore } from '@/features/auth';
+import { usePlatformAuthStore } from '@/features/platform';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { useSortFinderStore } from '@/features/land/store/useSortFinderStore';
 import { usePlantingDraftStore } from '@/features/plantings/store/usePlantingDraftStore';
@@ -53,6 +54,7 @@ afterEach(() => {
   resetMockDb();
   configureApiAuth(null);
   useSessionStore.getState().endSession();
+  usePlatformAuthStore.getState().endSession();
   useFarmScopeStore.setState({ selection: null });
   usePlantSearchStore.setState({ search: '' });
   useRegistrySortStore.setState({ sort: null });

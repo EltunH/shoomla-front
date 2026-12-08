@@ -93,6 +93,14 @@
     "submit": "Sign in",
     "invalidCredentials": "Incorrect e-mail or password.",
     "deactivated": "This account has been deactivated — sign-in is closed. Contact the owner.",
+    "suspended": {
+      "title": "Your account is suspended",
+      "body": "A licence is required to access the panel. Contact support. Your data is not deleted.",
+      "reason": "Reason: {{reason}}"
+    },
+    "supportBar": {
+      "text": "Shoomla support · {{admin}} · {{mode}} · ends {{time}}"
+    },
     "forgotTitle": "Reset your password",
     "forgotText": "Enter your e-mail address — we will send you a reset link.",
     "sendLink": "Send reset link",
@@ -6708,6 +6716,347 @@
       "fuel_recount_due": {
         "title": "{{tank}} — must be counted again",
         "sub": "the purchase the count counted was voided — write a new count"
+      }
+    }
+  },
+  "platform": {
+    "brand": "Shoomla · Platform",
+    "subtitle": "Super admin panel",
+    "logout": "Sign out",
+    "login": {
+      "title": "Super admin sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "required": "Enter email and password",
+      "invalid": "Invalid email or password",
+      "failed": "Sign in failed"
+    },
+    "nav": {
+      "label": "Platform navigation",
+      "overview": "Overview",
+      "customers": "Customers",
+      "licences": "Licences & plans",
+      "sessions": "Sessions",
+      "audit": "Platform audit",
+      "oneActive": "1 active"
+    },
+    "session": {
+      "modeA": "Audited (A)",
+      "modeB": "Silent (B)",
+      "bannerText": "Active session: {{orgName}} · {{mode}} · {{admin}} · left {{left}}",
+      "openTenant": "Open customer panel",
+      "extend15": "+15 min",
+      "end": "End session",
+      "extended": "Session extended by 15 minutes",
+      "capReached": "Maximum 120-minute limit reached",
+      "extendFailed": "Could not extend session",
+      "ended": "Session ended",
+      "endFailed": "Could not end session",
+      "noEntryToken": "Customer panel entry token not found"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "TRIAL": "Trial",
+      "SUSPENDED": "Suspended"
+    },
+    "plan": {
+      "START": "Start",
+      "STANDARD": "Standard",
+      "PRO": "Pro"
+    },
+    "crops": {
+      "APPLE": "Apple",
+      "CHERRY": "Cherry",
+      "PEACH": "Peach",
+      "HAZELNUT": "Hazelnut",
+      "POMEGRANATE": "Pomegranate",
+      "PERSIMMON": "Persimmon",
+      "WALNUT": "Walnut",
+      "OTHER": "Other"
+    },
+    "alerts": {
+      "SUSPENDED": "Account suspended",
+      "SUSPENDED_reason": "Account suspended · {{reason}}",
+      "LICENCE_EXPIRED": "Licence expired {{days}} days ago ({{date}})",
+      "LICENCE_EXPIRING": "Licence expires in {{days}} days ({{date}})",
+      "TRIAL_EXPIRED": "Trial expired {{days}} days ago ({{date}})",
+      "TRIAL_EXPIRING": "Trial expires in {{days}} days ({{date}})",
+      "INACTIVE": "No sign-in for {{days}} days",
+      "FARM_LIMIT_REACHED": "Farm limit reached ({{active}}/{{limit}})"
+    },
+    "overview": {
+      "title": "Overview",
+      "subtitle": "Platform-wide metrics across all customers",
+      "kpi": {
+        "customers": "Customers",
+        "customersSub": "{{active}} active · {{trial}} trial · {{suspended}} suspended",
+        "area": "Total area",
+        "areaSub": "{{count}} active farms",
+        "planted": "Planted area",
+        "plantedSub": "{{pct}}% planted",
+        "harvest": "Harvest",
+        "harvestSub": "Sold: {{sold}}",
+        "sales": "Sales",
+        "salesSub": "Avg: {{avg}}",
+        "licenceUse": "Licence usage",
+        "licenceUseSub": "{{count}} at limit"
+      },
+      "alertsTitle": "Needs attention",
+      "alertsEmpty": "No customers need attention",
+      "alertsEmptySub": "All customer accounts and licences are healthy",
+      "cropAreaTitle": "Area by crop",
+      "cropTableTitle": "Metrics by crop",
+      "cropsEmpty": "No crop data",
+      "total": "Total",
+      "col": {
+        "crop": "Crop",
+        "customers": "Customers",
+        "area": "Area",
+        "planted": "Planted",
+        "harvest": "Harvest",
+        "sold": "Sold (t)",
+        "sales": "Sales",
+        "avgPrice": "Avg price"
+      }
+    },
+    "common": {
+      "cancel": "Cancel",
+      "close": "Close",
+      "save": "Save",
+      "csvExport": "CSV export",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} / {{total}}"
+    },
+    "health": {
+      "OK": "Healthy",
+      "ATTENTION": "Attention",
+      "RISK": "Risk"
+    },
+    "customers": {
+      "title": "Customers",
+      "subtitle": "All organisations on the platform and their status",
+      "newBtn": "New customer",
+      "exported": "CSV file downloaded",
+      "exportFailed": "CSV export failed",
+      "searchPlaceholder": "Search by name, owner, region or email...",
+      "cropFilter": "Crop filter",
+      "allCrops": "All crops",
+      "sortLabel": "Sort",
+      "emptyTitle": "No customers found",
+      "emptySub": "Adjust your search or filter criteria",
+      "chips": {
+        "all": "All",
+        "attention": "Attention / risk"
+      },
+      "sort": {
+        "area": "Area (largest first)",
+        "sales": "Sales (highest first)",
+        "lastLogin": "Last activity",
+        "expiry": "Expiry date",
+        "name": "Name (A–Z)"
+      },
+      "col": {
+        "customer": "Customer",
+        "status": "Status",
+        "crops": "Crops",
+        "area": "Area",
+        "sales": "Sales",
+        "licence": "Plan / Farms",
+        "lastLogin": "Last activity",
+        "health": "Health"
+      },
+      "create": {
+        "title": "Create new customer",
+        "name": "Organisation name",
+        "ownerName": "Owner name",
+        "ownerEmail": "Owner email",
+        "phone": "Phone",
+        "region": "Region",
+        "submit": "Create",
+        "required": "Organisation name, owner name and email are required",
+        "created": "Customer created",
+        "failed": "Could not create customer",
+        "inviteHeading": "One-time invite link",
+        "inviteHint": "Send this link to the organisation owner. It is shown only once.",
+        "copyLink": "Copy link",
+        "copied": "Invite link copied"
+      }
+    },
+    "profile": {
+      "backToList": "Back to customers",
+      "metaLine": "Registered: {{since}} · Plan: {{plan}} · Farms: {{active}}/{{limit}}",
+      "tabsLabel": "Customer profile sections",
+      "reason": "Reason",
+      "reasonMin": "Reason must be at least 5 characters",
+      "actions": {
+        "edit": "Edit",
+        "enter": "Enter profile",
+        "sessionActive": "Session active",
+        "licence": "Licence",
+        "status": "Change status"
+      },
+      "tabs": {
+        "summary": "Summary",
+        "farms": "Farms",
+        "users": "Users",
+        "activity": "Activity",
+        "licence": "Licence",
+        "notes": "Notes",
+        "history": "Platform history"
+      },
+      "farms": {
+        "empty": "This customer has no active farms",
+        "name": "Farm name",
+        "location": "Location",
+        "parcels": "Parcels"
+      },
+      "users": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "scope": "Farm scope",
+        "allFarms": "All farms",
+        "actions": "Actions",
+        "resendInvite": "Regenerate link",
+        "inviteGenerated": "New invite link generated",
+        "inviteFailed": "Could not generate invite link"
+      },
+      "activity": {
+        "empty": "No activity records",
+        "actor": "User",
+        "module": "Module"
+      },
+      "notes": {
+        "privateHint": "Internal notes are visible to super admins only, never to the customer.",
+        "newLabel": "New internal note",
+        "addBtn": "Add note",
+        "tooShort": "Note must be at least 3 characters",
+        "added": "Internal note added",
+        "failed": "Could not add note",
+        "empty": "No internal notes yet"
+      },
+      "history": {
+        "empty": "No platform history for this customer"
+      },
+      "enter": {
+        "title": "Enter profile · {{name}}",
+        "mode": "Entry mode",
+        "modeAOption": "Audited (A) — visible in customer audit",
+        "modeBOption": "Silent (B) — platform audit only",
+        "modeBNote": "Silent mode entry is not logged to the customer audit journal, only to the platform journal.",
+        "reason": "Reason",
+        "reasonHint": "At least 10 characters. The customer will see this reason in their audit.",
+        "reasonMin": "Audited mode requires a reason of at least 10 characters",
+        "submit": "Start session",
+        "started": "Support session started",
+        "alreadyActive": "Another session is already active. End it first.",
+        "failed": "Could not start session"
+      },
+      "licence": {
+        "modalTitle": "Licence & plan · {{name}}",
+        "plan": "Plan",
+        "farmLimit": "Farm limit",
+        "activeFarmsHint": "Currently {{count}} active farms",
+        "startsOn": "Start date",
+        "expiresOn": "Expiry date",
+        "limitInvalid": "Farm limit must be at least 1",
+        "datesInvalid": "Expiry date cannot be before start date",
+        "r51Error": "Limit cannot be below active farms ({{count}})",
+        "saved": "Licence updated",
+        "failed": "Could not update licence",
+        "historyTitle": "Licence change history",
+        "historyEmpty": "No licence changes recorded"
+      },
+      "statusModal": {
+        "title": "Change status · {{name}}",
+        "nextStatus": "New status",
+        "saved": "Customer status updated",
+        "failed": "Could not change status"
+      },
+      "editModal": {
+        "title": "Edit customer details",
+        "nameRequired": "Organisation name cannot be empty",
+        "saved": "Details updated",
+        "failed": "Could not update details"
+      }
+    },
+    "licences": {
+      "title": "Licences & plans",
+      "subtitle": "Customer plans, farm limits and expiry dates",
+      "kpi": {
+        "farmUse": "Farm usage",
+        "expiringSoon": "Expiring in 30 days",
+        "atLimit": "At limit"
+      },
+      "col": {
+        "usage": "Farm limit"
+      },
+      "daysLeft": "{{days}} days left",
+      "daysAgo": "Expired {{days}} days ago",
+      "changeBtn": "Change"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "subtitle": "Live support session and entry history",
+      "liveTitle": "Active session",
+      "noLive": "No active session right now.",
+      "startedAt": "Started: {{at}}",
+      "historyTitle": "Session history",
+      "empty": "No session history",
+      "col": {
+        "state": "State",
+        "duration": "Duration"
+      },
+      "state": {
+        "LIVE": "Active",
+        "ENDED": "Ended",
+        "EXPIRED": "Expired"
+      },
+      "minutes": "{{count}} min"
+    },
+    "audit": {
+      "title": "Platform audit",
+      "subtitle": "All super admin actions, immutable journal",
+      "searchPlaceholder": "Search by customer, reason or admin...",
+      "actionFilter": "Action filter",
+      "empty": "No matching audit entries",
+      "filters": {
+        "ALL": "All actions",
+        "SESSIONS": "Sessions",
+        "SILENT_B": "Silent only (B)",
+        "imp_change": "Silent changes",
+        "lic": "Licence",
+        "status": "Status",
+        "note": "Internal note",
+        "login": "Panel sign-in",
+        "export": "Export",
+        "org_create": "Customer created",
+        "org_update": "Customer updated",
+        "invite": "Invite link"
+      },
+      "actions": {
+        "login": "Panel sign-in",
+        "imp_start": "Session started",
+        "imp_extend": "Session extended",
+        "imp_end": "Session ended",
+        "imp_change": "Silent change",
+        "org_create": "Customer created",
+        "org_update": "Customer updated",
+        "invite": "Invite link regenerated",
+        "status": "Status changed",
+        "lic": "Licence changed",
+        "note": "Internal note",
+        "export": "CSV export"
+      },
+      "col": {
+        "time": "Time",
+        "admin": "Admin",
+        "action": "Action",
+        "customer": "Customer",
+        "mode": "Mode",
+        "reason": "Reason"
       }
     }
   }

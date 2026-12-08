@@ -13,6 +13,8 @@ export const signedOutMarker = {
 
 /** Asks the backend for a new access token using the refresh cookie. Returns true when a session is active. */
 async function refreshAccessToken() {
+  // Org-entry tokens must never silently rotate into a cached tenant refresh cookie (BR-162).
+  if (useSessionStore.getState().isPlatformEntry) return false;
   // An explicit sign-out (in any tab) is final until the next login, even when the server did not revoke the cookie:
   // checked on every refresh, not only at start-up, so a later 401 cannot sign the user back in (audit run-2).
   if (signedOutMarker.isSet()) return false;

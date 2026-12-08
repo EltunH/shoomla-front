@@ -30,6 +30,15 @@ function loginErrorKey(error: unknown) {
   return errorMessageKey(error);
 }
 
+const suspendedSchema = z.object({ reason: z.string().nullable().optional() });
+
+function suspendedReason(error: unknown): string | null | undefined {
+  if (!isApiError(error) || error.code !== 'FORBIDDEN_SCOPE' || error.rule !== '3.1-suspended') {
+    return undefined;
+  }
+  return suspendedSchema.safeParse(error.details).data?.reason ?? null;
+}
+
 const noModuleSchema = z.object({
   roles: z.array(z.object({ role: z.string(), name: z.string().nullable() })),
 });
@@ -91,11 +100,32 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
         </h1>
         <p className="mt-1.5 text-input text-muted">{t('auth.loginSubtitle')}</p>
       </div>
-      {login.isError && !noModuleRoles(login.error) && (
-        <div className="mb-4">
-          <Callout tone="danger">{t(loginErrorKey(login.error))}</Callout>
-        </div>
-      )}
+      {login.isError &&
+        !noModuleRoles(login.error) &&
+        (() => {
+          const reason = suspendedReason(login.error);
+          if (reason !== undefined) {
+            return (
+              <div
+                role="alert"
+                className="mb-4 rounded-xl border border-danger-border bg-danger-tint p-4 text-sm text-danger-strong"
+              >
+                <p className="font-semibold">{t('auth.suspended.title')}</p>
+                <p className="mt-1 text-xs">{t('auth.suspended.body')}</p>
+                {reason && (
+                  <p className="mt-2 text-xs font-medium">
+                    {t('auth.suspended.reason', { reason })}
+                  </p>
+                )}
+              </div>
+            );
+          }
+          return (
+            <div className="mb-4">
+              <Callout tone="danger">{t(loginErrorKey(login.error))}</Callout>
+            </div>
+          );
+        })()}
       <Field label={t('auth.email')} size="large" error={fieldError(errors.email)}>
         {(control) => (
           <Input

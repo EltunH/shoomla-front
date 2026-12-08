@@ -1,0 +1,725 @@
+import { MOCK_PASSWORD } from './fixtures';
+
+export type MockPlatformAdmin = {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+};
+
+export type MockOrgStatus = 'ACTIVE' | 'TRIAL' | 'SUSPENDED';
+export type MockLicencePlan = 'START' | 'STANDARD' | 'PRO';
+
+export type MockPlatformCropFigure = {
+  crop: string;
+  areaM2: number;
+  plantedM2: number;
+  harvestGram: number;
+  soldGram: number;
+  salesAmount: number;
+  avgPricePerKgE4: number | null;
+};
+
+export type MockPlatformFarm = {
+  id: string;
+  name: string;
+  location: string;
+  status: 'ACTIVE' | 'ARCHIVED';
+  crops: string[];
+  parcelCount: number;
+  areaM2: number;
+};
+
+export type MockPlatformOrgUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  active: boolean;
+  invitePending: boolean;
+  allFarms: boolean;
+  farmIds: string[];
+  lastLoginAt: string | null;
+};
+
+export type MockPlatformNote = {
+  id: string;
+  text: string;
+  createdAt: string;
+  platformAdminName: string;
+};
+
+export type MockPlatformOrgAudit = {
+  id: string;
+  at: string;
+  actorName: string;
+  actorType: 'USER' | 'PLATFORM';
+  sourceModule: string;
+  operation: string;
+  reason: string | null;
+  diff: Array<{ field: string; old: unknown; new: unknown }>;
+};
+
+export type MockPlatformOrg = {
+  id: string;
+  name: string;
+  status: MockOrgStatus;
+  statusReason: string | null;
+  statusChangedAt: string | null;
+  createdAt: string;
+  owner: { id: string; name: string; email: string };
+  phone: string | null;
+  region: string | null;
+  licence: {
+    plan: MockLicencePlan | null;
+    startsOn: string | null;
+    expiresOn: string | null;
+  };
+  farmLimit: number;
+  lastLoginAt: string | null;
+  farms: MockPlatformFarm[];
+  byCrop: MockPlatformCropFigure[];
+  unplantedAreaM2: number;
+  users: MockPlatformOrgUser[];
+  notes: MockPlatformNote[];
+  auditEntries: MockPlatformOrgAudit[];
+};
+
+export type MockPlatformSession = {
+  sessionId: string;
+  orgId: string;
+  orgName: string;
+  platformAdminId: string;
+  platformAdminName: string;
+  mode: 'A' | 'B';
+  reason: string | null;
+  startedAt: string;
+  expiresAt: string;
+  maxExpiresAt: string;
+  endedAt: string | null;
+  extensionCount: number;
+};
+
+export type MockPlatformAuditRow = {
+  id: string;
+  at: string;
+  platformAdminId: string;
+  platformAdminName: string;
+  action:
+    | 'login'
+    | 'imp_start'
+    | 'imp_extend'
+    | 'imp_end'
+    | 'imp_change'
+    | 'org_create'
+    | 'org_update'
+    | 'invite'
+    | 'status'
+    | 'lic'
+    | 'note'
+    | 'export';
+  orgId: string | null;
+  orgName: string | null;
+  mode: 'A' | 'B' | null;
+  sourceModule: string | null;
+  operation: string | null;
+  sourceEntityId: string | null;
+  reason: string | null;
+  diff: Array<{ field: string; old: unknown; new: unknown }>;
+};
+
+export const PLATFORM_ADMIN: MockPlatformAdmin = {
+  id: 'pa-1',
+  name: 'Elçin Rəhimov',
+  email: 'admin@shoomla.az',
+  password: MOCK_PASSWORD,
+};
+
+const PLATFORM_COOKIE_KEY = 'shoomla.mock.platform-refresh';
+
+export const platformRefreshCookie = {
+  read(): string | null {
+    return sessionStorage.getItem(PLATFORM_COOKIE_KEY);
+  },
+  set(adminId: string) {
+    sessionStorage.setItem(PLATFORM_COOKIE_KEY, adminId);
+  },
+  clear() {
+    sessionStorage.removeItem(PLATFORM_COOKIE_KEY);
+  },
+};
+
+const dayOffsetIso = (daysOffset: number): string => {
+  const d = new Date(Date.now() + daysOffset * 86_400_000);
+  return d.toISOString();
+};
+
+const dayOffsetYmd = (daysOffset: number): string => dayOffsetIso(daysOffset).slice(0, 10);
+
+export function daysUntil(ymd: string | null): number | null {
+  if (!ymd) return null;
+  const today = new Date();
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const targetUtc = Date.UTC(y, m - 1, d);
+  return Math.round((targetUtc - todayUtc) / 86_400_000);
+}
+
+export function orgActiveFarmCount(org: MockPlatformOrg): number {
+  return org.farms.filter((f) => f.status === 'ACTIVE').length;
+}
+
+export function orgFigures(org: MockPlatformOrg) {
+  let areaM2 = org.unplantedAreaM2;
+  let plantedM2 = 0;
+  let harvestGram = 0;
+  let soldGram = 0;
+  let salesAmount = 0;
+  for (const row of org.byCrop) {
+    areaM2 += row.areaM2;
+    plantedM2 += row.plantedM2;
+    harvestGram += row.harvestGram;
+    soldGram += row.soldGram;
+    salesAmount += row.salesAmount;
+  }
+  const plantedBp = areaM2 > 0 ? Math.round((plantedM2 * 10_000) / areaM2) : 0;
+  const avgPricePerKgE4 = soldGram > 0 ? Math.round((salesAmount * 100_000) / soldGram) : null;
+  return { areaM2, plantedM2, plantedBp, harvestGram, soldGram, salesAmount, avgPricePerKgE4 };
+}
+
+export type ComputedPlatformAlert = {
+  kind:
+    | 'SUSPENDED'
+    | 'LICENCE_EXPIRED'
+    | 'LICENCE_EXPIRING'
+    | 'TRIAL_EXPIRED'
+    | 'TRIAL_EXPIRING'
+    | 'INACTIVE'
+    | 'FARM_LIMIT_REACHED';
+  tone: 'RED' | 'AMBER' | 'BLUE';
+  days?: number;
+  date?: string;
+  reason?: string | null;
+  activeFarms?: number;
+  farmLimit?: number;
+};
+
+export function computeOrgAlerts(org: MockPlatformOrg): ComputedPlatformAlert[] {
+  const alerts: ComputedPlatformAlert[] = [];
+  if (org.status === 'SUSPENDED') {
+    alerts.push({
+      kind: 'SUSPENDED',
+      tone: 'RED',
+      reason: org.statusReason,
+      date: org.statusChangedAt?.slice(0, 10),
+    });
+  }
+  const left = daysUntil(org.licence.expiresOn);
+  if (left !== null && org.licence.expiresOn) {
+    if (left < 0) {
+      alerts.push({
+        kind: org.status === 'TRIAL' ? 'TRIAL_EXPIRED' : 'LICENCE_EXPIRED',
+        tone: 'RED',
+        days: Math.abs(left),
+        date: org.licence.expiresOn,
+      });
+    } else if (left <= 30) {
+      alerts.push({
+        kind: org.status === 'TRIAL' ? 'TRIAL_EXPIRING' : 'LICENCE_EXPIRING',
+        tone: 'AMBER',
+        days: left,
+        date: org.licence.expiresOn,
+      });
+    }
+  }
+  if (org.status !== 'SUSPENDED') {
+    const refIso = org.lastLoginAt ?? org.createdAt;
+    const inactiveDays = Math.floor((Date.now() - Date.parse(refIso)) / 86_400_000);
+    if (inactiveDays >= 14) {
+      alerts.push({ kind: 'INACTIVE', tone: 'AMBER', days: inactiveDays });
+    }
+  }
+  const activeFarms = orgActiveFarmCount(org);
+  if (activeFarms >= org.farmLimit) {
+    alerts.push({
+      kind: 'FARM_LIMIT_REACHED',
+      tone: 'BLUE',
+      activeFarms,
+      farmLimit: org.farmLimit,
+    });
+  }
+  return alerts;
+}
+
+export function orgHealth(alerts: ComputedPlatformAlert[]): 'OK' | 'ATTENTION' | 'RISK' {
+  if (alerts.some((a) => a.tone === 'RED')) return 'RISK';
+  if (alerts.some((a) => a.tone === 'AMBER')) return 'ATTENTION';
+  return 'OK';
+}
+
+function seedOrgs(): MockPlatformOrg[] {
+  return [
+    {
+      id: 'org-1',
+      name: 'Şəfa Bağları MMC',
+      status: 'ACTIVE',
+      statusReason: null,
+      statusChangedAt: null,
+      createdAt: '2025-03-14T08:00:00.000Z',
+      owner: { id: 'u-owner', name: 'Elçin Şəfa', email: 'owner@shoomla.az' },
+      phone: '+994 50 312 44 10',
+      region: 'Quba',
+      licence: { plan: 'PRO', startsOn: dayOffsetYmd(-180), expiresOn: dayOffsetYmd(185) },
+      farmLimit: 5,
+      lastLoginAt: dayOffsetIso(-1),
+      unplantedAreaM2: 40_000,
+      farms: [
+        {
+          id: 'farm-quba',
+          name: 'Quba Bağları',
+          location: 'Quba',
+          status: 'ACTIVE',
+          crops: ['APPLE', 'CHERRY'],
+          parcelCount: 6,
+          areaM2: 480_000,
+        },
+        {
+          id: 'farm-qusar',
+          name: 'Qusar Sahəsi',
+          location: 'Qusar',
+          status: 'ACTIVE',
+          crops: ['APPLE', 'PEACH'],
+          parcelCount: 4,
+          areaM2: 320_000,
+        },
+      ],
+      byCrop: [
+        {
+          crop: 'APPLE',
+          areaM2: 520_000,
+          plantedM2: 495_000,
+          harvestGram: 410_000_000,
+          soldGram: 380_000_000,
+          salesAmount: 45_600_000,
+          avgPricePerKgE4: 12_000,
+        },
+        {
+          crop: 'CHERRY',
+          areaM2: 180_000,
+          plantedM2: 170_000,
+          harvestGram: 85_000_000,
+          soldGram: 80_000_000,
+          salesAmount: 24_000_000,
+          avgPricePerKgE4: 30_000,
+        },
+        {
+          crop: 'PEACH',
+          areaM2: 100_000,
+          plantedM2: 92_000,
+          harvestGram: 62_000_000,
+          soldGram: 55_000_000,
+          salesAmount: 9_900_000,
+          avgPricePerKgE4: 18_000,
+        },
+      ],
+      users: [
+        {
+          id: 'u-owner',
+          name: 'Elçin Şəfa',
+          email: 'owner@shoomla.az',
+          role: 'OWNER',
+          active: true,
+          invitePending: false,
+          allFarms: true,
+          farmIds: [],
+          lastLoginAt: dayOffsetIso(-1),
+        },
+        {
+          id: 'u-agro',
+          name: 'Rəşad Aqronom',
+          email: 'agro@shoomla.az',
+          role: 'AGRONOMIST',
+          active: true,
+          invitePending: false,
+          allFarms: false,
+          farmIds: ['farm-quba'],
+          lastLoginAt: dayOffsetIso(-2),
+        },
+      ],
+      notes: [
+        {
+          id: 'pn-1',
+          text: 'Mövsüm açılışında Qusar bağı üçün əlavə 2 kvartal əlavə olunacaq.',
+          createdAt: dayOffsetIso(-12),
+          platformAdminName: PLATFORM_ADMIN.name,
+        },
+      ],
+      auditEntries: [
+        {
+          id: 'oa-1',
+          at: dayOffsetIso(-1),
+          actorName: 'Elçin Şəfa',
+          actorType: 'USER',
+          sourceModule: 'finance',
+          operation: 'income_created',
+          reason: null,
+          diff: [{ field: 'amount', old: null, new: 1250000 }],
+        },
+      ],
+    },
+    {
+      id: 'org-2',
+      name: 'Xaçmaz Aqro',
+      status: 'ACTIVE',
+      statusReason: null,
+      statusChangedAt: null,
+      createdAt: '2025-05-02T10:00:00.000Z',
+      owner: { id: 'u-org2-1', name: 'Tural Məmmədov', email: 'tural@xacmaz-aqro.az' },
+      phone: '+994 55 410 22 08',
+      region: 'Xaçmaz',
+      licence: { plan: 'STANDARD', startsOn: dayOffsetYmd(-350), expiresOn: dayOffsetYmd(15) },
+      farmLimit: 2,
+      lastLoginAt: dayOffsetIso(-3),
+      unplantedAreaM2: 10_000,
+      farms: [
+        {
+          id: 'farm-x1',
+          name: 'Xudat Bağı',
+          location: 'Xaçmaz',
+          status: 'ACTIVE',
+          crops: ['HAZELNUT', 'PERSIMMON'],
+          parcelCount: 5,
+          areaM2: 390_000,
+        },
+        {
+          id: 'farm-x2',
+          name: 'Yalama Sahəsi',
+          location: 'Xaçmaz',
+          status: 'ACTIVE',
+          crops: ['HAZELNUT'],
+          parcelCount: 3,
+          areaM2: 210_000,
+        },
+      ],
+      byCrop: [
+        {
+          crop: 'HAZELNUT',
+          areaM2: 440_000,
+          plantedM2: 420_000,
+          harvestGram: 120_000_000,
+          soldGram: 110_000_000,
+          salesAmount: 55_000_000,
+          avgPricePerKgE4: 50_000,
+        },
+        {
+          crop: 'PERSIMMON',
+          areaM2: 160_000,
+          plantedM2: 150_000,
+          harvestGram: 140_000_000,
+          soldGram: 125_000_000,
+          salesAmount: 15_000_000,
+          avgPricePerKgE4: 12_000,
+        },
+      ],
+      users: [
+        {
+          id: 'u-org2-1',
+          name: 'Tural Məmmədov',
+          email: 'tural@xacmaz-aqro.az',
+          role: 'OWNER',
+          active: true,
+          invitePending: false,
+          allFarms: true,
+          farmIds: [],
+          lastLoginAt: dayOffsetIso(-3),
+        },
+      ],
+      notes: [],
+      auditEntries: [],
+    },
+    {
+      id: 'org-3',
+      name: 'Göyçay Nar Təsərrüfatı',
+      status: 'TRIAL',
+      statusReason: '30 günlük pilot dövrü',
+      statusChangedAt: dayOffsetIso(-20),
+      createdAt: dayOffsetIso(-20),
+      owner: { id: 'u-org3-1', name: 'Nigar Əliyeva', email: 'nigar@goycaynar.az' },
+      phone: '+994 70 215 90 11',
+      region: 'Göyçay',
+      licence: { plan: 'START', startsOn: dayOffsetYmd(-20), expiresOn: dayOffsetYmd(10) },
+      farmLimit: 1,
+      lastLoginAt: dayOffsetIso(-16),
+      unplantedAreaM2: 0,
+      farms: [
+        {
+          id: 'farm-g1',
+          name: 'Mərkəzi Nar Bağı',
+          location: 'Göyçay',
+          status: 'ACTIVE',
+          crops: ['POMEGRANATE'],
+          parcelCount: 3,
+          areaM2: 180_000,
+        },
+      ],
+      byCrop: [
+        {
+          crop: 'POMEGRANATE',
+          areaM2: 180_000,
+          plantedM2: 175_000,
+          harvestGram: 95_000_000,
+          soldGram: 80_000_000,
+          salesAmount: 14_400_000,
+          avgPricePerKgE4: 18_000,
+        },
+      ],
+      users: [
+        {
+          id: 'u-org3-1',
+          name: 'Nigar Əliyeva',
+          email: 'nigar@goycaynar.az',
+          role: 'OWNER',
+          active: true,
+          invitePending: true,
+          allFarms: true,
+          farmIds: [],
+          lastLoginAt: dayOffsetIso(-16),
+        },
+      ],
+      notes: [],
+      auditEntries: [],
+    },
+    {
+      id: 'org-4',
+      name: 'Zaqatala Qoz-Fındıq',
+      status: 'SUSPENDED',
+      statusReason: 'Ödəniş gecikməsi — müqavilə yenilənməyib',
+      statusChangedAt: dayOffsetIso(-8),
+      createdAt: '2024-11-10T09:00:00.000Z',
+      owner: { id: 'u-org4-1', name: 'Kamran Həsənov', email: 'kamran@zaqatalaqoz.az' },
+      phone: '+994 51 880 14 55',
+      region: 'Zaqatala',
+      licence: { plan: 'STANDARD', startsOn: dayOffsetYmd(-380), expiresOn: dayOffsetYmd(-15) },
+      farmLimit: 3,
+      lastLoginAt: dayOffsetIso(-22),
+      unplantedAreaM2: 0,
+      farms: [
+        {
+          id: 'farm-z1',
+          name: 'Zaqatala Şimal',
+          location: 'Zaqatala',
+          status: 'ACTIVE',
+          crops: ['HAZELNUT', 'WALNUT'],
+          parcelCount: 4,
+          areaM2: 260_000,
+        },
+      ],
+      byCrop: [
+        {
+          crop: 'HAZELNUT',
+          areaM2: 160_000,
+          plantedM2: 155_000,
+          harvestGram: 42_000_000,
+          soldGram: 40_000_000,
+          salesAmount: 19_200_000,
+          avgPricePerKgE4: 48_000,
+        },
+        {
+          crop: 'WALNUT',
+          areaM2: 100_000,
+          plantedM2: 95_000,
+          harvestGram: 18_000_000,
+          soldGram: 15_000_000,
+          salesAmount: 10_500_000,
+          avgPricePerKgE4: 70_000,
+        },
+      ],
+      users: [
+        {
+          id: 'u-org4-1',
+          name: 'Kamran Həsənov',
+          email: 'kamran@zaqatalaqoz.az',
+          role: 'OWNER',
+          active: true,
+          invitePending: false,
+          allFarms: true,
+          farmIds: [],
+          lastLoginAt: dayOffsetIso(-22),
+        },
+      ],
+      notes: [
+        {
+          id: 'pn-2',
+          text: 'Mühasibatlıqla əlaqə saxlanıldı, gələn həftə yeniləyəcəklər.',
+          createdAt: dayOffsetIso(-5),
+          platformAdminName: PLATFORM_ADMIN.name,
+        },
+      ],
+      auditEntries: [],
+    },
+  ];
+}
+
+function seedSessions(): MockPlatformSession[] {
+  const s1Start = dayOffsetIso(-4);
+  const s1End = new Date(Date.parse(s1Start) + 22 * 60_000).toISOString();
+  const s1Exp = new Date(Date.parse(s1Start) + 30 * 60_000).toISOString();
+  const s1Max = new Date(Date.parse(s1Start) + 120 * 60_000).toISOString();
+
+  const s2Start = dayOffsetIso(-2);
+  const s2Exp = new Date(Date.parse(s2Start) + 30 * 60_000).toISOString();
+  const s2Max = new Date(Date.parse(s2Start) + 120 * 60_000).toISOString();
+
+  return [
+    {
+      sessionId: 'ps-hist-2',
+      orgId: 'org-2',
+      orgName: 'Xaçmaz Aqro',
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      mode: 'B',
+      reason: null,
+      startedAt: s2Start,
+      expiresAt: s2Exp,
+      maxExpiresAt: s2Max,
+      endedAt: null,
+      extensionCount: 0,
+    },
+    {
+      sessionId: 'ps-hist-1',
+      orgId: 'org-1',
+      orgName: 'Şəfa Bağları MMC',
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      mode: 'A',
+      reason: 'Yığım xətası araşdırılması',
+      startedAt: s1Start,
+      expiresAt: s1Exp,
+      maxExpiresAt: s1Max,
+      endedAt: s1End,
+      extensionCount: 0,
+    },
+  ];
+}
+
+function seedAudit(): MockPlatformAuditRow[] {
+  return [
+    {
+      id: 'paud-1',
+      at: dayOffsetIso(-1),
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      action: 'login',
+      orgId: null,
+      orgName: null,
+      mode: null,
+      sourceModule: 'platform',
+      operation: 'login',
+      sourceEntityId: null,
+      reason: null,
+      diff: [],
+    },
+    {
+      id: 'paud-2',
+      at: dayOffsetIso(-2),
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      action: 'imp_start',
+      orgId: 'org-2',
+      orgName: 'Xaçmaz Aqro',
+      mode: 'B',
+      sourceModule: 'platform',
+      operation: 'imp_start',
+      sourceEntityId: 'ps-hist-2',
+      reason: null,
+      diff: [],
+    },
+    {
+      id: 'paud-3',
+      at: dayOffsetIso(-4),
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      action: 'imp_start',
+      orgId: 'org-1',
+      orgName: 'Şəfa Bağları MMC',
+      mode: 'A',
+      sourceModule: 'platform',
+      operation: 'imp_start',
+      sourceEntityId: 'ps-hist-1',
+      reason: 'Yığım xətası araşdırılması',
+      diff: [],
+    },
+    {
+      id: 'paud-4',
+      at: dayOffsetIso(-8),
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      action: 'status',
+      orgId: 'org-4',
+      orgName: 'Zaqatala Qoz-Fındıq',
+      mode: null,
+      sourceModule: 'platform',
+      operation: 'status',
+      sourceEntityId: 'org-4',
+      reason: 'Ödəniş gecikməsi — müqavilə yenilənməyib',
+      diff: [{ field: 'status', old: 'ACTIVE', new: 'SUSPENDED' }],
+    },
+  ];
+}
+
+export type PlatformMockState = {
+  tokens: Set<string>;
+  /** Org-entry token -> sessionId (used by tenant /v1/auth/me in SA6). */
+  entryTokens: Map<string, string>;
+  orgs: MockPlatformOrg[];
+  sessions: MockPlatformSession[];
+  audit: MockPlatformAuditRow[];
+  createdClientUuids: Map<string, string>;
+  createdNoteUuids: Map<string, MockPlatformNote>;
+};
+
+function createInitialState(): PlatformMockState {
+  return {
+    tokens: new Set<string>(),
+    entryTokens: new Map<string, string>(),
+    orgs: seedOrgs(),
+    sessions: seedSessions(),
+    audit: seedAudit(),
+    createdClientUuids: new Map<string, string>(),
+    createdNoteUuids: new Map<string, MockPlatformNote>(),
+  };
+}
+
+export const platformDb: PlatformMockState = createInitialState();
+
+export function resetPlatform() {
+  const fresh = createInitialState();
+  platformDb.tokens = fresh.tokens;
+  platformDb.entryTokens = fresh.entryTokens;
+  platformDb.orgs = fresh.orgs;
+  platformDb.sessions = fresh.sessions;
+  platformDb.audit = fresh.audit;
+  platformDb.createdClientUuids = fresh.createdClientUuids;
+  platformDb.createdNoteUuids = fresh.createdNoteUuids;
+  platformRefreshCookie.clear();
+}
+
+export function getLivePlatformSession(): MockPlatformSession | null {
+  const now = Date.now();
+  return (
+    platformDb.sessions.find((s) => s.endedAt === null && Date.parse(s.expiresAt) > now) ?? null
+  );
+}
+
+export function addPlatformAudit(
+  entry: Omit<MockPlatformAuditRow, 'id' | 'at' | 'platformAdminId' | 'platformAdminName'>,
+) {
+  platformDb.audit.unshift({
+    id: `paud-${crypto.randomUUID()}`,
+    at: new Date().toISOString(),
+    platformAdminId: PLATFORM_ADMIN.id,
+    platformAdminName: PLATFORM_ADMIN.name,
+    ...entry,
+  });
+}

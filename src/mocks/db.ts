@@ -44,6 +44,7 @@ import { seedLossReasons } from './lossReasons';
 import { seedProductCategories } from './productCategories';
 import { seedUnits } from './units';
 import { resetRoles } from './roles';
+import { resetPlatform } from './platform';
 import { resetAccounts } from './users';
 import { resetFinanceCategories, type ManualWriteOff, type ShipmentClosure } from './finance';
 import {
@@ -371,6 +372,7 @@ export function resetMockDb() {
   resetUsers();
   resetAccounts();
   resetRoles();
+  resetPlatform();
 }
 
 /** Not soft-deleted (`deleted_at IS NULL`): what a registry list, a duplicate check or a write sees. */

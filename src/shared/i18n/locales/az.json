@@ -93,6 +93,14 @@
     "submit": "Daxil ol",
     "invalidCredentials": "E-poçt və ya parol yanlışdır.",
     "deactivated": "Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın.",
+    "suspended": {
+      "title": "Hesabınız dondurulub",
+      "body": "Panelə giriş üçün lisenziya tələb olunur. Dəstək xidməti ilə əlaqə saxlayın. Məlumatlarınız silinmir.",
+      "reason": "Səbəb: {{reason}}"
+    },
+    "supportBar": {
+      "text": "Shoomla dəstək · {{admin}} · {{mode}} · bitir {{time}}"
+    },
     "forgotTitle": "Parolu bərpa et",
     "forgotText": "E-poçt ünvanınızı daxil edin — bərpa linkini göndərəcəyik.",
     "sendLink": "Bərpa linki göndər",
@@ -6708,6 +6716,347 @@
       "fuel_recount_due": {
         "title": "{{tank}} — yenidən sayılmalıdır",
         "sub": "sayımın saydığı alış ləğv olunub — yeni sayım yazın"
+      }
+    }
+  },
+  "platform": {
+    "brand": "Shoomla · Platforma",
+    "subtitle": "Super admin paneli",
+    "logout": "Çıxış",
+    "login": {
+      "title": "Super admin girişi",
+      "email": "E-poçt",
+      "password": "Şifrə",
+      "submit": "Daxil ol",
+      "required": "E-poçt və şifrə daxil edin",
+      "invalid": "E-poçt və ya şifrə yanlışdır",
+      "failed": "Giriş zamanı xəta baş verdi"
+    },
+    "nav": {
+      "label": "Platforma naviqasiyası",
+      "overview": "İcmal",
+      "customers": "Müştərilər",
+      "licences": "Lisenziya & tarif",
+      "sessions": "Sessiyalar",
+      "audit": "Platforma auditi",
+      "oneActive": "1 aktiv"
+    },
+    "session": {
+      "modeA": "Auditli (A)",
+      "modeB": "Səssiz (B)",
+      "bannerText": "Aktiv sessiya: {{orgName}} · {{mode}} · {{admin}} · qalan {{left}}",
+      "openTenant": "Müştəri panelinə keç",
+      "extend15": "+15 dəq",
+      "end": "Sessiyanı bitir",
+      "extended": "Sessiya 15 dəqiqə uzadıldı",
+      "capReached": "Maksimum 120 dəqiqə limitinə çatılıb",
+      "extendFailed": "Sessiyanı uzatmaq mümkün olmadı",
+      "ended": "Sessiya bitirildi",
+      "endFailed": "Sessiyanı bitirmək mümkün olmadı",
+      "noEntryToken": "Müştəri panelinə giriş tokeni tapılmadı"
+    },
+    "status": {
+      "ACTIVE": "Aktiv",
+      "TRIAL": "Sınaq",
+      "SUSPENDED": "Dondurulub"
+    },
+    "plan": {
+      "START": "Başlanğıc",
+      "STANDARD": "Standart",
+      "PRO": "Pro"
+    },
+    "crops": {
+      "APPLE": "Alma",
+      "CHERRY": "Gilas",
+      "PEACH": "Şaftalı",
+      "HAZELNUT": "Fındıq",
+      "POMEGRANATE": "Nar",
+      "PERSIMMON": "Xurma",
+      "WALNUT": "Qoz",
+      "OTHER": "Digər"
+    },
+    "alerts": {
+      "SUSPENDED": "Hesab dondurulub",
+      "SUSPENDED_reason": "Hesab dondurulub · {{reason}}",
+      "LICENCE_EXPIRED": "Lisenziya {{days}} gün əvvəl bitib ({{date}})",
+      "LICENCE_EXPIRING": "Lisenziya {{days}} günə bitir ({{date}})",
+      "TRIAL_EXPIRED": "Sınaq müddəti {{days}} gün əvvəl bitib ({{date}})",
+      "TRIAL_EXPIRING": "Sınaq müddəti {{days}} günə bitir ({{date}})",
+      "INACTIVE": "{{days}} gündür giriş yoxdur",
+      "FARM_LIMIT_REACHED": "Bağ limiti dolub ({{active}}/{{limit}})"
+    },
+    "overview": {
+      "title": "İcmal",
+      "subtitle": "Platforma üzrə bütün müştərilərin ümumi göstəriciləri",
+      "kpi": {
+        "customers": "Müştərilər",
+        "customersSub": "{{active}} aktiv · {{trial}} sınaq · {{suspended}} dondurulub",
+        "area": "Ümumi sahə",
+        "areaSub": "{{count}} aktiv bağ",
+        "planted": "Əkilmiş sahə",
+        "plantedSub": "{{pct}}% əkilib",
+        "harvest": "Yığım",
+        "harvestSub": "Satılıb: {{sold}}",
+        "sales": "Satış",
+        "salesSub": "Orta: {{avg}}",
+        "licenceUse": "Lisenziya istifadəsi",
+        "licenceUseSub": "{{count}} müştəri limitdə"
+      },
+      "alertsTitle": "Diqqət tələb edir",
+      "alertsEmpty": "Diqqət tələb edən müştəri yoxdur",
+      "alertsEmptySub": "Bütün müştərilərin statusu və lisenziyası qaydasındadır",
+      "cropAreaTitle": "Məhsul üzrə sahə",
+      "cropTableTitle": "Məhsul üzrə göstəricilər",
+      "cropsEmpty": "Məhsul məlumatı yoxdur",
+      "total": "Cəmi",
+      "col": {
+        "crop": "Məhsul",
+        "customers": "Müştəri",
+        "area": "Sahə",
+        "planted": "Əkilmiş",
+        "harvest": "Yığım",
+        "sold": "Satış (t)",
+        "sales": "Məbləğ",
+        "avgPrice": "Orta qiymət"
+      }
+    },
+    "common": {
+      "cancel": "Ləğv et",
+      "close": "Bağla",
+      "save": "Yadda saxla",
+      "csvExport": "CSV ixrac",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "pageOf": "Səhifə {{page}} / {{total}}"
+    },
+    "health": {
+      "OK": "Normal",
+      "ATTENTION": "Diqqət",
+      "RISK": "Risk"
+    },
+    "customers": {
+      "title": "Müştərilər",
+      "subtitle": "Platformadakı bütün təsərrüfatlar və onların statusu",
+      "newBtn": "Yeni müştəri",
+      "exported": "CSV faylı endirildi",
+      "exportFailed": "CSV ixracı alınmadı",
+      "searchPlaceholder": "Ad, sahib, rayon və ya e-poçt ilə axtar...",
+      "cropFilter": "Məhsul filtri",
+      "allCrops": "Bütün məhsullar",
+      "sortLabel": "Sıralama",
+      "emptyTitle": "Müştəri tapılmadı",
+      "emptySub": "Axtarış və ya filtr şərtlərini dəyişin",
+      "chips": {
+        "all": "Hamısı",
+        "attention": "Diqqət / risk"
+      },
+      "sort": {
+        "area": "Sahə (böyükdən kiçiyə)",
+        "sales": "Satış (böyükdən kiçiyə)",
+        "lastLogin": "Son aktivlik",
+        "expiry": "Bitmə tarixi",
+        "name": "Ad (A–Z)"
+      },
+      "col": {
+        "customer": "Müştəri",
+        "status": "Status",
+        "crops": "Məhsullar",
+        "area": "Sahə",
+        "sales": "Satış",
+        "licence": "Tarif / Bağ",
+        "lastLogin": "Son aktivlik",
+        "health": "Vəziyyət"
+      },
+      "create": {
+        "title": "Yeni müştəri yarat",
+        "name": "Təsərrüfat adı",
+        "ownerName": "Sahibin adı",
+        "ownerEmail": "Sahibin e-poçtu",
+        "phone": "Telefon",
+        "region": "Rayon",
+        "submit": "Yarat",
+        "required": "Təsərrüfat adı, sahibin adı və e-poçtu məcburidir",
+        "created": "Yeni müştəri yaradıldı",
+        "failed": "Müştəri yaratmaq mümkün olmadı",
+        "inviteHeading": "Birdəfəlik dəvət linki",
+        "inviteHint": "Bu linki təsərrüfat sahibinə göndərin. Link yalnız bir dəfə göstərilir.",
+        "copyLink": "Linki kopyala",
+        "copied": "Dəvət linki kopyalandı"
+      }
+    },
+    "profile": {
+      "backToList": "Müştərilərə qayıt",
+      "metaLine": "Qeydiyyat: {{since}} · Tarif: {{plan}} · Bağlar: {{active}}/{{limit}}",
+      "tabsLabel": "Müştəri profili bölmələri",
+      "reason": "Səbəb",
+      "reasonMin": "Səbəb ən azı 5 simvol olmalıdır",
+      "actions": {
+        "edit": "Redaktə et",
+        "enter": "Profilə daxil ol",
+        "sessionActive": "Sessiya aktivdir",
+        "licence": "Lisenziya",
+        "status": "Status dəyiş"
+      },
+      "tabs": {
+        "summary": "Xülasə",
+        "farms": "Bağlar",
+        "users": "İstifadəçilər",
+        "activity": "Aktivlik",
+        "licence": "Lisenziya",
+        "notes": "Qeydlər",
+        "history": "Platforma tarixçəsi"
+      },
+      "farms": {
+        "empty": "Bu müştərinin aktiv bağı yoxdur",
+        "name": "Bağ adı",
+        "location": "Yer",
+        "parcels": "Kvartal"
+      },
+      "users": {
+        "name": "Ad",
+        "email": "E-poçt",
+        "role": "Rol",
+        "scope": "Bağ əhatəsi",
+        "allFarms": "Bütün bağlar",
+        "actions": "Əməliyyat",
+        "resendInvite": "Linki yenilə",
+        "inviteGenerated": "Yeni dəvət linki yaradıldı",
+        "inviteFailed": "Dəvət linki yaratmaq mümkün olmadı"
+      },
+      "activity": {
+        "empty": "Aktivlik qeydi yoxdur",
+        "actor": "İstifadəçi",
+        "module": "Modul"
+      },
+      "notes": {
+        "privateHint": "Daxili qeydləri yalnız super adminlər görür, müştəriyə görünmür.",
+        "newLabel": "Yeni daxili qeyd",
+        "addBtn": "Qeyd əlavə et",
+        "tooShort": "Qeyd ən azı 3 simvol olmalıdır",
+        "added": "Daxili qeyd əlavə edildi",
+        "failed": "Qeyd əlavə etmək mümkün olmadı",
+        "empty": "Hələ daxili qeyd yazılmayıb"
+      },
+      "history": {
+        "empty": "Bu müştəri üzrə platforma tarixçəsi yoxdur"
+      },
+      "enter": {
+        "title": "Profilə daxil ol · {{name}}",
+        "mode": "Giriş rejimi",
+        "modeAOption": "Auditli (A) — müştəri auditində görünür",
+        "modeBOption": "Səssiz (B) — yalnız platforma auditində görünür",
+        "modeBNote": "Səssiz rejimdə giriş müştərinin audit jurnalına düşmür, yalnız platforma jurnalında qeydə alınır.",
+        "reason": "Səbəb",
+        "reasonHint": "Ən azı 10 simvol. Müştəri bu səbəbi öz auditində görəcək.",
+        "reasonMin": "Auditli rejim üçün səbəb ən azı 10 simvol olmalıdır",
+        "submit": "Sessiyanı başlat",
+        "started": "Dəstək sessiyası başladıldı",
+        "alreadyActive": "Artıq aktiv sessiya var. Əvvəlcə onu bitirin.",
+        "failed": "Sessiyanı başlatmaq mümkün olmadı"
+      },
+      "licence": {
+        "modalTitle": "Lisenziya və tarif · {{name}}",
+        "plan": "Tarif",
+        "farmLimit": "Bağ limiti",
+        "activeFarmsHint": "Hazırda {{count}} aktiv bağ var",
+        "startsOn": "Başlama tarixi",
+        "expiresOn": "Bitmə tarixi",
+        "limitInvalid": "Bağ limiti ən azı 1 olmalıdır",
+        "datesInvalid": "Bitmə tarixi başlama tarixindən əvvəl ola bilməz",
+        "r51Error": "Limit aktiv bağ sayından ({{count}}) az ola bilməz",
+        "saved": "Lisenziya yeniləndi",
+        "failed": "Lisenziyanı yeniləmək mümkün olmadı",
+        "historyTitle": "Lisenziya dəyişiklik tarixçəsi",
+        "historyEmpty": "Lisenziya dəyişikliyi qeydi yoxdur"
+      },
+      "statusModal": {
+        "title": "Status dəyiş · {{name}}",
+        "nextStatus": "Yeni status",
+        "saved": "Müştəri statusu yeniləndi",
+        "failed": "Statusu dəyişmək mümkün olmadı"
+      },
+      "editModal": {
+        "title": "Müştəri məlumatını redaktə et",
+        "nameRequired": "Təsərrüfat adı boş ola bilməz",
+        "saved": "Məlumatlar yeniləndi",
+        "failed": "Məlumatları yeniləmək mümkün olmadı"
+      }
+    },
+    "licences": {
+      "title": "Lisenziya & tarif",
+      "subtitle": "Bütün müştərilərin tarif, bağ limiti və bitmə tarixləri",
+      "kpi": {
+        "farmUse": "Bağ istifadəsi",
+        "expiringSoon": "30 gündə bitən",
+        "atLimit": "Limiti dolan"
+      },
+      "col": {
+        "usage": "Bağ limiti"
+      },
+      "daysLeft": "{{days}} gün qalıb",
+      "daysAgo": "{{days}} gün əvvəl bitib",
+      "changeBtn": "Dəyiş"
+    },
+    "sessions": {
+      "title": "Sessiyalar",
+      "subtitle": "Aktiv dəstək sessiyası və bütün giriş tarixçəsi",
+      "liveTitle": "Aktiv sessiya",
+      "noLive": "Hazırda aktiv sessiya yoxdur.",
+      "startedAt": "Başlama: {{at}}",
+      "historyTitle": "Sessiya tarixçəsi",
+      "empty": "Sessiya tarixçəsi boşdur",
+      "col": {
+        "state": "Vəziyyət",
+        "duration": "Müddət"
+      },
+      "state": {
+        "LIVE": "Aktiv",
+        "ENDED": "Bitirilib",
+        "EXPIRED": "Vaxtı bitib"
+      },
+      "minutes": "{{count}} dəq"
+    },
+    "audit": {
+      "title": "Platforma auditi",
+      "subtitle": "Bütün super admin əməliyyatları, silinməz jurnal",
+      "searchPlaceholder": "Müştəri, səbəb və ya admin adı ilə axtar...",
+      "actionFilter": "Əməliyyat filtri",
+      "empty": "Uyğun audit qeydi tapılmadı",
+      "filters": {
+        "ALL": "Bütün əməliyyatlar",
+        "SESSIONS": "Sessiyalar",
+        "SILENT_B": "Yalnız səssiz (B)",
+        "imp_change": "Səssiz dəyişikliklər",
+        "lic": "Lisenziya",
+        "status": "Status",
+        "note": "Daxili qeyd",
+        "login": "Panelə giriş",
+        "export": "İxrac",
+        "org_create": "Müştəri yaradılıb",
+        "org_update": "Müştəri redaktə olunub",
+        "invite": "Dəvət linki"
+      },
+      "actions": {
+        "login": "Panelə giriş",
+        "imp_start": "Sessiya başladı",
+        "imp_extend": "Sessiya uzadıldı",
+        "imp_end": "Sessiya bitdi",
+        "imp_change": "Səssiz dəyişiklik",
+        "org_create": "Müştəri yaradılıb",
+        "org_update": "Müştəri redaktə olunub",
+        "invite": "Dəvət linki yenilənib",
+        "status": "Status dəyişib",
+        "lic": "Lisenziya dəyişib",
+        "note": "Daxili qeyd",
+        "export": "CSV ixrac"
+      },
+      "col": {
+        "time": "Tarix",
+        "admin": "Admin",
+        "action": "Əməliyyat",
+        "customer": "Müştəri",
+        "mode": "Rejim",
+        "reason": "Səbəb"
       }
     }
   }

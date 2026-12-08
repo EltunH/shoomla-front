@@ -77,6 +77,18 @@ export const currentUserSchema = z.object({
    * left out: the role's defaults.
    */
   permissions: z.array(farmPermissionSchema).optional(),
+  /** Present only when the tenant app is opened via a Super Admin support session (BR-162). */
+  platformSession: z
+    .object({
+      sessionId: z.string(),
+      mode: z.enum(['A', 'B']),
+      startedAt: z.string(),
+      expiresAt: z.string(),
+      maxExpiresAt: z.string(),
+      platformAdminName: z.string(),
+    })
+    .nullable()
+    .optional(),
 });
 
 /**

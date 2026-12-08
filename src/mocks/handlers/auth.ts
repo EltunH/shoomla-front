@@ -8,7 +8,13 @@ import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
 import { customRoleName, permissionOf, roleOn, seesAModule } from '../roles';
-import { accountFromRequest, issueSession, refreshCookie } from '../session';
+import { addPlatformAudit, platformDb } from '../platform';
+import {
+  accountFromRequest,
+  entrySessionFromRequest,
+  issueSession,
+  refreshCookie,
+} from '../session';
 import { ACCOUNTS, PASSWORD_LINKS } from '../users';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
@@ -35,6 +41,21 @@ export const authHandlers = [
     const password = meta?.password ?? MOCK_PASSWORD;
     if (!user || !meta || isLocked || meta.invitePending || body.data.password !== password) {
       return apiError(401, 'UNAUTHORIZED', 'Invalid credentials');
+    }
+    // BR-177 (owner Q725 a): after password & lock check, a SUSPENDED organisation answers 403 `3.1-suspended`.
+    const platformOrg = platformDb.orgs.find(
+      (o) => o.id === meta.orgId || (meta.orgId === 'org-main' && o.id === 'org-1'),
+    );
+    if (platformOrg?.status === 'SUSPENDED') {
+      logAudit(user, {
+        sourceModule: 'auth',
+        operation: 'login_refused_suspended',
+        diff: [],
+      });
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Organisation suspended', {
+        rule: '3.1-suspended',
+        details: { reason: platformOrg.statusReason },
+      });
     }
     // After a correct password a deactivated account says so (owner OQ-7 a; NOT IN BACKEND YET, AN-279).
     if (!meta.active) {
@@ -63,8 +84,22 @@ export const authHandlers = [
   http.post(`${base}/refresh`, () => {
     const cookie = refreshCookie.read();
     if (!cookie) return apiError(401, 'UNAUTHORIZED', 'No refresh cookie');
+    const meta = ACCOUNTS[cookie.userId];
+    // BR-177: a suspended organisation's refresh clears the cookie and answers 403 `3.1-suspended` (no audit row).
+    const platformOrg = meta
+      ? platformDb.orgs.find(
+          (o) => o.id === meta.orgId || (meta.orgId === 'org-main' && o.id === 'org-1'),
+        )
+      : undefined;
+    if (platformOrg?.status === 'SUSPENDED') {
+      refreshCookie.clear();
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Organisation suspended', {
+        rule: '3.1-suspended',
+        details: { reason: platformOrg.statusReason },
+      });
+    }
     // A deactivated account's refresh is refused and the cookie revoked (3.01 q4, q6).
-    if (!ACCOUNTS[cookie.userId]?.active) {
+    if (!meta?.active) {
       refreshCookie.clear();
       return apiError(401, 'UNAUTHORIZED', 'Account deactivated');
     }
@@ -119,6 +154,17 @@ export const authHandlers = [
     if (!user || !meta) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const farms = user.farms.filter((farm) => seesAModule(user, farm.id));
     const roleName = customRoleName(user.role);
+    const entrySession = entrySessionFromRequest(request);
+    const platformSession = entrySession
+      ? {
+          sessionId: entrySession.sessionId,
+          mode: entrySession.mode,
+          startedAt: entrySession.startedAt,
+          expiresAt: entrySession.expiresAt,
+          maxExpiresAt: entrySession.maxExpiresAt,
+          platformAdminName: entrySession.platformAdminName,
+        }
+      : null;
     // FX1: the backend's current shape on request (`ME_SHAPE_KEY`): its organisation-wide row of a system role's default.
     // A created role has no base role in the mock, so it keeps the per-farm shape.
     if (answersBackendMe() && isSystemRole(user.role)) {
@@ -134,6 +180,7 @@ export const authHandlers = [
         farmIds: user.farmIds.filter((id) => farms.some((farm) => farm.id === id)),
         farms,
         permissions: BACKEND_ME_CELLS[user.role],
+        ...(platformSession ? { platformSession } : {}),
       });
     }
     return ok({
@@ -148,6 +195,63 @@ export const authHandlers = [
       periodLockDelegate: meta.periodLockDelegate,
       ...(roleName === null ? {} : { roleName }),
       permissions: farms.map((farm) => permissionOf(user, farm.id)),
+      ...(platformSession ? { platformSession } : {}),
+    });
+  }),
+
+  // BR-162: extend and end the active support session from inside the customer app.
+  http.post(`${base}/platform-session/extend`, ({ request }) => {
+    const live = entrySessionFromRequest(request);
+    if (!live) return apiError(403, 'FORBIDDEN_SCOPE', 'Not a live platform support session');
+    const currentExp = Date.parse(live.expiresAt);
+    const maxExp = Date.parse(live.maxExpiresAt);
+    if (currentExp >= maxExp) {
+      return apiError(422, 'VALIDATION', 'Session reached the 120-minute cap', {
+        rule: 'platform-session-cap',
+      });
+    }
+    live.expiresAt = new Date(Math.min(maxExp, currentExp + 15 * 60_000)).toISOString();
+    live.extensionCount += 1;
+    addPlatformAudit({
+      action: 'imp_extend',
+      orgId: live.orgId,
+      orgName: live.orgName,
+      mode: live.mode,
+      sourceModule: 'platform',
+      operation: 'imp_extend',
+      sourceEntityId: live.sessionId,
+      reason: null,
+      diff: [],
+    });
+    return ok({
+      sessionId: live.sessionId,
+      mode: live.mode,
+      expiresAt: live.expiresAt,
+      maxExpiresAt: live.maxExpiresAt,
+    });
+  }),
+
+  http.post(`${base}/platform-session/end`, ({ request }) => {
+    const live = entrySessionFromRequest(request);
+    if (!live) return apiError(403, 'FORBIDDEN_SCOPE', 'Not a live platform support session');
+    live.endedAt = new Date().toISOString();
+    addPlatformAudit({
+      action: 'imp_end',
+      orgId: live.orgId,
+      orgName: live.orgName,
+      mode: live.mode,
+      sourceModule: 'platform',
+      operation: 'imp_end',
+      sourceEntityId: live.sessionId,
+      reason: null,
+      diff: [],
+    });
+    return ok({
+      sessionId: live.sessionId,
+      mode: live.mode,
+      expiresAt: live.expiresAt,
+      maxExpiresAt: live.maxExpiresAt,
+      endedAt: live.endedAt,
     });
   }),
 ];

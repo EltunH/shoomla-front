@@ -82,3 +82,13 @@ export const ROUTES = {
     `${MODULE_PATHS.registry}/${tab}`,
   parcel: (parcelId: string) => `${MODULE_PATHS.orchards}/${encodeURIComponent(parcelId)}`,
 } as const;
+
+export const PLATFORM_ROUTES = {
+  login: '/platform/login',
+  overview: '/platform',
+  customers: '/platform/customers',
+  customer: (orgId: string) => `/platform/customers/${encodeURIComponent(orgId)}`,
+  licences: '/platform/licences',
+  sessions: '/platform/sessions',
+  audit: '/platform/audit',
+} as const;

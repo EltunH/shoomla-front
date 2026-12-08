@@ -1,10 +1,16 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Dialog } from 'radix-ui';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet } from 'react-router';
-import { RequireAuth } from '@/features/auth';
+import { Outlet, useNavigate } from 'react-router';
+import { authApi, authKeys, RequireAuth, useCurrentUser, useSessionStore } from '@/features/auth';
 import { ArchivedFarmNotice, useRereadOnFarmSwitch } from '@/features/farm-scope';
-import { ListSkeleton } from '@/shared/ui';
+import { usePlatformAuthStore } from '@/features/platform';
+import { isApiError } from '@/shared/api';
+import { PLATFORM_ROUTES } from '@/shared/config/routes';
+import { formatDateTime } from '@/shared/lib/format';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, ListSkeleton, toast } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { SidebarNav } from './SidebarNav';
 import { useNavStore } from './useNavStore';
@@ -35,12 +41,115 @@ function MobileNav({
   );
 }
 
+function SupportSessionBar() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const user = useCurrentUser();
+  const endTenantSession = useSessionStore((s) => s.endSession);
+  const extend = useInFlight();
+  const ending = useInFlight();
+  const endingRef = useRef(false);
+
+  useEffect(
+    () => () => {
+      if (endingRef.current) {
+        usePlatformAuthStore.getState().setEntryToken(null);
+        endTenantSession();
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'platform' });
+      }
+    },
+    [endTenantSession, queryClient],
+  );
+
+  const session = user.platformSession;
+  if (!session) return null;
+
+  const atCap = Date.parse(session.expiresAt) >= Date.parse(session.maxExpiresAt);
+  const modeLabel =
+    session.mode === 'A' ? t('platform.session.modeA') : t('platform.session.modeB');
+  const endTime = formatDateTime(session.expiresAt).slice(-5);
+
+  function onExtend() {
+    extend.run(async () => {
+      try {
+        await authApi.extendPlatformSession();
+        await queryClient.invalidateQueries({ queryKey: authKeys.me() });
+        toast.success(t('platform.session.extended'));
+      } catch (err) {
+        if (isApiError(err) && err.rule === 'platform-session-cap') {
+          toast.error(t('platform.session.capReached'));
+        } else {
+          toast.error(t('platform.session.extendFailed'));
+        }
+      }
+    });
+  }
+
+  function onEnd() {
+    ending.run(async () => {
+      endingRef.current = true;
+      await queryClient.cancelQueries();
+      try {
+        await authApi.endPlatformSession();
+      } catch {
+        // Still leave tenant app back to platform panel.
+      }
+      await navigate(PLATFORM_ROUTES.overview, { replace: true });
+    });
+  }
+
+  return (
+    <div
+      role="status"
+      className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-amber-400 bg-amber-50 px-4 py-2 text-sm text-amber-950 shadow-lg"
+    >
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+        <span className="font-medium">
+          {t('auth.supportBar.text', {
+            admin: session.platformAdminName,
+            mode: modeLabel,
+            time: endTime,
+          })}
+        </span>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={extend.pending}
+            disabled={atCap || ending.pending}
+            onClick={onExtend}
+          >
+            {t('platform.session.extend15')}
+          </Button>
+          <Button
+            size="sm"
+            variant="danger"
+            loading={ending.pending}
+            disabled={extend.pending}
+            onClick={onEnd}
+          >
+            {t('platform.session.end')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Shell() {
   useRereadOnFarmSwitch();
+  const user = useCurrentUser();
   const [isMenuOpen, setMenuOpen] = useState(false);
   const isCollapsed = useNavStore((state) => state.isCollapsed);
+  const inSupportSession = Boolean(user.platformSession);
   return (
-    <div className="min-h-screen bg-canvas">
+    <div
+      className={cn(
+        'min-h-screen bg-canvas',
+        inSupportSession && 'pb-14 ring-4 ring-inset ring-amber-400',
+      )}
+    >
       <TopBar onOpenMenu={() => setMenuOpen(true)} />
       <div className="flex">
         <aside
@@ -59,6 +168,7 @@ function Shell() {
         </main>
       </div>
       <MobileNav open={isMenuOpen} onOpenChange={setMenuOpen} />
+      <SupportSessionBar />
     </div>
   );
 }

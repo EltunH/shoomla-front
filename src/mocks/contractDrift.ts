@@ -1195,4 +1195,33 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'a crew paid by its day-labour category (BW8j2, owner Q556 re-decided b): BR-78',
   },
+  // Phase SA — Super Admin (DOC3-2026-12.md, BR-164 / BR-168 / BR-171 / BR-176)
+  ...(['q', 'status', 'attention', 'crop', 'sort'] as const).map((key): ContractDrift => ({
+    op: 'GET /v1/platform/organizations',
+    key,
+    kind: 'query',
+    slice: 'pending',
+    note: 'Super Admin customers list search, filters and sort (SA3, owner Q724 a): BR-171',
+  })),
+  ...(['phone', 'region'] as const).map((key): ContractDrift => ({
+    op: 'POST /v1/platform/organizations',
+    key,
+    kind: 'body',
+    slice: 'pending',
+    note: 'Super Admin customer phone and region on create (SA3, owner Q727 c): BR-176',
+  })),
+  {
+    op: 'PATCH /v1/platform/organizations/{orgId}/status',
+    key: 'reason',
+    kind: 'body',
+    slice: 'pending',
+    note: 'Super Admin status transition reason >= 5 chars (SA4, owner Q724 a): BR-168',
+  },
+  {
+    op: 'GET /v1/platform/audit',
+    key: 'q',
+    kind: 'query',
+    slice: 'pending',
+    note: 'Super Admin platform audit text search (SA5): BR-164',
+  },
 ];
