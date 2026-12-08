@@ -4820,4 +4820,4 @@ Tip, Ödəniş və iki şəxs saxlanır); Q721 (`docs/questions/oa.md:102-111`)
 - Default: b
 - Built: b (OB gate r1 fix)
 
-Cavab:
+Cavab: b (sahib 2026-12-08)
