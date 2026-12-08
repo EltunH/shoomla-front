@@ -151,7 +151,7 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
     );
     const { form, field } = await openForm();
     expect(field.placeholder).toBe('məs. Mühasib');
-    expect(field.maxLength).toBe(120);
+    expect(field.maxLength).toBe(60);
     expect(within(form).getByText('*')).toBeTruthy();
     expect(within(form).getByRole('button', { name: 'Ləğv et' })).toBeTruthy();
     await waitFor(() => expect(document.activeElement).toBe(field));
@@ -172,11 +172,11 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
     }
   });
 
-  test('RE3-4: 130 characters typed keep 120', async () => {
+  test('RE3-4: 60 character cap (owner Q589 a, OC7)', async () => {
     const { field } = await openForm();
-    fireEvent.change(field, { target: { value: 'x'.repeat(120) } });
-    expect(field.value).toHaveLength(120);
-    expect(field.maxLength).toBe(120);
+    fireEvent.change(field, { target: { value: 'x'.repeat(60) } });
+    expect(field.value).toHaveLength(60);
+    expect(field.maxLength).toBe(60);
   });
 
   test('RE3-5: a folded duplicate of any role name is refused under the field; the form stays with the typed text', async () => {
@@ -190,7 +190,8 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
       expect(field.value).toBe(typed);
       expect(screen.getByRole('dialog', { name: ADD })).toBeTruthy();
     }
-    expect(posts).toHaveLength(4);
+    // Owner Q589 a (OC7): system role names are refused locally before any POST.
+    expect(posts).toHaveLength(0);
     expect(customRoleAudit).toEqual([]);
   });
 
