@@ -131,6 +131,29 @@ const MAX_NOTE = 200;
 const PHI_MSG_CHARS = 80;
 
 /** The amber PHI text (P:15469): every figure and batch is the backend's. */
+type PhiRefusal = { fromGram: number | null; toGram: number | null };
+
+function parsePhiRefusal(details: unknown): PhiRefusal {
+  if (typeof details !== 'object' || details === null) return { fromGram: null, toGram: null };
+  const from =
+    'fromGram' in details && typeof details.fromGram === 'number' ? details.fromGram : null;
+  const to = 'toGram' in details && typeof details.toGram === 'number' ? details.toGram : null;
+  return { fromGram: from, toGram: to };
+}
+
+function phiRefusalText(refusal: PhiRefusal, isExport: boolean, t: TFunction): string {
+  return [
+    t(isExport ? 'finance.incomeForm.phiExport' : 'finance.incomeForm.phiLocal'),
+    refusal.fromGram !== null && refusal.toGram !== null
+      ? t('finance.incomeForm.phiRefusalRange', {
+          from: formatKg(refusal.fromGram),
+          to: formatKg(refusal.toGram),
+        })
+      : t('finance.incomeForm.phiRefusalPlain'),
+    t(isExport ? 'finance.incomeForm.phiTailExport' : 'finance.incomeForm.phiTailLocal'),
+  ].join('');
+}
+
 function phiText(
   phi: NonNullable<IncomePreview['phi']>,
   isExport: boolean,
@@ -227,6 +250,8 @@ export function IncomeDrawer({
   const [advance, setAdvance] = useState('');
   const [receivedById, setReceivedById] = useState('');
   const [phiReason, setPhiReason] = useState('');
+  // Owner Q617 b (OC3): without a preview, a 422 `phiReason` opens the PHI box from `details` so the sale can be re-sent.
+  const [phiRefusal, setPhiRefusal] = useState<PhiRefusal | null>(null);
   const [note, setNote] = useState(tara?.note ?? '');
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
@@ -363,6 +388,7 @@ export function IncomeDrawer({
   if (isFailedHere !== isPreviewDown) setIsPreviewDown(isFailedHere);
   const stock = shown?.stock ?? null;
   const phi = shown?.phi ?? null;
+  const needsPhi = phi !== null || phiRefusal !== null;
   const dueLateDays = shown?.dueLateDays ?? null;
   // Owner Q600 a: a due day already past (sale day <= due < today) asks the reason from the dates as typed, also without
   // the preview (BE sale.service.ts:319); the days are the preview's. A backend refusal on it shows the field too.
@@ -391,11 +417,14 @@ export function IncomeDrawer({
     isReady &&
     !isNoteLong &&
     (!isDueLate || dueReason.trim().length >= MIN_REASON) &&
-    ((isPreviewMissing && (!isSale || isLotOk(blockLots, lotState, lineGram))) ||
+    ((isPreviewMissing &&
+      (!isSale ||
+        (isLotOk(blockLots, lotState, lineGram) &&
+          (!needsPhi || phiReason.trim().length >= MIN_REASON)))) ||
       (figures !== undefined &&
         !figures.dueBeforeSale &&
         !figures.advanceOver &&
-        (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
+        (!isSale || !needsPhi || phiReason.trim().length >= MIN_REASON) &&
         (!isSale || isLotOk(figures.lots, lotState, lineGram)) &&
         // Tara (`giTaraOk2` P:15565): off, or every line a type and a count the backend finds within the farm balance.
         (!isSale ||
@@ -506,6 +535,16 @@ export function IncomeDrawer({
       toast.error(t('finance.incomeForm.taraRefused'));
       return;
     }
+    if (
+      isApiError(error) &&
+      error.status === 422 &&
+      (error.field === 'phiReason' || error.rule === 'R-30') &&
+      (isPreviewMissing || phi === null)
+    ) {
+      if (!isPreviewMissing) void preview.refetch();
+      setPhiRefusal(parsePhiRefusal(error.details));
+      return;
+    }
     if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field) && !isPreviewMissing) {
       // The form was answered for an older state (another sale moved the batches): show the fresh gate.
       void preview.refetch();
@@ -599,7 +638,7 @@ export function IncomeDrawer({
       : {}),
     ...(isOwed && dueDate ? { dueDate } : {}),
     ...(isDueLate ? { dueLateReason: dueReason.trim() } : {}),
-    ...(phi ? { phiReason: phiReason.trim() } : {}),
+    ...(needsPhi ? { phiReason: phiReason.trim() } : {}),
     // Cash in names its receiver (R-26); on credit the beh's receiver goes with the beh.
     ...(payment === 'PAID' ? { receivedById } : {}),
     ...(advanceAmount > 0 ? { advance: { amount: advanceAmount, receivedById } } : {}),
@@ -664,12 +703,16 @@ export function IncomeDrawer({
     value === undefined || value <= 0 ? '—' : formatMoney(value);
   const signed = (value: number) => `${value < 0 ? '−' : ''}${formatKg(Math.abs(value))}`;
 
-  const phiBox = phi && (
+  const phiBox = needsPhi && (
     <div className="flex flex-col gap-[9px] rounded-[10px] border border-warning-ring bg-warning-tint px-[14px] py-3">
       <div className="flex items-start gap-2">
         <ShieldAlert aria-hidden className="mt-px size-4 flex-none text-warning" />
         <p className="text-label leading-[1.55] text-warning-strong">
-          {phiText(phi, isExport, term, t)}
+          {phi
+            ? phiText(phi, isExport, term, t)
+            : phiRefusal
+              ? phiRefusalText(phiRefusal, isExport, t)
+              : null}
         </p>
       </div>
       <Input
@@ -740,6 +783,7 @@ export function IncomeDrawer({
                   setProductKey('');
                   setProductName('');
                   setPhiReason('');
+                  setPhiRefusal(null);
                   setLots(NO_LOTS);
                   // Tara types are per farm (P:15563): the lines start again with the new farm's first type.
                   setTaraLines(isTaraOn ? [NEW_TARA_LINE] : []);
@@ -766,6 +810,7 @@ export function IncomeDrawer({
                   value={date}
                   onChange={(event) => {
                     setDate(event.target.value);
+                    setPhiRefusal(null);
                     touch();
                   }}
                   className={FORM_INPUT}
@@ -786,6 +831,7 @@ export function IncomeDrawer({
                 aria-pressed={isSale === sale}
                 onClick={() => {
                   setIsSale(sale);
+                  setPhiRefusal(null);
                   touch();
                 }}
                 className={cn(SEG, isSale === sale ? SEG_ON : SEG_OFF)}
@@ -871,6 +917,7 @@ export function IncomeDrawer({
                       setProductKey(id);
                       // The reason is for that batch, not for the next product's; the lots are the sort's (P:15674-15675).
                       setPhiReason('');
+                      setPhiRefusal(null);
                       setLots(NO_LOTS);
                       touch();
                     }}
@@ -903,6 +950,7 @@ export function IncomeDrawer({
                     value={quantity}
                     onChange={(event) => {
                       setQuantity(event.target.value);
+                      setPhiRefusal(null);
                       touch();
                     }}
                     inputMode="decimal"
@@ -994,12 +1042,15 @@ export function IncomeDrawer({
             saleGram={gram}
             lineGram={lineGram}
             state={lotState}
-            onChange={setLots}
+            onChange={(next) => {
+              setLots(next);
+              setPhiRefusal(null);
+            }}
           >
-            {phi && phiBox}
+            {needsPhi && phiBox}
           </IncomeLotBlock>
         ) : (
-          isSale && phi && phiBox
+          isSale && needsPhi && phiBox
         )}
 
         <div className="grid grid-cols-2 gap-3">

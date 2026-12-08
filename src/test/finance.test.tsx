@@ -2908,20 +2908,23 @@ function seedPeachHarvestAndSale() {
   });
 }
 
-test('Q54 a + Q70 a: the live maya per fruit; the maya of sold and the margin cover only the sales with a maya (owner 2026-11-08 / 11-09)', async () => {
+test('Q616 b + Q70 a: cost of sold and margin equal the sum of varieties costOfSold; varieties without harvest stay uncosted', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  // One fruit (the seed): the apple figure on the apple sales (GS-001 960 ₼, GS-002 1 500 ₼: 3,2 t), net of the Golden
-  // R-07g carry-out (8 813 + 13 750 of 197 586, S3 B7), over the 6 t apple harvest (gate BG3 G-26). The 300 kq
-  // «Armud» sale (GS-004, 210 ₼) has no harvest fact: no maya, out of the maya of sold and the margin, named apart.
-  // The seeded Redhaven harvest has no sale: no peach clause.
+  // One fruit (the seed): Golden 3,2 t sold uses Golden's own costOfSold (owner Q616 b / BR-179, matching the season
+  // variety table), while costPerKgByFruit keeps the orchard × fruit line. The 300 kq «Armud» sale (GS-004, 210 ₼)
+  // has no harvest fact: out of cost and margin, named apart.
   const one = await financeApi.incomeSummary('f1');
   expect(one.costPerKgByFruit).toEqual([
     { farmName: null, productName: 'Alma', costPerKgE4: 2_917, quantityGram: 3_200_000 },
   ]);
-  const appleCost = Math.round((3_200_000 * 175_023) / 6_000_000);
-  expect(one.cost).toBe(appleCost);
-  expect(one.margin).toBe(96_000 + 150_000 - appleCost);
+  const appleFruits = (await mockMayaOverview('f1')).fruits;
+  const golden = appleFruits
+    .find((fruit) => fruit.productName === 'Alma')!
+    .varieties.find((v) => v.name === 'Golden')!;
+  const goldenCost = Math.round((3_200_000 * golden.cost) / golden.harvestGram);
+  expect(one.cost).toBe(goldenCost);
+  expect(one.margin).toBe(96_000 + 150_000 - goldenCost);
   expect(one.uncosted).toEqual({ products: ['Armud'], quantityGram: 300_000, amount: 21_000 });
 
   seedPeachHarvestAndSale();
@@ -2929,6 +2932,7 @@ test('Q54 a + Q70 a: the live maya per fruit; the maya of sold and the margin co
   const fruits = (await mockMayaOverview('f1')).fruits;
   const peach = fruits.find((fruit) => fruit.productName === 'Şaftalı')!;
   const apple = fruits.find((fruit) => fruit.productName === 'Alma')!;
+  const redhaven = peach.varieties.find((v) => v.name === 'Redhaven')!;
   // The seeded Redhaven 4 t (Sİ-036) and the test's 2 t.
   expect(peach.harvestGram).toBe(6_000_000);
   expect(two.costPerKgByFruit).toEqual([
@@ -2945,18 +2949,16 @@ test('Q54 a + Q70 a: the live maya per fruit; the maya of sold and the margin co
       quantityGram: 1_000_000,
     },
   ]);
-  const cost =
-    Math.round((3_200_000 * apple.cost) / apple.harvestGram) +
-    Math.round((1_000_000 * peach.cost) / peach.harvestGram);
+  const cost = goldenCost + Math.round((1_000_000 * redhaven.cost) / redhaven.harvestGram);
   expect(two.cost).toBe(cost);
   expect(two.margin).toBe(96_000 + 150_000 + 120_000 - cost);
   expect(two.uncosted?.products).toEqual(['Armud']);
 });
 
-test('Q54 a closeout R2-1: a sale of a sort without harvest belongs to its fruit, which has a maya', async () => {
+test('Q616 b: a sale of a sort without harvest (Gala) has null costOfSold and goes to uncosted', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  // «Alma — Gala» 0,5 t: Gala has no harvest fact, apple has (Golden, Fuji): the apple maya applies to it.
+  // «Alma — Gala» 0,5 t: Gala has no harvest fact -> costOfSold is null, so it is uncosted under Q616 b / BR-179.
   db.financeEvents.push({
     ...db.financeEvents.find((item) => item.docNo === 'GS-002')!,
     id: 'ev-gs-991',
@@ -2969,10 +2971,17 @@ test('Q54 a closeout R2-1: a sale of a sort without harvest belongs to its fruit
   expect(summary.costPerKgByFruit).toEqual([
     { farmName: null, productName: 'Alma', costPerKgE4: 2_917, quantityGram: 3_700_000 },
   ]);
-  const cost = Math.round((3_700_000 * 175_023) / 6_000_000);
+  const golden = (await mockMayaOverview('f1')).fruits
+    .find((fruit) => fruit.productName === 'Alma')!
+    .varieties.find((v) => v.name === 'Golden')!;
+  const cost = Math.round((3_200_000 * golden.cost) / golden.harvestGram);
   expect(summary.cost).toBe(cost);
-  expect(summary.margin).toBe(96_000 + 150_000 + 40_000 - cost);
-  expect(summary.uncosted).toEqual({ products: ['Armud'], quantityGram: 300_000, amount: 21_000 });
+  expect(summary.margin).toBe(96_000 + 150_000 - cost);
+  expect(summary.uncosted).toEqual({
+    products: ['Alma', 'Armud'],
+    quantityGram: 800_000,
+    amount: 61_000,
+  });
 });
 
 test('Q70 a: a fruit sold without a harvest fact has no clause; its sale is named apart', async () => {
@@ -2989,7 +2998,10 @@ test('Q70 a: a fruit sold without a harvest fact has no clause; its sale is name
   });
   const summary = await financeApi.incomeSummary('f1');
   expect(summary.costPerKgByFruit.map((row) => row.productName)).toEqual(['Alma']);
-  expect(summary.cost).toBe(Math.round((3_200_000 * 175_023) / 6_000_000));
+  const golden = (await mockMayaOverview('f1')).fruits
+    .find((fruit) => fruit.productName === 'Alma')!
+    .varieties.find((v) => v.name === 'Golden')!;
+  expect(summary.cost).toBe(Math.round((3_200_000 * golden.cost) / golden.harvestGram));
   expect(summary.uncosted).toEqual({
     products: ['Armud'],
     quantityGram: 1_300_000,

@@ -334,7 +334,8 @@ export const rolesHandlers = [
         details: [{ field: 'name', constraints: ['name must be 1 to 60 characters'] }],
       });
     const taken = answersBackendMe()
-      ? live.some((role) => nameKey(role.name) === nameKey(name))
+      ? live.some((role) => nameKey(role.name) === nameKey(name)) ||
+        SYSTEM_NAMES.some((existing) => similarKey(existing) === similarKey(name))
       : [...SYSTEM_NAMES, ...live.map((role) => role.name)].some(
           (existing) => similarKey(existing) === similarKey(name),
         );

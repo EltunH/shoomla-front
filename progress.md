@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-08: Phase OC (OC1 .. OC7) complete, DOC3 backend-dev review resolved (ready to send), Q729 b confirmed.**
+- Phase OC (`feat(oc): owner answers 2026-12-07 (OC1..OC7)`, budget `a3ecc2ee` app 809.3 KB): OC1 `SalaryDialog`
+  shows `attendanceDays` / `workDays` (Q604 b); OC2 `income-summary` mock `cost` / `margin` = sum of varieties'
+  `costOfSold` (Q616 b, BR-179); OC3 `IncomeDrawer` 422 `phiReason` / `R-30` without preview opens PHI reason box and
+  re-sends with `phiReason` (Q617 b); OC4 `formatAxisTick` prints decimals for non-integer manat steps (`0, 0,4, 0,8,
+  1,2` and `1,5` / `2,5`, Q673 b); OC5 `IncomeExpenseChart` shows title + «Məbləğlər gizlidir» on `!seesMoney` or 403
+  (Q667 b); OC6 `agronomyOf` checks `systemKey === 'SPRAYING'` (Q728 a); OC7 `NewRoleDialog` max 60 chars + local
+  `_nrmNm` system role name check + mock backend-me guard (Q589 a, BR-180). `reviewer-high` code review: 7 findings
+  (2 bug, 3 risk, 2 nit), all 7 fixed before commit.
+- DOC3 Super Admin (`docs/backend/DOC3-2026-12.md`): backend-developer review by `reviewer-high`
+  (`docs/backend/DOC3-review-2026-12-08.md`: 16 findings — 6 blocking R-1..R-6, 10 minor R-7..R-16), all 16 resolved;
+  DOC2 and DOC3 are both ready to send to the backend team.
+- Owner Q729 confirmed **b** (`MORNING_QUESTIONS.md`).
+- NEXT: (1) `ag6` `saveDrawer` 6000 ms load timeout follow-up; (2) Phase SA (Super Admin, `task_plan.md` SA0 / SA1 —
+  last module of the project).
+
 **2026-12-07 evening: group OB CLOSED (owner: «işi bitirəndən sonra hər şeyi sinxron et və dayan»).** OB4 .. OB9b
 built (OB7 `e0ce4836`, OB8 `30d65f00`, OB9a `71360b95`, OB9b `eb6a0029` + legacy props removed `0561214f`); gate
 `docs/inventory/gates/ob-group.md` r1 fail 2 bug / 2 risk / 1 nit (10 min, worker-medium), fixes `b9a8c287` `7a2f6c78`

@@ -6457,9 +6457,9 @@ export const financeHandlers = [
     // orta»; the prototype blends every fruit, P:12700-12705): the Maya tab's orchard × fruit rows, each on its own sold
     // weight (a sale belongs to its fruit by the product name «Alma — Gala»). The sales of a
     // fruit with no harvest fact have no maya: out of the maya of sold and the margin, named apart (owner Q70 a).
-    const costed = new Set<(typeof sales)[number]>();
-    const fruitRows = mayaOverview(farmIds)
-      .fruits.filter((fruit) => fruit.harvestGram > 0)
+    const overview = mayaOverview(farmIds);
+    const fruitRows = overview.fruits
+      .filter((fruit) => fruit.harvestGram > 0)
       .flatMap((fruit) => {
         const farmId = fruit.key.split('|')[0];
         // A sale belongs to its fruit («Alma — Gala» is apple even if Gala has no harvest; gate round 2 R2-1); a sale
@@ -6473,15 +6473,12 @@ export const financeHandlers = [
         );
         const soldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
         if (soldGram === 0) return [];
-        for (const row of sold) costed.add(row);
         return [
           {
             farmName: farmIds.length > 1 ? fruit.farmName : null,
             productName: fruit.productName,
             costPerKgE4: perKgE4(fruit.cost, fruit.harvestGram) ?? 0,
             quantityGram: soldGram,
-            cost: Math.round((fruit.cost * soldGram) / fruit.harvestGram),
-            amount: sold.reduce((sum, row) => sum + row.amount, 0),
           },
         ];
       })
@@ -6490,8 +6487,33 @@ export const financeHandlers = [
           (a.farmName ?? '').localeCompare(b.farmName ?? '', 'az') ||
           a.productName.localeCompare(b.productName, 'az'),
       );
-    const cost = fruitRows.length ? fruitRows.reduce((sum, row) => sum + row.cost, 0) : null;
-    const costedAmount = fruitRows.reduce((sum, row) => sum + row.amount, 0);
+    const costed = new Set<(typeof sales)[number]>();
+    let varietyCostTotal = 0;
+    let costedAmount = 0;
+    let hasCostedVariety = false;
+    // Owner Q616 b / BR-179: the head's cost of sold and margin equal the sum of the varieties' `costOfSold`
+    // (the season variety table's figure); a variety with no harvest has null `costOfSold` and goes to `uncosted`.
+    for (const fruit of overview.fruits) {
+      const farmId = fruit.key.split('|')[0];
+      for (const variety of fruit.varieties) {
+        if (variety.harvestGram <= 0) continue;
+        const sold = sales.filter(
+          (row) =>
+            !costed.has(row) &&
+            row.farmId === farmId &&
+            ((row.product?.split(' \u2014 ')[0] === fruit.productName &&
+              row.product.split(' \u2014 ')[1] === variety.name) ||
+              row.product === variety.name),
+        );
+        const varietySoldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+        if (varietySoldGram === 0) continue;
+        for (const row of sold) costed.add(row);
+        hasCostedVariety = true;
+        varietyCostTotal += Math.round((variety.cost * varietySoldGram) / variety.harvestGram);
+        costedAmount += sold.reduce((sum, row) => sum + row.amount, 0);
+      }
+    }
+    const cost = hasCostedVariety ? varietyCostTotal : null;
     const rest = sales.filter((row) => !costed.has(row));
     const uncosted = rest.length
       ? {

@@ -12,8 +12,8 @@ const nameOf = (id: string) => materialOf(id)?.name ?? id;
 
 /**
  * Recommendation diff of a spray (P:14913-14916): preparation names the linked recommendation has but the use does
- * not, and used ones it does not name. Null for an observation (`!cIsObs`) or when they match. A spraying task with no
- * linked recommendation answers `NO_RECOMMENDATION` (P:14917 type `/dərmanlama|çiləmə/i`; owner Q713 a, BR-153).
+ * not, and used ones it does not name. Null for an observation (`!cIsObs`) or when they match. The system spraying
+ * task (`systemKey = 'SPRAYING'`) with no linked recommendation answers `NO_RECOMMENDATION` (owner Q713 a, Q728 a, BR-153).
  */
 export function agronomyOf(
   entry: WorkEntry,
@@ -25,7 +25,8 @@ export function agronomyOf(
     (item) => item.farmId === entry.farmId && item.entryIds.includes(entry.id),
   );
   if (!recommendation) {
-    return task && /dərmanlama|çiləmə/i.test(task.name)
+    // Owner Q728 a (OC6, BR-153): only the system spraying task (`systemKey = 'SPRAYING'`), not the task name.
+    return task?.systemKey === 'SPRAYING'
       ? { kind: 'NO_RECOMMENDATION', recommendationNo: null, missing: [], extra: [] }
       : null;
   }

@@ -6,7 +6,33 @@ import { roleErrorText, useCreateRole } from '../api/rolesApi';
 import { CatalogFormModal } from './CatalogFormModal';
 
 const NAME_MIN = 2;
-const NAME_MAX = 120;
+/** Owner Q589 a (OC7): matches backend `CreateCustomRoleRequestDTO.name` maxLength 60. */
+const NAME_MAX = 60;
+/** Prototype `_nrmNm` (P:7747, P:16591; owner Q589 a / BR-180): fold case, diacritics, ə/ı, letters and digits only. */
+const foldRoleName = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+const SYSTEM_ROLE_KEYS = new Set(
+  [
+    'Sahib',
+    'Owner',
+    'Mühasib',
+    'Accountant',
+    'Menecer',
+    'Manager',
+    'Aqronom',
+    'Agronomist',
+    'Operator',
+    'Operator (briqadir)',
+    'Baxış',
+    'Viewer',
+  ].map(foldRoleName),
+);
 
 /**
  * «Yeni rol» (prototype form `sysrole` P:16344 on the catalogue frame P:4226-4264; group RE3, owner Q458 b): one field
@@ -25,6 +51,10 @@ export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClos
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const submit = () => {
     const typed = name.trim();
+    if (SYSTEM_ROLE_KEYS.has(foldRoleName(typed))) {
+      setError(t('registry.roles.duplicate', { name: typed }));
+      return;
+    }
     return create.mutateAsync(
       { name: typed, withBase },
       {

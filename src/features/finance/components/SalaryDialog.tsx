@@ -593,6 +593,13 @@ function SalaryRowItem({
                     payday: payday ?? '—',
                   })}
           </div>
+          {/* Owner Q604 b (OC1): attendance and work days from the backend's salary row. */}
+          <div className="text-[11.5px] text-subtle tnum">
+            {t('finance.salary.days', {
+              attendance: row.attendanceDays,
+              work: row.workDays,
+            })}
+          </div>
         </div>
         {isControlled && (
           <>

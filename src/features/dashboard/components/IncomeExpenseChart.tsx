@@ -1,10 +1,11 @@
 import { Fragment, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { useDashboardChartQuery } from '../api/dashboardApi';
-import { formatK, niceStep } from '../chartFormat';
+import { formatAxisTick, formatK, niceStep } from '../chartFormat';
 import type { DashboardChart } from '../schemas';
 
 /** White, border, radius 14, padding 20 (P:355 / C:80). */
@@ -23,6 +24,7 @@ const PLOT_H = 150;
 const BAR_MAX = 58;
 /** `Math.max(1, …)` of the bar scale (C:193-194): 1 ₼. */
 const ONE_MANAT = 100;
+const CURRENT_YEAR = new Date().getFullYear();
 
 /**
  * «Gəlir və xərc · {il}», the owner's 05.11 card (`docs/design/changes/2026-11-05-dashboard-income-expense-chart.md`,
@@ -30,10 +32,28 @@ const ONE_MANAT = 100;
  * `GET /v1/dashboard/monthly-chart`. The axis step, the k-figures and the bar heights only scale the backend's figures
  * for the eye (C:13-15). Nothing in it is interactive (DS4-25).
  */
-export function IncomeExpenseChart({ farmId }: { farmId: string | null }) {
+export function IncomeExpenseChart({
+  farmId,
+  seesMoney = true,
+}: {
+  farmId: string | null;
+  seesMoney?: boolean;
+}) {
   const { t } = useTranslation();
-  const chart = useDashboardChartQuery(farmId);
+  const headId = useId();
+  const chart = useDashboardChartQuery(farmId, seesMoney);
 
+  const isMoneyHidden =
+    !seesMoney || (chart.isError && isApiError(chart.error) && chart.error.status === 403);
+  if (isMoneyHidden)
+    return (
+      <section data-testid="dashboard-chart" aria-labelledby={headId} className={CARD}>
+        <h2 id={headId} className="text-card-title font-semibold">
+          {t('dashboard.chart.title', { year: CURRENT_YEAR })}
+        </h2>
+        <p className="mt-3 text-body text-muted">{t('dashboard.chart.moneyHidden')}</p>
+      </section>
+    );
   if (chart.isError)
     return (
       <div data-testid="dashboard-chart" className={CARD}>
@@ -138,7 +158,7 @@ function ChartCard({ chart }: { chart: DashboardChart }) {
                   className="absolute -start-10 w-[34px] translate-y-1/2 text-end text-caption text-subtle tnum"
                   style={{ bottom }}
                 >
-                  {tick ? formatK(tick * step) : '0'}
+                  {formatAxisTick(tick * step, step)}
                 </div>
               </Fragment>
             );

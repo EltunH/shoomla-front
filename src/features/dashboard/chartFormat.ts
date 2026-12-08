@@ -21,3 +21,16 @@ export function niceStep(maxQepik: number): number {
   const step = (NICE.find((nice) => raw / power <= nice) ?? 10) * power;
   return Math.round(step * QEPIK_PER_MANAT);
 }
+
+/**
+ * Y-axis tick label (owner Q673 b, OC4): for a sub-manat step (e.g. 0,4 ₼), print decimals («0,4», «0,8», «1,2»)
+ * instead of rounding to whole manat («0, 0, 1, 1»).
+ */
+export function formatAxisTick(qepik: number, stepQepik: number): string {
+  if (qepik === 0) return '0';
+  if (stepQepik % QEPIK_PER_MANAT !== 0) {
+    const manat = Math.round(qepik) / QEPIK_PER_MANAT;
+    return String(Number(manat.toFixed(2))).replace('.', ',');
+  }
+  return formatK(qepik);
+}

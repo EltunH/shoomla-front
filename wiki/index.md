@@ -10,7 +10,17 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-07, evening): group OB CLOSED, pushed, `main` fast-forwarded.** Gate `docs/inventory/gates/ob-group.md`: r1 fail 2 bug / 2 risk / 1 nit, fixes `b9a8c287` `7a2f6c78` (Escape in an open list closes only the list, `src/shared/ui/openList.ts`; PurchaseDrawer asks when a not-kept field changed, Q729 b), r2 pass `4a19ddf9`; pre-push vitest 351 / 5270, e2e 42 / 42. NEXT: Phase OC (OC1 .. OC7), a backend-dev read of document 3 before it is sent, ag6 `saveDrawer` load timeout. One close rule for every dialog (owner
+**Latest (2026-12-08): Phase OC (OC1 .. OC7) CLOSED, DOC3 backend-dev review resolved (16/16), Q729 b confirmed.**
+[[Finance]]: `SalaryDialog` attendance/work days (OC1 Q604 b), `income-summary` mock variety `costOfSold` sum (OC2
+Q616 b / BR-179), `IncomeDrawer` 422 `phiReason` fallback without preview (OC3 Q617 b); [[Dashboard]]: decimal Y-axis
+ticks for non-integer steps (OC4 Q673 b) and «Məbləğlər gizlidir» on `!seesMoney` / 403 (OC5 Q667 b); [[Field Work]]:
+mock spray rule `systemKey === 'SPRAYING'` (OC6 Q728 a); [[Registry]]: `NewRoleDialog` 60 chars + system role name
+refusal (OC7 Q589 a / BR-180). `reviewer-high` code review: 7/7 findings fixed; app bundle 809.3 KB (`a3ecc2ee`).
+Super Admin backend document 3 (`docs/backend/DOC3-2026-12.md`) reviewed as backend developer
+(`docs/backend/DOC3-review-2026-12-08.md`: 6 blocking, 10 minor), all 16 resolved — both DOC2 and DOC3 are ready to
+send. Q729 b confirmed. NEXT: `ag6` `saveDrawer` timeout follow-up, then Phase SA (Super Admin).
+
+**Earlier (2026-12-07, evening): group OB CLOSED, pushed, `main` fast-forwarded.** Gate `docs/inventory/gates/ob-group.md`: r1 fail 2 bug / 2 risk / 1 nit, fixes `b9a8c287` `7a2f6c78` (Escape in an open list closes only the list, `src/shared/ui/openList.ts`; PurchaseDrawer asks when a not-kept field changed, Q729 b), r2 pass `4a19ddf9`; pre-push vitest 351 / 5270, e2e 42 / 42. NEXT: Phase OC (OC1 .. OC7), a backend-dev read of document 3 before it is sent, ag6 `saveDrawer` load timeout. One close rule for every dialog (owner
 Q717 a with Q720 a / Q721 a / Q722 a; [[UI Patterns]] «Dialog close rule»): shared OB3 `2c1e8a7e`, callers OB4 ..
 OB9b (`be0df259`, `dde03ecf`, `e36efaac`, `e0ce4836`, `30d65f00`, `71360b95`, `eb6a0029`), legacy props removed
 `0561214f`; full vitest 350 / 5265, e2e 42 / 42 (builder's report). Backend document 2 `docs/backend/DOC2-2026-12.md`

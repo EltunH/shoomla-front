@@ -56,7 +56,7 @@ export function useRecentOperationsQuery(farmId: string | null) {
 }
 
 /** `GET /v1/dashboard/monthly-chart` for the «Gəlir və xərc» card (DS4); read again on each visit, as the summary. */
-export function useDashboardChartQuery(farmId: string | null) {
+export function useDashboardChartQuery(farmId: string | null, enabled = true) {
   return useQuery({
     queryKey: dashboardKeys.chart(farmId),
     queryFn: ({ signal }) =>
@@ -64,6 +64,7 @@ export function useDashboardChartQuery(farmId: string | null) {
         query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/dashboard/monthly-chart', 'get'>,
         ...signalOption(signal),
       }),
+    enabled,
     staleTime: 0,
   });
 }
