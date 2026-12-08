@@ -104,6 +104,12 @@ const planText = (drawer: HTMLElement) =>
   within(drawer).getByLabelText<HTMLInputElement>(PLAN_TEXT);
 
 async function saveDrawer(drawer: HTMLElement) {
+  // Wait for `PlanDrawer` lookups to finish refilling task type and parcel from `prefill` before clicking Save;
+  // `planText` is populated synchronously on mount, so under load clicking earlier fails client validation.
+  await waitFor(() => {
+    expect(within(drawer).getByRole('combobox', { name: 'iş növü seçin' })).not.toHaveValue('');
+    expect(within(drawer).getByRole('combobox', { name: 'kvartal seçin' })).not.toHaveValue('');
+  });
   fireEvent.click(within(drawer).getByRole('button', { name: 'Yadda saxla' }));
   await waitFor(() => {
     expect(screen.queryByRole('dialog', { name: DRAWER })).not.toBeInTheDocument();
