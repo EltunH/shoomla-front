@@ -84,7 +84,10 @@ describe('AGV closeout SA-A', () => {
     // The seed's 6 active farms over a total limit of 11 = 5455 basis points: «55% dolu», not «54,6% dolu».
     const ctx = await signIn();
     await ctx.user.click(screen.getByRole('link', { name: /Lisenziya & tarif/i }));
-    expect(await screen.findByText('6 / 11')).toBeInTheDocument();
-    expect(screen.getByText('55% dolu')).toBeInTheDocument();
+    // the KPI card re-renders when the statistics read settles: query both texts inside one waitFor (full-run race)
+    await waitFor(() => {
+      expect(screen.getByText('6 / 11')).toBeInTheDocument();
+      expect(screen.getByText('55% dolu')).toBeInTheDocument();
+    });
   });
 });
