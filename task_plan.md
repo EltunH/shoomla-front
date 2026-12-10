@@ -1301,6 +1301,8 @@ warning 7 days; trial end = required `trialUntil` on the status dialog; «Bu ay 
   `scripts/parity/lic/INVENTORY-BRIEF.md`; slices LIC2a data + profile tab, LIC2b licences page + KPIs, LIC2c alerts +
   trial + journals; one group gate `lic2-group.md`). Built 2026-12-10: LIC2a1 .. a3, LIC2b, LIC2c1 .. c3 committed
   (`7511835c` .. `fabadc39`), old SA rows `104f3053`, e2e 46/46; gate r1 in three parts (A / B / C) running.
+- LIC3 mock contract alignment: L-15 (a)-(d) + contractDrift platform route entries, from DOC3-review-2026-12-11.md.
+  Status: pending
 
 ## Phase UPR - money switch independent of Finance + per-user permission override (owner 2026-12-10, Q742 .. Q744)
 

@@ -1950,6 +1950,8 @@ P:1100 / P:1118 (without `Rol` and `Tip`; Q723 c: `Tarif` and `Bitmə` kept, `Ay
 Q724 a), and one platform journal row `export` per file (P-10). Priority P3.
 
 - Owner decision: Handoff P-10; Q131 b (exports from the backend); Z-30.1 a (no role column); Q723 c (2026-12-07).
+- Revised 2026-12-11 (DOC3 review L-8, L-9): the files use Asia/Baku, no `tz` on the request; a TRIAL row's
+  `Ödənilib (tarixə qədər)` cell is the screen's `Sınaq: DD.MM.YYYY` (Proposal).
 - Source: `docs/backend/DOC3-2026-12.md` BR-165.
 
 ### BR-166 Super Admin: every platform action in the platform journal
@@ -1962,6 +1964,9 @@ sign-in writes nothing (ADR-0016 P5 b). Requested (owner Q726 a, 2026-12-07): al
 `:580`), the organisation rows kept. Priority P2.
 
 - Owner decision: Z-30.5 b; Q726 a (`docs/questions/sa.md`, 2026-12-07).
+- Revised 2026-12-11 (DOC3 review L-1): a `lic` row's `operation` = the organisation journal operation
+  (`organization_payment_recorded`, `organization_payment_voided`, the existing farm-limit operation); the app tells
+  them apart by it.
 - Source: `docs/backend/DOC3-2026-12.md` BR-166.
 
 ### BR-167 Super Admin: audited (A) entry and its reason in the customer's journal
@@ -1988,6 +1993,10 @@ SUSPENDED, all on the same PATCH with the reason. Audit: the existing `organizat
 be TRIAL) plus platform `status` (BR-166). Priority P2.
 
 - Owner decision: Handoff P-07 (reason ≥5); Q724 a (`docs/questions/sa.md`, 2026-12-07).
+- Revised 2026-12-11 (DOC3 review L-4, L-5, L-10, L-11, L-13; Proposals): `trialUntil` rules `platform-trial-until`,
+  `platform-trial-until-status`, `platform-trial-until-past`; `trialDaysLeft` beside `trialUntil`; a `trialUntil`
+  diff part on every status write that changes it; 200 `{ id, status, statusReason, statusChangedAt, trialUntil }`; a
+  TRIAL create requires `trialUntil`.
 - Source: `docs/backend/DOC3-2026-12.md` BR-168.
 
 ### BR-169 Super Admin: farm limit change with a required reason
@@ -2008,6 +2017,11 @@ reads one `expiry` for both). No money (price list, `monthlyAmount`, the modal's
 prices. Priority P2.
 
 - Owner decision: Q723 c, Q724 a (`docs/questions/sa.md`, 2026-12-07); `OWNER-QERARLAR.md:655` (licence key after MVP).
+- Revised 2026-12-11 (DOC3 review L-2, L-3, L-6, L-7, L-12): journal diff `amount` / `reference` as
+  `{ old: null, new }` on add and void, `paidUntil` before → after; the organisation row as BR-167 (source `platform`,
+  actor PLATFORM, `farmId` null, entity = payment id, Owner only; Q741 open, default a); rule
+  `platform-payment-reference`; second void 409 `STALE_UPDATE`; every licence «today» in Asia/Baku. (The plan-and-dates
+  text above predates the 2026-12-10 payment-record rewrite; DOC3 BR-170 is current.)
 - Source: `docs/backend/DOC3-2026-12.md` BR-170.
 
 ### BR-171 Super Admin: customers list search, filters, sort and row figures
@@ -2118,8 +2132,9 @@ the app's form drops from 120 to 60 (Phase OC7). Priority P3.
 One optional permission row per (user, farm), the same shape as the role's farm row (document 1 BR-10a / BR-10c, the
 money toggle included); on that farm the user's row replaces the role's row for every rights read (`/me`, guards, money
 read). BR-159's constraint holds on it (`finance` > NONE needs money on, 422 `4.3-money-finance`). Reads carry
-`farmOverrides` per user; `PUT` / `DELETE /v1/users/{id}/permissions?farmId=` (Sahib only). Priority P1, ships with or
-after BR-10a / BR-10c / BR-11 / BR-13.
+`farmOverrides` per user; `PUT` / `DELETE /v1/users/{id}/permissions?farmId=` (Sahib only). A `farmId=all` list answers
+only the farms where the caller's effective row reads the module, and `meta.total` counts only those rows (UPR2 gate
+G-9; added 2026-12-11). Priority P1, ships with or after BR-10a / BR-10c / BR-11 / BR-13.
 
 - Owner decision: Q743 a, Q744 a (`MORNING_QUESTIONS.md`, 2026-12-10); Q742 b re-confirms BR-159 (backend OD-x-3).
 - Source: `docs/backend/DOC2-2026-12.md` BR-185; frontend Phase UPR (`task_plan.md`).
