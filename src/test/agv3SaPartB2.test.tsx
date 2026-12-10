@@ -244,7 +244,9 @@ describe('AGV3-SA B2 — status (SA-12, SI-B11, SI-B13, SI-B16)', () => {
     const ctx = await openProfile('org-1');
     expect(screen.queryByRole('button', { name: 'Status dəyiş' })).toBeNull();
     const dialog = await openDialog(ctx, 'Dondur');
-    expect(dialog).toHaveAccessibleName('Hesabı dondur · Şəfa Bağları MMC');
+    // Title and the customer as its sub line (P:441, gate SA-B G-11).
+    expect(dialog).toHaveAccessibleName('Hesabı dondur');
+    expect(dialog).toHaveAccessibleDescription('Şəfa Bağları MMC');
     expect(
       within(dialog).getByText(
         'Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı görünür, içəridə olanlar növbəti sorğuda rədd edilir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir.',
@@ -264,7 +266,7 @@ describe('AGV3-SA B2 — status (SA-12, SI-B11, SI-B13, SI-B16)', () => {
     expect(await screen.findByText('Hesab donduruldu')).toBeInTheDocument();
 
     const again = await openDialog(ctx, 'Aktivləşdir');
-    expect(again).toHaveAccessibleName('Hesabı aktivləşdir · Şəfa Bağları MMC');
+    expect(again).toHaveAccessibleName('Hesabı aktivləşdir');
     expect(within(again).getByText('Hesab yenidən aktiv olur.')).toBeInTheDocument();
     const opts = within(within(again).getByLabelText(/Yeni status/))
       .getAllByRole('option')
@@ -279,7 +281,7 @@ describe('AGV3-SA B2 — status (SA-12, SI-B11, SI-B13, SI-B16)', () => {
     const ctx = await openProfile('org-1');
     const dialog = await openDialog(ctx, 'Dondur');
     await ctx.user.selectOptions(within(dialog).getByLabelText(/Yeni status/), 'TRIAL');
-    expect(dialog).toHaveAccessibleName('Hesabı sınağa keçir · Şəfa Bağları MMC');
+    expect(dialog).toHaveAccessibleName('Hesabı sınağa keçir');
     expect(
       within(dialog).getByText(
         'Hesab sınaq rejiminə keçir: istifadəçilər aktiv hesab kimi daxil olur; sınaq bitəndə yalnız xəbərdarlıq görünür.',

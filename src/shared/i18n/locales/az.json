@@ -6980,17 +6980,17 @@
         "newLabel": "Yeni daxili qeyd",
         "placeholder": "Məsələn: 12.11-də zəng — 2 bağ əlavə etmək istəyir",
         "addBtn": "Qeyd əlavə et",
-        "tooShort": "Qeyd ən azı 3 simvol olmalıdır",
-        "added": "Daxili qeyd əlavə edildi",
+        "tooShort": "Qeyd çox qısadır",
+        "added": "Qeyd əlavə edildi",
         "failed": "Qeyd əlavə etmək mümkün olmadı",
-        "empty": "Hələ daxili qeyd yazılmayıb"
+        "empty": "Hələ qeyd yoxdur."
       },
       "history": {
-        "empty": "Bu müştəri üzrə platforma tarixçəsi yoxdur",
+        "empty": "Qeyd yoxdur.",
         "hint": "Bu müştəri ilə bağlı bütün super admin əməliyyatları, səssiz girişlər daxil. Müştəri bunu görmür."
       },
       "enter": {
-        "title": "Profilə daxil ol · {{name}}",
+        "title": "Profilə daxil ol",
         "mode": "Giriş rejimi",
         "modeATitle": "A · Auditli giriş",
         "modeAText": "Giriş və hər dəyişiklik müştərinin auditinə «Shoomla dəstək» adı ilə yazılır. Səbəb məcburidir.",
@@ -7027,13 +7027,13 @@
         "farmUse": "Bağ istifadəsi",
         "left": "Qalan",
         "historyTitle": "Lisenziya tarixçəsi",
-        "historyEmpty": "Lisenziya dəyişikliyi qeydi yoxdur"
+        "historyEmpty": "Panel vasitəsilə dəyişiklik edilməyib."
       },
       "statusModal": {
         "title": {
-          "ACTIVE": "Hesabı aktivləşdir · {{name}}",
-          "TRIAL": "Hesabı sınağa keçir · {{name}}",
-          "SUSPENDED": "Hesabı dondur · {{name}}"
+          "ACTIVE": "Hesabı aktivləşdir",
+          "TRIAL": "Hesabı sınağa keçir",
+          "SUSPENDED": "Hesabı dondur"
         },
         "info": {
           "ACTIVE": "Hesab yenidən aktiv olur.",

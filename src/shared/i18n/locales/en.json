@@ -6980,17 +6980,17 @@
         "newLabel": "New internal note",
         "placeholder": "E.g.: call on 12.11 — wants to add 2 farms",
         "addBtn": "Add note",
-        "tooShort": "Note must be at least 3 characters",
-        "added": "Internal note added",
+        "tooShort": "The note is too short",
+        "added": "Note added",
         "failed": "Could not add note",
-        "empty": "No internal notes yet"
+        "empty": "No notes yet."
       },
       "history": {
-        "empty": "No platform history for this customer",
+        "empty": "No records.",
         "hint": "Every super admin action on this customer, silent entries included. The customer does not see this."
       },
       "enter": {
-        "title": "Enter profile · {{name}}",
+        "title": "Enter profile",
         "mode": "Entry mode",
         "modeATitle": "A · Audited entry",
         "modeAText": "The entry and every change are written to the customer's audit as «Shoomla support». A reason is required.",
@@ -7027,13 +7027,13 @@
         "farmUse": "Farm use",
         "left": "Left",
         "historyTitle": "Licence history",
-        "historyEmpty": "No licence changes recorded"
+        "historyEmpty": "No changes made through the panel."
       },
       "statusModal": {
         "title": {
-          "ACTIVE": "Activate the account · {{name}}",
-          "TRIAL": "Move the account to trial · {{name}}",
-          "SUSPENDED": "Suspend the account · {{name}}"
+          "ACTIVE": "Activate the account",
+          "TRIAL": "Move the account to trial",
+          "SUSPENDED": "Suspend the account"
         },
         "info": {
           "ACTIVE": "The account becomes active again.",

@@ -85,7 +85,6 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   const [modal, setModal] = useState<'enter' | 'licence' | 'status' | 'edit' | null>(null);
   const [noteText, setNoteText] = useState('');
   const [noteClientUuid, setNoteClientUuid] = useState(() => crypto.randomUUID());
-  const [noteError, setNoteError] = useState<string | null>(null);
   const [refreshedInvite, setRefreshedInvite] = useState<{ userId: string; link: string } | null>(
     null,
   );
@@ -126,7 +125,8 @@ function CustomerProfile({ orgId }: { orgId: string }) {
     queryKey: platformKeys.audit({ orgId, action: tab === 'licence' ? 'lic' : undefined }),
     queryFn: ({ signal }) =>
       platformApi.audit(
-        { orgId, action: tab === 'licence' ? 'lic' : undefined, page: 1, limit: 50 },
+        // The prototype lists the last 60 rows (P:987).
+        { orgId, action: tab === 'licence' ? 'lic' : undefined, page: 1, limit: 60 },
         signal,
       ),
     enabled: Boolean(orgId) && (tab === 'history' || tab === 'licence'),
@@ -163,10 +163,10 @@ function CustomerProfile({ orgId }: { orgId: string }) {
 
   function onAddNote(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNoteError(null);
     const trimmed = noteText.trim();
+    // The prototype answers in a toast and keeps the text (P:1107).
     if (trimmed.length < 3) {
-      setNoteError(t('platform.profile.notes.tooShort'));
+      toast.error(t('platform.profile.notes.tooShort'));
       return;
     }
     noteSubmit.run(async () => {
@@ -178,7 +178,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
         toast.success(t('platform.profile.notes.added'));
       } catch {
-        setNoteError(t('platform.profile.notes.failed'));
+        toast.error(t('platform.profile.notes.failed'));
       }
     });
   }
@@ -221,9 +221,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
 
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold text-ink">{org.name}</h1>
+              <h1 className="text-[21px] font-bold tracking-[-0.02em] text-ink">{org.name}</h1>
               <Badge tone={orgStatusTone(org.status)}>{orgStatusLabel(org.status, t)}</Badge>
             </div>
             <p className="text-sm text-muted">
@@ -237,7 +237,8 @@ function CustomerProfile({ orgId }: { orgId: string }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* One row beside the text from lg, also with the extra «Redaktə et» (P:210, gate SA-B G-10). */}
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
             <Button
               variant="secondary"
               size="sm"
@@ -321,10 +322,11 @@ function CustomerProfile({ orgId }: { orgId: string }) {
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
-              'min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+              // P:967: 13 px, 600 / active 700 green-800.
+              'min-h-11 shrink-0 border-b-2 px-3 py-2 text-[13px] transition-colors',
               tab === item.id
-                ? 'border-brand-600 text-brand-700'
-                : 'border-transparent text-muted hover:text-ink',
+                ? 'border-brand-600 font-bold text-brand-800'
+                : 'border-transparent font-semibold text-muted hover:text-ink',
             )}
           >
             {item.label}
@@ -681,14 +683,6 @@ function CustomerProfile({ orgId }: { orgId: string }) {
         <div className="space-y-4">
           <Card className="p-4">
             <p className="mb-3 text-xs text-muted">{t('platform.profile.notes.privateHint')}</p>
-            {noteError !== null && (
-              <div
-                role="alert"
-                className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
-              >
-                {noteError}
-              </div>
-            )}
             <form onSubmit={onAddNote} className="space-y-3" noValidate>
               <Field label={t('platform.profile.notes.newLabel')}>
                 {(props) => (
@@ -719,12 +713,12 @@ function CustomerProfile({ orgId }: { orgId: string }) {
             ) : (
               <ul className="divide-y divide-border">
                 {notesQuery.data.items.map((note) => (
-                  <li key={note.id} className="py-3">
-                    <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                      <span className="font-medium text-ink">{note.platformAdminName}</span>
-                      <span className="tnum">{formatDateTime(note.createdAt)}</span>
-                    </div>
-                    <p className="mt-1 text-sm whitespace-pre-wrap text-ink">{note.text}</p>
+                  // Text first, «who · when» under it (P:314).
+                  <li key={note.id} className="space-y-1 py-3">
+                    <p className="text-sm whitespace-pre-wrap text-ink">{note.text}</p>
+                    <p className="text-xs text-subtle tnum">
+                      {note.platformAdminName} · {formatDateTime(note.createdAt)}
+                    </p>
                   </li>
                 ))}
               </ul>

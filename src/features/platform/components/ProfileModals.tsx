@@ -42,6 +42,20 @@ function Footer({
   );
 }
 
+/**
+ * The prototype's modal frame (P:439-441, P:500) for the entry, status and edit dialogs: 540 px card, 16 px title
+ * with the customer as a 12.5 px sub line, buttons at the end (gate SA-B G-2, G-11). The licence dialog keeps its
+ * own until Phase LIC rebuilds it (Q733).
+ */
+const PROTO_FRAME = {
+  width: 'lock',
+  classNames: {
+    title: 'text-modal-title',
+    description: 'text-[12.5px] font-normal',
+    footer: 'justify-end',
+  },
+} as const;
+
 function ErrorBox({ error }: { error: string | null }) {
   if (error === null) return null;
   return (
@@ -126,8 +140,9 @@ export function EnterSessionDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={t('platform.profile.enter.title', { name: org.name })}
-      width="medium"
+      title={t('platform.profile.enter.title')}
+      description={org.name}
+      {...PROTO_FRAME}
       dirty={mode !== 'A' || reason.trim() !== ''}
       busy={submit.pending}
       footer={
@@ -139,8 +154,6 @@ export function EnterSessionDialog({
       }
     >
       <form id="platform-enter-session-form" onSubmit={onSubmit} className="space-y-4" noValidate>
-        <ErrorBox error={error} />
-
         <div
           role="radiogroup"
           aria-label={t('platform.profile.enter.mode')}
@@ -195,6 +208,8 @@ export function EnterSessionDialog({
         <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-muted">
           {t('platform.profile.enter.durationNote')}
         </p>
+
+        <ErrorBox error={error} />
       </form>
     </Modal>
   );
@@ -464,8 +479,9 @@ export function OrgStatusDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={t(`platform.profile.statusModal.title.${status}`, { name: org.name })}
-      width="medium"
+      title={t(`platform.profile.statusModal.title.${status}`)}
+      description={org.name}
+      {...PROTO_FRAME}
       dirty={status !== preset || reason.trim() !== ''}
       busy={submit.pending}
       footer={
@@ -478,8 +494,6 @@ export function OrgStatusDialog({
       }
     >
       <form id="platform-status-form" onSubmit={onSubmit} className="space-y-3" noValidate>
-        <ErrorBox error={error} />
-
         <p className="text-sm leading-relaxed text-ink-2">
           {t(`platform.profile.statusModal.info.${status}`)}
         </p>
@@ -488,6 +502,7 @@ export function OrgStatusDialog({
           {(props) => (
             <Select
               {...props}
+              className="min-h-11"
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value as OrgStatus);
@@ -503,9 +518,10 @@ export function OrgStatusDialog({
           )}
         </Field>
 
+        {/* A single-line 44 px input as P:489. */}
         <Field label={t('platform.profile.reason')} required>
           {(props) => (
-            <Textarea
+            <Input
               {...props}
               value={reason}
               onChange={(e) => {
@@ -513,10 +529,11 @@ export function OrgStatusDialog({
                 setError(null);
               }}
               placeholder={t('platform.profile.statusModal.reasonPlaceholder')}
-              rows={3}
             />
           )}
         </Field>
+
+        <ErrorBox error={error} />
       </form>
     </Modal>
   );
@@ -584,7 +601,8 @@ export function EditOrganizationDialog({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('platform.profile.editModal.title')}
-      width="medium"
+      description={org.name}
+      {...PROTO_FRAME}
       dirty={dirty}
       busy={submit.pending}
       footer={
@@ -596,8 +614,6 @@ export function EditOrganizationDialog({
       }
     >
       <form id="platform-edit-org-form" onSubmit={onSubmit} className="space-y-3" noValidate>
-        <ErrorBox error={error} />
-
         <Field label={t('platform.customers.create.name')} required>
           {(props) => (
             <Input
@@ -638,6 +654,8 @@ export function EditOrganizationDialog({
             />
           )}
         </Field>
+
+        <ErrorBox error={error} />
       </form>
     </Modal>
   );
