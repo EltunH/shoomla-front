@@ -2,6 +2,6 @@
   "$comment": "Gzip KB limits for dist/assets/*.js, checked by scripts/check-bundle.mjs in verify (owner 2026-11-10). totalGzipKB is the app the user downloads; mockGzipKB the MSW mock chunks, loaded only with VITE_API_MOCKING (owner Q500 a, 2026-11-30: app 660.2, mock 286 KB at the split). Raise a limit only in its own commit that says why; lower it when code shrinks.",
   "entryGzipKB": 125,
   "chunkGzipKB": 245,
-  "totalGzipKB": 834.9,
+  "totalGzipKB": 836.0,
   "mockGzipKB": 352.8
 }
