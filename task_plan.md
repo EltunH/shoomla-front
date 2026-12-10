@@ -1297,12 +1297,16 @@ warning 7 days; trial end = required `trialUntil` on the status dialog; «Bu ay 
   warning days, journal `lic` detail) before DOC3 is sent; owner questions only where the answer leaves a gap. Status:
   complete 2026-12-10 (`4b28ac7b` `b65e6212`; Q740, Q741 opened, defaults b / a)
 - LIC2 inventory + behaviour table (profile «Lisenziya» tab, licence dialog -> payment dialog, «Lisenziya & tarif» page,
-  alerts, overview KPI), tests red first, build, gate. Status: in_progress (inventory brief
-  `scripts/parity/lic/INVENTORY-BRIEF.md`; slices LIC2a data + profile tab, LIC2b licences page + KPIs, LIC2c alerts +
-  trial + journals; one group gate `lic2-group.md`). Built 2026-12-10: LIC2a1 .. a3, LIC2b, LIC2c1 .. c3 committed
-  (`7511835c` .. `fabadc39`), old SA rows `104f3053`, e2e 46/46; gate r1 in three parts (A / B / C) running.
+  alerts, overview KPI), tests red first, build, gate. Status: complete 2026-12-11 (slices LIC2a1 .. a3, LIC2b,
+  LIC2c1 .. c3 `7511835c` .. `fabadc39`, old SA rows `104f3053`; group gate `lic2-group.md` r1 fail 1 bug 1 risk,
+  fixes `f1155c21`, r2 pass, closeout `5a4b5107` Result: closed; pre-push vitest 5532 / e2e 46; main at `1162b295`)
+- LIC4 leftovers: platform audit export fallback file name `shoomla-platform-audit.csv` -> DOC3 BR-165
+  `shoomla-platforma-auditi.csv` (`PlatformAuditView.tsx:66`); İcmal KPI grid 2 columns at 1280 vs prototype 6 + 1 cards
+  (closeout B-6). Status: complete 2026-12-11 (`0387df6d`: fallback `shoomla-platforma-auditi.csv`, customers fallback
+  already `shoomla-musteriler.csv`; KPI grid P:89 auto-fit minmax(150px) gap 10, live 1280 6 + 1 x 158, 390 2 x 174;
+  tests `src/test/lic4Leftovers.test.tsx` 2 red / 3 green, platform tests 25 files 254 green; not pushed)
 - LIC3 mock contract alignment: L-15 (a)-(d) + contractDrift platform route entries, from DOC3-review-2026-12-11.md.
-  Status: complete (7e5dfb04 `fix(mocks)`, budget f4e3f3c4; tests `src/test/lic3MockContract.test.ts` 22 red-first
+  Status: complete 2026-12-11, pushed with main at `74d9df0f`, pre-push vitest 5554 / e2e 46 (7e5dfb04 `fix(mocks)`, budget f4e3f3c4; tests `src/test/lic3MockContract.test.ts` 22 red-first
   then green; old CSV tests lic2b / lic2R1 updated to the BR-165 columns)
 
 ## Phase UPR - money switch independent of Finance + per-user permission override (owner 2026-12-10, Q742 .. Q744)
