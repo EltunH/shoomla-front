@@ -1,5 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Building2, Coins, CreditCard, LandPlot, Sprout, Wheat } from 'lucide-react';
+import {
+  AlertTriangle,
+  Banknote,
+  Building2,
+  Coins,
+  CreditCard,
+  LandPlot,
+  Sprout,
+  Wheat,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
@@ -130,6 +139,13 @@ export function PlatformOverviewView() {
           sub={t('platform.overview.kpi.salesSub', {
             avg: stats.avgPricePerKgE4 !== null ? formatPlatformPerKg(stats.avgPricePerKgE4) : '—',
           })}
+        />
+        {/* B-19 (Q740 b, BR-183): the money received, at the prototype's «Aylıq gəlir» place (P:885). */}
+        <StatCard
+          icon={<Banknote aria-hidden className="size-4" />}
+          label={t('platform.licences.kpi.received')}
+          value={formatManat(stats.receivedThisMonthAmount)}
+          sub={t('platform.licences.kpi.receivedSub')}
         />
         <StatCard
           icon={<CreditCard aria-hidden className="size-4" />}

@@ -33,13 +33,7 @@ describe('SA1 — Platform auth, shell, nav and live session banner', () => {
       expect(router.state.location.pathname).toBe('/platform');
     });
     expect(await screen.findByText('Elçin Rəhimov')).toBeInTheDocument();
-    for (const label of [
-      'İcmal',
-      'Müştərilər',
-      'Lisenziya & tarif',
-      'Sessiyalar',
-      'Platforma auditi',
-    ]) {
+    for (const label of ['İcmal', 'Müştərilər', 'Lisenziya', 'Sessiyalar', 'Platforma auditi']) {
       expect(screen.getByRole('link', { name: new RegExp(label, 'i') })).toBeInTheDocument();
     }
 

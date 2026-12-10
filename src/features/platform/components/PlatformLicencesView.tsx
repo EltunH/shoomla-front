@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatManat, formatNumber } from '@/shared/lib/format';
 import {
   Badge,
   Button,
@@ -20,18 +20,21 @@ import {
   Tr,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { licencePlanLabel, orgStatusLabel, orgStatusTone } from '../lib/platformFormat';
+import { orgStatusLabel, orgStatusTone } from '../lib/platformFormat';
 import type { PlatformOrgSummary } from '../schemas';
 import { PlatformPager } from './PlatformPager';
-import { FarmLimitDialog } from './ProfileModals';
+import { FarmLimitDialog, RecordPaymentDialog } from './ProfileModals';
 
 export function PlatformLicencesView() {
   const { t } = useTranslation();
-  const [editing, setEditing] = useState<PlatformOrgSummary | null>(null);
+  const [editing, setEditing] = useState<{
+    org: PlatformOrgSummary;
+    dialog: 'payment' | 'limit';
+  } | null>(null);
   const [page, setPage] = useState(1);
 
-  // Every customer, page by page from the backend (SA-23), sorted by expiry (P:1000).
-  const listParams = { sort: 'expiry' as const, page, limit: 25 };
+  // Every customer, page by page from the backend (SA-23), by paid-until, a trial by its end (P:1000, BR-171).
+  const listParams = { sort: 'paidUntil' as const, page, limit: 25 };
   const listQuery = useQuery({
     queryKey: platformKeys.organizations(listParams),
     queryFn: ({ signal }) => platformApi.organizations(listParams, signal),
@@ -53,7 +56,13 @@ export function PlatformLicencesView() {
   const orgs = listQuery.data.items;
   const stats = statsQuery.data;
   // Every figure from the statistics read (BR-183): the app never counts licences itself.
+  // Five cards, Q749 a: the prototype's positions (P:995-998) with the overdue count split out (BR-183).
   const kpis = [
+    [
+      'received',
+      formatManat(stats.receivedThisMonthAmount),
+      t('platform.licences.kpi.receivedSub'),
+    ],
     [
       'farmUse',
       `${String(stats.activeFarmCount)} / ${String(stats.farmLimitTotal)}`,
@@ -62,7 +71,8 @@ export function PlatformLicencesView() {
         pct: formatNumber(Math.round(stats.farmUseBp / 100)),
       }),
     ],
-    ['expiringSoon', String(stats.expiringSoonCount), t('platform.licences.kpi.expiringSoonSub')],
+    ['dueSoon', String(stats.dueSoonCount), t('platform.licences.kpi.endSub')],
+    ['overdue', String(stats.overdueCount), t('platform.licences.kpi.endSub')],
     ['atLimit', String(stats.atLimitCount), t('platform.licences.kpi.atLimitSub')],
   ] as const;
 
@@ -70,7 +80,7 @@ export function PlatformLicencesView() {
     <div className="space-y-5">
       <PageHeader title={t('platform.licences.title')} subtitle={t('platform.licences.subtitle')} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
         {kpis.map(([key, value, sub]) => (
           <Card key={key} className="p-4">
             <div className="text-xs text-muted">{t(`platform.licences.kpi.${key}`)}</div>
@@ -92,9 +102,8 @@ export function PlatformLicencesView() {
                 <Tr>
                   <Th>{t('platform.customers.col.customer')}</Th>
                   <Th>{t('platform.customers.col.status')}</Th>
-                  <Th>{t('platform.profile.licence.plan')}</Th>
                   <Th>{t('platform.licences.col.usage')}</Th>
-                  <Th>{t('platform.profile.licence.expiresOn')}</Th>
+                  <Th>{t('platform.profile.licence.paidUntil')}</Th>
                   <Th className="text-end">{t('platform.profile.users.actions')}</Th>
                 </Tr>
               </TableHead>
@@ -104,7 +113,18 @@ export function PlatformLicencesView() {
                     org.farmLimit > 0
                       ? Math.min(100, Math.round((org.activeFarmCount / org.farmLimit) * 100))
                       : 0;
-                  const daysLeft = org.licence.daysLeft;
+                  // B-14 / B-15: a trial's days come from its alert, never counted in the app (BR-172).
+                  const trial = org.status === 'TRIAL';
+                  const trialAlert = org.alerts.find(
+                    (a) => a.kind === 'TRIAL_EXPIRED' || a.kind === 'TRIAL_EXPIRING',
+                  );
+                  const daysLeft = trial
+                    ? trialAlert?.days === undefined
+                      ? null
+                      : trialAlert.kind === 'TRIAL_EXPIRED'
+                        ? -trialAlert.days
+                        : trialAlert.days
+                    : org.licence.daysLeft;
                   return (
                     <Tr key={org.id}>
                       <Td>
@@ -119,9 +139,6 @@ export function PlatformLicencesView() {
                         <Badge tone={orgStatusTone(org.status)}>
                           {orgStatusLabel(org.status, t)}
                         </Badge>
-                      </Td>
-                      <Td className="font-medium text-ink">
-                        {licencePlanLabel(org.licence.plan, t)}
                       </Td>
                       <Td>
                         <div className="w-32 space-y-1">
@@ -143,16 +160,27 @@ export function PlatformLicencesView() {
                         </div>
                       </Td>
                       <Td className="text-xs tnum">
-                        <div>{org.licence.expiresOn ? formatDate(org.licence.expiresOn) : '—'}</div>
+                        <div>
+                          {trial && org.trialUntil
+                            ? t('platform.licences.trialOn', { date: formatDate(org.trialUntil) })
+                            : org.licence.paidUntil
+                              ? formatDate(org.licence.paidUntil)
+                              : '—'}
+                        </div>
+                        {!trial && org.status === 'ACTIVE' && org.licence.paidUntil === null && (
+                          <div className="font-medium text-amber-700">
+                            {t('platform.licences.noPayment')}
+                          </div>
+                        )}
                         {daysLeft !== null && (
                           <div
                             className={cn(
                               'font-medium',
                               daysLeft < 0
                                 ? 'text-red-600'
-                                : daysLeft <= 30
+                                : daysLeft <= 7
                                   ? 'text-amber-700'
-                                  : 'text-muted',
+                                  : 'text-ink',
                             )}
                           >
                             {daysLeft < 0
@@ -162,9 +190,23 @@ export function PlatformLicencesView() {
                         )}
                       </Td>
                       <Td className="text-end">
-                        <Button size="sm" variant="secondary" onClick={() => setEditing(org)}>
-                          {t('platform.licences.changeBtn')}
-                        </Button>
+                        {/* B-16 (Q746 a): the record dialog and the farm limit dialog of LIC2a. */}
+                        <div className="inline-flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setEditing({ org, dialog: 'payment' })}
+                          >
+                            {t('platform.licences.paymentBtn')}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setEditing({ org, dialog: 'limit' })}
+                          >
+                            {t('platform.licences.limitBtn')}
+                          </Button>
+                        </div>
                       </Td>
                     </Tr>
                   );
@@ -181,8 +223,12 @@ export function PlatformLicencesView() {
         />
       </Card>
 
-      {/* LIC2a3: the combined plan dialog is gone (Q733); «Dəyiş» opens the farm limit until LIC2b B-16 (Q746 a). */}
-      {editing && <FarmLimitDialog org={editing} open onClose={() => setEditing(null)} />}
+      {editing?.dialog === 'payment' && (
+        <RecordPaymentDialog org={editing.org} open onClose={() => setEditing(null)} />
+      )}
+      {editing?.dialog === 'limit' && (
+        <FarmLimitDialog org={editing.org} open onClose={() => setEditing(null)} />
+      )}
     </div>
   );
 }

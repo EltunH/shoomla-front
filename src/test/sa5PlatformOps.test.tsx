@@ -15,15 +15,15 @@ describe('SA5 — Licences, Sessions and Platform Audit views', () => {
   test('renders Licences view with 3 KPIs and inline Dəyiş modal, Sessions history with EXPIRED/ENDED, and Audit filters', async () => {
     const { user } = await signInPlatform();
 
-    // 1. Lisenziya & tarif
-    await user.click(screen.getByRole('link', { name: /Lisenziya & tarif/i }));
+    // 1. Lisenziya (LIC2b: «tarif» gone, Q733 / Q748)
+    await user.click(screen.getByRole('link', { name: /^Lisenziya$/i }));
     expect(await screen.findByText(/Bağ istifadəsi/i)).toBeInTheDocument();
-    expect(screen.getByText(/30 gündə bitən/i)).toBeInTheDocument();
+    expect(screen.getByText(/7 gündə bitən/i)).toBeInTheDocument();
     expect(screen.getByText(/Limiti dolan/i)).toBeInTheDocument();
     expect(screen.getByText('Xaçmaz Aqro')).toBeInTheDocument();
 
-    // Open Dəyiş modal for first row
-    await user.click(screen.getAllByRole('button', { name: /Dəyiş/i })[0]!);
+    // Open the farm limit dialog for the first row (LIC2b B-16: «Dəyiş» became «Ödəniş» + «Limit», Q746 a)
+    await user.click(screen.getAllByRole('button', { name: 'Limit' })[0]!);
     const licDialog = await screen.findByRole('dialog');
     await user.click(within(licDialog).getByRole('button', { name: /Ləğv et/i }));
     await waitFor(() => {

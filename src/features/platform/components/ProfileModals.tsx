@@ -233,7 +233,7 @@ export function RecordPaymentDialog({
   open,
   onClose,
 }: {
-  org: PlatformOrgDetail;
+  org: Pick<PlatformOrgDetail, 'id' | 'name' | 'licence'>;
   open: boolean;
   onClose: () => void;
 }) {

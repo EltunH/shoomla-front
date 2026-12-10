@@ -504,10 +504,17 @@ export const platformHandlers = [
       }))
       .sort((a, b) => b.areaM2 - a.areaM2);
 
-    const expiringSoonCount = platformDb.orgs.filter((org) => {
-      const days = daysUntil(org.licence.expiresOn);
-      return days !== null && days >= 0 && days <= 30;
-    }).length;
+    // BR-183 by the BR-172 windows: a payment (status other than TRIAL) or a trial end in 0 .. 7 days, or past it.
+    const endDays = platformDb.orgs.map((org) =>
+      daysUntil(org.status === 'TRIAL' ? org.trialUntil : orgLicence(org).paidUntil),
+    );
+    const dueSoonCount = endDays.filter((d) => d !== null && d >= 0 && d <= 7).length;
+    const overdueCount = endDays.filter((d) => d !== null && d < 0).length;
+    const month = new Date().toISOString().slice(0, 7);
+    const receivedThisMonthAmount = platformDb.orgs
+      .flatMap((org) => org.payments)
+      .filter((p) => p.voidedAt === null && p.paidOn.startsWith(month))
+      .reduce((sum, p) => sum + p.amount, 0);
 
     return ok({
       organizations: { total: platformDb.orgs.length, active, trial, suspended },
@@ -515,7 +522,9 @@ export const platformHandlers = [
       farmLimitTotal,
       farmUseBp: farmLimitTotal > 0 ? Math.round((activeFarmCount * 10_000) / farmLimitTotal) : 0,
       atLimitCount,
-      expiringSoonCount,
+      dueSoonCount,
+      overdueCount,
+      receivedThisMonthAmount,
       cropNames: cropNamesOf([...cropMap.keys()]),
       areaM2,
       plantedM2,
@@ -600,10 +609,11 @@ export const platformHandlers = [
           return b.salesAmount - a.salesAmount;
         case 'lastLogin':
           return (b.lastLoginAt ?? '').localeCompare(a.lastLoginAt ?? '');
-        case 'expiry': {
-          const ea = a.licence.expiresOn ?? '9999-99-99';
-          const eb = b.licence.expiresOn ?? '9999-99-99';
-          return ea.localeCompare(eb);
+        case 'paidUntil': {
+          // BR-171: ascending, a missing paidUntil first (P:904 `''`), a TRIAL row by its trialUntil (P:1000).
+          const end = (r: typeof a) =>
+            (r.status === 'TRIAL' ? r.trialUntil : r.licence.paidUntil) ?? '';
+          return end(a).localeCompare(end(b));
         }
         case 'name':
           return a.name.localeCompare(b.name, 'az');
@@ -784,7 +794,9 @@ export const platformHandlers = [
       if (status) rows = rows.filter((r) => r.status === status);
       if (attention) rows = rows.filter((r) => r.health === 'RISK' || r.health === 'ATTENTION');
       rowCount = rows.length;
-      const lines = ['Ad,Status,Sahib,E-poçt,Rayon,Sahə ha,Satış AZN,Bağ,Limit'];
+      const lines = [
+        'Ad,Status,Sahib,E-poçt,Rayon,Sahə ha,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit',
+      ];
       for (const r of rows) {
         lines.push(
           [
@@ -795,6 +807,7 @@ export const platformHandlers = [
             r.region ?? '—',
             (r.areaM2 / 10_000).toFixed(1),
             (r.salesAmount / 100).toFixed(2),
+            r.licence.paidUntil ? r.licence.paidUntil.split('-').reverse().join('.') : '—',
             r.activeFarmCount,
             r.farmLimit,
           ]

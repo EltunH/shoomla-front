@@ -6764,7 +6764,7 @@
       "label": "Platform navigation",
       "overview": "Overview",
       "customers": "Customers",
-      "licences": "Licences & plans",
+      "licences": "Licences",
       "sessions": "Sessions",
       "audit": "Platform audit",
       "oneActive": "1 active"
@@ -6898,7 +6898,7 @@
         "area": "Area (largest first)",
         "sales": "Sales (highest first)",
         "lastLogin": "Last activity",
-        "expiry": "Expiry date",
+        "paidUntil": "Payment date",
         "name": "Name (A–Z)"
       },
       "col": {
@@ -6907,7 +6907,7 @@
         "crops": "Crops",
         "area": "Area",
         "sales": "Sales",
-        "licence": "Plan / Farms",
+        "licence": "Paid until / Farms",
         "lastLogin": "Last activity",
         "health": "Health"
       },
@@ -7034,10 +7034,8 @@
         "failed": "Could not start session"
       },
       "licence": {
-        "plan": "Plan",
         "farmLimit": "Farm limit",
         "activeFarmsHint": "active farms: {{count}}",
-        "expiresOn": "Expiry date",
         "limitInvalid": "The farm limit must be a whole number from 1 to 99.",
         "reasonPlaceholder": "E.g.: payment for 2 more farms received",
         "r51Error": "R-51: the limit cannot be below the active farm count ({{count}}). The customer must close a farm first.",
@@ -7113,14 +7111,17 @@
       }
     },
     "licences": {
-      "title": "Licences & plans",
+      "title": "Licences",
       "subtitle": "The limit cannot be below the number of active farms (R-51).",
       "kpi": {
         "farmUse": "Farm usage",
-        "expiringSoon": "Expiring in 30 days",
+        "received": "Received this month",
+        "dueSoon": "Due in 7 days",
+        "overdue": "Overdue",
         "atLimit": "At limit",
         "farmUseSub": "{{pct}}% used",
-        "expiringSoonSub": "licence / trial",
+        "receivedSub": "transfers, voids excluded",
+        "endSub": "payment / trial",
         "atLimitSub": "room to sell extra farms"
       },
       "col": {
@@ -7128,7 +7129,10 @@
       },
       "daysLeft": "{{days}} days",
       "daysAgo": "{{days}} days overdue",
-      "changeBtn": "Change"
+      "noPayment": "No payment recorded",
+      "trialOn": "Trial: {{date}}",
+      "paymentBtn": "Payment",
+      "limitBtn": "Limit"
     },
     "sessions": {
       "title": "Sessions",

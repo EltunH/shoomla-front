@@ -125,7 +125,7 @@ export const platformApi = {
       status?: OrgStatus;
       attention?: boolean;
       crop?: string;
-      sort?: 'area' | 'sales' | 'lastLogin' | 'expiry' | 'name';
+      sort?: 'area' | 'sales' | 'lastLogin' | 'paidUntil' | 'name';
       page?: number;
       limit?: number;
     },

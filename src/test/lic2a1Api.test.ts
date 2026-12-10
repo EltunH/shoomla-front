@@ -27,12 +27,12 @@ beforeEach(async () => {
 });
 
 describe('LIC2a1 licence on the organisation (A-1, A-2, A-26, A-27)', () => {
-  test('org-1: paidUntil / lastPaidOn / daysLeft derived from the standing records; plan kept (additive)', async () => {
+  test('org-1: paidUntil / lastPaidOn / daysLeft derived from the standing records; no plan (LIC2b)', async () => {
     const org = await platformApi.organization('org-1');
     expect(org.licence.paidUntil).toBe(ymd(185));
     expect(org.licence.daysLeft).toBe(185);
     expect(org.licence.lastPaidOn).toBe(firstOfMonth());
-    expect(org.licence.plan).toBe('PRO');
+    expect(org.licence).not.toHaveProperty('plan'); // LIC2b: no plan (Q733)
     expect(org.trialUntil).toBeNull();
   });
 

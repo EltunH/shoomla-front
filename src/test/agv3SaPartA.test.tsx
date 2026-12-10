@@ -332,12 +332,13 @@ describe('AGV3-SA A — overview (SA-14)', () => {
 describe('AGV3-SA A — licences (SA-16, SA-23, SI-13)', () => {
   test('KPIs come from the statistics read, the list pages from the backend', async () => {
     const ctx = await signIn();
-    await openNav(ctx, /Lisenziya & tarif/i);
+    await openNav(ctx, /^Lisenziya$/i);
     expect(
       await screen.findByText('Limit aktiv bağ sayından az ola bilməz (R-51).'),
     ).toBeInTheDocument();
-    const kpi = screen.getByText('30 gündə bitən').parentElement!;
-    expect(kpi).toHaveTextContent('lisenziya / sınaq');
+    // LIC2b (Q736 b, Q749 a): «30 gündə bitən» became «7 gündə bitən» and «Gecikən».
+    const kpi = screen.getByText('7 gündə bitən').parentElement!;
+    expect(kpi).toHaveTextContent('ödəniş / sınaq');
     expect(screen.getByText(/% dolu$/)).toBeInTheDocument();
     expect(screen.getByText('əlavə bağ satışı imkanı')).toBeInTheDocument();
     expect(screen.getByText('1–4 / 4')).toBeInTheDocument();

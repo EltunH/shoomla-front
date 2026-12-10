@@ -6764,7 +6764,7 @@
       "label": "Platforma naviqasiyası",
       "overview": "İcmal",
       "customers": "Müştərilər",
-      "licences": "Lisenziya & tarif",
+      "licences": "Lisenziya",
       "sessions": "Sessiyalar",
       "audit": "Platforma auditi",
       "oneActive": "1 aktiv"
@@ -6898,7 +6898,7 @@
         "area": "Sahə (böyükdən kiçiyə)",
         "sales": "Satış (böyükdən kiçiyə)",
         "lastLogin": "Son aktivlik",
-        "expiry": "Bitmə tarixi",
+        "paidUntil": "Ödəniş tarixi",
         "name": "Ad (A–Z)"
       },
       "col": {
@@ -6907,7 +6907,7 @@
         "crops": "Məhsullar",
         "area": "Sahə",
         "sales": "Satış",
-        "licence": "Tarif / Bağ",
+        "licence": "Ödənilib / Bağ",
         "lastLogin": "Son aktivlik",
         "health": "Vəziyyət"
       },
@@ -7034,10 +7034,8 @@
         "failed": "Sessiyanı başlatmaq mümkün olmadı"
       },
       "licence": {
-        "plan": "Tarif",
         "farmLimit": "Bağ limiti",
         "activeFarmsHint": "aktiv bağ: {{count}}",
-        "expiresOn": "Bitmə tarixi",
         "limitInvalid": "Bağ limiti 1 ilə 99 arasında tam ədəd olmalıdır.",
         "reasonPlaceholder": "Məsələn: 2 bağ əlavə ödənişi alındı",
         "r51Error": "R-51: limit aktiv bağ sayından ({{count}}) az ola bilməz. Əvvəl müştəri bağı bağlamalıdır.",
@@ -7113,14 +7111,17 @@
       }
     },
     "licences": {
-      "title": "Lisenziya & tarif",
+      "title": "Lisenziya",
       "subtitle": "Limit aktiv bağ sayından az ola bilməz (R-51).",
       "kpi": {
         "farmUse": "Bağ istifadəsi",
-        "expiringSoon": "30 gündə bitən",
+        "received": "Bu ay daxil olan",
+        "dueSoon": "7 gündə bitən",
+        "overdue": "Gecikən",
         "atLimit": "Limiti dolan",
         "farmUseSub": "{{pct}}% dolu",
-        "expiringSoonSub": "lisenziya / sınaq",
+        "receivedSub": "köçürmələr, ləğv edilənsiz",
+        "endSub": "ödəniş / sınaq",
         "atLimitSub": "əlavə bağ satışı imkanı"
       },
       "col": {
@@ -7128,7 +7129,10 @@
       },
       "daysLeft": "{{days}} gün",
       "daysAgo": "{{days}} gün keçib",
-      "changeBtn": "Dəyiş"
+      "noPayment": "Ödəniş qeydi yoxdur",
+      "trialOn": "Sınaq: {{date}}",
+      "paymentBtn": "Ödəniş",
+      "limitBtn": "Limit"
     },
     "sessions": {
       "title": "Sessiyalar",

@@ -29,7 +29,6 @@ import { platformApi, platformKeys } from '../api/platformApi';
 import {
   CROP_CODES,
   cropLabel,
-  licencePlanLabel,
   orgStatusLabel,
   orgStatusTone,
   platformExportError,
@@ -39,7 +38,7 @@ import { CreateOrganizationDialog } from './CreateOrganizationDialog';
 import { PlatformPager } from './PlatformPager';
 
 type ChipKey = 'ALL' | OrgStatus | 'ATTENTION';
-type SortKey = 'area' | 'sales' | 'lastLogin' | 'expiry' | 'name';
+type SortKey = 'area' | 'sales' | 'lastLogin' | 'paidUntil' | 'name';
 
 const HEALTH_DOT = {
   OK: 'bg-brand-500',
@@ -203,7 +202,7 @@ export function PlatformCustomersView() {
             <option value="area">{t('platform.customers.sort.area')}</option>
             <option value="sales">{t('platform.customers.sort.sales')}</option>
             <option value="lastLogin">{t('platform.customers.sort.lastLogin')}</option>
-            <option value="expiry">{t('platform.customers.sort.expiry')}</option>
+            <option value="paidUntil">{t('platform.customers.sort.paidUntil')}</option>
             <option value="name">{t('platform.customers.sort.name')}</option>
           </Select>
         </div>
@@ -279,10 +278,20 @@ export function PlatformCustomersView() {
                     <Td className="text-end tnum">{formatHectares(org.areaM2)} ha</Td>
                     <Td className="text-end tnum">{formatManat(org.salesAmount)}</Td>
                     <Td className="text-xs">
-                      <span className="block font-medium text-ink">
-                        {licencePlanLabel(org.licence.plan, t)}
+                      {/* B-22 (Q733, BR-171): paid-until over the farms, amber at the limit (P:187-188). */}
+                      <span className="block font-medium text-ink tnum">
+                        {org.status === 'TRIAL' && org.trialUntil
+                          ? t('platform.licences.trialOn', { date: formatDate(org.trialUntil) })
+                          : org.licence.paidUntil
+                            ? formatDate(org.licence.paidUntil)
+                            : '—'}
                       </span>
-                      <span className="text-muted tnum">
+                      <span
+                        className={cn(
+                          'tnum',
+                          org.activeFarmCount >= org.farmLimit ? 'text-amber-700' : 'text-muted',
+                        )}
+                      >
                         {org.activeFarmCount} / {org.farmLimit}
                       </span>
                     </Td>

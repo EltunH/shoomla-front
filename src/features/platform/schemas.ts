@@ -84,10 +84,8 @@ export const platformAlertSchema = z.object({
 
 export type PlatformAlert = z.infer<typeof platformAlertSchema>;
 
+/** BR-170 / BR-171: no plan, no start or end date (Q733). */
 export const platformLicenceSchema = z.object({
-  plan: licencePlanSchema.nullable(),
-  startsOn: z.string().nullable(),
-  expiresOn: z.string().nullable(),
   /** BR-170: the latest `paidUntil` of the standing payment records (null without one); `daysLeft` counts to it. */
   paidUntil: z.string().nullable(),
   daysLeft: z.number().int().nullable(),
@@ -150,8 +148,12 @@ export const platformStatisticsSchema = z.object({
   /** Active farms over the farm limits, in basis points (BR-183; «N% dolu», P:996). */
   farmUseBp: z.number().int(),
   atLimitCount: z.number().int(),
-  /** Licences and trials ending in 0..30 days (BR-183; «30 gündə bitən», P:997). */
-  expiringSoonCount: z.number().int(),
+  /** Organisations with a payment or trial end in 0 .. 7 days (BR-183, Q736 b; «7 gündə bitən», P:997). */
+  dueSoonCount: z.number().int(),
+  /** Organisations past their paid-until or trial end (BR-183). */
+  overdueCount: z.number().int(),
+  /** Non-voided payments paid this calendar month, qəpik (BR-183, Q738 a; «Bu ay daxil olan»). */
+  receivedThisMonthAmount: z.number().int(),
   areaM2: z.number().int(),
   plantedM2: z.number().int(),
   plantedBp: z.number().int(),

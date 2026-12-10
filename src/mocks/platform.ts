@@ -200,14 +200,11 @@ function latestStanding(org: MockPlatformOrg, key: 'paidOn' | 'paidUntil'): stri
 
 /**
  * BR-170 «Licence on the organisation»: `paidUntil` / `lastPaidOn` from the standing records, `daysLeft` to
- * `paidUntil`. The plan and dates stay until LIC2a2 drops their screens (additive slice LIC2a1).
+ * `paidUntil`; no plan (Q733, LIC2b). `org.licence` stays only for the alerts until LIC2c.
  */
 export function orgLicence(org: MockPlatformOrg) {
   const paidUntil = latestStanding(org, 'paidUntil');
   return {
-    plan: org.licence.plan,
-    startsOn: org.licence.startsOn,
-    expiresOn: org.licence.expiresOn,
     paidUntil,
     daysLeft: daysUntil(paidUntil),
     lastPaidOn: latestStanding(org, 'paidOn'),
@@ -322,21 +319,23 @@ export function computeOrgAlerts(org: MockPlatformOrg): ComputedPlatformAlert[] 
       date: org.statusChangedAt?.slice(0, 10),
     });
   }
-  const left = daysUntil(org.licence.expiresOn);
-  if (left !== null && org.licence.expiresOn) {
+  // A trial ends on its trialUntil (BR-168, LIC2b B-15); the licence kinds move to payments in LIC2c.
+  const end = org.status === 'TRIAL' ? org.trialUntil : org.licence.expiresOn;
+  const left = daysUntil(end);
+  if (left !== null && end) {
     if (left < 0) {
       alerts.push({
         kind: org.status === 'TRIAL' ? 'TRIAL_EXPIRED' : 'LICENCE_EXPIRED',
         tone: 'RED',
         days: Math.abs(left),
-        date: org.licence.expiresOn,
+        date: end,
       });
     } else if (left <= 30) {
       alerts.push({
         kind: org.status === 'TRIAL' ? 'TRIAL_EXPIRING' : 'LICENCE_EXPIRING',
         tone: 'AMBER',
         days: left,
-        date: org.licence.expiresOn,
+        date: end,
       });
     }
   }
