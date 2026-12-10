@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [log]
 ---
 # Log
@@ -2216,3 +2216,13 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Gate `docs/inventory/gates/upr2-user-override.md` r1 fail 1 bug / 4 nit (19 min, medium), r2 fail 1 bug / 2 nit (12 min, deep); closeout Result: closed.
 - Verify: pre-push vitest 5417 / 5417, e2e 46 / 46; pushed `16b9c1ba`.
 - Owner token budget rules (repo CLAUDE.md «Token budget»): r2 only after bug / risk, 60-call agents, medium builders, summary-only output, one gate per group.
+
+## [2026-12-11] build | LIC2 licence by bank transfer
+- [[Super Admin]]: payment records (record / void with reason), paid-until, farm limit − / + stepper, «Lisenziya» page by paid-until with five KPIs and «Ödəniş» / «Limit» row buttons, İcmal «Bu ay daxil olan», customers sort / column / CSV, alerts PAYMENT_OVERDUE / PAYMENT_DUE / NO_PAYMENT / TRIAL_* (7-day window), status dialog `trialUntil` + trial extension, journal words, customer journal rows under «Bütün bağlar» (Q678 b). Plan fields removed. Owner Q733 .. Q739, Q746 .. Q749 defaults a; Q740 / Q741 open (defaults b / a).
+- Commits `5fa4019b` .. `fabadc39` (LIC2a1 .. c3, budget raises), `104f3053` (old SA rows), `f1155c21` (r1 fixes), `d5ce7255` `5a4b5107` (closeout).
+- Gate `docs/inventory/gates/lic2-group.md` r1 (medium, three parts, ~15 min) fail 1 bug C-1 (mock UTC «today») / 1 risk A-1 (shared Modal frame) / 18 nit; r2 (medium, ~13 min) pass; `lic2-group.closeout.md` Result: closed. Kept nits: shared Modal frame 350 / 302 at 390, B-6 İcmal grid backlog, B-7 CSV button height.
+- Verify: pre-push vitest 5532 / 5532 (376 files), e2e 46 / 46 (`scripts/parity/lic/out/lic2-push.txt`). API need AN-389 (`trialDaysLeft`).
+
+## [2026-12-11] decision | DOC3 revised after backend read (3 blocking, 13 minor)
+- `docs/backend/DOC3-review-2026-12-11.md`: 16 findings L-1 .. L-16 (blocking L-1 .. L-3: `lic` row `operation`, void diff shape, organisation row and Q741). All applied to `docs/backend/DOC3-2026-12.md` (several as Proposal) and the matching `BACKEND_REQUESTS.md` BRs, except L-15 (moved to `task_plan.md` Phase LIC «LIC3 mock contract alignment», pending) and L-16 (one line in DOC2 BR-185). Commit `fcdcc150`.
+- Next: owner reviews and sends DOC2 + DOC3 (Q740 / Q741 open), then LIC3.

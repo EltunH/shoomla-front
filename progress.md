@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-11: Phase LIC2 CLOSED (commits `5fa4019b` .. `5a4b5107`; pre-push vitest 5532 / 5532, e2e 46 / 46,
+`scripts/parity/lic/out/lic2-push.txt`); DOC3 revised after the backend read (`fcdcc150`).** Gate
+`docs/inventory/gates/lic2-group.md` r1 fail 1 bug C-1 / 1 risk A-1, fixes `f1155c21`, r2 pass, `lic2-group.closeout.md`
+Result: closed; inventory `docs/inventory/drafts/lic2-licence-payments.md` complete. DOC3 review
+`docs/backend/DOC3-review-2026-12-11.md`: 3 blocking + 13 minor, all resolved (L-15 -> LIC3, L-16 -> DOC2 BR-185).
+NEXT: (1) owner reviews and sends DOC2 + DOC3 (Q740 / Q741 still open, defaults b / a); (2) LIC3 mock contract
+alignment (`task_plan.md` Phase LIC: L-15 (a)-(d) + contractDrift platform routes); (3) frontend task: read
+`trialDaysLeft` once the backend adds it (AN-389). Token budget observation (orchestrator's count, not in a repo file):
+LIC2 builders ran 56 .. 117 tool calls against the 60 cap, gate checkers 37 .. 64; write narrower briefs (smaller
+slices per builder). A stray `npm run dev` started by an earlier agent was stopped 2026-12-10 (Claude uses `npx vite`).
+
 **2026-12-10 late night: UPR2 CLOSED and pushed (`16b9c1ba`; pre-push vitest 5417 / 5417, e2e 46 / 46).** Gate r1
 (medium, 19 min) 1 bug G-1 + 4 nit, fixes `6e4bc644` `d0793a55` `5c6c610c`; r2 (deep, 12 min) 1 bug G-7 + 2 nit,
 closeout `4f1c6df9` + `upr2-user-override.closeout.md` Result: closed, inventory complete (drafts/). Owner approved the

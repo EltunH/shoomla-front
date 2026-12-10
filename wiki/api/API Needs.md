@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-12-06
+updated: 2026-12-11
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -683,3 +683,13 @@ Gate `docs/inventory/gates/oa-group.md` «Holds». Module pages [[Audit]] (AN-38
 | AN-386 | BR-157 | dashboard «Verəcək» counts the open party-less credit debt (Q674 b): `payable.noParty` (int64 ≥ 0) on `GET /v1/dashboard/summary`, counted in `payable.total` and `expected` | mock; real backend `payable` without it (`dashboard.service.ts:91-99`) |
 | AN-387 | BR-158 | party-less payable debt per orchard (Q684 b): `payableNoPartyByFarm: [{ farmId, amount, lastDate }]` on `GET /v1/balances/summary` (Σ = `payableNoParty`; `lastDate` the newest open OWED `businessDate`, OA5) | mock; real backend `/balances/summary` 422, card «—» |
 | AN-388 | BR-159 | money switch and Finance level are one rule (Q611, 2026-12-06): Finance VIEW / FULL ⇒ money on; a write that breaks it is 422 `4.3-money-finance` (proposed id); stored inconsistent rows migrate to money on | app + mock enforce it (`seesMoneyWith`); real backend `seesMoney` = Finance read already (`money-visibility.helper.ts:15-17`), the separate flag waits for AN-309 |
+
+## 2026-12-10 group LIC2: licence by bank transfer
+
+Repo row `docs/API_NEEDS.md:399` (AN-389, `open`); backend document 3 BR-168, BR-171, BR-172
+(`docs/backend/DOC3-2026-12.md`, `trialDaysLeft` proposed in the 2026-12-11 revision, `DOC3-review-2026-12-11.md` L-5).
+Module page [[Super Admin]] (LIC2 section).
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-389 | BR-168, BR-171, BR-172 | the trial's day count beside `trialUntil` on the «Lisenziya» list row and the profile (`trialDaysLeft`, «today» as BR-170); the alert carries `days` only inside the 7-day window or after the end, and the app must not count days (LIC2b B-15, lic2 «Backend points» 1) | not mocked: the row shows the date and the TRIAL alert's `days` |

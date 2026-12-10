@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [module, platform, super-admin]
 ---
 # Super Admin (Platform Panel)
@@ -41,8 +41,62 @@ pass (`sa-b-group.md`). Inventories `docs/inventory/drafts/sa-*.md` (Status: com
 - Pager shows «0» on empty results; licence use rounded to a whole percent («55% dolu»).
 - Licence: the plan / dates model above (SA4 licence modal, SA5 licences page) is to be REPLACED by payment records by
   bank transfer (owner Q733 .. Q739, DOC3 BR-170 rewritten `4b28ac7b`): the panel shows «ödənilib: … tarixinə qədər»,
-  warning 7 days before, void with a reason, trial end date on the status dialog. Phase LIC2 builds it; until then
-  every licence-dialog nit is `deferred (Q733)`.
+  warning 7 days before, void with a reason, trial end date on the status dialog. Built in Phase LIC2 (next section).
+
+## LIC2 licence by bank transfer (built 2026-12-10, closed 2026-12-11; supersedes the SA4 / SA5 licence lines above)
+
+Sources: inventory `docs/inventory/drafts/lic2-licence-payments.md` (Status: complete; rows A-n / B-n / C-n, «Left
+over»), gate `docs/inventory/gates/lic2-group.md` + `lic2-group.closeout.md`, `task_plan.md` «Phase LIC», commits
+`5fa4019b` .. `5a4b5107`. Owner answers Q733 .. Q739 (`MORNING_QUESTIONS.md:4875-4968`), Q746 .. Q749 defaults a
+(`docs/questions/lic2.md`), Q740 b / Q741 a still open (defaults used). Backend: DOC3 BR-166, BR-168 .. BR-174, BR-183.
+The prototype has no payment records (DOC3 BR-170 «Prototype»): its lines give layout and alert / day wording only.
+
+Built:
+
+- **Payment records API + mock (LIC2a1):** record = `paidOn`, `amount`, `paidUntil` (admin picks, prefill previous + 1
+  month), optional `reference`; void with a reason, never edit or delete. `licence { paidUntil, daysLeft, lastPaidOn }`;
+  `daysLeft` counts to `paidUntil` (BR-170).
+- **Profile «Lisenziya» tab (LIC2a2 / a3):** paid-until cells, payments list with a void action (confirm in the platform
+  540 frame, 44 px buttons), «Ödəniş qeyd et» (`RecordPaymentDialog`) and «Limiti dəyiş» (farm limit dialog) wrapping as
+  one group; the limit has a − / + stepper 44 x 44 from active farms to 99, typing kept (R-51). Head meta without plan.
+- **«Lisenziya» page (LIC2b):** nav and title lose «tarif»; five KPIs «Bu ay daxil olan» (`receivedThisMonthAmount`),
+  «Bağ istifadəsi» («N% dolu»), «7 gündə bitən» (`dueSoonCount`), «Gecikən» (`overdueCount`), «Limiti dolan»; list
+  `sort=paidUntil` (null first, TRIAL by `trialUntil`), 25 a page; row «Ödənilib (tarixə qədər)» DD.MM.YYYY + «N gün» /
+  «N gün keçib» (red < 0, amber 0 .. 7), ACTIVE without a record amber «Ödəniş qeydi yoxdur», TRIAL «Sınaq: date» (no
+  app day count: AN-389); row buttons «Ödəniş» / «Limit» 44 high; empty list «Hələ müştəri yoxdur.», no pager.
+- **İcmal:** KPI «Bu ay daxil olan» at the prototype's «Aylıq gəlir» place (6th card).
+- **Müştərilər:** sort «Ödəniş tarixi» (`sort=paidUntil`), column «Ödənilib / Bağ»; CSV (mock) in the list's sort,
+  column «Ödənilib (tarixə qədər)», status words «Aktiv / Sınaq / Dondurulub», whole manat (BR-165).
+- **Alerts (LIC2c1):** `PAYMENT_OVERDUE` red «Ödəniş gecikib», `PAYMENT_DUE` amber 0 .. 7 days «Ödəniş yaxınlaşır»,
+  `NO_PAYMENT` amber (ACTIVE only) «Ödəniş qeydi yoxdur», `TRIAL_EXPIRED` / `TRIAL_EXPIRING` from `trialUntil` with the
+  7-day window (was 30); `LICENCE_*` kinds removed. INACTIVE has no status condition (BR-172). Statistics count by kind.
+  Overdue payment or expired trial changes no status (C-17).
+- **Status dialog (LIC2c2):** «Sınaq» shows required «Sınaq bitir *» (`min` today), sent as `trialUntil` only with TRIAL;
+  a TRIAL customer can extend only the date (TRIAL -> TRIAL, own words `EXTEND`, reason required).
+- **Journals (LIC2c3):** platform `lic` detail «Ödəniş 250,50 ₼ · ödənilib: … → … · qəbz: …», void + «· səbəb: …»,
+  limit «limit 5 → 6 · səbəb: …»; status row «Aktiv → Sınaq · sınaq: — → date». Customer journal `/audit` rows
+  `organization_payment_recorded` / `_voided` (actor PLATFORM), shown only under «Bütün bağlar» by the owner's rule
+  Q678 b (`docs/questions/oa.md:84-85`).
+
+Builder decisions (inventory «Left over», closeout):
+
+- A `lic` row is a payment / void by its `operation` (backend point 2), any other `lic` row by its diff; no «qəbz» part
+  without a reference.
+- Status dialog checks the date before the reason; on TRIAL the same date gives «Heç nə dəyişməyib.» before the
+  past-date rule; a date left by switching status stays in the field but is not sent.
+- Mock `trialUntil` 422 rule ids are the mock's own (`platform-trial-until`, `-status`, `-past`,
+  `src/mocks/handlers/platform.ts:1123-1141`); the app maps `-past` to the past-date words, any other to «required».
+- Gate r1 bug C-1 fixed: the platform mock's «today», alert days, month window and seed use the local calendar day.
+- Customers list keeps the pager «0» on an empty result (prototype `sources/Super Admin.dc.html:929`, R2-1 n-a).
+
+Plan fields removed: `licence.plan` / `startsOn` / `expiresOn`, `licencePlanSchema`, `LicencePlan`, `licencePlanLabel`,
+`updateLicence`, the combined plan dialog, `platform.plan.*` and the plan / date locale keys, audit field labels
+`plan / startsOn / expiresOn`, the mock's `org.licence` and `MockLicencePlan` (inventory «Left over», B-24).
+
+Open nits kept (closeout): shared `Modal` lock frame of every PROTO_FRAME dialog (`ProfileModals.tsx:51`: 390 card 350
+at x 20, fields 302 vs prototype 366 / 330; × 28 vs 44); B-6 İcmal grid backlog (2 columns of 494 at 1280, prototype 6 + 1
+of 161); B-7 «CSV ixrac» 34 high. DOC3 points from the closeout (TRIAL CSV cell, void diff shape, rule ids) were applied
+in the DOC3 revision of 2026-12-11 (`docs/backend/DOC3-review-2026-12-11.md` «Resolution» L-1 .. L-16).
 
 ## Explicitly Excluded (Owner Decisions)
 - Platform roles (Owner/Dəstək/Analitik), «Super adminlər» page, admin switcher, masked customer names (Z-30.1 a).

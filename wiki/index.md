@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-08
+updated: 2026-12-11
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,7 +10,16 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-10, night): Phase UPR2 CLOSED, pushed (`16b9c1ba`, vitest 5417 / 5417, e2e 46 / 46).** [[Registry]]
+**Latest (2026-12-11): Phase LIC2 CLOSED (`5fa4019b` .. `5a4b5107`; pre-push vitest 5532 / 5532, e2e 46 / 46,
+`scripts/parity/lic/out/lic2-push.txt`).** [[Super Admin]] licence by bank transfer: payment records with void, paid-until,
+farm limit stepper, «Lisenziya» page (five KPIs, rows by paid-until), İcmal «Bu ay daxil olan», payment / trial alerts
+(7-day window), trial end date on the status dialog, journal words. Gate `docs/inventory/gates/lic2-group.md` r1 fail
+(1 bug, 1 risk), fixes `f1155c21`, r2 pass, closeout Result: closed. DOC3 revised after the backend read (`fcdcc150`,
+`docs/backend/DOC3-review-2026-12-11.md`: 3 blocking, 13 minor, L-1 .. L-16). NEXT: (1) owner reviews and sends DOC2 +
+DOC3 (Q740 / Q741 still open, defaults b / a); (2) LIC3 mock contract alignment (repo `task_plan.md` Phase LIC, L-15
+(a)-(d) + contractDrift platform routes); (3) frontend task: read `trialDaysLeft` once the backend adds it (AN-389).
+
+**Earlier (2026-12-10, night): Phase UPR2 CLOSED, pushed (`16b9c1ba`, vitest 5417 / 5417, e2e 46 / 46).** [[Registry]]
 users: «Fərdi icazələr» button per user opens that user's own copy of the role table per farm (Q743 a, Q744 a, Q745 a
 default), «roldan fərqli» pill, «Rola qaytar»; mock rights follow the user's row everywhere (`accessOn`); journal rows
 name the user and the farm. Gate `docs/inventory/gates/upr2-user-override.md` r1 1 bug / 4 nit, r2 1 bug / 2 nit,
