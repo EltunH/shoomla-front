@@ -311,6 +311,23 @@ describe('AGV3-SA A — sign-out and tenant bar (SA-29, SA-30, SA-31)', () => {
   });
 });
 
+describe('AGV3-SA A — overview (SA-14)', () => {
+  test('alert rows read «title — customer» over the sub line; bars have a legend; the rule footnote is shown', async () => {
+    await signIn();
+    // SA P:105 (row), P:721 (suspended: the reason is the sub line).
+    const row = await screen.findByRole('button', {
+      name: /^Hesab dondurulub — Zaqatala Qoz-Fındıq\s*Ödəniş gecikməsi — müqavilə yenilənməyib$/,
+    });
+    expect(within(row).getByText('›')).toBeInTheDocument();
+    // SA P:119-122 legend, P:158 footnote.
+    expect(screen.getByText('əkilmiş')).toBeInTheDocument();
+    expect(screen.getByText('əkilməmiş')).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Hesab qaydası: sahə = cərgə sayı × uzunluq × cərgə arası/),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('AGV3-SA A — licences (SA-16, SA-23, SI-13)', () => {
   test('KPIs come from the statistics read, the list pages from the backend', async () => {
     const ctx = await signIn();

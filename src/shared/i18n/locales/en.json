@@ -6780,7 +6780,26 @@
       "TRIAL_EXPIRED": "Trial expired {{days}} days ago ({{date}})",
       "TRIAL_EXPIRING": "Trial expires in {{days}} days ({{date}})",
       "INACTIVE": "No sign-in for {{days}} days",
-      "FARM_LIMIT_REACHED": "Farm limit reached ({{active}}/{{limit}})"
+      "FARM_LIMIT_REACHED": "Farm limit reached ({{active}}/{{limit}})",
+      "row": "{{title}} — {{customer}}",
+      "title": {
+        "SUSPENDED": "Account suspended",
+        "LICENCE_EXPIRED": "Licence expired",
+        "LICENCE_EXPIRING": "Licence expiring",
+        "TRIAL_EXPIRED": "Trial expired",
+        "TRIAL_EXPIRING": "Trial expiring",
+        "INACTIVE": "No activity",
+        "FARM_LIMIT_REACHED": "Farm limit reached"
+      },
+      "sub": {
+        "SUSPENDED": "no reason given",
+        "LICENCE_EXPIRED": "{{days}} days ago · {{date}}",
+        "LICENCE_EXPIRING": "{{days}} days left · {{date}}",
+        "TRIAL_EXPIRED": "{{days}} days ago · {{date}}",
+        "TRIAL_EXPIRING": "{{days}} days left · {{date}}",
+        "INACTIVE": "nobody has signed in for {{days}} days",
+        "FARM_LIMIT_REACHED": "{{active}} / {{limit}} — offer an extra farm"
+      }
     },
     "overview": {
       "title": "Overview",
@@ -6803,6 +6822,9 @@
       "alertsEmpty": "No customers need attention",
       "alertsEmptySub": "All customer accounts and licences are healthy",
       "cropAreaTitle": "Area by crop",
+      "legendPlanted": "planted",
+      "legendUnplanted": "not planted",
+      "rule": "How it is counted: area = rows × length × row spacing (stored blocks) · planted = planting rows · harvest = completed harvest jobs (split by variety) · sales = income records not voided.",
       "cropTableTitle": "Metrics by crop",
       "cropsEmpty": "No crop data",
       "total": "Total",

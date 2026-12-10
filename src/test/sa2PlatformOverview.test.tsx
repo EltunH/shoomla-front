@@ -27,7 +27,7 @@ describe('SA2 — Platform Overview (/platform)', () => {
     // Alerts section (RED / AMBER / BLUE)
     expect(screen.getByText(/Diqqət tələb edir/i)).toBeInTheDocument();
     const suspendedBtn = screen.getByRole('button', {
-      name: /Zaqatala Qoz-Fındıq.*Hesab dondurulub/i,
+      name: /Hesab dondurulub — Zaqatala Qoz-Fındıq/i,
     });
     expect(suspendedBtn).toBeInTheDocument();
 

@@ -25,7 +25,7 @@ import {
   Tr,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { cropLabel, formatPlatformAlertText } from '../lib/platformFormat';
+import { cropLabel, formatPlatformAlertSub, formatPlatformAlertTitle } from '../lib/platformFormat';
 
 function StatCard({
   icon,
@@ -169,10 +169,15 @@ export function PlatformOverviewView() {
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-ink">{item.orgName}</span>
-                      <span className="block text-xs text-muted">
-                        {formatPlatformAlertText(item, t)}
+                      <span className="block text-sm font-semibold text-ink">
+                        {formatPlatformAlertTitle(item, item.orgName, t)}
                       </span>
+                      <span className="block text-xs text-muted">
+                        {formatPlatformAlertSub(item, t)}
+                      </span>
+                    </span>
+                    <span aria-hidden className="text-muted">
+                      ›
                     </span>
                   </button>
                 </li>
@@ -218,6 +223,17 @@ export function PlatformOverviewView() {
                   </div>
                 );
               })}
+              {/* SA P:119-122 (SA-14): the swatches are the bars' own colours. */}
+              <div className="flex flex-wrap gap-3.5 text-xs text-muted">
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden className="size-2.5 rounded-sm bg-brand-600" />
+                  {t('platform.overview.legendPlanted')}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span aria-hidden className="size-2.5 rounded-sm bg-slate-300" />
+                  {t('platform.overview.legendUnplanted')}
+                </span>
+              </div>
             </div>
           )}
         </Card>
@@ -280,6 +296,8 @@ export function PlatformOverviewView() {
             </Table>
           </div>
         )}
+        {/* SA P:158 (SA-14); the prototype's last sentence is about its own demo data and is left out. */}
+        <p className="mt-3 text-xs leading-relaxed text-muted">{t('platform.overview.rule')}</p>
       </Card>
     </div>
   );

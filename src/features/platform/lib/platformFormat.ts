@@ -154,6 +154,22 @@ export function licencePlanLabel(plan: LicencePlan | null, t: TFunction): string
   return t(`platform.plan.${plan}`);
 }
 
+/** İcmal alert row head «Hesab dondurulub — Zaqatala …» (SA P:105, P:719-730; SA-14). */
+export function formatPlatformAlertTitle(alert: PlatformAlert, customer: string, t: TFunction) {
+  return t('platform.alerts.row', { title: t(`platform.alerts.title.${alert.kind}`), customer });
+}
+
+/** İcmal alert row sub line: the reason, the days and date, or the limit (SA P:721-728; SA-14). */
+export function formatPlatformAlertSub(alert: PlatformAlert, t: TFunction): string {
+  if (alert.kind === 'SUSPENDED') return alert.reason ?? t('platform.alerts.sub.SUSPENDED');
+  return t(`platform.alerts.sub.${alert.kind}`, {
+    days: alert.days ?? 0,
+    date: alert.date ? formatDate(alert.date) : '—',
+    active: alert.activeFarms ?? 0,
+    limit: alert.farmLimit ?? 0,
+  });
+}
+
 export function formatPlatformAlertText(alert: PlatformAlert, t: TFunction): string {
   const dateStr = alert.date ? formatDate(alert.date) : '—';
   switch (alert.kind) {

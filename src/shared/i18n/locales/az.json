@@ -6780,7 +6780,26 @@
       "TRIAL_EXPIRED": "Sınaq müddəti {{days}} gün əvvəl bitib ({{date}})",
       "TRIAL_EXPIRING": "Sınaq müddəti {{days}} günə bitir ({{date}})",
       "INACTIVE": "{{days}} gündür giriş yoxdur",
-      "FARM_LIMIT_REACHED": "Bağ limiti dolub ({{active}}/{{limit}})"
+      "FARM_LIMIT_REACHED": "Bağ limiti dolub ({{active}}/{{limit}})",
+      "row": "{{title}} — {{customer}}",
+      "title": {
+        "SUSPENDED": "Hesab dondurulub",
+        "LICENCE_EXPIRED": "Lisenziya bitib",
+        "LICENCE_EXPIRING": "Lisenziya bitir",
+        "TRIAL_EXPIRED": "Sınaq müddəti bitib",
+        "TRIAL_EXPIRING": "Sınaq müddəti bitir",
+        "INACTIVE": "Aktivlik yoxdur",
+        "FARM_LIMIT_REACHED": "Bağ limiti dolub"
+      },
+      "sub": {
+        "SUSPENDED": "səbəb qeyd olunmayıb",
+        "LICENCE_EXPIRED": "{{days}} gün əvvəl · {{date}}",
+        "LICENCE_EXPIRING": "{{days}} gün qalıb · {{date}}",
+        "TRIAL_EXPIRED": "{{days}} gün əvvəl · {{date}}",
+        "TRIAL_EXPIRING": "{{days}} gün qalıb · {{date}}",
+        "INACTIVE": "{{days}} gündür heç kim daxil olmayıb",
+        "FARM_LIMIT_REACHED": "{{active}} / {{limit}} — əlavə bağ təklif edin"
+      }
     },
     "overview": {
       "title": "İcmal",
@@ -6803,6 +6822,9 @@
       "alertsEmpty": "Diqqət tələb edən müştəri yoxdur",
       "alertsEmptySub": "Bütün müştərilərin statusu və lisenziyası qaydasındadır",
       "cropAreaTitle": "Məhsul üzrə sahə",
+      "legendPlanted": "əkilmiş",
+      "legendUnplanted": "əkilməmiş",
+      "rule": "Hesab qaydası: sahə = cərgə sayı × uzunluq × cərgə arası (yaddaşdakı kvartallar) · əkilmiş = əkmə cərgələri · yığım = tamamlanmış yığım işləri (sort bölgüsü) · satış = ləğv olunmamış gəlir qeydləri.",
       "cropTableTitle": "Məhsul üzrə göstəricilər",
       "cropsEmpty": "Məhsul məlumatı yoxdur",
       "total": "Cəmi",
