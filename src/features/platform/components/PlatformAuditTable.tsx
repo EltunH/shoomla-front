@@ -2,8 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { formatDateTime } from '@/shared/lib/format';
-import { Table, TableHead, Td, Th, Tr } from '@/shared/ui';
-import { formatPlatformAuditDetailWithReason, sessionModeLabel } from '../lib/platformFormat';
+import { Badge, Table, TableHead, Td, Th, Tr } from '@/shared/ui';
+import {
+  auditActionTone,
+  formatPlatformAuditDetailWithReason,
+  sessionModeLabel,
+} from '../lib/platformFormat';
 import type { PlatformAuditRow } from '../schemas';
 
 /**
@@ -30,8 +34,10 @@ export function PlatformAuditTable({ rows }: { rows: PlatformAuditRow[] }) {
             <Tr key={row.id}>
               <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
               <Td className="font-medium text-ink">{row.platformAdminName}</Td>
-              <Td className="text-xs">
-                {t(`platform.audit.actions.${row.action}`, { defaultValue: row.action })}
+              <Td>
+                <Badge tone={auditActionTone(row.action)}>
+                  {t(`platform.audit.actions.${row.action}`, { defaultValue: row.action })}
+                </Badge>
               </Td>
               <Td>
                 {row.orgId && row.orgName ? (
@@ -45,7 +51,15 @@ export function PlatformAuditTable({ rows }: { rows: PlatformAuditRow[] }) {
                   '—'
                 )}
               </Td>
-              <Td className="text-xs">{row.mode ? sessionModeLabel(row.mode, t) : '—'}</Td>
+              <Td>
+                {row.mode ? (
+                  <Badge tone={row.mode === 'A' ? 'success' : 'danger'}>
+                    {sessionModeLabel(row.mode, t)}
+                  </Badge>
+                ) : (
+                  '—'
+                )}
+              </Td>
               <Td className="text-xs text-muted">{formatPlatformAuditDetailWithReason(row, t)}</Td>
             </Tr>
           ))}

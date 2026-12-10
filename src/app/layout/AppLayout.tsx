@@ -68,8 +68,8 @@ function SupportSessionBar() {
   if (!session) return null;
 
   const atCap = Date.parse(session.expiresAt) >= Date.parse(session.maxExpiresAt);
-  const modeLabel =
-    session.mode === 'A' ? t('platform.session.modeA') : t('platform.session.modeB');
+  // «A — auditli» / «B — səssiz» with a dash in the bar (FMS P:16716; AGV G-10).
+  const modeLabel = session.mode === 'A' ? t('auth.supportBar.modeA') : t('auth.supportBar.modeB');
   const endTime = formatDateTime(session.expiresAt).slice(-5);
 
   function onExtend() {

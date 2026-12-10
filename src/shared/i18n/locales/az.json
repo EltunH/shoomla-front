@@ -99,7 +99,9 @@
       "reason": "Səbəb: {{reason}}"
     },
     "supportBar": {
-      "text": "Shoomla dəstək · {{admin}} · {{mode}} · bitir {{time}}"
+      "text": "Shoomla dəstək · {{admin}} · {{mode}} · bitir {{time}}",
+      "modeA": "A — auditli",
+      "modeB": "B — səssiz"
     },
     "forgotTitle": "Parolu bərpa et",
     "forgotText": "E-poçt ünvanınızı daxil edin — bərpa linkini göndərəcəyik.",
@@ -6827,9 +6829,16 @@
         "area": "Sahə",
         "planted": "Əkilmiş",
         "harvest": "Yığım",
-        "sold": "Satış (t)",
         "sales": "Məbləğ",
         "avgPrice": "Orta qiymət"
+      },
+      "cropCol": {
+        "area": "Sahə, ha",
+        "planted": "Əkilmiş, ha",
+        "harvest": "Yığım, t",
+        "sold": "Satılıb, t",
+        "sales": "Satış, ₼",
+        "avgPrice": "₼ / kq"
       }
     },
     "common": {
@@ -7076,7 +7085,7 @@
       "subtitle": "Müştəri profilinə girişlər. Hər sessiya 30 dəqiqədir, sonra avtomatik bağlanır. Eyni anda bir sessiya ola bilər.",
       "liveTitle": "Aktiv sessiya",
       "noLive": "Aktiv sessiya yoxdur. Sessiya müştəri profilindəki «Profilə daxil ol» düyməsi ilə başlayır.",
-      "historyTitle": "Sessiya tarixçəsi",
+      "historyTitle": "Tarixçə",
       "empty": "Hələ sessiya olmayıb.",
       "field": {
         "customer": "Müştəri",
@@ -7118,10 +7127,10 @@
         "org_create": "Müştəri yaradılıb",
         "org_update": "Müştəri redaktə olunub",
         "invite": "Dəvət linki yenilənib",
-        "status": "Status dəyişib",
-        "lic": "Lisenziya dəyişib",
+        "status": "Status",
+        "lic": "Lisenziya",
         "note": "Daxili qeyd",
-        "export": "CSV ixrac"
+        "export": "İxrac"
       },
       "col": {
         "time": "Tarix",

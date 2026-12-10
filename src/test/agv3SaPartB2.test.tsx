@@ -344,6 +344,8 @@ describe('AGV3-SA B2 — overview KPI words and ₼/kq with 2 decimals (SI-12, S
     expect(screen.getByText(/^orta \d+,\d{2} ₼\/kq$/)).toBeInTheDocument();
     expect(screen.getByText(/^\d+ müştəridə limit dolub$/)).toBeInTheDocument();
     expect(screen.queryByText(/\d,\d{4} ₼\/kq/)).toBeNull();
-    expect(screen.getAllByText(/^\d+,\d{2} ₼\/kq$/).length).toBeGreaterThan(1);
+    // Crop table cells are bare numbers under «₼ / kq» (P:146; AGV G-9), still two decimals.
+    expect(screen.getByRole('columnheader', { name: '₼ / kq' })).toBeInTheDocument();
+    expect(screen.getAllByText(/^\d+,\d{2}$/).length).toBeGreaterThan(1);
   });
 });

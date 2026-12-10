@@ -48,7 +48,7 @@ describe('SA6 — Tenant-side Super Admin integration (suspended login + support
     const { user, router } = renderApp('/');
     const barText = await screen.findByText(/Shoomla dəstək/i);
     expect(barText).toHaveTextContent(/Elçin Rəhimov/i);
-    expect(barText).toHaveTextContent('A · auditli');
+    expect(barText).toHaveTextContent('A — auditli');
 
     await user.click(screen.getByRole('button', { name: /\+15 dəq/i }));
     await waitFor(() => {

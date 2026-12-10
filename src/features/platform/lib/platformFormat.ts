@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { PRODUCT_KEYS, productName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import { formatDate, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatNumber, formatUpTo } from '@/shared/lib/format';
 import type {
   LicencePlan,
   OrgStatus,
@@ -33,12 +33,28 @@ export function platformExportError(error: unknown, t: TFunction): string {
 
 /**
  * The backend's average ₼/kq × 10⁴ with two decimals, e.g. 21876 -> «2,19 ₼/kq» (the prototype's `avg` = `fmt(x, 2)`,
- * P:846; SI-4). Platform screens only: the finance `formatPerKg` keeps its four decimals.
+ * P:846; SI-4). Platform screens only: the finance `formatPerKg` keeps its four decimals. `unit: false` for a table
+ * whose header names the unit (P:146 «₼ / kq»; AGV G-9).
  */
-export function formatPlatformPerKg(valueE4: number): string {
+export function formatPlatformPerKg(
+  valueE4: number,
+  { unit = true }: { unit?: boolean } = {},
+): string {
   const rate = Math.round(valueE4 / 100) / 100;
   const text = formatNumber(rate);
-  return `${Number.isInteger(rate) ? `${text},00` : text} ₼/kq`;
+  const value = Number.isInteger(rate) ? `${text},00` : text;
+  if (!unit) return value;
+  return `${value} ₼/kq`;
+}
+
+/** Tons (up to two decimals) without the unit, for a table whose header names it (P:146 «Yığım, t»; AGV G-9). */
+export function formatBareTons(gram: number): string {
+  return formatUpTo(gram / 1_000_000, 2);
+}
+
+/** Whole manat without the sign, for a table whose header names it (P:146 «Satış, ₼»; AGV G-9). */
+export function formatBareManat(qepik: number): string {
+  return formatNumber(Math.round(qepik / 100));
 }
 
 /** A system product by its word, `OTHER` as «Digər», any other code by the backend's name (BR-181), else as sent. */

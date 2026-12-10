@@ -21,6 +21,8 @@ import {
 import { platformApi, platformKeys } from '../api/platformApi';
 import {
   cropLabel,
+  formatBareManat as bareManat,
+  formatBareTons as bareTons,
   formatPlatformAlertSub,
   formatPlatformAlertTitle,
   formatPlatformPerKg,
@@ -252,12 +254,13 @@ export function PlatformOverviewView() {
                 <Tr>
                   <Th>{t('platform.overview.col.crop')}</Th>
                   <Th className="text-end">{t('platform.overview.col.customers')}</Th>
-                  <Th className="text-end">{t('platform.overview.col.area')}</Th>
-                  <Th className="text-end">{t('platform.overview.col.planted')}</Th>
-                  <Th className="text-end">{t('platform.overview.col.harvest')}</Th>
-                  <Th className="text-end">{t('platform.overview.col.sold')}</Th>
-                  <Th className="text-end">{t('platform.overview.col.sales')}</Th>
-                  <Th className="text-end">{t('platform.overview.col.avgPrice')}</Th>
+                  {/* P:146: the unit sits in the header, the cells are bare numbers (AGV G-9). */}
+                  <Th className="text-end">{t('platform.overview.cropCol.area')}</Th>
+                  <Th className="text-end">{t('platform.overview.cropCol.planted')}</Th>
+                  <Th className="text-end">{t('platform.overview.cropCol.harvest')}</Th>
+                  <Th className="text-end">{t('platform.overview.cropCol.sold')}</Th>
+                  <Th className="text-end">{t('platform.overview.cropCol.sales')}</Th>
+                  <Th className="text-end">{t('platform.overview.cropCol.avgPrice')}</Th>
                 </Tr>
               </TableHead>
               <tbody>
@@ -267,14 +270,14 @@ export function PlatformOverviewView() {
                       {cropLabel(row.crop, t, stats.cropNames)}
                     </Td>
                     <Td className="text-end tnum">{row.organizationCount ?? '—'}</Td>
-                    <Td className="text-end tnum">{formatHectares(row.areaM2)} ha</Td>
-                    <Td className="text-end tnum">{formatHectares(row.plantedM2)} ha</Td>
-                    <Td className="text-end tnum">{formatTons(row.harvestGram)}</Td>
-                    <Td className="text-end tnum">{formatTons(row.soldGram)}</Td>
-                    <Td className="text-end tnum">{formatManat(row.salesAmount)}</Td>
+                    <Td className="text-end tnum">{formatHectares(row.areaM2)}</Td>
+                    <Td className="text-end tnum">{formatHectares(row.plantedM2)}</Td>
+                    <Td className="text-end tnum">{bareTons(row.harvestGram)}</Td>
+                    <Td className="text-end tnum">{bareTons(row.soldGram)}</Td>
+                    <Td className="text-end tnum">{bareManat(row.salesAmount)}</Td>
                     <Td className="text-end tnum">
                       {row.avgPricePerKgE4 !== null
-                        ? formatPlatformPerKg(row.avgPricePerKgE4)
+                        ? formatPlatformPerKg(row.avgPricePerKgE4, { unit: false })
                         : '—'}
                     </Td>
                   </Tr>
@@ -284,14 +287,14 @@ export function PlatformOverviewView() {
                 <Tr className="border-t-2 border-border bg-slate-50 font-semibold">
                   <Td>{t('platform.overview.total')}</Td>
                   <Td className="text-end tnum">{stats.organizations.total}</Td>
-                  <Td className="text-end tnum">{formatHectares(stats.areaM2)} ha</Td>
-                  <Td className="text-end tnum">{formatHectares(stats.plantedM2)} ha</Td>
-                  <Td className="text-end tnum">{formatTons(stats.harvestGram)}</Td>
-                  <Td className="text-end tnum">{formatTons(stats.soldGram)}</Td>
-                  <Td className="text-end tnum">{formatManat(stats.salesAmount)}</Td>
+                  <Td className="text-end tnum">{formatHectares(stats.areaM2)}</Td>
+                  <Td className="text-end tnum">{formatHectares(stats.plantedM2)}</Td>
+                  <Td className="text-end tnum">{bareTons(stats.harvestGram)}</Td>
+                  <Td className="text-end tnum">{bareTons(stats.soldGram)}</Td>
+                  <Td className="text-end tnum">{bareManat(stats.salesAmount)}</Td>
                   <Td className="text-end tnum">
                     {stats.avgPricePerKgE4 !== null
-                      ? formatPlatformPerKg(stats.avgPricePerKgE4)
+                      ? formatPlatformPerKg(stats.avgPricePerKgE4, { unit: false })
                       : '—'}
                   </Td>
                 </Tr>

@@ -16,9 +16,73 @@ import {
   platformDb,
   platformRefreshCookie,
   sessionMinutes,
+  type MockPlatformAuditRow,
   type MockPlatformOrg,
 } from '../platform';
 import { apiError, noContent, ok, paged } from '../respond';
+
+const DETAIL_FIELDS: Record<string, string> = {
+  plan: 'tarif',
+  farmLimit: 'limit',
+  startsOn: 'başlama',
+  expiresOn: 'bitmə',
+  name: 'ad',
+  phone: 'telefon',
+  region: 'rayon',
+};
+const STATUS_WORDS: Record<string, string> = {
+  ACTIVE: 'Aktiv',
+  TRIAL: 'Sınaq',
+  SUSPENDED: 'Dondurulub',
+};
+const EXPORT_KINDS: Record<string, string> = {
+  organizations: 'Müştəri siyahısı',
+  'platform-audit': 'Platforma auditi',
+};
+
+/**
+ * A journal row's «Detal» as the backend writes it into the file and searches it (BR-164, BR-165; P:1039, P:1118;
+ * AGV gate SA-A G-6 / G-17). The screen formats the same row itself from `diff` (`formatPlatformAuditDetail`).
+ */
+function auditDetailText(row: MockPlatformAuditRow): string {
+  const text = (v: unknown) =>
+    typeof v === 'number' || (typeof v === 'string' && v !== '') ? String(v) : '—';
+  const value = (field: string) => text(row.diff.find((d) => d.field === field)?.new);
+  switch (row.action) {
+    case 'imp_start':
+      return row.mode === 'B'
+        ? 'Səssiz giriş — müştəri auditinə yazılmır'
+        : 'Auditli giriş — müştəri auditinə yazılır';
+    case 'imp_extend':
+      return `+${value('extendedMinutes')} dəq · cəmi ${value('totalMinutes')} dəq`;
+    case 'imp_end':
+      return `${value('durationMinutes')} dəq`;
+    case 'imp_expire':
+      return `${value('durationMinutes')} dəq · vaxt doldu`;
+    case 'imp_change':
+      return [row.sourceModule, row.operation].filter(Boolean).join(' · ');
+    case 'export':
+      return `${EXPORT_KINDS[value('kind')] ?? value('kind')} · ${value('rowCount')} sətir`;
+    case 'note':
+      return value('text');
+    default:
+      return row.diff
+        .filter((d) => d.field === 'status' || d.field in DETAIL_FIELDS)
+        .map((d) =>
+          d.field === 'status'
+            ? `${STATUS_WORDS[text(d.old)] ?? text(d.old)} → ${STATUS_WORDS[text(d.new)] ?? text(d.new)}`
+            : `${DETAIL_FIELDS[d.field] ?? d.field} ${text(d.old)} → ${text(d.new)}`,
+        )
+        .join(' · ');
+  }
+}
+
+/** P:1039: the journal search matches customer, detail, reason and admin (BR-164 amended, AGV gate SA-A G-6). */
+function auditRowMatches(row: MockPlatformAuditRow, needle: string): boolean {
+  return [row.orgName, auditDetailText(row), row.reason, row.platformAdminName].some((cell) =>
+    (cell ?? '').toLowerCase().includes(needle),
+  );
+}
 
 const base = `${env.apiBaseUrl}/v1/platform`;
 /** BR-165: an export file never holds more rows; over it a 422 names the cap (gate SA-A G-4, SA-27). */
@@ -631,16 +695,10 @@ export const platformHandlers = [
       let rows = [...platformDb.audit];
       if (mode) rows = rows.filter((r) => r.mode === mode);
       if (actions.length > 0) rows = rows.filter((r) => actions.includes(r.action));
-      if (rawQ) {
-        rows = rows.filter(
-          (r) =>
-            (r.orgName ?? '').toLowerCase().includes(rawQ) ||
-            (r.reason ?? '').toLowerCase().includes(rawQ) ||
-            r.platformAdminName.toLowerCase().includes(rawQ),
-        );
-      }
+      if (rawQ) rows = rows.filter((r) => auditRowMatches(r, rawQ));
       rowCount = rows.length;
-      const lines = ['Tarix,Admin,Əməliyyat,Müştəri,Rejim,Səbəb'];
+      // P:1118 order without «Rol» (Z-30.1 a); BR-165.
+      const lines = ['Tarix,Admin,Əməliyyat,Müştəri,Rejim,Detal,Səbəb'];
       for (const row of rows) {
         lines.push(
           [
@@ -649,6 +707,7 @@ export const platformHandlers = [
             row.action,
             row.orgName ?? '—',
             row.mode ?? '—',
+            auditDetailText(row),
             row.reason ?? '',
           ]
             .map((cell) => `"${cell.replaceAll('"', '""')}"`)
@@ -1022,12 +1081,7 @@ export const platformHandlers = [
     if (actions.length > 0) rows = rows.filter((r) => actions.includes(r.action));
     if (rawQ) {
       const needle = rawQ.toLowerCase();
-      rows = rows.filter(
-        (r) =>
-          (r.orgName ?? '').toLowerCase().includes(needle) ||
-          (r.reason ?? '').toLowerCase().includes(needle) ||
-          r.platformAdminName.toLowerCase().includes(needle),
-      );
+      rows = rows.filter((r) => auditRowMatches(r, needle));
     }
     return paged(rows, request);
   }),

@@ -129,13 +129,16 @@ export function PlatformAuditView() {
         <ListSkeleton rows={6} />
       ) : auditQuery.isError ? (
         <ErrorState error={auditQuery.error} onRetry={() => void auditQuery.refetch()} />
-      ) : auditQuery.data.items.length === 0 ? (
-        <Card className="p-8">
-          <EmptyState title={t('platform.audit.empty')} />
-        </Card>
       ) : (
         <Card className="overflow-hidden">
-          <PlatformAuditTable rows={auditQuery.data.items} />
+          {/* An empty result keeps the pager with «0» (P:929-931; AGV G-12). */}
+          {auditQuery.data.items.length === 0 ? (
+            <div className="p-8">
+              <EmptyState title={t('platform.audit.empty')} />
+            </div>
+          ) : (
+            <PlatformAuditTable rows={auditQuery.data.items} />
+          )}
 
           <PlatformPager
             page={page}

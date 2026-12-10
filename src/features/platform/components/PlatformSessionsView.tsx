@@ -69,7 +69,9 @@ export function PlatformSessionsView() {
         <h2 className="mb-2 text-sm font-semibold text-ink">{t('platform.sessions.liveTitle')}</h2>
         {live ? (
           <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950">
-            <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+            {/* P:356 minmax(150px) on a 324 px grid gives two columns at 390; the amber box leaves 294 px, so 140 px
+                keeps the prototype's two-by-three layout (AGV G-14). */}
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
               {liveFields.map(([key, value]) => (
                 <div key={key} className="flex flex-col gap-0.5">
                   <dt className="text-xs text-muted">{t(`platform.sessions.field.${key}`)}</dt>

@@ -284,7 +284,7 @@ describe('AGV3-SA A — sign-out and tenant bar (SA-29, SA-30, SA-31)', () => {
     useSessionStore.getState().startSession('mock-entry-agv3-bar', { platformEntry: true });
     const ctx = renderApp('/');
     const bar = await screen.findByText(/Shoomla dəstək/i);
-    expect(bar).toHaveTextContent('A · auditli');
+    expect(bar).toHaveTextContent('A — auditli');
     await ctx.user.click(screen.getByRole('button', { name: /Sessiyanı bitir/i }));
     const confirm = await screen.findByRole('dialog', { name: 'Sessiya bitirilsin?' });
     await ctx.user.click(within(confirm).getByRole('button', { name: /Sessiyanı bitir/i }));

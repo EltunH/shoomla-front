@@ -99,7 +99,9 @@
       "reason": "Reason: {{reason}}"
     },
     "supportBar": {
-      "text": "Shoomla support · {{admin}} · {{mode}} · ends {{time}}"
+      "text": "Shoomla support · {{admin}} · {{mode}} · ends {{time}}",
+      "modeA": "A — audited",
+      "modeB": "B — silent"
     },
     "forgotTitle": "Reset your password",
     "forgotText": "Enter your e-mail address — we will send you a reset link.",
@@ -6827,9 +6829,16 @@
         "area": "Area",
         "planted": "Planted",
         "harvest": "Harvest",
-        "sold": "Sold (t)",
         "sales": "Sales",
         "avgPrice": "Avg price"
+      },
+      "cropCol": {
+        "area": "Area, ha",
+        "planted": "Planted, ha",
+        "harvest": "Harvest, t",
+        "sold": "Sold, t",
+        "sales": "Sales, ₼",
+        "avgPrice": "₼ / kg"
       }
     },
     "common": {
@@ -7076,7 +7085,7 @@
       "subtitle": "Entries into customer profiles. Each session lasts 30 minutes, then closes automatically. One session at a time.",
       "liveTitle": "Active session",
       "noLive": "No active session. A session starts with «Enter profile» on the customer profile.",
-      "historyTitle": "Session history",
+      "historyTitle": "History",
       "empty": "No sessions yet.",
       "field": {
         "customer": "Customer",
@@ -7118,10 +7127,10 @@
         "org_create": "Customer created",
         "org_update": "Customer updated",
         "invite": "Invite link regenerated",
-        "status": "Status changed",
-        "lic": "Licence changed",
+        "status": "Status",
+        "lic": "Licence",
         "note": "Internal note",
-        "export": "CSV export"
+        "export": "Export"
       },
       "col": {
         "time": "Time",

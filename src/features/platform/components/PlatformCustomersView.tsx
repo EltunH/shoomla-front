@@ -214,8 +214,17 @@ export function PlatformCustomersView() {
       ) : listQuery.isError ? (
         <ErrorState error={listQuery.error} onRetry={() => void listQuery.refetch()} />
       ) : listQuery.data.items.length === 0 ? (
-        <Card className="p-8">
-          <EmptyState title={t('platform.customers.emptyTitle')} />
+        // An empty result keeps the pager with «0» (P:194-198; AGV G-12).
+        <Card className="overflow-hidden">
+          <div className="p-8">
+            <EmptyState title={t('platform.customers.emptyTitle')} />
+          </div>
+          <PlatformPager
+            page={page}
+            limit={listQuery.data.meta.limit}
+            total={listQuery.data.meta.total}
+            onPage={setPage}
+          />
         </Card>
       ) : (
         <Card className="overflow-hidden">
