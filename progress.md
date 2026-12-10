@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-11 later: LIC3 (`7e5dfb04`), LIC4 (`0387df6d`) and owner Q740 b / Q741 b (`ad50d6e2`, `f5f7759c`) done and
+pushed; main = branch at `f5f7759c` (pre-push vitest 5557 / 5557, e2e 46 / 46). No open owner question in DOC2 / DOC3.
+NEXT: (1) owner sends DOC2 + DOC3 to the backend; (2) read `trialDaysLeft` once the backend adds it (AN-389); (3) note:
+`sm:` breakpoint is rem while md / lg / xl are px, so `sm:` wins over `lg:` in the CSS; no element mixes them today
+(latent). The entry below is the earlier state of the same day.**
+
 **2026-12-11: Phase LIC2 CLOSED (commits `5fa4019b` .. `5a4b5107`; pre-push vitest 5532 / 5532, e2e 46 / 46,
 `scripts/parity/lic/out/lic2-push.txt`); DOC3 revised after the backend read (`fcdcc150`).** Gate
 `docs/inventory/gates/lic2-group.md` r1 fail 1 bug C-1 / 1 risk A-1, fixes `f1155c21`, r2 pass, `lic2-group.closeout.md`

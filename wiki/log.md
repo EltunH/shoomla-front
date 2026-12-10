@@ -2226,3 +2226,10 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 ## [2026-12-11] decision | DOC3 revised after backend read (3 blocking, 13 minor)
 - `docs/backend/DOC3-review-2026-12-11.md`: 16 findings L-1 .. L-16 (blocking L-1 .. L-3: `lic` row `operation`, void diff shape, organisation row and Q741). All applied to `docs/backend/DOC3-2026-12.md` (several as Proposal) and the matching `BACKEND_REQUESTS.md` BRs, except L-15 (moved to `task_plan.md` Phase LIC «LIC3 mock contract alignment», pending) and L-16 (one line in DOC2 BR-185). Commit `fcdcc150`.
 - Next: owner reviews and sends DOC2 + DOC3 (Q740 / Q741 open), then LIC3.
+
+## [2026-12-11] build | LIC3 mock contract, LIC4 leftovers, owner Q740 b / Q741 b
+- LIC3 `7e5dfb04` (budget `f4e3f3c4`): the platform mock follows DOC3 (payment entity id, status organisation row, reason 5 .. 500, BR-165 export columns, 13 `contractDrift` route entries).
+- LIC4 `0387df6d`: audit export fallback name `shoomla-platforma-auditi.csv`; İcmal KPI grid as the prototype (P:89 auto-fit minmax 150, 6 + 1 cards at 1280, 2 columns at 390). Root cause: `sm` stays rem-based while md / lg / xl are px, so `sm:` rules come after `lg:` in the CSS and win; no other element mixes `sm:` with `md:` / `lg:` today (grep 2026-12-11), latent only.
+- Owner 2026-12-11: Q740 b (İcmal money card, already built), Q741 b (payment records only in the platform journal): `ad50d6e2` removes the customer `/audit` and profile «Aktivlik» payment rows, DOC3 BR-170 revised `f5f7759c`.
+- Verify: pre-push vitest 5557 / 5557 (379 files), e2e 46 / 46; main at `f5f7759c`.
+- Next: owner sends DOC2 + DOC3 (no open questions left); frontend reads `trialDaysLeft` once the backend adds it (AN-389).
