@@ -150,7 +150,8 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
       (media: string) => ({ matches: media === '(pointer: fine)', media }) as MediaQueryList,
     );
     const { form, field } = await openForm();
-    expect(field.placeholder).toBe('məs. Mühasib');
+    // AGV gate OC G-2: the prototype's «məs. Mühasib» is a name OC7 refuses, so the example is a free name.
+    expect(field.placeholder).toBe('məs. Anbardar');
     expect(field.maxLength).toBe(60);
     expect(within(form).getByText('*')).toBeTruthy();
     expect(within(form).getByRole('button', { name: 'Ləğv et' })).toBeTruthy();
