@@ -88,10 +88,36 @@ export const platformLicenceSchema = z.object({
   plan: licencePlanSchema.nullable(),
   startsOn: z.string().nullable(),
   expiresOn: z.string().nullable(),
+  /** BR-170: the latest `paidUntil` of the standing payment records (null without one); `daysLeft` counts to it. */
+  paidUntil: z.string().nullable(),
   daysLeft: z.number().int().nullable(),
+  lastPaidOn: z.string().nullable(),
 });
 
 export type PlatformLicence = z.infer<typeof platformLicenceSchema>;
+
+const platformActorSchema = z.object({ id: z.string(), name: z.string() });
+
+/** BR-170 «List»: one bank transfer; a voided row stays in the list, marked. `amount` in qəpik. */
+export const platformPaymentSchema = z.object({
+  id: z.string(),
+  paidOn: z.string(),
+  amount: z.number().int(),
+  paidUntil: z.string(),
+  reference: z.string().nullable(),
+  createdAt: z.string(),
+  createdBy: platformActorSchema,
+  voidedAt: z.string().nullable(),
+  voidedBy: platformActorSchema.nullable(),
+  voidReason: z.string().nullable(),
+});
+
+export type PlatformPayment = z.infer<typeof platformPaymentSchema>;
+
+export const platformFarmLimitResponseSchema = z.object({
+  id: z.string(),
+  farmLimit: z.number().int(),
+});
 
 /**
  * The backend's product name of each crop code that is not a system product key (BR-181), so an unknown code never
@@ -171,6 +197,8 @@ export const platformOrgSummarySchema = z.object({
   activeFarmCount: z.number().int(),
   farmLimit: z.number().int(),
   licence: platformLicenceSchema,
+  /** BR-171, Q737 a: the trial's end, null unless TRIAL. */
+  trialUntil: z.string().nullable(),
   lastLoginAt: z.string().nullable(),
   health: platformOrgHealthSchema,
   alerts: z.array(platformAlertSchema),
@@ -243,6 +271,8 @@ export const platformOrgDetailSchema = z.object({
   phone: z.string().nullable(),
   region: z.string().nullable(),
   licence: platformLicenceSchema,
+  /** BR-174, Q737 a: the trial's end, null unless TRIAL. */
+  trialUntil: z.string().nullable(),
   activeFarmCount: z.number().int(),
   farmLimit: z.number().int(),
   userCount: z.number().int(),

@@ -60,6 +60,22 @@ export type MockPlatformOrgAudit = {
   diff: Array<{ field: string; old: unknown; new: unknown }>;
 };
 
+export type MockPlatformActor = { id: string; name: string };
+
+export type MockPayment = {
+  id: string;
+  paidOn: string;
+  /** qəpik */
+  amount: number;
+  paidUntil: string;
+  reference: string | null;
+  createdAt: string;
+  createdBy: MockPlatformActor;
+  voidedAt: string | null;
+  voidedBy: MockPlatformActor | null;
+  voidReason: string | null;
+};
+
 export type MockPlatformOrg = {
   id: string;
   name: string;
@@ -75,6 +91,10 @@ export type MockPlatformOrg = {
     startsOn: string | null;
     expiresOn: string | null;
   };
+  /** BR-170: the bank transfers recorded by the panel, voided ones kept; `orgLicence` derives the licence from them. */
+  payments: MockPayment[];
+  /** Q737 a, BR-174: the trial's end, null unless TRIAL. */
+  trialUntil: string | null;
   farmLimit: number;
   lastLoginAt: string | null;
   farms: MockPlatformFarm[];
@@ -165,6 +185,77 @@ export function daysUntil(ymd: string | null): number | null {
   if (!y || !m || !d) return null;
   const targetUtc = Date.UTC(y, m - 1, d);
   return Math.round((targetUtc - todayUtc) / 86_400_000);
+}
+
+export const todayYmd = () => dayOffsetYmd(0);
+
+/** The latest value of `key` over the standing (not voided) records, null without one. */
+function latestStanding(org: MockPlatformOrg, key: 'paidOn' | 'paidUntil'): string | null {
+  let latest: string | null = null;
+  for (const p of org.payments) {
+    if (p.voidedAt === null && (latest === null || p[key] > latest)) latest = p[key];
+  }
+  return latest;
+}
+
+/**
+ * BR-170 «Licence on the organisation»: `paidUntil` / `lastPaidOn` from the standing records, `daysLeft` to
+ * `paidUntil`. The plan and dates stay until LIC2a2 drops their screens (additive slice LIC2a1).
+ */
+export function orgLicence(org: MockPlatformOrg) {
+  const paidUntil = latestStanding(org, 'paidUntil');
+  return {
+    plan: org.licence.plan,
+    startsOn: org.licence.startsOn,
+    expiresOn: org.licence.expiresOn,
+    paidUntil,
+    daysLeft: daysUntil(paidUntil),
+    lastPaidOn: latestStanding(org, 'paidOn'),
+  };
+}
+
+const seedPayment = (
+  id: string,
+  paidOn: string,
+  paidUntil: string,
+  amount: number,
+  reference: string | null,
+  voidReason: string | null = null,
+): MockPayment => {
+  const admin = { id: PLATFORM_ADMIN.id, name: PLATFORM_ADMIN.name };
+  return {
+    id,
+    paidOn,
+    amount,
+    paidUntil,
+    reference,
+    createdAt: `${paidOn}T09:00:00.000Z`,
+    createdBy: admin,
+    voidedAt: voidReason === null ? null : `${paidOn}T15:00:00.000Z`,
+    voidedBy: voidReason === null ? null : admin,
+    voidReason,
+  };
+};
+
+/**
+ * A-27: org-1 pays on the first of each month (one this month whatever the date), 30 records to reach the pager, the
+ * third one voided; the latest reaches 185 days ahead.
+ */
+function seedMonthlyPayments(): MockPayment[] {
+  const now = new Date();
+  return Array.from({ length: 30 }, (_, i) => {
+    const paidOn = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))
+      .toISOString()
+      .slice(0, 10);
+    return seedPayment(
+      `pay-1-${String(i + 1).padStart(2, '0')}`,
+      paidOn,
+      dayOffsetYmd(185 - 30 * i),
+      25_000,
+      i % 3 === 0 ? `QBZ-${1000 + i}` : null,
+      i === 2 ? 'Köçürmə bank tərəfindən geri qaytarıldı' : null,
+    );
+  });
 }
 
 /**
@@ -287,6 +378,8 @@ function seedOrgs(): MockPlatformOrg[] {
       phone: '+994 50 312 44 10',
       region: 'Quba',
       licence: { plan: 'PRO', startsOn: dayOffsetYmd(-180), expiresOn: dayOffsetYmd(185) },
+      payments: seedMonthlyPayments(),
+      trialUntil: null,
       farmLimit: 5,
       lastLoginAt: dayOffsetIso(-1),
       unplantedAreaM2: 40_000,
@@ -395,6 +488,12 @@ function seedOrgs(): MockPlatformOrg[] {
       phone: '+994 55 410 22 08',
       region: 'Xaçmaz',
       licence: { plan: 'STANDARD', startsOn: dayOffsetYmd(-350), expiresOn: dayOffsetYmd(15) },
+      // A-27: the latest +5 (PAYMENT_DUE); voiding it falls back to −25 (PAYMENT_OVERDUE).
+      payments: [
+        seedPayment('pay-2-02', dayOffsetYmd(-25), dayOffsetYmd(5), 18_000, 'QBZ-2211'),
+        seedPayment('pay-2-01', dayOffsetYmd(-55), dayOffsetYmd(-25), 18_000, null),
+      ],
+      trialUntil: null,
       farmLimit: 2,
       lastLoginAt: dayOffsetIso(-3),
       unplantedAreaM2: 10_000,
@@ -465,6 +564,8 @@ function seedOrgs(): MockPlatformOrg[] {
       phone: '+994 70 215 90 11',
       region: 'Göyçay',
       licence: { plan: 'START', startsOn: dayOffsetYmd(-20), expiresOn: dayOffsetYmd(10) },
+      payments: [],
+      trialUntil: dayOffsetYmd(-2),
       farmLimit: 1,
       lastLoginAt: dayOffsetIso(-16),
       unplantedAreaM2: 0,
@@ -517,6 +618,8 @@ function seedOrgs(): MockPlatformOrg[] {
       phone: '+994 51 880 14 55',
       region: 'Zaqatala',
       licence: { plan: 'STANDARD', startsOn: dayOffsetYmd(-380), expiresOn: dayOffsetYmd(-15) },
+      payments: [seedPayment('pay-4-01', dayOffsetYmd(-45), dayOffsetYmd(-15), 12_000, null)],
+      trialUntil: null,
       farmLimit: 3,
       lastLoginAt: dayOffsetIso(-22),
       unplantedAreaM2: 0,
@@ -726,6 +829,7 @@ export type PlatformMockState = {
   audit: MockPlatformAuditRow[];
   createdClientUuids: Map<string, string>;
   createdNoteUuids: Map<string, MockPlatformNote>;
+  createdPaymentUuids: Map<string, MockPayment>;
 };
 
 function createInitialState(): PlatformMockState {
@@ -737,6 +841,7 @@ function createInitialState(): PlatformMockState {
     audit: seedAudit(),
     createdClientUuids: new Map<string, string>(),
     createdNoteUuids: new Map<string, MockPlatformNote>(),
+    createdPaymentUuids: new Map<string, MockPayment>(),
   };
 }
 
@@ -751,6 +856,7 @@ export function resetPlatform() {
   platformDb.audit = fresh.audit;
   platformDb.createdClientUuids = fresh.createdClientUuids;
   platformDb.createdNoteUuids = fresh.createdNoteUuids;
+  platformDb.createdPaymentUuids = fresh.createdPaymentUuids;
   platformRefreshCookie.clear();
 }
 

@@ -49,6 +49,13 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'mark one alert seen for the caller or take the mark back (BF2a, owner Q632 a): BR-90',
   },
   {
+    op: 'PATCH /v1/platform/organizations/{orgId}/farm-limit',
+    key: 'reason',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the farm limit change carries its reason into both journals (LIC2a1, owner Q733 4a), sent to the mock only: BR-169',
+  },
+  {
     op: 'GET /v1/machines/{id}/work-entries',
     kind: 'route',
     slice: 'pending',

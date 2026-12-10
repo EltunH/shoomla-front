@@ -5,7 +5,7 @@ import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
-import { platformApi, platformKeys } from '../api/platformApi';
+import { invalidateLicenceReads, platformApi, platformKeys } from '../api/platformApi';
 import type { LicencePlan, OrgStatus, PlatformOrgDetail, PlatformSessionMode } from '../schemas';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
 
@@ -297,11 +297,7 @@ export function LicenceDialog({
           expiresOn,
           reason: reason.trim(),
         });
-        await queryClient.invalidateQueries({ queryKey: platformKeys.organization(org.id) });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'organizations'] });
-        await queryClient.invalidateQueries({ queryKey: platformKeys.statistics });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'alerts'] });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
+        await invalidateLicenceReads(queryClient, org.id);
         toast.success(t('platform.profile.licence.saved'));
         onClose();
       } catch (err) {

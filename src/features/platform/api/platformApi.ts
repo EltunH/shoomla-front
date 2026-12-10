@@ -1,8 +1,11 @@
+import type { QueryClient } from '@tanstack/react-query';
 import {
   platformAdminSchema,
   platformAlertsResponseSchema,
   platformAuditRowSchema,
   platformCreateOrgResponseSchema,
+  platformFarmLimitResponseSchema,
+  platformPaymentSchema,
   platformInviteLinkSchema,
   platformLiveSessionEnvelopeSchema,
   platformLoginResponseSchema,
@@ -42,8 +45,28 @@ export const platformKeys = {
   orgUsers: (orgId: string) => ['platform', 'organization', orgId, 'users'] as const,
   orgAudit: (orgId: string) => ['platform', 'organization', orgId, 'audit'] as const,
   orgNotes: (orgId: string) => ['platform', 'organization', orgId, 'notes'] as const,
+  /** Without `page`: the prefix of every payments page of the organisation. */
+  payments: (orgId: string, page?: number) =>
+    page === undefined
+      ? (['platform', 'organization', orgId, 'payments'] as const)
+      : (['platform', 'organization', orgId, 'payments', page] as const),
   audit: (query?: Record<string, unknown>) => ['platform', 'audit', query ?? {}] as const,
 };
+
+/** A-5 (BR-170 «Journal», BR-172, BR-183): a payment, a void or a farm limit change moves these reads. */
+export async function invalidateLicenceReads(queryClient: QueryClient, orgId: string) {
+  await Promise.all(
+    [
+      platformKeys.organization(orgId),
+      ['platform', 'organizations'],
+      platformKeys.statistics,
+      ['platform', 'alerts'],
+      ['platform', 'audit'],
+      platformKeys.orgAudit(orgId),
+      platformKeys.payments(orgId),
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  );
+}
 
 export const platformApi = {
   login: (body: { email: string; password: string }) =>
@@ -174,6 +197,41 @@ export const platformApi = {
       `/platform/organizations/${orgId}/licence`,
       platformUpdateLicenceResponseSchema,
       { method: 'PUT', body },
+    ),
+
+  payments: (orgId: string, query: { page: number; limit: number }, signal?: AbortSignal) =>
+    platformPage(`/platform/organizations/${orgId}/payments`, platformPaymentSchema, {
+      query,
+      signal,
+    }),
+
+  recordPayment: (
+    orgId: string,
+    body: {
+      clientUuid: string;
+      paidOn: string;
+      amount: number;
+      paidUntil: string;
+      reference: string | null;
+    },
+  ) =>
+    platformRequest(`/platform/organizations/${orgId}/payments`, platformPaymentSchema, {
+      method: 'POST',
+      body,
+    }),
+
+  voidPayment: (orgId: string, paymentId: string, body: { reason: string }) =>
+    platformRequest(
+      `/platform/organizations/${orgId}/payments/${paymentId}/void`,
+      platformPaymentSchema,
+      { method: 'POST', body },
+    ),
+
+  updateFarmLimit: (orgId: string, body: { farmLimit: number; reason: string }) =>
+    platformRequest(
+      `/platform/organizations/${orgId}/farm-limit`,
+      platformFarmLimitResponseSchema,
+      { method: 'PATCH', body },
     ),
 
   updateStatus: (orgId: string, body: { status: OrgStatus; reason: string }) =>

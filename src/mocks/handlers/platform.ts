@@ -12,10 +12,13 @@ import {
   orgActiveFarmCount,
   orgFigures,
   orgHealth,
+  orgLicence,
   PLATFORM_ADMIN,
   platformDb,
   platformRefreshCookie,
   sessionMinutes,
+  todayYmd,
+  type MockPayment,
   type MockPlatformAuditRow,
   type MockPlatformOrg,
 } from '../platform';
@@ -121,16 +124,60 @@ function summarizeOrg(org: MockPlatformOrg) {
     salesAmount: figs.salesAmount,
     activeFarmCount: orgActiveFarmCount(org),
     farmLimit: org.farmLimit,
-    licence: {
-      plan: org.licence.plan,
-      startsOn: org.licence.startsOn,
-      expiresOn: org.licence.expiresOn,
-      daysLeft: daysUntil(org.licence.expiresOn),
-    },
+    licence: orgLicence(org),
+    trialUntil: org.trialUntil,
     lastLoginAt: org.lastLoginAt,
     health: orgHealth(alerts),
     alerts,
   };
+}
+
+const isYmd = (v: unknown): v is string =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+const fieldError = (field: string, message: string, rule?: string) =>
+  apiError(422, 'VALIDATION', message, { ...(rule ? { rule } : {}), details: { field } });
+
+/** BR-168: a platform reason, trimmed 5 .. 500; null when it breaks the rule. */
+const platformReason = (value: unknown) => {
+  const reason = typeof value === 'string' ? value.trim() : '';
+  return reason.length >= 5 && reason.length <= 500 ? reason : null;
+};
+
+const reasonError = () =>
+  fieldError('reason', 'Reason must be 5 to 500 characters', 'platform-reason');
+
+/**
+ * BR-170 «Journal», BR-169: a licence write journals one organisation row and the platform row `lic`, same diff and
+ * reason.
+ */
+function journalLicence(
+  org: MockPlatformOrg,
+  operation: string,
+  reason: string | null,
+  diff: Array<{ field: string; old: unknown; new: unknown }>,
+) {
+  org.auditEntries.unshift({
+    id: `oa-${crypto.randomUUID()}`,
+    at: new Date().toISOString(),
+    actorName: `Shoomla dəstək (${PLATFORM_ADMIN.name})`,
+    actorType: 'PLATFORM',
+    sourceModule: 'platform',
+    operation,
+    reason,
+    diff,
+  });
+  addPlatformAudit({
+    action: 'lic',
+    orgId: org.id,
+    orgName: org.name,
+    mode: null,
+    sourceModule: 'platform',
+    operation,
+    sourceEntityId: org.id,
+    reason,
+    diff,
+  });
 }
 
 function requirePlatformAdmin(request: Request) {
@@ -622,6 +669,8 @@ export const platformHandlers = [
       phone: trimmedPhone,
       region: trimmedRegion,
       licence: { plan: null, startsOn: null, expiresOn: null },
+      payments: [],
+      trialUntil: null,
       farmLimit: 1,
       lastLoginAt: null,
       unplantedAreaM2: 0,
@@ -805,12 +854,8 @@ export const platformHandlers = [
       owner: org.owner,
       phone: org.phone,
       region: org.region,
-      licence: {
-        plan: org.licence.plan,
-        startsOn: org.licence.startsOn,
-        expiresOn: org.licence.expiresOn,
-        daysLeft: daysUntil(org.licence.expiresOn),
-      },
+      licence: orgLicence(org),
+      trialUntil: org.trialUntil,
       activeFarmCount: orgActiveFarmCount(org),
       farmLimit: org.farmLimit,
       userCount: org.users.length,
@@ -939,6 +984,136 @@ export const platformHandlers = [
       expiresOn: org.licence.expiresOn,
       daysLeft: daysUntil(org.licence.expiresOn),
     });
+  }),
+
+  // BR-170 «List»: newest paidOn first, then newest createdAt; voided rows included.
+  http.get(`${base}/organizations/:orgId/payments`, ({ request, params }) => {
+    if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    const org = platformDb.orgs.find((o) => o.id === params.orgId);
+    if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
+    const rows = [...org.payments].sort(
+      (a, b) => b.paidOn.localeCompare(a.paidOn) || b.createdAt.localeCompare(a.createdAt),
+    );
+    return paged(rows, request);
+  }),
+
+  // BR-170 «Record a payment» (Q734 a): 422 per field, a repeated clientUuid returns the first row (BR-175).
+  http.post(`${base}/organizations/:orgId/payments`, async ({ request, params }) => {
+    if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    const org = platformDb.orgs.find((o) => o.id === params.orgId);
+    if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
+    const { clientUuid, amount, paidOn, paidUntil, reference } = (await request.json()) as Record<
+      string,
+      unknown
+    >;
+    if (typeof clientUuid !== 'string' || !clientUuid) {
+      return fieldError('clientUuid', 'clientUuid is required');
+    }
+    if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 1) {
+      return fieldError(
+        'amount',
+        'Amount must be a whole number of qəpik, at least 1',
+        'platform-payment-amount',
+      );
+    }
+    if (!isYmd(paidOn) || paidOn > todayYmd()) {
+      return fieldError(
+        'paidOn',
+        'The transfer date cannot be after today',
+        'platform-payment-paid-on',
+      );
+    }
+    if (!isYmd(paidUntil) || paidUntil < paidOn) {
+      return fieldError(
+        'paidUntil',
+        'Paid-until cannot be before the transfer date',
+        'platform-payment-paid-until',
+      );
+    }
+    const ref = typeof reference === 'string' ? reference.trim() || null : null;
+    if (ref !== null && ref.length > 100) {
+      return fieldError('reference', 'The reference is at most 100 characters');
+    }
+    const existing = platformDb.createdPaymentUuids.get(clientUuid);
+    if (existing) return ok(existing, 201);
+    const before = orgLicence(org).paidUntil;
+    const payment: MockPayment = {
+      id: `pay-${crypto.randomUUID().slice(0, 8)}`,
+      paidOn,
+      amount,
+      paidUntil,
+      reference: ref,
+      createdAt: new Date().toISOString(),
+      createdBy: { id: PLATFORM_ADMIN.id, name: PLATFORM_ADMIN.name },
+      voidedAt: null,
+      voidedBy: null,
+      voidReason: null,
+    };
+    org.payments.push(payment);
+    platformDb.createdPaymentUuids.set(clientUuid, payment);
+    journalLicence(org, 'organization_payment_recorded', null, [
+      { field: 'paidUntil', old: before, new: orgLicence(org).paidUntil },
+      { field: 'amount', old: null, new: amount },
+      { field: 'reference', old: null, new: ref },
+    ]);
+    return ok(payment, 201);
+  }),
+
+  // BR-170 «Void a payment» (Q735 a): the row stays, marked; a second void is 409.
+  http.post(
+    `${base}/organizations/:orgId/payments/:paymentId/void`,
+    async ({ request, params }) => {
+      if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+      const org = platformDb.orgs.find((o) => o.id === params.orgId);
+      const payment = org?.payments.find((p) => p.id === params.paymentId);
+      if (!org || !payment) return apiError(404, 'NOT_FOUND', 'Payment not found');
+      const reason = platformReason(((await request.json()) as { reason?: unknown }).reason);
+      if (reason === null) return reasonError();
+      if (payment.voidedAt !== null) {
+        return apiError(409, 'STALE_UPDATE', 'The payment is already voided', {
+          rule: 'platform-payment-voided',
+        });
+      }
+      const before = orgLicence(org).paidUntil;
+      payment.voidedAt = new Date().toISOString();
+      payment.voidedBy = { id: PLATFORM_ADMIN.id, name: PLATFORM_ADMIN.name };
+      payment.voidReason = reason;
+      journalLicence(org, 'organization_payment_voided', reason, [
+        { field: 'paidUntil', old: before, new: orgLicence(org).paidUntil },
+        { field: 'amount', old: null, new: payment.amount },
+        { field: 'reference', old: null, new: payment.reference },
+      ]);
+      return ok(payment);
+    },
+  ),
+
+  // BR-169: the farm limit on its own, reason required, R-51 below the active farms.
+  http.patch(`${base}/organizations/:orgId/farm-limit`, async ({ request, params }) => {
+    if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    const org = platformDb.orgs.find((o) => o.id === params.orgId);
+    if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
+    const body = (await request.json()) as { farmLimit?: unknown; reason?: unknown };
+    const reason = platformReason(body.reason);
+    if (reason === null) return reasonError();
+    const { farmLimit } = body;
+    if (typeof farmLimit !== 'number' || !Number.isInteger(farmLimit) || farmLimit < 1) {
+      return fieldError('farmLimit', 'The farm limit must be a whole number, at least 1');
+    }
+    const activeFarms = orgActiveFarmCount(org);
+    if (farmLimit < activeFarms) {
+      return apiError(422, 'VALIDATION', 'Farm limit cannot be below active farms', {
+        rule: 'R-51',
+        details: { activeFarms },
+      });
+    }
+    if (farmLimit !== org.farmLimit) {
+      const old = org.farmLimit;
+      org.farmLimit = farmLimit;
+      journalLicence(org, 'organization_farm_limit_changed', reason, [
+        { field: 'farmLimit', old, new: farmLimit },
+      ]);
+    }
+    return ok({ id: org.id, farmLimit: org.farmLimit });
   }),
 
   http.patch(`${base}/organizations/:orgId/status`, async ({ request, params }) => {
