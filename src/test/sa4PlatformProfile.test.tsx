@@ -48,8 +48,9 @@ describe('SA4 — Platform Customer Profile (/platform/customers/:orgId)', () =>
     await user.click(screen.getByRole('button', { name: /Qeyd əlavə et/i }));
     expect(await screen.findByText('Zəng edildi, müqavilə razılaşdırıldı')).toBeInTheDocument();
 
-    // Licence modal: R-51 refusal when farmLimit < activeFarms (2)
-    await user.click(screen.getByRole('button', { name: /^Lisenziya$/i }));
+    // Farm limit dialog (LIC2a3 A-21): R-51 refusal when farmLimit < activeFarms (2)
+    await user.click(screen.getByRole('tab', { name: 'Lisenziya' }));
+    await user.click(await screen.findByRole('button', { name: 'Limiti dəyiş' }));
     const licDialog = await screen.findByRole('dialog');
     const limitInput = within(licDialog).getByLabelText(/Bağ limiti/i);
     await user.clear(limitInput);

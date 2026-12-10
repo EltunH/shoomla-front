@@ -18,10 +18,8 @@ import {
   platformSessionStateSchema,
   platformStartSessionResponseSchema,
   platformStatisticsSchema,
-  platformUpdateLicenceResponseSchema,
   platformUpdateOrgResponseSchema,
   platformUpdateStatusResponseSchema,
-  type LicencePlan,
   type OrgStatus,
   type PlatformSessionMode,
 } from '../schemas';
@@ -182,22 +180,6 @@ export const platformApi = {
       method: 'PATCH',
       body,
     }),
-
-  updateLicence: (
-    orgId: string,
-    body: {
-      plan: LicencePlan;
-      farmLimit: number;
-      startsOn: string;
-      expiresOn: string;
-      reason: string;
-    },
-  ) =>
-    platformRequest(
-      `/platform/organizations/${orgId}/licence`,
-      platformUpdateLicenceResponseSchema,
-      { method: 'PUT', body },
-    ),
 
   payments: (orgId: string, query: { page: number; limit: number }, signal?: AbortSignal) =>
     platformPage(`/platform/organizations/${orgId}/payments`, platformPaymentSchema, {

@@ -39,7 +39,6 @@ import {
   formatPlatformAlertSub,
   formatPlatformAuditDetailWithReason,
   formatPlatformPerKg,
-  licencePlanLabel,
   orgStatusLabel,
   orgStatusTone,
   sessionModeLabel,
@@ -48,8 +47,9 @@ import type { PlatformAlert } from '../schemas';
 import {
   EditOrganizationDialog,
   EnterSessionDialog,
-  LicenceDialog,
+  FarmLimitDialog,
   OrgStatusDialog,
+  RecordPaymentDialog,
 } from './ProfileModals';
 import { LicenceTab } from './LicenceTab';
 
@@ -83,7 +83,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   const queryClient = useQueryClient();
 
   const [tab, setTab] = useState<ProfileTab>('summary');
-  const [modal, setModal] = useState<'enter' | 'licence' | 'status' | 'edit' | null>(null);
+  const [modal, setModal] = useState<'enter' | 'payment' | 'limit' | 'status' | 'edit' | null>(
+    null,
+  );
   const [noteText, setNoteText] = useState('');
   const [noteClientUuid, setNoteClientUuid] = useState(() => crypto.randomUUID());
   const [refreshedInvite, setRefreshedInvite] = useState<{ userId: string; link: string } | null>(
@@ -230,9 +232,17 @@ function CustomerProfile({ orgId }: { orgId: string }) {
               {[org.owner.name, org.region ?? '—', org.owner.email, org.phone ?? '—'].join(' · ')}
             </p>
             <p className="text-xs text-muted tnum">
+              {/* A-23 (Q733, Q748 a): since the customer was made, then the trial end or the paid-until. */}
               {t('platform.profile.metaLine', {
-                since: org.licence.startsOn ? formatDate(org.licence.startsOn) : '—',
-                plan: licencePlanLabel(org.licence.plan, t),
+                since: formatDate(org.createdAt),
+                licence:
+                  org.status === 'TRIAL' && org.trialUntil
+                    ? t('platform.profile.metaTrial', { date: formatDate(org.trialUntil) })
+                    : org.licence.paidUntil
+                      ? t('platform.profile.licence.paidUntilShort', {
+                          date: formatDate(org.licence.paidUntil),
+                        })
+                      : t('platform.profile.metaNoPayment'),
               })}
             </p>
           </div>
@@ -262,7 +272,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
               variant="secondary"
               size="sm"
               className="min-h-11"
-              onClick={() => setModal('licence')}
+              onClick={() => setModal('payment')}
             >
               <CreditCard aria-hidden className="size-3.5" />
               {t('platform.profile.actions.licence')}
@@ -616,7 +626,11 @@ function CustomerProfile({ orgId }: { orgId: string }) {
       {tab === 'licence' && (
         <div className="space-y-4">
           {/* «Limiti dəyiş» opens the combined dialog until LIC2a3 splits it (A-21). */}
-          <LicenceTab org={org} onChangeLimit={() => setModal('licence')} />
+          <LicenceTab
+            org={org}
+            onRecordPayment={() => setModal('payment')}
+            onChangeLimit={() => setModal('limit')}
+          />
 
           <Card className="p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">
@@ -741,7 +755,8 @@ function CustomerProfile({ orgId }: { orgId: string }) {
       )}
 
       {modal === 'enter' && <EnterSessionDialog org={org} open onClose={() => setModal(null)} />}
-      {modal === 'licence' && <LicenceDialog org={org} open onClose={() => setModal(null)} />}
+      {modal === 'payment' && <RecordPaymentDialog org={org} open onClose={() => setModal(null)} />}
+      {modal === 'limit' && <FarmLimitDialog org={org} open onClose={() => setModal(null)} />}
       {modal === 'status' && <OrgStatusDialog org={org} open onClose={() => setModal(null)} />}
       {modal === 'edit' && <EditOrganizationDialog org={org} open onClose={() => setModal(null)} />}
     </div>

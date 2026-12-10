@@ -23,7 +23,7 @@ import { platformApi, platformKeys } from '../api/platformApi';
 import { licencePlanLabel, orgStatusLabel, orgStatusTone } from '../lib/platformFormat';
 import type { PlatformOrgSummary } from '../schemas';
 import { PlatformPager } from './PlatformPager';
-import { LicenceDialog } from './ProfileModals';
+import { FarmLimitDialog } from './ProfileModals';
 
 export function PlatformLicencesView() {
   const { t } = useTranslation();
@@ -181,7 +181,8 @@ export function PlatformLicencesView() {
         />
       </Card>
 
-      {editing && <LicenceDialog org={editing} open onClose={() => setEditing(null)} />}
+      {/* LIC2a3: the combined plan dialog is gone (Q733); «Dəyiş» opens the farm limit until LIC2b B-16 (Q746 a). */}
+      {editing && <FarmLimitDialog org={editing} open onClose={() => setEditing(null)} />}
     </div>
   );
 }

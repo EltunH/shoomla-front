@@ -71,7 +71,8 @@ describe('AGV3-SA B1 — head (SA-9, SI-B1, SI-B2, SI-B3, SI-B4)', () => {
     }
     for (const tab of screen.getAllByRole('tab')) expect(tab).toHaveClass('min-h-11');
     expect(screen.getByText(/ · nigar@goycaynar\.az · —$/)).toBeInTheDocument();
-    expect(screen.getByText(/^Müştəri \d{2}\.\d{2}\.\d{4}-dən · tarif /)).toBeInTheDocument();
+    // LIC2a3 A-23: no plan word any more (Q733).
+    expect(screen.getByText(/^Müştəri \d{2}\.\d{2}\.\d{4}-dən · /)).not.toHaveTextContent('tarif');
   });
 });
 
@@ -185,7 +186,9 @@ describe('AGV3-SA B1 — tabs (SI-B8, SI-B9, SI-B10, SA-5, SA-19, SA-4, SA-6, SA
 
   test('Lisenziya: «Qalan», labels and the change detail of a licence row (SA-6, SA-2)', async () => {
     const ctx = await openProfile('org-1');
-    await ctx.user.click(screen.getByRole('button', { name: /^Lisenziya$/ }));
+    // LIC2a3: the limit has its own dialog in the tab (A-21).
+    await ctx.user.click(screen.getByRole('tab', { name: 'Lisenziya' }));
+    await ctx.user.click(await screen.findByRole('button', { name: 'Limiti dəyiş' }));
     const dialog = await screen.findByRole('dialog');
     const limit = within(dialog).getByLabelText(/Bağ limiti/i);
     await ctx.user.clear(limit);

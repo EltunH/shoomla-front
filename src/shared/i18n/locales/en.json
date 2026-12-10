@@ -6933,7 +6933,9 @@
     },
     "profile": {
       "backToList": "Customers",
-      "metaLine": "Customer since {{since}} · plan {{plan}}",
+      "metaLine": "Customer since {{since}} · {{licence}}",
+      "metaTrial": "trial: until {{date}}",
+      "metaNoPayment": "no payment recorded",
       "kpi": {
         "area": "Area",
         "areaSub": "{{count}} farms",
@@ -7032,18 +7034,11 @@
         "failed": "Could not start session"
       },
       "licence": {
-        "modalTitle": "Licence & plan · {{name}}",
         "plan": "Plan",
-        "planPlaceholder": "Choose a plan",
-        "planRequired": "Choose a plan.",
         "farmLimit": "Farm limit",
-        "activeFarmsHint": "Currently {{count}} active farms",
-        "startsOn": "Start date",
+        "activeFarmsHint": "active farms: {{count}}",
         "expiresOn": "Expiry date",
         "limitInvalid": "The farm limit must be a whole number from 1 to 99.",
-        "startRequired": "Choose the start date.",
-        "expiryRequired": "Choose the expiry date.",
-        "datesInvalid": "Expiry date cannot be before start date",
         "reasonPlaceholder": "E.g.: payment for 2 more farms received",
         "r51Error": "R-51: the limit cannot be below the active farm count ({{count}}). The customer must close a farm first.",
         "saved": "Licence updated",
@@ -7069,6 +7064,20 @@
         "voided": "Payment voided",
         "voidFailed": "Could not void the payment",
         "alreadyVoided": "This payment is already voided."
+      },
+      "payment": {
+        "paidOn": "Transfer date",
+        "amount": "Amount, ₼",
+        "reference": "Receipt / payment order No. (optional)",
+        "amountBad": "The amount must be greater than 0.",
+        "amountInvalid": "The amount is not valid.",
+        "paidOnFuture": "The transfer date cannot be after today.",
+        "paidOnRequired": "Choose the transfer date.",
+        "paidUntilBefore": "Paid-until cannot be before the transfer date.",
+        "paidUntilRequired": "Choose the paid-until date.",
+        "referenceMax": "The reference can be at most 100 characters.",
+        "recorded": "Payment recorded",
+        "failed": "Could not record the payment"
       },
       "statusModal": {
         "title": {

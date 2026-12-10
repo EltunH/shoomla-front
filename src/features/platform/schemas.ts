@@ -350,15 +350,6 @@ export const platformUpdateOrgResponseSchema = z.object({
   region: z.string().nullable(),
 });
 
-export const platformUpdateLicenceResponseSchema = z.object({
-  id: z.string(),
-  plan: licencePlanSchema.nullable(),
-  farmLimit: z.number().int(),
-  startsOn: z.string().nullable(),
-  expiresOn: z.string().nullable(),
-  daysLeft: z.number().int().nullable(),
-});
-
 export const platformUpdateStatusResponseSchema = z.object({
   id: z.string(),
   status: orgStatusSchema,

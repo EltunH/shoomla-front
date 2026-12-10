@@ -41,8 +41,7 @@ export function LicenceTab({
   onChangeLimit,
 }: {
   org: PlatformOrgDetail;
-  /** LIC2a3 brings the record dialog; until then the button stays disabled. */
-  onRecordPayment?: () => void;
+  onRecordPayment: () => void;
   onChangeLimit: () => void;
 }) {
   const { t } = useTranslation();
@@ -93,12 +92,7 @@ export function LicenceTab({
           <h2 className="me-auto text-sm font-semibold text-ink">
             {t('platform.profile.licence.paymentsTitle')}
           </h2>
-          <Button
-            size="lg"
-            className="min-h-11"
-            disabled={!onRecordPayment}
-            onClick={onRecordPayment}
-          >
+          <Button size="lg" className="min-h-11" onClick={onRecordPayment}>
             {t('platform.profile.licence.recordPayment')}
           </Button>
           <Button size="lg" variant="secondary" className="min-h-11" onClick={onChangeLimit}>

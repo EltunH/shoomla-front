@@ -6933,7 +6933,9 @@
     },
     "profile": {
       "backToList": "Müştərilər",
-      "metaLine": "Müştəri {{since}}-dən · tarif {{plan}}",
+      "metaLine": "Müştəri {{since}}-dən · {{licence}}",
+      "metaTrial": "sınaq: {{date}}-dək",
+      "metaNoPayment": "ödəniş qeydi yoxdur",
       "kpi": {
         "area": "Sahə",
         "areaSub": "{{count}} bağ",
@@ -7032,18 +7034,11 @@
         "failed": "Sessiyanı başlatmaq mümkün olmadı"
       },
       "licence": {
-        "modalTitle": "Lisenziya və tarif · {{name}}",
         "plan": "Tarif",
-        "planPlaceholder": "Tarifi seçin",
-        "planRequired": "Tarifi seçin.",
         "farmLimit": "Bağ limiti",
-        "activeFarmsHint": "Hazırda {{count}} aktiv bağ var",
-        "startsOn": "Başlama tarixi",
+        "activeFarmsHint": "aktiv bağ: {{count}}",
         "expiresOn": "Bitmə tarixi",
         "limitInvalid": "Bağ limiti 1 ilə 99 arasında tam ədəd olmalıdır.",
-        "startRequired": "Başlama tarixini seçin.",
-        "expiryRequired": "Bitmə tarixini seçin.",
-        "datesInvalid": "Bitmə tarixi başlama tarixindən əvvəl ola bilməz",
         "reasonPlaceholder": "Məsələn: 2 bağ əlavə ödənişi alındı",
         "r51Error": "R-51: limit aktiv bağ sayından ({{count}}) az ola bilməz. Əvvəl müştəri bağı bağlamalıdır.",
         "saved": "Lisenziya yeniləndi",
@@ -7069,6 +7064,20 @@
         "voided": "Ödəniş ləğv edildi",
         "voidFailed": "Ödənişi ləğv etmək mümkün olmadı",
         "alreadyVoided": "Bu ödəniş artıq ləğv edilib."
+      },
+      "payment": {
+        "paidOn": "Köçürmə tarixi",
+        "amount": "Məbləğ, ₼",
+        "reference": "Qəbz / ödəniş tapşırığı № (istəyə bağlı)",
+        "amountBad": "Məbləğ 0-dan böyük olmalıdır.",
+        "amountInvalid": "Məbləğ düzgün deyil.",
+        "paidOnFuture": "Köçürmə tarixi bu gündən sonra ola bilməz.",
+        "paidOnRequired": "Köçürmə tarixini seçin.",
+        "paidUntilBefore": "Ödənilib tarixi köçürmə tarixindən əvvəl ola bilməz.",
+        "paidUntilRequired": "Ödənilib tarixini seçin.",
+        "referenceMax": "Qeyd ən çox 100 simvol ola bilər.",
+        "recorded": "Ödəniş qeyd olundu",
+        "failed": "Ödənişi qeyd etmək mümkün olmadı"
       },
       "statusModal": {
         "title": {

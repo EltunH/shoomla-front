@@ -6,7 +6,8 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
 import { invalidateLicenceReads, platformApi, platformKeys } from '../api/platformApi';
-import type { LicencePlan, OrgStatus, PlatformOrgDetail, PlatformSessionMode } from '../schemas';
+import { addMonthIso, isMoney, todayIso, toQepik } from '../lib/paymentForm';
+import type { OrgStatus, PlatformOrgDetail, PlatformSessionMode } from '../schemas';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
 
 /** The prototype's 44 px footer buttons on every width (P:502, P:1056; SI-B2). */
@@ -44,8 +45,8 @@ function Footer({
 
 /**
  * The prototype's modal frame (P:439-441, P:500) for the entry, status and edit dialogs: 540 px card, 16 px title
- * with the customer as a 12.5 px sub line, buttons at the end (gate SA-B G-2, G-11). The licence dialog keeps its
- * own until Phase LIC rebuilds it (Q733).
+ * with the customer as a 12.5 px sub line, buttons at the end (gate SA-B G-2, G-11); also the payment and farm limit
+ * dialogs (LIC2a A-13, A-21).
  */
 const PROTO_FRAME = {
   width: 'lock',
@@ -215,18 +216,24 @@ export function EnterSessionDialog({
   );
 }
 
-export function LicenceDialog({
+/** BR-170 422 `details.field` -> the same words as the form's own check (a21). */
+const PAYMENT_FIELD_ERRORS = {
+  amount: 'platform.profile.payment.amountBad',
+  paidOn: 'platform.profile.payment.paidOnFuture',
+  paidUntil: 'platform.profile.payment.paidUntilBefore',
+  reference: 'platform.profile.payment.referenceMax',
+} as const;
+
+const isPaymentField = (field: unknown): field is keyof typeof PAYMENT_FIELD_ERRORS =>
+  typeof field === 'string' && field in PAYMENT_FIELD_ERRORS;
+
+/** LIC2a A-13 .. A-18 (Q734 a, BR-170): one bank transfer; the backend derives paid-until from the records. */
+export function RecordPaymentDialog({
   org,
   open,
   onClose,
 }: {
-  org: {
-    id: string;
-    name: string;
-    farmLimit: number;
-    activeFarmCount: number;
-    licence: { plan: LicencePlan | null; startsOn: string | null; expiresOn: string | null };
-  };
+  org: PlatformOrgDetail;
   open: boolean;
   onClose: () => void;
 }) {
@@ -234,69 +241,187 @@ export function LicenceDialog({
   const queryClient = useQueryClient();
   const submit = useInFlight();
 
-  // A customer without a licence opens with empty plan and dates, all required (owner Q731 a; SA-18).
-  const [plan, setPlan] = useState<LicencePlan | ''>(org.licence.plan ?? '');
-  const [farmLimit, setFarmLimit] = useState(String(org.farmLimit));
-  const [startsOn, setStartsOn] = useState(org.licence.startsOn ?? '');
-  const [expiresOn, setExpiresOn] = useState(org.licence.expiresOn ?? '');
-  const [reason, setReason] = useState('');
+  // One clientUuid per open form: a retry after a failure sends the same one, a new form a new one (A-18, a20, a22).
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  const [initial] = useState(() => ({
+    paidOn: todayIso(),
+    paidUntil: addMonthIso(org.licence.paidUntil ?? todayIso()),
+  }));
+  const [paidOn, setPaidOn] = useState(initial.paidOn);
+  const [amount, setAmount] = useState('');
+  const [paidUntil, setPaidUntil] = useState(initial.paidUntil);
+  const [reference, setReference] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const dirty =
-    plan !== (org.licence.plan ?? '') ||
-    farmLimit !== String(org.farmLimit) ||
-    startsOn !== (org.licence.startsOn ?? '') ||
-    expiresOn !== (org.licence.expiresOn ?? '') ||
-    reason.trim() !== '';
+    paidOn !== initial.paidOn ||
+    amount !== '' ||
+    paidUntil !== initial.paidUntil ||
+    reference !== '';
+
+  function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const ref = reference.trim();
+    const problem = !paidOn
+      ? 'platform.profile.payment.paidOnRequired'
+      : paidOn > todayIso()
+        ? 'platform.profile.payment.paidOnFuture'
+        : amount.trim() === ''
+          ? 'platform.profile.payment.amountBad'
+          : !isMoney(amount)
+            ? 'platform.profile.payment.amountInvalid'
+            : toQepik(amount) < 1
+              ? 'platform.profile.payment.amountBad'
+              : !paidUntil
+                ? 'platform.profile.payment.paidUntilRequired'
+                : paidUntil < paidOn
+                  ? 'platform.profile.payment.paidUntilBefore'
+                  : ref.length > 100
+                    ? 'platform.profile.payment.referenceMax'
+                    : null;
+    if (problem !== null) {
+      setError(t(problem));
+      return;
+    }
+    submit.run(async () => {
+      try {
+        await platformApi.recordPayment(org.id, {
+          clientUuid,
+          paidOn,
+          amount: toQepik(amount),
+          paidUntil,
+          reference: ref || null,
+        });
+        await invalidateLicenceReads(queryClient, org.id);
+        toast.success(t('platform.profile.payment.recorded'));
+        onClose();
+      } catch (err) {
+        const field = isApiError(err)
+          ? (err.details as { field?: unknown } | undefined)?.field
+          : undefined;
+        setError(
+          t(
+            isPaymentField(field) ? PAYMENT_FIELD_ERRORS[field] : 'platform.profile.payment.failed',
+          ),
+        );
+      }
+    });
+  }
+
+  const edit = (set: (value: string) => void) => (e: { target: { value: string } }) => {
+    set(e.target.value);
+    setError(null);
+  };
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      title={t('platform.profile.licence.recordPayment')}
+      description={org.name}
+      {...PROTO_FRAME}
+      dirty={dirty}
+      busy={submit.pending}
+      footer={
+        <Footer
+          formId="platform-payment-form"
+          okText={t('platform.common.save')}
+          pending={submit.pending}
+        />
+      }
+    >
+      <form id="platform-payment-form" onSubmit={onSubmit} className="space-y-3" noValidate>
+        <Field label={t('platform.profile.payment.paidOn')} required>
+          {(props) => (
+            <Input
+              {...props}
+              type="date"
+              max={todayIso()}
+              className="min-h-11"
+              value={paidOn}
+              onChange={edit(setPaidOn)}
+            />
+          )}
+        </Field>
+        <Field label={t('platform.profile.payment.amount')} required>
+          {(props) => (
+            <Input
+              {...props}
+              inputMode="decimal"
+              className="min-h-11"
+              value={amount}
+              onChange={edit(setAmount)}
+            />
+          )}
+        </Field>
+        <Field label={t('platform.profile.licence.paidUntil')} required>
+          {(props) => (
+            <Input
+              {...props}
+              type="date"
+              className="min-h-11"
+              value={paidUntil}
+              onChange={edit(setPaidUntil)}
+            />
+          )}
+        </Field>
+        <Field label={t('platform.profile.payment.reference')}>
+          {(props) => (
+            <Input
+              {...props}
+              className="min-h-11"
+              value={reference}
+              onChange={edit(setReference)}
+            />
+          )}
+        </Field>
+        <ErrorBox error={error} />
+      </form>
+    </Modal>
+  );
+}
+
+/** LIC2a A-21 / A-22 (BR-169): the farm limit on its own, the prototype's limit / reason / R-51 order (P:783-789). */
+export function FarmLimitDialog({
+  org,
+  open,
+  onClose,
+}: {
+  org: Pick<PlatformOrgDetail, 'id' | 'name' | 'farmLimit' | 'activeFarmCount'>;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const submit = useInFlight();
+
+  const [farmLimit, setFarmLimit] = useState(String(org.farmLimit));
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const dirty = farmLimit !== String(org.farmLimit) || reason.trim() !== '';
 
   function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (!plan) {
-      setError(t('platform.profile.licence.planRequired'));
-      return;
-    }
     // The prototype's stepper stays within 1 .. 99 (P:1069): a typed decimal or 100 is refused (SI-B14).
     const limitNum = Number(farmLimit.trim());
     if (!/^\d+$/.test(farmLimit.trim()) || limitNum < 1 || limitNum > 99) {
       setError(t('platform.profile.licence.limitInvalid'));
       return;
     }
-    if (!startsOn) {
-      setError(t('platform.profile.licence.startRequired'));
-      return;
-    }
-    if (!expiresOn) {
-      setError(t('platform.profile.licence.expiryRequired'));
-      return;
-    }
-    if (expiresOn < startsOn) {
-      setError(t('platform.profile.licence.datesInvalid'));
-      return;
-    }
     if (reason.trim().length < 5) {
       setError(t('platform.profile.reasonMin'));
       return;
     }
-    if (
-      plan === org.licence.plan &&
-      limitNum === org.farmLimit &&
-      startsOn === org.licence.startsOn &&
-      expiresOn === org.licence.expiresOn
-    ) {
+    if (limitNum === org.farmLimit) {
       setError(t('platform.profile.nothingChanged'));
       return;
     }
 
     submit.run(async () => {
       try {
-        await platformApi.updateLicence(org.id, {
-          plan,
-          farmLimit: limitNum,
-          startsOn,
-          expiresOn,
-          reason: reason.trim(),
-        });
+        await platformApi.updateFarmLimit(org.id, { farmLimit: limitNum, reason: reason.trim() });
         await invalidateLicenceReads(queryClient, org.id);
         toast.success(t('platform.profile.licence.saved'));
         onClose();
@@ -306,8 +431,8 @@ export function LicenceDialog({
             (err.details as { activeFarms?: number } | undefined)?.activeFarms ??
             org.activeFarmCount;
           setError(t('platform.profile.licence.r51Error', { count: active }));
-        } else if (isApiError(err) && err.rule === 'platform-licence-dates') {
-          setError(t('platform.profile.licence.datesInvalid'));
+        } else if (isApiError(err) && err.rule === 'platform-reason') {
+          setError(t('platform.profile.reasonMin'));
         } else {
           setError(t('platform.profile.licence.failed'));
         }
@@ -319,107 +444,55 @@ export function LicenceDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={t('platform.profile.licence.modalTitle', { name: org.name })}
-      width="medium"
+      title={t('platform.profile.licence.farmLimit')}
+      description={org.name}
+      {...PROTO_FRAME}
       dirty={dirty}
       busy={submit.pending}
       footer={
         <Footer
-          formId="platform-licence-form"
+          formId="platform-farm-limit-form"
           okText={t('platform.common.save')}
           pending={submit.pending}
         />
       }
     >
-      <form id="platform-licence-form" onSubmit={onSubmit} className="space-y-3" noValidate>
-        <ErrorBox error={error} />
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label={t('platform.profile.licence.plan')}>
-            {(props) => (
-              <Select
-                {...props}
-                value={plan}
-                onChange={(e) => {
-                  setPlan(e.target.value as LicencePlan);
-                  setError(null);
-                }}
-              >
-                {org.licence.plan === null && (
-                  <option value="">{t('platform.profile.licence.planPlaceholder')}</option>
-                )}
-                <option value="START">{t('platform.plan.START')}</option>
-                <option value="STANDARD">{t('platform.plan.STANDARD')}</option>
-                <option value="PRO">{t('platform.plan.PRO')}</option>
-              </Select>
-            )}
-          </Field>
-
-          <Field
-            label={t('platform.profile.licence.farmLimit')}
-            hint={t('platform.profile.licence.activeFarmsHint', { count: org.activeFarmCount })}
-          >
-            {(props) => (
-              <Input
-                {...props}
-                type="number"
-                min={1}
-                max={99}
-                step={1}
-                value={farmLimit}
-                onChange={(e) => {
-                  setFarmLimit(e.target.value);
-                  setError(null);
-                }}
-              />
-            )}
-          </Field>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label={t('platform.profile.licence.startsOn')}>
-            {(props) => (
-              <Input
-                {...props}
-                type="date"
-                value={startsOn}
-                onChange={(e) => {
-                  setStartsOn(e.target.value);
-                  setError(null);
-                }}
-              />
-            )}
-          </Field>
-
-          <Field label={t('platform.profile.licence.expiresOn')}>
-            {(props) => (
-              <Input
-                {...props}
-                type="date"
-                value={expiresOn}
-                onChange={(e) => {
-                  setExpiresOn(e.target.value);
-                  setError(null);
-                }}
-              />
-            )}
-          </Field>
-        </div>
-
+      <form id="platform-farm-limit-form" onSubmit={onSubmit} className="space-y-3" noValidate>
+        <Field
+          label={t('platform.profile.licence.farmLimit')}
+          hint={t('platform.profile.licence.activeFarmsHint', { count: org.activeFarmCount })}
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="number"
+              min={1}
+              max={99}
+              step={1}
+              className="min-h-11"
+              value={farmLimit}
+              onChange={(e) => {
+                setFarmLimit(e.target.value);
+                setError(null);
+              }}
+            />
+          )}
+        </Field>
         <Field label={t('platform.profile.reason')} required>
           {(props) => (
-            <Textarea
+            <Input
               {...props}
+              className="min-h-11"
               value={reason}
               onChange={(e) => {
                 setReason(e.target.value);
                 setError(null);
               }}
               placeholder={t('platform.profile.licence.reasonPlaceholder')}
-              rows={2}
             />
           )}
         </Field>
+        <ErrorBox error={error} />
       </form>
     </Modal>
   );

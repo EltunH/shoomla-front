@@ -3,7 +3,6 @@ import i18n from 'i18next';
 import { operationBadge } from '@/features/audit';
 import { OPERATION_KEYS } from '@/features/audit/labels';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
-import { platformDb } from '@/mocks/platform';
 import { keepsOnEveryClose } from './closeAttempts';
 import { renderApp } from './renderApp';
 import { holdRequests, recordRequests } from './requests';
@@ -38,7 +37,8 @@ const okButton = (dialog: HTMLElement, name: string | RegExp) =>
 describe('AGV3-SA B2 — dirty / busy (SA-28)', () => {
   test.each([
     ['Profilə daxil ol', /^Səbəb/, 'Müştəri zəng etdi'],
-    [/^Lisenziya$/, /Səbəb/, 'Əlavə bağ'],
+    // LIC2a3: «Lisenziya» opens the record payment dialog (Q746 a).
+    [/^Lisenziya$/, /Məbləğ/, '250'],
     ['Dondur', /Səbəb/, 'Ödəniş yoxdur'],
     ['Redaktə et', /Rayon/, 'Quba'],
   ])('%s: typed input asks before Escape and «Ləğv et» close it', async (button, field, text) => {
@@ -67,13 +67,10 @@ describe('AGV3-SA B2 — dirty / busy (SA-28)', () => {
   });
 
   test('nothing closes the licence dialog while its request runs', async () => {
-    const release = holdRequests('put', '/v1/platform/organizations/org-1/licence');
+    const release = holdRequests('post', '/v1/platform/organizations/org-1/payments');
     const ctx = await openProfile('org-1');
     const dialog = await openDialog(ctx, /^Lisenziya$/);
-    const limit = within(dialog).getByLabelText(/Bağ limiti/);
-    await ctx.user.clear(limit);
-    await ctx.user.type(limit, '6');
-    await ctx.user.type(within(dialog).getByLabelText(/Səbəb/), 'Əlavə bağ istəyir');
+    await ctx.user.type(within(dialog).getByLabelText(/Məbləğ/), '250');
     const save = okButton(dialog, 'Yadda saxla');
     fireEvent.click(save);
     await waitFor(() => expect(save).toHaveAttribute('aria-busy', 'true'));
@@ -165,11 +162,18 @@ describe('AGV3-SA B2 — entry (SA-13, SI-B11, SI-B12, SI-B13, SI-B2)', () => {
   });
 });
 
-describe('AGV3-SA B2 — licence (SA-16, SA-18, SI-B11, SI-B12, SI-B14, SI-B15)', () => {
+// LIC2a3: the limit part of the old licence dialog is the farm limit dialog (A-21, BR-169); the plan and date tests
+// (SI-B15, SA-18) went with the plan model (Q733, A-24 / A-25).
+describe('AGV3-SA B2 — farm limit (SA-16, SI-B11, SI-B12, SI-B14)', () => {
+  async function openLimitDialog(ctx: Ctx) {
+    await ctx.user.click(screen.getByRole('tab', { name: 'Lisenziya' }));
+    return openDialog(ctx, 'Limiti dəyiş');
+  }
+
   test('nothing changed: «Heç nə dəyişməyib.», stays open, no request (SA-16)', async () => {
-    const puts = recordRequests('PUT', '/licence');
+    const patches = recordRequests('PATCH', '/farm-limit');
     const ctx = await openProfile('org-1');
-    const dialog = await openDialog(ctx, /^Lisenziya$/);
+    const dialog = await openLimitDialog(ctx);
     const reason = within(dialog).getByPlaceholderText('Məsələn: 2 bağ əlavə ödənişi alındı');
     await ctx.user.click(okButton(dialog, 'Yadda saxla'));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
@@ -181,62 +185,24 @@ describe('AGV3-SA B2 — licence (SA-16, SA-18, SI-B11, SI-B12, SI-B14, SI-B15)'
     await ctx.user.click(okButton(dialog, 'Yadda saxla'));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Heç nə dəyişməyib.');
     expect(screen.getByRole('dialog')).toBe(dialog);
-    expect(puts).toHaveLength(0);
+    expect(patches).toHaveLength(0);
   });
 
   test.each(['100', '2.5', '0'])(
     'limit %s is refused before any request (SI-B14)',
     async (value) => {
-      const puts = recordRequests('PUT', '/licence');
+      const patches = recordRequests('PATCH', '/farm-limit');
       const ctx = await openProfile('org-1');
-      const dialog = await openDialog(ctx, /^Lisenziya$/);
+      const dialog = await openLimitDialog(ctx);
       fireEvent.change(within(dialog).getByLabelText(/Bağ limiti/), { target: { value } });
       await ctx.user.type(within(dialog).getByLabelText(/Səbəb/), 'Əlavə bağ istəyir');
       await ctx.user.click(okButton(dialog, 'Yadda saxla'));
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
         'Bağ limiti 1 ilə 99 arasında tam ədəd olmalıdır.',
       );
-      expect(puts).toHaveLength(0);
+      expect(patches).toHaveLength(0);
     },
   );
-
-  test('empty expiry: «Bitmə tarixini seçin.» (SI-B15)', async () => {
-    const ctx = await openProfile('org-1');
-    const dialog = await openDialog(ctx, /^Lisenziya$/);
-    fireEvent.change(within(dialog).getByLabelText(/Bitmə tarixi/), { target: { value: '' } });
-    await ctx.user.type(within(dialog).getByLabelText(/Səbəb/), 'Əlavə bağ istəyir');
-    await ctx.user.click(okButton(dialog, 'Yadda saxla'));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Bitmə tarixini seçin.');
-  });
-
-  test('a customer without a licence gets empty plan and dates, all required (SA-18, Q731 a)', async () => {
-    const org = platformDb.orgs.find((o) => o.id === 'org-2')!;
-    org.licence = { plan: null, startsOn: null, expiresOn: null };
-    const ctx = await openProfile('org-2');
-    const dialog = await openDialog(ctx, /^Lisenziya$/);
-    const plan = within(dialog).getByLabelText(/Tarif/);
-    expect(plan).toHaveValue('');
-    expect(within(dialog).getByLabelText(/Başlama tarixi/)).toHaveValue('');
-    expect(within(dialog).getByLabelText(/Bitmə tarixi/)).toHaveValue('');
-    await ctx.user.type(within(dialog).getByLabelText(/Səbəb/), 'İlk lisenziya');
-    await ctx.user.click(okButton(dialog, 'Yadda saxla'));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Tarifi seçin.');
-    await ctx.user.selectOptions(plan, 'START');
-    expect(within(dialog).queryByRole('alert')).toBeNull();
-    await ctx.user.click(okButton(dialog, 'Yadda saxla'));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Başlama tarixini seçin.');
-    fireEvent.change(within(dialog).getByLabelText(/Başlama tarixi/), {
-      target: { value: '2026-12-01' },
-    });
-    await ctx.user.click(okButton(dialog, 'Yadda saxla'));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Bitmə tarixini seçin.');
-    fireEvent.change(within(dialog).getByLabelText(/Bitmə tarixi/), {
-      target: { value: '2027-12-01' },
-    });
-    await ctx.user.click(okButton(dialog, 'Yadda saxla'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(org.licence).toEqual({ plan: 'START', startsOn: '2026-12-01', expiresOn: '2027-12-01' });
-  });
 });
 
 describe('AGV3-SA B2 — status (SA-12, SI-B11, SI-B13, SI-B16)', () => {
