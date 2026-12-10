@@ -266,6 +266,10 @@ the builder may need to re-export or copy them (two copies allowed before extrac
 
 ## Old rows to update (stale once LIC2 is built)
 
+Applied (2026-12-10): every row below. LIC2b rows (sa-licences.md, sa-overview.md OV-9, sa-customers.md) by LIC2b; the
+rest (sa-profile.md PR-6 .. PR-60, G-7; sa-profile-modals.md MS-1 .. MS-5c, LI-1 .. LI-19, ST-3, ST-8, G-2, G-3;
+sa-overview.md OV-13, OV-14; sa-audit.md AU-20) by the old-rows pass. PR-60, LI-15 and AU-20 point to C-12, still open.
+
 | row                                                                                                            | file                                         | new status once LIC2 is built                                       |
 | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------- |
 | LI-1 title «Lisenziya & tarif»                                                                                 | `docs/inventory/drafts/sa-licences.md`       | built with the Q748 title (B-1)                                     |
