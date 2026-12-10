@@ -92,3 +92,96 @@ Counts: bug 1, risk 0, nit 4, q 0.
 - The real backend: no BR-185 route (inventory says the dialog shows the error state; B24 shows that state with a
   made-up 500, not against `--mode backend`).
 - Full vitest not run (brief: the orchestrator runs it).
+
+## Round 2
+
+Date: 2026-12-10
+Wall time: 19:06 - 19:18 (about 12 min)
+Checked: the round 1 findings G-1 .. G-6 against `scripts/parity/gates/upr/R2-FIXES.md` (commits `d0793a55`,
+`5c6c610c`, diff read), the controls that read the changed data or helper, the round 1 holds, i18n / RTL, the
+inventory's `file:line` refs. App: mock on :5173, widths 1280 x 900 and 390 x 844. A fresh page per run (the mock lives
+in the page).
+Result: fail
+
+### What I ran
+
+Scripts `scripts/parity/gates/upr/r2/` (outputs in `out/`, uncommitted; they reuse `r1/lib.mjs`).
+
+- `npx vitest run src/test/upr2R1Fixes.test.tsx`: 6 / 6 passed. `npm run i18n:check`: `en: ok (5837 keys, parity with
+az)`. `node scripts/check-rtl.mjs`: `rtl: ok` (`out/static.txt`).
+- `a-fixes.mjs 1280 900` / `390 844`: G-5 held save and held reset (2 s), G-1 list cells and detail after a save, a
+  reset and a scope cut, G-3 (Səbuhi: Aqronom, own row on f2 audit «Baxır», then Menecer + f2 cut in one PATCH), and a
+  scan of every journal entry for a non-rights row with a part `old === new`.
+- `b-others.mjs 1280 900` / `390 844`: rows written by the API in the page, then read on `/audit` (list cell and
+  detail): `role_permissions_changed` (`PUT /roles/AGRONOMIST/permissions`), `user_updated` (PATCH name),
+  `party_updated` (PATCH phone), finance `initial_investment_changed`, next to a `user_permissions_changed`; also the
+  seed `login` and `attendance_day_approved` rows.
+- `c-fieldwork.mjs 1280 900 roles`: `/field-work` for `sahib@`, `muhasib@`, `menecer@`, `aqronom@`, `operator@`,
+  `baxis@` under «Bütün bağlar», f1 and f2: crash, docNos shown vs the API rows of the view's farms, attendance tab,
+  staff month dialogs. `c-fieldwork.mjs <w> <h> g6` (both widths): the G-6 states (Aqronom user row every module NONE
+  on f2; Aqronom role NONE on f2), plus the counter with a filter and every staff month dialog of the months that hold
+  an f2 line.
+- `d-staff.mjs 1280 900` / `390 844`: the staff month crash isolated (baseline vs user row NONE on f2).
+- `e-holds.mjs 1280 900` / `390 844` (round 1 blocks copied unchanged): B6, B10, B11, B22, B13 (+ B15, B23), B14, B20.
+  `f-b25.mjs 1280 900` / `390 844`: B25.
+
+### Round 1 findings
+
+| id  | result        | evidence                                                                                                                                                                                                                                                                                                                                         |
+| --- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G-1 | fixed         | list «Ad: Zaur Əliyev · Bağ: Quba Bağı · Maliyyə: Görmür → Baxır · Maliyyə · Pul məbləğlərini görür: alındı → verildi», reset «… Baxır → Görmür · … verildi → alındı», «Texnika: Görmür → Tam»; detail Ad / Bağ / Maliyyə / «Maliyyə · Pul məbləğlərini görür», inside at both widths (`a-fixes-*.json` G1_list, G1_detail_*; `b-others-*.json`) |
+| G-2 | fixed         | inventory B30 now says «dəyişdi / təmizləndi»; live operation words «dəyişdi» / «təmizləndi»                                                                                                                                                                                                                                                     |
+| G-3 | fixed         | Səbuhi's «təmizləndi»: «Ad: Səbuhi Nəsirov · Bağ: Şamaxı Bağı · Audit jurnalı: Baxır → Görmür»; the Aqronom row on f2 has audit NONE, the Menecer row FULL (`a-fixes-*.json` G3_setup)                                                                                                                                                           |
+| G-4 | fixed, 1 left | UsersView 230-237 / 238-248, `src/mocks/roles.ts` 223-228 / 255-270 / 273-284, `rolesApi.ts` 330-340, RolePermissionsDialog 159-243 opened: all match. The DOC2 ref is stale again: see G-8                                                                                                                                                      |
+| G-5 | fixed         | «İmtina» enabled before, disabled during the held PUT and the held DELETE, the dialog closes after; a forced click and Escape during the PUT keep it open, no ask (both widths)                                                                                                                                                                  |
+| G-6 | partly        | journal: no crash, 28 rows = the API's f1 rows, no f2 docNo (Sİ-013, Sİ-030, Sİ-033, Sİ-034 hidden), attendance tab opens, in both variants and widths. The staff month dialog of the same tab still crashes: G-7                                                                                                                                |
+
+### Controls that read the changed data or helper
+
+- Audit, other operations (both widths): `role_permissions_changed` «—» (its diff is empty: the `cells` array is not a
+  plain value in `src/mocks/journal.ts`), `user_updated` «— → Ad: Nigar Həsənova R2», `party_updated` «— → phone: …»,
+  `initial_investment_changed` «— → Məbləğ: …», `login` «Son giriş: … → …», `attendance_day_approved` «Status: Gözləyir
+  → Təsdiqləndi»; each detail the same parts, inside the screen. The scan found 0 non-rights entries with a part
+  `old === new` (`a-fixes-*.json` scan), so the G-1 «no arrow» rule changes no other operation in the mock; `rightsWords`
+  runs only for `user_permissions_*` (`change.ts`).
+- Field work per role (1280): Sahib, Menecer, Aqronom, Baxış: «Bütün bağlar» 32 rows, f1 28, f2 4 = the API, no crash,
+  attendance opens. Operator (`/me` f1 only): 28 rows under «Bütün bağlar» and f1. Mühasib: Sahə işləri NONE, no journal
+  (not a field-work role). Staff month dialogs open under «Bütün bağlar» for every role in its scope (no line outside
+  `/me`).
+- The user dialog's footer during a held save and a held reset: G-5 above; «Rola qaytar» of the dialog stays enabled
+  behind the confirm during the DELETE (the confirm's own button is disabled; the dialog under it takes no click).
+
+### Holds (round 1)
+
+| row | result at 1280 and 390                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B6  | holds: title, «Aqronom · Quba Bağı», note, select f1, «Rolun icazələri ilə eynidir», save disabled, no «Rola qaytar», 0 marks; 880 x 774 / 350 x 726, inside |
+| B10 | holds: money-off toast, Finance stays «Görmür»                                                                                                               |
+| B11 | holds: money on mark 1, then «Baxır» set, switch hidden, marks 1, save enabled                                                                               |
+| B13 | holds: spinner, aria-busy, levels / select / «İmtina» disabled; Escape and outside click keep it, no ask; 1 PUT after a double click; toast; closes          |
+| B14 | holds: «Roldan fərqli · son dəyişiklik …», «Rola qaytar», Finance «Baxır», save disabled, footer inside (390: «Rola qaytar» second line)                     |
+| B20 | holds: 1 DELETE after a double click, confirm button disabled, Escape keeps the confirm, toast, closes, pill gone                                            |
+| B22 | holds: Escape, outside click, «İmtina» each ask; «Formaya qayıt» keeps «Baxır»                                                                               |
+| B25 | holds: `/auth/me` f1 finance VIEW + SEE_MONEY, nav «Maliyyə», `/finance` view-only note, events f1 200, f2 403                                               |
+
+### Findings
+
+| id  | severity | row     | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | evidence                                                                                         |
+| --- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| G-7 | bug      | G-6     | The G-6 crash remains in the attendance tab's staff month dialog. Aqronom, «Bütün bağlar», user row every module NONE on f2 (and equally the role NONE on f2): `/me` farms `[f1]`, but the attendance report of 2026-08 still lists Vasif Məmmədov (`emp-f2-1`) with an f2 line. Clicking his row shows «Gözlənilməz xəta», `Error: No catalogues for f2` from `StaffMonthDialog` `lookupsOf(entry.farmId)` (`AttendanceView.tsx:541-542`) → `FieldWorkView.tsx:167`. Baseline (no change) opens his dialog. The G-6 fix filtered only `JournalCard`; the fix list names this dialog as not opened. | `out/d-staff-1280.json`, `d-staff-390.json`, `d-staff-userNoneF2-*.png`, `c-fieldwork-g6-*.json` |
+| G-8 | nit      | Sources | The inventory's BR-185 ref `docs/backend/DOC2-2026-12.md:1865-1969` is stale: the docs commit `5c6c610c` added 4 lines, BR-185 now runs 1865-1973 (next heading «## Left over from document 1» at 1975).                                                                                                                                                                                                                                                                                                                                                                                            | `grep -n` on DOC2                                                                                |
+| G-9 | nit      | G-6     | In the G-6 state the journal counter's total counts the hidden f2 rows: with a kvartal filter «8 / 32 qeyd» while the view holds 28 rows (32 = the `farmId=all` read). Listed by the builder as left open; now measured.                                                                                                                                                                                                                                                                                                                                                                            | `out/c-fieldwork-g6-390.json` counter                                                            |
+
+Counts: bug 1, risk 0, nit 2, q 0.
+
+### Out of scope (pre-existing, not the round 1 fixes)
+
+- `user_updated` and `party_updated` rows show raw field keys («role: MANAGER», «phone: …»): the field catalogue has no
+  label for them; G-1 did not touch `fieldLabel`.
+- Operator (`/me` farms `[f1]`) reads `GET /work-entries?farmId=f2` with 200 and 4 rows in the mock (the shared-read
+  rule behind G-6).
+
+### Not verified
+
+- Whether the real backend answers rows / staff lines of a farm outside `/me` under «Bütün bağlar» (mock only).
+- Full vitest not run (brief: the fix list reports it).

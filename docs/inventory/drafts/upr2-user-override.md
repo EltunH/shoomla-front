@@ -1,8 +1,8 @@
 # Inventory: per-user permission override (Phase UPR, slice UPR2)
 
-Status: draft (built 2026-12-10; gate pending)
+Status: complete (built 2026-12-10; gate `docs/inventory/gates/upr2-user-override.md` r1 fail 1 bug / 4 nit, r2 fail 1 bug / 2 nit; closeout `upr2-user-override.closeout.md` Result: closed)
 Gate: docs/inventory/gates/upr2-user-override.md
-Scope: owner Q743 a, Q744 a, Q745 a (default), backend item DOC2 BR-185 (`docs/backend/DOC2-2026-12.md:1865-1969`): a
+Scope: owner Q743 a, Q744 a, Q745 a (default), backend item DOC2 BR-185 (`docs/backend/DOC2-2026-12.md:1865-1973`): a
 button on the user (Reyestr › «Sistem girişi & Rollar», the users table) opens that user's own copy of the role table
 (the 12 module levels and every «əlavə icazə» toggle, the money toggle included) for one farm; «roldan fərqli» marker;
 «Rola qaytar»; BR-159's money rule on the copy; per farm.
