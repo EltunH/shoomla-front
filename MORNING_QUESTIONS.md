@@ -4821,3 +4821,53 @@ Tip, Ödəniş və iki şəxs saxlanır); Q721 (`docs/questions/oa.md:102-111`)
 - Built: b (OB gate r1 fix)
 
 Cavab: b (sahib 2026-12-08)
+
+## AGV yoxlaması (Antigravity 2026-12-08 işi) — 2026-12-10
+
+### Q730 - Gəlir başlığının qeydi Q616 b-dən sonra köhnə rəqəmi deyir
+
+Mənbə: `docs/audit/parts/agv-oc.md` OC2-1; `src/features/finance/components/IncomeCards.tsx:52-66`; `az.json`
+`finance.income.costNote`; BR-179 (`docs/backend/DOC2-2026-12.md:1872-1903`)
+
+- Kontekst: Q616 b ilə «Maya dəyəri» artıq satılan sortların öz mayasının cəmidir (Golden 0,2845 × 3,2 t = 910,26 ₼).
+  Altındakı qeyd isə hələ də «Canlı maya 0,2917 ₼/kq ... satılan 3,2 t-a tətbiq olunub» deyir: rəqəm qeyddəki hesabla
+  çıxmır, eyni ekranda yenə iki maya görünür (Q616-nın aradan qaldırmaq istədiyi şey).
+- a) Qeyd yeni qaydanı desin: «Maya dəyəri = satılan sortların öz mayasının cəmi (sort cədvəli ilə eyni). Sort üzrə
+  bölgü: Məsrəf → Maya paneli.»; meyvə üzrə orta ₼/kq cümləsi başlıqdan çıxsın.
+- b) Köhnə cümlə qalsın, yanına «orta, məlumat üçün» yazılsın.
+- Tövsiyəm: a. Səbəb: b-də istifadəçi yenə iki maya görür və rəqəmi qeyddən yoxlaya bilmir [Ehtimal].
+- Default: a
+- Built: a (AGV3)
+
+Cavab:
+
+### Q731 - Lisenziyası olmayan müştəridə «Lisenziya» pəncərəsi nə ilə açılsın
+
+Mənbə: `docs/audit/parts/agv-sa.md` SA-18; `src/features/platform/components/ProfileModals.tsx:159-162`; DOC3 BR-170
+(lisenziya təyin olunana qədər boşdur)
+
+- Kontekst: indi pəncərə boş lisenziyada tarif «Standart», başlanğıc bu gün, bitmə +1 il ilə açılır; yalnız limiti
+  dəyişib saxlasanız, seçmədiyiniz tarif və tarixlər yazılır.
+- a) Sahələr boş açılsın, tarif və tarixlər məcburi olsun.
+- b) İndiki kimi doldurulmuş açılsın.
+- Tövsiyəm: a. Səbəb: lisenziya pul / müqavilə məlumatıdır, sistem özü uydurmamalıdır [Ehtimal].
+- Default: a
+- Built: b (Antigravity 7605a56e); a pending, AGV3 SA part B
+
+Cavab:
+
+### Q732 - Dondurulan müştərinin içəridə olan istifadəçiləri dərhal çıxarılsınmı
+
+Mənbə: `docs/audit/parts/agv-sa.md` SA-21; prototip `agri FMS.dc.html:8391`, `Super Admin.dc.html:1075` («açıq
+sessiyalar 15 saniyə ərzində bağlanır»); DOC3 BR-177
+
+- Kontekst: indi dondurmadan sonra içəridə olan istifadəçi növbəti sorğuda (və ya token yenilənəndə) rədd olunur;
+  15 saniyəlik məcburi çıxış qurulmayıb, backend sənədində də istənməyib.
+- a) Növbəti sorğuda rədd kifayətdir (indiki kimi), status pəncərəsinin mətni bunu desin.
+- b) Backend 15 saniyə ərzində bütün sessiyaları bağlasın (yeni BR), frontend dondurulma kartına keçsin.
+- Tövsiyəm: a. Səbəb: təhlükəsizlik fərqi kiçikdir (token qısa ömürlüdür), b backend-də ayrıca iş tələb edir
+  [Təxmin edirəm].
+- Default: a
+- Built: a
+
+Cavab:

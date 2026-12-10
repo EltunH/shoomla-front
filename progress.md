@@ -53,12 +53,26 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-10 (Claude): Phase AGV, independent check of the Antigravity work of 2026-12-08 (`task_plan.md` Phase AGV).**
+
+- AGV1 audit done: `docs/audit/antigravity-2026-12-08.md` (summary) + `docs/audit/parts/agv-oc.md`, `agv-sa.md`. Main
+  points: OC2-1 Gəlir head note contradicts the new figure (Q730); DOC3 D-1 / D-2 contradict the prototype it cites
+  (so DOC3 is NOT ready to send); SA has no inventory / behaviour table / gate, several prototype rows missing (audit
+  detail, licence «Qalan», raw role / module codes, crop list), dialogs without `dirty` / `busy`; the «reviewer-high»
+  review claims of OC and SA have no artifact. Q729 b confirmed by the owner (prompt 2026-12-10).
+- AGV2 checks: static all green; vitest 5288 / 1 failed, caused by Antigravity's uncommitted `farmSettings.ts` (kept as
+  `docs/audit/kept/farmSettings-shared-cache.patch`, working file back at HEAD); e2e 46 / 46.
+- Running: OC fix builder (`scripts/parity/agv/OC-FIX-BRIEF.md`), SA inventory part A (`SA-INVENTORY-BRIEF.md`). Next:
+  SA inventory part B, SA fix builder (also commits the uncommitted platform / AppLayout / sa3 / sa6 work), gates,
+  push, wiki, main fast-forward.
+
 **2026-12-08: Phase OC (OC1 .. OC7) complete, DOC3 backend-dev review resolved (ready to send), Q729 b confirmed.**
+
 - Phase OC (`feat(oc): owner answers 2026-12-07 (OC1..OC7)`, budget `a3ecc2ee` app 809.3 KB): OC1 `SalaryDialog`
   shows `attendanceDays` / `workDays` (Q604 b); OC2 `income-summary` mock `cost` / `margin` = sum of varieties'
   `costOfSold` (Q616 b, BR-179); OC3 `IncomeDrawer` 422 `phiReason` / `R-30` without preview opens PHI reason box and
   re-sends with `phiReason` (Q617 b); OC4 `formatAxisTick` prints decimals for non-integer manat steps (`0, 0,4, 0,8,
-  1,2` and `1,5` / `2,5`, Q673 b); OC5 `IncomeExpenseChart` shows title + «Məbləğlər gizlidir» on `!seesMoney` or 403
+1,2` and `1,5` / `2,5`, Q673 b); OC5 `IncomeExpenseChart` shows title + «Məbləğlər gizlidir» on `!seesMoney` or 403
   (Q667 b); OC6 `agronomyOf` checks `systemKey === 'SPRAYING'` (Q728 a); OC7 `NewRoleDialog` max 60 chars + local
   `_nrmNm` system role name check + mock backend-me guard (Q589 a, BR-180). `reviewer-high` code review: 7 findings
   (2 bug, 3 risk, 2 nit), all 7 fixed before commit.

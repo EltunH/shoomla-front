@@ -1,0 +1,70 @@
+diff --git a/src/features/farm-scope/api/farmSettings.ts b/src/features/farm-scope/api/farmSettings.ts
+index 3b8cf2d7..86d20b4f 100644
+--- a/src/features/farm-scope/api/farmSettings.ts
++++ b/src/features/farm-scope/api/farmSettings.ts
+@@ -191,7 +191,6 @@ type SeeLockNoticeRequest = ApiBody<'/v1/farm-settings/lock-notice', 'put'>;
+ export const farmSettingsKeys = {
+   all: ['farm-settings'] as const,
+   detail: (farmId: string) => [...farmSettingsKeys.all, farmId] as const,
+-  full: (farmId: string) => [...farmSettingsKeys.all, 'full', farmId] as const,
+   lockPreview: (farmIds: readonly string[], lockDate: string) =>
+     [...farmSettingsKeys.all, 'lock-preview', farmIds, lockDate] as const,
+   initialInvestment: (farmId: string | null) =>
+@@ -201,24 +200,16 @@ export const farmSettingsKeys = {
+ const settingsQuery = (farmId: string) => ({
+   queryKey: farmSettingsKeys.detail(farmId),
+   queryFn: ({ signal }: { signal: AbortSignal }) =>
+-    apiRequest('/farm-settings', farmSettingsSchema, { query: { farmId }, signal }),
++    apiRequest('/farm-settings', farmSettingsFullSchema, { query: { farmId }, signal }),
+ });
+ 
+ export function useFarmSettingsQuery(farmId: string | null) {
+   return useQuery({ ...settingsQuery(farmId ?? ''), enabled: farmId !== null });
+ }
+ 
+-/** Every setting of one orchard (the «Tənzimləmələr» tab). */
++/** Every setting of one orchard (the «Tənzimləmələr» tab). Shares the same cache entry as `useFarmSettingsQuery`. */
+ export function useFarmSettingsFullQuery(farmId: string | null) {
+-  return useQuery({
+-    queryKey: farmSettingsKeys.full(farmId ?? ''),
+-    queryFn: ({ signal }) =>
+-      apiRequest('/farm-settings', farmSettingsFullSchema, {
+-        query: { farmId: farmId ?? '' },
+-        signal,
+-      }),
+-    enabled: farmId !== null,
+-  });
++  return useQuery({ ...settingsQuery(farmId ?? ''), enabled: farmId !== null });
+ }
+ 
+ /**
+@@ -244,7 +235,7 @@ export function useUpdateFarmSettingsMutation() {
+       patch: FarmSettingsPatch;
+     }) => {
+       const latest = queryClient.getQueryData<FarmSettingsFull>(
+-        farmSettingsKeys.full(farmId),
++        farmSettingsKeys.detail(farmId),
+       )?.updatedAt;
+       const body: SettingsPatchBody & PendingSettings = {
+         farmId,
+@@ -253,15 +244,14 @@ export function useUpdateFarmSettingsMutation() {
+       };
+       return apiRequest('/farm-settings', farmSettingsFullSchema, { method: 'PATCH', body });
+     },
+-    onSuccess: (data, { farmId }) => queryClient.setQueryData(farmSettingsKeys.full(farmId), data),
++    onSuccess: (data, { farmId }) => queryClient.setQueryData(farmSettingsKeys.detail(farmId), data),
+     onSettled: (_data, error, { farmId }) => {
+       if (error && !(isApiError(error) && error.status === 409)) return undefined;
+       void queryClient.invalidateQueries();
+-      // The fetches the full refresh started, not second ones (`cancelRefetch: false` joins them).
+-      return Promise.all(
+-        [farmSettingsKeys.detail(farmId), farmSettingsKeys.full(farmId)].map((queryKey) =>
+-          queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
+-        ),
++      // The fetch the full refresh started, not a second one (`cancelRefetch: false` joins it).
++      return queryClient.invalidateQueries(
++        { queryKey: farmSettingsKeys.detail(farmId) },
++        { cancelRefetch: false },
+       );
+     },
+   });

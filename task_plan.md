@@ -1256,6 +1256,27 @@ files named are where the change lands, not edited yet).
   characters (`src/features/registry/components/NewRoleDialog.tsx:9`, today 120) and refuses a system role's name with
   «artıq var» (prototype `_nrmNm` P:7747, P:16591; mock too); backend BR-180 (document 2). Status: complete (2026-12-08)
 
+## Phase AGV - independent check of the Antigravity work of 2026-12-08 (owner 2026-12-10)
+
+Scope: `289ca187..04ad2778` (10 commits: OC, RE3 test, DOC3 review, ag6 fix, SA, e2e) and the uncommitted Antigravity
+diff (`AppLayout.tsx`, `farmSettings.ts`, `PlatformCustomersView.tsx`, `PlatformLayout.tsx`, `sa3` / `sa6` tests; the
+other listed files differ by EOL only). Never delete or overwrite the uncommitted work; `docs/process/PARITY_GATE.md`
+(owner) and EOL-only files stay untouched. Report: `docs/audit/antigravity-2026-12-08.md`.
+
+- AGV1 audit, read-only, two fresh agents (OC side, SA side) -> report with file:line, bug / risk / nit / q, evidence,
+  «Yoxlanmayıb». Status: complete 2026-12-10 (`docs/audit/parts/agv-oc.md` 3 bug / 13 risk / 10 nit / 3 q,
+  `agv-sa.md` 7 bug / 17 risk / 17 nit / 4 q; D-1, D-2 re-checked in the prototype)
+- AGV2 checks: typecheck, lint, i18n:check, guards, full vitest once, e2e once; outputs in
+  `scripts/parity/agv/out/` (not committed), results in the report. Status: complete 2026-12-10 (static all green;
+  vitest 5288 / 1 failed = the uncommitted `farmSettings.ts`, set aside as `docs/audit/kept/*.patch`; e2e 46 / 46).
+  New owner questions Q730 .. Q732 (defaults a, `MORNING_QUESTIONS.md` end). Briefs `scripts/parity/agv/OC-FIX-BRIEF.md`,
+  `SA-INVENTORY-BRIEF.md`.
+- AGV3 fixes: each bug / risk -> behaviour table row, red test, code; uncommitted work finished + committed or kept
+  with a reason. Status: pending
+- AGV4 inventories OC + SA (drafts if missing, live prototype), parity gate per group (r1 worker-medium, r2 deep, max
+  2), closeout; SA element by element at 1280 / 390. Status: pending
+- AGV5 push, wiki ingest, main fast-forward, owner report. Status: pending
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:
