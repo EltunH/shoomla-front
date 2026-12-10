@@ -187,8 +187,8 @@ describe('AGV R1 SA-A nits — other screens', () => {
   test('G-12 / G-16: a chip with 0 through the search, the list keeps the pager «0»', async () => {
     const ctx = await signIn();
     await ctx.user.click(screen.getByRole('link', { name: /Müştərilər/i }));
-    await screen.findByRole('table');
-    await ctx.user.type(screen.getByRole('searchbox'), 'Şəfa');
+    // the İcmal crop table is also a table: wait for the customers search itself (full-run race)
+    await ctx.user.type(await screen.findByRole('searchbox'), 'Şəfa');
     const chip = await screen.findByRole('button', { name: /Dondurulub/ });
     await waitFor(() => expect(chip).toHaveTextContent('0'));
     await ctx.user.click(chip);
