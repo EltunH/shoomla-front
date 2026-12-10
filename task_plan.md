@@ -1296,6 +1296,26 @@ warning 7 days; trial end = required `trialUntil` on the status dialog; «Bu ay 
 - LIC2 inventory + behaviour table (profile «Lisenziya» tab, licence dialog -> payment dialog, «Lisenziya & tarif» page,
   alerts, overview KPI), tests red first, build, gate. Status: pending
 
+## Phase UPR - money switch independent of Finance + per-user permission override (owner 2026-12-10, Q742 .. Q744)
+
+Backend objection OD-x-3 (OWNER-QERARLAR-2 §55.2, W17b: money is its own key) accepted by the owner. Q742 b: Finance ≥
+Baxır implies money on (that combination with money off is refused); at Finance «Görmür» the money switch is free (e.g.
+a foreman sees daily worker pay in field work without Finance). Q743 a: a button on the user (registry user row / card,
+placed by the design) opens that user's own copy of the role table (modules + money switch), for that user only; Q744
+a: per farm, like the role. Runs before LIC2 because DOC2 needs the override BR before it is sent.
+Read 2026-12-10: Q742 b is what BR-159 already asks (`DOC2-2026-12.md:1717-1746`: money toggle independent at Finance
+«Görmür», Q488 a; Finance > NONE needs the toggle on, 422 `4.3-money-finance`), and what OA4 built. So the money rule and
+the role editor do not change; the backend's objection is answered by a clarifying line in BR-159. The new work is the
+per-user override.
+
+- UPR1 DOC2: BR-159 «Why» gets Q742 b (2026-12-10) and the answer to OD-x-3 (money is its own key; the one constraint is
+  Finance > NONE => money on, per farm); new BR for the per-user override (stored per user per farm, same cells as the
+  role incl. the money toggle and BR-159's constraint, `/me` = override when present else role, reset to role, journal
+  row, who may edit), DOC2 status line. Status: pending
+- UPR2 inventory + behaviour table: override entry on the user (registry user row / card, design-consistent), dialog with
+  the role table prefilled from the role, «roldan fərqli» marker, reset to role, every reader of `/me` permissions
+  re-checked; tests red first, build, gate. Status: pending
+
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
 - SS1 Tab from a `SearchSelect` must move to the next field (TX gate G-3, TX7-38, TX4; materials purchase too). Status:

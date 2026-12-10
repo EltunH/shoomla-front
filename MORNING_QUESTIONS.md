@@ -4993,3 +4993,53 @@ jurnalını (`/v1/audit`) görür
 - Built: - (LIC2)
 
 Cavab:
+
+### Q742 - Pul açarı və Maliyyə səviyyəsi (Q611-i əvəz edir, backend OD-x-3 etirazı)
+
+Mənbə: backend 2026-12-10 (OWNER-QERARLAR-2 §55.2, W17b: pul ayrıca açardır); Q611 cavabı (2026-12-06); DOC2 BR-159
+(`docs/backend/DOC2-2026-12.md:1711`); OA4 `758be1b6`, `0b38ff60`
+
+- Kontekst: pul açarı Maliyyədən asılı olmadan açılıb-bağlana bilməlidir (məs. qadir Maliyyəni görmür, sahə işlərində
+  fəhlə pulunu görür). Yeni kombinasiya «Maliyyə Baxır/Tam + pul bağlı» nə olsun?
+- a) Maliyyə açılır, məbləğlər «—».
+- b) Bu kombinasiyaya icazə yoxdur: Maliyyə ≥ Baxır pulu da açır; Maliyyə «Görmür» olanda pul ayrıca açılıb-bağlanır.
+- Tövsiyəm: b.
+- Default: b
+- Built: köhnə Q611 qaydası (OA4); yeni Phase UPR
+
+Cavab: b (sahib 2026-12-10, chat: «maliyyə baxırsa, necə pulu görməyə bilər, buna icazə verməsin»)
+
+### Q743 - İstifadəçiyə fərdi icazə (roldan əlavə)
+
+Mənbə: sahib 2026-12-10 chat (iki aqronom: birinə maliyyə açıq, birinə yox)
+
+- a) İstifadəçinin üzərində düymə: həmin istifadəçi üçün rolun bütün cədvəli (modullar + pul açarı) fərdiləşdirilir.
+- b) Yalnız Maliyyə səviyyəsi və pul açarı fərdiləşir.
+- c) Fərdi icazə yoxdur, ayrıca rol yaradılır.
+- Tövsiyəm: b (Claude); sahib a seçdi.
+- Built: - (Phase UPR)
+
+Cavab: a (sahib 2026-12-10, chat: «ayrıca rol yaratmaq lazım deyil ... istifadəçinin üzərində edit eləmək olsun ... sırf
+həmin istifadəçinin rolunu fərdiləşdirmək»; düymə istifadəçinin üzərində, dizayna uyğun yerdə)
+
+### Q744 - Fərdi icazə bağ üzrədirmi
+
+- a) Bağ üzrə (rol kimi).
+- b) İstifadəçinin bütün bağlarına birdən.
+- Tövsiyəm: a.
+- Built: - (Phase UPR)
+
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q745 - İstifadəçinin rolu dəyişəndə onun fərdi icazəsi nə olsun
+
+Mənbə: DOC2 BR-185 (Proposal); Q743 a
+
+- Kontekst: Aysel Şükürlünün «Aqronom» rolu fərdiləşdirilib; sonra Sahib onun rolunu «Menecer»ə dəyişir.
+- a) Fərdi icazə qalır, istifadəçidə «roldan fərqli · rol dəyişib» işarəsi görünür; Sahib istəsə «rola qaytar» basır.
+- b) Fərdi icazə avtomatik silinir, yeni rolun hüquqları tətbiq olunur.
+- Tövsiyəm: a. Səbəb: Sahibin əl ilə etdiyi dəyişiklik səssiz itməsin; işarə qərarı ona qaytarır [Ehtimal].
+- Default: a
+- Built: - (Phase UPR)
+
+Cavab:

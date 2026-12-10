@@ -2113,6 +2113,17 @@ the app's form drops from 120 to 60 (Phase OC7). Priority P3.
 - Owner decision: Q589 a (`MORNING_QUESTIONS.md`, 2026-12-07).
 - Source: `docs/backend/DOC2-2026-12.md` BR-180; `src/features/registry/components/NewRoleDialog.tsx:9`.
 
+### BR-185 Per-user permission override (per farm)
+
+One optional permission row per (user, farm), the same shape as the role's farm row (document 1 BR-10a / BR-10c, the
+money toggle included); on that farm the user's row replaces the role's row for every rights read (`/me`, guards, money
+read). BR-159's constraint holds on it (`finance` > NONE needs money on, 422 `4.3-money-finance`). Reads carry
+`farmOverrides` per user; `PUT` / `DELETE /v1/users/{id}/permissions?farmId=` (Sahib only). Priority P1, ships with or
+after BR-10a / BR-10c / BR-11 / BR-13.
+
+- Owner decision: Q743 a, Q744 a (`MORNING_QUESTIONS.md`, 2026-12-10); Q742 b re-confirms BR-159 (backend OD-x-3).
+- Source: `docs/backend/DOC2-2026-12.md` BR-185; frontend Phase UPR (`task_plan.md`).
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -2308,3 +2319,4 @@ them without the backend.
 | BR-178 | Super Admin: platform sign-in across reloads    | none (architect choice)            |
 | BR-179 | Income head cost of sold = Σ sort costOfSold    | Q616 b (2026-12-07)                |
 | BR-180 | Custom role name: not a system role's name      | Q589 a (2026-12-07)                |
+| BR-185 | Per-user permission override (per farm)         | Q743 a, Q744 a (2026-12-10)        |
