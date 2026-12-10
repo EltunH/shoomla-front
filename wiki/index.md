@@ -10,7 +10,16 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-10, evening): Phase AGV CLOSED.** SA-A and SA-B nits fixed, round 2 OC pass / SA-A 1 risk closed in
+**Latest (2026-12-10, night): Phase UPR2 CLOSED, pushed (`16b9c1ba`, vitest 5417 / 5417, e2e 46 / 46).** [[Registry]]
+users: «Fərdi icazələr» button per user opens that user's own copy of the role table per farm (Q743 a, Q744 a, Q745 a
+default), «roldan fərqli» pill, «Rola qaytar»; mock rights follow the user's row everywhere (`accessOn`); journal rows
+name the user and the farm. Gate `docs/inventory/gates/upr2-user-override.md` r1 1 bug / 4 nit, r2 1 bug / 2 nit,
+closeout Result: closed (G-6 / G-7: «Bütün bağlar» field work crashed on rows of a farm outside `/me`, fixed). LIC2
+inventory written (`docs/inventory/drafts/lic2-licence-payments.md`), owner questions Q746 .. Q749
+(`docs/questions/lic2.md`, defaults a). Owner token budget 2026-12-10 (repo `CLAUDE.md` «Token budget»). NEXT: LIC2a1
+(payments API + mock), LIC2a2 (profile tab + dialogs), LIC2b, LIC2c, one group gate, then the DOC3 backend read.
+
+**Earlier (2026-12-10, evening): Phase AGV CLOSED.** SA-A and SA-B nits fixed, round 2 OC pass / SA-A 1 risk closed in
 `docs/inventory/gates/sa-a-group.closeout.md` (customer-panel session rows «· müştəri panelindən»), OC closeout, the
 ten OC / SA inventories `Status: complete` (kept in `docs/inventory/drafts/`, screen ids). [[Super Admin]] journal rows
 use the prototype words and tone pills; the history of «Sessiyalar» is the journal. Backend documents: DOC2 ready to

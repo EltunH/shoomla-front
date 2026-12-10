@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-10
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -645,3 +645,18 @@ rule. Group gate `docs/inventory/gates/oa-group.md` round 1 **pass**.
   superseded. Real backend: Baxış «Baxır» has no money switch at 1280 / 390.
 - Kept gate nit G-3: the finance-row money mask (BR-121 / BR-125) has no test now that no mock role reads a finance row
   without money.
+
+## Per-user permission override (UPR2, 2026-12-10, owner Q743 a, Q744 a, Q745 a)
+
+- Users table: a row icon button «Fərdi icazələr» beside the pencil (not on the Sahib's own row nor an OWNER user)
+  opens `UserPermissionsDialog` for one farm (header farm when in scope, else a «Bağ» select, disabled while changed):
+  the role modal's rows as a local form, one «Yadda saxla» sends the whole row (`PUT /v1/users/{id}/permissions`
+  with the GET's `updatedAt` token), «Rola qaytar» (`DELETE`, confirmed). Money rule BR-159 and the Tam-bound
+  toggles as the role editor; an amber dot marks cells that differ from the role's row.
+- Role cell: amber pill «roldan fərqli» (`farmOverrides[].hasOverride`), «· rol dəyişib» when `roleChanged`
+  (Q745 a: the user's row stays after a role change until reset).
+- Mock: rows per (user, farm) in `src/mocks/roles.ts`; `accessOn` / `seesAModule` read them, so `/me`, guards,
+  money masks and sign-in follow; journal `user_permissions_changed` / `_cleared` (`registry:users`) naming the
+  user and the farm. Real backend: BR-185 (DOC2), the dialog shows the error state until it ships.
+- Sources: inventory `docs/inventory/drafts/upr2-user-override.md` (D1 .. D14), gate
+  `docs/inventory/gates/upr2-user-override.md` + closeout.

@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-10 late night: UPR2 CLOSED and pushed (`16b9c1ba`; pre-push vitest 5417 / 5417, e2e 46 / 46).** Gate r1
+(medium, 19 min) 1 bug G-1 + 4 nit, fixes `6e4bc644` `d0793a55` `5c6c610c`; r2 (deep, 12 min) 1 bug G-7 + 2 nit,
+closeout `4f1c6df9` + `upr2-user-override.closeout.md` Result: closed, inventory complete (drafts/). Owner approved the
+token budget rules (repo `CLAUDE.md` «Token budget», memory `token-budget-rules`). NEXT: LIC2a1 (payments API + mock,
+worker-deep, 60-call cap), LIC2a2 (profile tab + dialogs, medium), LIC2b, LIC2c (medium), one group gate r1 medium (r2
+only after bug / risk), DOC3 backend read. Earlier note below.
+
 **2026-12-10 night: Phase UPR2 built, LIC2 inventory written.** UPR2 (per-user permission override, Q743 a, Q744 a,
 Q745 a default, BR-185): inventory `docs/inventory/drafts/upr2-user-override.md` (23 rows, B1 .. B31, decisions D1 ..
 D14), builder `e155bc3d` (budget app 840.0 / mock 354.7) `eec8c56d` (code) `54c835dd` (inventory); tests 26 red ->

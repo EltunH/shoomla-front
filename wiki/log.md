@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-07
+updated: 2026-12-10
 tags: [log]
 ---
 # Log
@@ -2209,3 +2209,10 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Docs: LIC1 DOC3 licence by bank transfer `4b28ac7b` `b65e6212` (owner Q734 .. Q739); DOC3 not ready before LIC2, Q740 /
   Q741 and a backend read of the new part. Backend objection OD-x-3: owner Q742 b re-confirms BR-159; per-user
   permission override Q743 a / Q744 a -> DOC2 BR-185 `0835a750` `69f78527` (Phase UPR). DOC2 ready to send.
+
+## [2026-12-10] build | UPR2 per-user permission override
+- Registry users: «Fərdi icazələr» per user and farm (owner Q743 a, Q744 a, Q745 a), «roldan fərqli» pill, «Rola qaytar»; DOC2 BR-185.
+- Commits `e155bc3d` `eec8c56d` `54c835dd` (build), `6e4bc644` `d0793a55` `5c6c610c` (round 1 fixes), `4f1c6df9` (closeout G-7).
+- Gate `docs/inventory/gates/upr2-user-override.md` r1 fail 1 bug / 4 nit (19 min, medium), r2 fail 1 bug / 2 nit (12 min, deep); closeout Result: closed.
+- Verify: pre-push vitest 5417 / 5417, e2e 46 / 46; pushed `16b9c1ba`.
+- Owner token budget rules (repo CLAUDE.md «Token budget»): r2 only after bug / risk, 60-call agents, medium builders, summary-only output, one gate per group.
