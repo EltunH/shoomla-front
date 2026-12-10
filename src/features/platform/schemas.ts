@@ -93,6 +93,12 @@ export const platformLicenceSchema = z.object({
 
 export type PlatformLicence = z.infer<typeof platformLicenceSchema>;
 
+/**
+ * The backend's product name of each crop code that is not a system product key (BR-181), so an unknown code never
+ * shows raw; absent until the backend sends it.
+ */
+const cropNamesSchema = z.record(z.string(), z.string()).optional();
+
 export const platformCropStatSchema = z.object({
   crop: z.string(),
   organizationCount: z.number().int().optional(),
@@ -115,7 +121,11 @@ export const platformStatisticsSchema = z.object({
   }),
   activeFarmCount: z.number().int(),
   farmLimitTotal: z.number().int(),
+  /** Active farms over the farm limits, in basis points (BR-183; «N% dolu», P:996). */
+  farmUseBp: z.number().int(),
   atLimitCount: z.number().int(),
+  /** Licences and trials ending in 0..30 days (BR-183; «30 gündə bitən», P:997). */
+  expiringSoonCount: z.number().int(),
   areaM2: z.number().int(),
   plantedM2: z.number().int(),
   plantedBp: z.number().int(),
@@ -124,6 +134,7 @@ export const platformStatisticsSchema = z.object({
   salesAmount: z.number().int(),
   avgPricePerKgE4: z.number().int().nullable(),
   byCrop: z.array(platformCropStatSchema),
+  cropNames: cropNamesSchema,
 });
 
 export type PlatformStatistics = z.infer<typeof platformStatisticsSchema>;
@@ -181,6 +192,7 @@ export const platformOrgListMetaSchema = z.object({
   total: z.number().int(),
   totalCapped: z.boolean(),
   statusCounts: platformOrgStatusCountsSchema,
+  cropNames: cropNamesSchema,
 });
 
 export type PlatformOrgListMeta = z.infer<typeof platformOrgListMetaSchema>;

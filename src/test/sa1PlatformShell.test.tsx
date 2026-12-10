@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { renderApp } from './renderApp';
 
@@ -85,6 +85,8 @@ describe('SA1 — Platform auth, shell, nav and live session banner', () => {
     });
 
     await user.click(screen.getByRole('button', { name: /Sessiyanı bitir/i }));
+    const confirm = await screen.findByRole('dialog', { name: 'Sessiya bitirilsin?' });
+    await user.click(within(confirm).getByRole('button', { name: /Sessiyanı bitir/i }));
     await waitFor(() => {
       expect(screen.queryByText(/Aktiv sessiya:/i)).not.toBeInTheDocument();
     });

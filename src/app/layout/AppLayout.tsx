@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog } from 'radix-ui';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { authApi, authKeys, RequireAuth, useCurrentUser, useSessionStore } from '@/features/auth';
 import { ArchivedFarmNotice, useRereadOnFarmSwitch } from '@/features/farm-scope';
-import { usePlatformAuthStore } from '@/features/platform';
+import { EndSessionButton, platformKeys, usePlatformAuthStore } from '@/features/platform';
 import { isApiError } from '@/shared/api';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { formatDateTime } from '@/shared/lib/format';
@@ -48,13 +48,15 @@ function SupportSessionBar() {
   const user = useCurrentUser();
   const endTenantSession = useSessionStore((s) => s.endSession);
   const extend = useInFlight();
-  const ending = useInFlight();
-  const endingRef = useRef(false);
 
+  // An org-entry session whose entry token is gone (ended here, or refused by the server: SA-41 in App's session bridge)
+  // ends with the customer app, never before: its guard would send the admin to the customer login.
   useEffect(
     () => () => {
-      if (endingRef.current) {
-        usePlatformAuthStore.getState().setEntryToken(null);
+      if (
+        useSessionStore.getState().isPlatformEntry &&
+        usePlatformAuthStore.getState().entryToken === null
+      ) {
         endTenantSession();
         queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'platform' });
       }
@@ -71,14 +73,20 @@ function SupportSessionBar() {
   const endTime = formatDateTime(session.expiresAt).slice(-5);
 
   function onExtend() {
+    // At the cap the button stays and states the rule (FMS P:7549-7571; SI-7).
+    if (atCap) {
+      toast.warning(t('platform.session.capReached'));
+      return;
+    }
     extend.run(async () => {
       try {
         await authApi.extendPlatformSession();
         await queryClient.invalidateQueries({ queryKey: authKeys.me() });
+        void queryClient.invalidateQueries({ queryKey: platformKeys.session });
         toast.success(t('platform.session.extended'));
       } catch (err) {
         if (isApiError(err) && err.rule === 'platform-session-cap') {
-          toast.error(t('platform.session.capReached'));
+          toast.warning(t('platform.session.capReached'));
         } else {
           toast.error(t('platform.session.extendFailed'));
         }
@@ -86,17 +94,12 @@ function SupportSessionBar() {
     });
   }
 
-  function onEnd() {
-    ending.run(async () => {
-      endingRef.current = true;
-      await queryClient.cancelQueries();
-      try {
-        await authApi.endPlatformSession();
-      } catch {
-        // Still leave tenant app back to platform panel.
-      }
-      await navigate(PLATFORM_ROUTES.overview, { replace: true });
-    });
+  // A refused end that leaves the session live stays here with the error (SA-31); an ended one returns to the panel
+  // with the platform cache cleared (SA-38, `EndSessionButton`).
+  async function onEnded() {
+    // Leave at once: the unmount clears the tenant session and its reads (`EndSessionButton` cleared the entry token).
+    await queryClient.cancelQueries({ predicate: (query) => query.queryKey[0] !== 'platform' });
+    await navigate(PLATFORM_ROUTES.overview, { replace: true });
   }
 
   return (
@@ -117,20 +120,18 @@ function SupportSessionBar() {
             size="sm"
             variant="secondary"
             loading={extend.pending}
-            disabled={atCap || ending.pending}
             onClick={onExtend}
+            className="min-h-11"
           >
             {t('platform.session.extend15')}
           </Button>
-          <Button
-            size="sm"
-            variant="danger"
-            loading={ending.pending}
+          <EndSessionButton
+            sessionId={session.sessionId}
+            end={() => authApi.endPlatformSession()}
+            onEnded={onEnded}
             disabled={extend.pending}
-            onClick={onEnd}
-          >
-            {t('platform.session.end')}
-          </Button>
+            className="min-h-11"
+          />
         </div>
       </div>
     </div>
@@ -147,7 +148,7 @@ function Shell() {
     <div
       className={cn(
         'min-h-screen bg-canvas',
-        inSupportSession && 'pb-14 ring-4 ring-inset ring-amber-400',
+        inSupportSession && 'pb-28 ring-4 ring-inset ring-amber-400 sm:pb-16',
       )}
     >
       <TopBar onOpenMenu={() => setMenuOpen(true)} />

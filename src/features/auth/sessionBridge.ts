@@ -45,15 +45,21 @@ export function watchSignOutElsewhere(onSignedOut: () => void) {
   return () => window.removeEventListener('storage', listener);
 }
 
-/** Hooks for shared/api's apiClient: token lookup, refresh, and session expiry. */
-export function createSessionBridge(onSessionExpired: () => void) {
+/**
+ * Hooks for shared/api's apiClient: token lookup, refresh, and session expiry. `platformEntry`: the session that ended
+ * was a Super Admin org-entry one, which has no customer login to go back to (BR-162, SA-41). Such a session is not
+ * ended here: the customer app's guard would send the admin to the customer login before the move to the panel lands;
+ * the customer layout ends it when it unmounts.
+ */
+export function createSessionBridge(onSessionExpired: (platformEntry: boolean) => void) {
   return {
     getAccessToken: () => useSessionStore.getState().accessToken,
     getSessionId: () => useSessionStore.getState().sessionId,
     refresh: refreshAccessToken,
     onSessionExpired: () => {
-      useSessionStore.getState().endSession();
-      onSessionExpired();
+      const { isPlatformEntry } = useSessionStore.getState();
+      if (!isPlatformEntry) useSessionStore.getState().endSession();
+      onSessionExpired(isPlatformEntry);
     },
   };
 }

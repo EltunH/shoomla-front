@@ -24,6 +24,8 @@ import {
   toast,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
+import { formatPlatformAuditDetailWithReason, sessionModeLabel } from '../lib/platformFormat';
+import { PlatformPager } from './PlatformPager';
 
 type ActionFilter =
   | 'ALL'
@@ -69,7 +71,7 @@ export function PlatformAuditView() {
       try {
         const file = await platformApi.exportCsv('platform-audit', { q, action, mode });
         saveText(file.fileName ?? 'shoomla-platform-audit.csv', file.content);
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
+        await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.customers.exported'));
       } catch {
         toast.error(t('platform.customers.exportFailed'));
@@ -77,15 +79,17 @@ export function PlatformAuditView() {
     });
   }
 
-  const totalPages = auditQuery.data
-    ? Math.max(1, Math.ceil(auditQuery.data.meta.total / auditQuery.data.meta.limit))
-    : 1;
+  // «Cəmi N qeyd.» counts the whole journal (P:1043), not the filtered page.
+  const totalQuery = useQuery({
+    queryKey: platformKeys.audit({ page: 1, limit: 1 }),
+    queryFn: ({ signal }) => platformApi.audit({ page: 1, limit: 1 }, signal),
+  });
 
   return (
     <div className="space-y-4">
       <PageHeader
         title={t('platform.audit.title')}
-        subtitle={t('platform.audit.subtitle')}
+        subtitle={t('platform.audit.subtitle', { count: totalQuery.data?.meta.total ?? 0 })}
         actions={
           <Button variant="secondary" loading={exporting.pending} onClick={onExport}>
             <Download aria-hidden className="size-4" />
@@ -146,7 +150,7 @@ export function PlatformAuditView() {
                   <Th>{t('platform.audit.col.action')}</Th>
                   <Th>{t('platform.audit.col.customer')}</Th>
                   <Th>{t('platform.audit.col.mode')}</Th>
-                  <Th>{t('platform.audit.col.reason')}</Th>
+                  <Th>{t('platform.audit.col.detail')}</Th>
                 </Tr>
               </TableHead>
               <tbody>
@@ -169,39 +173,22 @@ export function PlatformAuditView() {
                         '—'
                       )}
                     </Td>
-                    <Td className="text-xs">{row.mode ?? '—'}</Td>
-                    <Td className="text-xs text-muted">{row.reason ?? '—'}</Td>
+                    <Td className="text-xs">{row.mode ? sessionModeLabel(row.mode, t) : '—'}</Td>
+                    <Td className="text-xs text-muted">
+                      {formatPlatformAuditDetailWithReason(row, t)}
+                    </Td>
                   </Tr>
                 ))}
               </tbody>
             </Table>
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted">
-              <span className="tnum">
-                {t('platform.common.pageOf', { page, total: totalPages })}
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  {t('platform.common.prev')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  {t('platform.common.next')}
-                </Button>
-              </div>
-            </div>
-          )}
+          <PlatformPager
+            page={page}
+            limit={auditQuery.data.meta.limit}
+            total={auditQuery.data.meta.total}
+            onPage={setPage}
+          />
         </Card>
       )}
     </div>

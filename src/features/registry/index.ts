@@ -50,6 +50,7 @@ export {
   lossReasonName,
   machineTypeName,
   materialName,
+  PRODUCT_KEYS,
   productName,
   systemFirst,
   taskTypeName,

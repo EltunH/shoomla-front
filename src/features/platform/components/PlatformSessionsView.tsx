@@ -1,12 +1,11 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { formatDateTime } from '@/shared/lib/format';
-import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Badge,
-  Button,
   Card,
   EmptyState,
   ErrorState,
@@ -17,10 +16,12 @@ import {
   Td,
   Th,
   Tr,
-  toast,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
+import { sessionModeLabel } from '../lib/platformFormat';
+import { EndSessionButton, SessionCountdown } from './LiveSessionControls';
+
+type LiveField = 'customer' | 'mode' | 'admin' | 'started' | 'left' | 'reason';
 
 const STATE_TONE = {
   LIVE: 'pending',
@@ -30,9 +31,11 @@ const STATE_TONE = {
 
 export function PlatformSessionsView() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const setEntryToken = usePlatformAuthStore((s) => s.setEntryToken);
-  const ending = useInFlight();
+
+  const meQuery = useQuery({
+    queryKey: platformKeys.me,
+    queryFn: ({ signal }) => platformApi.me(signal),
+  });
 
   const liveQuery = useQuery({
     queryKey: platformKeys.session,
@@ -53,21 +56,27 @@ export function PlatformSessionsView() {
   }
 
   const live = liveQuery.data.session;
-
-  function onEndLive() {
-    if (!live) return;
-    ending.run(async () => {
-      try {
-        await platformApi.endSession(live.orgId, live.sessionId);
-        setEntryToken(null);
-        await queryClient.invalidateQueries({ queryKey: platformKeys.session });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
-        toast.success(t('platform.session.ended'));
-      } catch {
-        toast.error(t('platform.session.endFailed'));
-      }
-    });
-  }
+  // Live card fields P:356-363 (SA-8); one administrator (Z-30.1 a), so the session's admin is the signed-in one.
+  const liveFields: Array<[LiveField, ReactNode]> = live
+    ? [
+        ['customer', <strong key="v">{live.orgName}</strong>],
+        ['mode', <span key="v">{sessionModeLabel(live.mode, t)}</span>],
+        ['admin', <strong key="v">{meQuery.data?.name ?? '—'}</strong>],
+        [
+          'started',
+          <strong key="v" className="tnum">
+            {formatDateTime(live.startedAt)}
+          </strong>,
+        ],
+        [
+          'left',
+          <strong key="v" className="tnum">
+            <SessionCountdown expiresAt={live.expiresAt} />
+          </strong>,
+        ],
+        ['reason', <span key="v">{live.reason ?? t('platform.sessions.silentReason')}</span>],
+      ]
+    : [];
 
   return (
     <div className="space-y-5">
@@ -76,20 +85,20 @@ export function PlatformSessionsView() {
       <Card className="p-4 sm:p-5">
         <h2 className="mb-2 text-sm font-semibold text-ink">{t('platform.sessions.liveTitle')}</h2>
         {live ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950">
-            <div className="space-y-1">
-              <div className="font-semibold">
-                {live.orgName} ·{' '}
-                {live.mode === 'A' ? t('platform.session.modeA') : t('platform.session.modeB')}
-              </div>
-              <div className="text-xs tnum">
-                {t('platform.sessions.startedAt', { at: formatDateTime(live.startedAt) })}
-                {live.reason ? ` · ${live.reason}` : ''}
-              </div>
-            </div>
-            <Button size="sm" variant="danger" loading={ending.pending} onClick={onEndLive}>
-              {t('platform.session.end')}
-            </Button>
+          <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950">
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+              {liveFields.map(([key, value]) => (
+                <div key={key} className="flex flex-col gap-0.5">
+                  <dt className="text-xs text-muted">{t(`platform.sessions.field.${key}`)}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <EndSessionButton
+              sessionId={live.sessionId}
+              end={() => platformApi.endSession(live.orgId, live.sessionId)}
+              className="min-h-11"
+            />
           </div>
         ) : (
           <p className="text-sm text-muted">{t('platform.sessions.noLive')}</p>
@@ -131,7 +140,7 @@ export function PlatformSessionsView() {
                         {row.orgName}
                       </Link>
                     </Td>
-                    <Td className="text-xs">{row.mode}</Td>
+                    <Td className="text-xs">{sessionModeLabel(row.mode, t)}</Td>
                     <Td>
                       <Badge tone={STATE_TONE[row.state]}>
                         {t(`platform.sessions.state.${row.state}`)}

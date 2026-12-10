@@ -95,7 +95,7 @@
     "deactivated": "This account has been deactivated — sign-in is closed. Contact the owner.",
     "suspended": {
       "title": "Your account is suspended",
-      "body": "A licence is required to access the panel. Contact support. Your data is not deleted.",
+      "body": "A licence is required to access the panel. Contact Shoomla to renew the licence. Your data is not deleted.",
       "reason": "Reason: {{reason}}"
     },
     "supportBar": {
@@ -269,6 +269,9 @@
       "tip": "{{month}}: expense {{expense}} · income {{income}}",
       "moneyHidden": "Amounts are hidden",
       "months": {
+        "10": "Oct",
+        "11": "Nov",
+        "12": "Dec",
         "01": "Jan",
         "02": "Feb",
         "03": "Mar",
@@ -277,10 +280,7 @@
         "06": "Jun",
         "07": "Jul",
         "08": "Aug",
-        "09": "Sep",
-        "10": "Oct",
-        "11": "Nov",
-        "12": "Dec"
+        "09": "Sep"
       }
     },
     "yield": {
@@ -6743,18 +6743,21 @@
       "oneActive": "1 active"
     },
     "session": {
-      "modeA": "Audited (A)",
-      "modeB": "Silent (B)",
+      "modeA": "A · audited",
+      "modeB": "B · silent",
       "bannerText": "Active session: {{orgName}} · {{mode}} · {{admin}} · left {{left}}",
       "openTenant": "Open customer panel",
       "extend15": "+15 min",
       "end": "End session",
-      "extended": "Session extended by 15 minutes",
-      "capReached": "Maximum 120-minute limit reached",
+      "extended": "Session extended by +15 min",
+      "capReached": "Extension limit: a session can last at most 120 min — open a new session with a new reason",
       "extendFailed": "Could not extend session",
       "ended": "Session ended",
       "endFailed": "Could not end session",
-      "noEntryToken": "Customer panel entry token not found"
+      "noEntryToken": "Customer panel entry token not found",
+      "expired": "The session time is over — closed",
+      "endConfirmTitle": "End the session?",
+      "endConfirmText": "The support entry into the customer profile will close. Entering again needs a new session with a new reason."
     },
     "status": {
       "ACTIVE": "Active",
@@ -6767,13 +6770,6 @@
       "PRO": "Pro"
     },
     "crops": {
-      "APPLE": "Apple",
-      "CHERRY": "Cherry",
-      "PEACH": "Peach",
-      "HAZELNUT": "Hazelnut",
-      "POMEGRANATE": "Pomegranate",
-      "PERSIMMON": "Persimmon",
-      "WALNUT": "Walnut",
       "OTHER": "Other"
     },
     "alerts": {
@@ -6826,9 +6822,9 @@
       "close": "Close",
       "save": "Save",
       "csvExport": "CSV export",
-      "prev": "Previous",
-      "next": "Next",
-      "pageOf": "Page {{page}} / {{total}}"
+      "prev": "‹ Previous",
+      "next": "Next ›",
+      "range": "{{from}}–{{to}} / {{total}}"
     },
     "health": {
       "OK": "Healthy",
@@ -6837,7 +6833,6 @@
     },
     "customers": {
       "title": "Customers",
-      "subtitle": "All organisations on the platform and their status",
       "newBtn": "New customer",
       "exported": "CSV file downloaded",
       "exportFailed": "CSV export failed",
@@ -6845,8 +6840,7 @@
       "cropFilter": "Crop filter",
       "allCrops": "All crops",
       "sortLabel": "Sort",
-      "emptyTitle": "No customers found",
-      "emptySub": "Adjust your search or filter criteria",
+      "emptyTitle": "No customers match the filters.",
       "chips": {
         "all": "All",
         "attention": "Attention / risk"
@@ -6882,8 +6876,11 @@
         "inviteHeading": "One-time invite link",
         "inviteHint": "Send this link to the organisation owner. It is shown only once.",
         "copyLink": "Copy link",
-        "copied": "Invite link copied"
-      }
+        "copied": "Invite link copied",
+        "emailInvalid": "The owner's e-mail is not valid",
+        "copyFailed": "Copy failed — select the link and copy it by hand"
+      },
+      "countLine": "{{total}} customers · after filters {{filtered}}"
     },
     "profile": {
       "backToList": "Back to customers",
@@ -6985,27 +6982,29 @@
     },
     "licences": {
       "title": "Licences & plans",
-      "subtitle": "Customer plans, farm limits and expiry dates",
+      "subtitle": "The limit cannot be below the number of active farms (R-51).",
       "kpi": {
         "farmUse": "Farm usage",
         "expiringSoon": "Expiring in 30 days",
-        "atLimit": "At limit"
+        "atLimit": "At limit",
+        "farmUseSub": "{{pct}}% used",
+        "expiringSoonSub": "licence / trial",
+        "atLimitSub": "room to sell extra farms"
       },
       "col": {
         "usage": "Farm limit"
       },
-      "daysLeft": "{{days}} days left",
-      "daysAgo": "Expired {{days}} days ago",
+      "daysLeft": "{{days}} days",
+      "daysAgo": "{{days}} days overdue",
       "changeBtn": "Change"
     },
     "sessions": {
       "title": "Sessions",
-      "subtitle": "Live support session and entry history",
+      "subtitle": "Entries into customer profiles. Each session lasts 30 minutes, then closes automatically. One session at a time.",
       "liveTitle": "Active session",
-      "noLive": "No active session right now.",
-      "startedAt": "Started: {{at}}",
+      "noLive": "No active session. A session starts with «Enter profile» on the customer profile.",
       "historyTitle": "Session history",
-      "empty": "No session history",
+      "empty": "No sessions yet.",
       "col": {
         "state": "State",
         "duration": "Duration"
@@ -7015,14 +7014,23 @@
         "ENDED": "Ended",
         "EXPIRED": "Expired"
       },
-      "minutes": "{{count}} min"
+      "minutes": "{{count}} min",
+      "field": {
+        "customer": "Customer",
+        "mode": "Mode",
+        "admin": "Admin",
+        "started": "Started",
+        "left": "Left",
+        "reason": "Reason"
+      },
+      "silentReason": "— (silent entry)"
     },
     "audit": {
       "title": "Platform audit",
-      "subtitle": "All super admin actions, immutable journal",
-      "searchPlaceholder": "Search by customer, reason or admin...",
+      "subtitle": "All super admin actions, immutable. Silent entries are shown only here. {{count}} entries in total.",
+      "searchPlaceholder": "Search by customer or reason...",
       "actionFilter": "Action filter",
-      "empty": "No matching audit entries",
+      "empty": "No entries found.",
       "filters": {
         "ALL": "All actions",
         "SESSIONS": "Sessions",
@@ -7057,7 +7065,30 @@
         "action": "Action",
         "customer": "Customer",
         "mode": "Mode",
-        "reason": "Reason"
+        "reason": "Reason",
+        "detail": "Detail"
+      },
+      "detail": {
+        "reasonSuffix": " · reason: {{reason}}",
+        "impStartA": "Audited entry — written to the customer audit",
+        "impStartB": "Silent entry — not written to the customer audit",
+        "extend": "+{{added}} min · {{total}} min in total",
+        "minutes": "{{count}} min",
+        "change": "{{field}} {{from}} → {{to}}",
+        "fields": {
+          "plan": "plan",
+          "farmLimit": "limit",
+          "startsOn": "start",
+          "expiresOn": "expiry",
+          "name": "name",
+          "phone": "phone",
+          "region": "region"
+        },
+        "rows": "{{kind}} · {{count}} rows",
+        "kind": {
+          "organizations": "Customer list",
+          "platform-audit": "Platform audit"
+        }
       }
     }
   }

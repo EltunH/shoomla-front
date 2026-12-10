@@ -95,7 +95,7 @@
     "deactivated": "Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın.",
     "suspended": {
       "title": "Hesabınız dondurulub",
-      "body": "Panelə giriş üçün lisenziya tələb olunur. Dəstək xidməti ilə əlaqə saxlayın. Məlumatlarınız silinmir.",
+      "body": "Panelə giriş üçün lisenziya tələb olunur. Lisenziyanı yeniləmək üçün Shoomla ilə əlaqə saxlayın. Məlumatlarınız silinmir.",
       "reason": "Səbəb: {{reason}}"
     },
     "supportBar": {
@@ -269,6 +269,9 @@
       "tip": "{{month}}: xərc {{expense}} · gəlir {{income}}",
       "moneyHidden": "Məbləğlər gizlidir",
       "months": {
+        "10": "Okt",
+        "11": "Noy",
+        "12": "Dek",
         "01": "Yan",
         "02": "Fev",
         "03": "Mar",
@@ -277,10 +280,7 @@
         "06": "İyn",
         "07": "İyl",
         "08": "Avq",
-        "09": "Sen",
-        "10": "Okt",
-        "11": "Noy",
-        "12": "Dek"
+        "09": "Sen"
       }
     },
     "yield": {
@@ -6743,18 +6743,21 @@
       "oneActive": "1 aktiv"
     },
     "session": {
-      "modeA": "Auditli (A)",
-      "modeB": "Səssiz (B)",
+      "modeA": "A · auditli",
+      "modeB": "B · səssiz",
       "bannerText": "Aktiv sessiya: {{orgName}} · {{mode}} · {{admin}} · qalan {{left}}",
       "openTenant": "Müştəri panelinə keç",
       "extend15": "+15 dəq",
       "end": "Sessiyanı bitir",
-      "extended": "Sessiya 15 dəqiqə uzadıldı",
-      "capReached": "Maksimum 120 dəqiqə limitinə çatılıb",
+      "extended": "Sessiya +15 dəq uzadıldı",
+      "capReached": "Uzatma limiti: sessiya ən çox 120 dəq ola bilər — yeni səbəblə yeni sessiya açın",
       "extendFailed": "Sessiyanı uzatmaq mümkün olmadı",
-      "ended": "Sessiya bitirildi",
+      "ended": "Sessiya bitdi",
       "endFailed": "Sessiyanı bitirmək mümkün olmadı",
-      "noEntryToken": "Müştəri panelinə giriş tokeni tapılmadı"
+      "noEntryToken": "Müştəri panelinə giriş tokeni tapılmadı",
+      "expired": "Sessiyanın vaxtı bitdi — bağlandı",
+      "endConfirmTitle": "Sessiya bitirilsin?",
+      "endConfirmText": "Müştəri profilinə dəstək girişi bağlanacaq. Yenidən girmək üçün yeni səbəblə yeni sessiya açmaq lazımdır."
     },
     "status": {
       "ACTIVE": "Aktiv",
@@ -6767,13 +6770,6 @@
       "PRO": "Pro"
     },
     "crops": {
-      "APPLE": "Alma",
-      "CHERRY": "Gilas",
-      "PEACH": "Şaftalı",
-      "HAZELNUT": "Fındıq",
-      "POMEGRANATE": "Nar",
-      "PERSIMMON": "Xurma",
-      "WALNUT": "Qoz",
       "OTHER": "Digər"
     },
     "alerts": {
@@ -6826,18 +6822,17 @@
       "close": "Bağla",
       "save": "Yadda saxla",
       "csvExport": "CSV ixrac",
-      "prev": "Əvvəlki",
-      "next": "Növbəti",
-      "pageOf": "Səhifə {{page}} / {{total}}"
+      "prev": "‹ Əvvəlki",
+      "next": "Növbəti ›",
+      "range": "{{from}}–{{to}} / {{total}}"
     },
     "health": {
-      "OK": "Normal",
+      "OK": "Sağlam",
       "ATTENTION": "Diqqət",
       "RISK": "Risk"
     },
     "customers": {
       "title": "Müştərilər",
-      "subtitle": "Platformadakı bütün təsərrüfatlar və onların statusu",
       "newBtn": "Yeni müştəri",
       "exported": "CSV faylı endirildi",
       "exportFailed": "CSV ixracı alınmadı",
@@ -6845,8 +6840,7 @@
       "cropFilter": "Məhsul filtri",
       "allCrops": "Bütün məhsullar",
       "sortLabel": "Sıralama",
-      "emptyTitle": "Müştəri tapılmadı",
-      "emptySub": "Axtarış və ya filtr şərtlərini dəyişin",
+      "emptyTitle": "Süzgəcə uyğun müştəri yoxdur.",
       "chips": {
         "all": "Hamısı",
         "attention": "Diqqət / risk"
@@ -6882,8 +6876,11 @@
         "inviteHeading": "Birdəfəlik dəvət linki",
         "inviteHint": "Bu linki təsərrüfat sahibinə göndərin. Link yalnız bir dəfə göstərilir.",
         "copyLink": "Linki kopyala",
-        "copied": "Dəvət linki kopyalandı"
-      }
+        "copied": "Dəvət linki kopyalandı",
+        "emailInvalid": "Sahibin e-poçtu düzgün deyil",
+        "copyFailed": "Kopyalamaq alınmadı — linki seçib əl ilə kopyalayın"
+      },
+      "countLine": "{{total}} müştəri · süzgəcdən sonra {{filtered}}"
     },
     "profile": {
       "backToList": "Müştərilərə qayıt",
@@ -6985,27 +6982,29 @@
     },
     "licences": {
       "title": "Lisenziya & tarif",
-      "subtitle": "Bütün müştərilərin tarif, bağ limiti və bitmə tarixləri",
+      "subtitle": "Limit aktiv bağ sayından az ola bilməz (R-51).",
       "kpi": {
         "farmUse": "Bağ istifadəsi",
         "expiringSoon": "30 gündə bitən",
-        "atLimit": "Limiti dolan"
+        "atLimit": "Limiti dolan",
+        "farmUseSub": "{{pct}}% dolu",
+        "expiringSoonSub": "lisenziya / sınaq",
+        "atLimitSub": "əlavə bağ satışı imkanı"
       },
       "col": {
         "usage": "Bağ limiti"
       },
-      "daysLeft": "{{days}} gün qalıb",
-      "daysAgo": "{{days}} gün əvvəl bitib",
+      "daysLeft": "{{days}} gün",
+      "daysAgo": "{{days}} gün keçib",
       "changeBtn": "Dəyiş"
     },
     "sessions": {
       "title": "Sessiyalar",
-      "subtitle": "Aktiv dəstək sessiyası və bütün giriş tarixçəsi",
+      "subtitle": "Müştəri profilinə girişlər. Hər sessiya 30 dəqiqədir, sonra avtomatik bağlanır. Eyni anda bir sessiya ola bilər.",
       "liveTitle": "Aktiv sessiya",
-      "noLive": "Hazırda aktiv sessiya yoxdur.",
-      "startedAt": "Başlama: {{at}}",
+      "noLive": "Aktiv sessiya yoxdur. Sessiya müştəri profilindəki «Profilə daxil ol» düyməsi ilə başlayır.",
       "historyTitle": "Sessiya tarixçəsi",
-      "empty": "Sessiya tarixçəsi boşdur",
+      "empty": "Hələ sessiya olmayıb.",
       "col": {
         "state": "Vəziyyət",
         "duration": "Müddət"
@@ -7015,14 +7014,23 @@
         "ENDED": "Bitirilib",
         "EXPIRED": "Vaxtı bitib"
       },
-      "minutes": "{{count}} dəq"
+      "minutes": "{{count}} dəq",
+      "field": {
+        "customer": "Müştəri",
+        "mode": "Rejim",
+        "admin": "Admin",
+        "started": "Başladı",
+        "left": "Qalan",
+        "reason": "Səbəb"
+      },
+      "silentReason": "— (səssiz giriş)"
     },
     "audit": {
       "title": "Platforma auditi",
-      "subtitle": "Bütün super admin əməliyyatları, silinməz jurnal",
-      "searchPlaceholder": "Müştəri, səbəb və ya admin adı ilə axtar...",
+      "subtitle": "Bütün super admin əməliyyatları, silinməz. Səssiz girişlər yalnız burada görünür. Cəmi {{count}} qeyd.",
+      "searchPlaceholder": "Müştəri və ya səbəb ilə axtar...",
       "actionFilter": "Əməliyyat filtri",
-      "empty": "Uyğun audit qeydi tapılmadı",
+      "empty": "Qeyd tapılmadı.",
       "filters": {
         "ALL": "Bütün əməliyyatlar",
         "SESSIONS": "Sessiyalar",
@@ -7057,7 +7065,30 @@
         "action": "Əməliyyat",
         "customer": "Müştəri",
         "mode": "Rejim",
-        "reason": "Səbəb"
+        "reason": "Səbəb",
+        "detail": "Detal"
+      },
+      "detail": {
+        "reasonSuffix": " · səbəb: {{reason}}",
+        "impStartA": "Auditli giriş — müştəri auditinə yazılır",
+        "impStartB": "Səssiz giriş — müştəri auditinə yazılmır",
+        "extend": "+{{added}} dəq · cəmi {{total}} dəq",
+        "minutes": "{{count}} dəq",
+        "change": "{{field}} {{from}} → {{to}}",
+        "fields": {
+          "plan": "tarif",
+          "farmLimit": "limit",
+          "startsOn": "başlama",
+          "expiresOn": "bitmə",
+          "name": "ad",
+          "phone": "telefon",
+          "region": "rayon"
+        },
+        "rows": "{{kind}} · {{count}} sətir",
+        "kind": {
+          "organizations": "Müştəri siyahısı",
+          "platform-audit": "Platforma auditi"
+        }
       }
     }
   }

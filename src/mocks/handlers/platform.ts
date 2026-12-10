@@ -4,6 +4,7 @@ import { env } from '@/shared/config/env';
 import {
   addPlatformAudit,
   computeOrgAlerts,
+  cropNamesOf,
   daysUntil,
   getLivePlatformSession,
   orgActiveFarmCount,
@@ -17,6 +18,17 @@ import {
 import { apiError, noContent, ok, paged } from '../respond';
 
 const base = `${env.apiBaseUrl}/v1/platform`;
+
+/** BR-184: an ended session's minutes, at least 1 (P:774). */
+const sessionMinutes = (s: { startedAt: string; expiresAt: string; endedAt: string | null }) =>
+  Math.max(
+    1,
+    Math.round(
+      (Math.min(Date.parse(s.endedAt ?? s.expiresAt), Date.parse(s.expiresAt)) -
+        Date.parse(s.startedAt)) /
+        60_000,
+    ),
+  );
 
 const loginSchema = z.object({ email: z.string(), password: z.string() });
 const startSessionSchema = z.object({
@@ -266,7 +278,15 @@ export const platformHandlers = [
       operation: 'imp_extend',
       sourceEntityId: live.sessionId,
       reason: null,
-      diff: [],
+      // BR-184: the minutes added and the session's total (P:768).
+      diff: [
+        { field: 'extendedMinutes', old: null, new: Math.round((nextExp - currentExp) / 60_000) },
+        {
+          field: 'totalMinutes',
+          old: null,
+          new: Math.round((nextExp - Date.parse(live.startedAt)) / 60_000),
+        },
+      ],
     });
 
     return ok({
@@ -295,7 +315,7 @@ export const platformHandlers = [
       operation: 'imp_end',
       sourceEntityId: live.sessionId,
       reason: null,
-      diff: [],
+      diff: [{ field: 'durationMinutes', old: null, new: sessionMinutes(live) }],
     });
     return ok({
       sessionId: live.sessionId,
@@ -386,11 +406,19 @@ export const platformHandlers = [
       }))
       .sort((a, b) => b.areaM2 - a.areaM2);
 
+    const expiringSoonCount = platformDb.orgs.filter((org) => {
+      const days = daysUntil(org.licence.expiresOn);
+      return days !== null && days >= 0 && days <= 30;
+    }).length;
+
     return ok({
       organizations: { total: platformDb.orgs.length, active, trial, suspended },
       activeFarmCount,
       farmLimitTotal,
+      farmUseBp: farmLimitTotal > 0 ? Math.round((activeFarmCount * 10_000) / farmLimitTotal) : 0,
       atLimitCount,
+      expiringSoonCount,
+      cropNames: cropNamesOf([...cropMap.keys()]),
       areaM2,
       plantedM2,
       plantedBp: areaM2 > 0 ? Math.round((plantedM2 * 10_000) / areaM2) : 0,
@@ -500,6 +528,7 @@ export const platformHandlers = [
         total: rows.length,
         totalCapped: false,
         statusCounts,
+        cropNames: cropNamesOf(rows.flatMap((r) => r.crops)),
       },
     });
   }),

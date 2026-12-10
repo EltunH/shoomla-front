@@ -57,9 +57,13 @@ test('super admin manages customers and runs a support session into the customer
   await expect(page.getByText(/Shoomla dəstək · Elçin Rəhimov/i)).toBeVisible();
 
   await page.getByRole('button', { name: '+15 dəq' }).click();
-  await expect(page.getByText(/Sessiya 15 dəqiqə uzadıldı/i)).toBeVisible();
+  await expect(page.getByText(/Sessiya \+15 dəq uzadıldı/i)).toBeVisible();
 
   await page.getByRole('button', { name: 'Sessiyanı bitir' }).click();
+  await page
+    .getByRole('dialog', { name: 'Sessiya bitirilsin?' })
+    .getByRole('button', { name: 'Sessiyanı bitir' })
+    .click();
   await expect(page).toHaveURL(/\/platform$/);
   await expect(page.getByRole('heading', { name: 'İcmal' })).toBeVisible();
 

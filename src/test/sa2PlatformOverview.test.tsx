@@ -34,7 +34,7 @@ describe('SA2 — Platform Overview (/platform)', () => {
     // Crop sections
     expect(screen.getByText(/Məhsul üzrə sahə/i)).toBeInTheDocument();
     expect(screen.getByText(/Məhsul üzrə göstəricilər/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Fındıq').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Digər').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Alma').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Cəmi')).toBeInTheDocument();
 

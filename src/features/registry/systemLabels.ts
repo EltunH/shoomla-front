@@ -162,7 +162,7 @@ export const categoryChipKey = (category: { systemKey: string | null; name: stri
   category.systemKey === null ? `user:${category.name}` : `system:${category.systemKey}`;
 
 /** The backend's system products (BE registry-seed.constant.ts:61-65, owner Q216 a) in its seed order. */
-const PRODUCT_KEYS = ['APPLE', 'GRAPE', 'PEAR', 'PEACH', 'POMEGRANATE'] as const;
+export const PRODUCT_KEYS = ['APPLE', 'GRAPE', 'PEAR', 'PEACH', 'POMEGRANATE'] as const;
 
 export function productName(product: Named, t: TFunction) {
   const key = keyIn(PRODUCT_KEYS, product.systemKey);

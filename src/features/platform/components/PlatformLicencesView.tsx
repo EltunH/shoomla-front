@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatUpTo } from '@/shared/lib/format';
 import {
   Badge,
   Button,
@@ -22,16 +22,19 @@ import {
 import { platformApi, platformKeys } from '../api/platformApi';
 import { licencePlanLabel, orgStatusLabel, orgStatusTone } from '../lib/platformFormat';
 import type { PlatformOrgSummary } from '../schemas';
+import { PlatformPager } from './PlatformPager';
 import { LicenceDialog } from './ProfileModals';
 
 export function PlatformLicencesView() {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<PlatformOrgSummary | null>(null);
+  const [page, setPage] = useState(1);
 
+  // Every customer, page by page from the backend (SA-23), sorted by expiry (P:1000).
+  const listParams = { sort: 'expiry' as const, page, limit: 25 };
   const listQuery = useQuery({
-    queryKey: platformKeys.organizations({ sort: 'expiry', page: 1, limit: 100 }),
-    queryFn: ({ signal }) =>
-      platformApi.organizations({ sort: 'expiry', page: 1, limit: 100 }, signal),
+    queryKey: platformKeys.organizations(listParams),
+    queryFn: ({ signal }) => platformApi.organizations(listParams, signal),
   });
 
   const statsQuery = useQuery({
@@ -48,32 +51,30 @@ export function PlatformLicencesView() {
   }
 
   const orgs = listQuery.data.items;
-  const activeFarms = statsQuery.data.activeFarmCount;
-  const totalLimit = statsQuery.data.farmLimitTotal;
-  const expiringSoon = orgs.filter(
-    (o) => o.licence.daysLeft !== null && o.licence.daysLeft >= 0 && o.licence.daysLeft <= 30,
-  ).length;
-  const atLimit = statsQuery.data.atLimitCount;
+  const stats = statsQuery.data;
+  // Every figure from the statistics read (BR-183): the app never counts licences itself.
+  const kpis = [
+    [
+      'farmUse',
+      `${String(stats.activeFarmCount)} / ${String(stats.farmLimitTotal)}`,
+      t('platform.licences.kpi.farmUseSub', { pct: formatUpTo(stats.farmUseBp / 100, 1) }),
+    ],
+    ['expiringSoon', String(stats.expiringSoonCount), t('platform.licences.kpi.expiringSoonSub')],
+    ['atLimit', String(stats.atLimitCount), t('platform.licences.kpi.atLimitSub')],
+  ] as const;
 
   return (
     <div className="space-y-5">
       <PageHeader title={t('platform.licences.title')} subtitle={t('platform.licences.subtitle')} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <div className="text-xs text-muted">{t('platform.licences.kpi.farmUse')}</div>
-          <div className="mt-1 text-xl font-bold text-ink tnum">
-            {activeFarms} / {totalLimit}
-          </div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-xs text-muted">{t('platform.licences.kpi.expiringSoon')}</div>
-          <div className="mt-1 text-xl font-bold text-ink tnum">{expiringSoon}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-xs text-muted">{t('platform.licences.kpi.atLimit')}</div>
-          <div className="mt-1 text-xl font-bold text-ink tnum">{atLimit}</div>
-        </Card>
+        {kpis.map(([key, value, sub]) => (
+          <Card key={key} className="p-4">
+            <div className="text-xs text-muted">{t(`platform.licences.kpi.${key}`)}</div>
+            <div className="mt-1 text-xl font-bold text-ink tnum">{value}</div>
+            <div className="mt-0.5 text-xs text-muted">{sub}</div>
+          </Card>
+        ))}
       </div>
 
       <Card className="overflow-hidden">
@@ -169,6 +170,12 @@ export function PlatformLicencesView() {
             </Table>
           </div>
         )}
+        <PlatformPager
+          page={page}
+          limit={listQuery.data.meta.limit}
+          total={listQuery.data.meta.total}
+          onPage={setPage}
+        />
       </Card>
 
       {editing && <LicenceDialog org={editing} open onClose={() => setEditing(null)} />}

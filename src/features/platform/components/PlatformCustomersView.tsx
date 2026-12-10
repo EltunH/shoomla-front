@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { formatDateTime, formatHectares, formatManat } from '@/shared/lib/format';
+import { formatDate, formatHectares, formatManat } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -26,23 +26,19 @@ import {
   toast,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { cropLabel, licencePlanLabel, orgStatusLabel, orgStatusTone } from '../lib/platformFormat';
+import {
+  CROP_CODES,
+  cropLabel,
+  licencePlanLabel,
+  orgStatusLabel,
+  orgStatusTone,
+} from '../lib/platformFormat';
 import type { OrgStatus } from '../schemas';
 import { CreateOrganizationDialog } from './CreateOrganizationDialog';
+import { PlatformPager } from './PlatformPager';
 
 type ChipKey = 'ALL' | OrgStatus | 'ATTENTION';
 type SortKey = 'area' | 'sales' | 'lastLogin' | 'expiry' | 'name';
-
-const CROP_OPTIONS = [
-  'APPLE',
-  'CHERRY',
-  'PEACH',
-  'HAZELNUT',
-  'POMEGRANATE',
-  'PERSIMMON',
-  'WALNUT',
-  'OTHER',
-] as const;
 
 const HEALTH_DOT = {
   OK: 'bg-brand-500',
@@ -95,7 +91,7 @@ export function PlatformCustomersView() {
           sort,
         });
         saveText(file.fileName ?? 'shoomla-musteriler.csv', file.content);
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
+        await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.customers.exported'));
       } catch {
         toast.error(t('platform.customers.exportFailed'));
@@ -112,15 +108,25 @@ export function PlatformCustomersView() {
     { key: 'ATTENTION', label: t('platform.customers.chips.attention'), count: counts?.attention },
   ];
 
-  const totalPages = listQuery.data
-    ? Math.max(1, Math.ceil(listQuery.data.meta.total / listQuery.data.meta.limit))
-    : 1;
+  // «N müştəri · süzgəcdən sonra M» (P:163, P:924): N from the statistics read, M the list's own total.
+  const statsQuery = useQuery({
+    queryKey: platformKeys.statistics,
+    queryFn: ({ signal }) => platformApi.statistics(signal),
+  });
+  const cropNames = listQuery.data?.meta.cropNames ?? {};
 
   return (
     <div className="space-y-4">
       <PageHeader
         title={t('platform.customers.title')}
-        subtitle={t('platform.customers.subtitle')}
+        subtitle={
+          statsQuery.data && listQuery.data
+            ? t('platform.customers.countLine', {
+                total: statsQuery.data.organizations.total,
+                filtered: listQuery.data.meta.total,
+              })
+            : undefined
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" loading={exporting.pending} onClick={onExport}>
@@ -147,7 +153,7 @@ export function PlatformCustomersView() {
                 setPage(1);
               }}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
+                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
                 chip === item.key
                   ? 'border-brand-600 bg-brand-50 text-brand-700'
                   : 'border-border bg-surface text-muted hover:bg-slate-50 hover:text-ink',
@@ -178,7 +184,7 @@ export function PlatformCustomersView() {
             }}
           >
             <option value="">{t('platform.customers.allCrops')}</option>
-            {CROP_OPTIONS.map((code) => (
+            {CROP_CODES.map((code) => (
               <option key={code} value={code}>
                 {cropLabel(code, t)}
               </option>
@@ -207,10 +213,7 @@ export function PlatformCustomersView() {
         <ErrorState error={listQuery.error} onRetry={() => void listQuery.refetch()} />
       ) : listQuery.data.items.length === 0 ? (
         <Card className="p-8">
-          <EmptyState
-            title={t('platform.customers.emptyTitle')}
-            description={t('platform.customers.emptySub')}
-          />
+          <EmptyState title={t('platform.customers.emptyTitle')} />
         </Card>
       ) : (
         <Card className="overflow-hidden">
@@ -230,11 +233,18 @@ export function PlatformCustomersView() {
               </TableHead>
               <tbody>
                 {listQuery.data.items.map((org) => (
-                  <Tr key={org.id} className="hover:bg-slate-50">
+                  <Tr
+                    key={org.id}
+                    onClick={() => void navigate(PLATFORM_ROUTES.customer(org.id))}
+                    className="cursor-pointer hover:bg-slate-50"
+                  >
                     <Td>
                       <button
                         type="button"
-                        onClick={() => void navigate(PLATFORM_ROUTES.customer(org.id))}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void navigate(PLATFORM_ROUTES.customer(org.id));
+                        }}
                         className="text-start"
                       >
                         <span className="block font-semibold text-ink hover:text-brand-700">
@@ -252,7 +262,7 @@ export function PlatformCustomersView() {
                     </Td>
                     <Td className="text-xs text-muted">
                       {org.crops.length > 0
-                        ? org.crops.map((c) => cropLabel(c, t)).join(', ')
+                        ? org.crops.map((c) => cropLabel(c, t, cropNames)).join(', ')
                         : '—'}
                     </Td>
                     <Td className="text-end tnum">{formatHectares(org.areaM2)} ha</Td>
@@ -266,15 +276,19 @@ export function PlatformCustomersView() {
                       </span>
                     </Td>
                     <Td className="text-xs text-muted tnum">
-                      {org.lastLoginAt ? formatDateTime(org.lastLoginAt) : '—'}
+                      {org.lastLoginAt ? formatDate(org.lastLoginAt) : '—'}
                     </Td>
                     <Td className="text-end">
-                      <span
-                        role="img"
-                        className={cn('inline-block size-2.5 rounded-full', HEALTH_DOT[org.health])}
-                        title={t(`platform.health.${org.health}`)}
-                        aria-label={t(`platform.health.${org.health}`)}
-                      />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'inline-block size-2.5 rounded-full',
+                            HEALTH_DOT[org.health],
+                          )}
+                        />
+                        {t(`platform.health.${org.health}`)}
+                      </span>
                     </Td>
                   </Tr>
                 ))}
@@ -282,31 +296,12 @@ export function PlatformCustomersView() {
             </Table>
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted">
-              <span className="tnum">
-                {t('platform.common.pageOf', { page, total: totalPages })}
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  {t('platform.common.prev')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  {t('platform.common.next')}
-                </Button>
-              </div>
-            </div>
-          )}
+          <PlatformPager
+            page={page}
+            limit={listQuery.data.meta.limit}
+            total={listQuery.data.meta.total}
+            onPage={setPage}
+          />
         </Card>
       )}
 

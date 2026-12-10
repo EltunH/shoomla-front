@@ -166,6 +166,21 @@ export function daysUntil(ymd: string | null): number | null {
   return Math.round((targetUtc - todayUtc) / 86_400_000);
 }
 
+/**
+ * Crop codes are the backend's (BR-173: a product's system key, `OTHER` for the orchard's own). `WALNUT` stands for a
+ * code the app does not know (a later system product), sent with the backend's name (BR-181).
+ */
+export const MOCK_CROP_NAMES: Record<string, string> = { WALNUT: 'Qoz' };
+
+export function cropNamesOf(codes: readonly string[]): Record<string, string> {
+  return Object.fromEntries(
+    codes.flatMap((code) => {
+      const name = MOCK_CROP_NAMES[code];
+      return name === undefined ? [] : [[code, name] as const];
+    }),
+  );
+}
+
 export function orgActiveFarmCount(org: MockPlatformOrg): number {
   return org.farms.filter((f) => f.status === 'ACTIVE').length;
 }
@@ -280,7 +295,7 @@ function seedOrgs(): MockPlatformOrg[] {
           name: 'Quba Bağları',
           location: 'Quba',
           status: 'ACTIVE',
-          crops: ['APPLE', 'CHERRY'],
+          crops: ['APPLE', 'PEAR'],
           parcelCount: 6,
           areaM2: 480_000,
         },
@@ -305,7 +320,7 @@ function seedOrgs(): MockPlatformOrg[] {
           avgPricePerKgE4: 12_000,
         },
         {
-          crop: 'CHERRY',
+          crop: 'PEAR',
           areaM2: 180_000,
           plantedM2: 170_000,
           harvestGram: 85_000_000,
@@ -388,7 +403,7 @@ function seedOrgs(): MockPlatformOrg[] {
           name: 'Xudat Bağı',
           location: 'Xaçmaz',
           status: 'ACTIVE',
-          crops: ['HAZELNUT', 'PERSIMMON'],
+          crops: ['OTHER', 'GRAPE'],
           parcelCount: 5,
           areaM2: 390_000,
         },
@@ -397,14 +412,14 @@ function seedOrgs(): MockPlatformOrg[] {
           name: 'Yalama Sahəsi',
           location: 'Xaçmaz',
           status: 'ACTIVE',
-          crops: ['HAZELNUT'],
+          crops: ['OTHER'],
           parcelCount: 3,
           areaM2: 210_000,
         },
       ],
       byCrop: [
         {
-          crop: 'HAZELNUT',
+          crop: 'OTHER',
           areaM2: 440_000,
           plantedM2: 420_000,
           harvestGram: 120_000_000,
@@ -413,7 +428,7 @@ function seedOrgs(): MockPlatformOrg[] {
           avgPricePerKgE4: 50_000,
         },
         {
-          crop: 'PERSIMMON',
+          crop: 'GRAPE',
           areaM2: 160_000,
           plantedM2: 150_000,
           harvestGram: 140_000_000,
@@ -510,14 +525,14 @@ function seedOrgs(): MockPlatformOrg[] {
           name: 'Zaqatala Şimal',
           location: 'Zaqatala',
           status: 'ACTIVE',
-          crops: ['HAZELNUT', 'WALNUT'],
+          crops: ['OTHER', 'WALNUT'],
           parcelCount: 4,
           areaM2: 260_000,
         },
       ],
       byCrop: [
         {
-          crop: 'HAZELNUT',
+          crop: 'OTHER',
           areaM2: 160_000,
           plantedM2: 155_000,
           harvestGram: 42_000_000,

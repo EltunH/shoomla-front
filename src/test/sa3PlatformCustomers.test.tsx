@@ -13,7 +13,8 @@ async function openCustomers() {
 }
 
 describe('SA3 — Platform Customers (/platform/customers)', () => {
-  test('filters by status chip, search, crop, sorts, navigates to profile, and creates a new customer with invite link', async () => {
+  // Crop filter and sort: agv3SaPartA.test.tsx «crop filter …» and «sort by name …» (SA-35).
+  test('filters by status chip and search, navigates to profile, and creates a new customer with invite link', async () => {
     const { user, router } = await openCustomers();
 
     // All 4 seeded customers shown
@@ -53,13 +54,25 @@ describe('SA3 — Platform Customers (/platform/customers)', () => {
     // One-time invite link displayed after 201
     expect(await within(dialog).findByText(/Birdəfəlik dəvət linki/i)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: /Linki kopyala/i })).toBeInTheDocument();
+    // The one-time link asks before closing (SA-20).
     await user.click(within(dialog).getByText('Bağla'));
+    const ask = await screen.findByRole('dialog', { name: /Bağlansın\?/ });
+    await user.click(within(ask).getByRole('button', { name: /Bəli, bağla/i }));
 
     // Newly created customer appears in list and clicking opens its profile
     const newRowBtn = await screen.findByRole('button', { name: /Lənkəran Sitrus MMC/i });
     await user.click(newRowBtn);
     await waitFor(() => {
       expect(router.state.location.pathname).toMatch(/^\/platform\/customers\//);
+    });
+  });
+
+  test('clicking anywhere on a customer row navigates to its platform profile', async () => {
+    const { user, router } = await openCustomers();
+    const cropCell = await screen.findByText('Alma, Armud, Şaftalı');
+    await user.click(cropCell);
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/platform/customers/org-1');
     });
   });
 });

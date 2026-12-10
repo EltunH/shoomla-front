@@ -4,10 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '@/app/router';
 import { createSessionBridge, useSessionStore } from '@/features/auth';
+import { usePlatformAuthStore } from '@/features/platform';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { configureApiAuth, createQueryClient } from '@/shared/api';
-import { ROUTES } from '@/shared/config/routes';
+import { PLATFORM_ROUTES, ROUTES } from '@/shared/config/routes';
 import { Toaster } from '@/shared/ui';
 
 /** Starts a mock-backend session for the fixture user with this e-mail, as a successful login would. */
@@ -22,7 +23,12 @@ export function renderApp(path: string) {
   const queryClient = createQueryClient();
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   configureApiAuth(
-    createSessionBridge(() => {
+    createSessionBridge((platformEntry) => {
+      if (platformEntry) {
+        usePlatformAuthStore.getState().setEntryToken(null);
+        void router.navigate(PLATFORM_ROUTES.overview, { replace: true });
+        return;
+      }
       queryClient.clear();
       void router.navigate(ROUTES.login, { replace: true });
     }),

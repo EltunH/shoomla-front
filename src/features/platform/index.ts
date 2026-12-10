@@ -1,5 +1,6 @@
 export { platformApi, platformKeys } from './api/platformApi';
 export { restorePlatformSession } from './api/platformClient';
+export { EndSessionButton } from './components/LiveSessionControls';
 export { PlatformAuditView } from './components/PlatformAuditView';
 export { PlatformCustomerProfileView } from './components/PlatformCustomerProfileView';
 export { PlatformCustomersView } from './components/PlatformCustomersView';

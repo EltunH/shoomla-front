@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { useSessionStore } from '@/features/auth';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { platformDb } from '@/mocks/platform';
@@ -42,12 +42,13 @@ describe('SA6 — Tenant-side Super Admin integration (suspended login + support
       extensionCount: 0,
     });
     platformDb.entryTokens.set(entryToken, sessionId);
-    useSessionStore.getState().startSession(entryToken);
+    // As «Müştəri panelinə keç» opens it (PlatformLayout `onEnterTenant`).
+    useSessionStore.getState().startSession(entryToken, { platformEntry: true });
 
     const { user, router } = renderApp('/');
     const barText = await screen.findByText(/Shoomla dəstək/i);
     expect(barText).toHaveTextContent(/Elçin Rəhimov/i);
-    expect(barText).toHaveTextContent(/Auditli \(A\)/i);
+    expect(barText).toHaveTextContent('A · auditli');
 
     await user.click(screen.getByRole('button', { name: /\+15 dəq/i }));
     await waitFor(() => {
@@ -56,8 +57,43 @@ describe('SA6 — Tenant-side Super Admin integration (suspended login + support
     });
 
     await user.click(screen.getByRole('button', { name: /Sessiyanı bitir/i }));
+    const confirm = await screen.findByRole('dialog', { name: 'Sessiya bitirilsin?' });
+    await user.click(within(confirm).getByRole('button', { name: /Sessiyanı bitir/i }));
     await waitFor(() => {
       expect(router.state.location.pathname).toMatch(/^\/platform/);
     });
+  });
+
+  test('ending a support session from tenant app clears the live-session banner on return to /platform', async () => {
+    const { user, router } = renderApp('/platform/login');
+    await user.type(await screen.findByLabelText(/E-poçt/i), 'admin@shoomla.az');
+    await user.type(screen.getByLabelText(/Şifrə/i), MOCK_PASSWORD);
+    await user.click(screen.getByRole('button', { name: /Daxil ol/i }));
+    await screen.findByText('Elçin Rəhimov');
+
+    // Open customer profile and start a support session
+    await user.click(screen.getByRole('link', { name: /Müştərilər/i }));
+    await user.click(await screen.findByRole('button', { name: /Şəfa Bağları MMC/i }));
+    await user.click(await screen.findByRole('button', { name: /Profilə daxil ol/i }));
+    const sessDialog = await screen.findByRole('dialog');
+    await user.type(
+      within(sessDialog).getByLabelText(/Səbəb/i),
+      'Yığım qeydlərinin dəstək yoxlaması',
+    );
+    await user.click(within(sessDialog).getByRole('button', { name: /Sessiyanı başlat/i }));
+
+    // Enter tenant panel from the live banner
+    await user.click(await screen.findByRole('button', { name: /Müştəri panelinə keç/i }));
+    await screen.findByText(/Shoomla dəstək/i);
+
+    // End session from tenant support bar -> back to /platform without stale banner
+    await user.click(screen.getByRole('button', { name: /Sessiyanı bitir/i }));
+    const confirm = await screen.findByRole('dialog', { name: 'Sessiya bitirilsin?' });
+    await user.click(within(confirm).getByRole('button', { name: /Sessiyanı bitir/i }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/platform');
+    });
+    await screen.findByRole('heading', { name: 'İcmal' });
+    expect(screen.queryByText(/Aktiv sessiya:/i)).not.toBeInTheDocument();
   });
 });

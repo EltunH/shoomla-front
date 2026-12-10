@@ -197,7 +197,9 @@ export function PlatformOverviewView() {
                 return (
                   <div key={row.crop} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-ink">{cropLabel(row.crop, t)}</span>
+                      <span className="font-medium text-ink">
+                        {cropLabel(row.crop, t, stats.cropNames)}
+                      </span>
                       <span className="text-muted tnum">
                         {formatHectares(row.plantedM2)} / {formatHectares(row.areaM2)} ha
                       </span>
@@ -246,7 +248,9 @@ export function PlatformOverviewView() {
               <tbody>
                 {stats.byCrop.map((row) => (
                   <Tr key={row.crop}>
-                    <Td className="font-medium text-ink">{cropLabel(row.crop, t)}</Td>
+                    <Td className="font-medium text-ink">
+                      {cropLabel(row.crop, t, stats.cropNames)}
+                    </Td>
                     <Td className="text-end tnum">{row.organizationCount ?? '—'}</Td>
                     <Td className="text-end tnum">{formatHectares(row.areaM2)} ha</Td>
                     <Td className="text-end tnum">{formatHectares(row.plantedM2)} ha</Td>

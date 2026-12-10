@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
@@ -9,7 +9,6 @@ import {
   LogOut,
   Plus,
   ScrollText,
-  X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router';
@@ -21,16 +20,12 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, toast } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
 import { platformSignedOutMarker } from '../api/platformClient';
+import { formatCountdown, sessionModeLabel } from '../lib/platformFormat';
 import type { PlatformLiveSession } from '../schemas';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
+import { useNowMs } from '../lib/useNowMs';
+import { EndSessionButton } from './LiveSessionControls';
 import { RequirePlatformAuth } from './RequirePlatformAuth';
-
-function formatCountdown(expiresAt: string, nowMs: number): string {
-  const diffSec = Math.max(0, Math.floor((Date.parse(expiresAt) - nowMs) / 1000));
-  const mins = Math.floor(diffSec / 60);
-  const secs = diffSec % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
 
 function LiveSessionBanner({
   session,
@@ -46,26 +41,24 @@ function LiveSessionBanner({
   const setEntryToken = usePlatformAuthStore((s) => s.setEntryToken);
   const startTenantSession = useSessionStore((s) => s.startSession);
 
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const nowMs = useNowMs();
   const extend = useInFlight();
-  const ending = useInFlight();
+  const expiredRef = useRef(false);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      const now = Date.now();
-      setNowMs(now);
-      if (now >= Date.parse(session.expiresAt)) {
-        setEntryToken(null);
-        void queryClient.invalidateQueries({ queryKey: platformKeys.session });
-        void queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
-      }
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [queryClient, session.expiresAt, setEntryToken]);
+    if (expiredRef.current || nowMs < Date.parse(session.expiresAt)) return;
+    // Expiry closes the session with a warning (P:542-546, P:777; SI-6), once.
+    expiredRef.current = true;
+    setEntryToken(null);
+    toast.warning(t('platform.session.expired'));
+    void queryClient.invalidateQueries({ queryKey: platformKeys.session });
+    void queryClient.invalidateQueries({ queryKey: platformKeys.sessions() });
+    void queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
+  }, [nowMs, queryClient, session.expiresAt, setEntryToken, t]);
 
+  // At the cap the button stays and states the rule (P:766; SI-7); the cap itself is the backend's `maxExpiresAt`.
   const atCap = Date.parse(session.expiresAt) >= Date.parse(session.maxExpiresAt);
-  const modeLabel =
-    session.mode === 'A' ? t('platform.session.modeA') : t('platform.session.modeB');
+  const modeLabel = sessionModeLabel(session.mode, t);
 
   function onEnterTenant() {
     if (!entryToken) {
@@ -77,34 +70,23 @@ function LiveSessionBanner({
   }
 
   function onExtend() {
+    if (atCap) {
+      toast.warning(t('platform.session.capReached'));
+      return;
+    }
     extend.run(async () => {
       try {
         await platformApi.extendSession(session.orgId, session.sessionId);
         await queryClient.invalidateQueries({ queryKey: platformKeys.session });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
+        await queryClient.invalidateQueries({ queryKey: platformKeys.sessions() });
+        await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.session.extended'));
       } catch (err) {
         if (isApiError(err) && err.rule === 'platform-session-cap') {
-          toast.error(t('platform.session.capReached'));
+          toast.warning(t('platform.session.capReached'));
         } else {
           toast.error(t('platform.session.extendFailed'));
         }
-      }
-    });
-  }
-
-  function onEnd() {
-    ending.run(async () => {
-      try {
-        await platformApi.endSession(session.orgId, session.sessionId);
-        setEntryToken(null);
-        await queryClient.invalidateQueries({ queryKey: platformKeys.session });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
-        toast.success(t('platform.session.ended'));
-      } catch {
-        toast.error(t('platform.session.endFailed'));
       }
     });
   }
@@ -129,7 +111,7 @@ function LiveSessionBanner({
 
         <div className="flex flex-wrap items-center gap-2">
           {entryToken !== null && (
-            <Button size="sm" variant="secondary" onClick={onEnterTenant}>
+            <Button size="sm" variant="secondary" onClick={onEnterTenant} className="min-h-11">
               <ExternalLink aria-hidden className="size-3.5" />
               {t('platform.session.openTenant')}
             </Button>
@@ -138,22 +120,18 @@ function LiveSessionBanner({
             size="sm"
             variant="secondary"
             loading={extend.pending}
-            disabled={atCap || ending.pending}
             onClick={onExtend}
+            className="min-h-11"
           >
             <Plus aria-hidden className="size-3.5" />
             {t('platform.session.extend15')}
           </Button>
-          <Button
-            size="sm"
-            variant="danger"
-            loading={ending.pending}
+          <EndSessionButton
+            sessionId={session.sessionId}
+            end={() => platformApi.endSession(session.orgId, session.sessionId)}
             disabled={extend.pending}
-            onClick={onEnd}
-          >
-            <X aria-hidden className="size-3.5" />
-            {t('platform.session.end')}
-          </Button>
+            className="min-h-11"
+          />
         </div>
       </div>
     </div>
@@ -177,8 +155,20 @@ function PlatformShell() {
     queryFn: ({ signal }) => platformApi.liveSession(signal),
   });
 
+  // Nav counts (P:852): customers from the statistics read, journal rows from the journal's own total.
+  const statsQuery = useQuery({
+    queryKey: platformKeys.statistics,
+    queryFn: ({ signal }) => platformApi.statistics(signal),
+  });
+  const auditTotalQuery = useQuery({
+    queryKey: platformKeys.audit({ page: 1, limit: 1 }),
+    queryFn: ({ signal }) => platformApi.audit({ page: 1, limit: 1 }, signal),
+  });
+
   const admin = meQuery.data;
   const liveSession = liveSessionQuery.data?.session ?? null;
+  const customerCount = statsQuery.data?.organizations.total;
+  const auditCount = auditTotalQuery.data?.meta.total;
 
   function onLogout() {
     logout.run(async () => {
@@ -189,6 +179,11 @@ function PlatformShell() {
         // Clear local session even if network fails.
       }
       endPlatformAuth();
+      // The org-entry tenant session ends with the panel (SA-30): no customer app left behind in this browser.
+      if (useSessionStore.getState().isPlatformEntry) {
+        useSessionStore.getState().endSession();
+        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'platform' });
+      }
       queryClient.removeQueries({ queryKey: platformKeys.all });
       void navigate(PLATFORM_ROUTES.login, { replace: true });
     });
@@ -208,6 +203,7 @@ function PlatformShell() {
       icon: Building2,
       end: false,
       badge: null as string | null,
+      count: customerCount,
     },
     {
       to: PLATFORM_ROUTES.licences,
@@ -229,6 +225,7 @@ function PlatformShell() {
       icon: ScrollText,
       end: false,
       badge: null as string | null,
+      count: auditCount,
     },
   ];
 
@@ -275,14 +272,14 @@ function PlatformShell() {
           className="border-b border-slate-200 bg-white md:w-[232px] md:shrink-0 md:border-e md:border-b-0"
         >
           <ul className="flex gap-1 overflow-x-auto p-2 md:flex-col md:p-3">
-            {navItems.map(({ to, label, icon: Icon, end, badge }) => (
+            {navItems.map(({ to, label, icon: Icon, end, badge, count }) => (
               <li key={to} className="shrink-0">
                 <NavLink
                   to={to}
                   end={end}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      'flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                       isActive
                         ? 'bg-brand-50 text-brand-700'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
@@ -293,6 +290,9 @@ function PlatformShell() {
                     <Icon aria-hidden className="size-4 shrink-0" />
                     <span>{label}</span>
                   </span>
+                  {count !== undefined && (
+                    <span className="text-xs font-semibold text-muted tnum">{count}</span>
+                  )}
                   {badge && (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                       {badge}
