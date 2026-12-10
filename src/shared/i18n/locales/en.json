@@ -6397,9 +6397,7 @@
       "productId": "Product",
       "lastLoginAt": "Last sign-in",
       "fileName": "File",
-      "rowCount": "Rows",
-      "paidUntil": "Paid until",
-      "reference": "Receipt No."
+      "rowCount": "Rows"
     },
     "switch": {
       "on": "granted",

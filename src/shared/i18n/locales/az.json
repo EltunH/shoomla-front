@@ -6397,9 +6397,7 @@
       "productId": "Məhsul",
       "lastLoginAt": "Son giriş",
       "fileName": "Fayl",
-      "rowCount": "Sətir sayı",
-      "paidUntil": "Ödənilib (tarixə qədər)",
-      "reference": "Qəbz №"
+      "rowCount": "Sətir sayı"
     },
     "switch": {
       "on": "verildi",

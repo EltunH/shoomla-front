@@ -31,7 +31,8 @@ const orgOf = (id: string) => platformDb.orgs.find((o) => o.id === id)!;
 const lastTenantRow = () => db.auditLog[db.auditLog.length - 1];
 
 describe('L-15 (a) BR-166 / BR-170: a payment journals its own id as the entity', () => {
-  test('record: platform row and organisation row carry sourceEntityId = payment.id', async () => {
+  test('record: the platform row carries sourceEntityId = payment.id; no organisation row (Q741 b)', async () => {
+    const tenantBefore = db.auditLog.length;
     const row = await platformApi.recordPayment('org-2', {
       clientUuid: uuid(),
       paidOn: ymd(0),
@@ -40,16 +41,10 @@ describe('L-15 (a) BR-166 / BR-170: a payment journals its own id as the entity'
       reference: null,
     });
     expect(platformDb.audit[0]).toMatchObject({ action: 'lic', sourceEntityId: row.id });
-    expect(lastTenantRow()).toMatchObject({
-      operation: 'organization_payment_recorded',
-      sourceEntityId: row.id,
-      sourceModule: 'platform',
-      actorKind: 'PLATFORM',
-      farmId: null,
-    });
+    expect(db.auditLog).toHaveLength(tenantBefore);
   });
 
-  test('void: sourceEntityId = payment.id; the farm limit keeps org.id', async () => {
+  test('void: sourceEntityId = payment.id, no organisation row; the farm limit keeps org.id', async () => {
     const row = await platformApi.recordPayment('org-2', {
       clientUuid: uuid(),
       paidOn: ymd(0),
@@ -57,12 +52,13 @@ describe('L-15 (a) BR-166 / BR-170: a payment journals its own id as the entity'
       paidUntil: ymd(30),
       reference: null,
     });
+    const tenantBefore = db.auditLog.length;
     await platformApi.voidPayment('org-2', row.id, { reason: 'Səhv yazılıb' });
     expect(platformDb.audit[0]).toMatchObject({
       operation: 'organization_payment_voided',
       sourceEntityId: row.id,
     });
-    expect(lastTenantRow()).toMatchObject({ sourceEntityId: row.id });
+    expect(db.auditLog).toHaveLength(tenantBefore);
     await platformApi.updateFarmLimit('org-2', {
       farmLimit: orgOf('org-2').farmLimit + 1,
       reason: 'Yeni bağ açılır',

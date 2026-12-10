@@ -1,6 +1,4 @@
 import i18n from 'i18next';
-import { changeLine, detailParts, moduleLabel, operationBadge } from '@/features/audit';
-import type { AuditEntry } from '@/features/audit/schemas';
 import { platformApi } from '@/features/platform/api/platformApi';
 import {
   formatPlatformAuditDetail,
@@ -12,9 +10,9 @@ import { db } from '@/mocks/db';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { formatMoney } from '@/shared/lib/format';
 
-// LIC2c3 (docs/inventory/drafts/lic2-licence-payments.md rows C-12 .. C-15, B-24; behaviour c13, c18 .. c22; Q741 a,
-// Q748 a, BR-166, BR-168, BR-170 «Journal»): the journal words of a payment, a void, a farm limit and a trial date, on
-// the platform journal and in the customer's own journal, and the mock writes of both.
+// LIC2c3 (docs/inventory/drafts/lic2-licence-payments.md rows C-12 .. C-15, B-24; behaviour c13, c18 .. c20; Q741 b,
+// Q748 a, BR-166, BR-168, BR-170 «Journal»): the journal words of a payment, a void, a farm limit and a trial date on
+// the platform journal; the customer's own journal gets no payment row (Q741 b, owner 2026-12-11).
 
 const t = i18n.t.bind(i18n);
 const MONEY = formatMoney(25050); // «250,50 ₼» with the app's no-break space
@@ -150,59 +148,9 @@ describe('LIC2c3 plan leftovers removed (B-24)', () => {
   });
 });
 
-const customerRow = (operation: string, reason: string | null): AuditEntry => ({
-  id: `a-${operation}`,
-  occurredAt: '2026-12-10T10:00:00.000Z',
-  actorKind: 'PLATFORM',
-  actorId: null,
-  actorName: 'Shoomla dəstək (Elçin Rəhimov)',
-  actorRole: null,
-  farmId: null,
-  sourceModule: 'platform',
-  sourceEntityId: 'org-1',
-  operation,
-  diff: paymentDiff('PT-123'),
-  reason,
-  docNo: null,
-  errorCode: null,
-  rule: null,
-});
+// C-14 (the customer's own journal words) is n-a since Q741 b: q741bNoCustomerPaymentRows.test.ts.
 
-describe("LIC2c3 the customer's own journal (C-14, c21)", () => {
-  test('a payment row: «Shoomla dəstək · yazıldı», paid-until, amount in ₼, receipt', () => {
-    const entry = customerRow('organization_payment_recorded', null);
-    expect(moduleLabel(entry.sourceModule, t)).toBe('Shoomla dəstək');
-    expect(operationBadge(entry.operation, t)).toEqual({ label: 'yazıldı', tone: 'grey' });
-    expect(changeLine(entry, t, [])).toBe(
-      `Ödənilib (tarixə qədər): 10.01.2027 → 10.02.2027 · Məbləğ: — → ${MONEY} · Qəbz №: — → PT-123`,
-    );
-    expect(detailParts(entry, t, [])).toEqual([
-      { key: 'Ödənilib (tarixə qədər)', value: '10.01.2027 → 10.02.2027' },
-      { key: 'Məbləğ', value: MONEY },
-      { key: 'Qəbz №', value: 'PT-123' },
-    ]);
-  });
-
-  test('a void row: «ləğv edildi» red, the reason as «Səbəb»', () => {
-    const entry = customerRow('organization_payment_voided', 'Səhv məbləğ yazılıb');
-    expect(operationBadge(entry.operation, t)).toEqual({ label: 'ləğv edildi', tone: 'red' });
-    expect(detailParts(entry, t, []).at(-1)).toEqual({
-      key: 'Səbəb',
-      value: 'Səhv məbləğ yazılıb',
-    });
-  });
-
-  test('English field words', () => {
-    const en = i18n.getFixedT('en');
-    const keys = detailParts(customerRow('organization_payment_recorded', null), en, []).map(
-      (p) => p.key,
-    );
-    expect(keys).not.toContain('paidUntil');
-    expect(keys).not.toContain('reference');
-  });
-});
-
-describe('LIC2c3 mock writes (C-15)', () => {
+describe('LIC2c3 mock writes (C-15, n-a since Q741 b: no customer row)', () => {
   beforeEach(async () => {
     const { accessToken } = await platformApi.login({
       email: 'admin@shoomla.az',
@@ -218,7 +166,7 @@ describe('LIC2c3 mock writes (C-15)', () => {
       .toISOString()
       .slice(0, 10);
 
-  test('a record and a void on org-1 write the tenant org-main journal, actor PLATFORM', async () => {
+  test('a record and a void on org-1 write nothing to the tenant org-main journal (Q741 b)', async () => {
     const before = db.auditLog.length;
     const payment = await platformApi.recordPayment('org-1', {
       clientUuid: `lic2c3-${String(Date.now())}`,
@@ -227,27 +175,12 @@ describe('LIC2c3 mock writes (C-15)', () => {
       paidUntil: later(400),
       reference: 'PT-123',
     });
-    expect(db.auditLog).toHaveLength(before + 1);
-    expect(db.auditLog.at(-1)).toMatchObject({
-      orgId: 'org-main',
-      actorKind: 'PLATFORM',
-      sourceModule: 'platform',
-      operation: 'organization_payment_recorded',
-      farmId: null,
-      reason: null,
-    });
-    expect(db.auditLog.at(-1)?.diff).toEqual(
-      expect.arrayContaining([{ field: 'reference', old: null, new: 'PT-123' }]),
-    );
     await platformApi.voidPayment('org-1', payment.id, { reason: 'Səhv məbləğ yazılıb' });
-    expect(db.auditLog.at(-1)).toMatchObject({
-      orgId: 'org-main',
-      operation: 'organization_payment_voided',
-      reason: 'Səhv məbləğ yazılıb',
-    });
+    expect(db.auditLog).toHaveLength(before);
   });
 
-  test('another customer keeps its own id; the platform journal search finds the detail words', async () => {
+  test('another customer: no tenant row; the platform journal search finds the detail words', async () => {
+    const before = db.auditLog.length;
     await platformApi.recordPayment('org-2', {
       clientUuid: `lic2c3-b-${String(Date.now())}`,
       paidOn: today(),
@@ -255,10 +188,7 @@ describe('LIC2c3 mock writes (C-15)', () => {
       paidUntil: later(300),
       reference: 'PT-777',
     });
-    expect(db.auditLog.at(-1)).toMatchObject({
-      orgId: 'org-2',
-      operation: 'organization_payment_recorded',
-    });
+    expect(db.auditLog).toHaveLength(before);
     const found = await platformApi.audit({ q: 'qəbz: PT-777' });
     expect(found.items.map((r) => r.operation)).toContain('organization_payment_recorded');
   });

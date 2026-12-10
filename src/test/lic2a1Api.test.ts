@@ -141,11 +141,9 @@ describe('LIC2a1 record a payment (A-4, BR-170)', () => {
         { field: 'reference', old: null, new: null },
       ]),
     );
-    const own = platformDb.orgs.find((o) => o.id === 'org-2')?.auditEntries[0];
-    expect(own).toMatchObject({
-      operation: 'organization_payment_recorded',
-      actorType: 'PLATFORM',
-    });
+    // Q741 b: no organisation row for a payment.
+    const own = platformDb.orgs.find((o) => o.id === 'org-2')?.auditEntries ?? [];
+    expect(own.map((e) => e.operation)).not.toContain('organization_payment_recorded');
   });
 
   test('a repeated clientUuid returns the first row and records nothing twice', async () => {
@@ -173,10 +171,8 @@ describe('LIC2a1 void a payment (A-4, BR-170 «Void»)', () => {
     const after = await platformApi.payments('org-2', { page: 1, limit: 25 });
     expect(after.meta.total).toBe(2);
     expect(platformDb.audit[0]).toMatchObject({ action: 'lic', reason: 'Səhv məbləğ yazılıb' });
-    expect(platformDb.orgs.find((o) => o.id === 'org-2')?.auditEntries[0]).toMatchObject({
-      operation: 'organization_payment_voided',
-      reason: 'Səhv məbləğ yazılıb',
-    });
+    const own = platformDb.orgs.find((o) => o.id === 'org-2')?.auditEntries ?? [];
+    expect(own.map((e) => e.operation)).not.toContain('organization_payment_voided'); // Q741 b
     await expect(
       platformApi.voidPayment('org-2', latest!.id, { reason: 'İkinci dəfə ləğv' }),
     ).rejects.toMatchObject({ status: 409, rule: 'platform-payment-voided' });

@@ -242,8 +242,8 @@ function journalOrgRow(
   diff: DiffPart[],
 ) {
   const at = new Date().toISOString();
-  // C-15 (Q741 a): the customer's own journal (`/audit`) gets the row too; platform org-1 is the tenant org-main
-  // (as handlers/auth.ts:49-51).
+  // The customer's own journal (`/audit`) gets the row too (a payment never comes here, Q741 b); platform org-1 is the
+  // tenant org-main (as handlers/auth.ts:49-51).
   db.auditLog.push({
     id: crypto.randomUUID(),
     occurredAt: at,
@@ -275,17 +275,16 @@ function journalOrgRow(
 }
 
 /**
- * BR-170 «Journal», BR-169, BR-166: a licence write journals one organisation row and the platform row `lic`, same
- * diff, reason and entity (the payment id, or the organisation id for the farm limit).
+ * BR-170 «Journal», BR-166: the platform row `lic` of a licence write; a payment and its void write only this row
+ * (Q741 b, owner 2026-12-11: no organisation row, the customer's own journal does not show them).
  */
-function journalLicence(
+function journalPlatformLic(
   org: MockPlatformOrg,
   operation: string,
   entityId: string,
   reason: string | null,
   diff: DiffPart[],
 ) {
-  journalOrgRow(org, operation, entityId, reason, diff);
   addPlatformAudit({
     action: 'lic',
     orgId: org.id,
@@ -297,6 +296,21 @@ function journalLicence(
     reason,
     diff,
   });
+}
+
+/**
+ * BR-169, BR-166: the farm limit journals one organisation row and the platform row `lic`, same diff, reason and
+ * entity (the organisation id).
+ */
+function journalLicence(
+  org: MockPlatformOrg,
+  operation: string,
+  entityId: string,
+  reason: string | null,
+  diff: DiffPart[],
+) {
+  journalOrgRow(org, operation, entityId, reason, diff);
+  journalPlatformLic(org, operation, entityId, reason, diff);
 }
 
 function requirePlatformAdmin(request: Request) {
@@ -1110,7 +1124,7 @@ export const platformHandlers = [
     };
     org.payments.push(payment);
     platformDb.createdPaymentUuids.set(clientUuid, payment);
-    journalLicence(org, 'organization_payment_recorded', payment.id, null, [
+    journalPlatformLic(org, 'organization_payment_recorded', payment.id, null, [
       { field: 'paidUntil', old: before, new: orgLicence(org).paidUntil },
       { field: 'amount', old: null, new: amount },
       { field: 'reference', old: null, new: ref },
@@ -1137,7 +1151,7 @@ export const platformHandlers = [
       payment.voidedAt = new Date().toISOString();
       payment.voidedBy = { id: PLATFORM_ADMIN.id, name: PLATFORM_ADMIN.name };
       payment.voidReason = reason;
-      journalLicence(org, 'organization_payment_voided', payment.id, reason, [
+      journalPlatformLic(org, 'organization_payment_voided', payment.id, reason, [
         { field: 'paidUntil', old: before, new: orgLicence(org).paidUntil },
         { field: 'amount', old: null, new: payment.amount },
         { field: 'reference', old: null, new: payment.reference },
