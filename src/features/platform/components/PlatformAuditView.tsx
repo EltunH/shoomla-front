@@ -63,7 +63,7 @@ export function PlatformAuditView() {
     exporting.run(async () => {
       try {
         const file = await platformApi.exportCsv('platform-audit', { q, action, mode });
-        saveText(file.fileName ?? 'shoomla-platform-audit.csv', file.content);
+        saveText(file.fileName ?? 'shoomla-platforma-auditi.csv', file.content);
         await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.customers.exported'));
       } catch (error) {

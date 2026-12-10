@@ -103,7 +103,8 @@ export function PlatformOverviewView() {
     <div className="space-y-6">
       <PageHeader title={t('platform.overview.title')} subtitle={t('platform.overview.subtitle')} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {/* P:89 (B-6): auto-fit columns of min 150 px, gap 10: 6 + 1 cards at 1280, 2 columns at 390. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
         <StatCard
           icon={<Building2 aria-hidden className="size-4" />}
           label={t('platform.overview.kpi.customers')}
