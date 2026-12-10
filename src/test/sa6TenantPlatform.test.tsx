@@ -77,7 +77,7 @@ describe('SA6 — Tenant-side Super Admin integration (suspended login + support
     await user.click(await screen.findByRole('button', { name: /Profilə daxil ol/i }));
     const sessDialog = await screen.findByRole('dialog');
     await user.type(
-      within(sessDialog).getByLabelText(/Səbəb/i),
+      within(sessDialog).getByLabelText(/^Səbəb/i),
       'Yığım qeydlərinin dəstək yoxlaması',
     );
     await user.click(within(sessDialog).getByRole('button', { name: /Sessiyanı başlat/i }));

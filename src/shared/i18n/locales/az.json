@@ -6914,14 +6914,16 @@
       "cropsTitle": "Məhsullar",
       "tabsLabel": "Müştəri profili bölmələri",
       "reason": "Səbəb",
-      "reasonMin": "Səbəb ən azı 5 simvol olmalıdır",
+      "reasonMin": "Səbəb məcburidir (ən azı 5 simvol).",
+      "nothingChanged": "Heç nə dəyişməyib.",
       "actions": {
         "edit": "Redaktə et",
         "enter": "Profilə daxil ol",
         "sessionActive": "Sessiya aktivdir",
         "sessionElsewhere": "Artıq aktiv sessiya var — əvvəl onu bitirin",
         "licence": "Lisenziya",
-        "status": "Status dəyiş"
+        "suspend": "Dondur",
+        "activate": "Aktivləşdir"
       },
       "tabs": {
         "summary": "Xülasə",
@@ -6979,27 +6981,36 @@
       "enter": {
         "title": "Profilə daxil ol · {{name}}",
         "mode": "Giriş rejimi",
-        "modeAOption": "Auditli (A) — müştəri auditində görünür",
-        "modeBOption": "Səssiz (B) — yalnız platforma auditində görünür",
-        "modeBNote": "Səssiz rejimdə giriş müştərinin audit jurnalına düşmür, yalnız platforma jurnalında qeydə alınır.",
+        "modeATitle": "A · Auditli giriş",
+        "modeAText": "Giriş və hər dəyişiklik müştərinin auditinə «Shoomla dəstək» adı ilə yazılır. Səbəb məcburidir.",
+        "modeBTitle": "B · Səssiz giriş",
+        "modeBText": "Müştərinin auditinə heç nə yazılmır. Giriş və dəyişikliklər yalnız platforma auditinə düşür.",
+        "durationNote": "Sessiya 30 dəqiqədir. Vaxt bitəndə avtomatik bağlanır.",
         "reason": "Səbəb",
-        "reasonHint": "Ən azı 10 simvol. Müştəri bu səbəbi öz auditində görəcək.",
-        "reasonMin": "Auditli rejim üçün səbəb ən azı 10 simvol olmalıdır",
+        "reasonHint": "ən azı 10 simvol · müştəri bu səbəbi öz auditində görəcək",
+        "reasonPlaceholder": "Məsələn: müştəri zəng etdi — satış hesabatında rəqəm uyğun gəlmir",
+        "reasonMin": "Auditli girişdə səbəb məcburidir (ən azı 10 simvol).",
         "submit": "Sessiyanı başlat",
-        "started": "Dəstək sessiyası başladıldı",
-        "alreadyActive": "Artıq aktiv sessiya var. Əvvəlcə onu bitirin.",
+        "startedA": "Sessiya başladı: {{name}} · auditli",
+        "startedB": "Sessiya başladı: {{name}} · səssiz",
+        "alreadyActive": "Artıq aktiv sessiya var — əvvəl onu bitirin.",
         "failed": "Sessiyanı başlatmaq mümkün olmadı"
       },
       "licence": {
         "modalTitle": "Lisenziya və tarif · {{name}}",
         "plan": "Tarif",
+        "planPlaceholder": "Tarifi seçin",
+        "planRequired": "Tarifi seçin.",
         "farmLimit": "Bağ limiti",
         "activeFarmsHint": "Hazırda {{count}} aktiv bağ var",
         "startsOn": "Başlama tarixi",
         "expiresOn": "Bitmə tarixi",
-        "limitInvalid": "Bağ limiti ən azı 1 olmalıdır",
+        "limitInvalid": "Bağ limiti 1 ilə 99 arasında tam ədəd olmalıdır.",
+        "startRequired": "Başlama tarixini seçin.",
+        "expiryRequired": "Bitmə tarixini seçin.",
         "datesInvalid": "Bitmə tarixi başlama tarixindən əvvəl ola bilməz",
-        "r51Error": "Limit aktiv bağ sayından ({{count}}) az ola bilməz",
+        "reasonPlaceholder": "Məsələn: 2 bağ əlavə ödənişi alındı",
+        "r51Error": "R-51: limit aktiv bağ sayından ({{count}}) az ola bilməz. Əvvəl müştəri bağı bağlamalıdır.",
         "saved": "Lisenziya yeniləndi",
         "failed": "Lisenziyanı yeniləmək mümkün olmadı",
         "farmUse": "Bağ istifadəsi",
@@ -7008,14 +7019,34 @@
         "historyEmpty": "Lisenziya dəyişikliyi qeydi yoxdur"
       },
       "statusModal": {
-        "title": "Status dəyiş · {{name}}",
+        "title": {
+          "ACTIVE": "Hesabı aktivləşdir · {{name}}",
+          "TRIAL": "Hesabı sınağa keçir · {{name}}",
+          "SUSPENDED": "Hesabı dondur · {{name}}"
+        },
+        "info": {
+          "ACTIVE": "Hesab yenidən aktiv olur.",
+          "TRIAL": "Hesab sınaq rejiminə keçir: istifadəçilər aktiv hesab kimi daxil olur; sınaq bitəndə yalnız xəbərdarlıq görünür.",
+          "SUSPENDED": "Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı görünür, içəridə olanlar növbəti sorğuda rədd edilir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir."
+        },
+        "ok": {
+          "ACTIVE": "Aktivləşdir",
+          "TRIAL": "Sınağa keçir",
+          "SUSPENDED": "Dondur"
+        },
+        "saved": {
+          "ACTIVE": "Hesab aktivləşdirildi",
+          "TRIAL": "Hesab sınağa keçirildi",
+          "SUSPENDED": "Hesab donduruldu"
+        },
         "nextStatus": "Yeni status",
-        "saved": "Müştəri statusu yeniləndi",
+        "reasonPlaceholder": "Məsələn: 2 aydır ödəniş yoxdur",
         "failed": "Statusu dəyişmək mümkün olmadı"
       },
       "editModal": {
         "title": "Müştəri məlumatını redaktə et",
         "nameRequired": "Təsərrüfat adı boş ola bilməz",
+        "phoneInvalid": "Telefon yalnız rəqəm, «+» və boşluqdan ibarət ola bilər.",
         "saved": "Məlumatlar yeniləndi",
         "failed": "Məlumatları yeniləmək mümkün olmadı"
       }

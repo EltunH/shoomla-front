@@ -67,14 +67,14 @@ describe('SA4 — Platform Customer Profile (/platform/customers/:orgId)', () =>
     });
 
     // Status modal: change to TRIAL with reason >= 5
-    await user.click(screen.getByRole('button', { name: /Status dəyiş/i }));
+    await user.click(screen.getByRole('button', { name: 'Dondur' }));
     const statusDialog = await screen.findByRole('dialog');
     await user.selectOptions(within(statusDialog).getByLabelText(/Yeni status/i), 'TRIAL');
     await user.type(
       within(statusDialog).getByLabelText(/Səbəb/i),
       'Pilot uzadılması təsdiq edildi',
     );
-    await user.click(within(statusDialog).getByRole('button', { name: /Yadda saxla/i }));
+    await user.click(within(statusDialog).getByRole('button', { name: 'Sınağa keçir' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -84,7 +84,7 @@ describe('SA4 — Platform Customer Profile (/platform/customers/:orgId)', () =>
     await user.click(screen.getByRole('button', { name: /Profilə daxil ol/i }));
     const sessDialog = await screen.findByRole('dialog');
     await user.type(
-      within(sessDialog).getByLabelText(/Səbəb/i),
+      within(sessDialog).getByLabelText(/^Səbəb/i),
       'Yığım qeydlərinin dəstək yoxlaması',
     );
     await user.click(within(sessDialog).getByRole('button', { name: /Sessiyanı başlat/i }));

@@ -266,14 +266,20 @@ function CustomerProfile({ orgId }: { orgId: string }) {
               <CreditCard aria-hidden className="size-3.5" />
               {t('platform.profile.actions.licence')}
             </Button>
+            {/* «Dondur» / «Aktivləşdir» by the current state (P:961-962, SA-12). */}
             <Button
-              variant="dangerOutline"
+              variant={org.status === 'SUSPENDED' ? 'secondary' : 'dangerOutline'}
               size="sm"
-              className="min-h-11"
+              className={cn(
+                'min-h-11',
+                org.status === 'SUSPENDED' && 'border-brand-200 text-brand-800',
+              )}
               onClick={() => setModal('status')}
             >
               <ShieldAlert aria-hidden className="size-3.5" />
-              {t('platform.profile.actions.status')}
+              {org.status === 'SUSPENDED'
+                ? t('platform.profile.actions.activate')
+                : t('platform.profile.actions.suspend')}
             </Button>
           </div>
         </div>

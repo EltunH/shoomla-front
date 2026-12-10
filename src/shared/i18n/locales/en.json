@@ -6914,14 +6914,16 @@
       "cropsTitle": "Crops",
       "tabsLabel": "Customer profile sections",
       "reason": "Reason",
-      "reasonMin": "Reason must be at least 5 characters",
+      "reasonMin": "A reason is required (at least 5 characters).",
+      "nothingChanged": "Nothing has changed.",
       "actions": {
         "edit": "Edit",
         "enter": "Enter profile",
         "sessionActive": "Session active",
         "sessionElsewhere": "A session is already live — end it first",
         "licence": "Licence",
-        "status": "Change status"
+        "suspend": "Suspend",
+        "activate": "Activate"
       },
       "tabs": {
         "summary": "Summary",
@@ -6979,27 +6981,36 @@
       "enter": {
         "title": "Enter profile · {{name}}",
         "mode": "Entry mode",
-        "modeAOption": "Audited (A) — visible in customer audit",
-        "modeBOption": "Silent (B) — platform audit only",
-        "modeBNote": "Silent mode entry is not logged to the customer audit journal, only to the platform journal.",
+        "modeATitle": "A · Audited entry",
+        "modeAText": "The entry and every change are written to the customer's audit as «Shoomla support». A reason is required.",
+        "modeBTitle": "B · Silent entry",
+        "modeBText": "Nothing is written to the customer's audit. The entry and changes go to the platform audit only.",
+        "durationNote": "The session lasts 30 minutes. It closes automatically when the time is up.",
         "reason": "Reason",
-        "reasonHint": "At least 10 characters. The customer will see this reason in their audit.",
-        "reasonMin": "Audited mode requires a reason of at least 10 characters",
+        "reasonHint": "at least 10 characters · the customer will see this reason in their audit",
+        "reasonPlaceholder": "E.g.: the customer called — a figure in the sales report does not match",
+        "reasonMin": "An audited entry needs a reason (at least 10 characters).",
         "submit": "Start session",
-        "started": "Support session started",
-        "alreadyActive": "Another session is already active. End it first.",
+        "startedA": "Session started: {{name}} · audited",
+        "startedB": "Session started: {{name}} · silent",
+        "alreadyActive": "A session is already live — end it first.",
         "failed": "Could not start session"
       },
       "licence": {
         "modalTitle": "Licence & plan · {{name}}",
         "plan": "Plan",
+        "planPlaceholder": "Choose a plan",
+        "planRequired": "Choose a plan.",
         "farmLimit": "Farm limit",
         "activeFarmsHint": "Currently {{count}} active farms",
         "startsOn": "Start date",
         "expiresOn": "Expiry date",
-        "limitInvalid": "Farm limit must be at least 1",
+        "limitInvalid": "The farm limit must be a whole number from 1 to 99.",
+        "startRequired": "Choose the start date.",
+        "expiryRequired": "Choose the expiry date.",
         "datesInvalid": "Expiry date cannot be before start date",
-        "r51Error": "Limit cannot be below active farms ({{count}})",
+        "reasonPlaceholder": "E.g.: payment for 2 more farms received",
+        "r51Error": "R-51: the limit cannot be below the active farm count ({{count}}). The customer must close a farm first.",
         "saved": "Licence updated",
         "failed": "Could not update licence",
         "farmUse": "Farm use",
@@ -7008,14 +7019,34 @@
         "historyEmpty": "No licence changes recorded"
       },
       "statusModal": {
-        "title": "Change status · {{name}}",
+        "title": {
+          "ACTIVE": "Activate the account · {{name}}",
+          "TRIAL": "Move the account to trial · {{name}}",
+          "SUSPENDED": "Suspend the account · {{name}}"
+        },
+        "info": {
+          "ACTIVE": "The account becomes active again.",
+          "TRIAL": "The account moves to trial: users sign in as on an active account; when the trial ends only a warning is shown.",
+          "SUSPENDED": "None of the customer's users can sign in to the panel — the sign-in screen shows «a licence is required»; users already inside are refused on their next request. Data is not deleted. Support entry (A/B) keeps working."
+        },
+        "ok": {
+          "ACTIVE": "Activate",
+          "TRIAL": "Move to trial",
+          "SUSPENDED": "Suspend"
+        },
+        "saved": {
+          "ACTIVE": "Account activated",
+          "TRIAL": "Account moved to trial",
+          "SUSPENDED": "Account suspended"
+        },
         "nextStatus": "New status",
-        "saved": "Customer status updated",
+        "reasonPlaceholder": "E.g.: no payment for 2 months",
         "failed": "Could not change status"
       },
       "editModal": {
         "title": "Edit customer details",
         "nameRequired": "Organisation name cannot be empty",
+        "phoneInvalid": "The phone may contain only digits, «+» and spaces.",
         "saved": "Details updated",
         "failed": "Could not update details"
       }

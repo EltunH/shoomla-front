@@ -66,7 +66,7 @@ describe('AGV3-SA B1 — head (SA-9, SI-B1, SI-B2, SI-B3, SI-B4)', () => {
     await openProfile('org-3');
     const back = screen.getByRole('link', { name: 'Müştərilər' });
     expect(back).toHaveClass('min-h-11', 'text-brand-600');
-    for (const name of ['Redaktə et', 'Profilə daxil ol', 'Lisenziya', 'Status dəyiş']) {
+    for (const name of ['Redaktə et', 'Profilə daxil ol', 'Lisenziya', 'Dondur']) {
       expect(screen.getByRole('button', { name })).toHaveClass('min-h-11');
     }
     for (const tab of screen.getAllByRole('tab')) expect(tab).toHaveClass('min-h-11');

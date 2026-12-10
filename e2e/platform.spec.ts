@@ -52,7 +52,7 @@ test('super admin manages customers and runs a support session into the customer
   await expect(page).toHaveURL(/\/platform\/customers\/org-1$/);
   await page.getByRole('button', { name: 'Profilə daxil ol' }).click();
   const enterDialog = page.getByRole('dialog');
-  await enterDialog.getByLabel(/Səbəb/i).fill('E2E dəstək sessiyası yoxlaması');
+  await enterDialog.getByLabel(/^Səbəb/i).fill('E2E dəstək sessiyası yoxlaması');
   await enterDialog.getByRole('button', { name: 'Sessiyanı başlat' }).click();
   await expect(enterDialog).toBeHidden();
 

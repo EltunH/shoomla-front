@@ -2,11 +2,57 @@ import { useState, type SyntheticEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
+import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
 import type { LicencePlan, OrgStatus, PlatformOrgDetail, PlatformSessionMode } from '../schemas';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
+
+/** The prototype's 44 px footer buttons on every width (P:502, P:1056; SI-B2). */
+function Footer({
+  formId,
+  okText,
+  pending,
+  danger = false,
+}: {
+  formId: string;
+  okText: string;
+  pending: boolean;
+  danger?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <DialogClose asChild>
+        <Button variant="secondary" className="min-h-11" disabled={pending}>
+          {t('platform.common.cancel')}
+        </Button>
+      </DialogClose>
+      <Button
+        type="submit"
+        form={formId}
+        variant={danger ? 'danger' : 'primary'}
+        className="min-h-11"
+        loading={pending}
+      >
+        {okText}
+      </Button>
+    </>
+  );
+}
+
+function ErrorBox({ error }: { error: string | null }) {
+  if (error === null) return null;
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+    >
+      {error}
+    </div>
+  );
+}
 
 export function EnterSessionDialog({
   org,
@@ -44,7 +90,11 @@ export function EnterSessionDialog({
         await queryClient.invalidateQueries({ queryKey: platformKeys.session });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
-        toast.success(t('platform.profile.enter.started'));
+        toast.success(
+          mode === 'A'
+            ? t('platform.profile.enter.startedA', { name: org.name })
+            : t('platform.profile.enter.startedB', { name: org.name }),
+        );
         onClose();
       } catch (err) {
         if (isApiError(err) && err.rule === 'platform-session-active') {
@@ -58,47 +108,70 @@ export function EnterSessionDialog({
     });
   }
 
+  // A / B as the prototype's two described cards (P:447-450, P:1057).
+  const cards: { value: PlatformSessionMode; title: string; text: string }[] = [
+    {
+      value: 'A',
+      title: t('platform.profile.enter.modeATitle'),
+      text: t('platform.profile.enter.modeAText'),
+    },
+    {
+      value: 'B',
+      title: t('platform.profile.enter.modeBTitle'),
+      text: t('platform.profile.enter.modeBText'),
+    },
+  ];
+
   return (
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={t('platform.profile.enter.title', { name: org.name })}
       width="medium"
+      dirty={mode !== 'A' || reason.trim() !== ''}
+      busy={submit.pending}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submit.pending}>
-            {t('platform.common.cancel')}
-          </Button>
-          <Button type="submit" form="platform-enter-session-form" loading={submit.pending}>
-            {t('platform.profile.enter.submit')}
-          </Button>
-        </>
+        <Footer
+          formId="platform-enter-session-form"
+          okText={t('platform.profile.enter.submit')}
+          pending={submit.pending}
+        />
       }
     >
       <form id="platform-enter-session-form" onSubmit={onSubmit} className="space-y-4" noValidate>
-        {error !== null && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
-          >
-            {error}
-          </div>
-        )}
+        <ErrorBox error={error} />
 
-        <Field label={t('platform.profile.enter.mode')}>
-          {(props) => (
-            <Select
-              {...props}
-              value={mode}
-              onChange={(e) => setMode(e.target.value as PlatformSessionMode)}
+        <div
+          role="radiogroup"
+          aria-label={t('platform.profile.enter.mode')}
+          className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5"
+        >
+          {cards.map((card) => (
+            <label
+              key={card.value}
+              className={cn(
+                'flex cursor-pointer flex-col gap-1.5 rounded-xl border-2 px-3.5 py-[13px] text-start has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600',
+                mode === card.value ? 'border-brand-600 bg-brand-50' : 'border-border bg-surface',
+              )}
             >
-              <option value="A">{t('platform.profile.enter.modeAOption')}</option>
-              <option value="B">{t('platform.profile.enter.modeBOption')}</option>
-            </Select>
-          )}
-        </Field>
+              <input
+                type="radio"
+                name="platform-entry-mode"
+                value={card.value}
+                checked={mode === card.value}
+                onChange={() => {
+                  setMode(card.value);
+                  setError(null);
+                }}
+                className="sr-only"
+              />
+              <span className="text-sm font-bold text-ink">{card.title}</span>
+              <span className="text-xs leading-normal text-ink-3">{card.text}</span>
+            </label>
+          ))}
+        </div>
 
-        {mode === 'A' ? (
+        {mode === 'A' && (
           <Field
             label={t('platform.profile.enter.reason')}
             hint={t('platform.profile.enter.reasonHint')}
@@ -108,26 +181,23 @@ export function EnterSessionDialog({
               <Textarea
                 {...props}
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => {
+                  setReason(e.target.value);
+                  setError(null);
+                }}
+                placeholder={t('platform.profile.enter.reasonPlaceholder')}
                 rows={3}
               />
             )}
           </Field>
-        ) : (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            {t('platform.profile.enter.modeBNote')}
-          </p>
         )}
+
+        <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-muted">
+          {t('platform.profile.enter.durationNote')}
+        </p>
       </form>
     </Modal>
   );
-}
-
-function localYmd(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 }
 
 export function LicenceDialog({
@@ -149,34 +219,57 @@ export function LicenceDialog({
   const queryClient = useQueryClient();
   const submit = useInFlight();
 
-  const [today] = useState(() => localYmd(new Date()));
-  const [nextYear] = useState(() => {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() + 1);
-    return localYmd(d);
-  });
-
-  const [plan, setPlan] = useState<LicencePlan>(org.licence.plan ?? 'STANDARD');
+  // A customer without a licence opens with empty plan and dates, all required (owner Q731 a; SA-18).
+  const [plan, setPlan] = useState<LicencePlan | ''>(org.licence.plan ?? '');
   const [farmLimit, setFarmLimit] = useState(String(org.farmLimit));
-  const [startsOn, setStartsOn] = useState(org.licence.startsOn ?? today);
-  const [expiresOn, setExpiresOn] = useState(org.licence.expiresOn ?? nextYear);
+  const [startsOn, setStartsOn] = useState(org.licence.startsOn ?? '');
+  const [expiresOn, setExpiresOn] = useState(org.licence.expiresOn ?? '');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  const dirty =
+    plan !== (org.licence.plan ?? '') ||
+    farmLimit !== String(org.farmLimit) ||
+    startsOn !== (org.licence.startsOn ?? '') ||
+    expiresOn !== (org.licence.expiresOn ?? '') ||
+    reason.trim() !== '';
 
   function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    const limitNum = Number.parseInt(farmLimit, 10);
-    if (!Number.isFinite(limitNum) || limitNum < 1) {
+    if (!plan) {
+      setError(t('platform.profile.licence.planRequired'));
+      return;
+    }
+    // The prototype's stepper stays within 1 .. 99 (P:1069): a typed decimal or 100 is refused (SI-B14).
+    const limitNum = Number(farmLimit.trim());
+    if (!/^\d+$/.test(farmLimit.trim()) || limitNum < 1 || limitNum > 99) {
       setError(t('platform.profile.licence.limitInvalid'));
       return;
     }
-    if (!startsOn || !expiresOn || expiresOn < startsOn) {
+    if (!startsOn) {
+      setError(t('platform.profile.licence.startRequired'));
+      return;
+    }
+    if (!expiresOn) {
+      setError(t('platform.profile.licence.expiryRequired'));
+      return;
+    }
+    if (expiresOn < startsOn) {
       setError(t('platform.profile.licence.datesInvalid'));
       return;
     }
     if (reason.trim().length < 5) {
       setError(t('platform.profile.reasonMin'));
+      return;
+    }
+    if (
+      plan === org.licence.plan &&
+      limitNum === org.farmLimit &&
+      startsOn === org.licence.startsOn &&
+      expiresOn === org.licence.expiresOn
+    ) {
+      setError(t('platform.profile.nothingChanged'));
       return;
     }
 
@@ -217,26 +310,18 @@ export function LicenceDialog({
       onOpenChange={(next) => !next && onClose()}
       title={t('platform.profile.licence.modalTitle', { name: org.name })}
       width="medium"
+      dirty={dirty}
+      busy={submit.pending}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submit.pending}>
-            {t('platform.common.cancel')}
-          </Button>
-          <Button type="submit" form="platform-licence-form" loading={submit.pending}>
-            {t('platform.common.save')}
-          </Button>
-        </>
+        <Footer
+          formId="platform-licence-form"
+          okText={t('platform.common.save')}
+          pending={submit.pending}
+        />
       }
     >
       <form id="platform-licence-form" onSubmit={onSubmit} className="space-y-3" noValidate>
-        {error !== null && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
-          >
-            {error}
-          </div>
-        )}
+        <ErrorBox error={error} />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label={t('platform.profile.licence.plan')}>
@@ -244,8 +329,14 @@ export function LicenceDialog({
               <Select
                 {...props}
                 value={plan}
-                onChange={(e) => setPlan(e.target.value as LicencePlan)}
+                onChange={(e) => {
+                  setPlan(e.target.value as LicencePlan);
+                  setError(null);
+                }}
               >
+                {org.licence.plan === null && (
+                  <option value="">{t('platform.profile.licence.planPlaceholder')}</option>
+                )}
                 <option value="START">{t('platform.plan.START')}</option>
                 <option value="STANDARD">{t('platform.plan.STANDARD')}</option>
                 <option value="PRO">{t('platform.plan.PRO')}</option>
@@ -263,8 +354,12 @@ export function LicenceDialog({
                 type="number"
                 min={1}
                 max={99}
+                step={1}
                 value={farmLimit}
-                onChange={(e) => setFarmLimit(e.target.value)}
+                onChange={(e) => {
+                  setFarmLimit(e.target.value);
+                  setError(null);
+                }}
               />
             )}
           </Field>
@@ -277,7 +372,10 @@ export function LicenceDialog({
                 {...props}
                 type="date"
                 value={startsOn}
-                onChange={(e) => setStartsOn(e.target.value)}
+                onChange={(e) => {
+                  setStartsOn(e.target.value);
+                  setError(null);
+                }}
               />
             )}
           </Field>
@@ -288,7 +386,10 @@ export function LicenceDialog({
                 {...props}
                 type="date"
                 value={expiresOn}
-                onChange={(e) => setExpiresOn(e.target.value)}
+                onChange={(e) => {
+                  setExpiresOn(e.target.value);
+                  setError(null);
+                }}
               />
             )}
           </Field>
@@ -299,7 +400,11 @@ export function LicenceDialog({
             <Textarea
               {...props}
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={(e) => {
+                setReason(e.target.value);
+                setError(null);
+              }}
+              placeholder={t('platform.profile.licence.reasonPlaceholder')}
               rows={2}
             />
           )}
@@ -308,6 +413,8 @@ export function LicenceDialog({
     </Modal>
   );
 }
+
+const STATUS_ORDER: OrgStatus[] = ['ACTIVE', 'TRIAL', 'SUSPENDED'];
 
 export function OrgStatusDialog({
   org,
@@ -322,9 +429,11 @@ export function OrgStatusDialog({
   const queryClient = useQueryClient();
   const submit = useInFlight();
 
-  const [status, setStatus] = useState<OrgStatus>(
-    org.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED',
-  );
+  // The prototype's target (P:965): a frozen customer is activated, any other is frozen. TRIAL (owner Q724 a) stays
+  // reachable as the second choice; the current status is never offered, so the same status cannot be saved (SI-B16).
+  const preset: OrgStatus = org.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
+  const choices = [preset, ...STATUS_ORDER.filter((s) => s !== org.status && s !== preset)];
+  const [status, setStatus] = useState<OrgStatus>(preset);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -343,7 +452,7 @@ export function OrgStatusDialog({
         await queryClient.invalidateQueries({ queryKey: platformKeys.statistics });
         await queryClient.invalidateQueries({ queryKey: platformKeys.alerts(8) });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
-        toast.success(t('platform.profile.statusModal.saved'));
+        toast.success(t(`platform.profile.statusModal.saved.${status}`));
         onClose();
       } catch {
         setError(t('platform.profile.statusModal.failed'));
@@ -355,44 +464,41 @@ export function OrgStatusDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={t('platform.profile.statusModal.title', { name: org.name })}
+      title={t(`platform.profile.statusModal.title.${status}`, { name: org.name })}
       width="medium"
+      dirty={status !== preset || reason.trim() !== ''}
+      busy={submit.pending}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submit.pending}>
-            {t('platform.common.cancel')}
-          </Button>
-          <Button
-            type="submit"
-            form="platform-status-form"
-            variant={status === 'SUSPENDED' ? 'danger' : 'primary'}
-            loading={submit.pending}
-          >
-            {t('platform.common.save')}
-          </Button>
-        </>
+        <Footer
+          formId="platform-status-form"
+          okText={t(`platform.profile.statusModal.ok.${status}`)}
+          pending={submit.pending}
+          danger={status === 'SUSPENDED'}
+        />
       }
     >
       <form id="platform-status-form" onSubmit={onSubmit} className="space-y-3" noValidate>
-        {error !== null && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
-          >
-            {error}
-          </div>
-        )}
+        <ErrorBox error={error} />
+
+        <p className="text-sm leading-relaxed text-ink-2">
+          {t(`platform.profile.statusModal.info.${status}`)}
+        </p>
 
         <Field label={t('platform.profile.statusModal.nextStatus')}>
           {(props) => (
             <Select
               {...props}
               value={status}
-              onChange={(e) => setStatus(e.target.value as OrgStatus)}
+              onChange={(e) => {
+                setStatus(e.target.value as OrgStatus);
+                setError(null);
+              }}
             >
-              <option value="ACTIVE">{t('platform.status.ACTIVE')}</option>
-              <option value="TRIAL">{t('platform.status.TRIAL')}</option>
-              <option value="SUSPENDED">{t('platform.status.SUSPENDED')}</option>
+              {choices.map((s) => (
+                <option key={s} value={s}>
+                  {t(`platform.status.${s}`)}
+                </option>
+              ))}
             </Select>
           )}
         </Field>
@@ -402,7 +508,11 @@ export function OrgStatusDialog({
             <Textarea
               {...props}
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={(e) => {
+                setReason(e.target.value);
+                setError(null);
+              }}
+              placeholder={t('platform.profile.statusModal.reasonPlaceholder')}
               rows={3}
             />
           )}
@@ -411,6 +521,9 @@ export function OrgStatusDialog({
     </Modal>
   );
 }
+
+// BR-176: phone digits, «+» and spaces, at most 32; region at most 100; name at most 200.
+const PHONE = /^[\d+ ]*$/;
 
 export function EditOrganizationDialog({
   org,
@@ -430,20 +543,31 @@ export function EditOrganizationDialog({
   const [region, setRegion] = useState(org.region ?? '');
   const [error, setError] = useState<string | null>(null);
 
+  const dirty = name !== org.name || phone !== (org.phone ?? '') || region !== (org.region ?? '');
+
   function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (!name.trim()) {
+    const next = { name: name.trim(), phone: phone.trim() || null, region: region.trim() || null };
+    if (!next.name) {
       setError(t('platform.profile.editModal.nameRequired'));
+      return;
+    }
+    if (!PHONE.test(next.phone ?? '')) {
+      setError(t('platform.profile.editModal.phoneInvalid'));
+      return;
+    }
+    if (
+      next.name === org.name &&
+      next.phone === (org.phone ?? null) &&
+      next.region === (org.region ?? null)
+    ) {
+      setError(t('platform.profile.nothingChanged'));
       return;
     }
     submit.run(async () => {
       try {
-        await platformApi.updateOrganization(org.id, {
-          name: name.trim(),
-          phone: phone.trim() || null,
-          region: region.trim() || null,
-        });
+        await platformApi.updateOrganization(org.id, next);
         await queryClient.invalidateQueries({ queryKey: platformKeys.organization(org.id) });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'organizations'] });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
@@ -461,36 +585,57 @@ export function EditOrganizationDialog({
       onOpenChange={(next) => !next && onClose()}
       title={t('platform.profile.editModal.title')}
       width="medium"
+      dirty={dirty}
+      busy={submit.pending}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submit.pending}>
-            {t('platform.common.cancel')}
-          </Button>
-          <Button type="submit" form="platform-edit-org-form" loading={submit.pending}>
-            {t('platform.common.save')}
-          </Button>
-        </>
+        <Footer
+          formId="platform-edit-org-form"
+          okText={t('platform.common.save')}
+          pending={submit.pending}
+        />
       }
     >
       <form id="platform-edit-org-form" onSubmit={onSubmit} className="space-y-3" noValidate>
-        {error !== null && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
-          >
-            {error}
-          </div>
-        )}
+        <ErrorBox error={error} />
 
         <Field label={t('platform.customers.create.name')} required>
-          {(props) => <Input {...props} value={name} onChange={(e) => setName(e.target.value)} />}
+          {(props) => (
+            <Input
+              {...props}
+              value={name}
+              maxLength={200}
+              onChange={(e) => {
+                setName(e.target.value);
+                setError(null);
+              }}
+            />
+          )}
         </Field>
         <Field label={t('platform.customers.create.phone')} showOptional>
-          {(props) => <Input {...props} value={phone} onChange={(e) => setPhone(e.target.value)} />}
+          {(props) => (
+            <Input
+              {...props}
+              type="tel"
+              value={phone}
+              maxLength={32}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                setError(null);
+              }}
+            />
+          )}
         </Field>
         <Field label={t('platform.customers.create.region')} showOptional>
           {(props) => (
-            <Input {...props} value={region} onChange={(e) => setRegion(e.target.value)} />
+            <Input
+              {...props}
+              value={region}
+              maxLength={100}
+              onChange={(e) => {
+                setRegion(e.target.value);
+                setError(null);
+              }}
+            />
           )}
         </Field>
       </form>
