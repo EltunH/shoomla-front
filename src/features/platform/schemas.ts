@@ -62,8 +62,9 @@ export type LicencePlan = z.infer<typeof licencePlanSchema>;
 
 export const platformAlertKindSchema = z.enum([
   'SUSPENDED',
-  'LICENCE_EXPIRED',
-  'LICENCE_EXPIRING',
+  'PAYMENT_OVERDUE',
+  'PAYMENT_DUE',
+  'NO_PAYMENT',
   'TRIAL_EXPIRED',
   'TRIAL_EXPIRING',
   'INACTIVE',

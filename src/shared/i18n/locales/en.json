@@ -6803,8 +6803,9 @@
       "row": "{{title}} — {{customer}}",
       "title": {
         "SUSPENDED": "Account suspended",
-        "LICENCE_EXPIRED": "Licence expired",
-        "LICENCE_EXPIRING": "Licence expiring",
+        "PAYMENT_OVERDUE": "Payment overdue",
+        "PAYMENT_DUE": "Payment due soon",
+        "NO_PAYMENT": "No payment recorded",
         "TRIAL_EXPIRED": "Trial expired",
         "TRIAL_EXPIRING": "Trial expiring",
         "INACTIVE": "No activity",
@@ -6812,8 +6813,9 @@
       },
       "sub": {
         "SUSPENDED": "no reason given",
-        "LICENCE_EXPIRED": "{{days}} days ago · {{date}}",
-        "LICENCE_EXPIRING": "{{days}} days left · {{date}}",
+        "PAYMENT_OVERDUE": "{{days}} days overdue · {{date}}",
+        "PAYMENT_DUE": "{{days}} days left · {{date}}",
+        "NO_PAYMENT": "active account, no transfer recorded",
         "TRIAL_EXPIRED": "{{days}} days ago · {{date}}",
         "TRIAL_EXPIRING": "{{days}} days left · {{date}}",
         "INACTIVE": "nobody has signed in for {{days}} days",

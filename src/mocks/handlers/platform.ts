@@ -5,7 +5,6 @@ import {
   addPlatformAudit,
   computeOrgAlerts,
   cropNamesOf,
-  daysUntil,
   expireLapsedSessions,
   extensionDiff,
   getLivePlatformSession,
@@ -504,12 +503,12 @@ export const platformHandlers = [
       }))
       .sort((a, b) => b.areaM2 - a.areaM2);
 
-    // BR-183 by the BR-172 windows: a payment (status other than TRIAL) or a trial end in 0 .. 7 days, or past it.
-    const endDays = platformDb.orgs.map((org) =>
-      daysUntil(org.status === 'TRIAL' ? org.trialUntil : orgLicence(org).paidUntil),
-    );
-    const dueSoonCount = endDays.filter((d) => d !== null && d >= 0 && d <= 7).length;
-    const overdueCount = endDays.filter((d) => d !== null && d < 0).length;
+    // BR-183: customers counted by their BR-172 alert kinds, so the KPIs agree with the alerts.
+    const alertKinds = platformDb.orgs.map((org) => computeOrgAlerts(org).map((a) => a.kind));
+    const countWith = (a: string, b: string) =>
+      alertKinds.filter((ks) => ks.some((k) => k === a || k === b)).length;
+    const dueSoonCount = countWith('PAYMENT_DUE', 'TRIAL_EXPIRING');
+    const overdueCount = countWith('PAYMENT_OVERDUE', 'TRIAL_EXPIRED');
     const month = new Date().toISOString().slice(0, 7);
     const receivedThisMonthAmount = platformDb.orgs
       .flatMap((org) => org.payments)
@@ -678,7 +677,6 @@ export const platformHandlers = [
       owner: { id: ownerId, name: owner.name.trim(), email: owner.email.trim().toLowerCase() },
       phone: trimmedPhone,
       region: trimmedRegion,
-      licence: { plan: null, startsOn: null, expiresOn: null },
       payments: [],
       trialUntil: null,
       farmLimit: 1,

@@ -84,8 +84,9 @@ describe('AGV3-SA B1 — alerts (SA-14, SI-B5)', () => {
       'Hesab dondurulub · Ödəniş gecikməsi — müqavilə yenilənməyib',
     );
     expect(suspended).toHaveClass('bg-red-50');
-    const expired = alertBox('Lisenziya bitib');
-    expect(expired.textContent).toMatch(/^Lisenziya bitib · \d+ gün əvvəl · \d{2}\.\d{2}\.\d{4}$/);
+    // LIC2c1 C-2: the payment kind replaces «Lisenziya bitib» (Q748 a).
+    const expired = alertBox('Ödəniş gecikib');
+    expect(expired.textContent).toMatch(/^Ödəniş gecikib · \d+ gün keçib · \d{2}\.\d{2}\.\d{4}$/);
     expect(expired).toHaveClass('bg-red-50');
   });
 
@@ -94,8 +95,9 @@ describe('AGV3-SA B1 — alerts (SA-14, SI-B5)', () => {
     const limit = alertBox('Bağ limiti dolub');
     expect(limit.textContent).toBe('Bağ limiti dolub · 2 / 2 — əlavə bağ təklif edin');
     expect(limit).toHaveClass('bg-blue-50');
-    const expiring = alertBox('Lisenziya bitir');
-    expect(expiring.textContent).toMatch(/^Lisenziya bitir · 15 gün qalıb · /);
+    // LIC2c1 C-3: paid-until +5 (A-27), was the plan expiry +15.
+    const expiring = alertBox('Ödəniş yaxınlaşır');
+    expect(expiring.textContent).toMatch(/^Ödəniş yaxınlaşır · 5 gün qalıb · /);
     expect(expiring).toHaveClass('bg-amber-50');
   });
 });

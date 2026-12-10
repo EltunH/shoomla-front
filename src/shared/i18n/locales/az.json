@@ -6803,8 +6803,9 @@
       "row": "{{title}} — {{customer}}",
       "title": {
         "SUSPENDED": "Hesab dondurulub",
-        "LICENCE_EXPIRED": "Lisenziya bitib",
-        "LICENCE_EXPIRING": "Lisenziya bitir",
+        "PAYMENT_OVERDUE": "Ödəniş gecikib",
+        "PAYMENT_DUE": "Ödəniş yaxınlaşır",
+        "NO_PAYMENT": "Ödəniş qeydi yoxdur",
         "TRIAL_EXPIRED": "Sınaq müddəti bitib",
         "TRIAL_EXPIRING": "Sınaq müddəti bitir",
         "INACTIVE": "Aktivlik yoxdur",
@@ -6812,8 +6813,9 @@
       },
       "sub": {
         "SUSPENDED": "səbəb qeyd olunmayıb",
-        "LICENCE_EXPIRED": "{{days}} gün əvvəl · {{date}}",
-        "LICENCE_EXPIRING": "{{days}} gün qalıb · {{date}}",
+        "PAYMENT_OVERDUE": "{{days}} gün keçib · {{date}}",
+        "PAYMENT_DUE": "{{days}} gün qalıb · {{date}}",
+        "NO_PAYMENT": "aktiv hesab, köçürmə qeyd olunmayıb",
         "TRIAL_EXPIRED": "{{days}} gün əvvəl · {{date}}",
         "TRIAL_EXPIRING": "{{days}} gün qalıb · {{date}}",
         "INACTIVE": "{{days}} gündür heç kim daxil olmayıb",

@@ -8,7 +8,6 @@ export type MockPlatformAdmin = {
 };
 
 export type MockOrgStatus = 'ACTIVE' | 'TRIAL' | 'SUSPENDED';
-export type MockLicencePlan = 'START' | 'STANDARD' | 'PRO';
 
 export type MockPlatformCropFigure = {
   crop: string;
@@ -86,11 +85,6 @@ export type MockPlatformOrg = {
   owner: { id: string; name: string; email: string };
   phone: string | null;
   region: string | null;
-  licence: {
-    plan: MockLicencePlan | null;
-    startsOn: string | null;
-    expiresOn: string | null;
-  };
   /** BR-170: the bank transfers recorded by the panel, voided ones kept; `orgLicence` derives the licence from them. */
   payments: MockPayment[];
   /** Q737 a, BR-174: the trial's end, null unless TRIAL. */
@@ -200,7 +194,7 @@ function latestStanding(org: MockPlatformOrg, key: 'paidOn' | 'paidUntil'): stri
 
 /**
  * BR-170 «Licence on the organisation»: `paidUntil` / `lastPaidOn` from the standing records, `daysLeft` to
- * `paidUntil`; no plan (Q733, LIC2b). `org.licence` stays only for the alerts until LIC2c.
+ * `paidUntil`; no plan (Q733, LIC2b).
  */
 export function orgLicence(org: MockPlatformOrg) {
   const paidUntil = latestStanding(org, 'paidUntil');
@@ -295,8 +289,9 @@ export function orgFigures(org: MockPlatformOrg) {
 export type ComputedPlatformAlert = {
   kind:
     | 'SUSPENDED'
-    | 'LICENCE_EXPIRED'
-    | 'LICENCE_EXPIRING'
+    | 'PAYMENT_OVERDUE'
+    | 'PAYMENT_DUE'
+    | 'NO_PAYMENT'
     | 'TRIAL_EXPIRED'
     | 'TRIAL_EXPIRING'
     | 'INACTIVE'
@@ -319,29 +314,33 @@ export function computeOrgAlerts(org: MockPlatformOrg): ComputedPlatformAlert[] 
       date: org.statusChangedAt?.slice(0, 10),
     });
   }
-  // A trial ends on its trialUntil (BR-168, LIC2b B-15); the licence kinds move to payments in LIC2c.
-  const end = org.status === 'TRIAL' ? org.trialUntil : org.licence.expiresOn;
+  // BR-172: a trial ends on its trialUntil (Q737 a); any other status by the payment records' paidUntil (Q733 3a);
+  // both in a 7-day window (Q736 b).
+  const trial = org.status === 'TRIAL';
+  const end = trial ? org.trialUntil : orgLicence(org).paidUntil;
   const left = daysUntil(end);
   if (left !== null && end) {
     if (left < 0) {
       alerts.push({
-        kind: org.status === 'TRIAL' ? 'TRIAL_EXPIRED' : 'LICENCE_EXPIRED',
+        kind: trial ? 'TRIAL_EXPIRED' : 'PAYMENT_OVERDUE',
         tone: 'RED',
         days: Math.abs(left),
         date: end,
       });
-    } else if (left <= 30) {
+    } else if (left <= 7) {
       alerts.push({
-        kind: org.status === 'TRIAL' ? 'TRIAL_EXPIRING' : 'LICENCE_EXPIRING',
+        kind: trial ? 'TRIAL_EXPIRING' : 'PAYMENT_DUE',
         tone: 'AMBER',
         days: left,
         date: end,
       });
     }
+  } else if (org.status === 'ACTIVE') {
+    alerts.push({ kind: 'NO_PAYMENT', tone: 'AMBER' }); // Q739 a
   }
-  if (org.status !== 'SUSPENDED') {
-    const refIso = org.lastLoginAt ?? org.createdAt;
-    const inactiveDays = Math.floor((Date.now() - Date.parse(refIso)) / 86_400_000);
+  // BR-172: no status condition; never signed in → none.
+  if (org.lastLoginAt !== null) {
+    const inactiveDays = Math.floor((Date.now() - Date.parse(org.lastLoginAt)) / 86_400_000);
     if (inactiveDays >= 14) {
       alerts.push({ kind: 'INACTIVE', tone: 'AMBER', days: inactiveDays });
     }
@@ -376,7 +375,6 @@ function seedOrgs(): MockPlatformOrg[] {
       owner: { id: 'u-owner', name: 'Elçin Şəfa', email: 'owner@shoomla.az' },
       phone: '+994 50 312 44 10',
       region: 'Quba',
-      licence: { plan: 'PRO', startsOn: dayOffsetYmd(-180), expiresOn: dayOffsetYmd(185) },
       payments: seedMonthlyPayments(),
       trialUntil: null,
       farmLimit: 5,
@@ -486,7 +484,6 @@ function seedOrgs(): MockPlatformOrg[] {
       owner: { id: 'u-org2-1', name: 'Tural Məmmədov', email: 'tural@xacmaz-aqro.az' },
       phone: '+994 55 410 22 08',
       region: 'Xaçmaz',
-      licence: { plan: 'STANDARD', startsOn: dayOffsetYmd(-350), expiresOn: dayOffsetYmd(15) },
       // A-27: the latest +5 (PAYMENT_DUE); voiding it falls back to −25 (PAYMENT_OVERDUE).
       payments: [
         seedPayment('pay-2-02', dayOffsetYmd(-25), dayOffsetYmd(5), 18_000, 'QBZ-2211'),
@@ -562,7 +559,6 @@ function seedOrgs(): MockPlatformOrg[] {
       owner: { id: 'u-org3-1', name: 'Nigar Əliyeva', email: 'nigar@goycaynar.az' },
       phone: '+994 70 215 90 11',
       region: 'Göyçay',
-      licence: { plan: 'START', startsOn: dayOffsetYmd(-20), expiresOn: dayOffsetYmd(10) },
       payments: [],
       trialUntil: dayOffsetYmd(-2),
       farmLimit: 1,
@@ -616,7 +612,6 @@ function seedOrgs(): MockPlatformOrg[] {
       owner: { id: 'u-org4-1', name: 'Kamran Həsənov', email: 'kamran@zaqatalaqoz.az' },
       phone: '+994 51 880 14 55',
       region: 'Zaqatala',
-      licence: { plan: 'STANDARD', startsOn: dayOffsetYmd(-380), expiresOn: dayOffsetYmd(-15) },
       payments: [seedPayment('pay-4-01', dayOffsetYmd(-45), dayOffsetYmd(-15), 12_000, null)],
       trialUntil: null,
       farmLimit: 3,
