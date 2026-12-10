@@ -7034,6 +7034,8 @@
       },
       "licence": {
         "farmLimit": "Farm limit",
+        "limitDec": "Decrease the limit",
+        "limitInc": "Increase the limit",
         "activeFarmsHint": "active farms: {{count}}",
         "limitInvalid": "The farm limit must be a whole number from 1 to 99.",
         "reasonPlaceholder": "E.g.: payment for 2 more farms received",
@@ -7118,6 +7120,7 @@
     "licences": {
       "title": "Licences",
       "subtitle": "The limit cannot be below the number of active farms (R-51).",
+      "empty": "No customers yet.",
       "kpi": {
         "farmUse": "Farm usage",
         "received": "Received this month",

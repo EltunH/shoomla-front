@@ -93,7 +93,7 @@ export function PlatformLicencesView() {
       <Card className="overflow-hidden">
         {orgs.length === 0 ? (
           <div className="p-6">
-            <EmptyState title={t('platform.customers.emptyTitle')} />
+            <EmptyState title={t('platform.licences.empty')} />
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -195,6 +195,7 @@ export function PlatformLicencesView() {
                           <Button
                             size="sm"
                             variant="secondary"
+                            className="min-h-11"
                             onClick={() => setEditing({ org, dialog: 'payment' })}
                           >
                             {t('platform.licences.paymentBtn')}
@@ -202,6 +203,7 @@ export function PlatformLicencesView() {
                           <Button
                             size="sm"
                             variant="secondary"
+                            className="min-h-11"
                             onClick={() => setEditing({ org, dialog: 'limit' })}
                           >
                             {t('platform.licences.limitBtn')}
@@ -215,12 +217,15 @@ export function PlatformLicencesView() {
             </Table>
           </div>
         )}
-        <PlatformPager
-          page={page}
-          limit={listQuery.data.meta.limit}
-          total={listQuery.data.meta.total}
-          onPage={setPage}
-        />
+        {/* Gate B-5: no customers at all, no pager (the page has no filter). */}
+        {listQuery.data.meta.total > 0 && (
+          <PlatformPager
+            page={page}
+            limit={listQuery.data.meta.limit}
+            total={listQuery.data.meta.total}
+            onPage={setPage}
+          />
+        )}
       </Card>
 
       {editing?.dialog === 'payment' && (

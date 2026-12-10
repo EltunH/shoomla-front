@@ -92,12 +92,15 @@ export function LicenceTab({
           <h2 className="me-auto text-sm font-semibold text-ink">
             {t('platform.profile.licence.paymentsTitle')}
           </h2>
-          <Button size="lg" className="min-h-11" onClick={onRecordPayment}>
-            {t('platform.profile.licence.recordPayment')}
-          </Button>
-          <Button size="lg" variant="secondary" className="min-h-11" onClick={onChangeLimit}>
-            {t('platform.profile.licence.changeLimit')}
-          </Button>
+          {/* Gate A-6: the two actions wrap as one group at 390, never one alone. */}
+          <div className="flex gap-2">
+            <Button size="lg" className="min-h-11" onClick={onRecordPayment}>
+              {t('platform.profile.licence.recordPayment')}
+            </Button>
+            <Button size="lg" variant="secondary" className="min-h-11" onClick={onChangeLimit}>
+              {t('platform.profile.licence.changeLimit')}
+            </Button>
+          </div>
         </div>
         {paymentsQuery.isPending ? (
           <div className="p-4">
@@ -226,7 +229,7 @@ function VoidPaymentDialog({
       cancelLabel={t('platform.profile.licence.voidCancel')}
       onConfirm={confirm}
       dirty={reason !== ''}
-      grows
+      frame="platform"
     >
       <p>
         {t('platform.profile.licence.voidText', {

@@ -18,7 +18,9 @@ vi.setConfig({ testTimeout: 40_000 });
 
 const base = `${env.apiBaseUrl}/v1/platform`;
 const ymd = (offset: number) =>
-  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  new Date(Date.now() + offset * 86_400_000 - new Date().getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10);
 const dmy = (iso: string) => iso.split('-').reverse().join('.');
 const nameOf = (id: string) => platformDb.orgs.find((o) => o.id === id)!.name;
 /** `toHaveTextContent` folds the element's no-break space, not the expected text's. */

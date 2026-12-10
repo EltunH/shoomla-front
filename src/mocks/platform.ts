@@ -169,12 +169,20 @@ const dayOffsetIso = (daysOffset: number): string => {
   return d.toISOString();
 };
 
-const dayOffsetYmd = (daysOffset: number): string => dayOffsetIso(daysOffset).slice(0, 10);
+/** A local calendar day, YYYY-MM-DD: the app's «today» (paymentForm `todayIso`), not the UTC date (gate C-1). */
+const localYmd = (d: Date): string =>
+  `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const dayOffsetYmd = (daysOffset: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return localYmd(d);
+};
 
 export function daysUntil(ymd: string | null): number | null {
   if (!ymd) return null;
   const today = new Date();
-  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const [y, m, d] = ymd.split('-').map(Number);
   if (!y || !m || !d) return null;
   const targetUtc = Date.UTC(y, m - 1, d);
@@ -235,9 +243,7 @@ const seedPayment = (
 function seedMonthlyPayments(): MockPayment[] {
   const now = new Date();
   return Array.from({ length: 30 }, (_, i) => {
-    const paidOn = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))
-      .toISOString()
-      .slice(0, 10);
+    const paidOn = localYmd(new Date(now.getFullYear(), now.getMonth() - i, 1));
     return seedPayment(
       `pay-1-${String(i + 1).padStart(2, '0')}`,
       paidOn,

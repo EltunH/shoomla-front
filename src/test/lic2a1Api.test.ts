@@ -12,7 +12,9 @@ import { platformDb } from '@/mocks/platform';
 // licence by payment records, read and written through the platform API against the mock.
 
 const ymd = (offset: number) =>
-  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  new Date(Date.now() + offset * 86_400_000 - new Date().getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10);
 const firstOfMonth = () => `${ymd(0).slice(0, 7)}-01`;
 
 let uuidSeq = 0;

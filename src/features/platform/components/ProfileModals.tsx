@@ -400,6 +400,14 @@ export function FarmLimitDialog({
   const [error, setError] = useState<string | null>(null);
 
   const dirty = farmLimit !== String(org.farmLimit) || reason.trim() !== '';
+  // Gate A-5: the prototype's − / + stepper (P:464-471), from the typed whole number, within the active farms (R-51)
+  // .. 99 (P:1069); typing stays.
+  const minLimit = Math.max(1, org.activeFarmCount);
+  const current = /^\d+$/.test(farmLimit.trim()) ? Number(farmLimit.trim()) : org.farmLimit;
+  function step(by: number) {
+    setFarmLimit(String(Math.min(99, Math.max(minLimit, current + by))));
+    setError(null);
+  }
 
   function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -463,19 +471,41 @@ export function FarmLimitDialog({
           hint={t('platform.profile.licence.activeFarmsHint', { count: org.activeFarmCount })}
         >
           {(props) => (
-            <Input
-              {...props}
-              type="number"
-              min={1}
-              max={99}
-              step={1}
-              className="min-h-11"
-              value={farmLimit}
-              onChange={(e) => {
-                setFarmLimit(e.target.value);
-                setError(null);
-              }}
-            />
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                className="size-11 shrink-0 p-0 text-lg"
+                aria-label={t('platform.profile.licence.limitDec')}
+                disabled={current <= minLimit}
+                onClick={() => step(-1)}
+              >
+                −
+              </Button>
+              <Input
+                {...props}
+                type="number"
+                min={1}
+                max={99}
+                step={1}
+                className="min-h-11 w-20 text-center"
+                value={farmLimit}
+                onChange={(e) => {
+                  setFarmLimit(e.target.value);
+                  setError(null);
+                }}
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                className="size-11 shrink-0 p-0 text-lg"
+                aria-label={t('platform.profile.licence.limitInc')}
+                disabled={current >= 99}
+                onClick={() => step(1)}
+              >
+                +
+              </Button>
+            </div>
           )}
         </Field>
         <Field label={t('platform.profile.reason')} required>

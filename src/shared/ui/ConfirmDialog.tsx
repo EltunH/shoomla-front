@@ -63,6 +63,18 @@ const FRAMES = {
     button: 'min-h-11 py-0',
     cancelText: 'dismiss',
   },
+  // The platform panel's modal frame (Super Admin P:439-441, P:500; platform ProfileModals `PROTO_FRAME`): 540, no tile,
+  // 16 px title, buttons 44 high at the end (LIC2 gate A-4, the payment void).
+  platform: {
+    width: 'lock',
+    overlay: undefined,
+    card: '',
+    tile: null,
+    parts: { title: 'text-modal-title', footer: 'justify-end' },
+    text: '',
+    button: 'min-h-11',
+    cancelText: 'cancel',
+  },
   // Ziyan delete (P:6798-6813): 380, sides 22 below 960, overlay .44, 34 trash tile, 18 above the buttons.
   ziyan: {
     width: 'taraDelete',

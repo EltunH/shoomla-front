@@ -211,9 +211,12 @@ describe('LIC2c3 mock writes (C-15)', () => {
     usePlatformAuthStore.getState().startSession(accessToken);
   });
 
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () =>
+    new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
   const later = (days: number) =>
-    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    new Date(Date.now() + days * 86_400_000 - new Date().getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 10);
 
   test('a record and a void on org-1 write the tenant org-main journal, actor PLATFORM', async () => {
     const before = db.auditLog.length;

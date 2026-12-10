@@ -7034,6 +7034,8 @@
       },
       "licence": {
         "farmLimit": "Bağ limiti",
+        "limitDec": "Limiti azalt",
+        "limitInc": "Limiti artır",
         "activeFarmsHint": "aktiv bağ: {{count}}",
         "limitInvalid": "Bağ limiti 1 ilə 99 arasında tam ədəd olmalıdır.",
         "reasonPlaceholder": "Məsələn: 2 bağ əlavə ödənişi alındı",
@@ -7118,6 +7120,7 @@
     "licences": {
       "title": "Lisenziya",
       "subtitle": "Limit aktiv bağ sayından az ola bilməz (R-51).",
+      "empty": "Hələ müştəri yoxdur.",
       "kpi": {
         "farmUse": "Bağ istifadəsi",
         "received": "Bu ay daxil olan",

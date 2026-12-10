@@ -10,7 +10,9 @@ import { renderApp } from './renderApp';
 // BR-183; words Q748 a): the payment alert kinds replace the licence expiry kinds.
 
 const ymd = (offset: number) =>
-  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  new Date(Date.now() + offset * 86_400_000 - new Date().getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10);
 const dmy = (offset: number) => ymd(offset).split('-').reverse().join('.');
 
 const org = (id: string) => platformDb.orgs.find((o) => o.id === id)!;

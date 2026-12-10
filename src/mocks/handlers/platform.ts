@@ -122,6 +122,32 @@ const createOrgSchema = z.object({
   region: z.string().nullable().optional(),
 });
 
+/** The customers list order (BR-171); the CSV writes the same order (BR-165, gate B-3). */
+function sortOrgRows(rows: ReturnType<typeof summarizeOrg>[], sort: string) {
+  rows.sort((a, b) => {
+    switch (sort) {
+      case 'sales':
+        return b.salesAmount - a.salesAmount;
+      case 'lastLogin':
+        return (b.lastLoginAt ?? '').localeCompare(a.lastLoginAt ?? '');
+      case 'paidUntil': {
+        // BR-171: ascending, a missing paidUntil first (P:904 `''`), a TRIAL row by its trialUntil (P:1000).
+        const end = (r: typeof a) =>
+          (r.status === 'TRIAL' ? r.trialUntil : r.licence.paidUntil) ?? '';
+        return end(a).localeCompare(end(b));
+      }
+      case 'name':
+        return a.name.localeCompare(b.name, 'az');
+      case 'area':
+      default:
+        return b.areaM2 - a.areaM2;
+    }
+  });
+}
+
+/** BR-165: the CSV's status words. */
+const CSV_STATUS = { ACTIVE: 'Aktiv', TRIAL: 'Sınaq', SUSPENDED: 'Dondurulub' } as const;
+
 function summarizeOrg(org: MockPlatformOrg) {
   const figs = orgFigures(org);
   const alerts = computeOrgAlerts(org);
@@ -548,7 +574,7 @@ export const platformHandlers = [
       alertKinds.filter((ks) => ks.some((k) => k === a || k === b)).length;
     const dueSoonCount = countWith('PAYMENT_DUE', 'TRIAL_EXPIRING');
     const overdueCount = countWith('PAYMENT_OVERDUE', 'TRIAL_EXPIRED');
-    const month = new Date().toISOString().slice(0, 7);
+    const month = todayYmd().slice(0, 7);
     const receivedThisMonthAmount = platformDb.orgs
       .flatMap((org) => org.payments)
       .filter((p) => p.voidedAt === null && p.paidOn.startsWith(month))
@@ -641,25 +667,7 @@ export const platformHandlers = [
       rows = rows.filter((r) => r.health === 'RISK' || r.health === 'ATTENTION');
     }
 
-    rows.sort((a, b) => {
-      switch (sort) {
-        case 'sales':
-          return b.salesAmount - a.salesAmount;
-        case 'lastLogin':
-          return (b.lastLoginAt ?? '').localeCompare(a.lastLoginAt ?? '');
-        case 'paidUntil': {
-          // BR-171: ascending, a missing paidUntil first (P:904 `''`), a TRIAL row by its trialUntil (P:1000).
-          const end = (r: typeof a) =>
-            (r.status === 'TRIAL' ? r.trialUntil : r.licence.paidUntil) ?? '';
-          return end(a).localeCompare(end(b));
-        }
-        case 'name':
-          return a.name.localeCompare(b.name, 'az');
-        case 'area':
-        default:
-          return b.areaM2 - a.areaM2;
-      }
-    });
+    sortOrgRows(rows, sort);
 
     const start = (pageNum - 1) * limit;
     return HttpResponse.json({
@@ -772,7 +780,7 @@ export const platformHandlers = [
     const params = new URL(request.url).searchParams;
     const kind = params.get('kind') ?? 'organizations';
     expireLapsedSessions();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayYmd();
     const bom = '\uFEFF';
     let csv = '';
     let rowCount = 0;
@@ -830,6 +838,7 @@ export const platformHandlers = [
       if (crop) rows = rows.filter((r) => r.crops.includes(crop));
       if (status) rows = rows.filter((r) => r.status === status);
       if (attention) rows = rows.filter((r) => r.health === 'RISK' || r.health === 'ATTENTION');
+      sortOrgRows(rows, params.get('sort') ?? 'area');
       rowCount = rows.length;
       const lines = [
         'Ad,Status,Sahib,E-poçt,Rayon,Sahə ha,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit',
@@ -838,12 +847,12 @@ export const platformHandlers = [
         lines.push(
           [
             r.name,
-            r.status,
+            CSV_STATUS[r.status],
             r.ownerName,
             r.ownerEmail,
             r.region ?? '—',
             (r.areaM2 / 10_000).toFixed(1),
-            (r.salesAmount / 100).toFixed(2),
+            Math.round(r.salesAmount / 100),
             r.licence.paidUntil ? r.licence.paidUntil.split('-').reverse().join('.') : '—',
             r.activeFarmCount,
             r.farmLimit,
