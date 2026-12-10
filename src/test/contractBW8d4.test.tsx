@@ -93,8 +93,8 @@ const DTO_KEYS = [
   'inviteSentAt',
   'farmIds',
 ];
-/** The mock's BR-71 extras (Q494 a, Q519 a, Q520 a). */
-const EXTRAS = ['cash', 'note', 'employee'];
+/** The mock's BR-71 extras (Q494 a, Q519 a, Q520 a) and BR-185's `farmOverrides` (Phase UPR, Q743 a / Q744 a). */
+const EXTRAS = ['cash', 'note', 'employee', 'farmOverrides'];
 
 /** A row exactly as `UserResponseDTO`: the required keys and the given optional ones. */
 const dto = (over: Record<string, unknown>) => ({

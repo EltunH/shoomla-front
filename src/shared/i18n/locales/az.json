@@ -619,6 +619,26 @@
         "farmRole": "{{farm}} — rol"
       }
     },
+    "userPermissions": {
+      "action": "Fərdi icazələr",
+      "actionLabel": "Fərdi icazələr: {{name}}",
+      "differs": "roldan fərqli",
+      "differsRoleChanged": "roldan fərqli · rol dəyişib",
+      "differsTitle": "Fərdi icazələr: {{farms}}",
+      "title": "Fərdi icazələr — {{name}}",
+      "description": "{{role}} · {{farm}}",
+      "note": "Bu icazələr yalnız bu istifadəçiyə və seçilmiş bağa aiddir; rolun özü dəyişmir. «Yadda saxla» ilə yadda saxlanır və auditə düşür.",
+      "farm": "Bağ",
+      "same": "Rolun icazələri ilə eynidir",
+      "differsSince": "Roldan fərqli · son dəyişiklik {{date}}",
+      "roleChanged": "Bu bağda istifadəçinin rolu fərdi icazələr yadda saxlanandan sonra dəyişib. Fərdi icazələr qüvvədə qalır; yeni rolun icazələri üçün «Rola qaytar» düyməsini basın.",
+      "reset": "Rola qaytar",
+      "resetAsk": "{{name}} rolun icazələrinə qaytarılsın?",
+      "resetText": "{{farm}} bağında fərdi icazələr silinir və istifadəçi yenidən «{{role}}» rolunun icazələri ilə işləyir.",
+      "resetCancel": "İmtina",
+      "saved": "Fərdi icazələr yadda saxlandı",
+      "resetDone": "Rolun icazələrinə qaytarıldı"
+    },
     "roles": {
       "card": "Rol – icazə matrisi",
       "legend": "· görmür  ·  <view>◐</view> baxır (yalnız oxu)  ·  <full>✓</full> tam — Sahib sütunu kilidlidir",

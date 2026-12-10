@@ -1,4 +1,4 @@
-import { Info, Pencil, Plus } from 'lucide-react';
+import { Info, Pencil, Plus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -26,6 +26,7 @@ import { RegistrySectionSelect } from './RegistrySectionSelect';
 import { RoleMatrixCard } from './RoleMatrixCard';
 import { UserFormDialog } from './UserFormDialog';
 import { UserKassaCell } from './UserKassaCell';
+import { UserPermissionsDialog } from './UserPermissionsDialog';
 import { UserStatusCell } from './UserStatusCell';
 
 const NOTE_MAX = 45;
@@ -41,7 +42,11 @@ const initials = (name: string) =>
 const TH = 'px-3 py-[10px] text-[11px] first:ps-5 last:pe-5';
 const TD = 'px-3 py-[11px] align-middle first:ps-5 last:pe-5';
 
-type Dialog = { kind: 'closed' } | { kind: 'create' } | { kind: 'edit'; row: UserRow };
+type Dialog =
+  | { kind: 'closed' }
+  | { kind: 'create' }
+  | { kind: 'edit'; row: UserRow }
+  | { kind: 'permissions'; row: UserRow };
 
 /** Role pill P:10089: 11.5px / 600 #15803d on #f0fdf4, radius 999, padding 2px 10px. */
 function RolePill({ text }: { text: string }) {
@@ -97,6 +102,31 @@ export function UsersView() {
       </div>
     );
   };
+  // The farms a per-user row can be made for (Phase UPR, D4): the scope's, not where the user is OWNER, farm id order.
+  const overrideFarms = (row: UserRow) =>
+    scopeFarmsOf(row, me.farms)
+      .filter((item) => roleOnFarm(row, item.id) !== 'OWNER')
+      .toSorted((a, b) => a.id.localeCompare(b.id));
+  // «roldan fərqli» (D2, Q744 a / Q745 a): the header farm's row, or any farm's under «Bütün bağlar»; the title names them.
+  const overridePill = (row: UserRow) => {
+    const rows = row.farmOverrides.filter(
+      (item) => item.hasOverride && (!farm || item.farmId === farm.id),
+    );
+    if (rows.length === 0) return null;
+    const names = rows.map((item) => me.farms.find((f) => f.id === item.farmId)?.name ?? '—');
+    return (
+      <span
+        title={t('registry.userPermissions.differsTitle', { farms: names.join(', ') })}
+        className="inline-block rounded-full bg-warning-tint px-2 py-[2px] text-badge font-semibold whitespace-nowrap text-warning-strong"
+      >
+        {t(
+          rows.some((item) => item.roleChanged)
+            ? 'registry.userPermissions.differsRoleChanged'
+            : 'registry.userPermissions.differs',
+        )}
+      </span>
+    );
+  };
   const openEmployee = (employee: NonNullable<UserRow['employee']>) => {
     selectFarm(employee.farmId);
     void navigate(`${ROUTES.registryTab('staff')}?open=${encodeURIComponent(employee.id)}`);
@@ -133,6 +163,7 @@ export function UsersView() {
         <tbody>
           {query.data.map((row) => {
             const isOwn = row.id === me.id;
+            const pill = overridePill(row);
             const note =
               row.note && row.note.length > NOTE_MAX ? `${row.note.slice(0, NOTE_MAX)}…` : row.note;
             return (
@@ -155,7 +186,16 @@ export function UsersView() {
                     </div>
                   </div>
                 </Td>
-                <Td className={TD}>{roleCell(row)}</Td>
+                <Td className={TD}>
+                  {pill ? (
+                    <div className="flex flex-wrap items-center gap-1">
+                      {roleCell(row)}
+                      {pill}
+                    </div>
+                  ) : (
+                    roleCell(row)
+                  )}
+                </Td>
                 <Td className={TD}>{scopeText(row)}</Td>
                 <Td className={TD}>
                   <UserStatusCell row={row} isOwn={isOwn} />
@@ -186,14 +226,27 @@ export function UsersView() {
                 </Td>
                 <Td className={TD}>
                   {!isOwn && (
-                    <IconButton
-                      variant="row"
-                      size="sm"
-                      label={`${t('common.actions.edit')}: ${row.name}`}
-                      title={t('common.actions.edit')}
-                      icon={<Pencil className="size-[13px]" />}
-                      onClick={() => setDialog({ kind: 'edit', row })}
-                    />
+                    <div className="flex items-center gap-1">
+                      <IconButton
+                        variant="row"
+                        size="sm"
+                        label={`${t('common.actions.edit')}: ${row.name}`}
+                        title={t('common.actions.edit')}
+                        icon={<Pencil className="size-[13px]" />}
+                        onClick={() => setDialog({ kind: 'edit', row })}
+                      />
+                      {/* D1: the per-user rights beside the pencil (Q743 a); none for an OWNER user. */}
+                      {overrideFarms(row).length > 0 && (
+                        <IconButton
+                          variant="row"
+                          size="sm"
+                          label={t('registry.userPermissions.actionLabel', { name: row.name })}
+                          title={t('registry.userPermissions.action')}
+                          icon={<SlidersHorizontal className="size-[13px]" />}
+                          onClick={() => setDialog({ kind: 'permissions', row })}
+                        />
+                      )}
+                    </div>
                   )}
                 </Td>
               </Tr>
@@ -240,6 +293,19 @@ export function UsersView() {
       </Card>
       <RoleMatrixCard />
       {dialog.kind === 'create' && <UserFormDialog row={null} onClose={close} />}
+      {dialog.kind === 'permissions' && (
+        <UserPermissionsDialog
+          // The live row: the pill's `roleChanged` and the list refresh after a save.
+          user={query.data?.find((row) => row.id === dialog.row.id) ?? dialog.row}
+          farms={overrideFarms(dialog.row)}
+          initialFarmId={
+            overrideFarms(dialog.row).find((item) => item.id === farm?.id)?.id ??
+            overrideFarms(dialog.row)[0]?.id ??
+            ''
+          }
+          onClose={close}
+        />
+      )}
       {dialog.kind === 'edit' && (
         // The live row: an account action (unlock) changes its status and token while the form is open.
         <UserFormDialog

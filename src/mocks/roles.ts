@@ -204,11 +204,26 @@ export const roleOn = (user: MockUser, farmId: string) =>
 export const rolesHeld = (user: MockUser) =>
   user.farmRoles?.map((item) => item.role) ?? [user.role];
 
+/**
+ * The per-user rows (Phase UPR, owner Q743 a / Q744 a; pending BR-185), key `{userId}:{farmId}`: the whole row the
+ * Sahib saved, and the role it was saved under (`roleChanged` = that role differs from the user's role there now, Q745 a).
+ */
+export const userRows = new Map<string, MockRoleRow>();
+export const userRowKey = (userId: string, farmId: string) => `${userId}:${farmId}`;
+
+/** The role's row of the farm for the user's role there (BR-185 «else the role's farm row»). */
+export const roleRowFor = (user: MockUser, farmId: string) =>
+  roleMatrixOf(farmId).find((item) => item.role === roleOn(user, farmId));
+
+/** The user's effective row on a farm: its own row when present, else its role's (BR-185 «Effective rights»). */
+export const effectiveRow = (user: MockUser, farmId: string) =>
+  userRows.get(userRowKey(user.id, farmId)) ?? roleRowFor(user, farmId);
+
 /** Whether the user's role on the farm sees a module (P:16727-16732, owner Q490 a); the Sahib sees every one. */
 export function seesAModule(user: MockUser, farmId: string) {
   const role = roleOn(user, farmId);
   if (role === 'OWNER') return true;
-  const row = roleMatrixOf(farmId).find((item) => item.role === role);
+  const row = effectiveRow(user, farmId);
   return row !== undefined && Object.values(row.modules).some((level) => level !== 'NONE');
 }
 
@@ -228,18 +243,19 @@ export function resetRoles() {
   orgOverrides.clear();
   customRoleAudit.length = 0;
   roleCopyAudit.length = 0;
+  userRows.clear();
 }
 
 const LOWER = { NONE: 'none', VIEW: 'view', FULL: 'full' } as const;
 
 /**
- * The user's rights on a farm (group RE5, AN-314): its role there and that role's row of the farm's matrix; the Sahib
- * every right. The guard, the money masks and `/me` read it.
+ * The user's rights on a farm (group RE5, AN-314): its role there and its effective row (its own row, BR-185, else that
+ * role's row of the farm's matrix); the Sahib every right. The guard, the money masks and `/me` read it.
  */
 export function accessOn(user: MockUser, farmId: string): FarmAccess {
   const role = roleOn(user, farmId);
   if (role === 'OWNER') return defaultAccess('OWNER', farmId);
-  const row = roleMatrixOf(farmId).find((item) => item.role === role);
+  const row = effectiveRow(user, farmId);
   // The backend cuts a child subject whose parent is off (grant-rules.ts:104, decision 7a).
   return withParents({
     farmId,

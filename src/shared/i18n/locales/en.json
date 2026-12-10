@@ -619,6 +619,26 @@
         "farmRole": "{{farm}} — role"
       }
     },
+    "userPermissions": {
+      "action": "Personal permissions",
+      "actionLabel": "Personal permissions: {{name}}",
+      "differs": "differs from role",
+      "differsRoleChanged": "differs from role · role changed",
+      "differsTitle": "Personal permissions: {{farms}}",
+      "title": "Personal permissions — {{name}}",
+      "description": "{{role}} · {{farm}}",
+      "note": "These permissions apply only to this user and the selected orchard; the role itself does not change. «Save» stores them and they go to the audit log.",
+      "farm": "Orchard",
+      "same": "Same as the role's permissions",
+      "differsSince": "Differs from role · last change {{date}}",
+      "roleChanged": "The user's role on this orchard changed after the personal permissions were saved. The personal permissions still apply; press «Reset to role» for the new role's permissions.",
+      "reset": "Reset to role",
+      "resetAsk": "Reset {{name}} to the role's permissions?",
+      "resetText": "The personal permissions on {{farm}} are removed and the user works with the «{{role}}» role's permissions again.",
+      "resetCancel": "Cancel",
+      "saved": "Personal permissions saved",
+      "resetDone": "Reset to the role's permissions"
+    },
     "roles": {
       "card": "Role – permission matrix",
       "legend": "· no access  ·  <view>◐</view> view (read only)  ·  <full>✓</full> full — the Owner column is locked",

@@ -19,6 +19,8 @@ type UserExtras = {
   /** The R-53 flags per scope orchard (Q520 a; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4). */
   cash?:
     { farmId: string; farmName: string; canPayOut: boolean; canReceive: boolean }[] | undefined;
+  /** The per-user rows per scope farm (Phase UPR, owner Q743 a / Q744 a / Q745 a; pending BR-185). */
+  farmOverrides?: { farmId: string; hasOverride: boolean; roleChanged: boolean }[] | undefined;
 };
 
 /**
@@ -70,6 +72,10 @@ const userDtoSchema = z.object({
       }),
     )
     .optional(),
+  // Read as an optional key (BR-185 not in the backend yet): absent = no user follows anything but its role.
+  farmOverrides: z
+    .array(z.object({ farmId: z.string(), hasOverride: z.boolean(), roleChanged: z.boolean() }))
+    .default([]),
 }) satisfies z.ZodType<ApiSchemas['UserResponseDTO'] & UserExtras>;
 
 /** The row for the screens: `role` = the created role's id when the user holds one, else the system role. */

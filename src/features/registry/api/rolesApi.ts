@@ -316,6 +316,9 @@ export function useCopyRoles(farmId: string) {
   });
 }
 
+/** The cells the money rule reads: a role row, or a user's own row (Phase UPR, BR-185). */
+type RowCells = Pick<RoleRow, 'modules' | 'toggles'>;
+
 const isMoneySwitch = (toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
   toggle.module === 'finance' && toggle.key === 'SEE_MONEY';
 
@@ -324,9 +327,9 @@ const isMoneySwitch = (toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
  * for a role that does not see money (the editor's toast; the backend's 422 `4.3-money-finance`, BR-159). Today's
  * organisation rows carry no money switch (money is the Finance read there), so they never block.
  */
-export const showsSwitch = (row: RoleRow, toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
+export const showsSwitch = (row: RowCells, toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
   !isMoneySwitch(toggle) || row.modules.finance === 'NONE';
-export const financeNeedsMoney = (row: RoleRow, module: ModuleId, level: RoleLevel) => {
+export const financeNeedsMoney = (row: RowCells, module: ModuleId, level: RoleLevel) => {
   const money = row.toggles.find(isMoneySwitch);
   return (
     module === 'finance' &&

@@ -2,14 +2,29 @@ import { http } from '../journal';
 import { z } from 'zod';
 import { roleSchema } from '@/features/auth';
 import { env } from '@/shared/config/env';
+import { MODULES, type ModuleId } from '@/shared/config/routes';
+import { logAudit } from '../audit';
 import { db, isLive } from '../db';
 import { EMPLOYEES } from '../fieldWork';
 import { USERS, type MockRoleId, type MockUser } from '../fixtures';
 import { apiError, ok, page } from '../respond';
-import { guard, holdsFarm, userFromRequest } from '../session';
+import { askedFarmId, guard, holdsFarm, userFromRequest } from '../session';
 import { ACCOUNTS, cashUsersOf, metaOf, orgUsers, type AccountMeta } from '../users';
 import { similarKey } from '../names';
-import { customRoles } from '../roles';
+import {
+  allowedOn,
+  customRoles,
+  effectiveRow,
+  isMoneySwitch,
+  nextToken,
+  roleOn,
+  roleRowFor,
+  TOGGLE_LAYOUT,
+  userRowKey,
+  userRows,
+  type MockRoleLevel,
+  type MockRoleRow,
+} from '../roles';
 
 // Mock of `/v1/users` (S3 RS3a; BW8d4: the backend contract, api/openapi.json at 82533ed, BE
 // src/modules/users/services/user.service.ts): every endpoint the Sahib's, others 403. An invite instead of a password,
@@ -158,6 +173,7 @@ function view(user: MockUser) {
             canPayOut: meta.cash[farm.id]?.out === true,
             canReceive: meta.cash[farm.id]?.in === true,
           })),
+    farmOverrides: farmOverridesOf(user),
   };
 }
 
@@ -434,6 +450,7 @@ export const usersHandlers = [
         ? rolesToStore(role, farmRoles)
         : { role: user.role, farmRoles: user.farmRoles };
     Object.assign(user, { name, ...roles, ...scope });
+    dropRowsOutsideScope(userFromRequest(request) ?? user, user);
     if (body.data.note !== undefined) meta.note = body.data.note;
     if (body.data.employeeId !== undefined) meta.employeeId = body.data.employeeId;
     meta.updatedAt = nextStamp(meta.updatedAt);
@@ -534,6 +551,189 @@ export const usersHandlers = [
     return ok(cashAnswer(user.id, farmId));
   }),
 ];
+
+// The per-user permission row (Phase UPR, owner Q743 a / Q744 a / Q745 a; pending BR-185, DOC2-2026-12.md:1865-1969).
+const LEVELS: readonly MockRoleLevel[] = ['NONE', 'VIEW', 'FULL'];
+const userFieldRefusal = (field: 'farmId' | 'modules' | 'toggles', message: string) =>
+  apiError(422, 'VALIDATION', message, { details: { field } });
+const permissionsSchema = z.object({
+  farmId: z.string(),
+  modules: z.record(z.string(), z.unknown()),
+  toggles: z.array(z.object({ module: z.string(), key: z.string(), on: z.boolean() })),
+  updatedAt: z.string().nullable(),
+});
+
+/** BR-185 «Journal»: one line per changed cell, `<module>` for a level and `<module>.<key>` for a toggle. */
+function cellDiff(from: MockRoleRow, to: MockRoleRow) {
+  return [
+    ...MODULES.filter((module) => from.modules[module] !== to.modules[module]).map((module) => ({
+      field: module,
+      old: from.modules[module],
+      new: to.modules[module],
+    })),
+    ...from.toggles.flatMap((toggle) => {
+      const next = to.toggles.find(
+        (item) => item.module === toggle.module && item.key === toggle.key,
+      );
+      return next && next.on !== toggle.on
+        ? [{ field: `${toggle.module}.${toggle.key}`, old: toggle.on, new: next.on }]
+        : [];
+    }),
+  ];
+}
+
+/** `GET …/permissions` `data`: the user's row when present, else the role's row with no token (BR-185 «Reads»). */
+function permissionsAnswer(user: MockUser, farmId: string, row: MockRoleRow) {
+  const own = userRows.get(userRowKey(user.id, farmId));
+  return {
+    userId: user.id,
+    farmId,
+    role: roleOn(user, farmId),
+    hasOverride: own !== undefined,
+    modules: { ...row.modules },
+    toggles: row.toggles.map((toggle) => ({ ...toggle })),
+    updatedAt: own?.updatedAt ?? null,
+  };
+}
+
+/**
+ * The shared gate (BR-185 «Who», errors table): the Sahib, a user of the organisation (404), a farm (422), a farm of the
+ * Sahib's scope and a non-OWNER user (403), a farm of the user's scope (422 `farmId`); with the effective row.
+ */
+async function permissionsTarget(request: Request, id: unknown, farmId: string | null) {
+  const caller = await ownerOf(request);
+  if (caller instanceof Response) return caller;
+  const user = target(request, id);
+  if (!user) return apiError(404, 'NOT_FOUND', 'User not found');
+  if (!farmId) return userFieldRefusal('farmId', 'farmId should not be empty');
+  if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+  if (user.role === 'OWNER' || roleOn(user, farmId) === 'OWNER')
+    return apiError(403, 'FORBIDDEN_SCOPE', 'An owner has every right: no row');
+  if (!user.farms.some((farm) => farm.id === farmId))
+    return userFieldRefusal('farmId', 'The user does not work on this farm');
+  const row = effectiveRow(user, farmId);
+  if (!row) return apiError(404, 'NOT_FOUND', 'Role not found');
+  return { caller, user, farmId, row };
+}
+
+/** A row the scope lost (BR-185 «The user leaves a farm's scope»): deleted, journalled as cleared. */
+function dropRowsOutsideScope(caller: MockUser, user: MockUser) {
+  for (const [key, row] of userRows) {
+    const farmId = key.slice(user.id.length + 1);
+    if (!key.startsWith(`${user.id}:`) || user.farms.some((farm) => farm.id === farmId)) continue;
+    userRows.delete(key);
+    const roleRow = roleRowFor(user, farmId);
+    logAudit(caller, {
+      sourceModule: 'registry:users',
+      operation: 'user_permissions_cleared',
+      farmId,
+      sourceEntityId: user.id,
+      diff: roleRow ? cellDiff(row, roleRow) : [],
+    });
+  }
+}
+
+/** `farmOverrides` of `UserResponseDTO` (BR-185 «Reads»): one per scope farm, farm id order; `[]` for an OWNER. */
+const farmOverridesOf = (user: MockUser) =>
+  user.role === 'OWNER'
+    ? []
+    : user.farms
+        .map((farm) => farm.id)
+        .toSorted()
+        .map((farmId) => {
+          const own = userRows.get(userRowKey(user.id, farmId));
+          return {
+            farmId,
+            hasOverride: own !== undefined,
+            roleChanged: own !== undefined && own.role !== roleOn(user, farmId),
+          };
+        });
+
+const permissionsHandlers = [
+  http.get(`${v1}/:id/permissions`, async ({ request, params }) => {
+    const gate = await permissionsTarget(request, params.id, askedFarmId(request));
+    if (gate instanceof Response) return gate;
+    return ok(permissionsAnswer(gate.user, gate.farmId, gate.row));
+  }),
+
+  // The whole row with the GET's token (`null` = no row yet); the rules of the role's row (BR-185 «Rules on a write»).
+  http.put(`${v1}/:id/permissions`, async ({ request, params }) => {
+    const body = permissionsSchema.safeParse(await request.clone().json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const gate = await permissionsTarget(request, params.id, body.data.farmId);
+    if (gate instanceof Response) return gate;
+    const { caller, user, farmId, row } = gate;
+    const { modules: sentModules, toggles: sent, updatedAt } = body.data;
+    const modules = Object.fromEntries(
+      MODULES.map((module) => [module, LEVELS.find((level) => level === sentModules[module])]),
+    );
+    if (
+      Object.keys(sentModules).length !== MODULES.length ||
+      Object.values(modules).some((level) => level === undefined)
+    )
+      return userFieldRefusal('modules', 'Every module once, with NONE, VIEW or FULL');
+    const levels = modules as Record<ModuleId, MockRoleLevel>;
+    const pairs = TOGGLE_LAYOUT.map((layout) =>
+      sent.filter((item) => item.module === layout.module && item.key === layout.key),
+    );
+    if (sent.length !== TOGGLE_LAYOUT.length || pairs.some((found) => found.length !== 1))
+      return userFieldRefusal('toggles', 'Every toggle pair once');
+    const toggles = TOGGLE_LAYOUT.map((layout, at) => ({
+      ...layout,
+      on: pairs[at]?.[0]?.on === true,
+    }));
+    if (toggles.some((toggle) => toggle.on && !allowedOn(toggle, levels)))
+      return userFieldRefusal('toggles', 'A write toggle needs its module at FULL');
+    if (levels.finance !== 'NONE' && !toggles.some((toggle) => isMoneySwitch(toggle) && toggle.on))
+      return apiError(422, 'VALIDATION', 'Finance needs the money amounts', {
+        rule: '4.3-money-finance',
+        details: { field: 'modules.finance', subject: 'finance', needs: 'SEE_MONEY' },
+      });
+    const key = userRowKey(user.id, farmId);
+    const own = userRows.get(key);
+    if ((own?.updatedAt ?? null) !== updatedAt)
+      return apiError(409, 'STALE_UPDATE', 'The row was changed meanwhile', { rule: '3.0.4' });
+    const role = roleOn(user, farmId);
+    const next = {
+      role,
+      modules: levels,
+      toggles,
+      updatedAt: nextToken(own?.updatedAt ?? row.updatedAt),
+    };
+    const diff = cellDiff(row, next);
+    // The stored row again (and the role it was saved under) changes nothing, no journal (BR-185 «Writes»).
+    if (own && diff.length === 0 && own.role === role)
+      return ok(permissionsAnswer(user, farmId, own));
+    userRows.set(key, next);
+    logAudit(caller, {
+      sourceModule: 'registry:users',
+      operation: 'user_permissions_changed',
+      farmId,
+      sourceEntityId: user.id,
+      diff,
+    });
+    return ok(permissionsAnswer(user, farmId, next));
+  }),
+
+  // «Rola qaytar»: the row goes; 200 with the role's row; no row → 200, nothing written.
+  http.delete(`${v1}/:id/permissions`, async ({ request, params }) => {
+    const gate = await permissionsTarget(request, params.id, askedFarmId(request));
+    if (gate instanceof Response) return gate;
+    const { caller, user, farmId, row } = gate;
+    const roleRow = roleRowFor(user, farmId);
+    if (!userRows.delete(userRowKey(user.id, farmId)) || !roleRow)
+      return ok(permissionsAnswer(user, farmId, roleRow ?? row));
+    logAudit(caller, {
+      sourceModule: 'registry:users',
+      operation: 'user_permissions_cleared',
+      farmId,
+      sourceEntityId: user.id,
+      diff: cellDiff(row, roleRow),
+    });
+    return ok(permissionsAnswer(user, farmId, roleRow));
+  }),
+];
+usersHandlers.push(...permissionsHandlers);
 
 /** An owner's grant is neither set nor read: always allowed (BE user.service.ts:757-759). */
 const ownerNeedsNoGrant = () =>
