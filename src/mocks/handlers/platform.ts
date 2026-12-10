@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import { env } from '@/shared/config/env';
+import { formatDate, formatMoney } from '@/shared/lib/format';
+import { db } from '../db';
 import {
   addPlatformAudit,
   computeOrgAlerts,
@@ -24,10 +26,7 @@ import {
 import { apiError, noContent, ok, paged } from '../respond';
 
 const DETAIL_FIELDS: Record<string, string> = {
-  plan: 'tarif',
   farmLimit: 'limit',
-  startsOn: 'başlama',
-  expiresOn: 'bitmə',
   name: 'ad',
   phone: 'telefon',
   region: 'rayon',
@@ -51,6 +50,23 @@ function auditDetailText(row: MockPlatformAuditRow): string {
     typeof v === 'number' || (typeof v === 'string' && v !== '') ? String(v) : '—';
   const value = (field: string) => text(row.diff.find((d) => d.field === field)?.new);
   const customerPanel = value('via') === 'CUSTOMER_PANEL'; // BR-162, FMS P:7567 / P:7570
+  const day = (v: unknown) => (typeof v === 'string' && v !== '' ? formatDate(v) : '—');
+  // C-12 / C-13 (LIC2c3): «ödənilib: old → new», «sınaq: old → new», as the screen words them.
+  const datePart = (field: string, word: string) => {
+    const d = row.diff.find((part) => part.field === field);
+    return d ? `${word}: ${day(d.old)} → ${day(d.new)}` : null;
+  };
+  const voided = row.operation === 'organization_payment_voided';
+  if (row.action === 'lic' && (voided || row.operation === 'organization_payment_recorded')) {
+    const amount = row.diff.find((d) => d.field === 'amount')?.new;
+    return [
+      `Ödəniş${voided ? ' ləğv edildi' : ''} ${typeof amount === 'number' ? formatMoney(amount) : '—'}`,
+      datePart('paidUntil', 'ödənilib'),
+      value('reference') === '—' ? null : `qəbz: ${value('reference')}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
   switch (row.action) {
     case 'imp_start':
       return row.mode === 'B'
@@ -70,11 +86,13 @@ function auditDetailText(row: MockPlatformAuditRow): string {
       return value('text');
     default:
       return row.diff
-        .filter((d) => d.field === 'status' || d.field in DETAIL_FIELDS)
+        .filter((d) => d.field === 'status' || d.field === 'trialUntil' || d.field in DETAIL_FIELDS)
         .map((d) =>
           d.field === 'status'
             ? `${STATUS_WORDS[text(d.old)] ?? text(d.old)} → ${STATUS_WORDS[text(d.new)] ?? text(d.new)}`
-            : `${DETAIL_FIELDS[d.field] ?? d.field} ${text(d.old)} → ${text(d.new)}`,
+            : d.field === 'trialUntil'
+              ? datePart('trialUntil', 'sınaq')
+              : `${DETAIL_FIELDS[d.field] ?? d.field} ${text(d.old)} → ${text(d.new)}`,
         )
         .join(' · ');
   }
@@ -156,9 +174,30 @@ function journalLicence(
   reason: string | null,
   diff: Array<{ field: string; old: unknown; new: unknown }>,
 ) {
+  const at = new Date().toISOString();
+  // C-15 (Q741 a): the customer's own journal (`/audit`) gets the row too; platform org-1 is the tenant org-main
+  // (as handlers/auth.ts:49-51).
+  db.auditLog.push({
+    id: crypto.randomUUID(),
+    occurredAt: at,
+    actorKind: 'PLATFORM',
+    actorId: null,
+    actorName: `Shoomla dəstək (${PLATFORM_ADMIN.name})`,
+    actorRole: null,
+    farmId: null,
+    sourceModule: 'platform',
+    sourceEntityId: org.id,
+    operation,
+    diff,
+    reason,
+    docNo: null,
+    errorCode: null,
+    rule: null,
+    orgId: org.id === 'org-1' ? 'org-main' : org.id,
+  });
   org.auditEntries.unshift({
     id: `oa-${crypto.randomUUID()}`,
-    at: new Date().toISOString(),
+    at,
     actorName: `Shoomla dəstək (${PLATFORM_ADMIN.name})`,
     actorType: 'PLATFORM',
     sourceModule: 'platform',

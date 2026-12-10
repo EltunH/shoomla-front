@@ -142,6 +142,8 @@ export const FIELD_KEYS = [
   'lastLoginAt',
   'fileName',
   'rowCount',
+  'paidUntil', // LIC2c3 C-14: the customer's payment rows (BR-170 «Journal»)
+  'reference',
 ] as const;
 type FieldKey = (typeof FIELD_KEYS)[number];
 const isFieldKey = (value: string): value is FieldKey =>

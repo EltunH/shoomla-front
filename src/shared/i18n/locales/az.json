@@ -6397,7 +6397,9 @@
       "productId": "Məhsul",
       "lastLoginAt": "Son giriş",
       "fileName": "Fayl",
-      "rowCount": "Sətir sayı"
+      "rowCount": "Sətir sayı",
+      "paidUntil": "Ödənilib (tarixə qədər)",
+      "reference": "Qəbz №"
     },
     "switch": {
       "on": "verildi",
@@ -6790,11 +6792,6 @@
       "ACTIVE": "Aktiv",
       "TRIAL": "Sınaq",
       "SUSPENDED": "Dondurulub"
-    },
-    "plan": {
-      "START": "Başlanğıc",
-      "STANDARD": "Standart",
-      "PRO": "Pro"
     },
     "crops": {
       "OTHER": "Digər"
@@ -7213,11 +7210,13 @@
         "endedFromCustomerPanel": "{{count}} dəq · müştəri panelindən bitirildi",
         "expired": "{{count}} dəq · vaxt doldu",
         "change": "{{field}} {{from}} → {{to}}",
+        "payment": "Ödəniş {{amount}}",
+        "paymentVoided": "Ödəniş ləğv edildi {{amount}}",
+        "paidUntil": "ödənilib: {{from}} → {{to}}",
+        "reference": "qəbz: {{reference}}",
+        "trialUntil": "sınaq: {{from}} → {{to}}",
         "fields": {
-          "plan": "tarif",
           "farmLimit": "limit",
-          "startsOn": "başlama",
-          "expiresOn": "bitmə",
           "name": "ad",
           "phone": "telefon",
           "region": "rayon"

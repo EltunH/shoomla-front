@@ -57,9 +57,6 @@ export type PlatformStartSessionResponse = z.infer<typeof platformStartSessionRe
 export const orgStatusSchema = z.enum(['ACTIVE', 'TRIAL', 'SUSPENDED']);
 export type OrgStatus = z.infer<typeof orgStatusSchema>;
 
-export const licencePlanSchema = z.enum(['START', 'STANDARD', 'PRO']);
-export type LicencePlan = z.infer<typeof licencePlanSchema>;
-
 export const platformAlertKindSchema = z.enum([
   'SUSPENDED',
   'PAYMENT_OVERDUE',

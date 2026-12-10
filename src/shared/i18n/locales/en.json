@@ -6397,7 +6397,9 @@
       "productId": "Product",
       "lastLoginAt": "Last sign-in",
       "fileName": "File",
-      "rowCount": "Rows"
+      "rowCount": "Rows",
+      "paidUntil": "Paid until",
+      "reference": "Receipt No."
     },
     "switch": {
       "on": "granted",
@@ -6790,11 +6792,6 @@
       "ACTIVE": "Active",
       "TRIAL": "Trial",
       "SUSPENDED": "Suspended"
-    },
-    "plan": {
-      "START": "Start",
-      "STANDARD": "Standard",
-      "PRO": "Pro"
     },
     "crops": {
       "OTHER": "Other"
@@ -7213,11 +7210,13 @@
         "endedFromCustomerPanel": "{{count}} min · ended from the customer panel",
         "expired": "{{count}} min · time ran out",
         "change": "{{field}} {{from}} → {{to}}",
+        "payment": "Payment {{amount}}",
+        "paymentVoided": "Payment voided {{amount}}",
+        "paidUntil": "paid until: {{from}} → {{to}}",
+        "reference": "receipt: {{reference}}",
+        "trialUntil": "trial: {{from}} → {{to}}",
         "fields": {
-          "plan": "plan",
           "farmLimit": "limit",
-          "startsOn": "start",
-          "expiresOn": "expiry",
           "name": "name",
           "phone": "phone",
           "region": "region"

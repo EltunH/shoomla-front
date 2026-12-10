@@ -2,9 +2,8 @@ import type { TFunction } from 'i18next';
 import { changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { PRODUCT_KEYS, productName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import { formatDate, formatNumber, formatUpTo } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatNumber, formatUpTo } from '@/shared/lib/format';
 import type {
-  LicencePlan,
   OrgStatus,
   PlatformAlert,
   PlatformAuditRow,
@@ -79,15 +78,8 @@ export function formatCountdown(expiresAt: string, nowMs: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-const DIFF_FIELDS = [
-  'plan',
-  'farmLimit',
-  'startsOn',
-  'expiresOn',
-  'name',
-  'phone',
-  'region',
-] as const;
+// B-24 (Q733): an old row's `plan` / `startsOn` / `expiresOn` parts have no word any more and are left out.
+const DIFF_FIELDS = ['farmLimit', 'name', 'phone', 'region'] as const;
 
 /** A `diff` value as text: the backend sends strings and numbers there. */
 const text = (value: unknown): string =>
@@ -95,14 +87,42 @@ const text = (value: unknown): string =>
 
 function diffValue(field: string, value: unknown, t: TFunction): string {
   if (value === null || value === undefined || value === '') return '—';
-  if (field === 'plan') return licencePlanLabel(value as LicencePlan, t);
   if (field === 'status') return orgStatusLabel(value as OrgStatus, t);
-  if (field === 'startsOn' || field === 'expiresOn') return formatDate(text(value));
+  if (field === 'trialUntil' || field === 'paidUntil') return formatDate(text(value));
   return text(value);
 }
 
 const diffNew = (row: PlatformAuditRow, field: string) =>
   row.diff.find((d) => d.field === field)?.new;
+
+/** «field: old → new» of one diff part (C-12 «ödənilib», C-13 «sınaq»), none when the row lacks it. */
+function datePart(row: PlatformAuditRow, field: 'paidUntil' | 'trialUntil', t: TFunction) {
+  const change = row.diff.find((d) => d.field === field);
+  return change
+    ? t(`platform.audit.detail.${field}`, {
+        from: diffValue(field, change.old, t),
+        to: diffValue(field, change.new, t),
+      })
+    : null;
+}
+
+/**
+ * A payment row (C-12, Q748 a; BR-170 «Journal»): «Ödəniş 250,50 ₼ · ödənilib: old → new · qəbz: …», a void «Ödəniş
+ * ləğv edildi …». Told apart by the row's `operation` («Backend points» 2), never guessed from the diff.
+ */
+function paymentDetail(row: PlatformAuditRow, voided: boolean, t: TFunction): string {
+  const amount = diffNew(row, 'amount');
+  const reference = diffNew(row, 'reference');
+  return [
+    t(voided ? 'platform.audit.detail.paymentVoided' : 'platform.audit.detail.payment', {
+      amount: typeof amount === 'number' ? formatMoney(amount) : '—',
+    }),
+    datePart(row, 'paidUntil', t),
+    reference ? t('platform.audit.detail.reference', { reference: text(reference) }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 
 /** BR-162: the row was written by the customer-panel extend / end route (`via: CUSTOMER_PANEL`). */
 const fromCustomerPanel = (row: PlatformAuditRow) => diffNew(row, 'via') === 'CUSTOMER_PANEL';
@@ -163,12 +183,25 @@ export function formatPlatformAuditDetail(row: PlatformAuditRow, t: TFunction): 
       return note === undefined ? '' : text(note);
     }
     case 'status': {
+      // C-13 (BR-168): the trial date after the status; a trial extension has the date alone.
       const change = row.diff.find((d) => d.field === 'status');
-      return change
-        ? `${diffValue('status', change.old, t)} → ${diffValue('status', change.new, t)}`
-        : '';
+      return [
+        change
+          ? `${diffValue('status', change.old, t)} → ${diffValue('status', change.new, t)}`
+          : null,
+        datePart(row, 'trialUntil', t),
+      ]
+        .filter(Boolean)
+        .join(' · ');
     }
     default:
+      if (row.action === 'lic' && row.operation === 'organization_payment_recorded') {
+        return paymentDetail(row, false, t);
+      }
+      if (row.action === 'lic' && row.operation === 'organization_payment_voided') {
+        return paymentDetail(row, true, t);
+      }
+      // The farm limit and any other row by their diff.
       return row.diff
         .filter((d) => (DIFF_FIELDS as readonly string[]).includes(d.field))
         .map((d) =>
@@ -200,11 +233,6 @@ export function orgStatusTone(status: OrgStatus): 'success' | 'info' | 'danger' 
   if (status === 'ACTIVE') return 'success';
   if (status === 'TRIAL') return 'info';
   return 'danger';
-}
-
-export function licencePlanLabel(plan: LicencePlan | null, t: TFunction): string {
-  if (!plan) return '—';
-  return t(`platform.plan.${plan}`);
 }
 
 /** İcmal alert row head «Hesab dondurulub — Zaqatala …» (SA P:105, P:719-730; SA-14). */

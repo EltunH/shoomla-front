@@ -11,7 +11,6 @@ export { PlatformOverviewView } from './components/PlatformOverviewView';
 export { PlatformSessionsView } from './components/PlatformSessionsView';
 export { usePlatformAuthStore } from './store/usePlatformAuthStore';
 export type {
-  LicencePlan,
   OrgStatus,
   PlatformAdmin,
   PlatformAlert,
