@@ -34,11 +34,10 @@ describe('SA4 — Platform Customer Profile (/platform/customers/:orgId)', () =>
     expect(await screen.findByText('Quba Bağları')).toBeInTheDocument();
     expect(screen.getByText('Qusar Sahəsi')).toBeInTheDocument();
 
-    // İstifadəçilər tab + Linki yenilə
+    // İstifadəçilər tab: active users only, so no «Linki yenilə» (SA-19; the pending case is in agv3SaPartB1)
     await user.click(screen.getByRole('tab', { name: 'İstifadəçilər' }));
     expect(await screen.findByText('owner@shoomla.az')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: /Linki yenilə/i })[0]!);
-    expect(await screen.findByText(/parol-teyin-et/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Linki yenilə/i })).toBeNull();
 
     // Qeydlər tab + add note
     await user.click(screen.getByRole('tab', { name: 'Qeydlər' }));

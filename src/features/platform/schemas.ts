@@ -284,6 +284,8 @@ export const platformOrgAuditEntrySchema = z.object({
   diff: z.array(z.object({ field: z.string(), old: z.unknown(), new: z.unknown() })),
 });
 
+export type PlatformOrgAuditEntry = z.infer<typeof platformOrgAuditEntrySchema>;
+
 export const platformNoteSchema = z.object({
   id: z.string(),
   text: z.string(),

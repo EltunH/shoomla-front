@@ -6773,14 +6773,6 @@
       "OTHER": "Other"
     },
     "alerts": {
-      "SUSPENDED": "Account suspended",
-      "SUSPENDED_reason": "Account suspended · {{reason}}",
-      "LICENCE_EXPIRED": "Licence expired {{days}} days ago ({{date}})",
-      "LICENCE_EXPIRING": "Licence expires in {{days}} days ({{date}})",
-      "TRIAL_EXPIRED": "Trial expired {{days}} days ago ({{date}})",
-      "TRIAL_EXPIRING": "Trial expires in {{days}} days ({{date}})",
-      "INACTIVE": "No sign-in for {{days}} days",
-      "FARM_LIMIT_REACHED": "Farm limit reached ({{active}}/{{limit}})",
       "row": "{{title}} — {{customer}}",
       "title": {
         "SUSPENDED": "Account suspended",
@@ -6905,8 +6897,21 @@
       "countLine": "{{total}} customers · after filters {{filtered}}"
     },
     "profile": {
-      "backToList": "Back to customers",
-      "metaLine": "Registered: {{since}} · Plan: {{plan}} · Farms: {{active}}/{{limit}}",
+      "backToList": "Customers",
+      "metaLine": "Customer since {{since}} · plan {{plan}}",
+      "kpi": {
+        "area": "Area",
+        "areaSub": "{{count}} farms",
+        "planted": "Planted",
+        "plantedSub": "{{pct}}%",
+        "harvest": "Harvest",
+        "harvestSub": "sold {{sold}}",
+        "sales": "Sales",
+        "salesSub": "avg {{avg}}",
+        "users": "Users",
+        "usersSub": "last activity {{date}}"
+      },
+      "cropsTitle": "Crops",
       "tabsLabel": "Customer profile sections",
       "reason": "Reason",
       "reasonMin": "Reason must be at least 5 characters",
@@ -6914,6 +6919,7 @@
         "edit": "Edit",
         "enter": "Enter profile",
         "sessionActive": "Session active",
+        "sessionElsewhere": "A session is already live — end it first",
         "licence": "Licence",
         "status": "Change status"
       },
@@ -6930,9 +6936,13 @@
         "empty": "This customer has no active farms",
         "name": "Farm name",
         "location": "Location",
-        "parcels": "Parcels"
+        "parcels": "Parcels",
+        "licenceUse": "{{active}} / {{limit}} licensed"
       },
       "users": {
+        "count": "{{n}} people",
+        "pending": "Invite pending",
+        "inactive": "Inactive",
         "name": "Name",
         "email": "Email",
         "role": "Role",
@@ -6946,11 +6956,16 @@
       "activity": {
         "empty": "No activity records",
         "actor": "User",
-        "module": "Module"
+        "note": "Last 40 entries of the customer's own audit log (total {{total}})",
+        "change": "Change",
+        "ops": {
+          "platform_session_started": "support entry"
+        }
       },
       "notes": {
-        "privateHint": "Internal notes are visible to super admins only, never to the customer.",
+        "privateHint": "Internal note — visible to super admins only, never to the customer.",
         "newLabel": "New internal note",
+        "placeholder": "E.g.: call on 12.11 — wants to add 2 farms",
         "addBtn": "Add note",
         "tooShort": "Note must be at least 3 characters",
         "added": "Internal note added",
@@ -6958,7 +6973,8 @@
         "empty": "No internal notes yet"
       },
       "history": {
-        "empty": "No platform history for this customer"
+        "empty": "No platform history for this customer",
+        "hint": "Every super admin action on this customer, silent entries included. The customer does not see this."
       },
       "enter": {
         "title": "Enter profile · {{name}}",
@@ -6986,7 +7002,9 @@
         "r51Error": "Limit cannot be below active farms ({{count}})",
         "saved": "Licence updated",
         "failed": "Could not update licence",
-        "historyTitle": "Licence change history",
+        "farmUse": "Farm use",
+        "left": "Left",
+        "historyTitle": "Licence history",
         "historyEmpty": "No licence changes recorded"
       },
       "statusModal": {

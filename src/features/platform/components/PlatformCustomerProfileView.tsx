@@ -1,14 +1,6 @@
-import { useState, type SyntheticEvent } from 'react';
+import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Copy,
-  CreditCard,
-  LogIn,
-  Pencil,
-  ShieldAlert,
-} from 'lucide-react';
+import { ArrowLeft, Copy, CreditCard, LogIn, Pencil, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
@@ -41,12 +33,18 @@ import {
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
 import {
+  auditActionTone,
   cropLabel,
-  formatPlatformAlertText,
+  formatOrgAuditAction,
+  formatOrgAuditChange,
+  formatPlatformAlertSub,
+  formatPlatformAuditDetailWithReason,
   licencePlanLabel,
   orgStatusLabel,
   orgStatusTone,
+  sessionModeLabel,
 } from '../lib/platformFormat';
+import type { PlatformAlert } from '../schemas';
 import {
   EditOrganizationDialog,
   EnterSessionDialog,
@@ -56,9 +54,31 @@ import {
 
 type ProfileTab = 'summary' | 'farms' | 'users' | 'activity' | 'licence' | 'notes' | 'history';
 
+/** Alert box colours by the backend's tone (P:731, P:966): box and dot. */
+const ALERT_TONE: Record<PlatformAlert['tone'], { box: string; dot: string }> = {
+  RED: { box: 'border-red-200 bg-red-50 text-red-800', dot: 'bg-red-500' },
+  AMBER: { box: 'border-amber-200 bg-amber-50 text-amber-800', dot: 'bg-amber-500' },
+  BLUE: { box: 'border-blue-200 bg-blue-50 text-blue-800', dot: 'bg-blue-500' },
+};
+
+function Kpi({ label, value, sub }: { label: string; value: ReactNode; sub: string }) {
+  return (
+    <Card className="flex flex-col gap-0.5 p-4">
+      <div className="text-xs font-semibold text-muted">{label}</div>
+      <div className="text-lg font-bold text-ink tnum">{value}</div>
+      <div className="text-xs text-muted tnum">{sub}</div>
+    </Card>
+  );
+}
+
+/** Keyed by the customer, so a route change to another customer starts with a fresh tab, note and invite box (SI-B8). */
 export function PlatformCustomerProfileView() {
-  const { t } = useTranslation();
   const { orgId = '' } = useParams();
+  return <CustomerProfile key={orgId} orgId={orgId} />;
+}
+
+function CustomerProfile({ orgId }: { orgId: string }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const [tab, setTab] = useState<ProfileTab>('summary');
@@ -119,6 +139,9 @@ export function PlatformCustomerProfileView() {
 
   const org = orgQuery.data;
   const liveSession = liveSessionQuery.data?.session ?? null;
+  // The pill only on the session's own customer; elsewhere the button stays and refuses with a toast (P:953, P:963).
+  const sessionHere = liveSession?.orgId === org.id;
+  const daysLeft = org.licence.daysLeft;
 
   const tabs: Array<{ id: ProfileTab; label: string }> = [
     { id: 'summary', label: t('platform.profile.tabs.summary') },
@@ -129,6 +152,14 @@ export function PlatformCustomerProfileView() {
     { id: 'notes', label: t('platform.profile.tabs.notes') },
     { id: 'history', label: t('platform.profile.tabs.history') },
   ];
+
+  function onEnter() {
+    if (liveSession !== null) {
+      toast.error(t('platform.profile.actions.sessionElsewhere'));
+      return;
+    }
+    setModal('enter');
+  }
 
   function onAddNote(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -168,14 +199,22 @@ export function PlatformCustomerProfileView() {
     });
   }
 
+  function onCopyInvite(link: string) {
+    // A refused clipboard says so; the link stays on screen in full for a manual copy (SA-32).
+    navigator.clipboard.writeText(link).then(
+      () => toast.success(t('platform.customers.create.copied')),
+      () => toast.error(t('platform.customers.create.copyFailed')),
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div>
         <Link
           to={PLATFORM_ROUTES.customers}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
-          <ArrowLeft aria-hidden className="size-4" />
+          <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
           {t('platform.profile.backToList')}
         </Link>
       </div>
@@ -188,34 +227,51 @@ export function PlatformCustomerProfileView() {
               <Badge tone={orgStatusTone(org.status)}>{orgStatusLabel(org.status, t)}</Badge>
             </div>
             <p className="text-sm text-muted">
-              {[org.owner.name, org.region, org.owner.email, org.phone].filter(Boolean).join(' · ')}
+              {[org.owner.name, org.region ?? '—', org.owner.email, org.phone ?? '—'].join(' · ')}
             </p>
             <p className="text-xs text-muted tnum">
               {t('platform.profile.metaLine', {
-                since: formatDate(org.createdAt),
+                since: org.licence.startsOn ? formatDate(org.licence.startsOn) : '—',
                 plan: licencePlanLabel(org.licence.plan, t),
-                active: org.activeFarmCount,
-                limit: org.farmLimit,
               })}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setModal('edit')}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-11"
+              onClick={() => setModal('edit')}
+            >
               <Pencil aria-hidden className="size-3.5" />
               {t('platform.profile.actions.edit')}
             </Button>
-            <Button size="sm" disabled={liveSession !== null} onClick={() => setModal('enter')}>
-              <LogIn aria-hidden className="size-3.5" />
-              {liveSession !== null
-                ? t('platform.profile.actions.sessionActive')
-                : t('platform.profile.actions.enter')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setModal('licence')}>
+            {sessionHere ? (
+              <span className="inline-flex min-h-11 items-center rounded-lg border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800">
+                {t('platform.profile.actions.sessionActive')}
+              </span>
+            ) : (
+              <Button size="sm" className="min-h-11" onClick={onEnter}>
+                <LogIn aria-hidden className="size-3.5" />
+                {t('platform.profile.actions.enter')}
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-11"
+              onClick={() => setModal('licence')}
+            >
               <CreditCard aria-hidden className="size-3.5" />
               {t('platform.profile.actions.licence')}
             </Button>
-            <Button variant="dangerOutline" size="sm" onClick={() => setModal('status')}>
+            <Button
+              variant="dangerOutline"
+              size="sm"
+              className="min-h-11"
+              onClick={() => setModal('status')}
+            >
               <ShieldAlert aria-hidden className="size-3.5" />
               {t('platform.profile.actions.status')}
             </Button>
@@ -223,14 +279,23 @@ export function PlatformCustomerProfileView() {
         </div>
 
         {org.alerts.length > 0 && (
-          <div className="mt-4 space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 p-3">
+          <div className="mt-4 space-y-2">
             {org.alerts.map((alert, idx) => (
               <div
                 key={`${alert.kind}-${idx}`}
-                className="flex items-center gap-2 text-xs text-amber-950"
+                className={cn(
+                  'flex items-center gap-2 rounded-lg border px-3 py-2 text-xs',
+                  ALERT_TONE[alert.tone].box,
+                )}
               >
-                <AlertTriangle aria-hidden className="size-3.5 shrink-0 text-amber-600" />
-                <span>{formatPlatformAlertText(alert, t)}</span>
+                <span
+                  aria-hidden
+                  className={cn('size-2 shrink-0 rounded-full', ALERT_TONE[alert.tone].dot)}
+                />
+                <span className="flex-1">
+                  <strong>{t(`platform.alerts.title.${alert.kind}`)}</strong> ·{' '}
+                  {formatPlatformAlertSub(alert, t)}
+                </span>
               </div>
             ))}
           </div>
@@ -250,7 +315,7 @@ export function PlatformCustomerProfileView() {
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
-              'shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+              'min-h-11 shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
               tab === item.id
                 ? 'border-brand-600 text-brand-700'
                 : 'border-transparent text-muted hover:text-ink',
@@ -263,49 +328,52 @@ export function PlatformCustomerProfileView() {
 
       {tab === 'summary' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <Card className="p-4">
-              <div className="text-xs text-muted">{t('platform.overview.kpi.area')}</div>
-              <div className="mt-1 text-lg font-bold text-ink tnum">
-                {formatHectares(org.figures.areaM2)} ha
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-xs text-muted">{t('platform.overview.kpi.planted')}</div>
-              <div className="mt-1 text-lg font-bold text-ink tnum">
-                {formatHectares(org.figures.plantedM2)} ha (
-                {formatUpTo(org.figures.plantedBp / 100, 1)}%)
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-xs text-muted">{t('platform.overview.kpi.harvest')}</div>
-              <div className="mt-1 text-lg font-bold text-ink tnum">
-                {formatTons(org.figures.harvestGram)}
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-xs text-muted">{t('platform.overview.kpi.sales')}</div>
-              <div className="mt-1 text-lg font-bold text-ink tnum">
-                {formatManat(org.figures.salesAmount)}
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-xs text-muted">{t('platform.overview.col.avgPrice')}</div>
-              <div className="mt-1 text-lg font-bold text-ink tnum">
-                {org.figures.avgPricePerKgE4 !== null
-                  ? formatPerKg(org.figures.avgPricePerKgE4)
-                  : '—'}
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="text-xs text-muted">{t('platform.profile.tabs.users')}</div>
-              <div className="mt-1 text-lg font-bold text-ink tnum">{org.userCount}</div>
-            </Card>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-3">
+            <Kpi
+              label={t('platform.profile.kpi.area')}
+              value={`${formatHectares(org.figures.areaM2)} ha`}
+              sub={t('platform.profile.kpi.areaSub', { count: org.activeFarmCount })}
+            />
+            <Kpi
+              label={t('platform.profile.kpi.planted')}
+              value={`${formatHectares(org.figures.plantedM2)} ha`}
+              sub={
+                org.figures.areaM2 > 0
+                  ? t('platform.profile.kpi.plantedSub', {
+                      pct: formatUpTo(org.figures.plantedBp / 100, 1),
+                    })
+                  : '—'
+              }
+            />
+            <Kpi
+              label={t('platform.profile.kpi.harvest')}
+              value={formatTons(org.figures.harvestGram)}
+              sub={t('platform.profile.kpi.harvestSub', {
+                sold: formatTons(org.figures.soldGram),
+              })}
+            />
+            <Kpi
+              label={t('platform.profile.kpi.sales')}
+              value={formatManat(org.figures.salesAmount)}
+              sub={t('platform.profile.kpi.salesSub', {
+                avg:
+                  org.figures.avgPricePerKgE4 !== null
+                    ? formatPerKg(org.figures.avgPricePerKgE4)
+                    : '—',
+              })}
+            />
+            <Kpi
+              label={t('platform.profile.kpi.users')}
+              value={String(org.userCount)}
+              sub={t('platform.profile.kpi.usersSub', {
+                date: org.lastLoginAt ? formatDate(org.lastLoginAt) : '—',
+              })}
+            />
           </div>
 
           <Card className="p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">
-              {t('platform.overview.cropTableTitle')}
+              {t('platform.profile.cropsTitle')}
             </h2>
             {org.byCrop.length === 0 ? (
               <EmptyState title={t('platform.overview.cropsEmpty')} />
@@ -319,6 +387,7 @@ export function PlatformCustomerProfileView() {
                       <Th className="text-end">{t('platform.overview.col.planted')}</Th>
                       <Th className="text-end">{t('platform.overview.col.harvest')}</Th>
                       <Th className="text-end">{t('platform.overview.col.sales')}</Th>
+                      <Th className="text-end">{t('platform.overview.col.avgPrice')}</Th>
                     </Tr>
                   </TableHead>
                   <tbody>
@@ -329,6 +398,9 @@ export function PlatformCustomerProfileView() {
                         <Td className="text-end tnum">{formatHectares(c.plantedM2)} ha</Td>
                         <Td className="text-end tnum">{formatTons(c.harvestGram)}</Td>
                         <Td className="text-end tnum">{formatManat(c.salesAmount)}</Td>
+                        <Td className="text-end text-muted tnum">
+                          {c.avgPricePerKgE4 !== null ? formatPerKg(c.avgPricePerKgE4) : '—'}
+                        </Td>
                       </Tr>
                     ))}
                   </tbody>
@@ -341,6 +413,15 @@ export function PlatformCustomerProfileView() {
 
       {tab === 'farms' && (
         <Card className="overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <h2 className="text-sm font-semibold text-ink">{t('platform.profile.tabs.farms')}</h2>
+            <span className="text-xs text-muted tnum">
+              {t('platform.profile.farms.licenceUse', {
+                active: org.activeFarmCount,
+                limit: org.farmLimit,
+              })}
+            </span>
+          </div>
           {org.farms.length === 0 ? (
             <div className="p-6">
               <EmptyState title={t('platform.profile.farms.empty')} />
@@ -380,15 +461,12 @@ export function PlatformCustomerProfileView() {
         <Card className="space-y-3 p-4">
           {refreshedInvite && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 p-3 text-xs">
-              <code className="min-w-0 flex-1 truncate text-ink">{refreshedInvite.link}</code>
+              <code className="min-w-0 flex-1 break-all text-ink">{refreshedInvite.link}</code>
               <Button
                 size="sm"
                 variant="secondary"
-                onClick={() => {
-                  void navigator.clipboard.writeText(refreshedInvite.link).then(() => {
-                    toast.success(t('platform.customers.create.copied'));
-                  });
-                }}
+                className="min-h-11"
+                onClick={() => onCopyInvite(refreshedInvite.link)}
               >
                 <Copy aria-hidden className="size-3.5" />
                 {t('platform.customers.create.copyLink')}
@@ -401,51 +479,77 @@ export function PlatformCustomerProfileView() {
           ) : usersQuery.isError ? (
             <ErrorState error={usersQuery.error} onRetry={() => void usersQuery.refetch()} />
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHead>
-                  <Tr>
-                    <Th>{t('platform.profile.users.name')}</Th>
-                    <Th>{t('platform.profile.users.email')}</Th>
-                    <Th>{t('platform.profile.users.role')}</Th>
-                    <Th>{t('platform.profile.users.scope')}</Th>
-                    <Th>{t('platform.customers.col.lastLogin')}</Th>
-                    <Th className="text-end">{t('platform.profile.users.actions')}</Th>
-                  </Tr>
-                </TableHead>
-                <tbody>
-                  {usersQuery.data.items.map((u) => {
-                    const scopeNames = u.allFarms
-                      ? t('platform.profile.users.allFarms')
-                      : u.farmIds
-                          .map((fid) => org.farms.find((f) => f.id === fid)?.name ?? fid)
-                          .join(', ');
-                    return (
-                      <Tr key={u.id}>
-                        <Td className="font-medium text-ink">{u.name}</Td>
-                        <Td className="text-muted">{u.email}</Td>
-                        <Td>{u.role}</Td>
-                        <Td className="text-xs text-muted">{scopeNames}</Td>
-                        <Td className="text-xs text-muted tnum">
-                          {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : '—'}
-                        </Td>
-                        <Td className="text-end">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            loading={invitingUserId === u.id}
-                            disabled={inviteSubmit.pending && invitingUserId !== u.id}
-                            onClick={() => onResendInvite(u.id)}
-                          >
-                            {t('platform.profile.users.resendInvite')}
-                          </Button>
-                        </Td>
-                      </Tr>
-                    );
-                  })}
-                </tbody>
-              </Table>
-            </div>
+            <>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-ink">
+                  {t('platform.profile.tabs.users')}
+                </h2>
+                <span className="text-xs text-muted tnum">
+                  {t('platform.profile.users.count', { n: usersQuery.data.meta.total })}
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHead>
+                    <Tr>
+                      <Th>{t('platform.profile.users.name')}</Th>
+                      <Th>{t('platform.profile.users.email')}</Th>
+                      <Th>{t('platform.profile.users.role')}</Th>
+                      <Th>{t('platform.profile.users.scope')}</Th>
+                      <Th>{t('platform.customers.col.lastLogin')}</Th>
+                      <Th className="text-end">{t('platform.profile.users.actions')}</Th>
+                    </Tr>
+                  </TableHead>
+                  <tbody>
+                    {usersQuery.data.items.map((u) => {
+                      const scopeNames = u.allFarms
+                        ? t('platform.profile.users.allFarms')
+                        : u.farmIds
+                            .map((fid) => org.farms.find((f) => f.id === fid)?.name ?? fid)
+                            .join(', ');
+                      return (
+                        <Tr key={u.id}>
+                          <Td className="font-medium text-ink">{u.name}</Td>
+                          <Td className="text-muted">{u.email}</Td>
+                          <Td>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-semibold">
+                                {t(`shell.roles.${u.role}`, { defaultValue: u.role })}
+                              </span>
+                              {u.invitePending && (
+                                <Badge tone="pending">{t('platform.profile.users.pending')}</Badge>
+                              )}
+                              {!u.active && (
+                                <Badge tone="neutral">{t('platform.profile.users.inactive')}</Badge>
+                              )}
+                            </div>
+                          </Td>
+                          <Td className="text-xs text-muted">{scopeNames}</Td>
+                          <Td className="text-xs text-muted tnum">
+                            {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : '—'}
+                          </Td>
+                          <Td className="text-end">
+                            {/* Only an invitation not yet taken is renewed (SA-19, Q727 c). */}
+                            {u.invitePending && (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                className="min-h-11"
+                                loading={invitingUserId === u.id}
+                                disabled={inviteSubmit.pending && invitingUserId !== u.id}
+                                onClick={() => onResendInvite(u.id)}
+                              >
+                                {t('platform.profile.users.resendInvite')}
+                              </Button>
+                            )}
+                          </Td>
+                        </Tr>
+                      );
+                    })}
+                  </tbody>
+                </Table>
+              </div>
+            </>
           )}
         </Card>
       )}
@@ -456,40 +560,52 @@ export function PlatformCustomerProfileView() {
             <ListSkeleton rows={4} />
           ) : activityQuery.isError ? (
             <ErrorState error={activityQuery.error} onRetry={() => void activityQuery.refetch()} />
-          ) : activityQuery.data.items.length === 0 ? (
-            <EmptyState title={t('platform.profile.activity.empty')} />
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHead>
-                  <Tr>
-                    <Th>{t('platform.audit.col.time')}</Th>
-                    <Th>{t('platform.profile.activity.actor')}</Th>
-                    <Th>{t('platform.profile.activity.module')}</Th>
-                    <Th>{t('platform.audit.col.action')}</Th>
-                    <Th>{t('platform.audit.col.reason')}</Th>
-                  </Tr>
-                </TableHead>
-                <tbody>
-                  {activityQuery.data.items.map((row) => (
-                    <Tr key={row.id}>
-                      <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
-                      <Td className="font-medium text-ink">{row.actorName}</Td>
-                      <Td className="text-xs text-muted">{row.sourceModule}</Td>
-                      <Td className="text-xs">{row.operation}</Td>
-                      <Td className="text-xs text-muted">{row.reason ?? '—'}</Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </Table>
-            </div>
+            <>
+              <div className="mb-3 space-y-0.5">
+                <h2 className="text-sm font-semibold text-ink">
+                  {t('platform.profile.tabs.activity')}
+                </h2>
+                <p className="text-xs text-muted">
+                  {t('platform.profile.activity.note', { total: activityQuery.data.meta.total })}
+                </p>
+              </div>
+              {activityQuery.data.items.length === 0 ? (
+                <EmptyState title={t('platform.profile.activity.empty')} />
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHead>
+                      <Tr>
+                        <Th>{t('platform.audit.col.time')}</Th>
+                        <Th>{t('platform.profile.activity.actor')}</Th>
+                        <Th>{t('platform.audit.col.action')}</Th>
+                        <Th>{t('platform.profile.activity.change')}</Th>
+                      </Tr>
+                    </TableHead>
+                    <tbody>
+                      {activityQuery.data.items.map((row) => (
+                        <Tr key={row.id}>
+                          <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
+                          <Td className="font-medium text-ink">{row.actorName}</Td>
+                          <Td className="text-xs">{formatOrgAuditAction(row, t)}</Td>
+                          <Td className="text-xs text-muted">
+                            {formatOrgAuditChange(row, t, org.farms)}
+                          </Td>
+                        </Tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                </div>
+              )}
+            </>
           )}
         </Card>
       )}
 
       {tab === 'licence' && (
         <div className="space-y-4">
-          <Card className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-4">
+          <Card className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4 p-4">
             <div>
               <div className="text-xs text-muted">{t('platform.profile.licence.plan')}</div>
               <div className="mt-1 font-semibold text-ink">
@@ -497,7 +613,7 @@ export function PlatformCustomerProfileView() {
               </div>
             </div>
             <div>
-              <div className="text-xs text-muted">{t('platform.profile.licence.farmLimit')}</div>
+              <div className="text-xs text-muted">{t('platform.profile.licence.farmUse')}</div>
               <div className="mt-1 font-semibold text-ink tnum">
                 {org.activeFarmCount} / {org.farmLimit}
               </div>
@@ -512,6 +628,16 @@ export function PlatformCustomerProfileView() {
               <div className="text-xs text-muted">{t('platform.profile.licence.expiresOn')}</div>
               <div className="mt-1 font-semibold text-ink tnum">
                 {org.licence.expiresOn ? formatDate(org.licence.expiresOn) : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted">{t('platform.profile.licence.left')}</div>
+              <div className="mt-1 font-semibold text-ink tnum">
+                {daysLeft === null
+                  ? '—'
+                  : daysLeft < 0
+                    ? t('platform.licences.daysAgo', { days: -daysLeft })
+                    : t('platform.licences.daysLeft', { days: daysLeft })}
               </div>
             </div>
           </Card>
@@ -531,10 +657,10 @@ export function PlatformCustomerProfileView() {
                 {historyQuery.data.items.map((row) => (
                   <li key={row.id} className="py-2.5">
                     <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                      <span>{row.platformAdminName}</span>
+                      <span className="font-semibold text-ink">{row.platformAdminName}</span>
                       <span className="tnum">{formatDateTime(row.at)}</span>
                     </div>
-                    {row.reason && <p className="mt-1 text-ink">{row.reason}</p>}
+                    <p className="mt-1 text-ink">{formatPlatformAuditDetailWithReason(row, t)}</p>
                   </li>
                 ))}
               </ul>
@@ -562,13 +688,16 @@ export function PlatformCustomerProfileView() {
                     {...props}
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
+                    placeholder={t('platform.profile.notes.placeholder')}
                     rows={3}
                   />
                 )}
               </Field>
-              <Button type="submit" size="sm" loading={noteSubmit.pending}>
-                {t('platform.profile.notes.addBtn')}
-              </Button>
+              <div className="flex justify-end">
+                <Button type="submit" size="sm" className="min-h-11" loading={noteSubmit.pending}>
+                  {t('platform.profile.notes.addBtn')}
+                </Button>
+              </div>
             </form>
           </Card>
 
@@ -587,7 +716,7 @@ export function PlatformCustomerProfileView() {
                       <span className="font-medium text-ink">{note.platformAdminName}</span>
                       <span className="tnum">{formatDateTime(note.createdAt)}</span>
                     </div>
-                    <p className="mt-1 text-sm text-ink">{note.text}</p>
+                    <p className="mt-1 text-sm whitespace-pre-wrap text-ink">{note.text}</p>
                   </li>
                 ))}
               </ul>
@@ -598,6 +727,10 @@ export function PlatformCustomerProfileView() {
 
       {tab === 'history' && (
         <Card className="p-4">
+          <div className="mb-3 space-y-0.5">
+            <h2 className="text-sm font-semibold text-ink">{t('platform.profile.tabs.history')}</h2>
+            <p className="text-xs text-muted">{t('platform.profile.history.hint')}</p>
+          </div>
           {historyQuery.isPending ? (
             <ListSkeleton rows={4} />
           ) : historyQuery.isError ? (
@@ -613,7 +746,7 @@ export function PlatformCustomerProfileView() {
                     <Th>{t('platform.audit.col.admin')}</Th>
                     <Th>{t('platform.audit.col.action')}</Th>
                     <Th>{t('platform.audit.col.mode')}</Th>
-                    <Th>{t('platform.audit.col.reason')}</Th>
+                    <Th>{t('platform.audit.col.detail')}</Th>
                   </Tr>
                 </TableHead>
                 <tbody>
@@ -621,11 +754,15 @@ export function PlatformCustomerProfileView() {
                     <Tr key={row.id}>
                       <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
                       <Td className="font-medium text-ink">{row.platformAdminName}</Td>
-                      <Td className="text-xs">
-                        {t(`platform.audit.actions.${row.action}`, { defaultValue: row.action })}
+                      <Td>
+                        <Badge tone={auditActionTone(row.action)}>
+                          {t(`platform.audit.actions.${row.action}`, { defaultValue: row.action })}
+                        </Badge>
                       </Td>
-                      <Td className="text-xs">{row.mode ?? '—'}</Td>
-                      <Td className="text-xs text-muted">{row.reason ?? '—'}</Td>
+                      <Td className="text-xs">{row.mode ? sessionModeLabel(row.mode, t) : '—'}</Td>
+                      <Td className="text-xs text-muted">
+                        {formatPlatformAuditDetailWithReason(row, t)}
+                      </Td>
                     </Tr>
                   ))}
                 </tbody>

@@ -6773,14 +6773,6 @@
       "OTHER": "Digər"
     },
     "alerts": {
-      "SUSPENDED": "Hesab dondurulub",
-      "SUSPENDED_reason": "Hesab dondurulub · {{reason}}",
-      "LICENCE_EXPIRED": "Lisenziya {{days}} gün əvvəl bitib ({{date}})",
-      "LICENCE_EXPIRING": "Lisenziya {{days}} günə bitir ({{date}})",
-      "TRIAL_EXPIRED": "Sınaq müddəti {{days}} gün əvvəl bitib ({{date}})",
-      "TRIAL_EXPIRING": "Sınaq müddəti {{days}} günə bitir ({{date}})",
-      "INACTIVE": "{{days}} gündür giriş yoxdur",
-      "FARM_LIMIT_REACHED": "Bağ limiti dolub ({{active}}/{{limit}})",
       "row": "{{title}} — {{customer}}",
       "title": {
         "SUSPENDED": "Hesab dondurulub",
@@ -6905,8 +6897,21 @@
       "countLine": "{{total}} müştəri · süzgəcdən sonra {{filtered}}"
     },
     "profile": {
-      "backToList": "Müştərilərə qayıt",
-      "metaLine": "Qeydiyyat: {{since}} · Tarif: {{plan}} · Bağlar: {{active}}/{{limit}}",
+      "backToList": "Müştərilər",
+      "metaLine": "Müştəri {{since}}-dən · tarif {{plan}}",
+      "kpi": {
+        "area": "Sahə",
+        "areaSub": "{{count}} bağ",
+        "planted": "Əkilmiş",
+        "plantedSub": "{{pct}}%",
+        "harvest": "Yığım",
+        "harvestSub": "satılıb {{sold}}",
+        "sales": "Satış",
+        "salesSub": "orta {{avg}}",
+        "users": "İstifadəçi",
+        "usersSub": "son aktivlik {{date}}"
+      },
+      "cropsTitle": "Məhsullar",
       "tabsLabel": "Müştəri profili bölmələri",
       "reason": "Səbəb",
       "reasonMin": "Səbəb ən azı 5 simvol olmalıdır",
@@ -6914,6 +6919,7 @@
         "edit": "Redaktə et",
         "enter": "Profilə daxil ol",
         "sessionActive": "Sessiya aktivdir",
+        "sessionElsewhere": "Artıq aktiv sessiya var — əvvəl onu bitirin",
         "licence": "Lisenziya",
         "status": "Status dəyiş"
       },
@@ -6930,9 +6936,13 @@
         "empty": "Bu müştərinin aktiv bağı yoxdur",
         "name": "Bağ adı",
         "location": "Yer",
-        "parcels": "Kvartal"
+        "parcels": "Kvartal",
+        "licenceUse": "{{active}} / {{limit}} lisenziya"
       },
       "users": {
+        "count": "{{n}} nəfər",
+        "pending": "Dəvət gözləyir",
+        "inactive": "Deaktiv",
         "name": "Ad",
         "email": "E-poçt",
         "role": "Rol",
@@ -6946,11 +6956,16 @@
       "activity": {
         "empty": "Aktivlik qeydi yoxdur",
         "actor": "İstifadəçi",
-        "module": "Modul"
+        "note": "Müştərinin öz audit jurnalından son 40 qeyd (cəmi {{total}})",
+        "change": "Dəyişiklik",
+        "ops": {
+          "platform_session_started": "dəstək girişi"
+        }
       },
       "notes": {
-        "privateHint": "Daxili qeydləri yalnız super adminlər görür, müştəriyə görünmür.",
+        "privateHint": "Daxili qeyd — yalnız super adminlər görür, müştəriyə görünmür.",
         "newLabel": "Yeni daxili qeyd",
+        "placeholder": "Məsələn: 12.11-də zəng — 2 bağ əlavə etmək istəyir",
         "addBtn": "Qeyd əlavə et",
         "tooShort": "Qeyd ən azı 3 simvol olmalıdır",
         "added": "Daxili qeyd əlavə edildi",
@@ -6958,7 +6973,8 @@
         "empty": "Hələ daxili qeyd yazılmayıb"
       },
       "history": {
-        "empty": "Bu müştəri üzrə platforma tarixçəsi yoxdur"
+        "empty": "Bu müştəri üzrə platforma tarixçəsi yoxdur",
+        "hint": "Bu müştəri ilə bağlı bütün super admin əməliyyatları, səssiz girişlər daxil. Müştəri bunu görmür."
       },
       "enter": {
         "title": "Profilə daxil ol · {{name}}",
@@ -6986,7 +7002,9 @@
         "r51Error": "Limit aktiv bağ sayından ({{count}}) az ola bilməz",
         "saved": "Lisenziya yeniləndi",
         "failed": "Lisenziyanı yeniləmək mümkün olmadı",
-        "historyTitle": "Lisenziya dəyişiklik tarixçəsi",
+        "farmUse": "Bağ istifadəsi",
+        "left": "Qalan",
+        "historyTitle": "Lisenziya tarixçəsi",
         "historyEmpty": "Lisenziya dəyişikliyi qeydi yoxdur"
       },
       "statusModal": {

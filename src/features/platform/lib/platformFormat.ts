@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { moduleLabel, operationBadge } from '@/features/audit';
+import { changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { PRODUCT_KEYS, productName } from '@/features/registry';
 import { formatDate } from '@/shared/lib/format';
 import type {
@@ -7,6 +7,7 @@ import type {
   OrgStatus,
   PlatformAlert,
   PlatformAuditRow,
+  PlatformOrgAuditEntry,
   PlatformSessionMode,
 } from '../schemas';
 
@@ -170,27 +171,50 @@ export function formatPlatformAlertSub(alert: PlatformAlert, t: TFunction): stri
   });
 }
 
-export function formatPlatformAlertText(alert: PlatformAlert, t: TFunction): string {
-  const dateStr = alert.date ? formatDate(alert.date) : '—';
-  switch (alert.kind) {
-    case 'SUSPENDED':
-      return alert.reason
-        ? t('platform.alerts.SUSPENDED_reason', { reason: alert.reason })
-        : t('platform.alerts.SUSPENDED');
-    case 'LICENCE_EXPIRED':
-      return t('platform.alerts.LICENCE_EXPIRED', { days: alert.days ?? 0, date: dateStr });
-    case 'LICENCE_EXPIRING':
-      return t('platform.alerts.LICENCE_EXPIRING', { days: alert.days ?? 0, date: dateStr });
-    case 'TRIAL_EXPIRED':
-      return t('platform.alerts.TRIAL_EXPIRED', { days: alert.days ?? 0, date: dateStr });
-    case 'TRIAL_EXPIRING':
-      return t('platform.alerts.TRIAL_EXPIRING', { days: alert.days ?? 0, date: dateStr });
-    case 'INACTIVE':
-      return t('platform.alerts.INACTIVE', { days: alert.days ?? 0 });
-    case 'FARM_LIMIT_REACHED':
-      return t('platform.alerts.FARM_LIMIT_REACHED', {
-        active: alert.activeFarms ?? 0,
-        limit: alert.farmLimit ?? 0,
-      });
-  }
+/**
+ * A customer-journal row's «module · action» (P:284) in words; the support entry the backend writes on a mode-A start
+ * (`platform_session_started`, DOC3 BR-167) by the platform's own word, any other code by the audit labels.
+ */
+export function formatOrgAuditAction(row: PlatformOrgAuditEntry, t: TFunction): string {
+  const action = t(`platform.profile.activity.ops.${row.operation}`, {
+    defaultValue: operationBadge(row.operation, t).label,
+  });
+  return `${moduleLabel(row.sourceModule, t)} · ${action}`;
+}
+
+/** A customer-journal row's change (P:284 `e.diff`) as the tenant audit writes it, with the reason last. */
+export function formatOrgAuditChange(
+  row: PlatformOrgAuditEntry,
+  t: TFunction,
+  farms: readonly { id: string; name: string }[],
+): string {
+  return changeLine(
+    {
+      id: row.id,
+      occurredAt: row.at,
+      actorKind: row.actorType,
+      actorId: null,
+      actorName: row.actorName,
+      actorRole: null,
+      farmId: null,
+      sourceModule: row.sourceModule,
+      sourceEntityId: null,
+      operation: row.operation,
+      diff: row.diff,
+      reason: row.reason,
+      docNo: null,
+      errorCode: null,
+      rule: null,
+    },
+    t,
+    farms,
+  );
+}
+
+/** The journal action pill tone (P:936): sessions blue, licence / status amber, admin green, else grey. */
+export function auditActionTone(action: string): 'info' | 'pending' | 'success' | 'neutral' {
+  if (action.startsWith('imp')) return 'info';
+  if (action === 'lic' || action === 'status') return 'pending';
+  if (action.startsWith('admin')) return 'success';
+  return 'neutral';
 }
