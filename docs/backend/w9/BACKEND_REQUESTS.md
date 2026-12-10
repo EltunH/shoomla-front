@@ -2018,8 +2018,8 @@ prices. Priority P2.
 
 - Owner decision: Q723 c, Q724 a (`docs/questions/sa.md`, 2026-12-07); `OWNER-QERARLAR.md:655` (licence key after MVP).
 - Revised 2026-12-11 (DOC3 review L-2, L-3, L-6, L-7, L-12): journal diff `amount` / `reference` as
-  `{ old: null, new }` on add and void, `paidUntil` before → after; the organisation row as BR-167 (source `platform`,
-  actor PLATFORM, `farmId` null, entity = payment id, Owner only; Q741 open, default a); rule
+  `{ old: null, new }` on add and void, `paidUntil` before → after, entity = payment id; no organisation row (Q741 b,
+  owner 2026-12-11: payments and voids only in the platform journal, never in the customer's `/v1/audit`); rule
   `platform-payment-reference`; second void 409 `STALE_UPDATE`; every licence «today» in Asia/Baku. (The plan-and-dates
   text above predates the 2026-12-10 payment-record rewrite; DOC3 BR-170 is current.)
 - Source: `docs/backend/DOC3-2026-12.md` BR-170.

@@ -4978,7 +4978,7 @@ Mənbə: prototip P:885 (İcmal-da aylıq gəlir KPI); Q738 a yalnız «Lisenziy
 - Default: b
 - Built: - (LIC2)
 
-Cavab:
+Cavab: b (sahib 2026-12-11, chat)
 
 ### Q741 - Ödəniş qeydləri müştərinin öz audit jurnalında görünsünmü
 
@@ -4992,7 +4992,7 @@ jurnalını (`/v1/audit`) görür
 - Default: a
 - Built: - (LIC2)
 
-Cavab:
+Cavab: b (sahib 2026-12-11, chat): ödəniş qeydləri yalnız platforma jurnalında, müştərinin öz jurnalında yox
 
 ### Q742 - Pul açarı və Maliyyə səviyyəsi (Q611-i əvəz edir, backend OD-x-3 etirazı)
 

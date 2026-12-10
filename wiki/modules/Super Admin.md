@@ -48,7 +48,8 @@ pass (`sa-b-group.md`). Inventories `docs/inventory/drafts/sa-*.md` (Status: com
 Sources: inventory `docs/inventory/drafts/lic2-licence-payments.md` (Status: complete; rows A-n / B-n / C-n, «Left
 over»), gate `docs/inventory/gates/lic2-group.md` + `lic2-group.closeout.md`, `task_plan.md` «Phase LIC», commits
 `5fa4019b` .. `5a4b5107`. Owner answers Q733 .. Q739 (`MORNING_QUESTIONS.md:4875-4968`), Q746 .. Q749 defaults a
-(`docs/questions/lic2.md`), Q740 b / Q741 a still open (defaults used). Backend: DOC3 BR-166, BR-168 .. BR-174, BR-183.
+(`docs/questions/lic2.md`), Q740 b and Q741 b answered 2026-12-11 (Q741 b: payment rows only in the platform
+journal, the customer's `/audit` gets none; mock + test `q741bNoCustomerPaymentRows.test.ts`). Backend: DOC3 BR-166, BR-168 .. BR-174, BR-183.
 The prototype has no payment records (DOC3 BR-170 «Prototype»): its lines give layout and alert / day wording only.
 
 Built:
@@ -74,9 +75,8 @@ Built:
 - **Status dialog (LIC2c2):** «Sınaq» shows required «Sınaq bitir *» (`min` today), sent as `trialUntil` only with TRIAL;
   a TRIAL customer can extend only the date (TRIAL -> TRIAL, own words `EXTEND`, reason required).
 - **Journals (LIC2c3):** platform `lic` detail «Ödəniş 250,50 ₼ · ödənilib: … → … · qəbz: …», void + «· səbəb: …»,
-  limit «limit 5 → 6 · səbəb: …»; status row «Aktiv → Sınaq · sınaq: — → date». Customer journal `/audit` rows
-  `organization_payment_recorded` / `_voided` (actor PLATFORM), shown only under «Bütün bağlar» by the owner's rule
-  Q678 b (`docs/questions/oa.md:84-85`).
+  limit «limit 5 → 6 · səbəb: …»; status row «Aktiv → Sınaq · sınaq: — → date». No payment row in the customer
+  journal `/audit` or the profile «Aktivlik» (Q741 b, 2026-12-11; was built under the default a).
 
 Builder decisions (inventory «Left over», closeout):
 
