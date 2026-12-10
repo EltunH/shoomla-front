@@ -78,7 +78,14 @@
   separate sessions history read removed (history = journal `imp_*` rows).
 - Owner 2026-12-10: Q730 a, Q732 a; Q731 reopened -> Q733 «1a 2a 3a 4a»: licence by bank transfer, payment records,
   paid-until, warning only, farm limit kept, no plans -> Phase LIC (task_plan). DOC3 must NOT be sent before LIC1.
-- RESUME HERE, NEXT: (1) builder for SA-A nits G-5..G-18 + SA-B nits G-1..G-12 (`R1-FIX-BRIEF.md` PART «SA-A nits +
+- Session 2 (2026-12-10 afternoon): SA-A nits `3520f413` `b852f2ec` `7ac62b57` (`R2-FIXES-SAA-NITS.md`; LI-8 sort ->
+  deferred Q733); SA-B nits `7a1427f8` `44a7a932` `e4d67ba9` (`R2-FIXES-SAB-NITS.md`; licence dialog parts, PR-6b, LI-4b
+  -> deferred Q733); no `open` row left in the nine SA inventories. Owner answered Q734 .. Q739 «734a 735a 736b 737a
+  738a 739a»; LIC1 DOC3 rewrite `4b28ac7b` `b65e6212` (BR-165, 166, 168, 169, 170, 171, 172, 173, 174, 183; new owner
+  questions Q740, Q741, defaults b / a). Full vitest 5379 / 5380 (1 = full-run race in `agvR1SaANits`, fixed
+  `e150b3a6`), e2e 46 / 46. Round 2 gates OC + SA-A started 16:31 (brief `scripts/parity/gates/agv/R2-BRIEF.md`).
+  DOC2 ready to send; DOC3 not (new licence part unreviewed, Q740 / Q741, LIC2 not built, stale header line 10).
+- OLD NEXT (done up to (3)): (1) builder for SA-A nits G-5..G-18 + SA-B nits G-1..G-12 (`R1-FIX-BRIEF.md` PART «SA-A nits +
   SA-B»; open rows TE-2, TE-7, SA-12, SI-11, SI-15 must end with a valid status; SA-B G-6 points at stale
   `scripts/parity/agv/sa/b-app.mjs`); (2) full vitest + e2e once; (3) round 2 (worker-deep) for OC and SA-A on the R2-FIXES
   file(s), SA-B needs none (pass); (4) closeout of what round 2 leaves, inventories -> `Status: complete`, guards; (5)
