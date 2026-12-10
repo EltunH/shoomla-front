@@ -291,6 +291,7 @@ function FieldWorkBody({
       {tab === 'journal' ? (
         <JournalCard
           farmId={farmId}
+          farmIds={farmIds}
           lookupsOf={lookupsOf}
           view={view}
           onView={onView}

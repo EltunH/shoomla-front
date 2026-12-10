@@ -449,8 +449,9 @@ export const usersHandlers = [
       sentRoles || sentScope !== undefined || sentFarmRoles !== undefined
         ? rolesToStore(role, farmRoles)
         : { role: user.role, farmRoles: user.farmRoles };
+    const before = { ...user };
     Object.assign(user, { name, ...roles, ...scope });
-    dropRowsOutsideScope(userFromRequest(request) ?? user, user);
+    dropRowsOutsideScope(userFromRequest(request) ?? user, user, before);
     if (body.data.note !== undefined) meta.note = body.data.note;
     if (body.data.employeeId !== undefined) meta.employeeId = body.data.employeeId;
     meta.updatedAt = nextStamp(meta.updatedAt);
@@ -582,6 +583,30 @@ function cellDiff(from: MockRoleRow, to: MockRoleRow) {
   ];
 }
 
+/**
+ * The journal row of a user row's change (BR-185 «Journal»): entity the user, the farm, and the cell diff after two
+ * unchanged parts that name whose rights on which farm (the name as written then, AN-350; gate UPR2 G-1).
+ */
+function journalRights(
+  caller: MockUser,
+  operation: 'user_permissions_changed' | 'user_permissions_cleared',
+  user: MockUser,
+  farmId: string,
+  diff: ReturnType<typeof cellDiff>,
+) {
+  logAudit(caller, {
+    sourceModule: 'registry:users',
+    operation,
+    farmId,
+    sourceEntityId: user.id,
+    diff: [
+      { field: 'name', old: user.name, new: user.name },
+      { field: 'farmId', old: farmId, new: farmId },
+      ...diff,
+    ],
+  });
+}
+
 /** `GET …/permissions` `data`: the user's row when present, else the role's row with no token (BR-185 «Reads»). */
 function permissionsAnswer(user: MockUser, farmId: string, row: MockRoleRow) {
   const own = userRows.get(userRowKey(user.id, farmId));
@@ -616,20 +641,23 @@ async function permissionsTarget(request: Request, id: unknown, farmId: string |
   return { caller, user, farmId, row };
 }
 
-/** A row the scope lost (BR-185 «The user leaves a farm's scope»): deleted, journalled as cleared. */
-function dropRowsOutsideScope(caller: MockUser, user: MockUser) {
+/**
+ * A row the scope lost (BR-185 «The user leaves a farm's scope»): deleted, journalled as cleared; «new» is the row of
+ * the role the user held on that farm before the change (`before`, gate UPR2 G-3).
+ */
+function dropRowsOutsideScope(caller: MockUser, user: MockUser, before: MockUser) {
   for (const [key, row] of userRows) {
     const farmId = key.slice(user.id.length + 1);
     if (!key.startsWith(`${user.id}:`) || user.farms.some((farm) => farm.id === farmId)) continue;
     userRows.delete(key);
-    const roleRow = roleRowFor(user, farmId);
-    logAudit(caller, {
-      sourceModule: 'registry:users',
-      operation: 'user_permissions_cleared',
+    const roleRow = roleRowFor(before, farmId);
+    journalRights(
+      caller,
+      'user_permissions_cleared',
+      user,
       farmId,
-      sourceEntityId: user.id,
-      diff: roleRow ? cellDiff(row, roleRow) : [],
-    });
+      roleRow ? cellDiff(row, roleRow) : [],
+    );
   }
 }
 
@@ -705,13 +733,7 @@ const permissionsHandlers = [
     if (own && diff.length === 0 && own.role === role)
       return ok(permissionsAnswer(user, farmId, own));
     userRows.set(key, next);
-    logAudit(caller, {
-      sourceModule: 'registry:users',
-      operation: 'user_permissions_changed',
-      farmId,
-      sourceEntityId: user.id,
-      diff,
-    });
+    journalRights(caller, 'user_permissions_changed', user, farmId, diff);
     return ok(permissionsAnswer(user, farmId, next));
   }),
 
@@ -723,13 +745,7 @@ const permissionsHandlers = [
     const roleRow = roleRowFor(user, farmId);
     if (!userRows.delete(userRowKey(user.id, farmId)) || !roleRow)
       return ok(permissionsAnswer(user, farmId, roleRow ?? row));
-    logAudit(caller, {
-      sourceModule: 'registry:users',
-      operation: 'user_permissions_cleared',
-      farmId,
-      sourceEntityId: user.id,
-      diff: cellDiff(row, roleRow),
-    });
+    journalRights(caller, 'user_permissions_cleared', user, farmId, cellDiff(row, roleRow));
     return ok(permissionsAnswer(user, farmId, roleRow));
   }),
 ];

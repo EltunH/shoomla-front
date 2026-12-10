@@ -6399,6 +6399,10 @@
       "fileName": "Fayl",
       "rowCount": "Sətir sayı"
     },
+    "switch": {
+      "on": "verildi",
+      "off": "alındı"
+    },
     "actor": {
       "system": "Sistem",
       "platform": "Shoomla dəstək"

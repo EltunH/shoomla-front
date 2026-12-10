@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { MODULES } from '@/shared/config/routes';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/shared/lib/format';
 import type { AuditEntry, AuditField } from './schemas';
 
@@ -51,6 +52,46 @@ function namedValue(
 }
 
 /**
+ * A per-user rights row (BR-185 «Journal», gate UPR2 G-1) words its cells as the role editor does: `<module>` the
+ * menu's word, `<module>.<key>` «{module} · {switch}», a level «Görmür / Baxır / Tam»; a switch the journal's «verildi /
+ * alındı» (P:9605, P:9613). null: not a cell (the name and the farm parts).
+ */
+function rightsWords(field: string, t: TFunction) {
+  const [module = '', key] = field.split('.');
+  const nav: Partial<Record<string, string>> = t('shell.nav', { returnObjects: true });
+  const word = (MODULES as readonly string[]).includes(module) ? nav[module] : undefined;
+  if (word === undefined) return null;
+  const switches: Partial<Record<string, string>> = t('registry.roles.toggles', {
+    returnObjects: true,
+  });
+  const levels: Partial<Record<string, string>> = t('registry.roles.options', {
+    returnObjects: true,
+  });
+  return {
+    label: key ? `${word} · ${switches[key] ?? key}` : word,
+    value: (raw: unknown) =>
+      typeof raw === 'boolean'
+        ? t(raw ? 'audit.switch.on' : 'audit.switch.off')
+        : ((typeof raw === 'string' ? levels[raw] : undefined) ?? valueText(raw)),
+  };
+}
+
+/** A row's field label and value words: a rights row's cells by `rightsWords`, the rest by the field catalogue. */
+function wordsOf(row: AuditEntry, t: TFunction, farms: Farms, fields: Fields) {
+  const rights = (field: string) =>
+    row.operation.startsWith('user_permissions_') ? rightsWords(field, t) : null;
+  return {
+    label: (field: string) => rights(field)?.label ?? fieldLabel(field, t),
+    value: (field: string, raw: unknown) =>
+      rights(field)?.value(raw) ?? namedValue(field, raw, farms, t, entryOf(row, field, fields)),
+  };
+}
+
+/** A part whose value did not change names the record (a rights row's user and farm): shown without an arrow. */
+const unchanged = (part: AuditEntry['diff'][number]) =>
+  part.old != null && JSON.stringify(part.old) === JSON.stringify(part.new);
+
+/**
  * `docNo` first, then the change: a create (every `old` empty) as «— → Field: new · …», else «Field: old → new» joined
  * « · », an export's own row as «— → {file} ({n} sətir)» (P:14284); the `reason` last, except on a refusal (its English
  * reason gives way to the errorCode text, LG4-24); «—» when nothing is left (P:10145).
@@ -59,8 +100,7 @@ export function changeLine(row: AuditEntry, t: TFunction, farms: Farms, fields: 
   // A part with both sides empty says nothing: left out, as the detail does (gate LG R2-4).
   const diff = row.diff.filter((part) => part.old != null || part.new != null);
   const created = diff.length > 0 && diff.every((part) => part.old == null);
-  const value = (field: string, raw: unknown) =>
-    namedValue(field, raw, farms, t, entryOf(row, field, fields));
+  const { label, value } = wordsOf(row, t, farms, fields);
   const file = diff.find((part) => part.field === 'fileName')?.new;
   const count = diff.find((part) => part.field === 'rowCount')?.new;
   const changes =
@@ -68,11 +108,12 @@ export function changeLine(row: AuditEntry, t: TFunction, farms: Farms, fields: 
       ? [`— → ${t('audit.exportedFile', { file: valueText(file), count: valueText(count) })}`]
       : created
         ? [
-            `— → ${diff.map((part) => `${fieldLabel(part.field, t)}: ${value(part.field, part.new)}`).join(' · ')}`,
+            `— → ${diff.map((part) => `${label(part.field)}: ${value(part.field, part.new)}`).join(' · ')}`,
           ]
-        : diff.map(
-            (part) =>
-              `${fieldLabel(part.field, t)}: ${value(part.field, part.old)} → ${value(part.field, part.new)}`,
+        : diff.map((part) =>
+            unchanged(part)
+              ? `${label(part.field)}: ${value(part.field, part.new)}`
+              : `${label(part.field)}: ${value(part.field, part.old)} → ${value(part.field, part.new)}`,
           );
   const reason = row.errorCode === null ? row.reason : null;
   const parts = [row.docNo, ...changes, reason].filter((part) => part !== null && part !== '');
@@ -123,14 +164,13 @@ export function detailParts(
   farms: Farms,
   fields: Fields = [],
 ): DetailPart[] {
-  const value = (field: string, raw: unknown) =>
-    namedValue(field, raw, farms, t, entryOf(row, field, fields));
+  const { label, value } = wordsOf(row, t, farms, fields);
   const changes = row.diff
     .filter((part) => part.old != null || part.new != null)
     .map((part) => ({
-      key: fieldLabel(part.field, t),
+      key: label(part.field),
       value:
-        part.old == null
+        part.old == null || unchanged(part)
           ? value(part.field, part.new)
           : `${value(part.field, part.old)} → ${value(part.field, part.new)}`,
     }));

@@ -6399,6 +6399,10 @@
       "fileName": "File",
       "rowCount": "Rows"
     },
+    "switch": {
+      "on": "granted",
+      "off": "revoked"
+    },
     "actor": {
       "system": "System",
       "platform": "Shoomla support"

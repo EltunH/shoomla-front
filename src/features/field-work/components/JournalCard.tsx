@@ -55,6 +55,12 @@ const iconButton =
 type JournalCardProps = {
   /** null: «Bütün bağlar», one journal of every orchard in scope (P:8364, P:11005, audit FW-01). */
   farmId: string | null;
+  /**
+   * The orchards of the view (the header farm, or every farm of `/me`): the only ones with catalogues. Under «Bütün
+   * bağlar» the read may answer a row of a farm the user reads no module on (a shared read, `allowsOn`); it is not
+   * this screen's row (gate UPR2 G-6).
+   */
+  farmIds: string[];
   /** Catalogues of a row's own orchard. */
   lookupsOf: (farmId: string) => FieldWorkLookups;
   onOpen: (entry: WorkEntry) => void;
@@ -92,6 +98,7 @@ const NO_FARM: RowLookups = {
 /** Journal V1 (FIELD_WORK_SPEC 2.2, P:1321-1385): filters, counter, table in the server order (AN-50). */
 export function JournalCard({
   farmId,
+  farmIds,
   lookupsOf,
   onOpen,
   onComplete,
@@ -110,8 +117,10 @@ export function JournalCard({
   const setSearch = (value: string) => onView({ search: value });
   // Options: the distinct kvartal names of every line of the view, sorted (P:11009, `kvOptsSorted` P:7765-7766);
   // equal names of several orchards are one option that filters all of them (FW-01 G-4).
+  const ofView = (entries: WorkEntry[] | undefined) =>
+    entries?.filter((entry) => !entry.farmId || farmIds.includes(entry.farmId));
   const everyLine = useJournalQuery(farmId, EVERY_LINE);
-  const idsByName = (everyLine.data ?? []).reduce((names, entry) => {
+  const idsByName = (ofView(everyLine.data) ?? []).reduce((names, entry) => {
     // An imported line without a kvartal («—», owner Q173 a) gives no option.
     if (entry.parcelId === null) return names;
     const name = rowLookups(entry).parcelName(entry.parcelId, entry.parcelNo);
@@ -131,7 +140,7 @@ export function JournalCard({
     nameIds ? { ...filters, parcelId: [...nameIds].join(',') } : filters,
     !isNameHeld && !isNameAbsent,
   );
-  const lines = isNameAbsent ? [] : journal.data;
+  const lines = isNameAbsent ? [] : ofView(journal.data);
   const total = useJournalTotalQuery(farmId);
   const setFilter = (patch: Partial<JournalFilters>) =>
     onView({ filters: { ...filters, ...patch } });

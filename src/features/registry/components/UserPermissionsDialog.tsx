@@ -281,7 +281,8 @@ export function UserPermissionsDialog({
             </Button>
           )}
           <DialogClose asChild>
-            <Button variant="secondary" size="lg">
+            {/* Off while the save or the reset runs, as the save button (gate UPR2 G-5). */}
+            <Button variant="secondary" size="lg" disabled={inFlight.pending || reset.isPending}>
               {t('common.actions.dismiss')}
             </Button>
           </DialogClose>
