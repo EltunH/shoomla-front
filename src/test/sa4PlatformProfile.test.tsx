@@ -71,6 +71,8 @@ describe('SA4 — Platform Customer Profile (/platform/customers/:orgId)', () =>
     await user.click(screen.getByRole('button', { name: 'Dondur' }));
     const statusDialog = await screen.findByRole('dialog');
     await user.selectOptions(within(statusDialog).getByLabelText(/Yeni status/i), 'TRIAL');
+    // LIC2c2 C-10 (Q737 a): «Sınaq bitir» is required with TRIAL.
+    await user.type(within(statusDialog).getByLabelText(/Sınaq bitir/i), '2099-12-31');
     await user.type(
       within(statusDialog).getByLabelText(/Səbəb/i),
       'Pilot uzadılması təsdiq edildi',

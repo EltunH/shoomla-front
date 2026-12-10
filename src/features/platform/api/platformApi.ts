@@ -216,7 +216,7 @@ export const platformApi = {
       { method: 'PATCH', body },
     ),
 
-  updateStatus: (orgId: string, body: { status: OrgStatus; reason: string }) =>
+  updateStatus: (orgId: string, body: { status: OrgStatus; reason: string; trialUntil?: string }) =>
     platformRequest(`/platform/organizations/${orgId}/status`, platformUpdateStatusResponseSchema, {
       method: 'PATCH',
       body,

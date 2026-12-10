@@ -253,6 +253,8 @@ describe('AGV3-SA B2 — status (SA-12, SI-B11, SI-B13, SI-B16)', () => {
         'Hesab sınaq rejiminə keçir: istifadəçilər aktiv hesab kimi daxil olur; sınaq bitəndə yalnız xəbərdarlıq görünür.',
       ),
     ).toBeInTheDocument();
+    // LIC2c2 C-10 (Q737 a): «Sınaq bitir» is required with TRIAL.
+    await ctx.user.type(within(dialog).getByLabelText(/Sınaq bitir/), '2099-12-31');
     await ctx.user.type(within(dialog).getByLabelText(/Səbəb/), 'Pilot uzadıldı');
     await ctx.user.click(okButton(dialog, 'Sınağa keçir'));
     expect(await screen.findByText('Hesab sınağa keçirildi')).toBeInTheDocument();

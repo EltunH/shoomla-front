@@ -1063,6 +1063,7 @@ export const platformHandlers = [
     const body = (await request.json()) as {
       status: 'ACTIVE' | 'TRIAL' | 'SUSPENDED';
       reason?: string;
+      trialUntil?: unknown;
     };
     const reason = (body.reason ?? '').trim();
     if (reason.length < 5) {
@@ -1071,9 +1072,38 @@ export const platformHandlers = [
         details: { field: 'reason' },
       });
     }
-    if (org.status !== body.status) {
-      const oldStatus = org.status;
+    // BR-168 (Q737 a, LIC2c2 C-16): a trial end date only with TRIAL, required there, not before today.
+    const trial = body.status === 'TRIAL';
+    if (!trial && body.trialUntil !== undefined) {
+      return fieldError(
+        'trialUntil',
+        'trialUntil is sent only with TRIAL',
+        'platform-trial-until-status',
+      );
+    }
+    if (trial && !isYmd(body.trialUntil)) {
+      return fieldError('trialUntil', 'trialUntil is required with TRIAL', 'platform-trial-until');
+    }
+    if (trial && (body.trialUntil as string) < todayYmd()) {
+      return fieldError(
+        'trialUntil',
+        'trialUntil cannot be before today',
+        'platform-trial-until-past',
+      );
+    }
+    const nextTrialUntil = trial ? (body.trialUntil as string) : null;
+    const diff = [
+      ...(org.status !== body.status
+        ? [{ field: 'status', old: org.status, new: body.status }]
+        : []),
+      ...(org.trialUntil !== nextTrialUntil
+        ? [{ field: 'trialUntil', old: org.trialUntil, new: nextTrialUntil }]
+        : []),
+    ];
+    // A same-status write of ACTIVE / SUSPENDED changes nothing; TRIAL -> TRIAL with a new date extends the trial.
+    if (diff.length > 0) {
       org.status = body.status;
+      org.trialUntil = nextTrialUntil;
       org.statusReason = reason;
       org.statusChangedAt = new Date().toISOString();
       addPlatformAudit({
@@ -1085,7 +1115,7 @@ export const platformHandlers = [
         operation: 'status',
         sourceEntityId: org.id,
         reason,
-        diff: [{ field: 'status', old: oldStatus, new: body.status }],
+        diff,
       });
     }
     return ok({

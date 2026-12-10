@@ -514,32 +514,71 @@ export function OrgStatusDialog({
   const submit = useInFlight();
 
   // The prototype's target (P:965): a frozen customer is activated, any other is frozen. TRIAL (owner Q724 a) stays
-  // reachable as the second choice; the current status is never offered, so the same status cannot be saved (SI-B16).
+  // reachable as the second choice; the current status is never offered (SI-B16), except TRIAL on a TRIAL customer:
+  // that extends the trial with a new date (Q747 a, BR-168).
   const preset: OrgStatus = org.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
-  const choices = [preset, ...STATUS_ORDER.filter((s) => s !== org.status && s !== preset)];
+  const choices = [
+    preset,
+    ...STATUS_ORDER.filter((s) => s !== preset && (s !== org.status || s === 'TRIAL')),
+  ];
+  // «Sınaq bitir» (Q737 a): empty from Aktiv / Dondurulub, the current date on a TRIAL customer (Q747 a).
+  const initialTrialUntil = org.status === 'TRIAL' ? (org.trialUntil ?? '') : '';
   const [status, setStatus] = useState<OrgStatus>(preset);
+  const [trialUntil, setTrialUntil] = useState(initialTrialUntil);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const trial = status === 'TRIAL';
+  // The words of a TRIAL -> TRIAL write: «Sınaq müddətini uzat» / «Uzat» / «Sınaq müddəti uzadıldı».
+  const wordKey = trial && org.status === 'TRIAL' ? 'EXTEND' : status;
 
   function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    const problem = !trial
+      ? null
+      : !trialUntil
+        ? 'platform.profile.statusModal.trialRequired'
+        : org.status === 'TRIAL' && trialUntil === org.trialUntil
+          ? 'platform.profile.nothingChanged'
+          : trialUntil < todayIso()
+            ? 'platform.profile.statusModal.trialPast'
+            : null;
+    if (problem !== null) {
+      setError(t(problem));
+      return;
+    }
     if (reason.trim().length < 5) {
       setError(t('platform.profile.reasonMin'));
       return;
     }
     submit.run(async () => {
       try {
-        await platformApi.updateStatus(org.id, { status, reason: reason.trim() });
+        await platformApi.updateStatus(org.id, {
+          status,
+          reason: reason.trim(),
+          ...(trial ? { trialUntil } : {}),
+        });
         await queryClient.invalidateQueries({ queryKey: platformKeys.organization(org.id) });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'organizations'] });
         await queryClient.invalidateQueries({ queryKey: platformKeys.statistics });
         await queryClient.invalidateQueries({ queryKey: platformKeys.alerts(8) });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
-        toast.success(t(`platform.profile.statusModal.saved.${status}`));
+        toast.success(t(`platform.profile.statusModal.saved.${wordKey}`));
         onClose();
-      } catch {
-        setError(t('platform.profile.statusModal.failed'));
+      } catch (err) {
+        // BR-168 422 on trialUntil -> the form's own words by rule (c14).
+        const field = isApiError(err)
+          ? (err.details as { field?: unknown } | undefined)?.field
+          : undefined;
+        setError(
+          t(
+            field !== 'trialUntil'
+              ? 'platform.profile.statusModal.failed'
+              : isApiError(err) && err.rule === 'platform-trial-until-past'
+                ? 'platform.profile.statusModal.trialPast'
+                : 'platform.profile.statusModal.trialRequired',
+          ),
+        );
       }
     });
   }
@@ -548,15 +587,15 @@ export function OrgStatusDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={t(`platform.profile.statusModal.title.${status}`)}
+      title={t(`platform.profile.statusModal.title.${wordKey}`)}
       description={org.name}
       {...PROTO_FRAME}
-      dirty={status !== preset || reason.trim() !== ''}
+      dirty={status !== preset || trialUntil !== initialTrialUntil || reason.trim() !== ''}
       busy={submit.pending}
       footer={
         <Footer
           formId="platform-status-form"
-          okText={t(`platform.profile.statusModal.ok.${status}`)}
+          okText={t(`platform.profile.statusModal.ok.${wordKey}`)}
           pending={submit.pending}
           danger={status === 'SUSPENDED'}
         />
@@ -586,6 +625,24 @@ export function OrgStatusDialog({
             </Select>
           )}
         </Field>
+
+        {trial && (
+          <Field label={t('platform.profile.statusModal.trialUntil')} required>
+            {(props) => (
+              <Input
+                {...props}
+                type="date"
+                min={todayIso()}
+                className="min-h-11"
+                value={trialUntil}
+                onChange={(e) => {
+                  setTrialUntil(e.target.value);
+                  setError(null);
+                }}
+              />
+            )}
+          </Field>
+        )}
 
         {/* A single-line 44 px input as P:489. */}
         <Field label={t('platform.profile.reason')} required>

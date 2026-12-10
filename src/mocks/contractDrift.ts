@@ -1225,6 +1225,13 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'Super Admin status transition reason >= 5 chars (SA4, owner Q724 a): BR-168',
   },
   {
+    op: 'PATCH /v1/platform/organizations/{orgId}/status',
+    key: 'trialUntil',
+    kind: 'body',
+    slice: 'pending',
+    note: 'Super Admin trial end date, only with TRIAL; TRIAL -> TRIAL extends it (LIC2c2, Q737 a, Q747 a): BR-168',
+  },
+  {
     op: 'GET /v1/platform/audit',
     key: 'q',
     kind: 'query',

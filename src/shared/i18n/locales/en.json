@@ -7083,7 +7083,8 @@
         "title": {
           "ACTIVE": "Activate the account",
           "TRIAL": "Move the account to trial",
-          "SUSPENDED": "Suspend the account"
+          "SUSPENDED": "Suspend the account",
+          "EXTEND": "Extend the trial"
         },
         "info": {
           "ACTIVE": "The account becomes active again.",
@@ -7093,14 +7094,19 @@
         "ok": {
           "ACTIVE": "Activate",
           "TRIAL": "Move to trial",
-          "SUSPENDED": "Suspend"
+          "SUSPENDED": "Suspend",
+          "EXTEND": "Extend"
         },
         "saved": {
           "ACTIVE": "Account activated",
           "TRIAL": "Account moved to trial",
-          "SUSPENDED": "Account suspended"
+          "SUSPENDED": "Account suspended",
+          "EXTEND": "Trial extended"
         },
         "nextStatus": "New status",
+        "trialUntil": "Trial ends",
+        "trialRequired": "Choose the trial's end date.",
+        "trialPast": "The trial's end date cannot be before today.",
         "reasonPlaceholder": "E.g.: no payment for 2 months",
         "failed": "Could not change status"
       },

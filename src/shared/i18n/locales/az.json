@@ -7083,7 +7083,8 @@
         "title": {
           "ACTIVE": "Hesabı aktivləşdir",
           "TRIAL": "Hesabı sınağa keçir",
-          "SUSPENDED": "Hesabı dondur"
+          "SUSPENDED": "Hesabı dondur",
+          "EXTEND": "Sınaq müddətini uzat"
         },
         "info": {
           "ACTIVE": "Hesab yenidən aktiv olur.",
@@ -7093,14 +7094,19 @@
         "ok": {
           "ACTIVE": "Aktivləşdir",
           "TRIAL": "Sınağa keçir",
-          "SUSPENDED": "Dondur"
+          "SUSPENDED": "Dondur",
+          "EXTEND": "Uzat"
         },
         "saved": {
           "ACTIVE": "Hesab aktivləşdirildi",
           "TRIAL": "Hesab sınağa keçirildi",
-          "SUSPENDED": "Hesab donduruldu"
+          "SUSPENDED": "Hesab donduruldu",
+          "EXTEND": "Sınaq müddəti uzadıldı"
         },
         "nextStatus": "Yeni status",
+        "trialUntil": "Sınaq bitir",
+        "trialRequired": "Sınağın bitmə tarixini seçin.",
+        "trialPast": "Sınağın bitmə tarixi bu gündən əvvəl ola bilməz.",
         "reasonPlaceholder": "Məsələn: 2 aydır ödəniş yoxdur",
         "failed": "Statusu dəyişmək mümkün olmadı"
       },
