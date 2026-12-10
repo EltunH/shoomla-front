@@ -49,7 +49,7 @@ function SupportSessionBar() {
   const endTenantSession = useSessionStore((s) => s.endSession);
   const extend = useInFlight();
 
-  // An org-entry session whose entry token is gone (ended here, or refused by the server: SA-41 in App's session bridge)
+  // An org-entry session whose entry token is gone (ended here, or refused by the server: SA-46 in App's session bridge)
   // ends with the customer app, never before: its guard would send the admin to the customer login.
   useEffect(
     () => () => {

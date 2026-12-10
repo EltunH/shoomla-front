@@ -13,7 +13,7 @@ const router = createAppRouter();
 const sessionBridge = createSessionBridge((platformEntry) => {
   if (platformEntry) {
     // An org-entry session has no customer login: its admin goes back to the panel, and the customer layout's unmount
-    // ends the session and its caches (SA-41).
+    // ends the session and its caches (SA-46).
     usePlatformAuthStore.getState().setEntryToken(null);
     void router.navigate(PLATFORM_ROUTES.overview, { replace: true });
     return;

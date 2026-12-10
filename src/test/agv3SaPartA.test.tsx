@@ -292,7 +292,7 @@ describe('AGV3-SA A — sign-out and tenant bar (SA-29, SA-30, SA-31)', () => {
     fireEvent.keyDown(document.body, { key: 'Escape' });
   });
 
-  // SA-41: the move to /platform renders in a transition, so the customer app stays mounted a moment after the end
+  // SA-46: the move to /platform renders in a transition, so the customer app stays mounted a moment after the end
   // answered; a customer read that starts then meets the ended token (401). Seen 2026-12-10: the dashboard's
   // `/v1/varieties` read did, and the 401 path sent the admin to the customer /login instead of the panel. The same
   // path runs when the session ends elsewhere (expiry, «Sessiyanı bitir» in the panel's tab): the read is refused here.
