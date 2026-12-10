@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { PRODUCT_KEYS, productName } from '@/features/registry';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatNumber } from '@/shared/lib/format';
 import type {
   LicencePlan,
   OrgStatus,
@@ -16,6 +16,16 @@ import type {
  * filter offers exactly these (SA-7), never a list fitted to the mock.
  */
 export const CROP_CODES = [...PRODUCT_KEYS, 'OTHER'] as const;
+
+/**
+ * The backend's average ₼/kq × 10⁴ with two decimals, e.g. 21876 -> «2,19 ₼/kq» (the prototype's `avg` = `fmt(x, 2)`,
+ * P:846; SI-4). Platform screens only: the finance `formatPerKg` keeps its four decimals.
+ */
+export function formatPlatformPerKg(valueE4: number): string {
+  const rate = Math.round(valueE4 / 100) / 100;
+  const text = formatNumber(rate);
+  return `${Number.isInteger(rate) ? `${text},00` : text} ₼/kq`;
+}
 
 /** A system product by its word, `OTHER` as «Digər», any other code by the backend's name (BR-181), else as sent. */
 export function cropLabel(

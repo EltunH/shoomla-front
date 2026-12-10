@@ -4,13 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import {
-  formatHectares,
-  formatManat,
-  formatPerKg,
-  formatTons,
-  formatUpTo,
-} from '@/shared/lib/format';
+import { formatHectares, formatManat, formatTons, formatUpTo } from '@/shared/lib/format';
 import {
   Badge,
   Card,
@@ -25,7 +19,12 @@ import {
   Tr,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { cropLabel, formatPlatformAlertSub, formatPlatformAlertTitle } from '../lib/platformFormat';
+import {
+  cropLabel,
+  formatPlatformAlertSub,
+  formatPlatformAlertTitle,
+  formatPlatformPerKg,
+} from '../lib/platformFormat';
 
 function StatCard({
   icon,
@@ -127,7 +126,7 @@ export function PlatformOverviewView() {
           label={t('platform.overview.kpi.sales')}
           value={formatManat(stats.salesAmount)}
           sub={t('platform.overview.kpi.salesSub', {
-            avg: stats.avgPricePerKgE4 !== null ? formatPerKg(stats.avgPricePerKgE4) : '—',
+            avg: stats.avgPricePerKgE4 !== null ? formatPlatformPerKg(stats.avgPricePerKgE4) : '—',
           })}
         />
         <StatCard
@@ -274,7 +273,9 @@ export function PlatformOverviewView() {
                     <Td className="text-end tnum">{formatTons(row.soldGram)}</Td>
                     <Td className="text-end tnum">{formatManat(row.salesAmount)}</Td>
                     <Td className="text-end tnum">
-                      {row.avgPricePerKgE4 !== null ? formatPerKg(row.avgPricePerKgE4) : '—'}
+                      {row.avgPricePerKgE4 !== null
+                        ? formatPlatformPerKg(row.avgPricePerKgE4)
+                        : '—'}
                     </Td>
                   </Tr>
                 ))}
@@ -289,7 +290,9 @@ export function PlatformOverviewView() {
                   <Td className="text-end tnum">{formatTons(stats.soldGram)}</Td>
                   <Td className="text-end tnum">{formatManat(stats.salesAmount)}</Td>
                   <Td className="text-end tnum">
-                    {stats.avgPricePerKgE4 !== null ? formatPerKg(stats.avgPricePerKgE4) : '—'}
+                    {stats.avgPricePerKgE4 !== null
+                      ? formatPlatformPerKg(stats.avgPricePerKgE4)
+                      : '—'}
                   </Td>
                 </Tr>
               </tfoot>

@@ -111,7 +111,7 @@ describe('AGV3-SA B1 — Xülasə (SA-15, SI-B6, SI-B7)', () => {
     expect(screen.getByText(/^orta [\d,]+ ₼\/kq$/)).toBeInTheDocument();
     expect(screen.getByText(/^son aktivlik \d{2}\.\d{2}\.\d{4}$/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Məhsullar' })).toBeInTheDocument();
-    expect(screen.getByText('1,2000 ₼/kq')).toBeInTheDocument();
+    expect(screen.getByText('1,20 ₼/kq')).toBeInTheDocument();
     // auto-fit minmax(140px) as P:227: six across at 1280, two at 390.
     expect(screen.getByText('2 bağ').closest('.grid')).toHaveClass(
       'grid-cols-[repeat(auto-fit,minmax(140px,1fr))]',

@@ -6463,7 +6463,8 @@
       "activated": "aktivləşdirildi",
       "deactivated": "deaktiv edildi",
       "requested": "istəndi",
-      "refused": "rədd edildi"
+      "refused": "rədd edildi",
+      "supportEntry": "dəstək girişi"
     }
   },
   "exports": {
@@ -6800,15 +6801,15 @@
         "customers": "Müştərilər",
         "customersSub": "{{active}} aktiv · {{trial}} sınaq · {{suspended}} dondurulub",
         "area": "Ümumi sahə",
-        "areaSub": "{{count}} aktiv bağ",
-        "planted": "Əkilmiş sahə",
-        "plantedSub": "{{pct}}% əkilib",
+        "areaSub": "{{count}} bağ",
+        "planted": "Əkilmiş",
+        "plantedSub": "sahənin {{pct}}%-i",
         "harvest": "Yığım",
-        "harvestSub": "Satılıb: {{sold}}",
+        "harvestSub": "satılıb {{sold}}",
         "sales": "Satış",
-        "salesSub": "Orta: {{avg}}",
-        "licenceUse": "Lisenziya istifadəsi",
-        "licenceUseSub": "{{count}} müştəri limitdə"
+        "salesSub": "orta {{avg}}",
+        "licenceUse": "Lisenziya",
+        "licenceUseSub": "{{count}} müştəridə limit dolub"
       },
       "alertsTitle": "Diqqət tələb edir",
       "alertsEmpty": "Diqqət tələb edən müştəri yoxdur",

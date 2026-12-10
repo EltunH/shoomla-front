@@ -1,4 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import i18n from 'i18next';
+import { operationBadge } from '@/features/audit';
+import { OPERATION_KEYS } from '@/features/audit/labels';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { platformDb } from '@/mocks/platform';
 import { keepsOnEveryClose } from './closeAttempts';
@@ -311,5 +314,36 @@ describe('AGV3-SA B2 — edit (SI-B17)', () => {
       'Telefon yalnız rəqəm, «+» və boşluqdan ibarət ola bilər.',
     );
     expect(patches).toHaveLength(0);
+  });
+});
+
+describe('AGV3-SA B2 — tenant audit word for the support entry (BR-167, FMS P:8390)', () => {
+  test('`platform_session_started` reads «dəstək girişi» and adds no filter choice', () => {
+    const az = i18n.getFixedT('az');
+    expect(operationBadge('platform_session_started', az)).toEqual({
+      label: 'dəstək girişi',
+      tone: 'grey',
+    });
+    expect(OPERATION_KEYS).not.toContain('platform_session_started');
+  });
+});
+
+describe('AGV3-SA B2 — overview KPI words and ₼/kq with 2 decimals (SI-12, SI-4)', () => {
+  test('KPI labels and subs as P:879-886, prices «0,00 ₼/kq»', async () => {
+    const ctx = renderApp('/platform/login');
+    await ctx.user.type(await screen.findByLabelText(/E-poçt/i), 'admin@shoomla.az');
+    await ctx.user.type(screen.getByLabelText(/Şifrə/i), MOCK_PASSWORD);
+    await ctx.user.click(screen.getByRole('button', { name: /Daxil ol/i }));
+    await screen.findByText('Diqqət tələb edir');
+    for (const label of ['Ümumi sahə', 'Əkilmiş', 'Yığım', 'Satış', 'Lisenziya']) {
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByText(/^\d+ bağ$/)).toBeInTheDocument();
+    expect(screen.getByText(/^sahənin [\d,]+%-i$/)).toBeInTheDocument();
+    expect(screen.getByText(/^satılıb [\d\s,]+ t$/)).toBeInTheDocument();
+    expect(screen.getByText(/^orta \d+,\d{2} ₼\/kq$/)).toBeInTheDocument();
+    expect(screen.getByText(/^\d+ müştəridə limit dolub$/)).toBeInTheDocument();
+    expect(screen.queryByText(/\d,\d{4} ₼\/kq/)).toBeNull();
+    expect(screen.getAllByText(/^\d+,\d{2} ₼\/kq$/).length).toBeGreaterThan(1);
   });
 });

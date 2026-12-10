@@ -202,6 +202,10 @@ export type OperationTone = 'red' | 'green' | 'grey';
  */
 export function operationBadge(code: string, t: TFunction): { label: string; tone: OperationTone } {
   if (code.startsWith('forbidden_')) return { label: t('audit.operations.refused'), tone: 'grey' };
+  // The audited support entry (DOC3 BR-167, FMS P:8390 «dəstək girişi»): a word, not a filter choice.
+  if (code === 'platform_session_started') {
+    return { label: t('audit.operations.supportEntry'), tone: 'grey' };
+  }
   const verb = code.split('_').at(-1) ?? code;
   const key = isOperationKey(code) ? code : isOperationKey(verb) ? verb : null;
   if (key === null) return { label: code, tone: 'grey' };

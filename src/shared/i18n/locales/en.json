@@ -6463,7 +6463,8 @@
       "activated": "activated",
       "deactivated": "deactivated",
       "requested": "requested",
-      "refused": "refused"
+      "refused": "refused",
+      "supportEntry": "support entry"
     }
   },
   "exports": {
@@ -6800,15 +6801,15 @@
         "customers": "Customers",
         "customersSub": "{{active}} active · {{trial}} trial · {{suspended}} suspended",
         "area": "Total area",
-        "areaSub": "{{count}} active farms",
-        "planted": "Planted area",
-        "plantedSub": "{{pct}}% planted",
+        "areaSub": "{{count}} farms",
+        "planted": "Planted",
+        "plantedSub": "{{pct}}% of the area",
         "harvest": "Harvest",
-        "harvestSub": "Sold: {{sold}}",
+        "harvestSub": "sold {{sold}}",
         "sales": "Sales",
-        "salesSub": "Avg: {{avg}}",
-        "licenceUse": "Licence usage",
-        "licenceUseSub": "{{count}} at limit"
+        "salesSub": "avg {{avg}}",
+        "licenceUse": "Licence",
+        "licenceUseSub": "limit reached at {{count}} customers"
       },
       "alertsTitle": "Needs attention",
       "alertsEmpty": "No customers need attention",

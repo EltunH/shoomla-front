@@ -21,7 +21,7 @@ describe('SA2 — Platform Overview (/platform)', () => {
     // 6 KPIs (no monthly revenue per Q723 c)
     expect(await screen.findByText(/2 aktiv · 1 sınaq · 1 dondurulub/i)).toBeInTheDocument();
     expect(screen.queryByText(/Aylıq gəlir/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Lisenziya istifadəsi/i)).toBeInTheDocument();
+    expect(screen.getByText(/limit dolub/i)).toBeInTheDocument();
     expect(screen.getByText('6 / 11')).toBeInTheDocument();
 
     // Alerts section (RED / AMBER / BLUE)

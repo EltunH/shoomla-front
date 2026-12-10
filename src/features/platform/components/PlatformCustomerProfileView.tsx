@@ -10,7 +10,6 @@ import {
   formatDateTime,
   formatHectares,
   formatManat,
-  formatPerKg,
   formatTons,
   formatUpTo,
 } from '@/shared/lib/format';
@@ -39,6 +38,7 @@ import {
   formatOrgAuditChange,
   formatPlatformAlertSub,
   formatPlatformAuditDetailWithReason,
+  formatPlatformPerKg,
   licencePlanLabel,
   orgStatusLabel,
   orgStatusTone,
@@ -364,7 +364,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
               sub={t('platform.profile.kpi.salesSub', {
                 avg:
                   org.figures.avgPricePerKgE4 !== null
-                    ? formatPerKg(org.figures.avgPricePerKgE4)
+                    ? formatPlatformPerKg(org.figures.avgPricePerKgE4)
                     : '—',
               })}
             />
@@ -405,7 +405,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                         <Td className="text-end tnum">{formatTons(c.harvestGram)}</Td>
                         <Td className="text-end tnum">{formatManat(c.salesAmount)}</Td>
                         <Td className="text-end text-muted tnum">
-                          {c.avgPricePerKgE4 !== null ? formatPerKg(c.avgPricePerKgE4) : '—'}
+                          {c.avgPricePerKgE4 !== null
+                            ? formatPlatformPerKg(c.avgPricePerKgE4)
+                            : '—'}
                         </Td>
                       </Tr>
                     ))}
