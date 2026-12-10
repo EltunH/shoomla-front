@@ -1299,7 +1299,8 @@ warning 7 days; trial end = required `trialUntil` on the status dialog; «Bu ay 
 - LIC2 inventory + behaviour table (profile «Lisenziya» tab, licence dialog -> payment dialog, «Lisenziya & tarif» page,
   alerts, overview KPI), tests red first, build, gate. Status: in_progress (inventory brief
   `scripts/parity/lic/INVENTORY-BRIEF.md`; slices LIC2a data + profile tab, LIC2b licences page + KPIs, LIC2c alerts +
-  trial + journals; one group gate `lic2-group.md`)
+  trial + journals; one group gate `lic2-group.md`). Built 2026-12-10: LIC2a1 .. a3, LIC2b, LIC2c1 .. c3 committed
+  (`7511835c` .. `fabadc39`), old SA rows `104f3053`, e2e 46/46; gate r1 in three parts (A / B / C) running.
 
 ## Phase UPR - money switch independent of Finance + per-user permission override (owner 2026-12-10, Q742 .. Q744)
 
@@ -1319,8 +1320,9 @@ per-user override.
   row, who may edit), DOC2 status line. Status: complete 2026-12-10 (BR-185, `ad253fe8`)
 - UPR2 inventory + behaviour table: override entry on the user (registry user row / card, design-consistent), dialog with
   the role table prefilled from the role, «roldan fərqli» marker, reset to role, every reader of `/me` permissions
-  re-checked; tests red first, build, gate. Status: in_progress (inventory `docs/inventory/drafts/upr2-user-override.md`,
-  builder brief `scripts/parity/upr/BUILD-BRIEF.md`)
+  re-checked; tests red first, build, gate. Status: complete 2026-12-10 (inventory
+  `docs/inventory/drafts/upr2-user-override.md`; gate r1 + r2, closeout `upr2-user-override.closeout.md` Result: closed,
+  G-9 backend follow-up; pushed, main at `3e560234`)
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 
