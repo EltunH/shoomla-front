@@ -4886,3 +4886,110 @@ aktiv saxlaycagiq ... indiki kimi olmayacaq»
 - Built: köhnə model (tarif + başlanğıc / bitmə tarixi, Q723 c); yeni model Phase LIC (task_plan.md)
 
 Cavab: 1a 2a 3a 4a (sahib 2026-12-10, chat)
+
+### Q734 - Ödəniş qeydində hansı sahələr olsun (Phase LIC, Q733 1a 2a)
+
+Mənbə: Q733; prototipdə ödəniş qeydi yoxdur (lisenziya pəncərəsi P:460-484 tarif + bitmə tarixi idi)
+
+- Kontekst: admin hər köçürməni qeyd edir; panel «ödənilib: ... tarixinə qədər» göstərir.
+- a) Köçürmə tarixi, məbləğ (₼), «ödənilib ... tarixinə qədər» tarixi (admin özü seçir; pəncərə əvvəlki tarix + 1 ay
+  ilə doldurulmuş açılır), istəyə bağlı qeyd (qəbz / ödəniş tapşırığı nömrəsi).
+- b) Köçürmə tarixi, məbləğ, «neçə ay» (1 / 3 / 6 / 12); son tarixi sistem özü uzadır.
+- Tövsiyəm: a. Səbəb: endirim, yarım ay, gecikmiş ödəniş kimi halları b örtmür; tarixi admin görür və təsdiqləyir
+  [Ehtimal].
+- Default: a
+- Built: - (LIC2)
+
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q735 - Səhv yazılmış ödəniş qeydi necə düzəldilsin
+
+Mənbə: Q733; layihə qaydası «pul məlumatı silinmir» (ləğv + səbəb, CLAUDE.md «A loss always needs a reason» ruhu)
+
+- a) Qeyd «ləğv edilir» (səbəb məcburi), tarixçədə üstü xətli qalır, son tarix yenidən hesablanır.
+- b) Qeyd tam silinir.
+- c) Qeyd redaktə olunur.
+- Tövsiyəm: a. Səbəb: pul qeydi iz qoymalıdır; b və c auditi pozur [Əminəm].
+- Default: a
+- Built: - (LIC2)
+
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q736 - Ödəniş tarixi yaxınlaşanda xəbərdarlıq neçə gün əvvəl çıxsın
+
+Mənbə: prototip P:729 «≤30 gün» (illik lisenziya üçün idi); Q733 3a
+
+- Kontekst: aylıq ödəyən müştəridə 30 günlük hədd həmişə xəbərdarlıq göstərər (son tarix hər zaman 30 gündən yaxındır).
+- a) 30 gün (prototip kimi).
+- b) 7 gün.
+- c) 14 gün.
+- Tövsiyəm: b. Səbəb: aylıq ödənişdə 30 gün bütün siyahını sarı edər, xəbərdarlıq mənasını itirər [Ehtimal].
+- Default: b
+- Built: - (LIC2)
+
+Cavab: b (sahib 2026-12-10, chat)
+
+### Q737 - Sınaq (TRIAL) müddəti harada saxlansın
+
+Mənbə: Q724 a (sınaq status idi, bitməsi lisenziyanın `expiresOn`-u idi); Q733 ilə `expiresOn` yox olur
+
+- a) Status pəncərəsində «Sınağa keçir» seçiləndə «Sınaq bitir» tarixi məcburi sahədir; xəbərdarlıq ondan.
+- b) Sınaq = məbləği 0 olan, «sınaq» işarəli ödəniş qeydi.
+- c) Sınağın bitmə tarixi yoxdur.
+- Tövsiyəm: a. Səbəb: b pul tarixçəsini pulsuz qeydlərlə qarışdırır; c ilə sınağın bitdiyini heç kim görməz [Ehtimal].
+- Default: a
+- Built: - (LIC2)
+
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q738 - «Lisenziya» səhifəsində daxil olan pulun cəmi göstərilsinmi
+
+Mənbə: prototip P:885 aylıq gəlir KPI (Q723 c ilə qurulmadı: qiymətlər təsdiqsiz idi); Q733 2a ilə real məbləğ yazılır
+
+- a) Bəli: «Bu ay daxil olan» KPI (backend ödəniş qeydlərindən cəmləyir).
+- b) Xeyr, indi yox.
+- Tövsiyəm: a. Səbəb: rəqəm artıq təxmin yox, qeyd olunmuş faktdır; backend hesablayır, frontend formatlayır
+  [Ehtimal].
+- Default: a
+- Built: - (LIC2)
+
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q739 - Heç ödəniş qeydi olmayan aktiv müştəri
+
+Mənbə: Q731 a (yeni müştəridə lisenziya boşdur); Q733
+
+- a) «Ödəniş qeydi yoxdur» sarı xəbərdarlığı (yalnız status Aktiv olanda; Sınaq və Dondurulub-da yox).
+- b) Xəbərdarlıq yoxdur, yalnız «ödənilib: —».
+- Tövsiyəm: a. Səbəb: pulsuz işləyən aktiv müştəri gözdən qaçmamalıdır [Ehtimal].
+- Default: a
+- Built: - (LIC2)
+
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q740 - «İcmal» səhifəsində də «Bu ay daxil olan» pul kartı olsunmu
+
+Mənbə: prototip P:885 (İcmal-da aylıq gəlir KPI); Q738 a yalnız «Lisenziya» səhifəsini deyir; DOC3 BR-183
+`receivedThisMonthAmount`
+
+- a) Xeyr, İcmal-da pul kartı yoxdur.
+- b) Bəli, eyni rəqəm (backend hesablayır) İcmal-da da göstərilir.
+- Tövsiyəm: b. Səbəb: prototipdə kartın yeri var, rəqəm artıq backend-dədir, əlavə iş azdır [Ehtimal].
+- Default: b
+- Built: - (LIC2)
+
+Cavab:
+
+### Q741 - Ödəniş qeydləri müştərinin öz audit jurnalında görünsünmü
+
+Mənbə: DOC3 BR-170 (ödəniş həm platforma jurnalına, həm təşkilatın jurnalına yazılır); müştərinin Sahibi öz
+jurnalını (`/v1/audit`) görür
+
+- a) Bəli: müştərinin Sahibi öz ödənişlərinin qeydini (və ləğvini, səbəbi ilə) öz jurnalında görür.
+- b) Xeyr: yalnız platforma jurnalında (yalnız biz görürük).
+- Tövsiyəm: a. Səbəb: bu müştərinin öz pulu və öz hesabıdır; ləğv səbəbi görünəcəyi üçün admin səbəbi buna görə yazmalıdır
+  [Subyektiv].
+- Default: a
+- Built: - (LIC2)
+
+Cavab:

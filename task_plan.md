@@ -1285,6 +1285,10 @@ other listed files differ by EOL only). Never delete or overwrite the uncommitte
 Replaces the plan-based licence of Q723 c (Başlanğıc / Standart / Pro, start / end dates): the admin records each bank
 transfer (date, amount, period covered); the panel shows «ödənilib: ... tarixinə qədər» from the records; a warning when
 it nears, no automatic freeze; farm limit stays a per-customer number. Starts after Phase AGV is pushed.
+Details answered 2026-12-10 «734a 735a 736b 737a 738a 739a» (`MORNING_QUESTIONS.md` Q734 .. Q739): record = paidOn,
+amount, paidUntil (admin picks, prefill previous + 1 month), optional reference; void with reason, never delete / edit;
+warning 7 days; trial end = required `trialUntil` on the status dialog; «Bu ay daxil olan» KPI; ACTIVE without a record
+-> amber «Ödəniş qeydi yoxdur». LIC1 started early (docs only) while the SA-B nits builder ran.
 
 - LIC1 DOC3: rewrite BR-169 / BR-170 and the licence parts of BR-172 / BR-173 / BR-183 (payment record shape, paid-until,
   warning days, journal `lic` detail) before DOC3 is sent; owner questions only where the answer leaves a gap. Status:
