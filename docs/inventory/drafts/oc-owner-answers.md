@@ -1,6 +1,6 @@
 # Inventory: finance / dashboard / registry - Phase OC owner answers (OC1 .. OC7) and the AGV OC fixes
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/oc-owner-answers.md + oc-owner-answers.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:1445-1455 (Gəlir «Satış xülasəsi» markup, note at P:1455), P:12700-12705 and P:10197 (its note text),
 P:15651 (PHI text `giPhiStr`), P:12051-12053 (salary month), P:16344 / P:7858 (role placeholder, built-in names),
 P:7747 / P:16591 (role name fold); `sources/Super Admin.dc.html` P:609, P:726-727, P:888-904, P:1100-1101, P:1118 (DOC3)

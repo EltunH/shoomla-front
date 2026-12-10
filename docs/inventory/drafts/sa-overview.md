@@ -1,6 +1,6 @@
 # Inventory: Super Admin - İcmal (overview)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:83-158 (markup), P:719-730 (alert rules), P:866-894 (logic)
 Gate: docs/inventory/gates/sa-overview.md
 

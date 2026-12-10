@@ -1,6 +1,6 @@
 # Inventory: Super Admin - tenant side (frozen sign-in card, support bar)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: FMS P:123-129 (frozen card), P:16714-16726 (login state), FMS P:77-84 (support bar markup), P:16715-16716
 (bar text), P:7549-7571 (bar logic), P:8387 (hash entry); Super Admin P:1073-1077 (freeze info), P:795-800 (freeze)
 Gate: docs/inventory/gates/sa-tenant.md

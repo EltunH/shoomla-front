@@ -1,6 +1,6 @@
 # Inventory: Super Admin - Platforma auditi (platform journal)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:404-430 (markup), P:933-942 (row logic), P:1039-1045 (filters), P:1117-1120 (CSV)
 Gate: docs/inventory/gates/sa-audit.md
 

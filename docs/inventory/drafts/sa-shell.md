@@ -1,6 +1,6 @@
 # Inventory: Super Admin - shell (header, sign-in, live banner, nav)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:22-77 (markup), P:509-511 (toast), P:542-559 (countdown + expiry), P:749-778 (session logic), P:852-860 (nav)
 Gate: docs/inventory/gates/sa-shell.md
 

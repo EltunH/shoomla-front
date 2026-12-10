@@ -1,6 +1,6 @@
 # Inventory: Super Admin - customer profile modals (entry, licence, status, edit contact, invite link)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-b-group.md (pass); kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:437-511 (markup), P:739-741, P:749-800, P:1052-1083, P:1121 (logic)
 Gate: docs/inventory/gates/sa-profile-modals.md
 

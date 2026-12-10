@@ -1273,11 +1273,14 @@ other listed files differ by EOL only). Never delete or overwrite the uncommitte
   `SA-INVENTORY-BRIEF.md`.
   AGV3: complete for bugs / risks (OC `343e865e` `46e53335`; SA A `3b8f1ecb`..`d3bc3d3b`, B1 `eac8a5a2`..`ea71adc1`, B2
   `c90951ba`..`cbc53dff`). AGV4: inventories written (`docs/inventory/drafts/oc-owner-answers.md`, `sa-*.md`); round 1
-  done (OC fail, SA-A fail, SA-B pass), risk fixes `06c99410` `c27888cf`; in progress: nits builder, then round 2.
+  done (OC fail, SA-A fail, SA-B pass), risk fixes `06c99410` `c27888cf`; nits SA-A `b852f2ec` `7ac62b57`, SA-B
+  `44a7a932` `e4d67ba9`; round 2 OC pass (3 nit), SA-A fail (1 risk R2-1 customer-panel rows, 3 nit); closeout
+  `eb171af6` `755b780c` (`sa-a-group.closeout.md`, `oc-owner-answers.closeout.md` Result: closed); inventories
+  Status: complete, kept in drafts/ (screen ids, as OB / FF).
 - AGV3 fixes: each bug / risk -> behaviour table row, red test, code; uncommitted work finished + committed or kept
-  with a reason. Status: pending
+  with a reason. Status: complete 2026-12-10
 - AGV4 inventories OC + SA (drafts if missing, live prototype), parity gate per group (r1 worker-medium, r2 deep, max
-  2), closeout; SA element by element at 1280 / 390. Status: pending
+  2), closeout; SA element by element at 1280 / 390. Status: complete 2026-12-10
 - AGV5 push, wiki ingest, main fast-forward, owner report. Status: pending
 
 ## Phase LIC - Super Admin licence model by bank transfer (owner 2026-12-10, Q731 / Q733 1a 2a 3a 4a)

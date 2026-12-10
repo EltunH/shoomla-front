@@ -1,6 +1,6 @@
 # Inventory: Super Admin - customer profile (head, buttons, alerts, 7 tabs)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-b-group.md (pass); kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:202-328 (markup), P:719-736, P:944-990, P:1104-1110 (logic)
 Gate: docs/inventory/gates/sa-profile.md
 

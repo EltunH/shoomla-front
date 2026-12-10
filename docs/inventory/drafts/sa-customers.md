@@ -1,6 +1,6 @@
 # Inventory: Super Admin - Müştərilər (customer list, filters, export, create)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:162-198 (markup), P:895-931 (logic), P:1099-1103 (CSV)
 Gate: docs/inventory/gates/sa-customers.md
 

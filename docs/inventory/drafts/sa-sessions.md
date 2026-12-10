@@ -1,6 +1,6 @@
 # Inventory: Super Admin - Sessiyalar (live session card, history)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:350-372 (markup), P:1011-1020 (logic), P:749-778 (session actions)
 Gate: docs/inventory/gates/sa-sessions.md
 

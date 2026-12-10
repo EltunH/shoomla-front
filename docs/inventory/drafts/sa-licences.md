@@ -1,6 +1,6 @@
 # Inventory: Super Admin - Lisenziya & tarif (licence list)
 
-Status: draft
+Status: complete 2026-12-10 (gate docs/inventory/gates/sa-a-group.md + sa-a-group.closeout.md; kept in drafts/ like the OB / FF group inventories: screen ids, not I-n)
 Prototype: P:330-347 (markup), P:994-1008 (logic)
 Gate: docs/inventory/gates/sa-licences.md
 
