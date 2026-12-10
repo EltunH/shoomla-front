@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-10 evening: Phase AGV CLOSED, pushed (`e1141f21`, pre-push vitest 366 / 5384, e2e 46 / 46), main
+fast-forwarded.** Round 2: OC pass (3 nit), SA-A 1 risk (customer-panel rows) -> closeouts `sa-a-group.closeout.md`,
+`oc-owner-answers.closeout.md` (`eb171af6` `755b780c`); inventories complete in drafts/ (`e1141f21`). Docs: LIC1 DOC3
+licence by payment records (Q733 .. Q739); DOC2 BR-159 re-confirmed (Q742 b, backend OD-x-3) + BR-185 per-user
+permission override (Q743 a, Q744 a) - DOC2 ready to send, DOC3 not (LIC2, Q740 / Q741, backend read). NEXT: (1) Phase
+UPR2 (per-user override UI in Registry: inventory + behaviour table, tests red first, build, gate); (2) Phase LIC2
+(licence screens on payment records); (3) DOC3 backend read after LIC2. Open owner questions Q740 b, Q741 a, Q745 a
+(defaults). Servers this session: vite :5173, prototype :8090 (stop by PID).
+
 **2026-12-10 (Claude): Phase AGV, independent check of the Antigravity work of 2026-12-08 (`task_plan.md` Phase AGV).**
 
 - AGV1 audit done: `docs/audit/antigravity-2026-12-08.md` (summary) + `docs/audit/parts/agv-oc.md`, `agv-sa.md`. Main

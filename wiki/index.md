@@ -10,8 +10,16 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-10): Phase AGV, independent check of the Antigravity work of 2026-12-08 (in progress, not pushed
-at the time of writing; see repo `progress.md` «RESUME HERE»).** Audit `docs/audit/antigravity-2026-12-08.md`: the
+**Latest (2026-12-10, evening): Phase AGV CLOSED.** SA-A and SA-B nits fixed, round 2 OC pass / SA-A 1 risk closed in
+`docs/inventory/gates/sa-a-group.closeout.md` (customer-panel session rows «· müştəri panelindən»), OC closeout, the
+ten OC / SA inventories `Status: complete` (kept in `docs/inventory/drafts/`, screen ids). [[Super Admin]] journal rows
+use the prototype words and tone pills; the history of «Sessiyalar» is the journal. Backend documents: DOC2 ready to
+send (BR-159 re-confirmed by owner Q742 b against the backend's OD-x-3; new BR-185 per-user permission override,
+Q743 a / Q744 a); DOC3 not ready (licence rewritten to payment records by bank transfer, Q733 .. Q739; waits for LIC2,
+Q740 / Q741, a backend read). NEXT: Phase UPR (per-user override in [[Registry]], before LIC2), then Phase LIC2
+(licence screens), see repo `task_plan.md`. Open owner questions Q740, Q741, Q745 (defaults b, a, a).
+
+**Earlier (2026-12-10): Phase AGV, independent check of the Antigravity work of 2026-12-08.** Audit `docs/audit/antigravity-2026-12-08.md`: the
 2026-12-08 entries below were written by Antigravity and are NOT verified as stated: OC and SA had no inventory /
 behaviour table / gate, the «reviewer-high review fixed» claims have no artifact, and DOC3 was not ready to send (D-1,
 D-2 contradicted the prototype). Fixed since: OC `343e865e` `46e53335`, SA parts A / B1 / B2 (`3b8f1ecb` .. `cbc53dff`),

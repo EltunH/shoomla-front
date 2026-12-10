@@ -2184,7 +2184,7 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   `b9a8c287` `7a2f6c78` (shared `openList.ts`, Q729 b, `src/test/closeAttempts.ts`). Round 2 (worker-deep, 16 min) pass
   `4a19ddf9`, nits R2-1 / G-5. Pushed `801fff98..4a19ddf9` (vitest 351 / 5270, e2e 42 / 42), `main` fast-forwarded.
 
-## [2026-12-10] build | AGV: independent check of the Antigravity work of 2026-12-08 (in progress)
+## [2026-12-10] build | AGV: independent check of the Antigravity work of 2026-12-08 (closed)
 
 - Audit `docs/audit/antigravity-2026-12-08.md` (+ `parts/agv-oc.md`, `parts/agv-sa.md`): OC 3 bug / 13 risk, SA 7 bug /
   17 risk; no inventory / gate for OC and SA; review claims without artifact; DOC3 D-1 / D-2 against the prototype.
@@ -2195,3 +2195,17 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   `oc-owner-answers.md`.
 - Gates r1 (worker-medium): OC fail 1 risk (17 min), SA-A fail 4 risk (25 min), SA-B pass 12 nit (10 min). Risk fixes
   `06c99410` `c27888cf`. Owner: Q730 a, Q732 a, Q733 1a 2a 3a 4a (licence by bank transfer, Phase LIC).
+- Nits: SA-A G-5 .. G-18 `3520f413` `b852f2ec` `7ac62b57` (journal action words and tone pills, crop table headers with
+  units, «A — auditli», «Tarixçə», pager «0» on empty lists, export «Detal»; LI-8 sort deferred Q733); SA-B G-1 .. G-12
+  `7a1427f8` `44a7a932` `e4d67ba9` (status reason a 44 px input, dialogs 540 px with a sub line and the footer at the
+  end, tabs 13 px, head buttons one row at 1280, history 60 rows, note errors as toasts; licence dialog parts deferred
+  Q733). Full vitest 5379 / 5380 (one full-run race, fixed `e150b3a6`), e2e 46 / 46.
+- Round 2 (worker-deep, brief `scripts/parity/gates/agv/R2-BRIEF.md`): OC pass 3 nit (11 min); SA-A fail 1 risk
+  (R2-1: customer-panel extend / end rows read like platform ones), 3 nit (22 min). Closeout `eb171af6` `755b780c`:
+  diff `via: CUSTOMER_PANEL` -> «· müştəri panelindən» / «N dəq · müştəri panelindən bitirildi» (FMS P:7567, P:7570, DOC3
+  BR-162 / BR-184), licence use «55% dolu», salary dialog keeps its month over a close (P:12051).
+  `sa-a-group.closeout.md`, `oc-owner-answers.closeout.md` Result: closed; inventories Status: complete in drafts/
+  (screen ids, as OB / FF) `e1141f21`.
+- Docs: LIC1 DOC3 licence by bank transfer `4b28ac7b` `b65e6212` (owner Q734 .. Q739); DOC3 not ready before LIC2, Q740 /
+  Q741 and a backend read of the new part. Backend objection OD-x-3: owner Q742 b re-confirms BR-159; per-user
+  permission override Q743 a / Q744 a -> DOC2 BR-185 `0835a750` `69f78527` (Phase UPR). DOC2 ready to send.
