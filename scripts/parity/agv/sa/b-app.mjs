@@ -11,6 +11,13 @@ const dlg = (page) => page.locator('[role="dialog"]').last();
 const dlgBtn = (page, name) => dlg(page).getByRole('button', { name, exact: true });
 const fail = (page, spec) => page.evaluate((s) => { window.__fail = s; }, spec);
 const tab = async (page, label) => { await page.getByRole('tab', { name: label, exact: true }).click(); await wait(700); };
+/** Since B2 (Q717 a) a changed form asks before it closes: record the ask, then answer «Bəli, bağla». */
+const discardAsk = async (page) => {
+  const ask = page.getByRole('button', { name: 'Bəli, bağla', exact: true });
+  const asked = (await ask.count()) > 0;
+  if (asked) { await ask.click(); await wait(400); }
+  return { asked, openAfterDiscard: (await page.locator('[role="dialog"]').count()) > 0 };
+};
 const afterTabs = async (page) => (await mainText(page)).split('Platforma tarixçəsi').slice(1).join('Platforma tarixçəsi').slice(0, 2500);
 
 async function newPage(browser, width, height) {
@@ -50,7 +57,8 @@ const head = (page) =>
     const card = document.querySelector('main h1').closest('[class*="rounded-card"]');
     const buttons = [...card.querySelectorAll('button')].map((b) => { const r = b.getBoundingClientRect(); const cs = getComputedStyle(b); return { t: b.innerText.trim(), disabled: b.disabled, w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y), color: cs.color, border: cs.borderColor }; });
     const alertBox = card.querySelector('.bg-amber-50');
-    const alertRows = alertBox ? [...alertBox.children].map((c) => ({ t: c.innerText, color: getComputedStyle(c).color, icon: getComputedStyle(c.querySelector('svg')).color })) : [];
+    // Since B1 an alert box has a dot span, no svg icon.
+    const alertRows = alertBox ? [...alertBox.children].map((c) => ({ t: c.innerText, color: getComputedStyle(c).color, icon: c.querySelector('svg') ? getComputedStyle(c.querySelector('svg')).color : null })) : [];
     const r = card.getBoundingClientRect();
     return { text: card.innerText, buttons, alerts: alertBox ? { text: alertBox.innerText, bg: getComputedStyle(alertBox).backgroundColor, rows: alertRows } : null, h1: getComputedStyle(document.querySelector('main h1')).fontSize, box: { x: Math.round(r.x), w: Math.round(r.width), h: Math.round(r.height) } };
   });
@@ -124,38 +132,43 @@ async function run(width, height) {
     await step('lic.limit100', async () => { await dlg(page).locator('input[type="number"]').fill('100'); const valid = await dlg(page).locator('input[type="number"]').evaluate((e) => e.validity.valid); return { valid }; });
     await step('lic.datesReversed', async () => { await dlg(page).locator('input[type="number"]').fill('2'); await dlg(page).locator('input[type="date"]').nth(1).fill('2020-01-01'); await dlgBtn(page, 'Yadda saxla').click(); await wait(300); return dialogText(page); });
     await step('lic.expiryEmpty', async () => { await dlg(page).locator('input[type="date"]').nth(1).fill(''); await dlgBtn(page, 'Yadda saxla').click(); await wait(300); return dialogText(page); });
-    await step('lic.escapeTyped', async () => { await page.keyboard.press('Escape'); await wait(400); return { open: (await dialogText(page)) !== null }; });
-    await step('lic.outsideTyped', async () => { await btn(page, 'Lisenziya').first().click(); await wait(400); await reason().fill('abcdef'); await page.mouse.click(3, height - 3); await wait(400); return { open: (await dialogText(page)) !== null }; });
+    await step('lic.escapeTyped', async () => { await page.keyboard.press('Escape'); await wait(400); return discardAsk(page); });
+    await step('lic.outsideTyped', async () => { await btn(page, 'Lisenziya').first().click(); await wait(400); await reason().fill('abcdef'); await page.mouse.click(3, height - 3); await wait(400); return discardAsk(page); });
     await step('lic.unchangedSave', async () => { if (!(await dialogText(page))) { await btn(page, 'Lisenziya').first().click(); await wait(400); } await reason().fill('heç nə dəyişmir'); await dlgBtn(page, 'Yadda saxla').click(); await wait(900); return { toasts: await toasts(page), open: (await dialogText(page)) !== null }; });
-    await step('lic.failed', async () => { await btn(page, 'Lisenziya').first().click(); await wait(400); await fail(page, { re: '/licence$', method: 'PUT' }); await dlg(page).locator('select').selectOption('PRO'); await reason().fill('test səbəbi'); await dlgBtn(page, 'Yadda saxla').click(); await wait(800); await fail(page, null); return dialogText(page); });
+    // Since B2 the no-op save stays open with «Heç nə dəyişməyib.»: reopen only when closed.
+    await step('lic.failed', async () => { if (!(await dialogText(page))) { await btn(page, 'Lisenziya').first().click(); await wait(400); } await fail(page, { re: '/licence$', method: 'PUT' }); await dlg(page).locator('select').selectOption('PRO'); await reason().fill('test səbəbi'); await dlgBtn(page, 'Yadda saxla').click(); await wait(800); await fail(page, null); return dialogText(page); });
     await step('lic.saveOkDbl', async () => { await dlg(page).locator('input[type="number"]').fill('3'); await dlgBtn(page, 'Yadda saxla').dblclick(); await wait(1200); return { toasts: await toasts(page), open: (await dialogText(page)) !== null, head: (await head(page)).text }; });
     await step('lic.tabAfter', async () => { await tab(page, 'Lisenziya'); return afterTabs(page); });
     await step('lic.histAfter', async () => { await tab(page, 'Platforma tarixçəsi'); return afterTabs(page); });
 
     // ---- Status dialog (org-2) ----
-    await step('status.open', async () => { await btn(page, 'Status dəyiş').click(); await wait(400); return { text: await dialogText(page), opts: await dlg(page).locator('select option').allInnerTexts(), value: await dlg(page).locator('select').inputValue(), measure: await dlgMeasure(page) }; });
-    await step('status.empty', async () => { await dlgBtn(page, 'Yadda saxla').click(); await wait(300); return dialogText(page); });
-    await step('status.spaces', async () => { await reason().fill('     '); await dlgBtn(page, 'Yadda saxla').click(); await wait(300); return dialogText(page); });
-    await step('status.failed', async () => { await fail(page, { re: '/status$', method: 'PATCH' }); await reason().fill('2 aydır ödəniş yoxdur'); await dlgBtn(page, 'Yadda saxla').click(); await wait(800); await fail(page, null); return dialogText(page); });
-    await step('status.escapeTyped', async () => { await page.keyboard.press('Escape'); await wait(400); return { open: (await dialogText(page)) !== null }; });
-    await step('status.okDbl', async () => { await btn(page, 'Status dəyiş').click(); await wait(400); await reason().fill('2 aydır ödəniş yoxdur'); await dlgBtn(page, 'Yadda saxla').dblclick(); await wait(1200); return { toasts: await toasts(page), head: await head(page) }; });
-    await step('status.sameAgain', async () => { await btn(page, 'Status dəyiş').click(); await wait(400); const v = await dlg(page).locator('select').inputValue(); await dlg(page).locator('select').selectOption('SUSPENDED'); await reason().fill('yenə eyni status'); await dlgBtn(page, 'Yadda saxla').click(); await wait(1000); return { defaultValue: v, toasts: await toasts(page) }; });
-    await step('status.activate', async () => { await btn(page, 'Status dəyiş').click(); await wait(400); await reason().fill('ödəniş alındı'); await dlgBtn(page, 'Yadda saxla').click(); await wait(1000); return { toasts: await toasts(page), head: (await head(page)).text }; });
+    // Since B2 the head button is «Dondur» / «Aktivləşdir» (P:961-962) and the dialog's ok button carries the same word;
+    // since the AGV SA-B nits the reason is a single-line input (P:489).
+    const statusReason = () => dlg(page).getByLabel(/Səbəb/);
+    await step('status.open', async () => { await btn(page, 'Dondur').first().click(); await wait(400); return { text: await dialogText(page), opts: await dlg(page).locator('select option').allInnerTexts(), value: await dlg(page).locator('select').inputValue(), reasonTag: await statusReason().evaluate((e) => e.tagName), measure: await dlgMeasure(page) }; });
+    await step('status.empty', async () => { await dlgBtn(page, 'Dondur').click(); await wait(300); return dialogText(page); });
+    await step('status.spaces', async () => { await statusReason().fill('     '); await dlgBtn(page, 'Dondur').click(); await wait(300); return dialogText(page); });
+    await step('status.failed', async () => { await fail(page, { re: '/status$', method: 'PATCH' }); await statusReason().fill('2 aydır ödəniş yoxdur'); await dlgBtn(page, 'Dondur').click(); await wait(800); await fail(page, null); return dialogText(page); });
+    await step('status.escapeTyped', async () => { await page.keyboard.press('Escape'); await wait(400); return discardAsk(page); });
+    await step('status.okDbl', async () => { if (!(await dialogText(page))) { await btn(page, 'Dondur').first().click(); await wait(400); } await statusReason().fill('2 aydır ödəniş yoxdur'); await dlgBtn(page, 'Dondur').dblclick(); await wait(1200); return { toasts: await toasts(page), head: await head(page) }; });
+    await step('status.suspendedOpts', async () => { await btn(page, 'Aktivləşdir').first().click(); await wait(400); const v = await dlg(page).locator('select').inputValue(); const opts = await dlg(page).locator('select option').evaluateAll((els) => els.map((e) => e.value)); const title = await dlg(page).locator('h2').first().innerText(); await page.keyboard.press('Escape'); await wait(400); return { defaultValue: v, opts, title, open: (await dialogText(page)) !== null }; });
+    await step('status.activate', async () => { await btn(page, 'Aktivləşdir').first().click(); await wait(400); await statusReason().fill('ödəniş alındı'); await dlgBtn(page, 'Aktivləşdir').click(); await wait(1000); return { toasts: await toasts(page), head: (await head(page)).text }; });
 
     // ---- Edit dialog (org-2) ----
     await step('edit.open', async () => { await btn(page, 'Redaktə et').click(); await wait(400); return { text: await dialogText(page), values: await dlg(page).locator('input').evaluateAll((els) => els.map((e) => e.value)), measure: await dlgMeasure(page) }; });
     await step('edit.emptyName', async () => { await dlg(page).locator('input').first().fill('   '); await dlgBtn(page, 'Yadda saxla').click(); await wait(300); return dialogText(page); });
     await step('edit.failed', async () => { await dlg(page).locator('input').first().fill('Xaçmaz Aqro'); await fail(page, { re: '/organizations/org-2$', method: 'PATCH' }); await dlgBtn(page, 'Yadda saxla').click(); await wait(800); await fail(page, null); return dialogText(page); });
     await step('edit.sameValues', async () => { await dlgBtn(page, 'Yadda saxla').click(); await wait(900); return { toasts: await toasts(page), open: (await dialogText(page)) !== null }; });
-    await step('edit.okPhone', async () => { await btn(page, 'Redaktə et').click(); await wait(400); await dlg(page).locator('input').nth(1).fill('+994 50 111 22 33'); await dlgBtn(page, 'Yadda saxla').dblclick(); await wait(1000); return { toasts: await toasts(page), head: (await head(page)).text }; });
-    await step('edit.escapeTyped', async () => { await btn(page, 'Redaktə et').click(); await wait(400); await dlg(page).locator('input').nth(2).fill('Quba'); await page.keyboard.press('Escape'); await wait(400); return { open: (await dialogText(page)) !== null }; });
+    await step('edit.okPhone', async () => { if (!(await dialogText(page))) { await btn(page, 'Redaktə et').click(); await wait(400); } await dlg(page).locator('input').nth(1).fill('+994 50 111 22 33'); await dlgBtn(page, 'Yadda saxla').dblclick(); await wait(1000); return { toasts: await toasts(page), head: (await head(page)).text }; });
+    await step('edit.escapeTyped', async () => { await btn(page, 'Redaktə et').click(); await wait(400); await dlg(page).locator('input').nth(2).fill('Quba'); await page.keyboard.press('Escape'); await wait(400); return discardAsk(page); });
 
     // ---- Notes (org-2) ----
     await tab(page, 'Qeydlər');
     await step('notes.layout', () => measure(page, { textarea: 'main textarea', add: 'main form button[type="submit"]' }));
+    // Since the AGV SA-B nits a too-short note and a failed add answer in a toast (P:1107), no inline alert.
     await step('notes.empty', async () => { await btn(page, 'Qeyd əlavə et').click(); await wait(300); return { alert: await page.locator('main [role="alert"]').innerText().catch(() => null), toasts: await toasts(page) }; });
-    await step('notes.two', async () => { await page.locator('main textarea').fill('ab'); await btn(page, 'Qeyd əlavə et').click(); await wait(300); return page.locator('main [role="alert"]').innerText().catch(() => null); });
-    await step('notes.failed', async () => { await fail(page, { re: '/notes$', method: 'POST' }); await page.locator('main textarea').fill('server xətası testi'); await btn(page, 'Qeyd əlavə et').click(); await wait(800); await fail(page, null); return { alert: await page.locator('main [role="alert"]').innerText().catch(() => null), kept: await page.locator('main textarea').inputValue() }; });
+    await step('notes.two', async () => { await page.locator('main textarea').fill('ab'); await btn(page, 'Qeyd əlavə et').click(); await wait(300); return { alert: await page.locator('main [role="alert"]').innerText().catch(() => null), toasts: await toasts(page), kept: await page.locator('main textarea').inputValue() }; });
+    await step('notes.failed', async () => { await fail(page, { re: '/notes$', method: 'POST' }); await page.locator('main textarea').fill('server xətası testi'); await btn(page, 'Qeyd əlavə et').click(); await wait(800); await fail(page, null); return { alert: await page.locator('main [role="alert"]').innerText().catch(() => null), toasts: await toasts(page), kept: await page.locator('main textarea').inputValue() }; });
     await step('notes.multilineDbl', async () => {
       await page.locator('main textarea').fill('Birinci sətir\nİkinci sətir');
       await btn(page, 'Qeyd əlavə et').dblclick();
@@ -166,27 +179,32 @@ async function run(width, height) {
     });
     await step('notes.typedThenTab', async () => { await page.locator('main textarea').fill('yarımçıq'); await tab(page, 'Xülasə'); await tab(page, 'Qeydlər'); return page.locator('main textarea').inputValue(); });
 
-    // ---- Users: invite link renew (org-2) ----
+    // ---- Users: invite link renew (org-3: since B1 only a pending user has «Linki yenilə», SA-19) ----
+    await openOrg(page, 'org-3');
     await tab(page, 'İstifadəçilər');
     await step('invite.failed', async () => { await fail(page, { re: '/invite-link$' }); await btn(page, 'Linki yenilə').first().click(); await wait(800); await fail(page, null); return toasts(page); });
     await step('invite.ok', async () => { await btn(page, 'Linki yenilə').first().click(); await wait(1000); const t = await toasts(page); await btn(page, 'Linki kopyala').click(); await wait(400); return { toasts: t, afterCopy: await toasts(page), text: await afterTabs(page), clip: await page.evaluate(() => navigator.clipboard.readText().catch((e) => 'ERR ' + e)) }; });
     await step('invite.layout', () => tabLayout(page));
+    await openOrg(page, 'org-2');
 
     // ---- Entry dialog (org-2) ----
     await step('enter.open', async () => { await btn(page, 'Profilə daxil ol').click(); await wait(400); return { text: await dialogText(page), opts: await dlg(page).locator('select option').allInnerTexts(), measure: await dlgMeasure(page) }; });
     await step('enter.empty', async () => { await dlgBtn(page, 'Sessiyanı başlat').click(); await wait(300); return dialogText(page); });
     await step('enter.nine', async () => { await reason().fill('123456789'); await dlgBtn(page, 'Sessiyanı başlat').click(); await wait(300); return dialogText(page); });
     await step('enter.spaces', async () => { await reason().fill('  abc      '); await dlgBtn(page, 'Sessiyanı başlat').click(); await wait(300); return dialogText(page); });
-    await step('enter.pickB', async () => { await dlg(page).locator('select').selectOption('B'); await wait(200); return { text: await dialogText(page), textarea: await dlg(page).locator('textarea').count() }; });
-    await step('enter.backToAKeepsReason', async () => { await dlg(page).locator('select').selectOption('A'); await wait(200); return reason().inputValue(); });
+    // Since B2 the mode is two radio cards (P:447-450), not a select.
+    await step('enter.pickB', async () => { await dlg(page).getByText('B · Səssiz giriş').click(); await wait(200); return { text: await dialogText(page), textarea: await dlg(page).locator('textarea').count() }; });
+    await step('enter.backToAKeepsReason', async () => { await dlg(page).getByText('A · Auditli giriş').click(); await wait(200); return reason().inputValue(); });
     await step('enter.alreadyActive409', async () => { await fail(page, { re: '/org-2/session$', method: 'POST', status: 409, body: { error: { code: 'CONFLICT', message: 'active', rule: 'platform-session-active' } } }); await reason().fill('müştəri zəng etdi — satış hesabatı'); await dlgBtn(page, 'Sessiyanı başlat').click(); await wait(800); await fail(page, null); return dialogText(page); });
-    await step('enter.escapeTyped', async () => { await page.keyboard.press('Escape'); await wait(400); return { open: (await dialogText(page)) !== null }; });
+    await step('enter.escapeTyped', async () => { await page.keyboard.press('Escape'); await wait(400); return discardAsk(page); });
     await step('enter.okDbl', async () => { await btn(page, 'Profilə daxil ol').click(); await wait(400); await reason().fill('müştəri zəng etdi — satış hesabatı'); await dlgBtn(page, 'Sessiyanı başlat').dblclick(); await wait(1500); return { toasts: await toasts(page), open: (await dialogText(page)) !== null, head: await head(page) }; });
     await step('enter.otherOrgHead', async () => { await openOrg(page, 'org-1'); const h = await head(page); return { text: h.text, buttons: h.buttons }; });
     await step('enter.histAfter', async () => { await openOrg(page, 'org-2'); await tab(page, 'Platforma tarixçəsi'); return afterTabs(page); });
     await step('enter.actAfter', async () => { await tab(page, 'Aktivlik'); return afterTabs(page); });
-    await step('enter.end', async () => { await btn(page, 'Sessiyanı bitir').first().click(); await wait(1200); return { toasts: await toasts(page), buttons: (await head(page)).buttons.map((b) => b.t + (b.disabled ? ' (disabled)' : '')) }; });
-    await step('enter.okB', async () => { await btn(page, 'Profilə daxil ol').click(); await wait(400); await dlg(page).locator('select').selectOption('B'); await dlgBtn(page, 'Sessiyanı başlat').click(); await wait(1200); const t = await toasts(page); await btn(page, 'Sessiyanı bitir').first().click(); await wait(1000); return t; });
+    // Since SA-29 «Sessiyanı bitir» opens a confirm whose button has the same label.
+    const endSession = async () => { await btn(page, 'Sessiyanı bitir').first().click(); await wait(400); await dlgBtn(page, 'Sessiyanı bitir').click(); await wait(1200); };
+    await step('enter.end', async () => { await endSession(); return { toasts: await toasts(page), buttons: (await head(page)).buttons.map((b) => b.t + (b.disabled ? ' (disabled)' : '')) }; });
+    await step('enter.okB', async () => { await btn(page, 'Profilə daxil ol').click(); await wait(400); await dlg(page).getByText('B · Səssiz giriş').click(); await dlgBtn(page, 'Sessiyanı başlat').click(); await wait(1200); const t = await toasts(page); await endSession(); return t; });
 
     // Back link + tab memory
     await step('back.toList', async () => { await tab(page, 'Bağlar'); await page.locator('main a').first().click(); await wait(900); const url = page.url(); await page.goBack(); await wait(1000); const sel = await page.evaluate(() => document.querySelector('[role="tab"][aria-selected="true"]')?.innerText); return { url, reopenedTab: sel }; });
