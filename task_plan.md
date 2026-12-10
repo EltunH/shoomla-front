@@ -1271,11 +1271,26 @@ other listed files differ by EOL only). Never delete or overwrite the uncommitte
   vitest 5288 / 1 failed = the uncommitted `farmSettings.ts`, set aside as `docs/audit/kept/*.patch`; e2e 46 / 46).
   New owner questions Q730 .. Q732 (defaults a, `MORNING_QUESTIONS.md` end). Briefs `scripts/parity/agv/OC-FIX-BRIEF.md`,
   `SA-INVENTORY-BRIEF.md`.
+  AGV3: complete for bugs / risks (OC `343e865e` `46e53335`; SA A `3b8f1ecb`..`d3bc3d3b`, B1 `eac8a5a2`..`ea71adc1`, B2
+  `c90951ba`..`cbc53dff`). AGV4: inventories written (`docs/inventory/drafts/oc-owner-answers.md`, `sa-*.md`); round 1
+  done (OC fail, SA-A fail, SA-B pass), risk fixes `06c99410` `c27888cf`; in progress: nits builder, then round 2.
 - AGV3 fixes: each bug / risk -> behaviour table row, red test, code; uncommitted work finished + committed or kept
   with a reason. Status: pending
 - AGV4 inventories OC + SA (drafts if missing, live prototype), parity gate per group (r1 worker-medium, r2 deep, max
   2), closeout; SA element by element at 1280 / 390. Status: pending
 - AGV5 push, wiki ingest, main fast-forward, owner report. Status: pending
+
+## Phase LIC - Super Admin licence model by bank transfer (owner 2026-12-10, Q731 / Q733 1a 2a 3a 4a)
+
+Replaces the plan-based licence of Q723 c (Başlanğıc / Standart / Pro, start / end dates): the admin records each bank
+transfer (date, amount, period covered); the panel shows «ödənilib: ... tarixinə qədər» from the records; a warning when
+it nears, no automatic freeze; farm limit stays a per-customer number. Starts after Phase AGV is pushed.
+
+- LIC1 DOC3: rewrite BR-169 / BR-170 and the licence parts of BR-172 / BR-173 / BR-183 (payment record shape, paid-until,
+  warning days, journal `lic` detail) before DOC3 is sent; owner questions only where the answer leaves a gap. Status:
+  pending
+- LIC2 inventory + behaviour table (profile «Lisenziya» tab, licence dialog -> payment dialog, «Lisenziya & tarif» page,
+  alerts, overview KPI), tests red first, build, gate. Status: pending
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 

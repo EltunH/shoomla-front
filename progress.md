@@ -62,9 +62,28 @@
   review claims of OC and SA have no artifact. Q729 b confirmed by the owner (prompt 2026-12-10).
 - AGV2 checks: static all green; vitest 5288 / 1 failed, caused by Antigravity's uncommitted `farmSettings.ts` (kept as
   `docs/audit/kept/farmSettings-shared-cache.patch`, working file back at HEAD); e2e 46 / 46.
-- Running: OC fix builder (`scripts/parity/agv/OC-FIX-BRIEF.md`), SA inventory part A (`SA-INVENTORY-BRIEF.md`). Next:
-  SA inventory part B, SA fix builder (also commits the uncommitted platform / AppLayout / sa3 / sa6 work), gates,
-  push, wiki, main fast-forward.
+- AGV3 OC done: `343e865e` (Q730 a head note, variety names in uncosted, head = season read, test gaps, RE3-A),
+  `46e53335` (OC inventory draft `docs/inventory/drafts/oc-owner-answers.md`, DOC3 D-1..D-6). Full vitest after:
+  5298 / 5298.
+- SA inventories (drafts, live 1280 / 390 both sides): `docs/inventory/drafts/sa-*.md` (9 files, 278 rows).
+- AGV3 SA part A done: `3b8f1ecb` .. `d3bc3d3b` (8 commits; includes the Antigravity uncommitted platform work; SA-46
+  root cause: a 401 under an org-entry session sent the admin to the customer `/login`, now back to the panel; BR-181
+  .. BR-184 in DOC3). Left nits: SI-2 (SearchInput 44 px), SI-4, SI-8, SI-9, SI-10, SI-12, SI-15, SA-27, TE-2, TE-13.
+- SA part B1 `eac8a5a2` `2ce7ddbf` `ea71adc1` (profile tabs), B2 `c90951ba` .. `cbc53dff` (modals, Q717 a, Q731 a empty
+  licence dialog, «Dondur» / «Aktivləşdir», ₼/kq 2 decimals, SI-12). Before gates: vitest 362 / 5351, e2e 46 / 46.
+- Gates round 1 (worker-medium, brief `scripts/parity/gates/agv/R1-BRIEF.md`): `docs/inventory/gates/oc-owner-answers.md`
+  fail 1 risk + 4 nit (17 min); `sa-a-group.md` fail 4 risk + 14 nit (25 min); `sa-b-group.md` pass, 12 nit (10 min).
+- Round 1 fixes (brief `R1-FIX-BRIEF.md`): OC G-1..G-5 and SA-A G-1..G-4 done, `06c99410` `c27888cf`
+  (`scripts/parity/gates/agv/R2-FIXES-OC-SAA.md`: each finding -> fix, test, controls). Seed journal 5 -> 7 rows; the
+  separate sessions history read removed (history = journal `imp_*` rows).
+- Owner 2026-12-10: Q730 a, Q732 a; Q731 reopened -> Q733 «1a 2a 3a 4a»: licence by bank transfer, payment records,
+  paid-until, warning only, farm limit kept, no plans -> Phase LIC (task_plan). DOC3 must NOT be sent before LIC1.
+- RESUME HERE, NEXT: (1) builder for SA-A nits G-5..G-18 + SA-B nits G-1..G-12 (`R1-FIX-BRIEF.md` PART «SA-A nits +
+  SA-B»; open rows TE-2, TE-7, SA-12, SI-11, SI-15 must end with a valid status; SA-B G-6 points at stale
+  `scripts/parity/agv/sa/b-app.mjs`); (2) full vitest + e2e once; (3) round 2 (worker-deep) for OC and SA-A on the R2-FIXES
+  file(s), SA-B needs none (pass); (4) closeout of what round 2 leaves, inventories -> `Status: complete`, guards; (5)
+  push, wiki ingest, main fast-forward; (6) Phase LIC. Servers this session: vite :5173, prototype :8090 (stop by PID).
+  `docs/process/PARITY_GATE.md` (owner) and EOL-only files stay uncommitted on purpose.
 
 **2026-12-08: Phase OC (OC1 .. OC7) complete, DOC3 backend-dev review resolved (ready to send), Q729 b confirmed.**
 

@@ -4839,7 +4839,7 @@ Mənbə: `docs/audit/parts/agv-oc.md` OC2-1; `src/features/finance/components/In
 - Default: a
 - Built: a (AGV3)
 
-Cavab:
+Cavab: a (sahib 2026-12-10, chat)
 
 ### Q731 - Lisenziyası olmayan müştəridə «Lisenziya» pəncərəsi nə ilə açılsın
 
@@ -4852,9 +4852,9 @@ Mənbə: `docs/audit/parts/agv-sa.md` SA-18; `src/features/platform/components/P
 - b) İndiki kimi doldurulmuş açılsın.
 - Tövsiyəm: a. Səbəb: lisenziya pul / müqavilə məlumatıdır, sistem özü uydurmamalıdır [Ehtimal].
 - Default: a
-- Built: b (Antigravity 7605a56e); a pending, AGV3 SA part B
+- Built: a (AGV3 SA part B2 `393d1813`; was b in Antigravity `7605a56e`)
 
-Cavab:
+Cavab: yenidən baxılacaq (sahib 2026-12-10): abunəlik olmayacaq, ödəniş köçürmə ilə, hesabları biz aktiv saxlayırıq; lisenziya modeli ayrıca müzakirə olunur, «indiki kimi olmayacaq». Q723 c-nin lisenziya hissəsi də buna görə açıqdır.
 
 ### Q732 - Dondurulan müştərinin içəridə olan istifadəçiləri dərhal çıxarılsınmı
 
@@ -4870,4 +4870,19 @@ sessiyalar 15 saniyə ərzində bağlanır»); DOC3 BR-177
 - Default: a
 - Built: a
 
-Cavab:
+Cavab: a (sahib 2026-12-10, chat)
+
+### Q733 - Lisenziya modeli: abunəlik yox, köçürmə ilə ödəniş (Q731-in davamı, Q723 c-nin lisenziya hissəsini əvəz edir)
+
+Mənbə: sahib 2026-12-10 chat: «abunelik falan olmamalidir ... kocurme yolu ile odenis edecekler ve bizde hesablarin
+aktiv saxlaycagiq ... indiki kimi olmayacaq»
+
+- 1. Köçürmə qeydi: a) admin panelində hər ödəniş ayrıca qeyd; b) qeyd yox, yalnız aktiv / dondurulub; c) panel xaricində.
+- 2. Məbləğ: a) panelə yazılır; b) yalnız tarix və dövr.
+- 3. Gecikmə: a) yalnız xəbərdarlıq, dondurmanı admin edir; b) N gündən sonra avtomatik dondurma.
+- 4. Bağ limiti: a) müştəri üzrə rəqəm kimi qalır; b) limit yoxdur.
+- Tövsiyəm: 1a 2a 3a 4a; tarif paketləri (Başlanğıc / Standart / Pro) yoxdur; panel «ödənilib: ... tarixinə qədər»
+  göstərir (ödəniş qeydlərindən), tarix yaxınlaşanda xəbərdarlıq.
+- Built: köhnə model (tarif + başlanğıc / bitmə tarixi, Q723 c); yeni model Phase LIC (task_plan.md)
+
+Cavab: 1a 2a 3a 4a (sahib 2026-12-10, chat)

@@ -2183,3 +2183,15 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   PurchaseDrawer lost typed fields on close (Q721 premise wrong there), G-4 busy test helpers blind, G-5 nit. Fixes
   `b9a8c287` `7a2f6c78` (shared `openList.ts`, Q729 b, `src/test/closeAttempts.ts`). Round 2 (worker-deep, 16 min) pass
   `4a19ddf9`, nits R2-1 / G-5. Pushed `801fff98..4a19ddf9` (vitest 351 / 5270, e2e 42 / 42), `main` fast-forwarded.
+
+## [2026-12-10] build | AGV: independent check of the Antigravity work of 2026-12-08 (in progress)
+
+- Audit `docs/audit/antigravity-2026-12-08.md` (+ `parts/agv-oc.md`, `parts/agv-sa.md`): OC 3 bug / 13 risk, SA 7 bug /
+  17 risk; no inventory / gate for OC and SA; review claims without artifact; DOC3 D-1 / D-2 against the prototype.
+- Checks before fixes: static green; vitest 5288 / 1 failed (uncommitted `farmSettings.ts`, kept as
+  `docs/audit/kept/farmSettings-shared-cache.patch`); e2e 46 / 46. Before gates: vitest 362 / 5351, e2e 46 / 46.
+- Fixes: OC `343e865e` `46e53335`; SA A `3b8f1ecb`..`d3bc3d3b` (SA-46: a 401 in a support session sent the admin
+  to the customer `/login`), B1 `eac8a5a2`..`ea71adc1`, B2 `c90951ba`..`cbc53dff`; inventories `docs/inventory/drafts/sa-*.md`,
+  `oc-owner-answers.md`.
+- Gates r1 (worker-medium): OC fail 1 risk (17 min), SA-A fail 4 risk (25 min), SA-B pass 12 nit (10 min). Risk fixes
+  `06c99410` `c27888cf`. Owner: Q730 a, Q732 a, Q733 1a 2a 3a 4a (licence by bank transfer, Phase LIC).
