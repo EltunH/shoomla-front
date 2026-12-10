@@ -1238,4 +1238,46 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'Super Admin platform audit text search (SA5): BR-164',
   },
+  // LIC3 (DOC3 review L-15): platform routes the mock serves and api/openapi.json lacks
+  ...(
+    [
+      [
+        'POST /v1/platform/auth/refresh',
+        'platform sign-in that survives a reload, by the httpOnly cookie: BR-178',
+      ],
+      ['POST /v1/platform/auth/logout', 'platform sign-out, clears the refresh cookie: BR-178'],
+      ['GET /v1/platform/session', 'the administrator’s live entry session, one read: BR-161'],
+      [
+        'GET /v1/platform/statistics',
+        'the platform dashboard figures and licence KPIs (SA2, LIC2b): BR-173, BR-183',
+      ],
+      ['GET /v1/platform/alerts', 'the platform alerts list (SA2, Q739 a): BR-172'],
+      [
+        'GET /v1/platform/exports',
+        'the customers and platform journal CSV files (SA3, SA5): BR-165',
+      ],
+      ['GET /v1/platform/organizations/{orgId}', 'the customer profile (SA4): BR-174'],
+      [
+        'PATCH /v1/platform/organizations/{orgId}',
+        'customer name, phone, region edit (SA4, Q727 c): BR-176',
+      ],
+      [
+        'GET /v1/platform/organizations/{orgId}/payments',
+        'the licence payment records (LIC2a, Q734 a): BR-170',
+      ],
+      [
+        'POST /v1/platform/organizations/{orgId}/payments',
+        'record a bank-transfer payment (LIC2a, Q734 a): BR-170',
+      ],
+      [
+        'POST /v1/platform/organizations/{orgId}/payments/{paymentId}/void',
+        'void a payment with its reason (LIC2a, Q735 a): BR-170',
+      ],
+      [
+        'GET /v1/platform/organizations/{orgId}/notes',
+        'the internal notes of a customer (SA4): BR-175',
+      ],
+      ['POST /v1/platform/organizations/{orgId}/notes', 'add an internal note (SA4): BR-175'],
+    ] as const
+  ).map(([op, note]): ContractDrift => ({ op, kind: 'route', slice: 'pending', note })),
 ];

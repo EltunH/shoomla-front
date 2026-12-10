@@ -148,6 +148,44 @@ function sortOrgRows(rows: ReturnType<typeof summarizeOrg>[], sort: string) {
 /** BR-165: the CSV's status words. */
 const CSV_STATUS = { ACTIVE: 'Aktiv', TRIAL: 'Sınaq', SUSPENDED: 'Dondurulub' } as const;
 
+/** BR-165 `Əməliyyat`: the journal's action words (as the screen, az.json `platform.audit` row labels). */
+const CSV_ACTION: Record<string, string> = {
+  login: 'Panelə giriş',
+  imp_start: 'Sessiya başladı',
+  imp_extend: 'Sessiya uzadıldı',
+  imp_end: 'Sessiya bitdi',
+  imp_expire: 'Sessiya vaxtı bitdi',
+  imp_change: 'Səssiz dəyişiklik',
+  org_create: 'Müştəri yaradılıb',
+  org_update: 'Müştəri redaktə olunub',
+  invite: 'Dəvət linki yenilənib',
+  status: 'Status',
+  lic: 'Lisenziya',
+  note: 'Daxili qeyd',
+  export: 'İxrac',
+};
+
+/** BR-165 «Time zone», BR-170 (L-7, L-8): file times in Asia/Baku, `DD.MM.YYYY` or `DD.MM.YYYY HH:mm`. */
+function bakuTime(iso: string, withTime: boolean) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Baku',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(iso))
+      .map((part) => [part.type, part.value]),
+  );
+  const day = `${p.day}.${p.month}.${p.year}`;
+  return withTime ? `${day} ${p.hour}:${p.minute}` : day;
+}
+
+const dmy = (ymd: string) => ymd.split('-').reverse().join('.');
+
 function summarizeOrg(org: MockPlatformOrg) {
   const figs = orgFigures(org);
   const alerts = computeOrgAlerts(org);
@@ -190,15 +228,18 @@ const platformReason = (value: unknown) => {
 const reasonError = () =>
   fieldError('reason', 'Reason must be 5 to 500 characters', 'platform-reason');
 
+type DiffPart = { field: string; old: unknown; new: unknown };
+
 /**
- * BR-170 «Journal», BR-169: a licence write journals one organisation row and the platform row `lic`, same diff and
- * reason.
+ * BR-170 «Journal», BR-168 «Audit»: the organisation's own journal row of a platform write (source `platform`, actor
+ * PLATFORM, `farmId` null, entity = `entityId`).
  */
-function journalLicence(
+function journalOrgRow(
   org: MockPlatformOrg,
   operation: string,
+  entityId: string,
   reason: string | null,
-  diff: Array<{ field: string; old: unknown; new: unknown }>,
+  diff: DiffPart[],
 ) {
   const at = new Date().toISOString();
   // C-15 (Q741 a): the customer's own journal (`/audit`) gets the row too; platform org-1 is the tenant org-main
@@ -212,7 +253,7 @@ function journalLicence(
     actorRole: null,
     farmId: null,
     sourceModule: 'platform',
-    sourceEntityId: org.id,
+    sourceEntityId: entityId,
     operation,
     diff,
     reason,
@@ -231,6 +272,20 @@ function journalLicence(
     reason,
     diff,
   });
+}
+
+/**
+ * BR-170 «Journal», BR-169, BR-166: a licence write journals one organisation row and the platform row `lic`, same
+ * diff, reason and entity (the payment id, or the organisation id for the farm limit).
+ */
+function journalLicence(
+  org: MockPlatformOrg,
+  operation: string,
+  entityId: string,
+  reason: string | null,
+  diff: DiffPart[],
+) {
+  journalOrgRow(org, operation, entityId, reason, diff);
   addPlatformAudit({
     action: 'lic',
     orgId: org.id,
@@ -238,7 +293,7 @@ function journalLicence(
     mode: null,
     sourceModule: 'platform',
     operation,
-    sourceEntityId: org.id,
+    sourceEntityId: entityId,
     reason,
     diff,
   });
@@ -780,14 +835,14 @@ export const platformHandlers = [
     const params = new URL(request.url).searchParams;
     const kind = params.get('kind') ?? 'organizations';
     expireLapsedSessions();
-    const today = todayYmd();
     const bom = '\uFEFF';
     let csv = '';
     let rowCount = 0;
-    let fileName = `shoomla-musteriler-${today}.csv`;
+    // BR-165 `fileName`: the prototype's names (P:1100, P:1118), no date suffix.
+    let fileName = 'shoomla-musteriler.csv';
 
     if (kind === 'platform-audit') {
-      fileName = `shoomla-platform-audit-${today}.csv`;
+      fileName = 'shoomla-platforma-auditi.csv';
       const rawQ = params.get('q')?.trim().toLowerCase() ?? '';
       const mode = params.get('mode') ?? '';
       const actionParam = params.get('action') ?? '';
@@ -807,9 +862,9 @@ export const platformHandlers = [
       for (const row of rows) {
         lines.push(
           [
-            row.at,
+            bakuTime(row.at, true),
             row.platformAdminName,
-            row.action,
+            CSV_ACTION[row.action] ?? row.action,
             row.orgName ?? '—',
             row.mode ?? '—',
             auditDetailText(row),
@@ -841,9 +896,12 @@ export const platformHandlers = [
       sortOrgRows(rows, params.get('sort') ?? 'area');
       rowCount = rows.length;
       const lines = [
-        'Ad,Status,Sahib,E-poçt,Rayon,Sahə ha,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit',
+        'Ad,Status,Sahib,E-poçt,Rayon,Məhsullar,Sahə ha,Əkilmiş ha,Yığım t,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit,Son aktivlik',
       ];
+      const figsById = new Map(platformDb.orgs.map((o) => [o.id, orgFigures(o)]));
       for (const r of rows) {
+        const figs = figsById.get(r.id) ?? { plantedM2: 0, harvestGram: 0 };
+        const cropNames = cropNamesOf(r.crops);
         lines.push(
           [
             r.name,
@@ -851,11 +909,20 @@ export const platformHandlers = [
             r.ownerName,
             r.ownerEmail,
             r.region ?? '—',
+            r.crops.map((c) => cropNames[c] ?? c).join(', '),
             (r.areaM2 / 10_000).toFixed(1),
+            (figs.plantedM2 / 10_000).toFixed(1),
+            (figs.harvestGram / 1_000_000).toFixed(1),
             Math.round(r.salesAmount / 100),
-            r.licence.paidUntil ? r.licence.paidUntil.split('-').reverse().join('.') : '—',
+            // L-9: a TRIAL row writes the screen's value, the date `sort=paidUntil` orders it by.
+            r.status === 'TRIAL' && r.trialUntil
+              ? `Sınaq: ${dmy(r.trialUntil)}`
+              : r.licence.paidUntil
+                ? dmy(r.licence.paidUntil)
+                : '—',
             r.activeFarmCount,
             r.farmLimit,
+            r.lastLoginAt ? bakuTime(r.lastLoginAt, false) : '—',
           ]
             .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
             .join(','),
@@ -1020,7 +1087,11 @@ export const platformHandlers = [
     }
     const ref = typeof reference === 'string' ? reference.trim() || null : null;
     if (ref !== null && ref.length > 100) {
-      return fieldError('reference', 'The reference is at most 100 characters');
+      return fieldError(
+        'reference',
+        'The reference is at most 100 characters',
+        'platform-payment-reference',
+      );
     }
     const existing = platformDb.createdPaymentUuids.get(clientUuid);
     if (existing) return ok(existing, 201);
@@ -1039,7 +1110,7 @@ export const platformHandlers = [
     };
     org.payments.push(payment);
     platformDb.createdPaymentUuids.set(clientUuid, payment);
-    journalLicence(org, 'organization_payment_recorded', null, [
+    journalLicence(org, 'organization_payment_recorded', payment.id, null, [
       { field: 'paidUntil', old: before, new: orgLicence(org).paidUntil },
       { field: 'amount', old: null, new: amount },
       { field: 'reference', old: null, new: ref },
@@ -1066,7 +1137,7 @@ export const platformHandlers = [
       payment.voidedAt = new Date().toISOString();
       payment.voidedBy = { id: PLATFORM_ADMIN.id, name: PLATFORM_ADMIN.name };
       payment.voidReason = reason;
-      journalLicence(org, 'organization_payment_voided', reason, [
+      journalLicence(org, 'organization_payment_voided', payment.id, reason, [
         { field: 'paidUntil', old: before, new: orgLicence(org).paidUntil },
         { field: 'amount', old: null, new: payment.amount },
         { field: 'reference', old: null, new: payment.reference },
@@ -1097,7 +1168,7 @@ export const platformHandlers = [
     if (farmLimit !== org.farmLimit) {
       const old = org.farmLimit;
       org.farmLimit = farmLimit;
-      journalLicence(org, 'organization_farm_limit_changed', reason, [
+      journalLicence(org, 'organization_farm_limit_changed', org.id, reason, [
         { field: 'farmLimit', old, new: farmLimit },
       ]);
     }
@@ -1113,13 +1184,8 @@ export const platformHandlers = [
       reason?: string;
       trialUntil?: unknown;
     };
-    const reason = (body.reason ?? '').trim();
-    if (reason.length < 5) {
-      return apiError(422, 'VALIDATION', 'Reason must be at least 5 characters', {
-        rule: 'platform-reason',
-        details: { field: 'reason' },
-      });
-    }
+    const reason = platformReason(body.reason);
+    if (reason === null) return reasonError();
     // BR-168 (Q737 a, LIC2c2 C-16): a trial end date only with TRIAL, required there, not before today.
     const trial = body.status === 'TRIAL';
     if (!trial && body.trialUntil !== undefined) {
@@ -1154,6 +1220,7 @@ export const platformHandlers = [
       org.trialUntil = nextTrialUntil;
       org.statusReason = reason;
       org.statusChangedAt = new Date().toISOString();
+      journalOrgRow(org, 'organization_status_changed', org.id, reason, diff);
       addPlatformAudit({
         action: 'status',
         orgId: org.id,

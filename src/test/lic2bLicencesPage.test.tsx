@@ -243,11 +243,13 @@ describe('LIC2b CSV (B-23, BR-165)', () => {
     });
     const [header, ...lines] = (await res.text()).replace('﻿', '').split('\r\n');
     expect(header).toBe(
-      'Ad,Status,Sahib,E-poçt,Rayon,Sahə ha,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit',
+      // LIC3 (DOC3 BR-165, review L-15 d): the full column set.
+      'Ad,Status,Sahib,E-poçt,Rayon,Məhsullar,Sahə ha,Əkilmiş ha,Yığım t,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit,Son aktivlik',
     );
     const org2 = lines.find((l) => l.startsWith(`"${nameOf('org-2')}"`))!;
     expect(org2).toContain(`"${dmy(ymd(5))}","2","2"`);
+    // LIC3 (review L-9): a TRIAL row writes the screen's «Sınaq: DD.MM.YYYY».
     const org3 = lines.find((l) => l.startsWith(`"${nameOf('org-3')}"`))!;
-    expect(org3).toContain('"—"');
+    expect(org3).toContain(`"Sınaq: ${dmy(ymd(-2))}"`);
   });
 });

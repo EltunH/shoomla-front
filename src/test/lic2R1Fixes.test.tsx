@@ -196,7 +196,7 @@ describe('B-3: customers CSV (BR-165)', () => {
       expect(cells[i]![1]).toBe(
         { ACTIVE: 'Aktiv', TRIAL: 'Sınaq', SUSPENDED: 'Dondurulub' }[o.status],
       );
-      expect(cells[i]![6]).toBe(String(Math.round(o.salesAmount / 100)));
+      expect(cells[i]![9]).toBe(String(Math.round(o.salesAmount / 100))); // LIC3: BR-165 column set
     }
   });
 });
