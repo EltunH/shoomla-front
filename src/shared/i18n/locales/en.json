@@ -7146,7 +7146,9 @@
         "impStartA": "Audited entry — written to the customer audit",
         "impStartB": "Silent entry — not written to the customer audit",
         "extend": "+{{added}} min · {{total}} min in total",
+        "viaCustomerPanel": " · from the customer panel",
         "minutes": "{{count}} min",
+        "endedFromCustomerPanel": "{{count}} min · ended from the customer panel",
         "expired": "{{count}} min · time ran out",
         "change": "{{field}} {{from}} → {{to}}",
         "fields": {

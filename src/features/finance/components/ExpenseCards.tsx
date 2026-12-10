@@ -90,6 +90,8 @@ export function SalaryBanner({
   const noStaff = data?.staffCount === 0;
   const dash = '—';
   const [isOpen, setIsOpen] = useState(false);
+  // The dialog's last chosen month survives a close for this page (P:12051, P:11962; OC gate R2-3).
+  const [salaryMonth, setSalaryMonth] = useState(month);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   const staff = useNewStaff();
 
@@ -143,7 +145,8 @@ export function SalaryBanner({
       {isOpen && farmId !== null && (
         <SalaryDialog
           farmId={farmId}
-          month={month}
+          month={salaryMonth}
+          onMonthChange={setSalaryMonth}
           today={todayIso()}
           onPay={(next) => {
             setIsOpen(false);

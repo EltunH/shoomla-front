@@ -94,6 +94,23 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     expect(screen.queryByText('Yazdıqlarınız yadda saxlanmayıb. Bağlansın?')).toBeNull();
   });
 
+  test('OC gate R2-3: the chosen month survives a close and reopen (P:12051, P:11962)', async () => {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+    const open = await screen.findByRole('button', { name: t('finance.expenses.calculateSalary') });
+    await user.click(open);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(t('finance.salary.month')), {
+      target: { value: '2026-10' },
+    });
+    await within(dialog).findByText(/Oktyabr 2026/);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(open);
+    const again = await screen.findByRole('dialog');
+    expect(within(again).getByLabelText(t('finance.salary.month'))).toHaveValue('2026-10');
+  });
+
   test('OC2 (Q616 b): incomeSummary cost and margin equal the sum of varieties costOfSold', async () => {
     signInAs('sahib@shoomla.az');
     configureApiAuth(createSessionBridge(() => undefined));

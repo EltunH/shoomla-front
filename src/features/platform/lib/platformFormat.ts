@@ -104,6 +104,9 @@ function diffValue(field: string, value: unknown, t: TFunction): string {
 const diffNew = (row: PlatformAuditRow, field: string) =>
   row.diff.find((d) => d.field === field)?.new;
 
+/** BR-162: the row was written by the customer-panel extend / end route (`via: CUSTOMER_PANEL`). */
+const fromCustomerPanel = (row: PlatformAuditRow) => diffNew(row, 'via') === 'CUSTOMER_PANEL';
+
 /**
  * The journal row's «Detal» (P:423, P:940; BR-165 «formatted from diff / operation / sourceModule»), in the prototype's
  * words (P:757-798, P:1102). Session minutes come from the backend's `diff` (BR-184), never from the app's clock.
@@ -119,18 +122,24 @@ export function formatPlatformAuditDetail(row: PlatformAuditRow, t: TFunction): 
     case 'imp_extend': {
       const added = diffNew(row, 'extendedMinutes');
       const total = diffNew(row, 'totalMinutes');
-      return added === undefined || total === undefined
-        ? ''
-        : t('platform.audit.detail.extend', { added, total });
+      if (added === undefined || total === undefined) return '';
+      const extend = t('platform.audit.detail.extend', { added, total });
+      // BR-162: an extension from the customer panel says so (FMS P:7567).
+      return fromCustomerPanel(row)
+        ? `${extend}${t('platform.audit.detail.viaCustomerPanel')}`
+        : extend;
     }
     case 'imp_end':
     case 'imp_expire': {
       const minutes = diffNew(row, 'durationMinutes');
-      return minutes === undefined
-        ? ''
-        : t(`platform.audit.detail.${row.action === 'imp_end' ? 'minutes' : 'expired'}`, {
-            count: Number(minutes),
-          });
+      if (minutes === undefined) return '';
+      const key =
+        row.action === 'imp_expire'
+          ? 'expired'
+          : fromCustomerPanel(row)
+            ? 'endedFromCustomerPanel' // FMS P:7570
+            : 'minutes';
+      return t(`platform.audit.detail.${key}`, { count: Number(minutes) });
     }
     case 'imp_change':
       return [

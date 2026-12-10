@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatUpTo } from '@/shared/lib/format';
+import { formatDate, formatNumber } from '@/shared/lib/format';
 import {
   Badge,
   Button,
@@ -57,7 +57,10 @@ export function PlatformLicencesView() {
     [
       'farmUse',
       `${String(stats.activeFarmCount)} / ${String(stats.farmLimitTotal)}`,
-      t('platform.licences.kpi.farmUseSub', { pct: formatUpTo(stats.farmUseBp / 100, 1) }),
+      // A whole percent, as the prototype's `fmt(n, 0)` (P:996, P:604-605; AGV SA-A R2-3).
+      t('platform.licences.kpi.farmUseSub', {
+        pct: formatNumber(Math.round(stats.farmUseBp / 100)),
+      }),
     ],
     ['expiringSoon', String(stats.expiringSoonCount), t('platform.licences.kpi.expiringSoonSub')],
     ['atLimit', String(stats.atLimitCount), t('platform.licences.kpi.atLimitSub')],

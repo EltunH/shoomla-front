@@ -79,12 +79,15 @@ export function SalaryDialog({
   today,
   onPay,
   onClose,
+  onMonthChange,
 }: {
   farmId: string;
   month: string;
   today: string;
   onPay: (payee: PaymentPayee) => void;
   onClose: () => void;
+  /** The caller keeps the chosen month so a reopen starts on it (P:12051 `salaryMonth`, P:11962; OC gate R2-3). */
+  onMonthChange?: (month: string) => void;
 }) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
@@ -121,6 +124,7 @@ export function SalaryDialog({
   const changeMonth = (next: string) => {
     if (!next) return;
     setMonth(next);
+    onMonthChange?.(next);
     setDrafts({});
     setDuplicates(new Set());
     setRefusals({});

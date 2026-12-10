@@ -7146,7 +7146,9 @@
         "impStartA": "Auditli giriş — müştəri auditinə yazılır",
         "impStartB": "Səssiz giriş — müştəri auditinə yazılmır",
         "extend": "+{{added}} dəq · cəmi {{total}} dəq",
+        "viaCustomerPanel": " · müştəri panelindən",
         "minutes": "{{count}} dəq",
+        "endedFromCustomerPanel": "{{count}} dəq · müştəri panelindən bitirildi",
         "expired": "{{count}} dəq · vaxt doldu",
         "change": "{{field}} {{from}} → {{to}}",
         "fields": {

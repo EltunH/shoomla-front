@@ -154,7 +154,7 @@ function phiRefusalText(refusal: PhiRefusal, isExport: boolean, t: TFunction): s
   ].join('');
 }
 
-/** The amber PHI text (P:15469): every figure and batch is the backend's. */
+/** The amber PHI text (P:15651): every figure and batch is the backend's. */
 function phiText(
   phi: NonNullable<IncomePreview['phi']>,
   isExport: boolean,

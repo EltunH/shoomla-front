@@ -19,6 +19,9 @@ import { ACCOUNTS, PASSWORD_LINKS } from '../users';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
 
+/** BR-162 / BR-184: the journal diff entry of an extend or end made from the customer panel. */
+const VIA_CUSTOMER_PANEL = { field: 'via', old: null, new: 'CUSTOMER_PANEL' };
+
 const credentialsSchema = z.object({ email: z.string(), password: z.string() });
 const resetSchema = z.object({ token: z.string(), password: z.string() });
 
@@ -199,7 +202,8 @@ export const authHandlers = [
     });
   }),
 
-  // BR-162: extend and end the active support session from inside the customer app.
+  // BR-162: extend and end the active support session from inside the customer app. Their journal rows carry
+  // `via: CUSTOMER_PANEL` so the detail reads «… · müştəri panelindən» (FMS P:7567, P:7570).
   http.post(`${base}/platform-session/extend`, ({ request }) => {
     const live = entrySessionFromRequest(request);
     if (!live) return apiError(403, 'FORBIDDEN_SCOPE', 'Not a live platform support session');
@@ -222,8 +226,8 @@ export const authHandlers = [
       operation: 'imp_extend',
       sourceEntityId: live.sessionId,
       reason: null,
-      // BR-184: the same minutes as the platform route (P:768).
-      diff: extensionDiff(live.startedAt, currentExp, nextExp),
+      // BR-184: the same minutes as the platform route (P:768); BR-162: `via` marks the customer-panel route (FMS P:7567).
+      diff: [...extensionDiff(live.startedAt, currentExp, nextExp), VIA_CUSTOMER_PANEL],
     });
     return ok({
       sessionId: live.sessionId,
@@ -246,7 +250,10 @@ export const authHandlers = [
       operation: 'imp_end',
       sourceEntityId: live.sessionId,
       reason: null,
-      diff: [{ field: 'durationMinutes', old: null, new: sessionMinutes(live) }],
+      diff: [
+        { field: 'durationMinutes', old: null, new: sessionMinutes(live) },
+        VIA_CUSTOMER_PANEL, // FMS P:7570
+      ],
     });
     return ok({
       sessionId: live.sessionId,

@@ -48,15 +48,16 @@ function auditDetailText(row: MockPlatformAuditRow): string {
   const text = (v: unknown) =>
     typeof v === 'number' || (typeof v === 'string' && v !== '') ? String(v) : '—';
   const value = (field: string) => text(row.diff.find((d) => d.field === field)?.new);
+  const customerPanel = value('via') === 'CUSTOMER_PANEL'; // BR-162, FMS P:7567 / P:7570
   switch (row.action) {
     case 'imp_start':
       return row.mode === 'B'
         ? 'Səssiz giriş — müştəri auditinə yazılmır'
         : 'Auditli giriş — müştəri auditinə yazılır';
     case 'imp_extend':
-      return `+${value('extendedMinutes')} dəq · cəmi ${value('totalMinutes')} dəq`;
+      return `+${value('extendedMinutes')} dəq · cəmi ${value('totalMinutes')} dəq${customerPanel ? ' · müştəri panelindən' : ''}`;
     case 'imp_end':
-      return `${value('durationMinutes')} dəq`;
+      return `${value('durationMinutes')} dəq${customerPanel ? ' · müştəri panelindən bitirildi' : ''}`;
     case 'imp_expire':
       return `${value('durationMinutes')} dəq · vaxt doldu`;
     case 'imp_change':
