@@ -144,7 +144,7 @@ const roleOptions = (dialog: HTMLElement) =>
   );
 
 describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
-  test('RE3-1: «Yeni rol» enabled opens the form: «Rol adı *», the placeholder, max 120, «Əlavə et» + «Ləğv et», focus in the field, no catalogue note', async () => {
+  test('RE3-1: «Yeni rol» enabled opens the form: «Rol adı *», the placeholder, max 60, «Əlavə et» + «Ləğv et», focus in the field, no catalogue note', async () => {
     // A mouse (owner Q96 b: a touch screen opens no keyboard).
     vi.spyOn(window, 'matchMedia').mockImplementation(
       (media: string) => ({ matches: media === '(pointer: fine)', media }) as MediaQueryList,
@@ -180,9 +180,18 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
   });
 
   test('RE3-5: a folded duplicate of any role name is refused under the field; the form stays with the typed text', async () => {
+    // A live custom role (AGV RE3-A): its folded duplicate is the backend's 422 `3.10.5-unique`, not a local refusal.
+    await createRole('Bağban Köməkçisi');
+    const audit = [...customRoleAudit];
     const posts = recordRequests('POST', ROLES_PATH);
     const { form, field, save, user } = await openForm();
-    for (const typed of ['aqronom', 'SAHIB', 'Operator-(briqadir)', 'mühasib']) {
+    for (const typed of [
+      'aqronom',
+      'SAHIB',
+      'Operator-(briqadir)',
+      'mühasib',
+      'BAGBAN kömekçisi',
+    ]) {
       await user.clear(field);
       await user.type(field, typed);
       await user.click(save);
@@ -190,9 +199,9 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
       expect(field.value).toBe(typed);
       expect(screen.getByRole('dialog', { name: ADD })).toBeTruthy();
     }
-    // Owner Q589 a (OC7): system role names are refused locally before any POST.
-    expect(posts).toHaveLength(0);
-    expect(customRoleAudit).toEqual([]);
+    // Owner Q589 a (OC7): system role names are refused locally before any POST; the custom one goes to the backend.
+    expect(posts).toHaveLength(1);
+    expect(customRoleAudit).toEqual(audit);
   });
 
   test('RE3-6: a valid name sends one POST with the trimmed name; busy; toast; closed; a new last column of «·» on every farm; the audit', async () => {

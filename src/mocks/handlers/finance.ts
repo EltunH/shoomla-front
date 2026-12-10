@@ -6487,42 +6487,35 @@ export const financeHandlers = [
           (a.farmName ?? '').localeCompare(b.farmName ?? '', 'az') ||
           a.productName.localeCompare(b.productName, 'az'),
       );
-    const costed = new Set<(typeof sales)[number]>();
-    let varietyCostTotal = 0;
+    // Owner Q616 b / BR-179 (DOC2-2026-12.md:1891-1895): the head's cost of sold and margin are the sums of the season
+    // read's own variety rows (`seasonIncome`, the variety table) over the scope's open seasons, with its season window
+    // and variety match (AGV OC2-4). A sold variety with null `costOfSold` (no harvest), a bare variety name or a sale
+    // outside the open season is in no costed row: named in `uncosted` by its variety (owner Q70 a, AGV OC2-3).
+    const costedIds = new Set<string>();
+    let cost: number | null = null;
     let costedAmount = 0;
-    let hasCostedVariety = false;
-    // Owner Q616 b / BR-179: the head's cost of sold and margin equal the sum of the varieties' `costOfSold`
-    // (the season variety table's figure); a variety with no harvest has null `costOfSold` and goes to `uncosted`.
-    for (const fruit of overview.fruits) {
-      const farmId = fruit.key.split('|')[0];
-      for (const variety of fruit.varieties) {
-        if (variety.harvestGram <= 0) continue;
-        const sold = sales.filter(
-          (row) =>
-            !costed.has(row) &&
-            row.farmId === farmId &&
-            ((row.product?.split(' \u2014 ')[0] === fruit.productName &&
-              row.product.split(' \u2014 ')[1] === variety.name) ||
-              row.product === variety.name),
-        );
-        const varietySoldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
-        if (varietySoldGram === 0) continue;
-        for (const row of sold) costed.add(row);
-        hasCostedVariety = true;
-        varietyCostTotal += Math.round((variety.cost * varietySoldGram) / variety.harvestGram);
-        costedAmount += sold.reduce((sum, row) => sum + row.amount, 0);
+    for (const season of db.seasons) {
+      if (season.status !== 'OPEN' || !farmIds.includes(season.farmId)) continue;
+      const seasonSold = seasonSales(season);
+      for (const row of seasonIncome(season).varieties) {
+        if (row.costOfSold === null || row.soldGram === 0) continue;
+        const name = VARIETIES.find((item) => item.id === row.varietyId)?.name;
+        for (const sale of seasonSold)
+          if (sale.product?.split(' \u2014 ')[1] === name) costedIds.add(sale.id);
+        cost = (cost ?? 0) + row.costOfSold;
+        costedAmount += row.revenue;
       }
     }
-    const cost = hasCostedVariety ? varietyCostTotal : null;
-    const rest = sales.filter((row) => !costed.has(row));
+    const rest = sales.filter((row) => !costedIds.has(row.id));
     const uncosted = rest.length
       ? {
-          // «Bütün bağlar» names the orchard too, as the clauses (owner Q71 a).
+          // «Bütün bağlar» names the orchard too, as the clauses (owner Q71 a); a bare name is its own variety.
           products: [
             ...new Set(
               rest.map((row) => {
-                const fruit = (row.product ?? '').split(' — ')[0] ?? '';
-                return farmIds.length > 1 ? `${farmName(row.farmId)} · ${fruit}` : fruit;
+                const [fruit = '', variety] = (row.product ?? '').split(' — ');
+                const name = variety ?? fruit;
+                return farmIds.length > 1 ? `${farmName(row.farmId)} · ${name}` : name;
               }),
             ),
           ].toSorted((a, b) => a.localeCompare(b, 'az')),

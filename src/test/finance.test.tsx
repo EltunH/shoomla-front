@@ -2331,7 +2331,9 @@ test('Gəlir shows only what the backend sends; the Ziyan line opens the journal
   expect(screen.getByText(money(22_200))).toBeVisible();
   expect(screen.getByText(money(33_300))).toBeVisible();
   expect(screen.getByText('2,5 t')).toBeVisible();
-  expect(screen.getByText(/^Canlı maya 0,1500.*₼\/kq/)).toBeVisible();
+  // Owner Q730 a: the note states the rule; the per-kg figure is not in the head.
+  expect(screen.getByText(/^Maya dəyəri = satılan sortların öz mayasının cəmi/)).toBeVisible();
+  expect(screen.queryByText(/0,1500/)).toBeNull();
   expect(
     screen.getByText(t('finance.income.channel.EXPORT'), { selector: 'span.text-body' }),
   ).toBeVisible();
@@ -2908,23 +2910,36 @@ function seedPeachHarvestAndSale() {
   });
 }
 
-test('Q616 b + Q70 a: cost of sold and margin equal the sum of varieties costOfSold; varieties without harvest stay uncosted', async () => {
+/**
+ * The head's figures from the season read itself (owner Q616 b, BR-179 `DOC2-2026-12.md:1891-1894`, AGV OC2-5): Σ of the
+ * open seasons' `varieties[].costOfSold` that are not null, and Σ of the same rows' revenue minus that cost.
+ */
+async function seasonHead(farmIds: string[]) {
+  const seasons = db.seasons.filter(
+    (season) => farmIds.includes(season.farmId) && season.status === 'OPEN',
+  );
+  const reads = await Promise.all(
+    seasons.map((season) => financeApi.seasonIncome(season.farmId, season.id)),
+  );
+  const costed = reads.flatMap((read) => read.varieties).filter((row) => row.costOfSold !== null);
+  const cost = costed.reduce((sum, row) => sum + (row.costOfSold ?? 0), 0);
+  return { cost, margin: costed.reduce((sum, row) => sum + row.revenue, 0) - cost };
+}
+
+test('Q616 b + Q70 a: cost of sold and margin equal the season read; a fruit without harvest stays uncosted', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  // One fruit (the seed): Golden 3,2 t sold uses Golden's own costOfSold (owner Q616 b / BR-179, matching the season
-  // variety table), while costPerKgByFruit keeps the orchard × fruit line. The 300 kq «Armud» sale (GS-004, 210 ₼)
-  // has no harvest fact: out of cost and margin, named apart.
+  // One fruit (the seed): Golden 3,2 t sold. The head equals the season variety table (owner Q616 b / BR-179); the
+  // per-kg line keeps the orchard × fruit figure (BR-179 «Unchanged»). The 300 kq «Armud» sale (GS-004, 210 ₼) has no
+  // harvest fact: out of cost and margin, named apart.
   const one = await financeApi.incomeSummary('f1');
   expect(one.costPerKgByFruit).toEqual([
     { farmName: null, productName: 'Alma', costPerKgE4: 2_917, quantityGram: 3_200_000 },
   ]);
-  const appleFruits = (await mockMayaOverview('f1')).fruits;
-  const golden = appleFruits
-    .find((fruit) => fruit.productName === 'Alma')!
-    .varieties.find((v) => v.name === 'Golden')!;
-  const goldenCost = Math.round((3_200_000 * golden.cost) / golden.harvestGram);
-  expect(one.cost).toBe(goldenCost);
-  expect(one.margin).toBe(96_000 + 150_000 - goldenCost);
+  const head = await seasonHead(['f1']);
+  expect(head.cost).toBeGreaterThan(0);
+  expect(one.cost).toBe(head.cost);
+  expect(one.margin).toBe(head.margin);
   expect(one.uncosted).toEqual({ products: ['Armud'], quantityGram: 300_000, amount: 21_000 });
 
   seedPeachHarvestAndSale();
@@ -2932,7 +2947,6 @@ test('Q616 b + Q70 a: cost of sold and margin equal the sum of varieties costOfS
   const fruits = (await mockMayaOverview('f1')).fruits;
   const peach = fruits.find((fruit) => fruit.productName === 'Şaftalı')!;
   const apple = fruits.find((fruit) => fruit.productName === 'Alma')!;
-  const redhaven = peach.varieties.find((v) => v.name === 'Redhaven')!;
   // The seeded Redhaven 4 t (Sİ-036) and the test's 2 t.
   expect(peach.harvestGram).toBe(6_000_000);
   expect(two.costPerKgByFruit).toEqual([
@@ -2949,16 +2963,19 @@ test('Q616 b + Q70 a: cost of sold and margin equal the sum of varieties costOfS
       quantityGram: 1_000_000,
     },
   ]);
-  const cost = goldenCost + Math.round((1_000_000 * redhaven.cost) / redhaven.harvestGram);
-  expect(two.cost).toBe(cost);
-  expect(two.margin).toBe(96_000 + 150_000 + 120_000 - cost);
+  const both = await seasonHead(['f1']);
+  expect(both.cost).toBeGreaterThan(head.cost);
+  expect(two.cost).toBe(both.cost);
+  expect(two.margin).toBe(both.margin);
   expect(two.uncosted?.products).toEqual(['Armud']);
 });
 
-test('Q616 b: a sale of a sort without harvest (Gala) has null costOfSold and goes to uncosted', async () => {
+test('Q616 b: a sale of a sort without harvest (Gala) has null costOfSold and goes to uncosted under its variety', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  // «Alma — Gala» 0,5 t: Gala has no harvest fact -> costOfSold is null, so it is uncosted under Q616 b / BR-179.
+  // «Alma — Gala» 0,5 t: Gala has no harvest fact -> costOfSold is null, so it is uncosted under Q616 b / BR-179 and
+  // named by the variety (BR-179 «named in `uncosted`», AGV OC2-3). The head no longer prints the per-fruit clause
+  // (owner Q730 a), so the fruit line's sold weight is not asserted here (AGV OC2-2).
   db.financeEvents.push({
     ...db.financeEvents.find((item) => item.docNo === 'GS-002')!,
     id: 'ev-gs-991',
@@ -2968,17 +2985,11 @@ test('Q616 b: a sale of a sort without harvest (Gala) has null costOfSold and go
     amount: 40_000,
   });
   const summary = await financeApi.incomeSummary('f1');
-  expect(summary.costPerKgByFruit).toEqual([
-    { farmName: null, productName: 'Alma', costPerKgE4: 2_917, quantityGram: 3_700_000 },
-  ]);
-  const golden = (await mockMayaOverview('f1')).fruits
-    .find((fruit) => fruit.productName === 'Alma')!
-    .varieties.find((v) => v.name === 'Golden')!;
-  const cost = Math.round((3_200_000 * golden.cost) / golden.harvestGram);
-  expect(summary.cost).toBe(cost);
-  expect(summary.margin).toBe(96_000 + 150_000 - cost);
+  const head = await seasonHead(['f1']);
+  expect(summary.cost).toBe(head.cost);
+  expect(summary.margin).toBe(head.margin);
   expect(summary.uncosted).toEqual({
-    products: ['Alma', 'Armud'],
+    products: ['Armud', 'Gala'],
     quantityGram: 800_000,
     amount: 61_000,
   });
@@ -2998,10 +3009,7 @@ test('Q70 a: a fruit sold without a harvest fact has no clause; its sale is name
   });
   const summary = await financeApi.incomeSummary('f1');
   expect(summary.costPerKgByFruit.map((row) => row.productName)).toEqual(['Alma']);
-  const golden = (await mockMayaOverview('f1')).fruits
-    .find((fruit) => fruit.productName === 'Alma')!
-    .varieties.find((v) => v.name === 'Golden')!;
-  expect(summary.cost).toBe(Math.round((3_200_000 * golden.cost) / golden.harvestGram));
+  expect(summary.cost).toBe((await seasonHead(['f1'])).cost);
   expect(summary.uncosted).toEqual({
     products: ['Armud'],
     quantityGram: 1_300_000,
@@ -3022,14 +3030,16 @@ test('Q71 a: under «Bütün bağlar» one clause per orchard × fruit', async (
     quantityGram: 3_200_000,
   });
   // f2's 5 t «Üzüm — Mədrəsə» has no harvest on f2: named apart with the pear, not costed; each
-  // with its orchard.
+  // with its orchard and by its variety (BR-179, AGV OC2-3; the bare «Armud» sale names no variety).
   expect(all.uncosted?.quantityGram).toBe(5_300_000);
   expect(all.uncosted?.products).toEqual(
-    [`${quba.farmName} · Armud`, 'Şamaxı Bağı · Üzüm'].toSorted((a, b) => a.localeCompare(b, 'az')),
+    [`${quba.farmName} · Armud`, 'Şamaxı Bağı · Mədrəsə'].toSorted((a, b) =>
+      a.localeCompare(b, 'az'),
+    ),
   );
 });
 
-test('Q54 a + Q70 a + Q71 a: the Gəlir note names each orchard × fruit and the sales without a maya (P:12705)', async () => {
+test('Q730 a + Q70 a: the Gəlir note states the cost-of-sold rule, no per-fruit ₼/kq clause; the sales without a maya named apart', async () => {
   type Clause = {
     farmName: string | null;
     productName: string;
@@ -3070,33 +3080,20 @@ test('Q54 a + Q70 a + Q71 a: the Gəlir note names each orchard × fruit and the
       { products: ['Armud'], quantityGram: 300_000, amount: 21_000 },
     ),
   );
+  // Owner Q730 a (MORNING_QUESTIONS.md:4835-4836): the rule, word for word; the per-fruit average leaves the head.
+  const RULE =
+    'Maya dəyəri = satılan sortların öz mayasının cəmi (sort cədvəli ilə eyni). Sort üzrə bölgü: Məsrəf → Maya paneli.';
   signInAs('sahib@shoomla.az');
   renderApp(`${MODULE_PATHS.finance}?tab=income`);
-  expect(
-    await screen.findByText(
-      plain(
-        t('finance.income.costNoteFruits', {
-          list: [
-            t('finance.income.costNoteFruit', {
-              fruit: 'Quba Bağı · Alma',
-              perKg: formatPerKg(4_391),
-              tons: formatTons(3_500_000),
-            }),
-            t('finance.income.costNoteFruit', {
-              fruit: 'Şamaxı Bağı · Alma',
-              perKg: formatPerKg(6_250),
-              tons: formatTons(1_000_000),
-            }),
-          ].join('; '),
-        }),
-      ),
-    ),
-  ).toBeInTheDocument();
+  expect(await screen.findByText(RULE)).toBeInTheDocument();
+  expect(screen.queryByText(new RegExp(formatPerKg(4_391)))).toBeNull();
+  expect(screen.queryByText(/Canlı maya/)).toBeNull();
   expect(
     screen.getByText(
       plain(t('finance.income.uncostedNote', { tons: formatTons(300_000), products: 'Armud' })),
     ),
   ).toBeInTheDocument();
+  // One fruit, one orchard: the same rule, nothing uncosted.
   cleanup();
   server.use(
     summary(
@@ -3105,36 +3102,15 @@ test('Q54 a + Q70 a + Q71 a: the Gəlir note names each orchard × fruit and the
     ),
   );
   renderApp(`${MODULE_PATHS.finance}?tab=income`);
-  expect(
-    await screen.findByText(
-      plain(
-        t('finance.income.costNote', { perKg: formatPerKg(4_391), tons: formatTons(3_500_000) }),
-      ),
-    ),
-  ).toBeInTheDocument();
+  expect(await screen.findByText(RULE)).toBeInTheDocument();
+  expect(screen.queryByText(new RegExp(formatPerKg(4_391)))).toBeNull();
   expect(screen.queryByText(/mayası yoxdur/)).toBeNull();
-  // «Bütün bağlar» with one clause still names its orchard (Q71 a).
+  // No harvest fact: the empty note stays (P:10197).
   cleanup();
-  server.use(
-    summary(
-      [{ farmName: 'Quba Bağı', productName: 'Alma', costPerKgE4: 4_391, quantityGram: 3_500_000 }],
-      null,
-    ),
-  );
+  server.use(summary([], null));
   renderApp(`${MODULE_PATHS.finance}?tab=income`);
-  expect(
-    await screen.findByText(
-      plain(
-        t('finance.income.costNoteFruits', {
-          list: t('finance.income.costNoteFruit', {
-            fruit: 'Quba Bağı · Alma',
-            perKg: formatPerKg(4_391),
-            tons: formatTons(3_500_000),
-          }),
-        }),
-      ),
-    ),
-  ).toBeInTheDocument();
+  expect(await screen.findByText(t('finance.income.costNoteEmpty'))).toBeInTheDocument();
+  expect(screen.queryByText(RULE)).toBeNull();
 });
 
 test('Q55 b: a variety or kvartal explain click brings Xərc-izahat into view; a fruit row click does not (owner 2026-11-08)', async () => {

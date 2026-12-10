@@ -49,31 +49,10 @@ export function SalesSummaryCard({
   const { t } = useTranslation();
   const money = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : formatMoney(value);
-  // «Canlı maya» per orchard × fruit (owner Q54 a 2026-11-08, Q71 a 2026-11-09): one keeps the prototype sentence
-  // (P:12705) with its figure and sold weight; several list each («Quba Bağı · Alma» under «Bütün bağlar»); none (no
-  // harvest fact) the empty note (P:10197).
-  const costNote = ({ costPerKgByFruit: fruits }: IncomeSummary) => {
-    const [only] = fruits;
-    if (!only) return t('finance.income.costNoteEmpty');
-    // Under «Bütün bağlar» even one clause names its orchard (Q71 a): the list form.
-    if (fruits.length === 1 && only.farmName === null) {
-      return t('finance.income.costNote', {
-        perKg: formatPerKg(only.costPerKgE4),
-        tons: formatTons(only.quantityGram),
-      });
-    }
-    return t('finance.income.costNoteFruits', {
-      list: fruits
-        .map((row) =>
-          t('finance.income.costNoteFruit', {
-            fruit: row.farmName ? `${row.farmName} · ${row.productName}` : row.productName,
-            perKg: formatPerKg(row.costPerKgE4),
-            tons: formatTons(row.quantityGram),
-          }),
-        )
-        .join('; '),
-    });
-  };
+  // The note states how «Maya dəyəri» is made (owner Q730 a, after Q616 b): the sum of the sold varieties' own maya,
+  // with no per-fruit ₼/kq clause beside it; no harvest fact keeps the empty note (P:10197).
+  const costNote = ({ costPerKgByFruit: fruits }: IncomeSummary) =>
+    t(fruits.length === 0 ? 'finance.income.costNoteEmpty' : 'finance.income.costNote');
   const denominator = summary?.denominator;
   const writeOffs = summary?.writeOffs;
   const isLoss = (summary?.margin ?? 0) < 0;

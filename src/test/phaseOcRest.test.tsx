@@ -2,11 +2,15 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import i18n from 'i18next';
 import { describe, expect, test } from 'vitest';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { agronomyOf } from '@/mocks/agronomy';
+import { USERS } from '@/mocks/fixtures';
+import { issueSession } from '@/mocks/session';
 import { TASK_TYPES, type WorkEntryRecord } from '@/mocks/fieldWork';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests } from './requests';
 import { server } from './server';
 
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -92,6 +96,49 @@ describe('Phase OC — dashboard, agronomy mock, role name (OC4..OC7)', () => {
     expect(within(card).queryByRole('button', { name: /yenidən/i })).not.toBeInTheDocument();
   });
 
+  test('OC5-2 (Q667 b): a role without finance.SEE_MONEY that opens the dashboard sends no chart read; title + «Məbləğlər gizlidir»', async () => {
+    // No system role opens the dashboard without money by default (Aqronom, Operator: «Görmür», permissions.ts:30-32),
+    // so the Sahib opens it to the Operator, whose money stays off (permissions.ts:75).
+    const sahib = USERS.find((item) => item.email === 'sahib@shoomla.az')!;
+    const call = async (method: string, path: string, body?: unknown) => {
+      const response = await fetch(`${v1}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${issueSession(sahib.id).accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      return { status: response.status, json: (await response.json()) as { data: unknown } };
+    };
+    const rows = (await call('GET', '/roles?farmId=f1')).json.data as {
+      role: string;
+      updatedAt: string;
+    }[];
+    const operator = rows.find((row) => row.role === 'OPERATOR')!;
+    const raised = await call('PUT', '/roles/OPERATOR/modules/dashboard', {
+      farmId: 'f1',
+      level: 'VIEW',
+      updatedAt: operator.updatedAt,
+    });
+    expect(raised.status).toBe(200);
+
+    const reads = recordRequests('GET', /\/dashboard\/monthly-chart$/);
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('operator@shoomla.az');
+    renderApp(MODULE_PATHS.dashboard);
+    const card = await screen.findByTestId('dashboard-chart');
+    expect(
+      within(card).getByRole('heading', {
+        name: t('dashboard.chart.title', { year: new Date().getFullYear() }),
+      }),
+    ).toBeInTheDocument();
+    expect(within(card).getByText('Məbləğlər gizlidir')).toBeInTheDocument();
+    // The other dashboard blocks have read meanwhile; the chart route was never asked.
+    await screen.findByText(t('shell.nav.dashboard'), { selector: 'h1' });
+    expect(reads).toHaveLength(0);
+  });
+
   test('OC6 (Q728 a): agronomyOf uses systemKey === SPRAYING, not task name regex', () => {
     const sprayTask = TASK_TYPES.find(
       (item) => item.farmId === 'f1' && item.systemKey === 'SPRAYING',
@@ -100,24 +147,29 @@ describe('Phase OC — dashboard, agronomy mock, role name (OC4..OC7)', () => {
 
     // Custom task whose name has "çiləmə" but systemKey is null -> must NOT trigger NO_RECOMMENDATION
     const customId = 'tt-f1-custom-spray-name';
-    TASK_TYPES.push({
+    const added = TASK_TYPES.push({
       ...sprayTask,
       id: customId,
       name: 'Fungisid çiləmə',
       systemKey: null,
     });
+    try {
+      const baseEntry = {
+        id: 'we-oc6-1',
+        farmId: 'f1',
+        taskTypeId: customId,
+      } as WorkEntryRecord;
 
-    const baseEntry = {
-      id: 'we-oc6-1',
-      farmId: 'f1',
-      taskTypeId: customId,
-    } as WorkEntryRecord;
+      expect(agronomyOf(baseEntry, [])).toBeNull();
 
-    expect(agronomyOf(baseEntry, [])).toBeNull();
-
-    // System SPRAYING task -> MUST trigger NO_RECOMMENDATION
-    const systemSpray = { ...baseEntry, id: 'we-oc6-2', taskTypeId: sprayTask.id };
-    expect(agronomyOf(systemSpray, [])?.kind).toBe('NO_RECOMMENDATION');
+      // System SPRAYING task -> MUST trigger NO_RECOMMENDATION
+      const systemSpray = { ...baseEntry, id: 'we-oc6-2', taskTypeId: sprayTask.id };
+      expect(agronomyOf(systemSpray, [])?.kind).toBe('NO_RECOMMENDATION');
+    } finally {
+      TASK_TYPES.splice(added - 1, 1);
+    }
+    // AGV OC6-1: the shared seed array leaves the test as it came.
+    expect(TASK_TYPES.some((item) => item.id === customId)).toBe(false);
   });
 
   test('OC7 (Q589 a): NewRoleDialog limits name to 60 chars and refuses system role names locally', async () => {

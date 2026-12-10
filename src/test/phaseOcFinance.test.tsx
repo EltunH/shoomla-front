@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import i18n from 'i18next';
 import { describe, expect, test } from 'vitest';
@@ -9,6 +9,7 @@ import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests } from './requests';
 import { server } from './server';
 
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -50,6 +51,18 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     expect(await within(dialog).findByText('22 gün gəlib · 18 iş günü')).toBeInTheDocument();
   });
 
+  test('OC1-1: the days line has plural forms (en «1 day attended · 1 work day»)', () => {
+    const line = (lng: string, attendance: number, work: number) =>
+      `${i18n.t('finance.salary.attended', { lng, count: attendance })} · ${i18n.t(
+        'finance.salary.workDays',
+        { lng, count: work },
+      )}`;
+    expect(line('en', 1, 1)).toBe('1 day attended · 1 work day');
+    expect(line('en', 22, 18)).toBe('22 days attended · 18 work days');
+    expect(line('az', 1, 1)).toBe('1 gün gəlib · 1 iş günü');
+    expect(line('az', 22, 18)).toBe('22 gün gəlib · 18 iş günü');
+  });
+
   test('OC2 (Q616 b): incomeSummary cost and margin equal the sum of varieties costOfSold', async () => {
     signInAs('sahib@shoomla.az');
     configureApiAuth(createSessionBridge(() => undefined));
@@ -81,6 +94,40 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     const withGala = await financeApi.incomeSummary('f1');
     expect(withGala.cost).toBe(expectedCost);
     expect(withGala.uncosted?.quantityGram).toBe(800_000);
+
+    // AGV OC2-4: a bare variety name («Golden») and a Golden sale dated in the closed 2025 season are not in the open
+    // season's variety rows, so the head leaves them out as the season read does and names them in `uncosted`.
+    const golden = db.financeEvents.find((item) => item.docNo === 'GS-002')!;
+    db.financeEvents.push(
+      {
+        ...golden,
+        id: 'ev-gs-oc2-bare',
+        docNo: 'GS-OC2B',
+        product: 'Golden',
+        quantityGram: 400_000,
+        amount: 30_000,
+      },
+      {
+        ...golden,
+        id: 'ev-gs-oc2-2025',
+        docNo: 'GS-OC2C',
+        businessDate: '2025-06-10',
+        quantityGram: 600_000,
+        amount: 45_000,
+      },
+    );
+    const reads = await Promise.all(openSeasons.map((s) => financeApi.seasonIncome('f1', s.id)));
+    const costed = reads.flatMap((s) => s.varieties).filter((v) => v.costOfSold !== null);
+    const seasonCost = costed.reduce((sum, v) => sum + (v.costOfSold ?? 0), 0);
+    const head = await financeApi.incomeSummary('f1');
+    expect(seasonCost).toBe(expectedCost);
+    expect(head.cost).toBe(seasonCost);
+    expect(head.margin).toBe(costed.reduce((sum, v) => sum + v.revenue, 0) - seasonCost);
+    expect(head.uncosted).toEqual({
+      products: ['Armud', 'Gala', 'Golden'],
+      quantityGram: 1_800_000,
+      amount: 21_000 + 40_000 + 30_000 + 45_000,
+    });
   });
 
   test('OC3 (Q617 b): 422 phiReason without preview opens PHI box with details and resends with phiReason', async () => {
@@ -165,3 +212,123 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     );
   });
 });
+
+/** Every POST `/finance/sales` answers 422 with this error (PHI refusal, owner Q617 b). */
+const refuseSales = (error: Record<string, unknown>) =>
+  http.post(`${v1}/finance/sales`, () =>
+    HttpResponse.json(
+      { error: { code: 'VALIDATION', message: 'PHI reason required', ...error }, meta: {} },
+      { status: 422 },
+    ),
+  );
+const previewMissing = http.post(`${v1}/finance/sales/preview`, () =>
+  HttpResponse.json(
+    { error: { code: 'NOT_FOUND', message: 'Not found' }, meta: { requestId: 'req-p' } },
+    { status: 404 },
+  ),
+);
+const RANGE = { field: 'phiReason', fromGram: 0, toGram: 50_000 };
+
+/** Opens «Yeni gəlir», fills a 50 kq Golden sale, presses Save and waits for the PHI reason box. */
+async function refusedDrawer() {
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.finance);
+  await screen.findByText(t('finance.income.summaryTitle'));
+  await user.click(screen.getByRole('button', { name: t('finance.tabs.income.action') }));
+  const dialog = await screen.findByRole('dialog', { name: t('finance.incomeForm.title') });
+  const drawer = within(dialog);
+  const pick = async (label: RegExp, query: string, option: RegExp) => {
+    await user.type(drawer.getByRole('combobox', { name: label }), query);
+    await user.click(await drawer.findByRole('option', { name: option }));
+  };
+  await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
+  await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '50');
+  await user.type(drawer.getByRole('textbox', { name: /^Qiymət/ }), '1.5');
+  await pick(/^Müştəri/, 'Bakı', /^Bakı Marketləri ASC$/);
+  await pick(/^Qəbul edən/, 'Elşən', /^Elşən Quliyev$/);
+  const save = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
+  expect(drawer.queryByRole('textbox', { name: t('finance.incomeForm.phiReason') })).toBeNull();
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  await drawer.findByRole('textbox', { name: t('finance.incomeForm.phiReason') });
+  return { user, dialog, drawer, pick };
+}
+
+describe('Phase OC — OC3 refusal paths (AGV OC3-2)', () => {
+  test('OC3-2 (4)+(1): field phiReason without rule R-30 and without a range opens the box with the plain text', async () => {
+    server.use(previewMissing, refuseSales({ details: { field: 'phiReason' } }));
+    const { dialog } = await refusedDrawer();
+    expect(dialog.textContent).toContain(t('finance.incomeForm.phiRefusalPlain').trim());
+    expect(dialog.textContent).not.toContain('FIFO');
+  });
+
+  test('OC3-2 (2): a preview with phi null is fetched again and the refusal opens the box with the range', async () => {
+    server.use(refuseSales({ rule: 'R-30', details: RANGE }));
+    // The mock preview finds no open PHI batch (phi null), while the backend still refuses.
+    for (const entry of db.workEntries)
+      if (entry.phi)
+        entry.phi = {
+          ...entry.phi,
+          resolved: { reason: 'Analiz təmizdir', byName: 'Test', at: '2026-10-01T00:00:00.000Z' },
+        };
+    // The sale and preview POSTs in order: after the refused save, a fresh preview read follows.
+    const posts = recordRequests('POST', /\/finance\/sales(\/preview)?$/);
+    const { dialog } = await refusedDrawer();
+    expect(dialog.textContent).toMatch(/FIFO: 0\skq.*50\skq/);
+    await waitFor(() => {
+      const save = posts.findLastIndex((url) => url.endsWith('/finance/sales'));
+      expect(save).toBeGreaterThanOrEqual(0);
+      expect(posts.slice(save + 1).some((url) => url.endsWith('/preview'))).toBe(true);
+    });
+  });
+
+  test.each([
+    [
+      'quantity',
+      async ({ user, drawer }: Refused) => {
+        await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '1');
+      },
+    ],
+    [
+      'date',
+      async ({ drawer, user }: Refused) => {
+        const input = drawer.getByLabelText(new RegExp(`^${t('finance.expenseForm.date')}`));
+        await user.click(input);
+        fireEvent.change(input, { target: { value: '2026-10-01' } });
+      },
+    ],
+    [
+      'sale type',
+      async ({ user, drawer }: Refused) => {
+        // The box belongs to a sale: there and back again, the old refusal must not come back.
+        await user.click(drawer.getByRole('button', { name: t('finance.incomeForm.kindOther') }));
+        await user.click(drawer.getByRole('button', { name: t('finance.incomeForm.kindSale') }));
+      },
+    ],
+    [
+      'product',
+      async ({ drawer, pick, user }: Refused) => {
+        await user.clear(drawer.getByRole('combobox', { name: /^Məhsul & sort/ }));
+        await pick(/^Məhsul & sort/, 'Digər', /^Digər məhsul/);
+      },
+    ],
+    [
+      'farm',
+      async ({ user, drawer }: Refused) => {
+        await user.selectOptions(drawer.getByLabelText(t('finance.expenseForm.farm')), 'f2');
+      },
+    ],
+  ])('OC3-2 (3): a %s change clears the refusal box', async (_, change) => {
+    server.use(previewMissing, refuseSales({ rule: 'R-30', details: RANGE }));
+    const refused = await refusedDrawer();
+    await change(refused);
+    await waitFor(() =>
+      expect(
+        refused.drawer.queryByRole('textbox', { name: t('finance.incomeForm.phiReason') }),
+      ).toBeNull(),
+    );
+    cleanup();
+  });
+});
+
+type Refused = Awaited<ReturnType<typeof refusedDrawer>>;

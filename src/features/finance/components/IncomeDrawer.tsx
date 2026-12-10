@@ -130,7 +130,7 @@ const MAX_NOTE = 200;
 /** The PHI warning of a harvest cut to 80 characters (P:15651); the backend sends the spray date and days (AN-383). */
 const PHI_MSG_CHARS = 80;
 
-/** The amber PHI text (P:15469): every figure and batch is the backend's. */
+/** A save refused for PHI (owner Q617 b): the FIFO range of the backend's 422 `details`, when it sends one. */
 type PhiRefusal = { fromGram: number | null; toGram: number | null };
 
 function parsePhiRefusal(details: unknown): PhiRefusal {
@@ -154,6 +154,7 @@ function phiRefusalText(refusal: PhiRefusal, isExport: boolean, t: TFunction): s
   ].join('');
 }
 
+/** The amber PHI text (P:15469): every figure and batch is the backend's. */
 function phiText(
   phi: NonNullable<IncomePreview['phi']>,
   isExport: boolean,

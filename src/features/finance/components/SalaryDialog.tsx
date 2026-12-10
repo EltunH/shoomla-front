@@ -595,10 +595,10 @@ function SalaryRowItem({
           </div>
           {/* Owner Q604 b (OC1): attendance and work days from the backend's salary row. */}
           <div className="text-[11.5px] text-subtle tnum">
-            {t('finance.salary.days', {
-              attendance: row.attendanceDays,
-              work: row.workDays,
-            })}
+            {`${t('finance.salary.attended', { count: row.attendanceDays })} · ${t(
+              'finance.salary.workDays',
+              { count: row.workDays },
+            )}`}
           </div>
         </div>
         {isControlled && (
