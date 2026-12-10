@@ -1281,7 +1281,7 @@ other listed files differ by EOL only). Never delete or overwrite the uncommitte
   with a reason. Status: complete 2026-12-10
 - AGV4 inventories OC + SA (drafts if missing, live prototype), parity gate per group (r1 worker-medium, r2 deep, max
   2), closeout; SA element by element at 1280 / 390. Status: complete 2026-12-10
-- AGV5 push, wiki ingest, main fast-forward, owner report. Status: pending
+- AGV5 push, wiki ingest, main fast-forward, owner report. Status: complete 2026-12-10 (`e1141f21`, wiki `ad253fe8`)
 
 ## Phase LIC - Super Admin licence model by bank transfer (owner 2026-12-10, Q731 / Q733 1a 2a 3a 4a)
 
@@ -1295,9 +1295,11 @@ warning 7 days; trial end = required `trialUntil` on the status dialog; «Bu ay 
 
 - LIC1 DOC3: rewrite BR-169 / BR-170 and the licence parts of BR-172 / BR-173 / BR-183 (payment record shape, paid-until,
   warning days, journal `lic` detail) before DOC3 is sent; owner questions only where the answer leaves a gap. Status:
-  pending
+  complete 2026-12-10 (`4b28ac7b` `b65e6212`; Q740, Q741 opened, defaults b / a)
 - LIC2 inventory + behaviour table (profile «Lisenziya» tab, licence dialog -> payment dialog, «Lisenziya & tarif» page,
-  alerts, overview KPI), tests red first, build, gate. Status: pending
+  alerts, overview KPI), tests red first, build, gate. Status: in_progress (inventory brief
+  `scripts/parity/lic/INVENTORY-BRIEF.md`; slices LIC2a data + profile tab, LIC2b licences page + KPIs, LIC2c alerts +
+  trial + journals; one group gate `lic2-group.md`)
 
 ## Phase UPR - money switch independent of Finance + per-user permission override (owner 2026-12-10, Q742 .. Q744)
 
@@ -1314,10 +1316,11 @@ per-user override.
 - UPR1 DOC2: BR-159 «Why» gets Q742 b (2026-12-10) and the answer to OD-x-3 (money is its own key; the one constraint is
   Finance > NONE => money on, per farm); new BR for the per-user override (stored per user per farm, same cells as the
   role incl. the money toggle and BR-159's constraint, `/me` = override when present else role, reset to role, journal
-  row, who may edit), DOC2 status line. Status: pending
+  row, who may edit), DOC2 status line. Status: complete 2026-12-10 (BR-185, `ad253fe8`)
 - UPR2 inventory + behaviour table: override entry on the user (registry user row / card, design-consistent), dialog with
   the role table prefilled from the role, «roldan fərqli» marker, reset to role, every reader of `/me` permissions
-  re-checked; tests red first, build, gate. Status: pending
+  re-checked; tests red first, build, gate. Status: in_progress (inventory `docs/inventory/drafts/upr2-user-override.md`,
+  builder brief `scripts/parity/upr/BUILD-BRIEF.md`)
 
 ## Phase SS - shared SearchSelect Tab order (2026-12-04, backlog)
 

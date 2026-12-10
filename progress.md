@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-10 night: Phase UPR2 built, LIC2 inventory written.** UPR2 (per-user permission override, Q743 a, Q744 a,
+Q745 a default, BR-185): inventory `docs/inventory/drafts/upr2-user-override.md` (23 rows, B1 .. B31, decisions D1 ..
+D14), builder `e155bc3d` (budget app 840.0 / mock 354.7) `eec8c56d` (code) `54c835dd` (inventory); tests 26 red ->
+26 green, full vitest 5410 / 5410, e2e 46 / 46 (`scripts/parity/upr/out/`). Gate round 1 (worker-medium, brief
+`scripts/parity/gates/upr/R1-BRIEF.md`) running. LIC2 inventory `docs/inventory/drafts/lic2-licence-payments.md`
+(LIC2a 27 rows, LIC2b 25, LIC2c 19); owner questions Q746 .. Q749 in `docs/questions/lic2.md` (defaults a, built
+without waiting); builder brief `scripts/parity/lic/BUILD-BRIEF.md`. NEXT: UPR2 gate r1 -> fixes -> r2 (worker-deep) ->
+closeout, push, wiki; LIC2a -> LIC2b -> LIC2c builders one after another, one group gate `lic2-group.md`; then DOC3
+backend-dev read (include the LIC2 inventory's «Backend points» 1-4).
+
 **2026-12-10 evening: Phase AGV CLOSED, pushed (`e1141f21`, pre-push vitest 366 / 5384, e2e 46 / 46), main
 fast-forwarded.** Round 2: OC pass (3 nit), SA-A 1 risk (customer-panel rows) -> closeouts `sa-a-group.closeout.md`,
 `oc-owner-answers.closeout.md` (`eb171af6` `755b780c`); inventories complete in drafts/ (`e1141f21`). Docs: LIC1 DOC3
