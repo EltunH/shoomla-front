@@ -7051,7 +7051,24 @@
         "farmUse": "Bağ istifadəsi",
         "left": "Qalan",
         "historyTitle": "Lisenziya tarixçəsi",
-        "historyEmpty": "Panel vasitəsilə dəyişiklik edilməyib."
+        "historyEmpty": "Panel vasitəsilə dəyişiklik edilməyib.",
+        "paidUntil": "Ödənilib (tarixə qədər)",
+        "lastPaid": "Son ödəniş",
+        "trialEnds": "Sınaq bitir",
+        "recordPayment": "Ödəniş qeyd et",
+        "changeLimit": "Limiti dəyiş",
+        "paymentsTitle": "Ödənişlər",
+        "paymentsEmpty": "Ödəniş qeydi yoxdur.",
+        "paidUntilShort": "ödənilib: {{date}}-dək",
+        "voidAction": "Ləğv et",
+        "voidCancel": "İmtina",
+        "voidedLine": "Ləğv edilib · {{by}} · {{at}} · səbəb: {{reason}}",
+        "voidTitle": "Ödənişi ləğv et",
+        "voidText": "{{paidOn}} · {{amount}} · ödənilib: {{paidUntil}}-dək. Qeyd silinmir, üstü xətli qalır; «ödənilib» tarixi yenidən hesablanır.",
+        "reasonMax": "Səbəb ən çox 500 simvol ola bilər.",
+        "voided": "Ödəniş ləğv edildi",
+        "voidFailed": "Ödənişi ləğv etmək mümkün olmadı",
+        "alreadyVoided": "Bu ödəniş artıq ləğv edilib."
       },
       "statusModal": {
         "title": {

@@ -51,6 +51,7 @@ import {
   LicenceDialog,
   OrgStatusDialog,
 } from './ProfileModals';
+import { LicenceTab } from './LicenceTab';
 
 type ProfileTab = 'summary' | 'farms' | 'users' | 'activity' | 'licence' | 'notes' | 'history';
 
@@ -141,7 +142,6 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   const liveSession = liveSessionQuery.data?.session ?? null;
   // The pill only on the session's own customer; elsewhere the button stays and refuses with a toast (P:953, P:963).
   const sessionHere = liveSession?.orgId === org.id;
-  const daysLeft = org.licence.daysLeft;
 
   const tabs: Array<{ id: ProfileTab; label: string }> = [
     { id: 'summary', label: t('platform.profile.tabs.summary') },
@@ -615,42 +615,8 @@ function CustomerProfile({ orgId }: { orgId: string }) {
 
       {tab === 'licence' && (
         <div className="space-y-4">
-          <Card className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4 p-4">
-            <div>
-              <div className="text-xs text-muted">{t('platform.profile.licence.plan')}</div>
-              <div className="mt-1 font-semibold text-ink">
-                {licencePlanLabel(org.licence.plan, t)}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-muted">{t('platform.profile.licence.farmUse')}</div>
-              <div className="mt-1 font-semibold text-ink tnum">
-                {org.activeFarmCount} / {org.farmLimit}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-muted">{t('platform.profile.licence.startsOn')}</div>
-              <div className="mt-1 font-semibold text-ink tnum">
-                {org.licence.startsOn ? formatDate(org.licence.startsOn) : '—'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-muted">{t('platform.profile.licence.expiresOn')}</div>
-              <div className="mt-1 font-semibold text-ink tnum">
-                {org.licence.expiresOn ? formatDate(org.licence.expiresOn) : '—'}
-              </div>
-            </div>
-            <div>
-              <div className="text-xs text-muted">{t('platform.profile.licence.left')}</div>
-              <div className="mt-1 font-semibold text-ink tnum">
-                {daysLeft === null
-                  ? '—'
-                  : daysLeft < 0
-                    ? t('platform.licences.daysAgo', { days: -daysLeft })
-                    : t('platform.licences.daysLeft', { days: daysLeft })}
-              </div>
-            </div>
-          </Card>
+          {/* «Limiti dəyiş» opens the combined dialog until LIC2a3 splits it (A-21). */}
+          <LicenceTab org={org} onChangeLimit={() => setModal('licence')} />
 
           <Card className="p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">

@@ -7051,7 +7051,24 @@
         "farmUse": "Farm use",
         "left": "Left",
         "historyTitle": "Licence history",
-        "historyEmpty": "No changes made through the panel."
+        "historyEmpty": "No changes made through the panel.",
+        "paidUntil": "Paid until",
+        "lastPaid": "Last payment",
+        "trialEnds": "Trial ends",
+        "recordPayment": "Record payment",
+        "changeLimit": "Change limit",
+        "paymentsTitle": "Payments",
+        "paymentsEmpty": "No payment records.",
+        "paidUntilShort": "paid until {{date}}",
+        "voidAction": "Void",
+        "voidCancel": "Cancel",
+        "voidedLine": "Voided · {{by}} · {{at}} · reason: {{reason}}",
+        "voidTitle": "Void payment",
+        "voidText": "{{paidOn}} · {{amount}} · paid until {{paidUntil}}. The record is not deleted, it stays struck through; the «paid until» date is recalculated.",
+        "reasonMax": "The reason can be at most 500 characters.",
+        "voided": "Payment voided",
+        "voidFailed": "Could not void the payment",
+        "alreadyVoided": "This payment is already voided."
       },
       "statusModal": {
         "title": {

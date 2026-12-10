@@ -99,3 +99,73 @@ Overall: 0 bug, 4 risk, 14 nit, 0 q.
   B from the tenant side, the 15-s kick (deferred Q732 a).
 - Real backend (5180 / 5000): not used; every live fact above is the MSW mock.
 - The `T-n` red logs in the scratch folder of the builder session (`agv3-red.txt`) were not opened.
+
+## Round 2
+
+Date: 2026-12-10
+Checked: one fresh checker on `scripts/parity/gates/agv/R2-BRIEF.md`, GROUP SA-A, 16:29 - 16:51 (wall time about 22
+min). Fix lists `scripts/parity/gates/agv/R2-FIXES-OC-SAA.md` (SA-A G-1 .. G-4, commits `06c99410`, `c27888cf`),
+`R2-FIXES-SAA-NITS.md` (G-5 .. G-18, `3520f413`, `b852f2ec`, `7ac62b57`), `R2-FIXES-SAB-NITS.md` (`7a1427f8`,
+`44a7a932`, `e4d67ba9`; `git show --stat`: profile view, `ProfileModals.tsx` entry / status / edit dialogs, profile
+locale keys and tests only; `LicenceDialog` and every SA-A view untouched). Working-tree `src` vs HEAD: line endings
+only. Live (MSW mock :5173, admin `admin@shoomla.az`, own browser per run, closed in `finally`): my
+`scripts/parity/gates/agv/sa-a-r2/r2-app.mjs` at 1280 x 900 and 390 x 844 (full run + `tail` run for the mode B pill,
+its end and the freeze dialog; fake clock for end and expiry; forced 500 on `/exports`), the builders'
+`oc-saa/fix-saa.mjs` and `sa-a-nits/fix-nits.mjs` re-run at both widths (no step error), `sa-a-r2/rows.mjs` (every
+inventory row's status and `src/...:N` refs). Outputs `scripts/parity/gates/agv/sa-a-r2/out/` (not committed).
+`npm run i18n:check` ok (5815 keys), `scripts/check-rtl.mjs` ok. No vitest run (the orchestrator ran the suite).
+
+Overall (round 2): fail - 0 bug, 1 risk, 3 nit, 0 q.
+
+| id   | severity | finding id / row                                     | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | evidence                                                                                                                                                                                                  |
+| ---- | -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R2-1 | risk     | G-3 / G-4 (SI-10) fix; SE-12 (`built`), AU-15        | The customer-side extend and end now write minutes (G-3 fix) and the history is the journal (SI-10), but their rows read the same as the platform-side ones: «+15 dəq · cəmi N dəq» and «N dəq». The prototype marks them «… · müştəri panelindən» (FMS P:7567) and «N dəq · müştəri panelindən bitirildi» (FMS P:7570). Live, pill end of a B session: history and journal «Sessiya bitdi … B · səssiz 1 dəq». SE-12 lists the end detail in its element and writes «not built (not in this part's findings)» yet ends `built`; the extend suffix is in no row. No owner answer: DOC3 BR-162 asks «the same `imp_extend` / `imp_end` journal rows as the `/v1/platform` routes (… no separate «müştəri panelindən» code needed)» (:147-149), a builder call that drops the prototype detail, and the row has no field that tells the route apart. Needs a BR (route marker on the row) or a Q-n, and SE-12's status corrected. | `out/r2-app-1280-tail.json` / `-390-tail.json` `pillEnd.history[0]`; `src/mocks/handlers/auth.ts:216-250` (same `sourceModule` / `operation` / diff as the platform routes); `platformFormat.ts:111-130`. |
+| R2-2 | nit      | AU-10, AU-12 .. AU-16, SE-13, SE-14, TE-7 (refs)     | Stale code refs after the fixes moved the row drawing to `PlatformAuditTable.tsx` and SA-B shifted `ProfileModals.tsx`: `PlatformAuditView.tsx:159`, `:161`, `:164`, `:176`, `:178`, `:186` (file has 154 lines), `PlatformSessionsView.tsx:143`, `:114` (108 lines), TE-7 `ProfileModals.tsx:484` (info text now :498).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `node scripts/parity/gates/agv/sa-a-r2/rows.mjs`; `grep -n statusModal.info ProfileModals.tsx` = 498.                                                                                                     |
+| R2-3 | nit      | LI-5 (not a fix; seen on the re-run)                 | «Bağ istifadəsi 6 / 11 · 54,6% dolu» (`formatUpTo(farmUseBp / 100, 1)`, PlatformLicencesView.tsx:60); the prototype writes a whole percent, `F(farmsT / limT * 100)` with `fmt(n, dec = 0)` (P:996, P:604-605) = «55% dolu». Round 1 saw 6 / 12 = 50%, where both agree. The farm limit stays in Phase LIC (Q733 4a), so this KPI is not covered by the LIC deferral.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `out/r2-app-1280.json` / `-390.json` `lic.text`; P:996, P:604-605.                                                                                                                                        |
+| R2-4 | nit      | G-8, G-9, G-14, G-16, G-17 (kept open with a reason) | Still differ, each with the builder's reason in `R2-FIXES-SAA-NITS.md` «Nits left»: pills are the shared `Badge` (rounded-full, 20 px) vs P:732 5 px radius 10.5 px; crop headers in the shared `Th` capitals «SAHƏ, HA» vs P:146 «Sahə, ha»; live card box 324 x 224 at 390 (the app's own «Sessiyanı bitir» inside) vs the prototype section 201 high; no alerts / more than 8 alerts / empty history reached by tests only, not live (DoD point 5 asks for a seed); the mock journal file writes the action code and ISO time (`"2026-12-08T13:09:02.907Z","…","imp_expire"`) where BR-165 asks the label and `DD.MM.YYYY HH:mm` (mock only).                                                                                                                                                                                                                                                                                | `out/r2-app-*.json` `audit.pills`, `overview.heads`, `sess.live`, `audit.sessionsExport`.                                                                                                                 |
+
+### Holds (measured, round 2)
+
+- G-1: «Sessiyalar» sends `imp_start,imp_extend,imp_end,imp_expire,imp_change` (`platformFormat.ts:22`, used by the
+  journal filter `PlatformAuditView.tsx:47-52` and the history `PlatformSessionsView.tsx:27`); live it lists the
+  expiry rows («Sessiya vaxtı bitdi … 30 dəq · vaxt doldu») with start / end, 1280 and 390; its export file holds the
+  same 4 rows (`Tarix,Admin,Əməliyyat,Müştəri,Rejim,Detal,Səbəb`). `imp_change` not reachable live (the mock never
+  writes it); test `agvR1SaA` «G-1» exists (not run by me).
+- G-2: fake clock +30:10 after a start: warn «Sessiyanın vaxtı bitdi — bağlandı», banner gone, ONE row «Sessiya vaxtı
+  bitdi · Şəfa Bağları MMC · A · auditli · 30 dəq · vaxt doldu» at the expiry time, still one after two more journal
+  reads (`journalExpire1` = `journalExpire2`), also in the history and the «Sessiyalar» filter; both widths.
+- G-3: start, +2:30, card «Sessiyanı bitir» (double click on the confirm: one `/end`): history and journal the same row
+  «Sessiya bitdi … 3 dəq» (round of 2.5+), both widths; builders' 1:40 run «2 dəq» re-run green. DOC3 BR-163 / BR-184
+  now one rule `Math.max(1, Math.round(...))` citing P:773; the «not checked» sentence is gone.
+- G-4: every inventory row of the seven drafts ends built / deferred / n-a (`rows.mjs`); the deferred rows cite Z-30.1
+  a, Q723 c, Q725 a, Q732 a, Q733 (LI-8: Q733 1a-4a, `MORNING_QUESTIONS.md:4875`, Phase LIC replaces the list). SI-8
+  tables: page overflow 0 at 390 on every page. SI-9: journal «F» 3 rows, customers «X» 1 row; spaces alone search
+  nothing (7 / 4 rows, no «Təmizlə»); «ŞƏFA» = «şəfa» (2 rows); the same text again sends no request. SI-2 / G-13:
+  both search boxes 44 px at 1280 and 390. SI-14: pill 590 x 56 (1280) / 370 x 81 (390), 14 px from the bottom, amber-900,
+  radius 12, 12.5 px / 600, buttons 44 px, content bottom 776 / 644 above the pill top 830 / 749, mode B text «B —
+  səssiz»; Escape on its end confirm keeps the session; end lands on the panel with «Sessiya bitdi». SA-27: forced 500
+  on both exports gives «CSV ixracı alınmadı», button re-enabled; the cap path is test-only (not reachable live).
+- G-6: «sətir» finds the export rows once they exist («İxrac — — Platforma auditi · 8 sətir»), «Rəhimov» all rows
+  (builders' run, 8). G-7: rows read «İxrac» as the filter. G-8: imp_* pills rgb(224,242,254), B rgb(254,226,226), A
+  rgb(220,252,231), others rgb(241,245,249), 20 px. G-9: header words and units as P:146, cells bare («Alma 1 52,0 49,5
+  410 380 456 000 1,20»). G-10: bar «Shoomla dəstək · Elçin Rəhimov · A — auditli / B — səssiz · bitir HH:MM».
+  G-11: headings «Aktiv sessiya», «Tarixçə». G-12: «0 ‹ Əvvəlki Növbəti ›» (both buttons disabled, 44 px) under
+  «Qeyd tapılmadı.» (journal search none, «Sessiyalar» + none, empty «Səssiz dəyişikliklər») and under «Süzgəcə uyğun
+  müştəri yoxdur.» (chip «Dondurulub» after «Şəfa»), no overflow; an empty customers export still downloads a header-only
+  file. G-14: 390 grid 294 wide, fields two a row (x 48 / 201), 1280 one row of six. G-17: «Detal» column in the file.
+  G-5, G-15, G-18: docs only, rows read as stated.
+- Exports: double click «CSV ixrac» = one request, one file, one toast «CSV faylı endirildi», «Cəmi N qeyd.» +1.
+- SA-B shared pieces on SA-A: the freeze dialog (TE-16) is «Hesabı dondur» + «Şəfa Bağları MMC» sub, 540 (1280) / 350
+  (390), reason a 44 px input, info text; Escape with a typed reason asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?»,
+  «Formaya qayıt» keeps it; double click «Dondur» = one status request, toast «Hesab donduruldu». The entry dialog starts
+  A and B sessions as before. Overview, customers, licences, sessions, journal pages read the same as before SA-B.
+- Overview alerts: 7 rows «title — customer sub ›», 56 px (one 76 px wrap at 390); nav «Platforma auditi N» follows writes.
+
+### Not verified (round 2)
+
+- `imp_change` rows, the export cap (10 000) and no alerts / more than 8 alerts / empty history: tests only, not live.
+- The OC salary dialog and «Yeni rol» (brief edge-set list): GROUP OC, checked by the parallel OC checker, not by me.
+- The round 1 scripts were not re-run whole: `r1-app-b.mjs` «freeze» types into a textarea that SA-B G-3 made an input;
+  the same controls were re-run by `r2-app.mjs`.
+- Native `<select>` Escape inside an open list; toast duration; real backend (5180 / 5000).
+- The prototype was not re-run by me; prototype facts are read at the cited lines (P:604-605, P:996, FMS P:7567, P:7570).
