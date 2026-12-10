@@ -625,7 +625,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
 
       {tab === 'licence' && (
         <div className="space-y-4">
-          {/* «Limiti dəyiş» opens the combined dialog until LIC2a3 splits it (A-21). */}
+          {/* «Ödəniş qeyd et» opens the record dialog, «Limiti dəyiş» the farm limit dialog (A-8, A-21). */}
           <LicenceTab
             org={org}
             onRecordPayment={() => setModal('payment')}
