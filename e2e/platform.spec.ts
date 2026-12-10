@@ -40,7 +40,12 @@ test('super admin manages customers and runs a support session into the customer
   await createDialog.getByRole('button', { name: 'Yarat' }).click();
   await expect(createDialog.getByText(/Birdəfəlik dəvət linki/i)).toBeVisible();
   await createDialog.getByText('Bağla', { exact: true }).click();
-  await expect(createDialog).toBeHidden();
+  // The one-time link is shown only once: closing asks first (SA-20).
+  await page
+    .getByRole('dialog', { name: 'Yazdıqlarınız yadda saxlanmayıb. Bağlansın?' })
+    .getByRole('button', { name: 'Bəli, bağla' })
+    .click();
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   // Open customer profile and start Mode A support session.
   await page.getByRole('button', { name: /Şəfa Bağları MMC/i }).click();
