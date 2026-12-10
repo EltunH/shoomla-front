@@ -198,4 +198,30 @@ describe('Phase OC — dashboard, agronomy mock, role name (OC4..OC7)', () => {
     ).toBeInTheDocument();
     expect(called).toBe(false);
   });
+
+  test('OC gate G-2: the «Rol adı» placeholder example is a name the dialog accepts (az, en)', async () => {
+    signInAs('sahib@shoomla.az');
+    let posted = 0;
+    server.use(
+      http.post(`${v1}/custom-roles`, () => {
+        posted += 1;
+        return HttpResponse.json({ data: {} }, { status: 201 });
+      }),
+    );
+    for (const lng of ['az', 'en']) {
+      const example = i18n
+        .t('registry.roles.namePlaceholder', { lng })
+        .replace(/^(məs\.|e\.g\.)\s*/, '');
+      expect(['Mühasib', 'Accountant']).not.toContain(example);
+    }
+    const { user } = renderApp(ROUTES.registryTab('users'));
+    await user.click(await screen.findByRole('button', { name: t('registry.roles.add') }));
+    const dialog = await screen.findByRole('dialog');
+    const input = within(dialog).getByRole('textbox', { name: /rol adı/i });
+    const example = (input.getAttribute('placeholder') ?? '').replace(/^məs\.\s*/, '');
+    await user.type(input, example);
+    await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
+    expect(within(dialog).queryByText(t('registry.roles.duplicate', { name: example }))).toBeNull();
+    await waitFor(() => expect(posted).toBe(1));
+  });
 });

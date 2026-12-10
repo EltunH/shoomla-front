@@ -32,6 +32,7 @@ import {
   licencePlanLabel,
   orgStatusLabel,
   orgStatusTone,
+  platformExportError,
 } from '../lib/platformFormat';
 import type { OrgStatus } from '../schemas';
 import { CreateOrganizationDialog } from './CreateOrganizationDialog';
@@ -59,8 +60,8 @@ export function PlatformCustomersView() {
   const [creating, setCreating] = useState(false);
   const exporting = useInFlight();
 
-  const trimmedQ = search.trim().slice(0, 100);
-  const queryQ = trimmedQ.length >= 2 ? trimmedQ : undefined;
+  // From one character, as P:897 (BR-171 amended; SI-9).
+  const queryQ = search.trim().slice(0, 100) || undefined;
   const queryStatus =
     chip === 'ACTIVE' || chip === 'TRIAL' || chip === 'SUSPENDED' ? chip : undefined;
   const queryAttention = chip === 'ATTENTION' ? true : undefined;
@@ -93,8 +94,8 @@ export function PlatformCustomersView() {
         saveText(file.fileName ?? 'shoomla-musteriler.csv', file.content);
         await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.customers.exported'));
-      } catch {
-        toast.error(t('platform.customers.exportFailed'));
+      } catch (error) {
+        toast.error(platformExportError(error, t));
       }
     });
   }
@@ -174,6 +175,7 @@ export function PlatformCustomersView() {
             }}
             label={t('platform.customers.searchPlaceholder')}
             placeholder={t('platform.customers.searchPlaceholder')}
+            inputClassName="min-h-11"
           />
           <Select
             aria-label={t('platform.customers.cropFilter')}

@@ -220,7 +220,8 @@ describe('AGV3-SA B1 — tabs (SI-B8, SI-B9, SI-B10, SA-5, SA-19, SA-4, SA-6, SA
         'Auditli giriş — müştəri auditinə yazılır · səbəb: Yığım xətası araşdırılması',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText('A · auditli')).toBeInTheDocument();
+    // The seed session's start and end rows (SI-10 seed, P:1019) both carry the mode.
+    expect(screen.getAllByText('A · auditli')).toHaveLength(2);
     expect(screen.getByText('Sessiya başladı')).toHaveClass('bg-info-soft');
   });
 

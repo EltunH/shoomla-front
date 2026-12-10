@@ -8,7 +8,7 @@ import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
 import { customRoleName, permissionOf, roleOn, seesAModule } from '../roles';
-import { addPlatformAudit, platformDb } from '../platform';
+import { addPlatformAudit, extensionDiff, platformDb, sessionMinutes } from '../platform';
 import {
   accountFromRequest,
   entrySessionFromRequest,
@@ -210,7 +210,8 @@ export const authHandlers = [
         rule: 'platform-session-cap',
       });
     }
-    live.expiresAt = new Date(Math.min(maxExp, currentExp + 15 * 60_000)).toISOString();
+    const nextExp = Math.min(maxExp, currentExp + 15 * 60_000);
+    live.expiresAt = new Date(nextExp).toISOString();
     live.extensionCount += 1;
     addPlatformAudit({
       action: 'imp_extend',
@@ -221,7 +222,8 @@ export const authHandlers = [
       operation: 'imp_extend',
       sourceEntityId: live.sessionId,
       reason: null,
-      diff: [],
+      // BR-184: the same minutes as the platform route (P:768).
+      diff: extensionDiff(live.startedAt, currentExp, nextExp),
     });
     return ok({
       sessionId: live.sessionId,
@@ -244,7 +246,7 @@ export const authHandlers = [
       operation: 'imp_end',
       sourceEntityId: live.sessionId,
       reason: null,
-      diff: [],
+      diff: [{ field: 'durationMinutes', old: null, new: sessionMinutes(live) }],
     });
     return ok({
       sessionId: live.sessionId,

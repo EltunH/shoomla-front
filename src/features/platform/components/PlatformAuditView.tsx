@@ -2,9 +2,6 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { PLATFORM_ROUTES } from '@/shared/config/routes';
-import { formatDateTime } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -16,15 +13,11 @@ import {
   PageHeader,
   SearchInput,
   Select,
-  Table,
-  TableHead,
-  Td,
-  Th,
-  Tr,
   toast,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { formatPlatformAuditDetailWithReason, sessionModeLabel } from '../lib/platformFormat';
+import { platformExportError, SESSION_ACTIONS } from '../lib/platformFormat';
+import { PlatformAuditTable } from './PlatformAuditTable';
 import { PlatformPager } from './PlatformPager';
 
 type ActionFilter =
@@ -49,11 +42,11 @@ export function PlatformAuditView() {
   const [page, setPage] = useState(1);
   const exporting = useInFlight();
 
-  const trimmedQ = search.trim().slice(0, 100);
-  const q = trimmedQ.length >= 2 ? trimmedQ : undefined;
+  // From one character, as P:1039 (BR-164 amended; SI-9).
+  const q = search.trim().slice(0, 100) || undefined;
   const action =
     filter === 'SESSIONS'
-      ? 'imp_start,imp_extend,imp_end'
+      ? SESSION_ACTIONS
       : filter === 'ALL' || filter === 'SILENT_B'
         ? undefined
         : filter;
@@ -73,8 +66,8 @@ export function PlatformAuditView() {
         saveText(file.fileName ?? 'shoomla-platform-audit.csv', file.content);
         await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.customers.exported'));
-      } catch {
-        toast.error(t('platform.customers.exportFailed'));
+      } catch (error) {
+        toast.error(platformExportError(error, t));
       }
     });
   }
@@ -107,6 +100,7 @@ export function PlatformAuditView() {
           }}
           label={t('platform.audit.searchPlaceholder')}
           placeholder={t('platform.audit.searchPlaceholder')}
+          inputClassName="min-h-11"
         />
         <Select
           aria-label={t('platform.audit.actionFilter')}
@@ -141,47 +135,7 @@ export function PlatformAuditView() {
         </Card>
       ) : (
         <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <Tr>
-                  <Th>{t('platform.audit.col.time')}</Th>
-                  <Th>{t('platform.audit.col.admin')}</Th>
-                  <Th>{t('platform.audit.col.action')}</Th>
-                  <Th>{t('platform.audit.col.customer')}</Th>
-                  <Th>{t('platform.audit.col.mode')}</Th>
-                  <Th>{t('platform.audit.col.detail')}</Th>
-                </Tr>
-              </TableHead>
-              <tbody>
-                {auditQuery.data.items.map((row) => (
-                  <Tr key={row.id}>
-                    <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
-                    <Td className="font-medium text-ink">{row.platformAdminName}</Td>
-                    <Td className="text-xs">
-                      {t(`platform.audit.actions.${row.action}`, { defaultValue: row.action })}
-                    </Td>
-                    <Td>
-                      {row.orgId && row.orgName ? (
-                        <Link
-                          to={PLATFORM_ROUTES.customer(row.orgId)}
-                          className="font-medium text-ink hover:text-brand-700"
-                        >
-                          {row.orgName}
-                        </Link>
-                      ) : (
-                        '—'
-                      )}
-                    </Td>
-                    <Td className="text-xs">{row.mode ? sessionModeLabel(row.mode, t) : '—'}</Td>
-                    <Td className="text-xs text-muted">
-                      {formatPlatformAuditDetailWithReason(row, t)}
-                    </Td>
-                  </Tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+          <PlatformAuditTable rows={auditQuery.data.items} />
 
           <PlatformPager
             page={page}

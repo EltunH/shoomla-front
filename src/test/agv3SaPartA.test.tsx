@@ -61,11 +61,11 @@ describe('AGV3-SA A — audit page (SA-1, SA-3, SA-10, SA-26)', () => {
     expect(screen.getByText('Səssiz giriş — müştəri auditinə yazılmır')).toBeInTheDocument();
     expect(screen.getAllByText('B · səssiz').length).toBeGreaterThan(0);
     expect(screen.getAllByText('A · auditli').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Cəmi 5 qeyd\./)).toBeInTheDocument();
+    expect(screen.getByText(/Cəmi 7 qeyd\./)).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Müştəri və ya səbəb ilə axtar...')).toBeInTheDocument();
     // Nav counts (P:852): customers and journal rows.
     expect(screen.getByRole('link', { name: /Müştərilər\s*4/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Platforma auditi\s*5/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Platforma auditi\s*7/ })).toBeInTheDocument();
   });
 
   test('an export row reads «Müştəri siyahısı · N sətir»', async () => {
@@ -195,7 +195,8 @@ describe('AGV3-SA A — sessions page and banner (SA-8, SA-22, SA-29, SA-39, SA-
     const confirm = await screen.findByRole('dialog', { name: 'Sessiya bitirilsin?' });
     expect(platformDb.sessions[0]!.endedAt).toBeNull();
     await ctx.user.click(within(confirm).getByRole('button', { name: /Sessiyanı bitir/i }));
-    expect(await screen.findByText('Sessiya bitdi')).toBeInTheDocument();
+    // The toast, and the history's journal rows with the same action word (SI-10).
+    expect((await screen.findAllByText('Sessiya bitdi')).length).toBeGreaterThan(1);
     expect(
       await screen.findByText(
         'Aktiv sessiya yoxdur. Sessiya müştəri profilindəki «Profilə daxil ol» düyməsi ilə başlayır.',

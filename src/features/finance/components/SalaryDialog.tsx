@@ -197,9 +197,10 @@ export function SalaryDialog({
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
-  // Owner Q717 a: a change from the start values asks first. A row changed back to its card values is clean.
+  // Owner Q717 a: a change from the start values asks first. A row changed back to its card values is clean. The month
+  // is a view switch, not a typed value: the prototype's month change drops the draft without asking (P:12053; OC G-5).
   const dirty =
-    useChanged(month, assignedById, paidById, earlyReason.trim(), lateReason.trim()) ||
+    useChanged(assignedById, paidById, earlyReason.trim(), lateReason.trim()) ||
     rows.some(
       (row) =>
         JSON.stringify(draftOf(row)) !==

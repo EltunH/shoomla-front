@@ -110,6 +110,7 @@ export type MockPlatformAuditRow = {
     | 'imp_start'
     | 'imp_extend'
     | 'imp_end'
+    | 'imp_expire'
     | 'imp_change'
     | 'org_create'
     | 'org_update'
@@ -598,7 +599,8 @@ function seedSessions(): MockPlatformSession[] {
       startedAt: s2Start,
       expiresAt: s2Exp,
       maxExpiresAt: s2Max,
-      endedAt: null,
+      // Lapsed and closed at its expiry, journalled as `imp_expire` (seed row paud-2e).
+      endedAt: s2Exp,
       extensionCount: 0,
     },
     {
@@ -635,6 +637,23 @@ function seedAudit(): MockPlatformAuditRow[] {
       reason: null,
       diff: [],
     },
+    // The two seed sessions' last rows (P:1019 history = the journal's imp_* rows): ps-hist-2 lapsed after 30 min,
+    // ps-hist-1 ended after 22 min (seedSessions).
+    {
+      id: 'paud-2e',
+      at: new Date(Date.parse(dayOffsetIso(-2)) + 30 * 60_000).toISOString(),
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      action: 'imp_expire',
+      orgId: 'org-2',
+      orgName: 'Xaçmaz Aqro',
+      mode: 'B',
+      sourceModule: 'platform',
+      operation: 'imp_expire',
+      sourceEntityId: 'ps-hist-2',
+      reason: null,
+      diff: [{ field: 'durationMinutes', old: null, new: 30 }],
+    },
     {
       id: 'paud-2',
       at: dayOffsetIso(-2),
@@ -649,6 +668,21 @@ function seedAudit(): MockPlatformAuditRow[] {
       sourceEntityId: 'ps-hist-2',
       reason: null,
       diff: [],
+    },
+    {
+      id: 'paud-3e',
+      at: new Date(Date.parse(dayOffsetIso(-4)) + 22 * 60_000).toISOString(),
+      platformAdminId: PLATFORM_ADMIN.id,
+      platformAdminName: PLATFORM_ADMIN.name,
+      action: 'imp_end',
+      orgId: 'org-1',
+      orgName: 'Şəfa Bağları MMC',
+      mode: 'A',
+      sourceModule: 'platform',
+      operation: 'imp_end',
+      sourceEntityId: 'ps-hist-1',
+      reason: null,
+      diff: [{ field: 'durationMinutes', old: null, new: 22 }],
     },
     {
       id: 'paud-3',
@@ -720,7 +754,61 @@ export function resetPlatform() {
   platformRefreshCookie.clear();
 }
 
+/**
+ * BR-184 / BR-163: a session's whole minutes, at least 1, up to its end or its expiry, whichever is first (P:773
+ * `Math.max(1, Math.round(...))`): one rule for every end and expiry row.
+ */
+export const sessionMinutes = (s: {
+  startedAt: string;
+  expiresAt: string;
+  endedAt: string | null;
+}) =>
+  Math.max(
+    1,
+    Math.round(
+      (Math.min(Date.parse(s.endedAt ?? s.expiresAt), Date.parse(s.expiresAt)) -
+        Date.parse(s.startedAt)) /
+        60_000,
+    ),
+  );
+
+/** BR-184: an extension's added minutes and the session's total (P:768). */
+export const extensionDiff = (startedAt: string, fromMs: number, toMs: number) => [
+  { field: 'extendedMinutes', old: null, new: Math.round((toMs - fromMs) / 60_000) },
+  { field: 'totalMinutes', old: null, new: Math.round((toMs - Date.parse(startedAt)) / 60_000) },
+];
+
+/**
+ * BR-163 (amended, gate SA-A G-2): a session left to lapse is closed at its expiry with an `imp_expire` journal row
+ * «N dəq · vaxt doldu» (P:545, P:772-775), once. The mock does it on its next platform read.
+ */
+export function expireLapsedSessions(now = Date.now()) {
+  for (const s of platformDb.sessions) {
+    if (s.endedAt !== null || Date.parse(s.expiresAt) > now) continue;
+    s.endedAt = s.expiresAt;
+    const row: MockPlatformAuditRow = {
+      id: `paud-${crypto.randomUUID()}`,
+      at: s.expiresAt,
+      platformAdminId: s.platformAdminId,
+      platformAdminName: s.platformAdminName,
+      action: 'imp_expire',
+      orgId: s.orgId,
+      orgName: s.orgName,
+      mode: s.mode,
+      sourceModule: 'platform',
+      operation: 'imp_expire',
+      sourceEntityId: s.sessionId,
+      reason: null,
+      diff: [{ field: 'durationMinutes', old: null, new: sessionMinutes(s) }],
+    };
+    // The journal is newest first: the row goes where its time falls.
+    const at = platformDb.audit.findIndex((item) => item.at <= row.at);
+    platformDb.audit.splice(at === -1 ? platformDb.audit.length : at, 0, row);
+  }
+}
+
 export function getLivePlatformSession(): MockPlatformSession | null {
+  expireLapsedSessions();
   const now = Date.now();
   return (
     platformDb.sessions.find((s) => s.endedAt === null && Date.parse(s.expiresAt) > now) ?? null

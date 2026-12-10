@@ -52,7 +52,6 @@ function LiveSessionBanner({
     setEntryToken(null);
     toast.warning(t('platform.session.expired'));
     void queryClient.invalidateQueries({ queryKey: platformKeys.session });
-    void queryClient.invalidateQueries({ queryKey: platformKeys.sessions() });
     void queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
   }, [nowMs, queryClient, session.expiresAt, setEntryToken, t]);
 
@@ -78,7 +77,6 @@ function LiveSessionBanner({
       try {
         await platformApi.extendSession(session.orgId, session.sessionId);
         await queryClient.invalidateQueries({ queryKey: platformKeys.session });
-        await queryClient.invalidateQueries({ queryKey: platformKeys.sessions() });
         await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.session.extended'));
       } catch (err) {

@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { PRODUCT_KEYS, productName } from '@/features/registry';
+import { isApiError } from '@/shared/api';
 import { formatDate, formatNumber } from '@/shared/lib/format';
 import type {
   LicencePlan,
@@ -16,6 +17,19 @@ import type {
  * filter offers exactly these (SA-7), never a list fitted to the mock.
  */
 export const CROP_CODES = [...PRODUCT_KEYS, 'OTHER'] as const;
+
+/** «Sessiyalar»: every `imp_*` journal code (P:1039 `startsWith('imp')`, P:1019; BR-164). */
+export const SESSION_ACTIONS = 'imp_start,imp_extend,imp_end,imp_expire,imp_change';
+
+/** A refused export: over the backend's cap (BR-165 422 `details.cap`) the cap is named, else the general failure. */
+export function platformExportError(error: unknown, t: TFunction): string {
+  const details = isApiError(error) ? error.details : null;
+  const cap =
+    typeof details === 'object' && details !== null && 'cap' in details ? details.cap : null;
+  return typeof cap === 'number'
+    ? t('platform.common.exportCapped', { cap: formatNumber(cap) })
+    : t('platform.customers.exportFailed');
+}
 
 /**
  * The backend's average ₼/kq × 10⁴ with two decimals, e.g. 21876 -> «2,19 ₼/kq» (the prototype's `avg` = `fmt(x, 2)`,
@@ -93,11 +107,14 @@ export function formatPlatformAuditDetail(row: PlatformAuditRow, t: TFunction): 
         ? ''
         : t('platform.audit.detail.extend', { added, total });
     }
-    case 'imp_end': {
+    case 'imp_end':
+    case 'imp_expire': {
       const minutes = diffNew(row, 'durationMinutes');
       return minutes === undefined
         ? ''
-        : t('platform.audit.detail.minutes', { count: Number(minutes) });
+        : t(`platform.audit.detail.${row.action === 'imp_end' ? 'minutes' : 'expired'}`, {
+            count: Number(minutes),
+          });
     }
     case 'imp_change':
       return [

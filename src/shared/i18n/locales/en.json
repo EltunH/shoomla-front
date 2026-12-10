@@ -648,7 +648,7 @@
       },
       "needsFull": "Opens at the Full level",
       "nameLabel": "Role name",
-      "namePlaceholder": "e.g. Accountant",
+      "namePlaceholder": "e.g. Storekeeper",
       "duplicate": "A role named «{{name}}» already exists.",
       "delete": "Delete role",
       "deleteAsk": "Delete the role «{{role}}»?",
@@ -6837,6 +6837,7 @@
       "close": "Close",
       "save": "Save",
       "csvExport": "CSV export",
+      "exportCapped": "The file would hold more than {{cap}} rows — narrow the filter.",
       "prev": "‹ Previous",
       "next": "Next ›",
       "range": "{{from}}–{{to}} / {{total}}"
@@ -7077,16 +7078,6 @@
       "noLive": "No active session. A session starts with «Enter profile» on the customer profile.",
       "historyTitle": "Session history",
       "empty": "No sessions yet.",
-      "col": {
-        "state": "State",
-        "duration": "Duration"
-      },
-      "state": {
-        "LIVE": "Active",
-        "ENDED": "Ended",
-        "EXPIRED": "Expired"
-      },
-      "minutes": "{{count}} min",
       "field": {
         "customer": "Customer",
         "mode": "Mode",
@@ -7122,6 +7113,7 @@
         "imp_start": "Session started",
         "imp_extend": "Session extended",
         "imp_end": "Session ended",
+        "imp_expire": "Session expired",
         "imp_change": "Silent change",
         "org_create": "Customer created",
         "org_update": "Customer updated",
@@ -7146,6 +7138,7 @@
         "impStartB": "Silent entry — not written to the customer audit",
         "extend": "+{{added}} min · {{total}} min in total",
         "minutes": "{{count}} min",
+        "expired": "{{count}} min · time ran out",
         "change": "{{field}} {{from}} → {{to}}",
         "fields": {
           "plan": "plan",

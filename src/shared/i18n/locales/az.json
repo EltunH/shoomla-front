@@ -648,7 +648,7 @@
       },
       "needsFull": "Tam səviyyəsində açılır",
       "nameLabel": "Rol adı",
-      "namePlaceholder": "məs. Mühasib",
+      "namePlaceholder": "məs. Anbardar",
       "duplicate": "«{{name}}» adlı rol artıq var.",
       "delete": "Rolu sil",
       "deleteAsk": "«{{role}}» rolu silinsin?",
@@ -6837,6 +6837,7 @@
       "close": "Bağla",
       "save": "Yadda saxla",
       "csvExport": "CSV ixrac",
+      "exportCapped": "Fayl {{cap}} sətirdən çox olardı — süzgəci daraldın.",
       "prev": "‹ Əvvəlki",
       "next": "Növbəti ›",
       "range": "{{from}}–{{to}} / {{total}}"
@@ -7077,16 +7078,6 @@
       "noLive": "Aktiv sessiya yoxdur. Sessiya müştəri profilindəki «Profilə daxil ol» düyməsi ilə başlayır.",
       "historyTitle": "Sessiya tarixçəsi",
       "empty": "Hələ sessiya olmayıb.",
-      "col": {
-        "state": "Vəziyyət",
-        "duration": "Müddət"
-      },
-      "state": {
-        "LIVE": "Aktiv",
-        "ENDED": "Bitirilib",
-        "EXPIRED": "Vaxtı bitib"
-      },
-      "minutes": "{{count}} dəq",
       "field": {
         "customer": "Müştəri",
         "mode": "Rejim",
@@ -7122,6 +7113,7 @@
         "imp_start": "Sessiya başladı",
         "imp_extend": "Sessiya uzadıldı",
         "imp_end": "Sessiya bitdi",
+        "imp_expire": "Sessiya vaxtı bitdi",
         "imp_change": "Səssiz dəyişiklik",
         "org_create": "Müştəri yaradılıb",
         "org_update": "Müştəri redaktə olunub",
@@ -7146,6 +7138,7 @@
         "impStartB": "Səssiz giriş — müştəri auditinə yazılmır",
         "extend": "+{{added}} dəq · cəmi {{total}} dəq",
         "minutes": "{{count}} dəq",
+        "expired": "{{count}} dəq · vaxt doldu",
         "change": "{{field}} {{from}} → {{to}}",
         "fields": {
           "plan": "tarif",

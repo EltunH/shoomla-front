@@ -102,13 +102,14 @@ function SupportSessionBar() {
     await navigate(PLATFORM_ROUTES.overview, { replace: true });
   }
 
+  // The prototype's floating centred pill, 14 px above the bottom (FMS P:79; SI-14).
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-amber-400 bg-amber-50 px-4 py-2 text-sm text-amber-950 shadow-lg"
+      className="fixed inset-x-0 bottom-3.5 z-50 mx-auto w-fit max-w-[calc(100%-20px)] rounded-xl bg-amber-900 py-1.5 ps-3.5 pe-1.5 text-[12.5px] font-semibold text-white shadow-[0_10px_30px_rgba(15,23,42,0.3)]"
     >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span>
           {t('auth.supportBar.text', {
             admin: session.platformAdminName,
             mode: modeLabel,
@@ -121,7 +122,7 @@ function SupportSessionBar() {
             variant="secondary"
             loading={extend.pending}
             onClick={onExtend}
-            className="min-h-11"
+            className="min-h-11 rounded-[9px] border-amber-400 bg-transparent px-3.5 text-[13px] font-bold text-white hover:brightness-100"
           >
             {t('platform.session.extend15')}
           </Button>
@@ -130,7 +131,7 @@ function SupportSessionBar() {
             end={() => authApi.endPlatformSession()}
             onEnded={onEnded}
             disabled={extend.pending}
-            className="min-h-11"
+            className="min-h-11 rounded-[9px] bg-white px-3.5 text-[13px] font-bold text-amber-900 hover:bg-amber-50"
           />
         </div>
       </div>

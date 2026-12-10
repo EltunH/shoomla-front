@@ -1,33 +1,14 @@
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { formatDateTime } from '@/shared/lib/format';
-import {
-  Badge,
-  Card,
-  EmptyState,
-  ErrorState,
-  ListSkeleton,
-  PageHeader,
-  Table,
-  TableHead,
-  Td,
-  Th,
-  Tr,
-} from '@/shared/ui';
+import { Card, EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { sessionModeLabel } from '../lib/platformFormat';
+import { SESSION_ACTIONS, sessionModeLabel } from '../lib/platformFormat';
 import { EndSessionButton, SessionCountdown } from './LiveSessionControls';
+import { PlatformAuditTable } from './PlatformAuditTable';
 
 type LiveField = 'customer' | 'mode' | 'admin' | 'started' | 'left' | 'reason';
-
-const STATE_TONE = {
-  LIVE: 'pending',
-  ENDED: 'neutral',
-  EXPIRED: 'danger',
-} as const;
 
 export function PlatformSessionsView() {
   const { t } = useTranslation();
@@ -42,9 +23,11 @@ export function PlatformSessionsView() {
     queryFn: ({ signal }) => platformApi.liveSession(signal),
   });
 
+  // The history is the journal's imp_* rows, newest 50 (P:1019-1020; SI-10, BR-163 amended): one row per event.
+  const historyParams = { action: SESSION_ACTIONS, page: 1, limit: 50 };
   const historyQuery = useQuery({
-    queryKey: platformKeys.sessions({ page: 1, limit: 50 }),
-    queryFn: ({ signal }) => platformApi.sessions({ page: 1, limit: 50 }, signal),
+    queryKey: platformKeys.audit(historyParams),
+    queryFn: ({ signal }) => platformApi.audit(historyParams, signal),
   });
 
   if (liveQuery.isPending || historyQuery.isPending) return <ListSkeleton rows={5} />;
@@ -114,47 +97,7 @@ export function PlatformSessionsView() {
             <EmptyState title={t('platform.sessions.empty')} />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <Tr>
-                  <Th>{t('platform.audit.col.time')}</Th>
-                  <Th>{t('platform.audit.col.admin')}</Th>
-                  <Th>{t('platform.audit.col.customer')}</Th>
-                  <Th>{t('platform.audit.col.mode')}</Th>
-                  <Th>{t('platform.sessions.col.state')}</Th>
-                  <Th className="text-end">{t('platform.sessions.col.duration')}</Th>
-                  <Th>{t('platform.audit.col.reason')}</Th>
-                </Tr>
-              </TableHead>
-              <tbody>
-                {historyQuery.data.items.map((row) => (
-                  <Tr key={row.sessionId}>
-                    <Td className="text-xs text-muted tnum">{formatDateTime(row.startedAt)}</Td>
-                    <Td className="font-medium text-ink">{row.platformAdminName}</Td>
-                    <Td>
-                      <Link
-                        to={PLATFORM_ROUTES.customer(row.orgId)}
-                        className="font-medium text-ink hover:text-brand-700"
-                      >
-                        {row.orgName}
-                      </Link>
-                    </Td>
-                    <Td className="text-xs">{sessionModeLabel(row.mode, t)}</Td>
-                    <Td>
-                      <Badge tone={STATE_TONE[row.state]}>
-                        {t(`platform.sessions.state.${row.state}`)}
-                      </Badge>
-                    </Td>
-                    <Td className="text-end text-xs tnum">
-                      {t('platform.sessions.minutes', { count: row.durationMinutes })}
-                    </Td>
-                    <Td className="text-xs text-muted">{row.reason ?? '—'}</Td>
-                  </Tr>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+          <PlatformAuditTable rows={historyQuery.data.items} />
         )}
       </Card>
     </div>

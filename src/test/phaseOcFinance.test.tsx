@@ -4,6 +4,7 @@ import i18n from 'i18next';
 import { describe, expect, test } from 'vitest';
 import { createSessionBridge } from '@/features/auth';
 import { financeApi } from '@/features/finance/api/financeApi';
+import { attendanceReport } from '@/mocks/attendance';
 import { db } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
@@ -61,6 +62,36 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     expect(line('en', 22, 18)).toBe('22 days attended · 18 work days');
     expect(line('az', 1, 1)).toBe('1 gün gəlib · 1 iş günü');
     expect(line('az', 22, 18)).toBe('22 gün gəlib · 18 iş günü');
+  });
+
+  test('OC gate G-1: the mock salary rows carry the month attendance and closed-work days', async () => {
+    signInAs('sahib@shoomla.az');
+    configureApiAuth(createSessionBridge(() => undefined));
+    // Seed: emp-f1-1 came on 22.10 and 25.10, emp-f1-2 on 22.10 (src/mocks/attendance.ts:107-110).
+    const october = await financeApi.salaries('f1', '2026-10');
+    const sheet = attendanceReport(['f1'], '2026-10', db.workEntries, db.attendanceDays, false);
+    const row = (id: string) => october.rows.find((item) => item.employeeId === id);
+    expect(row('emp-f1-1')?.attendanceDays).toBe(2);
+    expect(row('emp-f1-2')?.attendanceDays).toBe(1);
+    for (const id of ['emp-f1-1', 'emp-f1-2']) {
+      expect(row(id)?.workDays).toBe(sheet.staff.find((item) => item.employeeId === id)?.days);
+    }
+  });
+
+  test('OC gate G-5: a month switch alone is a view change, Escape closes without the ask (P:12053)', async () => {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+    await user.click(
+      await screen.findByRole('button', { name: t('finance.expenses.calculateSalary') }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(t('finance.salary.month')), {
+      target: { value: '2026-10' },
+    });
+    await within(dialog).findByText(/Oktyabr 2026/);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.queryByText('Yazdıqlarınız yadda saxlanmayıb. Bağlansın?')).toBeNull();
   });
 
   test('OC2 (Q616 b): incomeSummary cost and margin equal the sum of varieties costOfSold', async () => {

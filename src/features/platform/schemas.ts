@@ -335,21 +335,3 @@ export const platformUpdateStatusResponseSchema = z.object({
   statusReason: z.string().nullable(),
   statusChangedAt: z.string().nullable(),
 });
-
-export const platformSessionHistoryRowSchema = z.object({
-  sessionId: z.string(),
-  orgId: z.string(),
-  orgName: z.string(),
-  platformAdminId: z.string(),
-  platformAdminName: z.string(),
-  mode: platformSessionModeSchema,
-  reason: z.string().nullable(),
-  startedAt: z.string(),
-  expiresAt: z.string(),
-  endedAt: z.string().nullable(),
-  state: z.enum(['LIVE', 'ENDED', 'EXPIRED']),
-  durationMinutes: z.number().int(),
-  extensionCount: z.number().int(),
-});
-
-export type PlatformSessionHistoryRow = z.infer<typeof platformSessionHistoryRowSchema>;

@@ -68,7 +68,6 @@ export function EndSessionButton({
     await onEnded?.();
     toast.success(t('platform.session.ended'));
     void queryClient.invalidateQueries({ queryKey: platformKeys.session });
-    void queryClient.invalidateQueries({ queryKey: platformKeys.sessions() });
     void queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
   }
 

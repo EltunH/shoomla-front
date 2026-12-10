@@ -27,7 +27,7 @@ const perKg = (price: number | null, t: TFunction) =>
   price === null ? '—' : t('finance.income.perKg', { price: formatMoney(price) });
 
 /**
- * «Satış xülasəsi» (FINANCE_SPEC 2.1 item 1, P:1403-1423): server totals only (Q50, AN-100); the frontend subtracts
+ * «Satış xülasəsi» (FINANCE_SPEC 2.1 item 1, P:1445-1455): server totals only (Q50, AN-100); the frontend subtracts
  * nothing. The amber lines are the backend's warning and the Ziyan year line (→ tab Ziyan).
  */
 export function SalesSummaryCard({

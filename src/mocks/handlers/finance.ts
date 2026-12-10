@@ -22,6 +22,7 @@ import {
   formatOrdinalAz,
   formatPerKg,
 } from '@/shared/lib/format';
+import { attendanceReport, type AttendanceSheet } from '../attendance';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { db, isLive, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
@@ -3546,10 +3547,12 @@ function salaryRows(farmIds: string[], month: string) {
 
 /**
  * A row of `GET /v1/finance/salaries` (openapi `SalaryListItemResponseDTO`) + the pending keys (BR-69b, AN-126): the stamp's
- * state, remainder and note, the open salaries of earlier months. The attended days are not modelled (0; not shown).
+ * state, remainder and note, the open salaries of earlier months. `attendanceDays` / `workDays` are the month sheet's
+ * came days and closed-work days of the person (`attendanceReport`, the backend's figures; Q604 b, OC gate G-1).
  */
-function salaryRowDto(row: ReturnType<typeof salaryRows>[number]) {
+function salaryRowDto(row: ReturnType<typeof salaryRows>[number], sheet: AttendanceSheet['staff']) {
   const person = EMPLOYEES.find((item) => item.id === row.employeeId);
+  const days = sheet.find((item) => item.employeeId === row.employeeId);
   const { record } = row;
   return {
     employeeId: row.employeeId,
@@ -3559,8 +3562,8 @@ function salaryRowDto(row: ReturnType<typeof salaryRows>[number]) {
     salary: person?.salary ?? null,
     active: person?.active ?? true,
     leftOn: person?.leftOn ?? null,
-    attendanceDays: 0,
-    workDays: 0,
+    attendanceDays: days?.cameDays ?? 0,
+    workDays: days?.days ?? 0,
     balance: row.owed,
     booked: record
       ? {
@@ -6631,16 +6634,15 @@ export const financeHandlers = [
     const query = params(request);
     const month = query.get('month') ?? '';
     if (!MONTH_PATTERN.test(month)) return fieldError('month');
-    const rows = salaryRows(
-      scoped.map((farm) => farm.id),
-      month,
-    );
+    const farmIds = scoped.map((farm) => farm.id);
+    const rows = salaryRows(farmIds, month);
+    const sheet = attendanceReport(farmIds, month, db.workEntries, db.attendanceDays, false).staff;
     const calculated = rows.filter((row) => row.record).length;
     const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
     const start = (pageNumber - 1) * limit;
     return HttpResponse.json({
-      data: rows.slice(start, start + limit).map(salaryRowDto),
+      data: rows.slice(start, start + limit).map((row) => salaryRowDto(row, sheet)),
       meta: {
         page: pageNumber,
         limit,

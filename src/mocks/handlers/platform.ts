@@ -6,6 +6,8 @@ import {
   computeOrgAlerts,
   cropNamesOf,
   daysUntil,
+  expireLapsedSessions,
+  extensionDiff,
   getLivePlatformSession,
   orgActiveFarmCount,
   orgFigures,
@@ -13,22 +15,14 @@ import {
   PLATFORM_ADMIN,
   platformDb,
   platformRefreshCookie,
+  sessionMinutes,
   type MockPlatformOrg,
 } from '../platform';
 import { apiError, noContent, ok, paged } from '../respond';
 
 const base = `${env.apiBaseUrl}/v1/platform`;
-
-/** BR-184: an ended session's minutes, at least 1 (P:774). */
-const sessionMinutes = (s: { startedAt: string; expiresAt: string; endedAt: string | null }) =>
-  Math.max(
-    1,
-    Math.round(
-      (Math.min(Date.parse(s.endedAt ?? s.expiresAt), Date.parse(s.expiresAt)) -
-        Date.parse(s.startedAt)) /
-        60_000,
-    ),
-  );
+/** BR-165: an export file never holds more rows; over it a 422 names the cap (gate SA-A G-4, SA-27). */
+const EXPORT_CAP = 10_000;
 
 const loginSchema = z.object({ email: z.string(), password: z.string() });
 const startSessionSchema = z.object({
@@ -135,7 +129,7 @@ export const platformHandlers = [
         operation: 'imp_end',
         sourceEntityId: live.sessionId,
         reason: null,
-        diff: [],
+        diff: [{ field: 'durationMinutes', old: null, new: sessionMinutes(live) }],
       });
     }
     return noContent();
@@ -278,15 +272,7 @@ export const platformHandlers = [
       operation: 'imp_extend',
       sourceEntityId: live.sessionId,
       reason: null,
-      // BR-184: the minutes added and the session's total (P:768).
-      diff: [
-        { field: 'extendedMinutes', old: null, new: Math.round((nextExp - currentExp) / 60_000) },
-        {
-          field: 'totalMinutes',
-          old: null,
-          new: Math.round((nextExp - Date.parse(live.startedAt)) / 60_000),
-        },
-      ],
+      diff: extensionDiff(live.startedAt, currentExp, nextExp),
     });
 
     return ok({
@@ -457,12 +443,8 @@ export const platformHandlers = [
   http.get(`${base}/organizations`, ({ request }) => {
     if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const params = new URL(request.url).searchParams;
+    // BR-171 (amended): `q` from one character, as P:897.
     const rawQ = params.get('q')?.trim() ?? '';
-    if (rawQ.length === 1) {
-      return apiError(422, 'VALIDATION', 'Search query must be at least 2 characters', {
-        details: { field: 'q' },
-      });
-    }
     const crop = params.get('crop') ?? '';
     const status = params.get('status') ?? '';
     const attention = params.get('attention') === 'true';
@@ -628,6 +610,7 @@ export const platformHandlers = [
     if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const params = new URL(request.url).searchParams;
     const kind = params.get('kind') ?? 'organizations';
+    expireLapsedSessions();
     const today = new Date().toISOString().slice(0, 10);
     const bom = '\uFEFF';
     let csv = '';
@@ -711,6 +694,17 @@ export const platformHandlers = [
         );
       }
       csv = bom + lines.join('\r\n');
+    }
+    if (rowCount > EXPORT_CAP) {
+      return apiError(
+        422,
+        'VALIDATION',
+        `The file would hold more than ${String(EXPORT_CAP)} rows`,
+        {
+          rule: 'platform-export-cap',
+          details: { cap: EXPORT_CAP },
+        },
+      );
     }
 
     addPlatformAudit({
@@ -1012,12 +1006,9 @@ export const platformHandlers = [
     const orgId = params.get('orgId') ?? '';
     const mode = params.get('mode') ?? '';
     const actionParam = params.get('action') ?? '';
+    // BR-164 (amended): `q` from one character, as P:1039.
     const rawQ = params.get('q')?.trim() ?? '';
-    if (rawQ.length === 1) {
-      return apiError(422, 'VALIDATION', 'Search query must be at least 2 characters', {
-        details: { field: 'q' },
-      });
-    }
+    expireLapsedSessions();
     const actions = actionParam
       ? actionParam
           .split(',')
@@ -1038,43 +1029,6 @@ export const platformHandlers = [
           r.platformAdminName.toLowerCase().includes(needle),
       );
     }
-    return paged(rows, request);
-  }),
-
-  http.get(`${base}/sessions`, ({ request }) => {
-    if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    const params = new URL(request.url).searchParams;
-    const orgId = params.get('orgId') ?? '';
-    const now = Date.now();
-    let rows = platformDb.sessions.map((s) => {
-      const startMs = Date.parse(s.startedAt);
-      const expMs = Date.parse(s.expiresAt);
-      const endMs = s.endedAt ? Date.parse(s.endedAt) : null;
-      const state =
-        endMs !== null
-          ? ('ENDED' as const)
-          : expMs > now
-            ? ('LIVE' as const)
-            : ('EXPIRED' as const);
-      const effectiveEnd = endMs ?? Math.min(now, expMs);
-      const durationMinutes = Math.max(0, Math.floor((effectiveEnd - startMs) / 60_000));
-      return {
-        sessionId: s.sessionId,
-        orgId: s.orgId,
-        orgName: s.orgName,
-        platformAdminId: s.platformAdminId,
-        platformAdminName: s.platformAdminName,
-        mode: s.mode,
-        reason: s.reason,
-        startedAt: s.startedAt,
-        expiresAt: s.expiresAt,
-        endedAt: s.endedAt,
-        state,
-        durationMinutes,
-        extensionCount: s.extensionCount,
-      };
-    });
-    if (orgId) rows = rows.filter((r) => r.orgId === orgId);
     return paged(rows, request);
   }),
 ];

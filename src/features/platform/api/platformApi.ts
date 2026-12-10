@@ -12,7 +12,6 @@ import {
   platformOrgListMetaSchema,
   platformOrgSummarySchema,
   platformOrgUserSchema,
-  platformSessionHistoryRowSchema,
   platformSessionStateSchema,
   platformStartSessionResponseSchema,
   platformStatisticsSchema,
@@ -43,7 +42,6 @@ export const platformKeys = {
   orgUsers: (orgId: string) => ['platform', 'organization', orgId, 'users'] as const,
   orgAudit: (orgId: string) => ['platform', 'organization', orgId, 'audit'] as const,
   orgNotes: (orgId: string) => ['platform', 'organization', orgId, 'notes'] as const,
-  sessions: (query?: Record<string, unknown>) => ['platform', 'sessions', query ?? {}] as const,
   audit: (query?: Record<string, unknown>) => ['platform', 'audit', query ?? {}] as const,
 };
 
@@ -235,12 +233,6 @@ export const platformApi = {
         page: query.page,
         limit: query.limit,
       },
-      signal,
-    }),
-
-  sessions: (query: { orgId?: string; page?: number; limit?: number } = {}, signal?: AbortSignal) =>
-    platformPage('/platform/sessions', platformSessionHistoryRowSchema, {
-      query: { orgId: query.orgId, page: query.page, limit: query.limit },
       signal,
     }),
 };

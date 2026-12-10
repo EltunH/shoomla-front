@@ -33,8 +33,9 @@ describe('SA5 — Licences, Sessions and Platform Audit views', () => {
     // 2. Sessiyalar
     await user.click(screen.getByRole('link', { name: /Sessiyalar/i }));
     expect(await screen.findByText(/Aktiv sessiya yoxdur/i)).toBeInTheDocument();
-    expect(screen.getByText('Vaxtı bitib')).toBeInTheDocument();
-    expect(screen.getByText('Bitirilib')).toBeInTheDocument();
+    // History = the journal's imp_* rows (SI-10, P:1019-1020): the seed's expiry and end rows.
+    expect(screen.getByText('Sessiya vaxtı bitdi')).toBeInTheDocument();
+    expect(screen.getByText('Sessiya bitdi')).toBeInTheDocument();
 
     // 3. Platforma auditi
     await user.click(screen.getByRole('link', { name: /Platforma auditi/i }));
@@ -46,6 +47,7 @@ describe('SA5 — Licences, Sessions and Platform Audit views', () => {
     await waitFor(() => {
       expect(screen.queryByText('Zaqatala Qoz-Fındıq')).not.toBeInTheDocument();
     });
-    expect(screen.getByText('Xaçmaz Aqro')).toBeInTheDocument();
+    // The B session's start and expiry rows.
+    expect(screen.getAllByText('Xaçmaz Aqro')).toHaveLength(2);
   });
 });
