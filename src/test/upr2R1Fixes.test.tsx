@@ -3,7 +3,7 @@
 // farm and words its diff; G-3: a scope cut's «new» side is the role the user held on that farm before the change;
 // G-5: «İmtina» is disabled while the save or the reset runs; G-6: «Bütün bağlar» field work shows the rows of the
 // user's farms and does not crash on a row of a farm the user no longer reads.
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -201,5 +201,27 @@ test('G-6: «Bütün bağlar» field work with no right left on f2: f1 rows show
   expect(
     await screen.findByRole('heading', { name: t('fieldWork.attendance.staffTitle') }),
   ).toBeInTheDocument();
+  expect(screen.queryByText(/Gözlənilməz xəta/)).toBeNull();
+});
+
+test('G-7 (round 2): the staff month dialog in the same state opens without the f2 lines, no crash', async () => {
+  expect(
+    (
+      await put('u-agr', 'f2', (row) => {
+        for (const module of Object.keys(row.modules)) row.modules[module] = 'NONE';
+        row.toggles = row.toggles.map((item) => ({ ...item, on: false }));
+      })
+    ).status,
+  ).toBe(200);
+  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('aqronom@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await user.click(await screen.findByRole('button', { name: t('fieldWork.tabs.attendance') }));
+  const month = await screen.findByLabelText(t('fieldWork.attendance.month'));
+  fireEvent.change(month, { target: { value: '2026-08' } });
+  await user.click(
+    await screen.findByRole('button', { name: /Vasif Məmmədov/ }, { timeout: 5000 }),
+  );
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
   expect(screen.queryByText(/Gözlənilməz xəta/)).toBeNull();
 });

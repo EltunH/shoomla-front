@@ -222,6 +222,7 @@ export function AttendanceView({
           staff={staffOf.row}
           name={staffName(staffOf.row)}
           month={staffOf.month}
+          farmIds={farmId ? [farmId] : farmIds}
           lookupsOf={lookupsOf}
           onClose={() => setStaffOf(null)}
           onOpenEntry={(id, entryFarm) => {
@@ -431,6 +432,7 @@ function StaffMonthDialog({
   staff,
   name,
   month,
+  farmIds,
   lookupsOf,
   onClose,
   onOpenEntry,
@@ -438,11 +440,14 @@ function StaffMonthDialog({
   staff: StaffRow;
   name: string;
   month: string;
+  /** The view's orchards, the only ones with catalogues: a line of another farm is not this screen's (UPR2 G-7). */
+  farmIds: string[];
   lookupsOf: (farmId: string) => FieldWorkLookups;
   onClose: () => void;
   onOpenEntry: (entryId: string, farmId: string) => void;
 }) {
   const { t } = useTranslation();
+  const entries = staff.entries?.filter((entry) => farmIds.includes(entry.farmId));
   const [year, monthNo] = month.split('-').map(Number);
   // Calendar layout only: the cells of the month; their state comes from the report.
   const length = new Date(year ?? 0, monthNo ?? 0, 0).getDate();
@@ -523,10 +528,10 @@ function StaffMonthDialog({
           />
         </p>
       )}
-      {staff.entries?.length === 0 && (
+      {entries?.length === 0 && (
         <p className="py-2 text-compact text-muted">{t('fieldWork.attendance.staffEmpty')}</p>
       )}
-      {staff.entries?.map((entry) => (
+      {entries?.map((entry) => (
         <button
           key={entry.id}
           type="button"
