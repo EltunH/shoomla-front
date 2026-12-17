@@ -219,6 +219,11 @@ test('a typed reason joins the farm catalogue for the next loss', async () => {
 });
 
 test('the season panel shows variety marks, windows and parcel maturity; the Sahib resets a year', async () => {
+  // The «window ended» marks follow the mock's today: pin the day the expected counts were read on.
+  vi.useFakeTimers({ now: new Date('2026-12-11T12:00:00'), toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.plantings);
   await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));
