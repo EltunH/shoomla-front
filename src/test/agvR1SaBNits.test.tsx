@@ -56,14 +56,6 @@ describe('AGV R1 SA-B nits — dialogs (G-2, G-3, G-11)', () => {
     await waitFor(() => expectErrorLast(dialog));
   });
 
-  test('entry: title + sub, 540, error above the end-aligned footer', async () => {
-    const ctx = await openProfile('org-1');
-    const dialog = await openDialog(ctx, 'Profilə daxil ol');
-    expectPrototypeFrame(dialog, 'Profilə daxil ol', 'Sessiyanı başlat');
-    await ctx.user.click(within(dialog).getByRole('button', { name: 'Sessiyanı başlat' }));
-    await waitFor(() => expectErrorLast(dialog));
-  });
-
   test('edit: title + sub, 540, error above the end-aligned footer', async () => {
     const ctx = await openProfile('org-1');
     const dialog = await openDialog(ctx, 'Redaktə et');

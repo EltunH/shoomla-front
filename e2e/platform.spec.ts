@@ -50,15 +50,9 @@ test('super admin manages customers and runs a support session into the customer
   // Open customer profile and start Mode A support session.
   await page.getByRole('button', { name: /Şəfa Bağları MMC/i }).click();
   await expect(page).toHaveURL(/\/platform\/customers\/org-1$/);
+  // One click: silent session, straight into the customer panel (owner 2026-12-17) -> extend -> end back to /platform.
   await page.getByRole('button', { name: 'Profilə daxil ol' }).click();
-  const enterDialog = page.getByRole('dialog');
-  await enterDialog.getByLabel(/^Səbəb/i).fill('E2E dəstək sessiyası yoxlaması');
-  await enterDialog.getByRole('button', { name: 'Sessiyanı başlat' }).click();
-  await expect(enterDialog).toBeHidden();
-
-  // Live session banner appears -> enter customer panel -> extend -> end back to /platform.
-  await expect(page.getByText(/Aktiv sessiya: Şəfa Bağları MMC/i)).toBeVisible();
-  await page.getByRole('button', { name: 'Müştəri panelinə keç' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText(/Shoomla dəstək · Elçin Rəhimov/i)).toBeVisible();
 
   await page.getByRole('button', { name: '+15 dəq' }).click();

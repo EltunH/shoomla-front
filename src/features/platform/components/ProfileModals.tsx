@@ -2,13 +2,11 @@ import { useState, type SyntheticEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
-import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, DialogClose, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
+import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { invalidateLicenceReads, platformApi, platformKeys } from '../api/platformApi';
 import { addMonthIso, isMoney, todayIso, toQepik } from '../lib/paymentForm';
-import type { OrgStatus, PlatformOrgDetail, PlatformSessionMode } from '../schemas';
-import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
+import type { OrgStatus, PlatformOrgDetail } from '../schemas';
 
 /** The prototype's 44 px footer buttons on every width (P:502, P:1056; SI-B2). */
 function Footer({
@@ -44,7 +42,7 @@ function Footer({
 }
 
 /**
- * The prototype's modal frame (P:439-441, P:500) for the entry, status and edit dialogs: 540 px card, 16 px title
+ * The prototype's modal frame (P:439-441, P:500) for the status and edit dialogs: 540 px card, 16 px title
  * with the customer as a 12.5 px sub line, buttons at the end (gate SA-B G-2, G-11); also the payment and farm limit
  * dialogs (LIC2a A-13, A-21).
  */
@@ -66,153 +64,6 @@ function ErrorBox({ error }: { error: string | null }) {
     >
       {error}
     </div>
-  );
-}
-
-export function EnterSessionDialog({
-  org,
-  open,
-  onClose,
-}: {
-  org: PlatformOrgDetail;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const setEntryToken = usePlatformAuthStore((s) => s.setEntryToken);
-  const submit = useInFlight();
-
-  const [mode, setMode] = useState<PlatformSessionMode>('A');
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState<string | null>(null);
-
-  function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    const trimmed = reason.trim();
-    if (mode === 'A' && trimmed.length < 10) {
-      setError(t('platform.profile.enter.reasonMin'));
-      return;
-    }
-    submit.run(async () => {
-      try {
-        const res = await platformApi.startSession(org.id, {
-          mode,
-          reason: mode === 'A' ? trimmed : undefined,
-        });
-        setEntryToken(res.accessToken);
-        await queryClient.invalidateQueries({ queryKey: platformKeys.session });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
-        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
-        toast.success(
-          mode === 'A'
-            ? t('platform.profile.enter.startedA', { name: org.name })
-            : t('platform.profile.enter.startedB', { name: org.name }),
-        );
-        onClose();
-      } catch (err) {
-        if (isApiError(err) && err.rule === 'platform-session-active') {
-          setError(t('platform.profile.enter.alreadyActive'));
-        } else if (isApiError(err) && err.rule === 'platform-session-reason') {
-          setError(t('platform.profile.enter.reasonMin'));
-        } else {
-          setError(t('platform.profile.enter.failed'));
-        }
-      }
-    });
-  }
-
-  // A / B as the prototype's two described cards (P:447-450, P:1057).
-  const cards: { value: PlatformSessionMode; title: string; text: string }[] = [
-    {
-      value: 'A',
-      title: t('platform.profile.enter.modeATitle'),
-      text: t('platform.profile.enter.modeAText'),
-    },
-    {
-      value: 'B',
-      title: t('platform.profile.enter.modeBTitle'),
-      text: t('platform.profile.enter.modeBText'),
-    },
-  ];
-
-  return (
-    <Modal
-      open={open}
-      onOpenChange={(next) => !next && onClose()}
-      title={t('platform.profile.enter.title')}
-      description={org.name}
-      {...PROTO_FRAME}
-      dirty={mode !== 'A' || reason.trim() !== ''}
-      busy={submit.pending}
-      footer={
-        <Footer
-          formId="platform-enter-session-form"
-          okText={t('platform.profile.enter.submit')}
-          pending={submit.pending}
-        />
-      }
-    >
-      <form id="platform-enter-session-form" onSubmit={onSubmit} className="space-y-4" noValidate>
-        <div
-          role="radiogroup"
-          aria-label={t('platform.profile.enter.mode')}
-          className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2.5"
-        >
-          {cards.map((card) => (
-            <label
-              key={card.value}
-              className={cn(
-                'flex cursor-pointer flex-col gap-1.5 rounded-xl border-2 px-3.5 py-[13px] text-start has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600',
-                mode === card.value ? 'border-brand-600 bg-brand-50' : 'border-border bg-surface',
-              )}
-            >
-              <input
-                type="radio"
-                name="platform-entry-mode"
-                value={card.value}
-                checked={mode === card.value}
-                onChange={() => {
-                  setMode(card.value);
-                  setError(null);
-                }}
-                className="sr-only"
-              />
-              <span className="text-sm font-bold text-ink">{card.title}</span>
-              <span className="text-xs leading-normal text-ink-3">{card.text}</span>
-            </label>
-          ))}
-        </div>
-
-        {mode === 'A' && (
-          <Field
-            label={t('platform.profile.enter.reason')}
-            hint={t('platform.profile.enter.reasonHint')}
-            required
-          >
-            {(props) => (
-              <Textarea
-                {...props}
-                value={reason}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                  setError(null);
-                }}
-                placeholder={t('platform.profile.enter.reasonPlaceholder')}
-                rows={3}
-              />
-            )}
-          </Field>
-        )}
-
-        <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-muted">
-          {t('platform.profile.enter.durationNote')}
-        </p>
-
-        <ErrorBox error={error} />
-      </form>
-    </Modal>
   );
 }
 

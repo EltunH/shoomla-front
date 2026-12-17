@@ -7013,20 +7013,6 @@
         "hint": "Every super admin action on this customer, silent entries included. The customer does not see this."
       },
       "enter": {
-        "title": "Enter profile",
-        "mode": "Entry mode",
-        "modeATitle": "A · Audited entry",
-        "modeAText": "The entry and every change are written to the customer's audit as «Shoomla support». A reason is required.",
-        "modeBTitle": "B · Silent entry",
-        "modeBText": "Nothing is written to the customer's audit. The entry and changes go to the platform audit only.",
-        "durationNote": "The session lasts 30 minutes. It closes automatically when the time is up.",
-        "reason": "Reason",
-        "reasonHint": "at least 10 characters · the customer will see this reason in their audit",
-        "reasonPlaceholder": "E.g.: the customer called — a figure in the sales report does not match",
-        "reasonMin": "An audited entry needs a reason (at least 10 characters).",
-        "submit": "Start session",
-        "startedA": "Session started: {{name}} · audited",
-        "startedB": "Session started: {{name}} · silent",
         "alreadyActive": "A session is already live — end it first.",
         "failed": "Could not start session"
       },

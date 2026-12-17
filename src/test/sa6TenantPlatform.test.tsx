@@ -71,19 +71,10 @@ describe('SA6 — Tenant-side Super Admin integration (suspended login + support
     await user.click(screen.getByRole('button', { name: /Daxil ol/i }));
     await screen.findByText('Elçin Rəhimov');
 
-    // Open customer profile and start a support session
+    // Open customer profile: one click starts a silent session and opens the tenant panel (owner 2026-12-17)
     await user.click(screen.getByRole('link', { name: /Müştərilər/i }));
     await user.click(await screen.findByRole('button', { name: /Şəfa Bağları MMC/i }));
     await user.click(await screen.findByRole('button', { name: /Profilə daxil ol/i }));
-    const sessDialog = await screen.findByRole('dialog');
-    await user.type(
-      within(sessDialog).getByLabelText(/^Səbəb/i),
-      'Yığım qeydlərinin dəstək yoxlaması',
-    );
-    await user.click(within(sessDialog).getByRole('button', { name: /Sessiyanı başlat/i }));
-
-    // Enter tenant panel from the live banner
-    await user.click(await screen.findByRole('button', { name: /Müştəri panelinə keç/i }));
     await screen.findByText(/Shoomla dəstək/i);
 
     // End session from tenant support bar -> back to /platform without stale banner

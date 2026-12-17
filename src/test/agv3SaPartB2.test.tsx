@@ -7,7 +7,8 @@ import { keepsOnEveryClose } from './closeAttempts';
 import { renderApp } from './renderApp';
 import { holdRequests, recordRequests } from './requests';
 
-// AGV3-SA part B2: the profile modals of docs/inventory/drafts/sa-profile-modals.md (entry, licence, status, edit).
+// AGV3-SA part B2: the profile modals of docs/inventory/drafts/sa-profile-modals.md (licence, status, edit; the entry
+// dialog is gone, owner 2026-12-17).
 
 vi.setConfig({ testTimeout: 40_000 });
 
@@ -36,7 +37,6 @@ const okButton = (dialog: HTMLElement, name: string | RegExp) =>
 
 describe('AGV3-SA B2 — dirty / busy (SA-28)', () => {
   test.each([
-    ['Profilə daxil ol', /^Səbəb/, 'Müştəri zəng etdi'],
     // LIC2a3: «Lisenziya» opens the record payment dialog (Q746 a).
     [/^Lisenziya$/, /Məbləğ/, '250'],
     ['Dondur', /Səbəb/, 'Ödəniş yoxdur'],
@@ -90,18 +90,15 @@ describe('AGV3-SA B2 — dirty / busy (SA-28)', () => {
     release();
   });
 
-  test('nothing closes the entry dialog while its request runs', async () => {
+  // Owner 2026-12-17: the entry has no dialog; the button itself is busy while the silent start runs.
+  test('the entry button is busy and refuses a second click while its request runs', async () => {
     const release = holdRequests('post', '/v1/platform/organizations/org-2/session');
-    const ctx = await openProfile('org-2');
-    const dialog = await openDialog(ctx, 'Profilə daxil ol');
-    await ctx.user.type(
-      within(dialog).getByLabelText(/^Səbəb/),
-      'Müştəri zəng etdi, rəqəm uyğun deyil',
-    );
-    const save = okButton(dialog, 'Sessiyanı başlat');
-    fireEvent.click(save);
-    await waitFor(() => expect(save).toHaveAttribute('aria-busy', 'true'));
-    await keepsOnEveryClose(ctx.user, dialog, save);
+    await openProfile('org-2');
+    const enter = screen.getByRole('button', { name: 'Profilə daxil ol' });
+    fireEvent.click(enter);
+    await waitFor(() => expect(enter).toHaveAttribute('aria-busy', 'true'));
+    expect(enter).toBeDisabled();
+    expect(screen.queryByRole('dialog')).toBeNull();
     release();
   });
 
@@ -115,50 +112,6 @@ describe('AGV3-SA B2 — dirty / busy (SA-28)', () => {
     await waitFor(() => expect(save).toHaveAttribute('aria-busy', 'true'));
     await keepsOnEveryClose(ctx.user, dialog, save);
     release();
-  });
-});
-
-describe('AGV3-SA B2 — entry (SA-13, SI-B11, SI-B12, SI-B13, SI-B2)', () => {
-  test('A / B cards with their texts, the 30-minute note, placeholder, prototype error words', async () => {
-    const ctx = await openProfile('org-2');
-    const dialog = await openDialog(ctx, 'Profilə daxil ol');
-    const a = within(dialog).getByRole('radio', { name: /A · Auditli giriş/ });
-    const b = within(dialog).getByRole('radio', { name: /B · Səssiz giriş/ });
-    expect(a).toBeChecked();
-    expect(within(dialog).getByText(/Səbəb məcburidir\.$/)).toBeInTheDocument();
-    expect(
-      within(dialog).getByText('Sessiya 30 dəqiqədir. Vaxt bitəndə avtomatik bağlanır.'),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByPlaceholderText(
-        'Məsələn: müştəri zəng etdi — satış hesabatında rəqəm uyğun gəlmir',
-      ),
-    ).toBeInTheDocument();
-    expect(okButton(dialog, 'Sessiyanı başlat')).toHaveClass('min-h-11');
-    expect(within(dialog).getByRole('button', { name: 'Ləğv et' })).toHaveClass('min-h-11');
-
-    await ctx.user.click(okButton(dialog, 'Sessiyanı başlat'));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'Auditli girişdə səbəb məcburidir (ən azı 10 simvol).',
-    );
-    // SI-B12: picking B clears the error (P:740).
-    await ctx.user.click(b);
-    expect(b).toBeChecked();
-    expect(within(dialog).queryByRole('alert')).toBeNull();
-    expect(within(dialog).queryByLabelText(/^Səbəb/)).toBeNull();
-    await ctx.user.click(okButton(dialog, 'Sessiyanı başlat'));
-    expect(await screen.findByText('Sessiya başladı: Xaçmaz Aqro · səssiz')).toBeInTheDocument();
-  });
-
-  test('mode A toast names the customer and «auditli» (SI-B13)', async () => {
-    const ctx = await openProfile('org-2');
-    const dialog = await openDialog(ctx, 'Profilə daxil ol');
-    await ctx.user.type(
-      within(dialog).getByLabelText(/^Səbəb/),
-      'Müştəri zəng etdi, rəqəm uyğun deyil',
-    );
-    await ctx.user.click(okButton(dialog, 'Sessiyanı başlat'));
-    expect(await screen.findByText('Sessiya başladı: Xaçmaz Aqro · auditli')).toBeInTheDocument();
   });
 });
 

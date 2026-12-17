@@ -83,17 +83,9 @@ describe('SA4 — Platform Customer Profile (/platform/customers/:orgId)', () =>
     });
     expect(await screen.findByText('Sınaq')).toBeInTheDocument();
 
-    // Enter session modal (Mode A with reason >= 10)
+    // Silent entry in one click, straight into the customer's panel (owner 2026-12-17).
     await user.click(screen.getByRole('button', { name: /Profilə daxil ol/i }));
-    const sessDialog = await screen.findByRole('dialog');
-    await user.type(
-      within(sessDialog).getByLabelText(/^Səbəb/i),
-      'Yığım qeydlərinin dəstək yoxlaması',
-    );
-    await user.click(within(sessDialog).getByRole('button', { name: /Sessiyanı başlat/i }));
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    expect(await screen.findByRole('status')).toHaveTextContent(/Aktiv sessiya: Şəfa Bağları MMC/);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText(/Shoomla dəstək/i)).toHaveTextContent('B — səssiz');
   });
 });

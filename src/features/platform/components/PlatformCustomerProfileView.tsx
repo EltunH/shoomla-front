@@ -2,8 +2,10 @@ import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, CreditCard, LogIn, Pencil, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
-import { PLATFORM_ROUTES } from '@/shared/config/routes';
+import { Link, useNavigate, useParams } from 'react-router';
+import { useSessionStore } from '@/features/auth';
+import { isApiError } from '@/shared/api';
+import { MODULE_PATHS, PLATFORM_ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import {
   formatDate,
@@ -46,12 +48,12 @@ import {
 import type { PlatformAlert } from '../schemas';
 import {
   EditOrganizationDialog,
-  EnterSessionDialog,
   FarmLimitDialog,
   OrgStatusDialog,
   RecordPaymentDialog,
 } from './ProfileModals';
 import { LicenceTab } from './LicenceTab';
+import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
 
 type ProfileTab = 'summary' | 'farms' | 'users' | 'activity' | 'licence' | 'notes' | 'history';
 
@@ -83,9 +85,10 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   const queryClient = useQueryClient();
 
   const [tab, setTab] = useState<ProfileTab>('summary');
-  const [modal, setModal] = useState<'enter' | 'payment' | 'limit' | 'status' | 'edit' | null>(
-    null,
-  );
+  const navigate = useNavigate();
+  const setEntryToken = usePlatformAuthStore((s) => s.setEntryToken);
+  const startTenantSession = useSessionStore((s) => s.startSession);
+  const [modal, setModal] = useState<'payment' | 'limit' | 'status' | 'edit' | null>(null);
   const [noteText, setNoteText] = useState('');
   const [noteClientUuid, setNoteClientUuid] = useState(() => crypto.randomUUID());
   const [refreshedInvite, setRefreshedInvite] = useState<{ userId: string; link: string } | null>(
@@ -93,6 +96,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   );
   const [invitingUserId, setInvitingUserId] = useState<string | null>(null);
   const noteSubmit = useInFlight();
+  const enterSubmit = useInFlight();
   const inviteSubmit = useInFlight();
 
   const orgQuery = useQuery({
@@ -160,7 +164,27 @@ function CustomerProfile({ orgId }: { orgId: string }) {
       toast.error(t('platform.profile.actions.sessionElsewhere'));
       return;
     }
-    setModal('enter');
+    // Owner 2026-12-17: silent entry only (mode B), no dialog, no reason; straight into the customer's panel. The
+    // customer's own journal gets nothing; the platform audit records the session and every change.
+    enterSubmit.run(async () => {
+      try {
+        const res = await platformApi.startSession(org.id, { mode: 'B' });
+        setEntryToken(res.accessToken);
+        await queryClient.invalidateQueries({ queryKey: platformKeys.session });
+        await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
+        await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
+        startTenantSession(res.accessToken, { platformEntry: true });
+        void navigate(MODULE_PATHS.dashboard);
+      } catch (err) {
+        toast.error(
+          t(
+            isApiError(err) && err.rule === 'platform-session-active'
+              ? 'platform.profile.enter.alreadyActive'
+              : 'platform.profile.enter.failed',
+          ),
+        );
+      }
+    });
   }
 
   function onAddNote(event: SyntheticEvent<HTMLFormElement>) {
@@ -263,7 +287,12 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                 {t('platform.profile.actions.sessionActive')}
               </span>
             ) : (
-              <Button size="sm" className="min-h-11" onClick={onEnter}>
+              <Button
+                size="sm"
+                className="min-h-11"
+                loading={enterSubmit.pending}
+                onClick={onEnter}
+              >
                 <LogIn aria-hidden className="size-3.5" />
                 {t('platform.profile.actions.enter')}
               </Button>
@@ -754,7 +783,6 @@ function CustomerProfile({ orgId }: { orgId: string }) {
         </Card>
       )}
 
-      {modal === 'enter' && <EnterSessionDialog org={org} open onClose={() => setModal(null)} />}
       {modal === 'payment' && <RecordPaymentDialog org={org} open onClose={() => setModal(null)} />}
       {modal === 'limit' && <FarmLimitDialog org={org} open onClose={() => setModal(null)} />}
       {modal === 'status' && <OrgStatusDialog org={org} open onClose={() => setModal(null)} />}

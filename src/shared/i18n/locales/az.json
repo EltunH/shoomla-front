@@ -7013,20 +7013,6 @@
         "hint": "Bu müştəri ilə bağlı bütün super admin əməliyyatları, səssiz girişlər daxil. Müştəri bunu görmür."
       },
       "enter": {
-        "title": "Profilə daxil ol",
-        "mode": "Giriş rejimi",
-        "modeATitle": "A · Auditli giriş",
-        "modeAText": "Giriş və hər dəyişiklik müştərinin auditinə «Shoomla dəstək» adı ilə yazılır. Səbəb məcburidir.",
-        "modeBTitle": "B · Səssiz giriş",
-        "modeBText": "Müştərinin auditinə heç nə yazılmır. Giriş və dəyişikliklər yalnız platforma auditinə düşür.",
-        "durationNote": "Sessiya 30 dəqiqədir. Vaxt bitəndə avtomatik bağlanır.",
-        "reason": "Səbəb",
-        "reasonHint": "ən azı 10 simvol · müştəri bu səbəbi öz auditində görəcək",
-        "reasonPlaceholder": "Məsələn: müştəri zəng etdi — satış hesabatında rəqəm uyğun gəlmir",
-        "reasonMin": "Auditli girişdə səbəb məcburidir (ən azı 10 simvol).",
-        "submit": "Sessiyanı başlat",
-        "startedA": "Sessiya başladı: {{name}} · auditli",
-        "startedB": "Sessiya başladı: {{name}} · səssiz",
         "alreadyActive": "Artıq aktiv sessiya var — əvvəl onu bitirin.",
         "failed": "Sessiyanı başlatmaq mümkün olmadı"
       },
