@@ -1971,6 +1971,9 @@ sign-in writes nothing (ADR-0016 P5 b). Requested (owner Q726 a, 2026-12-07): al
 
 ### BR-167 Super Admin: audited (A) entry and its reason in the customer's journal
 
+Withdrawn 2026-12-17 (owner): «Profilə daxil ol» is silent only (mode B, no dialog, no reason); the app never starts
+mode A. Kept for the record.
+
 A mode-A start writes only the platform journal (`platform-session.service.ts:72-74`); the customer sees the changes but
 not the entry or its reason, while the modal promises «müştəri bu səbəbi öz auditində görəcək» (P:454; FMS P:8390). On
 an A start write one `audit_entries` row in the organisation, operation `platform_session_started`, actor PLATFORM with

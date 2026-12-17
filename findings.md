@@ -214,3 +214,18 @@ total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total ha
   of both rounds) is the evidence; the task_plan step «drafts move first» is dropped for Phase BG.
 - Guard change `6790c46`: a report with «Overall:» lines is judged by the last one; a closeout then needs a row for
   every bug / risk id of every round (as the old rule already did for a «Result: fail» report).
+
+## 2026-12-17 Owner: «Profilə daxil ol» is silent entry only
+
+- Owner (chat, 2026-12-17, screenshots of the A / B dialog): the two-mode dialog was the wrong approach. One click on
+  «Profilə daxil ol» starts a silent session (mode B) with no reason and opens the customer's panel at once. The
+  customer's own journal gets nothing; the platform audit («Platforma auditi», «Sessiyalar») records the session and
+  every change.
+- This deviates from the prototype on purpose (P:446-458, P:749-761 A / B modal). The backend already supports B as
+  described (`openapi.gen.ts` `StartPlatformSessionRequestDTO`: reason optional for B), so no new request; BR-167 (A
+  entry row in the customer journal) is withdrawn in DOC3 and `BACKEND_REQUESTS.md`.
+- Built: `EnterSessionDialog` and its 14 i18n keys removed; the button is busy while the start runs (409 / failure as a
+  toast). Tests: `src/test/silentEntryOnly.test.tsx` (seen red first), old dialog tests updated or removed, e2e
+  `platform.spec.ts`. No parity gate: an owner-ordered removal, covered by the red/green test and the e2e run.
+- Not changed: the inventory drafts `docs/inventory/drafts/sa-profile-modals.md` / `sa-tenant.md` still describe the A /
+  B modal (drafts, historic).
