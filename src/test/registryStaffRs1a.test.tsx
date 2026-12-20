@@ -78,7 +78,9 @@ describe('RS1a list', () => {
   test('S-1, S-3: the sub-nav group «İşçilər» sits between «Tərəflər» and «Kataloq»', async () => {
     await openStaff();
     const nav = screen.getByRole('navigation');
-    const heads = [...nav.querySelectorAll('p')].map((item) => item.textContent);
+    const heads = [...nav.querySelectorAll('p:not([data-nav-group])')].map(
+      (item) => item.textContent,
+    );
     // «Sistem» after «Kataloq» for the Sahib since RS3a (P:8613, owner Q322 a).
     expect(heads).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Sistem']);
     expect(within(nav).getByRole('link', { name: 'İşçilər' }).getAttribute('href')).toBe(staffPath);

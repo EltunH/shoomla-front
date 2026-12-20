@@ -76,12 +76,9 @@ describe('RS3a nav and access (I-1 .. I-3, Q322 a)', () => {
   test('the Sahib: the sub-nav head «Sistem» and its item after «Kataloq»; the phone select ends with it', async () => {
     await openUsers();
     const nav = screen.getByRole('navigation');
-    expect([...nav.querySelectorAll('p')].map((item) => item.textContent)).toEqual([
-      'Tərəflər',
-      'İşçilər',
-      'Kataloq',
-      'Sistem',
-    ]);
+    expect(
+      [...nav.querySelectorAll('p:not([data-nav-group])')].map((item) => item.textContent),
+    ).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Sistem']);
     expect(
       within(nav).getByRole('link', { name: 'Sistem girişi & Rollar' }).getAttribute('href'),
     ).toBe(usersPath);
