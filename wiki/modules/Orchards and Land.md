@@ -756,3 +756,11 @@ screen list above); head, link and empty text unchanged. Prototype P:840-900, ma
   prototype source's tinted pill (P:10313, P:10318, P:894); re-measure the prototype badge.
 - Not verified: a tile on the real backend (`/v1/lakes` [] on the demo farm); the Plan pill live (test only, no PLANNED
   lake in the seed).
+
+## Clickable rows (Phase CR, 2026-12-20)
+
+Owner bug 2026-12-20: at 1280 a click on a kvartal ledger row outside its name opened nothing. The prototype row has
+`onClick` and `cursor:pointer` (P:796, P:10876-10877). Now the name link stretches over the row (`after:absolute
+after:inset-0`, `ParcelTable.tsx:100`, row `relative cursor-pointer`), the one interactive element of the row; no name
+underline on hover (P:799, gate G-6). Same under «Bütün bağlar». Commits `f424688d`, `38dd7e81`; e2e
+`e2e/land.spec.ts` «a click anywhere on a ledger row» clicks number cells with `page.mouse.click`. repo `docs/inventory/clickable-rows.md`, gate `docs/inventory/gates/clickable-rows.md` (r1 fail 2 risk / 5 nit, r2 pass).

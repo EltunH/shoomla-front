@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-20): Phase CR (clickable rows) CLOSED.** Owner bug: the [[Orchards and Land]] ledger row opened only
+from its name; now the whole row opens the kvartal (`f424688d`, `38dd7e81`). Audit of every clickable prototype list
+found two more gaps, fixed in `1405f143`: [[Registry]] catalogue phone card, [[Finance]] Kassa receivable row. Gate
+`docs/inventory/gates/clickable-rows.md` r1 fail (2 risk, doc rows), r2 pass; inventory `docs/inventory/clickable-rows.md`
+complete. Open owner question Q750 (default a). NEXT: owner answers Q750; DOC2 / DOC3 follow-ups as below.
+
 **Latest (2026-12-11): Phase LIC2 CLOSED (`5fa4019b` .. `5a4b5107`; pre-push vitest 5532 / 5532, e2e 46 / 46,
 `scripts/parity/lic/out/lic2-push.txt`).** [[Super Admin]] licence by bank transfer: payment records with void, paid-until,
 farm limit stepper, «Lisenziya» page (five KPIs, rows by paid-until), İcmal «Bu ay daxil olan», payment / trial alerts

@@ -660,3 +660,10 @@ rule. Group gate `docs/inventory/gates/oa-group.md` round 1 **pass**.
   user and the farm. Real backend: BR-185 (DOC2), the dialog shows the error state until it ships.
 - Sources: inventory `docs/inventory/drafts/upr2-user-override.md` (D1 .. D14), gate
   `docs/inventory/gates/upr2-user-override.md` + closeout.
+
+## Clickable rows (Phase CR, 2026-12-20)
+
+The catalogue phone card (staff, workers, products, varieties, materials, units, categories) opens its detail from any
+point, as the prototype card `rc.open` (P:2833); before only the head button did. `CatalogList.tsx:288` card `onClick`,
+pointer only when the tab has a detail (losses: none, owner Q750 default a); the switch, its confirm portal,
+«Redaktə» and the staff kassa aside stop the click. Commit `1405f143`; test `src/test/clickableRowsCr.test.tsx`. repo `docs/inventory/clickable-rows.md`, gate `docs/inventory/gates/clickable-rows.md` (r1 fail 2 risk / 5 nit, r2 pass).

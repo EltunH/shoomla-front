@@ -865,3 +865,10 @@ oa2-kassa-dashboard.md` (OA2-1 .. OA2-10), `oa5-noparty-last-date.md` (OA5-1 .. 
   OA5-6, test O5-6; not reachable with the seed).
 - Money visibility of every Finance reader now follows the Q611 rule (`seesMoneyWith`, see [[Registry]] «Changes
   2026-12-06»): Finance «Baxır» / «Tam» always sees money. FF-X-5 / OD-X-1 superseded by it (`107d1e83`).
+
+## Clickable rows (Phase CR, 2026-12-20)
+
+Kassa «Alacaq — kənar tərəflər»: the whole row opens the party detail (`b.openAr`, P:2120, title «Sətrə klik — tərəfin
+açıq borcunun tərkibi»); «Ödəniş al» and its dialog open the payment only (`openPayAr` stops, P:9224).
+`ReceivablesSection.tsx:138`, key `finance.balances.rowTitle`. Commit `1405f143`; test
+`src/test/clickableRowsCr.test.tsx`. Maya fruit / variety rows were already whole-row buttons (P:1606-1607). repo `docs/inventory/clickable-rows.md`, gate `docs/inventory/gates/clickable-rows.md` (r1 fail 2 risk / 5 nit, r2 pass).

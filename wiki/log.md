@@ -2233,3 +2233,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Owner 2026-12-11: Q740 b (İcmal money card, already built), Q741 b (payment records only in the platform journal): `ad50d6e2` removes the customer `/audit` and profile «Aktivlik» payment rows, DOC3 BR-170 revised `f5f7759c`.
 - Verify: pre-push vitest 5557 / 5557 (379 files), e2e 46 / 46; main at `f5f7759c`.
 - Next: owner sends DOC2 + DOC3 (no open questions left); frontend reads `trialDaysLeft` once the backend adds it (AN-389).
+
+## [2026-12-20] build | Phase CR clickable rows (owner bug)
+- Bug: «Bağlar & Torpaq» ledger row opened only from its name. Fix `f424688d` (stretched name link), G-6 `38dd7e81`.
+- Audit of every prototype list with a row / card `onClick` (4 agents, live `page.mouse.click` on a non-name point): land 13 ok, fin 12 ok / 1 gap, ops 11 ok, reg 12 ok / 1 gap. Gaps fixed `1405f143`: catalogue phone card (P:2833), Kassa receivable row (P:2120).
+- Gate `docs/inventory/gates/clickable-rows.md`: r1 fail (0 bug, 2 risk = missing inventory rows, 5 nit), r2 pass. New owner question Q750 (losses card cursor, default a, built a).
+- Lesson: «row is clickable» is not «row has a link»; stretched links need real hit testing (e2e), jsdom cannot see them.
