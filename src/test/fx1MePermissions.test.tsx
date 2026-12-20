@@ -13,6 +13,7 @@ import {
   roleLabelOf,
   type Access,
 } from '@/features/auth';
+import { NAV_GROUPS } from '@/app/layout/navItems';
 import { authApi } from '@/features/auth/api/authApi';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { fieldWorkPermissions } from '@/features/field-work/permissions';
@@ -35,6 +36,9 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS, MODULES, type ModuleId } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+
+// The sidebar lists the modules in its groups (LT1, owner 2026-12-20), not in `MODULES` order.
+const NAV_ORDER: readonly ModuleId[] = NAV_GROUPS.flatMap((group) => group.modules);
 
 vi.setConfig({ testTimeout: 30_000 });
 const t = i18n.t.bind(i18n);
@@ -175,7 +179,11 @@ describe.each(Object.keys(EXPECTED))('FX1 %s, backend shape, default row', (role
         within(nav)
           .getAllByRole('link')
           .map((link) => link.getAttribute('aria-label') ?? link.textContent.trim()),
-      ).toEqual(expected.nav.map((module) => t(`shell.nav.${module}`))),
+      ).toEqual(
+        expected.nav
+          .toSorted((a, b) => NAV_ORDER.indexOf(a) - NAV_ORDER.indexOf(b))
+          .map((module) => t(`shell.nav.${module}`)),
+      ),
     );
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(MODULE_PATHS[expected.landing]),

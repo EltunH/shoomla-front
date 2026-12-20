@@ -152,6 +152,7 @@
       "audit": "Audit jurnalı"
     },
     "mainNav": "Əsas menyu",
+    "navGroups": { "farm": "Təsərrüfat", "money": "Pul və anbar", "system": "Sistem" },
     "moduleDenied": "Bu modul rolunuza açıq deyil.",
     "openMenu": "Menyunu aç",
     "closeMenu": "Menyunu bağla",

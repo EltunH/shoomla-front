@@ -5,6 +5,7 @@
 // `finance.canReadSalaries` (BW8j7, the backend's SALARIES READ).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { NAV_GROUPS } from '@/app/layout/navItems';
 import { accessOf, canSee, currentUserSchema, landingModule, type Access } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { fieldWorkPermissions } from '@/features/field-work/permissions';
@@ -23,6 +24,9 @@ import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, MODULES, type ModuleId } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+
+// The sidebar lists the modules in its groups (LT1, owner 2026-12-20), not in `MODULES` order.
+const NAV_ORDER: readonly ModuleId[] = NAV_GROUPS.flatMap((group) => group.modules);
 
 vi.setConfig({ testTimeout: 30_000 });
 const t = i18n.t.bind(i18n);
@@ -262,7 +266,11 @@ describe.each(Object.keys(BEFORE))('%s on Quba with the seeded matrix', (role) =
         within(nav)
           .getAllByRole('link')
           .map((link) => link.getAttribute('aria-label') ?? link.textContent.trim()),
-      ).toEqual(before.nav.map((module) => t(`shell.nav.${module}`))),
+      ).toEqual(
+        before.nav
+          .toSorted((a, b) => NAV_ORDER.indexOf(a) - NAV_ORDER.indexOf(b))
+          .map((module) => t(`shell.nav.${module}`)),
+      ),
     );
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS[before.landing]));
   });

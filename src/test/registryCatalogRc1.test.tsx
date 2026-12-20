@@ -59,7 +59,8 @@ describe('step 1: nav and route', () => {
     // Active item of the open tab (P:8614).
     expect(link).toHaveAttribute('aria-current', 'page');
     // Part 2 heads are listed as they are built (Q198 a): «Sistem» since RS3a, «Tənzimləmələr» since RS4a.
-    expect(within(nav).getByText('Sistem')).toBeInTheDocument();
+    // Two «Sistem» heads since LT1: the sidebar group (owner 2026-12-20) and this sub-nav's own (P:8613).
+    expect(within(nav).getAllByText('Sistem')).toHaveLength(2);
     expect(within(nav).getByRole('link', { name: 'Tənzimləmələr' })).toBeInTheDocument();
   });
 

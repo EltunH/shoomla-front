@@ -5056,3 +5056,17 @@ Mənbə: Phase CR gate G-7 (`docs/inventory/gates/clickable-rows.md`); P:10068 `
 - Built: a (`CatalogList.tsx:291`: kursor yalnız detalı olan kartda)
 
 Cavab: a (owner 2026-12-20: «adi kursor qalsın»). Built a, nothing to change.
+
+### Q751 - Yan paneldə iki «Sistem» başlığı (LT1)
+
+Mənbə: Phase LT1 (`docs/inventory/drafts/lt1-nav-groups.md`); owner 2026-12-20 qrup adları; Reyestr alt menyusunun «Sistem» başlığı P:8613
+
+- Kontekst: yan paneldə yeni «Sistem» qrupu var (Reyestr, Xəbərdarlıqlar, Audit jurnalı). Reyestr açılanda onun alt menyusunda da prototipdən gələn «Sistem» başlığı var (Sistem girişi & Rollar, Tənzimləmələr). Reyestr açıq olanda menyuda iki «Sistem» yazısı görünür; alt menyu içəri çəkilib, sol xəttlə ayrılır.
+- a) Belə qalır: səviyyələr fərqlidir, alt menyu girintili.
+- b) Əsas qrupun adı dəyişir (məsələn «İdarəetmə»).
+- c) Reyestr alt menyusundakı başlıq dəyişir (məsələn «Giriş və tənzimləmə»).
+- Tövsiyəm: c. Səbəb: əsas qrup adını sən seçmisən; təkrar alt başlıqdadır və onun içində yalnız giriş/rollar və tənzimləmələr var [Subyektiv].
+- Default: a
+- Built: a
+
+Cavab:

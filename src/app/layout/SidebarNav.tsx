@@ -10,18 +10,18 @@ import { LoadingLabel } from '@/shared/ui';
 import {
   CATALOG_TABS,
   MODULE_PATHS,
-  MODULES,
   PARTY_TABS,
   ROUTES,
   STAFF_TABS,
   systemTabsFor,
+  type ModuleId,
 } from '@/shared/config/routes';
-import { NAV_ICONS } from './navItems';
+import { NAV_GROUPS, NAV_ICONS } from './navItems';
 
 const itemClasses = ({ isActive }: { isActive: boolean }) =>
   cn(
     // 12px rows on the phone, 10px from 820 px (P:8606, audit AR-20).
-    'mb-0.5 flex items-center gap-3 rounded-control px-3 py-3 text-control md:py-[10px]',
+    'relative mb-0.5 flex items-center gap-3 rounded-control px-3 py-3 text-control md:py-[10px]',
     isActive
       ? 'bg-brand-50 font-semibold text-brand-700'
       : 'font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700',
@@ -94,7 +94,7 @@ function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** Flat module list filtered by role (UX only), Registry sub-sections, and sign-out at the bottom. */
+/** Module list in groups (LT1), filtered by role (UX only), Registry sub-sections, and sign-out at the bottom. */
 type SidebarNavProps = {
   onNavigate: () => void;
   /** Icon rail (desktop collapse): labels move into tooltips, Registry sub-sections are hidden. */
@@ -121,22 +121,30 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
       logout.mutateAsync().finally(() => void navigate(ROUTES.login, { replace: true })),
     );
 
-  return (
-    <nav aria-label={t('shell.mainNav')} className="flex flex-col">
-      {MODULES.filter((module) => canSee(access, module)).map((module) => {
-        const Icon = NAV_ICONS[module];
-        const label = t(`shell.nav.${module}`);
-        return (
-          <div key={module}>
-            {/* Row box only (the sub-nav stays outside), so the chevron centres on the row. */}
-            <div className="relative">
-              <NavLink
-                to={MODULE_PATHS[module]}
-                end={module === 'dashboard'}
-                onClick={onNavigate}
-                className={itemClasses}
-                {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
-              >
+  const renderModule = (module: ModuleId) => {
+    const Icon = NAV_ICONS[module];
+    const label = t(`shell.nav.${module}`);
+    return (
+      <div key={module}>
+        {/* Row box only (the sub-nav stays outside), so the chevron centres on the row. */}
+        <div className="relative">
+          <NavLink
+            to={MODULE_PATHS[module]}
+            end={module === 'dashboard'}
+            onClick={onNavigate}
+            className={itemClasses}
+            {...(isCollapsed ? { 'aria-label': label, title: label } : {})}
+          >
+            {({ isActive }) => (
+              <>
+                {/* Active side bar at the aside's start edge (its px-3), owner 2026-12-20, LT1. */}
+                {isActive && (
+                  <span
+                    aria-hidden
+                    data-nav-bar
+                    className="absolute inset-y-2 -start-3 w-[3px] rounded-e-[3px] bg-brand-600"
+                  />
+                )}
                 <Icon aria-hidden className="size-[19px] shrink-0" />
                 {/* Never wraps: the aside is still narrow while its width animates (P:8607). */}
                 {!isCollapsed && <span className="overflow-hidden whitespace-nowrap">{label}</span>}
@@ -145,27 +153,44 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
                 {module === 'registry' && !isCollapsed && (
                   <span aria-hidden className="ms-auto size-6 shrink-0" />
                 )}
-              </NavLink>
-              {module === 'registry' && !isCollapsed && (
-                <button
-                  type="button"
-                  aria-expanded={isRegistryOpen}
-                  aria-label={t('shell.registrySections')}
-                  onClick={() => setRegistryToggle(!isRegistryOpen)}
-                  className="absolute top-1/2 end-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
-                >
-                  <ChevronDown
-                    aria-hidden
-                    className={cn('size-4 transition-transform', isRegistryOpen && 'rotate-180')}
-                  />
-                </button>
-              )}
-            </div>
-            {module === 'registry' && isRegistryOpen && !isCollapsed && (
-              <RegistrySubNav onNavigate={onNavigate} />
+              </>
             )}
-          </div>
-        );
+          </NavLink>
+          {module === 'registry' && !isCollapsed && (
+            <button
+              type="button"
+              aria-expanded={isRegistryOpen}
+              aria-label={t('shell.registrySections')}
+              onClick={() => setRegistryToggle(!isRegistryOpen)}
+              className="absolute top-1/2 end-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-chip bg-divider text-muted hover:brightness-[0.955]"
+            >
+              <ChevronDown
+                aria-hidden
+                className={cn('size-4 transition-transform', isRegistryOpen && 'rotate-180')}
+              />
+            </button>
+          )}
+        </div>
+        {module === 'registry' && isRegistryOpen && !isCollapsed && (
+          <RegistrySubNav onNavigate={onNavigate} />
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <nav aria-label={t('shell.mainNav')} className="flex flex-col">
+      {NAV_GROUPS.flatMap(({ head, modules }) => {
+        const visible = modules.filter((module) => canSee(access, module));
+        if (visible.length === 0) return [];
+        // A head (owner 2026-12-20, LT1) reuses the Registry sub-nav head style; none on the collapsed rail.
+        const groupHead =
+          head && !isCollapsed ? (
+            <p key={`head-${head}`} data-nav-group className={cn(groupHeadClasses, 'mt-2')}>
+              {t(`shell.navGroups.${head}`)}
+            </p>
+          ) : null;
+        return [groupHead, ...visible.map((module) => renderModule(module))];
       })}
       {/* 14px gaps like the prototype, where the last item's 2px margin collapses into this one (flex does not). */}
       <div className="mx-2 mt-3 mb-[14px] h-px bg-divider" />

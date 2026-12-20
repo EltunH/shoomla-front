@@ -1283,6 +1283,21 @@ other listed files differ by EOL only). Never delete or overwrite the uncommitte
   2), closeout; SA element by element at 1280 / 390. Status: complete 2026-12-10
 - AGV5 push, wiki ingest, main fast-forward, owner report. Status: complete 2026-12-10 (`e1141f21`, wiki `ad253fe8`)
 
+## Phase LT - less text, nav groups (owner 2026-12-20)
+
+Owner 2026-12-20 (after the design review in chat): the current style stays as it is (font, colours, radius, shadows,
+spacing); only (1) the sidebar gets three group heads and an active-item side bar, and (2) surplus text goes: captions
+under values are removed or moved into a click «i» toggletip. Card layout may change only where removing text leaves
+cards uneven or too big (e.g. 2+2 -> 4 in a row, equal heights). No counter on «Xəbərdarlıqlar» in the nav. Every
+change is an owner deviation from the prototype (parity n-a, source = this owner decision).
+
+- LT1 sidebar groups: «Təsərrüfat» (orchards, plantings, fieldWork, agronomy, irrigation, machinery), «Pul və anbar»
+  (finance, materials), «Sistem» (registry, alerts, audit); dashboard first without a head; a head hides when the role
+  sees none of its modules; heads hidden on the collapsed rail; 3px brand side bar on the active item; logout stays.
+  Inventory `docs/inventory/drafts/lt1-nav-groups.md`. Status: in_progress
+- LT2 dashboard text pass (table: keep / «i» / remove per string, then cards layout). Status: pending
+- LT3+ screens one by one (finance first: cost price, write-offs, income cards). Status: pending
+
 ## Phase CR - clickable rows (owner bug 2026-12-20)
 
 Status: complete (pushed `10b3cc28`)

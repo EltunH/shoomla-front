@@ -229,3 +229,15 @@ total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total ha
   `platform.spec.ts`. No parity gate: an owner-ordered removal, covered by the red/green test and the e2e run.
 - Not changed: the inventory drafts `docs/inventory/drafts/sa-profile-modals.md` / `sa-tenant.md` still describe the A /
   B modal (drafts, historic).
+
+## Phase LT - less text, nav groups (owner 2026-12-20)
+
+- Owner golden rule: the current style stays (font, colours, radius, shadows); only surplus text goes, needed
+  explanations move into a click «i» toggletip (Carbon toggletip pattern: essential info not in hover-only tooltips).
+  Card layout may change only where removing text leaves cards uneven or too big. Every cut is an owner deviation
+  from the prototype (parity n-a).
+- Sidebar groups: dashboard first, «Təsərrüfat», «Pul və anbar», «Sistem»; 3px `brand-600` bar on the active item;
+  no alerts counter (owner). `MODULES` order unchanged (it orders the permission columns); the sidebar reads
+  `NAV_GROUPS` (`src/app/layout/navItems.ts`). Two «Sistem» heads when Reyestr is open: Q751 (default a).
+- Measured 2026-12-20: 571 of 5 862 az strings have helper-like key names (hint / sub / note / desc / explain, avg 69
+  chars); about 21 secondary text lines on the dashboard at 1280 (counted on the screenshot).

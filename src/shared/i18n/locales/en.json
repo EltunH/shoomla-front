@@ -152,6 +152,7 @@
       "audit": "Audit Log"
     },
     "mainNav": "Main menu",
+    "navGroups": { "farm": "Farm", "money": "Money and stock", "system": "System" },
     "moduleDenied": "This module is not open to your role.",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
