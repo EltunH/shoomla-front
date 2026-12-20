@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { formatMoney } from '@/shared/lib/format';
-import { ErrorState, Input, ListSkeleton, Modal } from '@/shared/ui';
+import { ErrorState, InfoTip, Input, ListSkeleton, Modal } from '@/shared/ui';
 import { useBalancesQuery } from '../api/useFinanceQueries';
 import type { BalanceRow } from '../types';
 import { LateChip, PayButton } from './BalanceBits';
@@ -40,9 +40,14 @@ export function PayablesStrip({ farmId }: { farmId: string | null }) {
       <div className="mb-[10px] flex flex-wrap items-center gap-[10px]">
         <AlertCircle aria-hidden className="size-4 flex-none text-danger" />
         <div className="min-w-[220px] flex-1">
-          <h2 className="text-input font-semibold text-ink">{t('finance.expenses.debtsTitle')}</h2>
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-input font-semibold text-ink">
+              {t('finance.expenses.debtsTitle')}
+            </h2>
+            <InfoTip>{t('finance.expenses.debtsTip', { scope })}</InfoTip>
+          </div>
           <p className="mt-0.5 text-badge text-subtle">
-            {t('finance.expenses.debtsSub', { scope })} <b className="text-danger-strong tnum">—</b>
+            {t('finance.expenses.debtsTotal')} <b className="text-danger-strong tnum">—</b>
           </p>
         </div>
       </div>

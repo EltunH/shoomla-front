@@ -5,7 +5,7 @@ import { todayIso } from '@/features/plantings';
 import { useNewStaff } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
-import { ErrorState, Select } from '@/shared/ui';
+import { ErrorState, InfoTip, Select } from '@/shared/ui';
 import { isMissingRead } from '../api/financeApi';
 import { useExpenseSummaryQuery, useSalaryMonthQuery } from '../api/useFinanceQueries';
 import type { PaymentPayee } from '../types';
@@ -25,7 +25,10 @@ export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
   return (
     <section className="flex flex-wrap items-center justify-between gap-[14px] rounded-card-sm border border-s-4 border-border border-s-caution bg-surface px-[18px] py-4">
       <div className="min-w-0">
-        <h2 className="text-compact font-medium text-muted">{t('finance.expenses.total')}</h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-compact font-medium text-muted">{t('finance.expenses.total')}</h2>
+          <InfoTip>{t('finance.expenses.totalTip')}</InfoTip>
+        </div>
         {/* The summary route is pending (BR-62): its 404 / 422 is «—», another failure offers a retry. */}
         {summary.isError && !isMissingRead(summary.error) ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
@@ -41,14 +44,6 @@ export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
             {summary.data ? formatMoney(summary.data.total) : '—'}
           </div>
         )}
-        <div className="mt-[3px] text-badge text-muted tnum">
-          {t('finance.expenses.totalSub', {
-            period:
-              year === 'all'
-                ? t('finance.expenses.allYearsLower')
-                : t('finance.expenses.yearOf', { year }),
-          })}
-        </div>
       </div>
       <Select
         value={year}

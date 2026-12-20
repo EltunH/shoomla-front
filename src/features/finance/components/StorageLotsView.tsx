@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
@@ -6,7 +5,7 @@ import { z } from 'zod';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
-import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, Input, ListSkeleton } from '@/shared/ui';
 import { useStorageLotsQuery } from '../api/useFinanceQueries';
 import { lotLocationText, perKgText } from '../records';
 import type { StorageLotRow, StorageLotStatus } from '../types';
@@ -77,18 +76,17 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
             );
           })}
           {data && (
-            <span className="ms-auto text-badge font-semibold text-subtle tnum">
-              {/* The pending own-lot read's count over every lot (BR-59); «—» without it. */}
-              {data.counts
-                ? t('finance.lots.count', { count: data.counts.all, open: data.counts.open })
-                : '—'}
+            <span className="ms-auto flex items-center gap-1.5">
+              <span className="text-badge font-semibold text-subtle tnum">
+                {/* The pending own-lot read's count over every lot (BR-59); «—» without it. */}
+                {data.counts
+                  ? t('finance.lots.count', { count: data.counts.all, open: data.counts.open })
+                  : '—'}
+              </span>
+              <InfoTip>{t('finance.lots.note')}</InfoTip>
             </span>
           )}
         </div>
-        <p className="flex items-start gap-2 rounded-callout border border-info-border bg-info-tint px-[13px] py-[10px] text-label leading-[1.55] text-info">
-          <Info aria-hidden className="mt-0.5 size-[14px] flex-none" />
-          <span>{t('finance.lots.note')}</span>
-        </p>
       </div>
       {lots.isError && <ErrorState error={lots.error} onRetry={lots.refetch} />}
       {lots.isPending && <ListSkeleton rows={4} />}

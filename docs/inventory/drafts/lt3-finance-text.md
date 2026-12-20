@@ -1,6 +1,6 @@
 # LT3 - finance text pass (draft inventory)
 
-Status: in progress. Gəlir done (owner 2026-12-20 screenshot: Ziyan line, maya notes, season tables -> one line per sold variety, captions; all finance page subtitles removed). Kassa done (LT3-2 .. LT3-18; the «i» texts lose their leading «— »; tests `src/test/lt3KassaText.test.tsx`, live `scripts/parity/lt/kassa-check.mjs`). Maya + Sərmayə done (LT3-19 .. LT3-36, LT3b). Next: Məsrəf, the rest. No gate (findings Phase LT).
+Status: in progress. Gəlir done (owner 2026-12-20 screenshot: Ziyan line, maya notes, season tables -> one line per sold variety, captions; all finance page subtitles removed). Kassa done (LT3-2 .. LT3-18; the «i» texts lose their leading «— »; tests `src/test/lt3KassaText.test.tsx`, live `scripts/parity/lt/kassa-check.mjs`). Maya + Sərmayə done (LT3-19 .. LT3-36, LT3b). Məsrəf, Saxlama lotları, Ziyan, Göndərmələr done (LT3-47 .. LT3-55, LT3c; tests `src/test/lt3FinanceRestText.test.tsx`, live `scripts/parity/lt/finance-rest-check.mjs`). Left: the dialogs and drawers («Later»). No gate (findings Phase LT).
 Source: owner 2026-12-20 (Phase LT, `findings.md` «Phase LT», model `docs/inventory/drafts/lt2-dashboard-text.md`):
 style frozen, only surplus text goes, an explanation the user still needs moves into a click «i» (`InfoTip`,
 `src/shared/ui/InfoTip.tsx`). Kept visible: numbers, amounts, warnings that ask for an action, empty states, form
@@ -132,35 +132,41 @@ Layout: channel cards (IncomeCards.tsx:283, `auto-fill,minmax(240px,1fr)`) keep 
 
 ## Məsrəf (`opex`) - LT3c
 
-| Id     | Key                           | az text                                                               | Renders at                 | Fate                                                                                                      | Reason                                                       | Status  |
-| ------ | ----------------------------- | --------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------- |
-| LT3-47 | `finance.tabs.opex.subtitle`  | İllik təkrarlanan işlətmə xərci + maya dəyəri                         | FinanceView.tsx:85, :254   | remove                                                                                                    | the tab and the cards say it                                 | pending |
-| LT3-48 | `finance.expenses.totalSub`   | {{period}} · işçilik, dərman, gübrə, yanacaq, su                      | ExpenseCards.tsx:45        | «i» on «Ümumi məsrəf» (:28); keep `{{period}}` visible if the year filter is not beside it (not verified) | the category list is an example; the period names the figure | pending |
-| LT3-49 | `finance.expenses.salaryLine` | {{count}} aylıq işçi · {{month}}: {{done}} hesablanıb, {{left}} qalır | ExpenseCards.tsx:106, :112 | keep                                                                                                      | figures and the open work                                    | pending |
-| LT3-50 | `finance.expenses.debtsSub`   | Ödənilməmiş borclar (tərəf üzrə canlı balans, {{scope}}) — cəmi       | PayablesStrip.tsx:45       | «i» beside «Veriləcəklər» (:43) for the bracket; keep «cəmi —» with the value                             | definition; the total (today «—», BR-62) is a figure         | pending |
+| Id     | Key                           | az text                                                               | Renders at                 | Fate                                                                                                      | Reason                                                                                                                                    | Status |
+| ------ | ----------------------------- | --------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| LT3-47 | `finance.tabs.opex.subtitle`  | İllik təkrarlanan işlətmə xərci + maya dəyəri                         | FinanceView.tsx:85, :254   | remove                                                                                                    | already gone with the Gəlir commit (FinanceView has no subtitle map left)                                                                 | built  |
+| LT3-48 | `finance.expenses.totalSub`   | {{period}} · işçilik, dərman, gübrə, yanacaq, su                      | ExpenseCards.tsx:45        | «i» on «Ümumi məsrəf» (:28); keep `{{period}}` visible if the year filter is not beside it (not verified) | live 2026-12-20: the year select sits in the same card (2026 / «Bütün illər»), so the whole line goes; categories in the «i» (`totalTip`) | built  |
+| LT3-49 | `finance.expenses.salaryLine` | {{count}} aylıq işçi · {{month}}: {{done}} hesablanıb, {{left}} qalır | ExpenseCards.tsx:106, :112 | keep                                                                                                      | figures and the open work                                                                                                                 | kept   |
+| LT3-50 | `finance.expenses.debtsSub`   | Ödənilməmiş borclar (tərəf üzrə canlı balans, {{scope}}) — cəmi       | PayablesStrip.tsx:45       | «i» beside «Veriləcəklər» (:43) for the bracket; keep «cəmi —» with the value                             | «i» `debtsTip` beside the title; «Cəmi —» (`debtsTotal`) stays; «canlı» dropped                                                           | built  |
 
 ## Saxlama lotları (`storage-lots`) - LT3c
 
-| Id     | Key                  | az text                                                                                                     | Renders at                            | Fate                                                    | Reason                                         | Status  |
-| ------ | -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- | ------- |
-| LT3-51 | `finance.lots.count` | {{count}} lot · {{open}} açıq                                                                               | StorageLotsView.tsx:83                | keep                                                    | counts                                         | pending |
-| LT3-52 | `finance.lots.note`  | Lot = SATIŞSIZ göndərilən məhsul partiyası (…). … «Yekunlaşdır»dan sonra lota xərc yazılmır (yalnız Sahib). | StorageLotsView.tsx:90 (info callout) | «i» beside the count (:83) at the end of the filter row | three-sentence definition shown on every visit | pending |
+| Id     | Key                  | az text                                                                                                     | Renders at                            | Fate                                                    | Reason                             | Status |
+| ------ | -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------- | ---------------------------------- | ------ |
+| LT3-51 | `finance.lots.count` | {{count}} lot · {{open}} açıq                                                                               | StorageLotsView.tsx:83                | keep                                                    | counts                             | kept   |
+| LT3-52 | `finance.lots.note`  | Lot = SATIŞSIZ göndərilən məhsul partiyası (…). … «Yekunlaşdır»dan sonra lota xərc yazılmır (yalnız Sahib). | StorageLotsView.tsx:90 (info callout) | «i» beside the count (:83) at the end of the filter row | callout gone; «i» beside the count | built  |
 
 ## Ziyan (`write-offs`) - LT3c
 
-| Id     | Key                           | az text                                                                                               | Renders at                           | Fate                                                                                                   | Reason                                                                               | Status  |
-| ------ | ----------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------- |
-| LT3-53 | `finance.writeOffs.note`      | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, … hər sətirdə ₼ dəyər yaza bilərsiniz. | WriteOffsView.tsx:159 (info callout) | «i» at the end of the stat row (WriteOffsView.tsx:141); owner may want the first sentence kept visible | long rule text; the rule matters (owner to decide: «i» only, or first sentence kept) | pending |
-| LT3-54 | `finance.writeOffs.fromStock` | · anbardan yararsıza köçürülüb                                                                        | WriteOffsView.tsx:329                | keep                                                                                                   | a fact of that row, the only place                                                   | pending |
+| Id     | Key                           | az text                                                                                               | Renders at                           | Fate                                                                                                   | Reason                                                                                                | Status |
+| ------ | ----------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------ |
+| LT3-53 | `finance.writeOffs.note`      | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, … hər sətirdə ₼ dəyər yaza bilərsiniz. | WriteOffsView.tsx:159 (info callout) | «i» at the end of the stat row (WriteOffsView.tsx:141); owner may want the first sentence kept visible | decided: the first sentence stays in the callout (`note`), the rest (`noteMore`) in an «i» at its end | built  |
+| LT3-54 | `finance.writeOffs.fromStock` | · anbardan yararsıza köçürülüb                                                                        | WriteOffsView.tsx:329                | keep                                                                                                   | a fact of that row, the only place                                                                    | kept   |
 
 ## Göndərmələr (`shipments`) - LT3c
 
-| Id     | Key                            | az text                                          | Renders at           | Fate | Reason                                                  | Status  |
-| ------ | ------------------------------ | ------------------------------------------------ | -------------------- | ---- | ------------------------------------------------------- | ------- |
-| LT3-55 | `finance.shipments.statNetSub` | {{complete}} tam-mayalı · {{incomplete}} natamam | ShipmentsView.tsx:87 | keep | counts; the stat cards (ShipmentsView.tsx:66) stay even | pending |
+| Id     | Key                            | az text                                          | Renders at           | Fate | Reason                                                  | Status |
+| ------ | ------------------------------ | ------------------------------------------------ | -------------------- | ---- | ------------------------------------------------------- | ------ |
+| LT3-55 | `finance.shipments.statNetSub` | {{complete}} tam-mayalı · {{incomplete}} natamam | ShipmentsView.tsx:87 | keep | counts; the stat cards (ShipmentsView.tsx:66) stay even | kept   |
 
 Kept as is: `finance.shipments.empty`, row lines `incomplete` / `margin` (:254-255). No page subtitle on this tab,
 on Saxlama lotları and on Ziyan (FinanceView.tsx:89-91, null in the map).
+
+Extra scan of the four tabs (LT3c, 2026-12-20), all kept: `finance.expenses.salaryNoStaff` (empty state with the
+next step), `finance.expenses.partialNote` / `settledNote` (row facts, ExpenseTable.tsx:110-111),
+`finance.expenses.payableGroup` (a table title with its count), `finance.writeOffs.empty`, `fromField`, `fromCount`
+(row facts), `finance.shipments.title` (the card title). ShipmentCard texts sit inside StorageLotDialog (dialogs, later).
+Tests `src/test/lt3FinanceRestText.test.tsx`, live `scripts/parity/lt/finance-rest-check.mjs`.
 
 ## Later (dialogs and drawers, not in LT3)
 
@@ -173,5 +179,4 @@ VoidMovementDialog, WriteOffDeleteDialog, WriteOffDetailDialog, WriteOffRecordDi
 ## Open points for the owner
 
 - LT3-19: an «i» beside a page title needs a slot in `PageHeader` (not checked); fallback: remove the subtitle.
-- LT3-53: «i» only, or keep «Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir» visible.
-- LT3-48: whether the year stays visible elsewhere on the Məsrəf tab (not verified live).
+- LT3-53, LT3-48: closed (see the rows).

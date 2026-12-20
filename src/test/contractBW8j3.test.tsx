@@ -321,8 +321,10 @@ describe('BW8j3 Məsrəf list', () => {
     const reads = recordRequests('GET', /\/v1\/finance\/summary$/);
     server.use(http.get(`${v1}/finance/summary`, missing));
     openTab('opex', 'baxis@shoomla.az');
-    const card = (await screen.findByRole('heading', { name: t('finance.expenses.total') }))
-      .parentElement!;
+    // LT3-48: the heading shares a row with its «i»; the card is the section.
+    const card = (
+      await screen.findByRole('heading', { name: t('finance.expenses.total') })
+    ).closest('section')!;
     await waitFor(() => expect(reads.length).toBeGreaterThan(0));
     expect(await within(card).findByText('—')).toBeVisible();
     expect(within(card).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();

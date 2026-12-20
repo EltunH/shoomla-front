@@ -8,7 +8,7 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { allowsToggle, useCurrentUser } from '@/features/auth';
 import { useAccess } from '@/features/farm-scope';
 import { ExportDrawer } from '@/features/exports';
-import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, Input, ListSkeleton } from '@/shared/ui';
 import { useWriteOffSummaryQuery, useWriteOffsQuery } from '../api/useFinanceQueries';
 import { useWriteOffRows } from '../damageRows';
 import { FILTER_CONTROL } from '../records';
@@ -157,6 +157,7 @@ export function WriteOffsView({
       <p className="flex items-start gap-2 rounded-[10px] border border-info-border bg-info-tint px-[13px] py-[10px] text-label leading-[1.55] text-info">
         <Info aria-hidden className="mt-0.5 size-[14px] flex-none" />
         <span>{t('finance.writeOffs.note')}</span>
+        <InfoTip className="text-info">{t('finance.writeOffs.noteMore')}</InfoTip>
       </p>
       <div className="flex flex-col gap-[9px] rounded-[12px] border border-border bg-surface px-[14px] py-[11px]">
         <div className="flex flex-wrap items-center gap-[7px]">
