@@ -101,11 +101,17 @@ describe('RS1a list', () => {
   });
 
   test('S-4 .. S-12, S-16: title, subtitle, banner, columns and cells on Quba Bağı', async () => {
-    const { table } = await openStaff();
+    const { table, user } = await openStaff();
     expect(screen.getByRole('heading', { name: 'İşçilər' })).toBeTruthy();
     expect(screen.getByText('Reyestr · 4 qeyd')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Yeni işçi' })).toBeTruthy();
-    expect(screen.getByText(/aylıq maaşlılar və sürücülər: maaş, ödəniş günləri/).textContent).toBe(
+    // LT REG-5: the note sits in the «i» beside the title.
+    await user.click(
+      within(screen.getByRole('heading', { level: 1 }).parentElement!).getByRole('button', {
+        name: 'İzah',
+      }),
+    );
+    expect((await screen.findByRole('dialog')).textContent).toBe(
       'Adlı heyət — aylıq maaşlılar və sürücülər: maaş, ödəniş günləri, adbaad davamiyyət. Günəmuzd gələnlər ' +
         'ada görə izlənmir → Günəmuzd kateqoriyaları tabı. Status açarı işçini seçim siyahılarından çıxarır — ' +
         'tarixçə və balans qalır.',

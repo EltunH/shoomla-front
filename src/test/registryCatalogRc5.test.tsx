@@ -114,8 +114,14 @@ describe('step 1: nav, route, banner', () => {
   });
 
   test('I-3 (Q243 b): the info banner names the real button «+ Yeni əməliyyat», bold «Norma necə hesablanır:»', async () => {
-    await openTasks();
-    const banner = screen.getByText(/Yeni iş növü üçün yuxarıdakı/).closest('div')!;
+    const { user } = await openTasks();
+    // LT REG-7: the note sits in the «i» beside the title.
+    await user.click(
+      within(screen.getByRole('heading', { level: 1 }).parentElement!).getByRole('button', {
+        name: 'İzah',
+      }),
+    );
+    const banner = await screen.findByRole('dialog');
     expect(banner.textContent).toBe(
       'Yeni iş növü üçün yuxarıdakı «+ Yeni əməliyyat» düyməsindən istifadə edin — material tələbi isə hər ' +
         'sətirdəki açarla dəyişir.Norma necə hesablanır: adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı. Xana ' +
@@ -338,7 +344,12 @@ describe('step 4: roles and «Bütün bağlar»', () => {
     useFarmScopeStore.setState({ selection: 'all' });
     const { table } = await openTasks();
     expect(screen.getByText(/Bu siyahı hər bağın öz qeydlərindən birləşib/)).toBeInTheDocument();
-    expect(screen.getByText(/Yeni iş növü üçün yuxarıdakı/)).toBeInTheDocument();
+    // LT REG-7: the tasks note is in the «i» beside the title, for «Bütün bağlar» too.
+    expect(
+      within(screen.getByRole('heading', { level: 1 }).parentElement!).getByRole('button', {
+        name: 'İzah',
+      }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Yeni əməliyyat' })).toBeNull();
     expect(screen.queryAllByRole('switch')).toHaveLength(0);
     expect(within(table).queryAllByRole('textbox')).toHaveLength(0);

@@ -106,23 +106,26 @@ describe('RS3a nav and access (I-1 .. I-3, Q322 a)', () => {
 });
 
 describe('RS3a header, banner, footer (I-4, I-5, I-24, Q329 a)', () => {
-  test('title, subtitle, primary; no search; the banner and footer texts', async () => {
-    await openUsers();
-    expect(screen.getByRole('heading', { name: 'Sistem girişi & Rollar' })).toBeTruthy();
-    expect(screen.getByText('Reyestr · Sistem')).toBeTruthy();
+  test('title, no subtitle (LT REG-2), primary; no search; the banner and footer texts in the «i»', async () => {
+    const { user } = await openUsers();
+    const title = screen.getByRole('heading', { name: 'Sistem girişi & Rollar' });
+    expect(title.parentElement!.parentElement!.querySelector('p')).toBeNull();
     expect(screen.getByRole('button', { name: 'Yeni istifadəçi' })).toBeTruthy();
     // No list search on this tab (live L-1); the shell's own search bar is outside `main`.
     expect(within(screen.getByRole('main')).queryByRole('searchbox')).toBeNull();
-    expect(
-      screen.getByText(/^Proqrama girənlər və görə bildikləri/).closest('div')?.textContent,
-    ).toBe(
+    await user.click(within(title.parentElement!).getByRole('button', { name: 'İzah' }));
+    expect((await screen.findByRole('dialog')).textContent).toBe(
       'Proqrama girənlər və görə bildikləri — işçi əməyi bura aid deyil (ona İşçilər / Günəmuzd kateqoriyaları ' +
         'baxır). İşdən çıxan istifadəçinin hesabı silinmir — deaktiv edilir (dünya praktikası). Yeni istifadəçi ' +
         '«Yeni istifadəçi» ilə yaradılır: e-poçtuna dəvət linki gedir, parolu özü təyin edir. «İşçi qeydi» sütunu ' +
         'körpüdür: login sahibi eyni zamanda İşçilər tabında qeyddirsə «qeydə bax» keçidi çıxır, deyilsə «—».',
     );
     // G-18 (BG1b): Q352 a / Q329 a, the roles are edited per orchard now (RE, Q458 b).
-    expect(screen.getByText(/^Rol icazələri hər bağda/).textContent).toBe(
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const card = screen.getByRole('heading', { level: 2, name: 'İstifadəçilər' }).parentElement!;
+    await user.click(within(card).getByRole('button', { name: 'İzah' }));
+    expect((await screen.findByRole('dialog')).textContent).toBe(
       'Rol icazələri hər bağda ayrıca seçilir; giriş nəzarətini backend icra edir. «Kassa icazəsi»: ' +
         'hər bağ üçün ayrıca «Pul verir» / «Pul qəbul edir». İcazəsi olmayan şəxs Ödəyən / Qəbul edən siyahısında ' +
         'görünmür (Sahib həmişə icazəlidir). Burada həm də «Dövr kilidini idarə edir» həvaləsi verilir.',

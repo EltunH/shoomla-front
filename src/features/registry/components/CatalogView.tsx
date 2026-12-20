@@ -85,6 +85,8 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
       <PageHeader
         title={label}
         {...(total === undefined ? {} : { subtitle: t('registry.subtitle', { count: total }) })}
+        // LT REG-5 .. REG-7: the tab's note in the «i» beside the title.
+        info={tab.Banner && <tab.Banner />}
         actions={
           <>
             {/* «İmport» only where the catalogue is written (owner Q161 b, Q162 a); «İxrac» is a read for every reader
@@ -131,7 +133,6 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           <Trans i18nKey="registry.allFarmsBanner" components={{ strong: <strong /> }} />
         </Callout>
       )}
-      {tab.Banner && <tab.Banner />}
       {filter && query.data && (
         <filter.Strip
           rows={query.data}

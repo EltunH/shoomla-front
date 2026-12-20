@@ -1,4 +1,4 @@
-import { Info, Pencil, Plus, SlidersHorizontal } from 'lucide-react';
+import { Pencil, Plus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -12,6 +12,7 @@ import {
   Card,
   ErrorState,
   IconButton,
+  InfoTip,
   ListSkeleton,
   PageHeader,
   Table,
@@ -261,7 +262,13 @@ export function UsersView() {
     <>
       <PageHeader
         title={t('registry.system.tabs.users')}
-        subtitle={t('registry.users.subtitle')}
+        // LT REG-3: the banner (P:2706-2711) in the «i» beside the title.
+        info={
+          <Trans
+            i18nKey="registry.users.banner"
+            components={{ strong: <strong className="font-bold text-ink-2" /> }}
+          />
+        }
         actions={
           <Button size="page" onClick={() => setDialog({ kind: 'create' })}>
             <Plus aria-hidden className="size-[15px]" />
@@ -270,26 +277,13 @@ export function UsersView() {
         }
       />
       <RegistrySectionSelect segment="users" />
-      {/* Banner P:2706-2711, the box of the İşçilər / tasks notes (owner Q329 a: the real invite flow). */}
-      <div className="mb-3 flex items-start gap-2 rounded-callout border border-[#eef2f6] bg-canvas px-[13px] py-[10px]">
-        <Info aria-hidden className="mt-px size-[14px] shrink-0 text-subtle" />
-        <span className="text-label leading-[18px] text-muted">
-          <Trans
-            i18nKey="registry.users.banner"
-            components={{ strong: <strong className="font-bold text-ink-2" /> }}
-          />
-        </span>
-      </div>
       <Card>
-        {/* Head P:2712: 15px / 600, padding 15px 20px, bottom border #f1f5f9. */}
-        <h2 className="border-b border-divider px-5 py-[15px] text-[15px] font-semibold text-ink">
-          {t('registry.users.card')}
-        </h2>
+        {/* Head P:2712: 15px / 600, padding 15px 20px, bottom border #f1f5f9; LT REG-4: the footer (P:2719) in its «i». */}
+        <div className="flex items-center gap-2 border-b border-divider px-5 py-[15px]">
+          <h2 className="text-[15px] font-semibold text-ink">{t('registry.users.card')}</h2>
+          <InfoTip>{t('registry.users.footer')}</InfoTip>
+        </div>
         {body()}
-        {/* Footer P:2719: 11.5px #94a3b8, line 1.55, padding 11px 20px. */}
-        <p className="border-t border-divider px-5 py-[11px] text-badge leading-[1.55] text-subtle">
-          {t('registry.users.footer')}
-        </p>
       </Card>
       <RoleMatrixCard />
       {dialog.kind === 'create' && <UserFormDialog row={null} onClose={close} />}

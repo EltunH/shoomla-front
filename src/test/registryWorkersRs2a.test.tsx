@@ -87,11 +87,17 @@ describe('RS2a list', () => {
   });
 
   test('WL-2 .. WL-9, BL-1 (Q312 a, Q320 b, Q321 a): title, subtitle, banner, columns, cells on Quba Bağı', async () => {
-    const { table } = await openWorkers();
+    const { table, user } = await openWorkers();
     expect(screen.getByRole('heading', { name: 'Günəmuzd kateqoriyaları' })).toBeTruthy();
     expect(screen.getByText('Reyestr · 5 qeyd')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Yeni kateqoriya' })).toBeTruthy();
-    expect(screen.getByText(/ad yazılmır: kateqoriya \+ say \+ cins kifayətdir/).textContent).toBe(
+    // LT REG-6: the note sits in the «i» beside the title.
+    await user.click(
+      within(screen.getByRole('heading', { level: 1 }).parentElement!).getByRole('button', {
+        name: 'İzah',
+      }),
+    );
+    expect((await screen.findByRole('dialog')).textContent).toBe(
       'Günəmuzd briqada mənbələri — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük ' +
         'qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → İşçilər tabı.',
     );

@@ -111,10 +111,7 @@ export function SettingsView() {
 
   return (
     <>
-      <PageHeader
-        title={t('registry.system.tabs.config')}
-        subtitle={t('registry.settings.subtitle')}
-      />
+      <PageHeader title={t('registry.system.tabs.config')} />
       <RegistrySectionSelect segment="config" />
       {/* The shell's view-only banner frame (P:286, shown on this tab too: P:16791; gate NT G-1); its own text names the
           settings-only rule (Q468 a). */}

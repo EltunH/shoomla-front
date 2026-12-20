@@ -68,10 +68,10 @@ const DOSE = 'Doza kənarlaşma həddi (±%)';
 const NORM = 'Norma kənarlaşma həddi (%)';
 
 describe('RS4a tab and frame (S-1 .. S-5, S-13, S-14)', () => {
-  test('title, subtitle, sections in order, no primary and no search', async () => {
+  test('title, no subtitle (LT REG-1), sections in order, no primary and no search', async () => {
     await openSettings();
-    expect(screen.getByRole('heading', { level: 1, name: 'Tənzimləmələr' })).toBeTruthy();
-    expect(screen.getAllByText('Reyestr · Sistem').length).toBeGreaterThan(0);
+    const title = screen.getByRole('heading', { level: 1, name: 'Tənzimləmələr' });
+    expect(title.parentElement!.querySelector('p')).toBeNull();
     const heads = screen.getAllByRole('heading', { level: 2 }).map((head) => head.textContent);
     expect(heads.filter((head) => head !== 'Əmək & Ödəniş')).toEqual([
       'Bağ & Torpaq defaultları',

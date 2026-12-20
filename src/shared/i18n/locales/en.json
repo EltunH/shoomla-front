@@ -562,7 +562,6 @@
       }
     },
     "users": {
-      "subtitle": "Registry · System",
       "primary": "New user",
       "banner": "<strong>Who signs in and what they can see</strong> — worker labour is not here (see <strong>Staff</strong> / <strong>Day-labour categories</strong>). A user who leaves is not deleted — the account is deactivated (common practice). A new user is created with «New user»: an invite link goes to the e-mail, they set the password themselves. The «Staff record» column is a bridge: when the login owner is also a record on the Staff tab, a «view record» link shows, otherwise «—».",
       "card": "Users",
@@ -1481,7 +1480,6 @@
       }
     },
     "settings": {
-      "subtitle": "Registry · System",
       "sections": {
         "land": "Orchard & land defaults",
         "agro": "Agronomy control limits",

@@ -562,7 +562,6 @@
       }
     },
     "users": {
-      "subtitle": "Reyestr · Sistem",
       "primary": "Yeni istifadəçi",
       "banner": "<strong>Proqrama girənlər və görə bildikləri</strong> — işçi əməyi bura aid deyil (ona <strong>İşçilər</strong> / <strong>Günəmuzd kateqoriyaları</strong> baxır). İşdən çıxan istifadəçinin hesabı silinmir — deaktiv edilir (dünya praktikası). Yeni istifadəçi «Yeni istifadəçi» ilə yaradılır: e-poçtuna dəvət linki gedir, parolu özü təyin edir. «İşçi qeydi» sütunu körpüdür: login sahibi eyni zamanda İşçilər tabında qeyddirsə «qeydə bax» keçidi çıxır, deyilsə «—».",
       "card": "İstifadəçilər",
@@ -1481,7 +1480,6 @@
       }
     },
     "settings": {
-      "subtitle": "Reyestr · Sistem",
       "sections": {
         "land": "Bağ & Torpaq defaultları",
         "agro": "Aqro nəzarət hədləri",
