@@ -1,6 +1,6 @@
 # LT2 - dashboard text pass (inventory + behaviour table)
 
-Status: built (gate pending, group LT1+LT2)
+Status: closed (owner-decision rows, no prototype P:line, so it stays in drafts; gate docs/inventory/gates/lt-group.md Result: pass, nits closed in lt-group.closeout.md)
 Source: owner 2026-12-20 (chat, mockup `less-text.html` approved: «bu stili bəyəndim»; style frozen, only surplus text
 goes, needed text into an «i» toggletip; layout may change where text removal leaves cards uneven). Every cut is an
 owner deviation from the prototype (parity n-a). Code: `src/features/dashboard/components/*`.
@@ -57,7 +57,7 @@ legend, «İlin xalisi», month labels, yield rows, empty states, the recent ope
 | LT2-11 | S0 pay day            | pay day                             | value without the «Bu gün … Ödə» tail                                               | built  |
 | LT2-12 | Debt card lines       | dashboard                           | lines not on the card; «i» lists kənar (+ nisyə) and bağlararası with amounts       | built  |
 | LT2-13 | Year cards            | dashboard                           | no sub line; short labels; each «i» holds the old sub (+ the long label part)       | built  |
-| LT2-14 | Year cards layout     | 1280 / 960 / 390                    | 4 in a row at ≥ 1200, 2 × 2 below, one column on the phone; equal heights           | built  |
+| LT2-14 | Year cards layout     | 1280 / 960 / 390                    | 4 in a row at ≥ 1200 (xl), 2 × 2 below incl. the phone; equal heights               | built  |
 | LT2-15 | Chart / yield subs    | dashboard                           | not under the titles; in an «i» beside each title                                   | built  |
 | LT2-16 | Money hidden          | role without SEE_MONEY              | unchanged (the hidden-money states keep their own text)                             | built  |
 | LT2-17 | i18n                  | az / en                             | new keys in both, removed keys deleted when unused, parity check                    | built  |

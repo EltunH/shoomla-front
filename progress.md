@@ -53,6 +53,25 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-20 (night): LT2 dashboard text pass DONE `6805a7dd` (+ bundle budget 845.0 KB `e038258f`, Radix Popover first
+use), not pushed.** `InfoTip` in `src/shared/ui` (click toggletip, FarmSwitcher menu panel style); hero / debt / year
+card subs, chart and yield subs into «i»; page subtitle removed; off signals -> one muted line «Başqa siqnal yoxdur» /
+«Siqnal yoxdur»; year cards short labels, 4 in a row at xl, debt cards stack below xl; tests ds1..ds5 + lt2 100 / 100.
+Deviation from the mockup: the «i» on link cards sits at the card's top-end corner (a button cannot be inside a link).
+NEXT: e2e by hand, LT group gate round 1 (brief `scripts/parity/gates/lt/R1-BRIEF.md`, report
+`docs/inventory/gates/lt-group.md`), closeout, one push, wiki ingest, then LT3 (finance screens).
+
+**2026-12-20 (evening): Phase LT started (owner design review: style frozen, less text).** Owner rule: font, colours,
+radius stay; surplus captions go, needed explanations move into a click «i» toggletip; card layout may change only
+where text removal leaves cards uneven (memory `style-frozen-less-text`, `findings.md` Phase LT). LT1 sidebar groups
+DONE `09eeaa00` (not pushed): «Təsərrüfat / Pul və anbar / Sistem» heads, 3px brand bar on the active item, no alerts
+counter; tests `src/test/lt1NavGroups.test.tsx` red then green, nav order tests follow `NAV_GROUPS`, live
+`scripts/parity/lt/nav-check.mjs` 1280 / collapsed / 390 ok; Q751 (two «Sistem» heads, default a). NEXT: LT2 dashboard
+text pass (per-string keep / «i» / remove table in `docs/inventory/drafts/lt2-dashboard-text.md`, a small toggletip
+component in `src/shared/ui` from existing tokens, then 2+2 -> 4 cards where equal heights need it); one group gate
+LT1+LT2 (worker-medium), e2e by hand before r1, one push, wiki ingest. The owner's own dev server (`vite --open`) runs
+on 5173: do not touch it; live checks use it.
+
 **2026-12-20 (later): Phase CR (clickable rows) CLOSED, pushed (`10b3cc28`, pre-push vitest 5559 / 5559, e2e 48 / 48).** CR1 `f424688d`: the land ledger row
 opens the parcel from any cell (stretched name link, `ParcelTable.tsx:100`; e2e `a click anywhere on a ledger row` and
 the «Bütün bağlar» one, red then green). CR2 audit (4 worker-medium agents, live `page.mouse.click` on a non-name

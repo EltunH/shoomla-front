@@ -1,6 +1,6 @@
 # LT1 - sidebar groups and active side bar (inventory + behaviour table)
 
-Status: built (gate pending, group LT1+LT2)
+Status: closed (owner-decision rows, no prototype P:line, so it stays in drafts; gate docs/inventory/gates/lt-group.md Result: pass, nits closed in lt-group.closeout.md)
 Source: owner decision 2026-12-20 (chat, mockup `dark.html` sidebar screenshot): three group heads, the small side bar
 on the active item; no counter on «Xəbərdarlıqlar». Style rule: the current style stays; the group head reuses the
 existing `groupHeadClasses` of the Registry sub-nav (`src/app/layout/SidebarNav.tsx:37`), the bar uses `brand-600`.

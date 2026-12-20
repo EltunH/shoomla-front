@@ -241,3 +241,8 @@ total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total ha
   `NAV_GROUPS` (`src/app/layout/navItems.ts`). Two «Sistem» heads when Reyestr is open: Q751 (default a).
 - Measured 2026-12-20: 571 of 5 862 az strings have helper-like key names (hint / sub / note / desc / explain, avg 69
   chars); about 21 secondary text lines on the dashboard at 1280 (counted on the screenshot).
+- Gate scope (owner question 2026-12-20 «are gates needed for this, it is not a logic change»): the LT1+LT2 group gate
+  runs once (new InfoTip component, nav role states). LT3+ text-only screens: no parity gate; per screen the fate
+  table, red-then-green tests, the builder's live check at 1280 / 960 / 390 and before / after screenshots for the
+  owner. A screen that gets a new interactive element or changed behaviour goes back to a gate. LT inventories stay in `docs/inventory/drafts/` with
+  `Status: closed`: their rows are owner decisions without a prototype P:line, which `scripts/check-inventory.mjs` needs.

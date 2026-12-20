@@ -65,7 +65,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
     );
 
   const { employeeDebt, overdueReceivables, belowNorm, serviceDue, attendanceMonth } = signals.data;
-  const none = t('dashboard.signals.none');
+  // Off signals are not shown (LT2): their value stays empty; the key stays for the tests that check it is gone.
   const cash = `${MODULE_PATHS.finance}?tab=cash`;
   const list: Signal[] = [];
   // S0 exists only on a pay day and is then always amber (P:14372); its sum, group count and names are AN-335.
@@ -84,7 +84,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       icon: Users,
       label: t('dashboard.signals.employeeDebt'),
       // The sum alone while the «nəfər/briqada» count is unknown (AN-336; owner 2026-12-20, LT2 drops «— nəfər/briqada»).
-      value: employeeDebt.on ? formatMoney(employeeDebt.amount) : none,
+      value: employeeDebt.on ? formatMoney(employeeDebt.amount) : '',
       on: employeeDebt.on,
       // Kassa › «Verəcək — kənar» on the rows behind `employeeDebt` (`kbSec apK`, `apType`, P:14373): the salaried
       // «İşçi» and the day-wage «İşçi / briqada», the prototype's one type (P:8325), so the list adds up to the figure.
@@ -99,7 +99,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
             amount: formatMoney(overdueReceivables.amountOpen),
             count: formatNumber(overdueReceivables.partyCount),
           })
-        : none,
+        : '',
       on: overdueReceivables.on,
       // `kbSec today` (P:14374).
       to: cash,
@@ -116,7 +116,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
             : t('dashboard.signals.belowNormDays', { days: belowNorm.days }),
       value: belowNorm.on
         ? t('dashboard.signals.belowNormValue', { count: formatNumber(belowNorm.count) })
-        : none,
+        : '',
       on: belowNorm.on,
       // The journal with the «Norma altı» status (`fwStatusFilter '__norm'`, P:14375).
       to: MODULE_PATHS.fieldWork,
@@ -128,7 +128,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       label: t('dashboard.signals.serviceDue'),
       value: serviceDue.on
         ? t('dashboard.signals.serviceDueValue', { count: formatNumber(serviceDue.machineCount) })
-        : none,
+        : '',
       on: serviceDue.on,
       // Opens Texnika (group TX), as the alerts' machine_service_due.
       to: MODULE_PATHS.machinery,
