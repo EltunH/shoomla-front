@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import { Button, ErrorState, InfoTip, ListSkeleton, Modal } from '@/shared/ui';
 import { useAttendanceDaysQuery, useAttendanceReportQuery } from '../api/useFieldWorkQueries';
 import { addDaysIso, todayIso } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -37,7 +37,6 @@ const mergeDays = (window: AttendanceDay[], pendingDays: AttendanceDay[]) => [
 ];
 const card = 'rounded-card border border-border bg-surface px-[18px] py-4';
 const cardTitle = 'text-input font-bold text-ink';
-const cardNote = 'mb-[10px] text-[11.5px] text-subtle';
 
 /** Attendance tab V2 (FIELD_WORK_SPEC 2.3, P:1164-1316): today card, F5 dialog, month sheet, F6 staff month. */
 export function AttendanceView({
@@ -185,7 +184,7 @@ export function AttendanceView({
           }
           className="rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink outline-none focus-visible:border-brand-400 pointer-coarse:min-h-11"
         />
-        <span className="text-[11.5px] text-subtle">{t('fieldWork.attendance.monthNote')}</span>
+        <InfoTip>{t('fieldWork.attendance.monthNote')}</InfoTip>
       </div>
       {report.isPending ? (
         <ListSkeleton rows={4} />
@@ -270,8 +269,10 @@ function ReportCards({
   return (
     <>
       <section className={card}>
-        <h3 className={cn(cardTitle, 'mb-0.5')}>{t('fieldWork.attendance.staffTitle')}</h3>
-        <p className={cardNote}>{t('fieldWork.attendance.staffNote')}</p>
+        <div className="mb-[10px] flex items-center gap-1.5">
+          <h3 className={cardTitle}>{t('fieldWork.attendance.staffTitle')}</h3>
+          <InfoTip>{t('fieldWork.attendance.staffNote')}</InfoTip>
+        </div>
         {report.staff.length === 0 && (
           <p className="text-compact text-muted">{t('fieldWork.plan.noStaff')}</p>
         )}
@@ -316,8 +317,10 @@ function ReportCards({
       </section>
 
       <section className={card}>
-        <h3 className={cn(cardTitle, 'mb-0.5')}>{t('fieldWork.attendance.crewTitle')}</h3>
-        <p className={cardNote}>{t('fieldWork.attendance.crewNote')}</p>
+        <div className="mb-[10px] flex items-center gap-1.5">
+          <h3 className={cardTitle}>{t('fieldWork.attendance.crewTitle')}</h3>
+          <InfoTip>{t('fieldWork.attendance.crewNote')}</InfoTip>
+        </div>
         {report.crews.length === 0 && (
           <p className="text-compact text-muted">{t('fieldWork.attendance.crewEmpty')}</p>
         )}
@@ -480,7 +483,6 @@ function StaffMonthDialog({
       grows
       variant="confirm"
       title={name}
-      description={t('fieldWork.attendance.staffMonthNote')}
       footer={
         <Button variant="secondary" size="lg" onClick={onClose}>
           {t('common.actions.close')}

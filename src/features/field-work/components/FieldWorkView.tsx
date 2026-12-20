@@ -451,7 +451,6 @@ export function FieldWorkView() {
     <>
       <PageHeader
         title={t('shell.nav.fieldWork')}
-        subtitle={t('fieldWork.subtitle')}
         actions={
           <>
             {/* «İmport» (the journal as «köhnə qeyd», P:271-273, P:17125-17126) on both tabs, only where field work can

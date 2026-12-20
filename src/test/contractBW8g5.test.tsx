@@ -541,7 +541,8 @@ describe('G5-13 .. G5-16 the tabel', () => {
     expect(within(staff).queryByText(/gün gəlib|gün təyinatsız/)).toBeNull();
     const elnur = within(staff).getByRole('button', { name: /Elnur Məmmədov/ });
     expect(within(elnur).getByText(t('fieldWork.attendance.driver'))).toBeInTheDocument();
-    const rows = within(staff).getAllByRole('button');
+    // The staff rows only: the card title's «i» (LT) is a button too.
+    const rows = within(staff).getAllByRole('button', { name: /gün işdə/ });
     expect(rows).toHaveLength(3);
     expect(within(rows[2]!).getAllByText('—').length).toBeGreaterThan(0);
     expect(reads.map((item) => queryOf(item.url))).toContainEqual({

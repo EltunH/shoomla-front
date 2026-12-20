@@ -2446,7 +2446,6 @@
     }
   },
   "fieldWork": {
-    "subtitle": "Workers + foreman plan→actual; completed work goes to the agronomy journal",
     "allFarmsNotice": "All orchards are selected — every orchard's records in one list, view only. To plan, complete or cancel work or to record attendance, choose one orchard at the top.",
     "import": {
       "label": "Import",
@@ -2543,7 +2542,6 @@
     },
     "journal": {
       "title": "Field work journal",
-      "note": "— foreman morning (plan) → evening (actual); completed work is recorded as an operation",
       "search": "search: doc no., task, {{Term}}, brigade…",
       "date": "Date:",
       "from": "Start date",
@@ -2902,7 +2900,6 @@
     },
     "plan": {
       "title": "New operation",
-      "subtitle": "Foreman morning plan → evening actual; workers at their own rates",
       "created_one": "Work entry created — {{docNo}}",
       "created_other": "{{count}} work entries created",
       "farm": "Orchard",
@@ -3005,7 +3002,6 @@
       "pendingBadge": "{{count}} awaiting approval",
       "write": "Record attendance",
       "dialogTitle": "Daily attendance",
-      "dialogSubtitle": "the digital sign-in sheet — the foreman records it every morning",
       "day": "Day",
       "window": "writable window: {{from}} — {{to}} · a past day needs the Sahib's approval — every correction goes to the audit",
       "outside": "Attendance can be recorded for today and up to 3 days back only.",
@@ -3057,7 +3053,6 @@
       "idleLine": "{{name}}: came {{came}}, assigned {{worked}} — {{difference}} idle",
       "over": "Over-recorded — {{list}}. If the same person is on two entries, the day wage counts twice; check the reason on the entry.",
       "overLine": "{{name}}: came {{came}}, {{worked}} person-days in entries (+{{difference}})",
-      "staffMonthNote": "Work entries this month — click a line to open it",
       "cell": {
         "both": "came · at work",
         "came": "came — not assigned to work",

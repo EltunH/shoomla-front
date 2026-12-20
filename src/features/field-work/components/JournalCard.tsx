@@ -4,7 +4,6 @@ import {
   ClipboardCheck,
   Droplets,
   Eye,
-  Info,
   TrendingDown,
   TriangleAlert,
   X,
@@ -16,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Badge, ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
 import { factSearchText, factText } from '../fact';
 import {
@@ -188,7 +187,7 @@ export function JournalCard({
       <div className="flex flex-wrap items-center gap-[9px] border-b border-divider px-5 py-[15px]">
         <ClipboardCheck aria-hidden className="size-[18px] text-brand-600" />
         <h2 className="text-card-title font-semibold text-ink">{t('fieldWork.journal.title')}</h2>
-        <span className="text-label text-muted">{t('fieldWork.journal.note')}</span>
+        <InfoTip>{t('fieldWork.journal.footer')}</InfoTip>
         <div className="ms-auto flex flex-wrap items-center gap-2">
           <input
             type="search"
@@ -514,10 +513,6 @@ export function JournalCard({
           )}
         </>
       )}
-      <p className="flex items-start gap-2 border-t border-divider px-5 py-[13px] text-label text-muted">
-        <Info aria-hidden className="mt-px size-[14px] shrink-0" />
-        {t('fieldWork.journal.footer')}
-      </p>
     </section>
   );
 }

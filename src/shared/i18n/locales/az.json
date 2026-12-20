@@ -2446,7 +2446,6 @@
     }
   },
   "fieldWork": {
-    "subtitle": "İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür",
     "allFarmsNotice": "Bütün bağlar seçilib — hər bağın qeydləri bir siyahıda, yalnız baxış. İş planlamaq, tamamlamaq, ləğv etmək və davamiyyət yazmaq üçün yuxarıdan bir bağ seçin.",
     "import": {
       "label": "İmport",
@@ -2543,7 +2542,6 @@
     },
     "journal": {
       "title": "Sahə işləri jurnalı",
-      "note": "— briqadir səhər (plan) → axşam (fakt); tamamlanan iş əməliyyat kimi qeyd olunur",
       "search": "axtar: sənəd №, iş, {{term}}, briqada…",
       "date": "Tarix:",
       "from": "Başlanğıc tarixi",
@@ -2902,7 +2900,6 @@
     },
     "plan": {
       "title": "Yeni əməliyyat",
-      "subtitle": "Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə",
       "created_one": "İş qeydi yaradıldı — {{docNo}}",
       "created_other": "{{count}} iş qeydi yaradıldı",
       "farm": "Bağ",
@@ -3005,7 +3002,6 @@
       "pendingBadge": "{{count}} təsdiq gözləyir",
       "write": "Davamiyyət yaz",
       "dialogTitle": "Günlük davamiyyət",
-      "dialogSubtitle": "qol çəkmənin rəqəmsalı — briqadir hər səhər yazır",
       "day": "Gün",
       "window": "yazıla bilən pəncərə: {{from}} — {{to}} · keçmiş günə yazı Sahib təsdiqi ilə — hər düzəliş auditə düşür",
       "outside": "Davamiyyət yalnız bu gün və 3 gün geriyə yazılır.",
@@ -3057,7 +3053,6 @@
       "idleLine": "{{name}}: gəlib {{came}}, işə yazılıb {{worked}} — {{difference}} nəfər işsiz",
       "over": "Artıq yazılıb — {{list}}. Eyni adam iki işə yazılıbsa, günlük haqq təkrar sayılır; iş qeydindəki səbəbə baxın.",
       "overLine": "{{name}}: gəlib {{came}}, iş qeydlərində {{worked}} adam-gün (+{{difference}})",
-      "staffMonthNote": "Bu ay iştirak etdiyi iş qeydləri — sətrə klik qeydi ətraflı açır",
       "cell": {
         "both": "gəlib · işdə",
         "came": "gəlib — işə təyin olunmayıb",

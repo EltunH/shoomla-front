@@ -77,10 +77,11 @@ const rowOf = (card: HTMLElement, name: string) =>
   within(card).getByRole('button', { name: new RegExp(name) });
 
 describe('staff sheet (B-1, B-11)', () => {
-  test('A-1: the sub line names the driver source (P:1292)', async () => {
-    const { staffCard } = await openOctober();
+  test('A-1: the sub line names the driver source (P:1292), in the «i» of the title since LT', async () => {
+    const { staffCard, user } = await openOctober();
+    await user.click(within(staffCard).getByRole('button', { name: t('common.explain') }));
     expect(
-      within(staffCard).getByText(
+      within(await screen.findByRole('dialog')).getByText(
         'İşdə-günlər: aylıqlar Tamamladakı iştirak çipindən, sürücülər texnika qeydindəki «sürücü» sahəsindən; «gəlib» günlər davamiyyət qeydindən',
       ),
     ).toBeInTheDocument();
@@ -99,10 +100,15 @@ describe('staff sheet (B-1, B-11)', () => {
   });
 
   test('A-14: the Operator reads the same row and sub line', async () => {
-    const { staffCard } = await openOctober('operator@shoomla.az');
+    const { staffCard, user } = await openOctober('operator@shoomla.az');
+    // Since LT the sub line sits in the «i» of the card title.
+    await user.click(within(staffCard).getByRole('button', { name: t('common.explain') }));
     expect(
-      within(staffCard).getByText(/sürücülər texnika qeydindəki «sürücü» sahəsindən/),
+      within(await screen.findByRole('dialog')).getByText(
+        /sürücülər texnika qeydindəki «sürücü» sahəsindən/,
+      ),
     ).toBeVisible();
+    await user.keyboard('{Escape}');
     expect(within(rowOf(staffCard, 'Elnur Məmmədov')).getByText('1 gün işdə')).toBeInTheDocument();
   });
 });

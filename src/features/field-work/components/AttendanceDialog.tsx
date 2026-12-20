@@ -263,7 +263,6 @@ export function AttendanceDialog({
       // A content-rich card: 880px from 960px up, like the prototype's :has(> *:nth-child(5)) rule.
       width="wide"
       title={t('fieldWork.attendance.dialogTitle')}
-      description={t('fieldWork.attendance.dialogSubtitle')}
       footer={
         // Note, summary and buttons share the bottom strip, buttons on the right (P:1236-1240).
         <>

@@ -779,7 +779,6 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
       busy={inFlight.pending}
       width="xl"
       title={t('fieldWork.plan.title')}
-      description={t('fieldWork.plan.subtitle')}
       footer={
         <>
           <DialogClose asChild>
