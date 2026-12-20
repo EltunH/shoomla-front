@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-20 (late night): LT1 + LT2 pushed (`ebcebc9a`, pre-push vitest 5576 / 5576, e2e 48 / 48), wiki ingested.
+LT3 Gəlir done in the same push.** Owner: no gate and no screenshots for the text-only LT3 screens; work fast. Gəlir:
+no Ziyan line, maya rule + uncosted in the «i» of «Maya dəyəri», season tables -> one line per sold variety with its
+margin, channel hint gone, other-income / stock notes in «i»; every finance page subtitle removed. NEXT: Kassa
+(builder agent, rows LT3-2 .. 18 of `docs/inventory/drafts/lt3-finance-text.md`), then Maya + Sərmayə, then Məsrəf,
+lots, Ziyan, Göndərmələr; one push after them; then other modules. Lesson: a shared nav change needs a full vitest
+before the push (two registry tests read every `<p>` of the nav).
+
 **2026-12-20 (night): LT2 dashboard text pass DONE `6805a7dd` (+ bundle budget 845.0 KB `e038258f`, Radix Popover first
 use), not pushed.** `InfoTip` in `src/shared/ui` (click toggletip, FarmSwitcher menu panel style); hero / debt / year
 card subs, chart and yield subs into «i»; page subtitle removed; off signals -> one muted line «Başqa siqnal yoxdur» /
