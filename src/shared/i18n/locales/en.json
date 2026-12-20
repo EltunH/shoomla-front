@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Shoomla",
+    "explain": "Explanation",
     "actions": {
       "save": "Save",
       "add": "Add",
@@ -152,7 +153,11 @@
       "audit": "Audit Log"
     },
     "mainNav": "Main menu",
-    "navGroups": { "farm": "Farm", "money": "Money and stock", "system": "System" },
+    "navGroups": {
+      "farm": "Farm",
+      "money": "Money and stock",
+      "system": "System"
+    },
     "moduleDenied": "This module is not open to your role.",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -211,7 +216,6 @@
     }
   },
   "dashboard": {
-    "subtitle": "Organisation-wide figures",
     "export": "Export",
     "hero": {
       "cash": "Money on hand",
@@ -226,9 +230,8 @@
       "region": "Signals",
       "none": "none",
       "payday": "TODAY is the workers’ pay day",
-      "paydayValue": "{{amount}} · {{count}} categories/crews — «Pay» in the «Today» section",
+      "paydayValue": "{{amount}} · {{count}} categories/crews",
       "employeeDebt": "Owed to workers",
-      "employeeDebtValue": "{{amount}} · {{count}} people/crews",
       "overdue": "Overdue receivable — credit",
       "overdueValue": "{{amount}} · {{count}} parties",
       "belowNorm": "Work below the norm",
@@ -239,7 +242,8 @@
       "serviceDueValue": "{{count}} machines",
       "attendance": "Attendance — this month",
       "attendanceValue": "{{total}} worker-days · day-paid {{crew}} · monthly {{staff}}",
-      "attendanceNone": "no records this month yet"
+      "othersNone": "No other signals",
+      "allNone": "No signals"
     },
     "debts": {
       "title": "Debts",
@@ -259,7 +263,9 @@
       "capexSub": "one-off investment · all years",
       "loss": "Losses",
       "lossYear": "Losses — {{year}}",
-      "lossSub": "not in profit / cost price"
+      "lossSub": "not in profit / cost price",
+      "expenseShort": "Expense",
+      "capexShort": "Capex"
     },
     "chart": {
       "title": "Income and expense · {{year}}",

@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Shoomla",
+    "explain": "İzah",
     "actions": {
       "save": "Yadda saxla",
       "add": "Əlavə et",
@@ -152,7 +153,11 @@
       "audit": "Audit jurnalı"
     },
     "mainNav": "Əsas menyu",
-    "navGroups": { "farm": "Təsərrüfat", "money": "Pul və anbar", "system": "Sistem" },
+    "navGroups": {
+      "farm": "Təsərrüfat",
+      "money": "Pul və anbar",
+      "system": "Sistem"
+    },
     "moduleDenied": "Bu modul rolunuza açıq deyil.",
     "openMenu": "Menyunu aç",
     "closeMenu": "Menyunu bağla",
@@ -211,7 +216,6 @@
     }
   },
   "dashboard": {
-    "subtitle": "Təşkilat üzrə ümumi göstəricilər",
     "export": "İxrac",
     "hero": {
       "cash": "Əldə olan pul",
@@ -226,9 +230,8 @@
       "region": "Siqnallar",
       "none": "yoxdur",
       "payday": "BU GÜN işçi ödəniş günüdür",
-      "paydayValue": "{{amount}} · {{count}} kateqoriya/briqada — «Bu gün» bölməsində «Ödə»",
+      "paydayValue": "{{amount}} · {{count}} kateqoriya/briqada",
       "employeeDebt": "İşçilərə borc",
-      "employeeDebtValue": "{{amount}} · {{count}} nəfər/briqada",
       "overdue": "Gecikmiş alacaq — nisyə",
       "overdueValue": "{{amount}} · {{count}} tərəf",
       "belowNorm": "Norma altı işlər",
@@ -239,7 +242,8 @@
       "serviceDueValue": "{{count}} maşın",
       "attendance": "Davamiyyət — cari ay",
       "attendanceValue": "{{total}} işçi-gün · günəmuzd {{crew}} · aylıq {{staff}}",
-      "attendanceNone": "bu ay hələ qeyd yoxdur"
+      "othersNone": "Başqa siqnal yoxdur",
+      "allNone": "Siqnal yoxdur"
     },
     "debts": {
       "title": "Borclar",
@@ -259,7 +263,9 @@
       "capexSub": "birdəfəlik investisiya · bütün illər",
       "loss": "Ziyan",
       "lossYear": "Ziyan — {{year}}",
-      "lossSub": "mənfəətə/mayaya girmir"
+      "lossSub": "mənfəətə/mayaya girmir",
+      "expenseShort": "Xərc",
+      "capexShort": "Sərmayə"
     },
     "chart": {
       "title": "Gəlir və xərc · {{year}}",

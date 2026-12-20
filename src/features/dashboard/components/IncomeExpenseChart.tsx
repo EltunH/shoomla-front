@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
-import { ErrorState, Skeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { useDashboardChartQuery } from '../api/dashboardApi';
 import { formatAxisTick, formatK, niceStep } from '../chartFormat';
 import type { DashboardChart } from '../schemas';
@@ -115,10 +115,12 @@ function ChartCard({ chart }: { chart: DashboardChart }) {
     <section data-testid="dashboard-chart" aria-labelledby={headId} className={CARD}>
       <div className="mb-[14px] flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-[3px]">
-          <h2 id={headId} className="text-card-title font-semibold">
-            {t('dashboard.chart.title', { year: chart.year ?? NONE })}
-          </h2>
-          <div className="text-label text-muted">{t('dashboard.chart.sub')}</div>
+          <div className="flex items-center gap-1.5">
+            <h2 id={headId} className="text-card-title font-semibold">
+              {t('dashboard.chart.title', { year: chart.year ?? NONE })}
+            </h2>
+            <InfoTip>{t('dashboard.chart.sub')}</InfoTip>
+          </div>
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <div className="text-body text-muted tnum">

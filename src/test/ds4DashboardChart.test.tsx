@@ -19,6 +19,7 @@ import { server } from './server';
 // {il}» card from `GET /v1/dashboard/monthly-chart`. The bars and figures follow the «05.11 oracle» lines of
 // `scripts/parity/ds/ds4-chart-proto.mjs` (out `ds4-chart-proto-1280.txt` / `-390.txt`): the prototype's live month sums
 // put through the change file C:193-215. Owner defaults: Q659 b (empty year: «0» only), Q666 c (no future tooltip).
+// LT2 (owner 2026-12-20, LT2-15): the sub under the title moved into an «i» beside it, the card's one control.
 
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -113,14 +114,19 @@ const pointsOf = (root: HTMLElement, series: 'income' | 'expense') =>
     .filter(Boolean);
 
 describe('DS4 head: title, net, legend', () => {
-  test('DS4-2, DS4-3: title «Gəlir və xərc · {year}» from the answer, the static sub', async () => {
+  test('DS4-2, DS4-3, LT2-15: title «Gəlir və xərc · {year}» from the answer, the static sub in the «i» beside it', async () => {
     serveChart(QUBA);
-    open();
+    const view = open();
     const card = await chart();
-    expect(within(card).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Gəlir və xərc · 2026',
+    const title = within(card).getByRole('heading', { level: 2 });
+    expect(title).toHaveTextContent('Gəlir və xərc · 2026');
+    expect(within(card).queryByText('təsdiqlənmiş · ilin əvvəlindən cəm · ₼')).toBeNull();
+    await view.user.click(
+      within(title.parentElement!).getByRole('button', { name: t('common.explain') }),
     );
-    expect(within(card).getByText('təsdiqlənmiş · ilin əvvəlindən cəm · ₼')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toHaveTextContent(
+      'təsdiqlənmiş · ilin əvvəlindən cəm · ₼',
+    );
   });
 
   test('DS4-4, DS4-5: the net is the backend’s to-date net, coloured by sign (−, +, 0); «—» without it (AN)', async () => {
@@ -188,7 +194,8 @@ describe('DS4 upper panel: axis, lines, cross mark', () => {
     // Point i: ((i + .5) / 12 × 1200, 150 − v / axis × 150); axis 18 000 ₼.
     expect(pointsOf(card, 'expense')[6]).toBe('650.0,90.3');
     expect(pointsOf(card, 'income')[11]).toBe('1150.0,89.3');
-    expect(card.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1200 150');
+    // The lines' own svg (LT2: the card's first svg is now the «i» icon).
+    expect(lines[0]!.closest('svg')?.getAttribute('viewBox')).toBe('0 0 1200 150');
   });
 
   test('DS4-12: current month 3: three points, the months after it future', async () => {
@@ -356,12 +363,14 @@ describe('DS4 lower panel «aylıq» (05.11)', () => {
     expect(tips.slice(7)).toEqual([null, null, null, null, null]);
   });
 
-  test('DS4-25: nothing in the card is interactive', async () => {
+  test('DS4-25, LT2-15: nothing in the card is interactive but the one «i» beside the title', async () => {
     serveChart(QUBA);
     open();
     const card = await chart();
     await waitFor(() => expect(all(card, '[data-month]')).toHaveLength(12));
-    expect(card.querySelectorAll('a, button, input, select, textarea, [tabindex]')).toHaveLength(0);
+    const controls = all(card, 'a, button, input, select, textarea, [tabindex]');
+    expect(controls).toHaveLength(1);
+    expect(controls[0]).toBe(within(card).getByRole('button', { name: t('common.explain') }));
   });
 });
 

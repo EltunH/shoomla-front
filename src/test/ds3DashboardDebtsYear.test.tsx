@@ -16,6 +16,8 @@ import { server } from './server';
 // Slice DS3 (docs/inventory/drafts/ds3-debts-year-cards.md, behaviour table B3-1 .. B3-13): «Borclar» (B1 «Alacaq», B2
 // «Verəcək») and the four year cards from `GET /v1/dashboard/summary`; the bağlararası lines from the pending
 // `GET /v1/balances/summary` (owner Q665 c: «—» when it does not answer); every figure the backend's, formatted only.
+// LT2 (owner 2026-12-20, LT2-12 / LT2-13): the kənar / bağlararası lines and the year-card subs moved into each card's
+// «i» (a popover, role dialog); the year cards have short labels «Xərc» / «Sərmayə» / «Ziyan».
 
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -87,10 +89,28 @@ const years = () => screen.findByRole('region', { name: 'Gəlir–xərc · Sərm
 const card = async (region: () => Promise<HTMLElement>, label: string) =>
   within(await region()).findByRole('link', { name: new RegExp(`^${label}`) });
 const valueOf = (link: HTMLElement) => plain(link.querySelector('[data-value]')?.textContent);
-const subOf = (link: HTMLElement) => plain(link.querySelector('[data-sub]')?.textContent);
-/** Each line as «key | value». */
-const linesOf = (link: HTMLElement) =>
-  [...link.querySelectorAll('[data-line]')].map(
+type View = ReturnType<typeof open>;
+/** Opens the «i» beside the card link (LT2) and returns its popover. */
+async function openTip(view: View, link: HTMLElement) {
+  await view.user.click(
+    within(link.parentElement!).getByRole('button', { name: t('common.explain') }),
+  );
+  return screen.findByRole('dialog');
+}
+async function closeTip(view: View) {
+  await view.user.keyboard('{Escape}');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+}
+/** The year card's sub, now the text of its «i» (LT2-13); the card itself has no [data-sub]. */
+async function subOf(view: View, link: HTMLElement) {
+  expect(link.querySelector('[data-sub]')).toBeNull();
+  const text = plain((await openTip(view, link)).textContent);
+  await closeTip(view);
+  return text;
+}
+/** Each line of a debt card's «i» as «key | value» (pass the popover; LT2-12). */
+const linesOf = (tip: HTMLElement) =>
+  [...tip.querySelectorAll('[data-line]')].map(
     (line) =>
       `${plain(line.querySelector('[data-key]')?.textContent)} | ${plain(line.querySelector('[data-amount]')?.textContent)}`,
   );
@@ -116,9 +136,12 @@ describe('DS3 «Borclar»', () => {
     expect(valueOf(b2)).toBe(money(9_455_900));
     expect(b2.querySelector('[data-value]')).toHaveClass('text-danger');
     expect(within(await debts()).getAllByRole('link')).toHaveLength(2);
+    // LT2: one column below xl, two from xl (the coordinator's live check; was md:grid-cols-2).
+    expect(b1.closest('.grid')).toHaveClass('grid-cols-1', 'xl:grid-cols-2');
+    expect(b1.closest('.grid')).not.toHaveClass('md:grid-cols-2');
   });
 
-  test('B3-1: B1 line 1 is the kənar figure with «o cüml. nisyə» from the backend (DS3-6)', async () => {
+  test('B3-1, LT2-12: B1 line 1 (in the card «i», not on the card) is the kənar figure with «o cüml. nisyə» from the backend (DS3-6)', async () => {
     serveSummary({
       receivable: {
         total: 603_000,
@@ -128,47 +151,56 @@ describe('DS3 «Borclar»', () => {
       },
     });
     serveInterFarm({ receivableInterFarm: 0, payableInterFarm: 0 });
-    open();
+    const view = open();
     const b1 = await card(debts, 'Alacaq');
+    expect(b1.querySelectorAll('[data-line]')).toHaveLength(0);
+    const tip = await openTip(view, b1);
     await waitFor(() =>
-      expect(linesOf(b1)[0]).toBe(`${KENAR_IN(money(120_050))} | ${money(603_000)}`),
+      expect(linesOf(tip)[0]).toBe(`${KENAR_IN(money(120_050))} | ${money(603_000)}`),
     );
   });
 
-  test('B3-1: B2 line 1 is the kənar figure (DS3-10)', async () => {
+  test('B3-1, LT2-12: B2 line 1 (in the card «i», not on the card) is the kənar figure (DS3-10)', async () => {
     serveSummary({
       payable: { total: 9_455_900, parties: 9_000_000, employees: 400_000, wages: 55_900 },
     });
     serveInterFarm({ receivableInterFarm: 0, payableInterFarm: 0 });
-    open();
+    const view = open();
     const b2 = await card(debts, 'Verəcək');
-    await waitFor(() => expect(linesOf(b2)[0]).toBe(`${KENAR_OUT} | ${money(9_455_900)}`));
+    expect(b2.querySelectorAll('[data-line]')).toHaveLength(0);
+    const tip = await openTip(view, b2);
+    await waitFor(() => expect(linesOf(tip)[0]).toBe(`${KENAR_OUT} | ${money(9_455_900)}`));
   });
 
-  test('B3-1, B3-4: the bağlararası lines and the bar split from the inter-farm figures (DS3-7, DS3-8, DS3-11, DS3-12)', async () => {
+  test('B3-1, B3-4, LT2-12: the bağlararası lines (card «i») and the bar split (card) from the inter-farm figures (DS3-7, DS3-8, DS3-11, DS3-12)', async () => {
     serveSummary({
       receivable: { total: 603_000, parties: 603_000, ofWhichNisye: 0, employeeAdvances: 0 },
       payable: { total: 0, parties: 0, employees: 0, wages: 0 },
     });
     serveInterFarm({ receivableInterFarm: 648_500, payableInterFarm: 140_000 });
-    open();
+    const view = open();
     const b1 = await card(debts, 'Alacaq');
-    await waitFor(() => expect(linesOf(b1)[1]).toBe(`${INTER} | ${money(648_500)}`));
+    const tip1 = await openTip(view, b1);
+    await waitFor(() => expect(linesOf(tip1)[1]).toBe(`${INTER} | ${money(648_500)}`));
+    await closeTip(view);
     // round(6 030 / 12 515 × 100) = 48 (P:8743, live Quba 48 / 52).
     expect(barOf(b1)).toEqual(['48%', '52%']);
     const b2 = await card(debts, 'Verəcək');
-    expect(linesOf(b2)[1]).toBe(`${INTER} | ${money(140_000)}`);
+    const tip2 = await openTip(view, b2);
+    expect(linesOf(tip2)[1]).toBe(`${INTER} | ${money(140_000)}`);
     // Only a bağlararası debt (live Şamaxı): kənar «0 ₼», bar 0 / 100.
-    expect(linesOf(b2)[0]).toBe(`${KENAR_OUT} | 0 ₼`);
+    expect(linesOf(tip2)[0]).toBe(`${KENAR_OUT} | 0 ₼`);
     expect(barOf(b2)).toEqual(['0%', '100%']);
   });
 
-  test('B3-3: the empty orchard: «0 ₼» everywhere and both bars an empty track (DS3-8)', async () => {
-    open(YENI, 'f3');
+  test('B3-3, LT2-12: the empty orchard: «0 ₼» everywhere (card and «i» lines) and both bars an empty track (DS3-8)', async () => {
+    const view = open(YENI, 'f3');
     const b1 = await card(debts, 'Alacaq');
+    const tip = await openTip(view, b1);
     await waitFor(() =>
-      expect(linesOf(b1)).toEqual([`${KENAR_IN('0 ₼')} | 0 ₼`, `${INTER} | 0 ₼`]),
+      expect(linesOf(tip)).toEqual([`${KENAR_IN('0 ₼')} | 0 ₼`, `${INTER} | 0 ₼`]),
     );
+    await closeTip(view);
     expect(valueOf(b1)).toBe('0 ₼');
     expect(barOf(b1)).toEqual(['0%', '0%']);
     const b2 = await card(debts, 'Verəcək');
@@ -176,57 +208,74 @@ describe('DS3 «Borclar»', () => {
     expect(barOf(b2)).toEqual(['0%', '0%']);
   });
 
-  test('B3-13: the inter-farm read missing (404): the lines «—», the bar from the kənar figure, the totals the backend’s (Q665 c)', async () => {
+  test('B3-13, LT2-12: the inter-farm read missing (404): the «i» lines «—», the bar from the kənar figure, the totals the backend’s (Q665 c)', async () => {
     serveSummary({
       receivable: { total: 603_000, parties: 603_000, ofWhichNisye: 0, employeeAdvances: 0 },
       payable: { total: 0, parties: 0, employees: 0, wages: 0 },
     });
     serveInterFarm(404);
-    open();
+    const view = open();
     const b1 = await card(debts, 'Alacaq');
-    await waitFor(() => expect(linesOf(b1)[1]).toBe(`${INTER} | —`));
+    const tip1 = await openTip(view, b1);
+    await waitFor(() => expect(linesOf(tip1)[1]).toBe(`${INTER} | —`));
+    await closeTip(view);
     expect(valueOf(b1)).toBe(money(603_000));
     expect(barOf(b1)).toEqual(['100%', '0%']);
     const b2 = await card(debts, 'Verəcək');
-    expect(linesOf(b2)[1]).toBe(`${INTER} | —`);
+    expect(linesOf(await openTip(view, b2))[1]).toBe(`${INTER} | —`);
     expect(barOf(b2)).toEqual(['0%', '0%']);
   });
 });
 
 describe('DS3 year cards', () => {
-  test('B3-7: I1 «Gəlir» / I2 «Xərc — illik məsrəf» values and subs with the year (DS3-17, DS3-18)', async () => {
+  test('B3-7, LT2-13: I1 «Gəlir» / I2 «Xərc» values; the subs with the year (and «Xərc — illik məsrəf») in each «i» (DS3-17, DS3-18)', async () => {
     serveSummary({ year: 2026, income: 728_850, expense: 5_287_050 });
-    open();
+    const view = open();
     const i1 = await card(years, 'Gəlir');
     await waitFor(() => expect(valueOf(i1)).toBe(money(728_850)));
     expect(valueOf(i1)).toBe('7 288,50 ₼');
-    expect(subOf(i1)).toBe('təsdiqlənmiş · 2026');
+    expect(await subOf(view, i1)).toBe('təsdiqlənmiş · 2026');
     expect(i1.querySelector('[data-value]')).toHaveClass('text-ink');
-    const i2 = await card(years, 'Xərc — illik məsrəf');
+    const i2 = await card(years, 'Xərc');
+    expect(plain(i2.textContent)).not.toContain('illik məsrəf');
     expect(valueOf(i2)).toBe('52 870,50 ₼');
-    expect(subOf(i2)).toBe('təsdiqlənmiş · 2026 · maya dəyərinə girir');
+    expect(await subOf(view, i2)).toBe(
+      'Xərc — illik məsrəf · təsdiqlənmiş · 2026 · maya dəyərinə girir',
+    );
   });
 
-  test('B3-5, B3-10: I3 «Sərmayə (capex)» is the backend’s capexAllYears; the Viewer too, without an initial-investment read (DS3-19)', async () => {
+  test('B3-5, B3-10, LT2-13: I3 «Sərmayə» is the backend’s capexAllYears, «Sərmayə (capex)» and its sub in the «i»; the Viewer too, without an initial-investment read (DS3-19)', async () => {
     const reads = recordRequests('GET', '/v1/farm-settings/initial-investment');
     serveSummary({ capexAllYears: 9_000 });
-    open(BAXIS);
-    const i3 = await card(years, 'Sərmayə \\(capex\\)');
+    const view = open(BAXIS);
+    const i3 = await card(years, 'Sərmayə');
+    expect(plain(i3.textContent)).not.toContain('(capex)');
     await waitFor(() => expect(valueOf(i3)).toBe('90 ₼'));
-    expect(subOf(i3)).toBe('birdəfəlik investisiya · bütün illər');
+    expect(await subOf(view, i3)).toBe('Sərmayə (capex) · birdəfəlik investisiya · bütün illər');
     expect(i3.querySelector('[data-value]')).toHaveClass('text-info');
     expect(reads).toHaveLength(0);
   });
 
-  test('B3-6: I4 «Ziyan — {il}» shows «—» (no backend figure, AN) and the part that holds for any count (DS3-20)', async () => {
+  test('B3-6, LT2-13: I4 «Ziyan» shows «—» (no backend figure, AN); «Ziyan — {il}» and the part that holds for any count in the «i» (DS3-20)', async () => {
     const reads = recordRequests('GET', '/v1/finance/damage-journal');
     serveSummary({ year: 2026 });
-    open();
-    const i4 = await card(years, 'Ziyan — 2026');
+    const first = open();
+    const i4 = await card(years, 'Ziyan');
     await waitFor(() => expect(valueOf(i4)).toBe('—'));
-    expect(subOf(i4)).toBe('mənfəətə/mayaya girmir');
+    // The label is «Ziyan» alone: the year moved into the «i».
+    expect(plain(i4.textContent)).toBe('Ziyan—');
+    expect(await subOf(first, i4)).toBe('Ziyan — 2026 · mənfəətə/mayaya girmir');
     expect(i4.querySelector('[data-value]')).toHaveClass('text-warning');
     expect(reads).toHaveLength(0);
+    first.router.dispose();
+    cleanup();
+
+    // No year (no farm): the «i» holds only the part that holds for any count.
+    serveSummary({ year: null });
+    const second = open();
+    const noYear = await card(years, 'Ziyan');
+    await waitFor(() => expect(valueOf(noYear)).toBe('—'));
+    expect(await subOf(second, noYear)).toBe('mənfəətə/mayaya girmir');
   });
 });
 
@@ -263,14 +312,18 @@ describe('DS3 clicks, scope, failed read', () => {
     const balances = recordRequests('GET', '/v1/balances/summary');
     const summary = await mockRead<Summary>(TESKILAT, '/dashboard/summary?farmId=all');
     const inter = await mockRead<InterFarm>(TESKILAT, '/balances/summary?farmId=all');
-    open(TESKILAT, ALL_FARMS);
+    const view = open(TESKILAT, ALL_FARMS);
     const b1 = await card(debts, 'Alacaq');
     await waitFor(() => expect(valueOf(b1)).toBe(money(summary.receivable.total)));
+    const tip1 = await openTip(view, b1);
     await waitFor(() =>
-      expect(linesOf(b1)[1]).toBe(`${INTER} | ${money(inter.receivableInterFarm)}`),
+      expect(linesOf(tip1)[1]).toBe(`${INTER} | ${money(inter.receivableInterFarm)}`),
     );
+    await closeTip(view);
     const b2 = await card(debts, 'Verəcək');
-    expect(linesOf(b2)[1]).toBe(`${INTER} | ${money(inter.payableInterFarm)}`);
+    const tip2 = await openTip(view, b2);
+    expect(linesOf(tip2)[1]).toBe(`${INTER} | ${money(inter.payableInterFarm)}`);
+    await closeTip(view);
     const i1 = await card(years, 'Gəlir');
     expect(valueOf(i1)).toBe(money(summary.income));
     const scope = (urls: string[]) => urls.map((url) => new URL(url).searchParams.get('farmId'));

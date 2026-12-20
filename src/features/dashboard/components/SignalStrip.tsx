@@ -83,13 +83,8 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       id: 's1',
       icon: Users,
       label: t('dashboard.signals.employeeDebt'),
-      // Q660 b: the prototype text, the «nəfər/briqada» count «—» until the backend gives it (AN-336).
-      value: employeeDebt.on
-        ? t('dashboard.signals.employeeDebtValue', {
-            amount: formatMoney(employeeDebt.amount),
-            count: NONE,
-          })
-        : none,
+      // The sum alone while the «nəfər/briqada» count is unknown (AN-336; owner 2026-12-20, LT2 drops «— nəfər/briqada»).
+      value: employeeDebt.on ? formatMoney(employeeDebt.amount) : none,
       on: employeeDebt.on,
       // Kassa › «Verəcək — kənar» on the rows behind `employeeDebt` (`kbSec apK`, `apType`, P:14373): the salaried
       // «İşçi» and the day-wage «İşçi / briqada», the prototype's one type (P:8325), so the list adds up to the figure.
@@ -152,7 +147,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
             crew: formatNumber(attendanceMonth.crewHeadDays),
             staff: formatNumber(attendanceMonth.staffDays),
           })
-        : t('dashboard.signals.attendanceNone'),
+        : '',
       on: false,
       info: hasDays,
       // «Davamiyyət tabeli» on the backend's month (`davAy`, P:14377).
@@ -160,7 +155,11 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       state: { attendanceMonth: attendanceMonth.month },
     });
   }
-  const ordered = [...list.filter((item) => item.on), ...list.filter((item) => !item.on)];
+  // Owner 2026-12-20 (LT2): the off signals leave no chip; the S5 chip stays only with figures. One muted line says the
+  // rest are clear.
+  const shown = list.filter((item) => item.on || item.info);
+  const ordered = [...shown.filter((item) => item.on), ...shown.filter((item) => !item.on)];
+  const allClear = shown.length < list.length;
 
   return (
     <section aria-label={label} className={ROW}>
@@ -209,6 +208,15 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
           </Link>
         );
       })}
+      {allClear && (
+        <span data-clear className="self-center text-label text-subtle max-md:w-full">
+          {t(
+            shown.some((item) => item.on)
+              ? 'dashboard.signals.othersNone'
+              : 'dashboard.signals.allNone',
+          )}
+        </span>
+      )}
     </section>
   );
 }

@@ -16,6 +16,9 @@ import { server } from './server';
 // Slice DS2 (docs/inventory/drafts/ds2-signals.md, behaviour table B2-1 .. B2-17): the signal strip under the hero, S0
 // from `GET /v1/finance/payroll-today`, S1 .. S5 from `GET /v1/dashboard/signals` (backend figures, formatted only);
 // the amber card / grey chip rule, the order, the norm window, the clicks, the failed read; owner Q660 b (S1 count «—»).
+// LT2 (owner 2026-12-20, docs/inventory/drafts/lt2-dashboard-text.md LT2-7 .. LT2-11): off signals leave no chip, S5
+// only with days; one muted line [data-clear] «Başqa siqnal yoxdur» / «Siqnal yoxdur»; S1 is the sum alone; S0 lost
+// its «Bu gün … Ödə» tail.
 
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -96,45 +99,60 @@ const signal = async (label: string | RegExp) =>
   });
 const valueOf = (link: HTMLElement) => plain(link.querySelector('[data-value]')!.textContent);
 const kindOf = (link: HTMLElement) => link.getAttribute('data-signal');
+/** The strip once its signals read has answered (a signal or the muted line is there). */
+async function settled() {
+  const region = await strip();
+  await waitFor(() => expect(region.querySelector('[data-signal], [data-clear]')).not.toBeNull());
+  return region;
+}
+const clearLine = (region: HTMLElement) => region.querySelector('[data-clear]')?.textContent;
+const queryLink = (region: HTMLElement, label: RegExp) =>
+  within(region).queryByRole('link', { name: label });
 
 describe('DS2 card / chip rule and texts', () => {
-  test('B2-1, B2-13: the `on` signals first as amber cards, then the rest as grey chips, each in list order (DS2-2 .. DS2-4)', async () => {
+  test('B2-1, B2-13, LT2-7: the `on` signals first as amber cards in list order, then the S5 info chip; off ones leave no chip, one muted line «Başqa siqnal yoxdur» (DS2-2 .. DS2-4)', async () => {
     serveSignals(
       signalsOf({
         employeeDebt: { on: true, amount: 485_600, employeeCount: 2, wageRowCount: 4 },
         belowNorm: { on: true, count: 3, days: 7 },
+        attendanceMonth: { month: MONTH, workerDays: 3, crewHeadDays: 2, staffDays: 1 },
       }),
     );
     open();
     await signal('İşçilərə borc');
-    const links = within(await strip()).getAllByRole('link');
+    const region = await strip();
+    const links = within(region).getAllByRole('link');
     expect(
       links.map((link) => [link.querySelector('[data-label]')!.textContent, kindOf(link)]),
     ).toEqual([
       ['İşçilərə borc', 'card'],
       ['Norma altı işlər — son 7 gün', 'card'],
-      ['Gecikmiş alacaq — nisyə', 'chip'],
-      ['Baxım vaxtı çatan texnika', 'chip'],
       ['Davamiyyət — cari ay', 'chip'],
     ]);
+    // S2 and S4 are off: no grey chip, the muted line after the chips says the rest are clear.
+    expect(queryLink(region, /^Gecikmiş alacaq/)).toBeNull();
+    expect(queryLink(region, /^Baxım vaxtı/)).toBeNull();
+    expect(clearLine(region)).toBe('Başqa siqnal yoxdur');
+    expect(region.lastElementChild).toHaveAttribute('data-clear');
   });
 
-  test('B2-4, B2-5 (Q660 b): S1 is «{sum} · — nəfər/briqada» when on, a chip «yoxdur» when off (DS2-6)', async () => {
+  test('B2-4, B2-5, LT2-10, LT2-7: S1 is the sum alone when on (count unknown, AN-336), no chip when off, only the muted line (DS2-6)', async () => {
     serveSignals(
       signalsOf({ employeeDebt: { on: true, amount: 485_650, employeeCount: 2, wageRowCount: 4 } }),
     );
     const first = open();
     const on = await signal('İşçilərə borc');
     expect(kindOf(on)).toBe('card');
-    expect(valueOf(on)).toBe(plain(`${formatMoney(485_650)} · — nəfər/briqada`));
-    expect(valueOf(on)).toBe('4 856,50 ₼ · — nəfər/briqada');
+    expect(valueOf(on)).toBe(plain(formatMoney(485_650)));
+    expect(valueOf(on)).toBe('4 856,50 ₼');
     first.router.dispose();
     cleanup();
     serveSignals(signalsOf({}));
     open();
-    const off = await signal('İşçilərə borc');
-    expect(kindOf(off)).toBe('chip');
-    expect(valueOf(off)).toBe('yoxdur');
+    const region = await settled();
+    expect(queryLink(region, /^İşçilərə borc/)).toBeNull();
+    expect(within(region).queryByText(t('dashboard.signals.none'))).toBeNull();
+    expect(clearLine(region)).toBe('Siqnal yoxdur');
   });
 
   test('S2 text from overdueReceivables (DS2-7)', async () => {
@@ -172,7 +190,7 @@ describe('DS2 card / chip rule and texts', () => {
     expect(valueOf(link)).toBe('1 maşın');
   });
 
-  test('B2-10, B2-11: S5 is an info chip with figures, «bu ay hələ qeyd yoxdur» without, absent without the field (DS2-11)', async () => {
+  test('B2-10, B2-11, LT2-9, LT2-7: S5 is an info chip with figures; without days or without the field it is absent, the muted line counts it (DS2-11)', async () => {
     serveSignals(
       signalsOf({
         attendanceMonth: { month: MONTH, workerDays: 1_234, crewHeadDays: 1_230, staffDays: 4 },
@@ -190,20 +208,23 @@ describe('DS2 card / chip rule and texts', () => {
 
     serveSignals(signalsOf({}));
     const second = open();
-    const empty = await signal('Davamiyyət — cari ay');
-    expect(empty).toHaveAttribute('data-info', 'false');
-    expect(valueOf(empty)).toBe('bu ay hələ qeyd yoxdur');
+    const region = await settled();
+    expect(queryLink(region, /^Davamiyyət/)).toBeNull();
+    expect(within(region).queryByText('bu ay hələ qeyd yoxdur')).toBeNull();
+    expect(clearLine(region)).toBe('Siqnal yoxdur');
     second.router.dispose();
     cleanup();
 
-    const { attendanceMonth: _left, ...withoutTabel } = signalsOf({});
+    const { attendanceMonth: _left, ...withoutTabel } = signalsOf({
+      employeeDebt: { on: true, amount: 100, employeeCount: 1, wageRowCount: 0 },
+    });
     serveSignals(withoutTabel);
     open();
     await signal('İşçilərə borc');
     expect(within(await strip()).queryByRole('link', { name: /^Davamiyyət/ })).toBeNull();
   });
 
-  test('B2-8, B2-9: S0 only on a pay day, amber and first; its figures «—» until the backend gives them (DS2-5, api-need)', async () => {
+  test('B2-8, B2-9, LT2-11: S0 only on a pay day, amber and first; its figures «—» until the backend gives them, no «Bu gün … Ödə» tail (DS2-5, api-need)', async () => {
     serveSignals(
       signalsOf({ employeeDebt: { on: true, amount: 12_000, employeeCount: 0, wageRowCount: 2 } }),
     );
@@ -213,7 +234,7 @@ describe('DS2 card / chip rule and texts', () => {
     const links = within(await strip()).getAllByRole('link');
     expect(links[0]!.querySelector('[data-label]')!.textContent).toBe('BU GÜN işçi ödəniş günüdür');
     expect(kindOf(links[0]!)).toBe('card');
-    expect(valueOf(links[0]!)).toBe('— · — kateqoriya/briqada — «Bu gün» bölməsində «Ödə»');
+    expect(valueOf(links[0]!)).toBe('— · — kateqoriya/briqada');
     first.router.dispose();
     cleanup();
 
@@ -223,45 +244,47 @@ describe('DS2 card / chip rule and texts', () => {
     expect(within(await strip()).queryByRole('link', { name: /^BU GÜN/ })).toBeNull();
   });
 
-  test('B2-3: the empty orchard: five grey chips «yoxdur» / «bu ay hələ qeyd yoxdur» (mock)', async () => {
+  test('B2-3, LT2-7: the empty orchard: no chip at all, only the muted line «Siqnal yoxdur» (mock)', async () => {
     open(YENI, 'f3');
-    await signal('İşçilərə borc');
-    const links = within(await strip()).getAllByRole('link');
-    expect(links).toHaveLength(5);
-    expect(links.every((link) => kindOf(link) === 'chip')).toBe(true);
-    expect(links.map(valueOf)).toEqual([
-      'yoxdur',
-      'yoxdur',
-      'yoxdur',
-      'yoxdur',
-      'bu ay hələ qeyd yoxdur',
-    ]);
+    const region = await settled();
+    expect(within(region).queryAllByRole('link')).toHaveLength(0);
+    expect(region.querySelectorAll('[data-signal]')).toHaveLength(0);
+    expect(clearLine(region)).toBe('Siqnal yoxdur');
   });
 
-  test('B2-2: «Bütün bağlar» shows the mock backend’s figures, formatted only', async () => {
+  test('B2-2, LT2-7: «Bütün bağlar» shows the mock backend’s figures, formatted only; an off signal has no chip', async () => {
     const answer = await mockSignals(TESKILAT, 'farmId=all');
     open(TESKILAT, 'all');
-    const debt = await signal('İşçilərə borc');
-    expect(valueOf(debt)).toBe(
-      answer.employeeDebt.on
-        ? plain(`${formatMoney(answer.employeeDebt.amount)} · — nəfər/briqada`)
-        : 'yoxdur',
+    const region = await settled();
+    const shown = (label: RegExp) => {
+      const link = queryLink(region, label);
+      return link && valueOf(link);
+    };
+    expect(shown(/^İşçilərə borc/)).toBe(
+      answer.employeeDebt.on ? plain(formatMoney(answer.employeeDebt.amount)) : null,
     );
-    const late = await signal('Gecikmiş alacaq — nisyə');
-    expect(valueOf(late)).toBe(
+    expect(shown(/^Gecikmiş alacaq — nisyə/)).toBe(
       answer.overdueReceivables.on
         ? plain(
             `${formatMoney(answer.overdueReceivables.amountOpen)} · ${String(answer.overdueReceivables.partyCount)} tərəf`,
           )
-        : 'yoxdur',
+        : null,
     );
-    const norm = await signal('Norma altı işlər');
-    expect(valueOf(norm)).toBe(
-      answer.belowNorm.on ? `${String(answer.belowNorm.count)} qeyd` : 'yoxdur',
+    expect(shown(/^Norma altı işlər/)).toBe(
+      answer.belowNorm.on ? `${String(answer.belowNorm.count)} qeyd` : null,
     );
   });
 
-  test('B2-15: the Viewer sees the same strip with S5 (backend VIEWER reads the tabel)', async () => {
+  test('B2-15: the Viewer sees the same strip with S5 (backend VIEWER reads the tabel; LT2: S5 shows with days)', async () => {
+    // The mock backend gives the Viewer the tabel field (S5 exists for this reader) ...
+    expect((await mockSignals(BAXIS, 'farmId=f1')).attendanceMonth).toBeDefined();
+    // ... and with days and an `on` signal the Viewer's strip shows both, as the Sahib's.
+    serveSignals(
+      signalsOf({
+        employeeDebt: { on: true, amount: 100, employeeCount: 1, wageRowCount: 0 },
+        attendanceMonth: { month: MONTH, workerDays: 3, crewHeadDays: 2, staffDays: 1 },
+      }),
+    );
     open(BAXIS);
     expect(await signal('Davamiyyət — cari ay')).toBeInTheDocument();
     expect(await signal('İşçilərə borc')).toBeInTheDocument();
@@ -273,7 +296,8 @@ describe('DS2 norm window', () => {
     FARM_SETTINGS.f1!.belowNormWindowDays = 30;
     const reads = recordRequests('GET', '/v1/dashboard/signals');
     const first = open();
-    await signal('Norma altı işlər');
+    // LT2: S3 off in the mock has no chip, so wait for the strip's answer instead.
+    await settled();
     expect(reads).toHaveLength(1);
     expect(new URL(reads[0]!).searchParams.get('farmId')).toBe('f1');
     expect(new URL(reads[0]!).searchParams.get('belowNormDays')).toBe('30');
@@ -282,7 +306,7 @@ describe('DS2 norm window', () => {
 
     reads.length = 0;
     open(TESKILAT, 'all');
-    await signal('Norma altı işlər');
+    await settled();
     expect(reads).toHaveLength(1);
     expect(new URL(reads[0]!).searchParams.get('farmId')).toBe('all');
     expect(new URL(reads[0]!).searchParams.has('belowNormDays')).toBe(false);
@@ -290,6 +314,20 @@ describe('DS2 norm window', () => {
 
   test('B2-7: a period pick on Xəbərdarlıqlar, then back to /: the strip reads the new window', async () => {
     FARM_SETTINGS.f1!.belowNormWindowDays = 7;
+    // LT2: an off S3 has no chip, so the backend answers S3 on, with the window the request sent (as the backend does).
+    server.use(
+      http.get(`${v1}/dashboard/signals`, ({ request }) =>
+        ok(
+          signalsOf({
+            belowNorm: {
+              on: true,
+              count: 1,
+              days: Number(new URL(request.url).searchParams.get('belowNormDays') ?? 0),
+            },
+          }),
+        ),
+      ),
+    );
     const reads = recordRequests('GET', '/v1/dashboard/signals');
     const { router, user } = open();
     expect((await signal('Norma altı işlər')).querySelector('[data-label]')!.textContent).toBe(
@@ -413,6 +451,8 @@ describe('DS2 failed read', () => {
     expect(await screen.findByRole('link', { name: /^Əldə olan pul/ })).toBeInTheDocument();
     fail = false;
     await user.click(retry);
-    expect(await signal('İşçilərə borc')).toBeInTheDocument();
+    // LT2: every signal off after the retry, so the strip shows the muted line, not an «İşçilərə borc» chip.
+    expect(await within(region).findByText('Siqnal yoxdur')).toBeInTheDocument();
+    expect(queryLink(region, /^İşçilərə borc/)).toBeNull();
   });
 });

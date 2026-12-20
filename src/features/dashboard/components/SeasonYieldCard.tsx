@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVarietyNames } from '@/features/plantings';
 import { formatKgOneDecimal, formatWeight } from '@/shared/lib/format';
-import { ErrorState, Skeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { useSeasonYieldQuery } from '../api/dashboardApi';
 import type { DashboardSeasonYield } from '../schemas';
 
@@ -47,10 +47,13 @@ function YieldBody({ answer }: { answer: DashboardSeasonYield }) {
 
   return (
     <section data-testid="dashboard-yield" aria-labelledby={headId} className={CARD}>
-      <div className="mb-[3px] flex items-baseline justify-between gap-2.5">
-        <h2 id={headId} className="text-card-title font-semibold">
-          {t('dashboard.yield.title')}
-        </h2>
+      <div className="mb-[14px] flex items-baseline justify-between gap-2.5">
+        <span className="flex items-center gap-1.5">
+          <h2 id={headId} className="text-card-title font-semibold">
+            {t('dashboard.yield.title')}
+          </h2>
+          <InfoTip>{t('dashboard.yield.sub')}</InfoTip>
+        </span>
         {rows.length > 0 && (
           <span data-total className="text-body font-semibold whitespace-nowrap text-ink-2 tnum">
             {answer.totalGram === undefined
@@ -59,7 +62,6 @@ function YieldBody({ answer }: { answer: DashboardSeasonYield }) {
           </span>
         )}
       </div>
-      <div className="mb-[14px] text-badge text-subtle">{t('dashboard.yield.sub')}</div>
       {rows.length === 0 ? (
         <div data-empty className="py-5 text-center text-compact leading-[1.6] text-muted">
           {t('dashboard.yield.emptyTitle')}

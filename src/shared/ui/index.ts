@@ -11,6 +11,7 @@ export { ErrorState } from './ErrorState';
 export { Field, type FieldControlProps } from './Field';
 export { FormSearchSelect } from './FormSearchSelect';
 export { IconButton } from './IconButton';
+export { InfoTip } from './InfoTip';
 export {
   ImportModal,
   type ImportDryRun,

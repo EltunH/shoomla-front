@@ -28,7 +28,6 @@ export function DashboardView() {
     <>
       <PageHeader
         title={t('shell.nav.dashboard')}
-        subtitle={t('dashboard.subtitle')}
         actions={
           // P:277-279: the export views show one green «İxrac» (R.pagePrimaryBtn); «Hesabat» is dead code (P:8672).
           <Button size="page" onClick={() => setIsExportOpen(true)}>

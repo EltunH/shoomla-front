@@ -440,7 +440,7 @@ describe('DS5 «Son əməliyyatlar»', () => {
 });
 
 describe('DS5 both cards', () => {
-  test('DS5-15, DS5-30 (Q663 a): nothing in either card is interactive', async () => {
+  test('DS5-15, DS5-30 (Q663 a), LT2-15: nothing in either card is interactive but the harvest card’s one «i» beside its title', async () => {
     const parcel = firstParcel('f1');
     serveYield({ items: [item('var-f1-golden', 120_000)] });
     serveRecent({ items: [op('f1', 'tt-f1-prune', parcel.id)] });
@@ -450,7 +450,10 @@ describe('DS5 both cards', () => {
     await waitFor(() => expect(all(recent, '[data-recent-row]')).toHaveLength(1));
     const focusable =
       'a, button, input, select, textarea, [tabindex], [role="button"], [role="link"]';
-    expect(all(yieldBox, focusable)).toHaveLength(0);
+    // LT2: the harvest card's sub moved into an «i» beside its title, its only control.
+    const controls = all(yieldBox, focusable);
+    expect(controls).toHaveLength(1);
+    expect(controls[0]).toBe(within(yieldBox).getByRole('button', { name: t('common.explain') }));
     expect(all(recent, focusable)).toHaveLength(0);
   });
 

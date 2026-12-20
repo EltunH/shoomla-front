@@ -65,12 +65,14 @@ const card = (label: string) => screen.findByRole('link', { name: new RegExp(`^$
 const valueOf = (link: HTMLElement) => link.querySelector('[data-value]')!;
 
 describe('DS1 page head and roles', () => {
-  test('B1-1: the Sahib lands on / and sees «İdarə paneli» and its sub (DS1-2, DS1-3, DS1-4)', async () => {
+  test('B1-1: the Sahib lands on / and sees «İdarə paneli», with no sub since LT2 (DS1-2, DS1-3, DS1-4, LT2-5)', async () => {
     const { router } = open();
     expect(
       await screen.findByRole('heading', { name: t('shell.nav.dashboard') }),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Təşkilat üzrə ümumi göstəricilər')).toBeInTheDocument();
+    await card('Əldə olan pul');
+    // LT2 (owner 2026-12-20): the page sub «Təşkilat üzrə ümumi göstəricilər» is removed.
+    expect(screen.queryByText('Təşkilat üzrə ümumi göstəricilər')).toBeNull();
     expect(router.state.location.pathname).toBe('/');
   });
 
@@ -134,15 +136,26 @@ describe('DS1 «İxrac» drawer', () => {
 });
 
 describe('DS1 hero cards', () => {
-  test('B1-12, B1-13: three cards, labels, subs and the backend figures formatted (DS1-12, DS1-14, DS1-16)', async () => {
+  test('B1-12, B1-13: three cards, labels, subs in each card «i» (LT2-6) and the backend figures formatted (DS1-12, DS1-14, DS1-16)', async () => {
     const figures = await mockSummary(SAHIB, 'f1');
-    open();
+    const view = open();
     const h1 = await card('Əldə olan pul');
     const h2 = await card('Olacaq pul');
     const h3 = await card(`Mənfəət — ${figures.year}`);
-    expect(plain(h1.textContent)).toContain('indi kassada real');
-    expect(plain(h2.textContent)).toContain('əldə + alacaq − verəcək · hamısı yığılandan sonra');
-    expect(plain(h3.textContent)).toContain('gəlir − xərc · təsdiqlənmiş');
+    // LT2 (owner 2026-12-20): each sub left the card link and sits in the «i» beside it.
+    for (const [link, sub] of [
+      [h1, 'indi kassada real'],
+      [h2, 'əldə + alacaq − verəcək · hamısı yığılandan sonra'],
+      [h3, 'gəlir − xərc · təsdiqlənmiş'],
+    ] as const) {
+      expect(plain(link.textContent)).not.toContain(sub);
+      await view.user.click(
+        within(link.parentElement!).getByRole('button', { name: t('common.explain') }),
+      );
+      expect(plain((await screen.findByRole('dialog')).textContent)).toContain(sub);
+      await view.user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    }
     await waitFor(() =>
       expect(plain(valueOf(h1).textContent)).toBe(plain(formatMoney(figures.cash))),
     );

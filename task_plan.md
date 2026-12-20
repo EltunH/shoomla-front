@@ -1294,8 +1294,8 @@ change is an owner deviation from the prototype (parity n-a, source = this owner
 - LT1 sidebar groups: «Təsərrüfat» (orchards, plantings, fieldWork, agronomy, irrigation, machinery), «Pul və anbar»
   (finance, materials), «Sistem» (registry, alerts, audit); dashboard first without a head; a head hides when the role
   sees none of its modules; heads hidden on the collapsed rail; 3px brand side bar on the active item; logout stays.
-  Inventory `docs/inventory/drafts/lt1-nav-groups.md`. Status: in_progress
-- LT2 dashboard text pass (table: keep / «i» / remove per string, then cards layout). Status: pending
+  Inventory `docs/inventory/drafts/lt1-nav-groups.md`. Status: complete (09eeaa00, gate with LT2)
+- LT2 dashboard text pass (table: keep / «i» / remove per string, then cards layout). Inventory `docs/inventory/drafts/lt2-dashboard-text.md`. Status: built, group gate LT1+LT2 next
 - LT3+ screens one by one (finance first: cost price, write-offs, income cards). Status: pending
 
 ## Phase CR - clickable rows (owner bug 2026-12-20)

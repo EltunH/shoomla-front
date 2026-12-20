@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
-import { ErrorState, Skeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { useDashboardSummaryQuery } from '../api/dashboardApi';
 
 /** Grid `R.moneyRow` (P:8553): three columns gap 14 mb 20; phone one column gap 12 mb 16. */
@@ -67,29 +67,33 @@ export function HeroCards({ farmId }: { farmId: string | null }) {
       {heroes.map((hero) => {
         // The sign only picks the colours (P:8730-8731); the figure is the backend's.
         const isNegative = hero.value < 0;
+        // The caption sits in the «i» (owner 2026-12-20, LT2); it stays outside the link (no button in a link).
         return (
-          <Link
-            key={hero.label}
-            to={hero.to}
-            className={cn(
-              'block rounded-card px-4 py-[14px] md:px-[18px] md:py-4',
-              hero.green && !isNegative
-                ? 'border-[1.5px] border-brand-400 bg-brand-50'
-                : 'border border-border bg-surface',
-            )}
-          >
-            <span className="block text-label font-semibold text-muted">{hero.label}</span>
-            <span
-              data-value
+          <div key={hero.label} className="relative">
+            <Link
+              to={hero.to}
               className={cn(
-                'mt-1.5 block text-[26px] font-bold tracking-[-0.6px] tnum md:text-[30px]',
-                isNegative ? 'text-danger' : 'text-brand-700',
+                'block h-full rounded-card px-4 py-[14px] pe-10 md:px-[18px] md:py-4 md:pe-10',
+                hero.green && !isNegative
+                  ? 'border-[1.5px] border-brand-400 bg-brand-50'
+                  : 'border border-border bg-surface',
               )}
             >
-              {formatMoney(hero.value)}
-            </span>
-            <span className="mt-1 block text-badge text-subtle">{hero.sub}</span>
-          </Link>
+              <span className="block text-label font-semibold text-muted">{hero.label}</span>
+              <span
+                data-value
+                className={cn(
+                  'mt-1.5 block text-[26px] font-bold tracking-[-0.6px] tnum md:text-[30px]',
+                  isNegative ? 'text-danger' : 'text-brand-700',
+                )}
+              >
+                {formatMoney(hero.value)}
+              </span>
+            </Link>
+            <InfoTip className="absolute top-[14px] end-3 md:top-4 md:end-[14px]">
+              {hero.sub}
+            </InfoTip>
+          </div>
         );
       })}
     </div>
