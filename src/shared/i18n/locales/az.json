@@ -4080,7 +4080,6 @@
     },
     "cash": {
       "total": "Ümumi kassa qalığı",
-      "totalHint": "Hər bağın hesabı ayrı",
       "balanceOf": "{{farm}} — kassa qalığı",
       "balanceHint": "indi kassada olan real pul",
       "notCounted": "sayım aparılmayıb",
@@ -4109,7 +4108,7 @@
     },
     "cashbook": {
       "title": "Kassa hərəkətləri",
-      "subtitle": "— TƏK jurnal: seçilmiş bağın BÜTÜN pul giriş-çıxışları + ödəniş qəbzləri (ləğv də burada), ən yenisi üstdə · sətrə klik → ətraflı",
+      "subtitle": "TƏK jurnal: seçilmiş bağın BÜTÜN pul giriş-çıxışları + ödəniş qəbzləri (ləğv də burada), ən yenisi üstdə",
       "searchLabel": "Kassa hərəkətlərində axtar",
       "search": "hərəkətlərdə axtar…",
       "results": "{{count}} nəticə",
@@ -4259,7 +4258,7 @@
         "EMPLOYEE": "İşçi"
       },
       "receivableTitle": "Alacaq — kənar tərəflər",
-      "receivableSub": "— müştəri balansları + nisyə, bizə borcludurlar",
+      "receivableSub": "müştəri balansları + nisyə, bizə borcludurlar",
       "allAges": "Hamısı ×",
       "ageChip": "{{age}}: {{amount}}",
       "ages": {
@@ -4268,13 +4267,12 @@
         "AGE_61_90": "61-90 gün",
         "AGE_OVER_90": "90+ gün"
       },
-      "ageHint": "— çipə klik: yaşa görə süz",
       "receivableEmpty": "Seçilmiş bağda açıq alacaq yoxdur.",
       "nisyeLate": "nisyə gecikib {{count}} gün",
       "lastMove": "son hərəkət {{date}} · {{age}}",
       "details": "{{party}} — detallar",
       "payableTitle": "Verəcək — kənar tərəflər",
-      "payableSub": "— təchizatçı və işçi/briqada, biz borcluyuq",
+      "payableSub": "təchizatçı və işçi/briqada, biz borcluyuq",
       "sort": {
         "amount": "Məbləğ ↓",
         "date": "Tarix ↓"
@@ -4283,7 +4281,7 @@
       "to": "Bu tarixə",
       "clearRange": "təmizlə",
       "rangeUnknown": "Bu aralıqda veriləcək: — (bu cəmi backend hələ vermir)",
-      "rangeNote": "— tarix: gözlənilən ödəniş, yoxdursa yaranma; aşağıdakı siyahı (tərəf balansları) dəyişmir",
+      "rangeNote": "tarix: gözlənilən ödəniş, yoxdursa yaranma; aşağıdakı siyahı (tərəf balansları) dəyişmir",
       "payableEmpty": "Seçilmiş bağda açıq verəcək yoxdur.",
       "noParty": "Təchizatçısız",
       "payLate": "ödəniş gecikib {{count}} gün",
@@ -4364,7 +4362,7 @@
     "interFarm": {
       "receivable": {
         "title": "Alacaq — bağlararası",
-        "sub": "— NET qalıq: digər bağlar bu bağa borcludur",
+        "sub": "NET qalıq: digər bağlar bu bağa borcludur",
         "empty": "Seçilmiş bağın bağlararası alacağı yoxdur.",
         "tag": "Alacaq",
         "returnTitle": "Əks köçürmə formasını hazır açır",
@@ -4372,7 +4370,7 @@
       },
       "payable": {
         "title": "Verəcək — bağlararası",
-        "sub": "— NET qalıq: bu bağ digər bağlara borcludur",
+        "sub": "NET qalıq: bu bağ digər bağlara borcludur",
         "empty": "Seçilmiş bağın bağlararası verəcəyi yoxdur.",
         "tag": "Verəcək",
         "returnTitle": "Əks köçürmə formasını hazır açır — borc bağlanır",

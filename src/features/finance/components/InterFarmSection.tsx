@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useInterFarmQuery } from '../api/useFinanceQueries';
 import { isMissingRoute } from '../records';
 import type { InterFarmPair } from '../types';
@@ -37,16 +37,21 @@ export function InterFarmSection({
   return (
     <section className={SECTION_CARD}>
       <header className="flex items-center justify-between gap-[10px] border-b border-divider px-[18px] py-[14px]">
-        <h3 className="flex flex-wrap items-center gap-2 text-input font-semibold text-ink">
-          <ArrowLeftRight
-            aria-hidden
-            className={cn('size-4', isReceivable ? 'text-info-accent' : 'text-danger')}
-          />
-          {t(`finance.interFarm.${side}.title`)}
-          <span className="text-label font-medium text-muted">
-            {t(`finance.interFarm.${side}.sub`)}
-          </span>
-        </h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="flex flex-wrap items-center gap-2 text-input font-semibold text-ink">
+            <ArrowLeftRight
+              aria-hidden
+              className={cn('size-4', isReceivable ? 'text-info-accent' : 'text-danger')}
+            />
+            {t(`finance.interFarm.${side}.title`)}
+          </h3>
+          <InfoTip>
+            <span className="flex flex-col gap-1.5">
+              <span>{t(`finance.interFarm.${side}.sub`)}</span>
+              <span>{t(`finance.interFarm.${side}.footer`)}</span>
+            </span>
+          </InfoTip>
+        </div>
         <span
           className={cn(
             'text-input font-bold tnum',
@@ -120,9 +125,6 @@ export function InterFarmSection({
           )}
         </div>
       ))}
-      <p className="border-t border-divider px-[18px] py-[11px] text-[11px] leading-normal text-subtle">
-        {t(`finance.interFarm.${side}.footer`)}
-      </p>
     </section>
   );
 }

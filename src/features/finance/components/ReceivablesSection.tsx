@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useBalancesQuery } from '../api/useFinanceQueries';
 import type { AgeBucket, BalanceRow, BalanceSummary } from '../types';
 import { LateChip, PayButton, SECTION_CARD } from './BalanceBits';
@@ -69,13 +69,13 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
     <section className={SECTION_CARD}>
       <header className="border-b border-divider px-[18px] py-[14px]">
         <div className="flex items-center justify-between gap-[10px]">
-          <h3 className="flex items-center gap-2 text-input font-semibold text-ink">
-            <ArrowDownLeft aria-hidden className="size-4 text-brand-600" />
-            {t('finance.balances.receivableTitle')}
-            <span className="text-label font-medium text-muted">
-              {t('finance.balances.receivableSub')}
-            </span>
-          </h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="flex items-center gap-2 text-input font-semibold text-ink">
+              <ArrowDownLeft aria-hidden className="size-4 text-brand-600" />
+              {t('finance.balances.receivableTitle')}
+            </h3>
+            <InfoTip>{t('finance.balances.receivableSub')}</InfoTip>
+          </div>
           <div className="flex items-center gap-[10px]">
             <OpeningBalanceButton direction="RECEIVABLE" />
             {/* The total of the shown parties is not in `/v1/balances` (Q555 a, BR-62): «—». */}
@@ -112,9 +112,6 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
                 })}
               </button>
             ))}
-            <span className="self-center text-[10px] text-subtle">
-              {t('finance.balances.ageHint')}
-            </span>
           </div>
         )}
       </header>

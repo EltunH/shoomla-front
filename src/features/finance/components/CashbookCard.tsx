@@ -5,7 +5,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Card, ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { CASHBOOK_SEARCH_MIN } from '../api/financeApi';
 import { useCashbookQuery, useCashbookSummaryQuery } from '../api/useFinanceQueries';
 import { cashbookVoidOf, useCashbookText } from '../cashbook';
@@ -71,11 +71,13 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-5 py-[14px]">
-        <h2 className="flex items-center gap-2 text-card-title font-semibold text-ink">
-          <BookOpen aria-hidden className="size-4 text-brand-600" />
-          {t('finance.cashbook.title')}
-        </h2>
-        <span className="text-badge text-subtle">{t('finance.cashbook.subtitle')}</span>
+        <div className="flex items-center gap-1.5">
+          <h2 className="flex items-center gap-2 text-card-title font-semibold text-ink">
+            <BookOpen aria-hidden className="size-4 text-brand-600" />
+            {t('finance.cashbook.title')}
+          </h2>
+          <InfoTip>{t('finance.cashbook.subtitle')}</InfoTip>
+        </div>
         <div className="ms-auto flex flex-wrap items-center gap-[7px]">
           <input
             type="text"

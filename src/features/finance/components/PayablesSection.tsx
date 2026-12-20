@@ -7,7 +7,7 @@ import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { ErrorState, ListSkeleton, toast } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton, toast } from '@/shared/ui';
 import { useSetCrewPayPeriodMutation } from '../api/useFinanceMutations';
 import { useBalanceSummaryQuery, useBalancesQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
@@ -78,13 +78,13 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   return (
     <section className={SECTION_CARD}>
       <header className="flex items-center justify-between gap-[10px] border-b border-divider px-[18px] py-[14px]">
-        <h3 className="flex items-center gap-2 text-input font-semibold text-ink">
-          <ArrowUpRight aria-hidden className="size-4 text-danger" />
-          {t('finance.balances.payableTitle')}
-          <span className="text-label font-medium text-muted">
-            {t('finance.balances.payableSub')}
-          </span>
-        </h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="flex items-center gap-2 text-input font-semibold text-ink">
+            <ArrowUpRight aria-hidden className="size-4 text-danger" />
+            {t('finance.balances.payableTitle')}
+          </h3>
+          <InfoTip>{t('finance.balances.payableSub')}</InfoTip>
+        </div>
         <div className="flex items-center gap-[10px]">
           <OpeningBalanceButton direction="PAYABLE" />
           <span className="text-input font-bold text-danger tnum">{data ? '—' : ''}</span>
@@ -165,7 +165,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
           <span className="text-compact font-bold text-warning-strong tnum">
             {t('finance.balances.rangeUnknown')}
           </span>
-          <span className="text-[11px] text-warning">{t('finance.balances.rangeNote')}</span>
+          <InfoTip>{t('finance.balances.rangeNote')}</InfoTip>
         </div>
       )}
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

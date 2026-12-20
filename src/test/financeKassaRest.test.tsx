@@ -97,7 +97,10 @@ test('S-7: under «Bütün bağlar» the sub starts with the farm name', async (
 // rbac-matrix; the Menecer 403): the Menecer is not asked and sees no salary group, no «Təsdiqlə» (Q603).
 test('S-1, S-3 (gate G-1): the Menecer sees no salary group and no «Təsdiqlə» (the salary rows are SALARIES READ, AN-126)', async () => {
   await openCash('menecer@shoomla.az');
-  expect(await screen.findByText(t('finance.balances.scheduleHint'))).toBeVisible();
+  const pay = await screen.findByRole('heading', { name: t('finance.balances.payToday') });
+  expect(
+    within(pay.parentElement!).getByRole('button', { name: t('common.explain') }),
+  ).toBeVisible();
   expect(screen.queryByText(/^Oktyabr 2026 maaşları · /)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Təsdiqlə' })).toBeNull();
 });

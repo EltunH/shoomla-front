@@ -618,9 +618,11 @@ describe('BW8j7 the other readers', () => {
     });
     const asked = pending.length;
     cleanupAndRender('menecer@shoomla.az', `${MODULE_PATHS.finance}?tab=cash`);
-    await screen.findByRole('heading', { name: t('finance.balances.payToday') });
-    // The section loaded (its hint follows the data), with no pending read for a role without the salary read.
-    expect(await screen.findByText(t('finance.balances.scheduleHint'))).toBeVisible();
+    const pay = await screen.findByRole('heading', { name: t('finance.balances.payToday') });
+    // The section loaded (its «i» follows the data), with no pending read for a role without the salary read.
+    expect(
+      within(pay.parentElement!).getByRole('button', { name: t('common.explain') }),
+    ).toBeVisible();
     expect(pending).toHaveLength(asked);
   });
 

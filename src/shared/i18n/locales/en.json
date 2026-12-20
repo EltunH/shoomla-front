@@ -4080,7 +4080,6 @@
     },
     "cash": {
       "total": "Total cash",
-      "totalHint": "Each farm keeps its own account",
       "balanceOf": "{{farm}} — cash balance",
       "balanceHint": "real money in the kassa now",
       "notCounted": "not counted yet",
@@ -4109,7 +4108,7 @@
     },
     "cashbook": {
       "title": "Cash movements",
-      "subtitle": "— ONE journal: ALL money in and out of the selected farm + payment receipts (voids too), newest first · click a row for details",
+      "subtitle": "ONE journal: ALL money in and out of the selected farm + payment receipts (voids too), newest first",
       "searchLabel": "Search cash movements",
       "search": "search movements…",
       "results": "{{count}} results",
@@ -4259,7 +4258,7 @@
         "WORKER": "Worker / crew"
       },
       "receivableTitle": "Receivable — external parties",
-      "receivableSub": "— customer balances + credit, they owe us",
+      "receivableSub": "customer balances + credit, they owe us",
       "allAges": "All ×",
       "ageChip": "{{age}}: {{amount}}",
       "ages": {
@@ -4268,13 +4267,12 @@
         "AGE_61_90": "61-90 days",
         "AGE_OVER_90": "90+ days"
       },
-      "ageHint": "— click a chip: filter by age",
       "receivableEmpty": "No open receivables on the selected farm.",
       "nisyeLate": "credit {{count}} days late",
       "lastMove": "last movement {{date}} · {{age}}",
       "details": "{{party}} — details",
       "payableTitle": "Payable — external parties",
-      "payableSub": "— suppliers and workers/crews, we owe them",
+      "payableSub": "suppliers and workers/crews, we owe them",
       "sort": {
         "amount": "Amount ↓",
         "date": "Date ↓"
@@ -4283,7 +4281,7 @@
       "to": "To this date",
       "clearRange": "clear",
       "rangeUnknown": "Payable in this range: — (the backend does not give this sum yet)",
-      "rangeNote": "— date: expected payment, else the record date; the list below (party balances) does not change",
+      "rangeNote": "date: expected payment, else the record date; the list below (party balances) does not change",
       "payableEmpty": "No open payables on the selected farm.",
       "noParty": "No supplier",
       "payLate": "payment {{count}} days late",
@@ -4364,7 +4362,7 @@
     "interFarm": {
       "receivable": {
         "title": "Receivable — inter-farm",
-        "sub": "— NET balance: other farms owe this farm",
+        "sub": "NET balance: other farms owe this farm",
         "empty": "The selected farm has no inter-farm receivable.",
         "tag": "Receivable",
         "returnTitle": "Opens the reverse transfer, filled in",
@@ -4372,7 +4370,7 @@
       },
       "payable": {
         "title": "Payable — inter-farm",
-        "sub": "— NET balance: this farm owes other farms",
+        "sub": "NET balance: this farm owes other farms",
         "empty": "The selected farm has no inter-farm payable.",
         "tag": "Payable",
         "returnTitle": "Opens the reverse transfer, filled in — the debt closes",

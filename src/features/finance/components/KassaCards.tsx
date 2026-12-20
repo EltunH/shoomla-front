@@ -1,6 +1,7 @@
 import { Calculator } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { InfoTip } from '@/shared/ui';
 import type { CashBalance } from '../types';
 
 const CARD = 'rounded-card-sm border border-border bg-surface px-[18px] py-4';
@@ -49,18 +50,17 @@ export function KassaCards({
           <div className="mt-[6px] text-[22px] font-bold text-brand-700 tnum">
             {total === 'loading' ? '…' : total === 'missing' ? '—' : formatMoney(total)}
           </div>
-          <div className="mt-[3px] text-badge text-subtle">{t('finance.cash.totalHint')}</div>
         </div>
       )}
       {cards.map((card) => (
         <div key={card.farmId} className={CARD}>
-          <div className="text-compact font-medium text-muted">
+          <div className="flex items-center gap-1.5 text-compact font-medium text-muted">
             {t('finance.cash.balanceOf', { farm: card.farmName })}
+            <InfoTip>{t('finance.cash.balanceHint')}</InfoTip>
           </div>
           <div className="mt-[6px] text-[20px] font-bold text-ink tnum">
             {card.box ? formatMoney(card.box.balance) : '—'}
           </div>
-          <div className="mt-[3px] text-badge text-subtle">{t('finance.cash.balanceHint')}</div>
           <div className="mt-[10px] flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-[10px]">
             <span className="text-badge text-muted">
               {card.box && lastCountText(card.box.lastCount)}

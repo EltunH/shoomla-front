@@ -903,7 +903,7 @@ test('payables: type and sort pick from the read rows; a date range sum is «—
   expect(await screen.findByText(t('finance.balances.rangeUnknown'))).toBeVisible();
   expect(screen.getByText('AgroKimya MMC')).toBeVisible();
   await user.click(screen.getByRole('button', { name: t('finance.balances.clearRange') }));
-  await waitFor(() => expect(screen.queryByText(t('finance.balances.rangeNote'))).toBeNull());
+  await waitFor(() => expect(screen.queryByText(t('finance.balances.rangeUnknown'))).toBeNull());
 });
 
 // Payments (FINANCE_SPEC 3.5, 3.6, 17e).

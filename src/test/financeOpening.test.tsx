@@ -59,7 +59,7 @@ test('I-1, I-2: «+ İlkin qalıq» in the Alacaq and Verəcək headers with the
 
 test('I-3: no button for a reader (Menecer) or under «Bütün bağlar» (P:15891 obCan)', async () => {
   await openSection('receivableExternal', 'menecer@shoomla.az');
-  await screen.findByText(t('finance.balances.receivableSub'));
+  await screen.findByRole('heading', { name: t('finance.balances.receivableTitle') });
   expect(screen.queryByRole('button', { name: o('button') })).toBeNull();
 });
 

@@ -5,7 +5,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useWorkerCategoriesQuery } from '@/features/field-work';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { todayIso } from '@/features/plantings';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useTodayQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
 import type { BalancePartyType, PaymentPayee } from '../types';
@@ -64,7 +64,12 @@ export function TodaySection({
           iconClass="text-danger"
           title={t('finance.balances.payToday')}
           totalClass="text-danger"
-          note={t('finance.balances.payTodayNote')}
+          note={
+            <span className="flex flex-col gap-1.5">
+              <span>{t('finance.balances.payTodayNote')}</span>
+              <span>{t('finance.balances.scheduleHint')}</span>
+            </span>
+          }
           total={totals?.payable ?? null}
           isEmpty={
             salaries.length + payroll.wages.length + payroll.employees.length + parties.length === 0
@@ -235,7 +240,6 @@ export function TodaySection({
           ))}
         </DueCard>
       </div>
-      <p className="mt-[10px] text-badge text-muted">{t('finance.balances.scheduleHint')}</p>
       {salary && (
         <SalaryDialog
           farmId={salary.farmId}
@@ -328,7 +332,8 @@ type DueCardProps = {
   iconClass: string;
   title: string;
   totalClass: string;
-  note: string;
+  /** The caption, in the «i» beside the title (owner 2026-12-20, LT3). */
+  note: ReactNode;
   /** Null while the summary loads or when it is missing. */
   total: number | null;
   isEmpty: boolean;
@@ -349,15 +354,17 @@ function DueCard({
   return (
     <section className="min-w-0 overflow-hidden rounded-card border border-border bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-[10px] border-b border-divider px-[18px] py-[14px]">
-        <h3 className="flex items-center gap-2 text-input font-semibold text-ink">
-          <Icon aria-hidden className={`size-4 ${iconClass}`} />
-          {title}
-        </h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="flex items-center gap-2 text-input font-semibold text-ink">
+            <Icon aria-hidden className={`size-4 ${iconClass}`} />
+            {title}
+          </h3>
+          <InfoTip>{note}</InfoTip>
+        </div>
         <span className={`text-input font-bold tnum ${totalClass}`}>
           {total === null ? '—' : formatMoney(total)}
         </span>
       </header>
-      <p className="px-[18px] py-2 text-badge leading-normal text-muted">{note}</p>
       {isEmpty && (
         <p className="px-[18px] pt-[6px] pb-4 text-compact text-muted">
           {t('finance.balances.nothingToday')}
