@@ -39,7 +39,7 @@ describe('SA5 — Licences, Sessions and Platform Audit views', () => {
 
     // 3. Platforma auditi
     await user.click(screen.getByRole('link', { name: /Platforma auditi/i }));
-    expect(await screen.findByText(/Bütün super admin əməliyyatları/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^Cəmi \d+ qeyd\.$/)).toBeInTheDocument();
     expect(await screen.findByText('Zaqatala Qoz-Fındıq')).toBeInTheDocument();
 
     // Filter by "Yalnız səssiz (B)"

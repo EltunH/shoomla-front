@@ -6781,7 +6781,6 @@
     },
     "overview": {
       "title": "Overview",
-      "subtitle": "Platform-wide metrics across all customers",
       "kpi": {
         "customers": "Customers",
         "customersSub": "{{active}} active · {{trial}} trial · {{suspended}} suspended",
@@ -7107,7 +7106,8 @@
     },
     "audit": {
       "title": "Platform audit",
-      "subtitle": "All super admin actions, immutable. Silent entries are shown only here. {{count}} entries in total.",
+      "subtitle": "{{count}} entries in total.",
+      "info": "All super admin actions, immutable. Silent entries are shown only here.",
       "searchPlaceholder": "Search by customer or reason...",
       "actionFilter": "Action filter",
       "empty": "No entries found.",

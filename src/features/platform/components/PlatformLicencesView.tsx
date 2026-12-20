@@ -78,7 +78,7 @@ export function PlatformLicencesView() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={t('platform.licences.title')} subtitle={t('platform.licences.subtitle')} />
+      <PageHeader title={t('platform.licences.title')} info={t('platform.licences.subtitle')} />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
         {kpis.map(([key, value, sub]) => (

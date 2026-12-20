@@ -6781,7 +6781,6 @@
     },
     "overview": {
       "title": "İcmal",
-      "subtitle": "Platforma üzrə bütün müştərilərin ümumi göstəriciləri",
       "kpi": {
         "customers": "Müştərilər",
         "customersSub": "{{active}} aktiv · {{trial}} sınaq · {{suspended}} dondurulub",
@@ -7107,7 +7106,8 @@
     },
     "audit": {
       "title": "Platforma auditi",
-      "subtitle": "Bütün super admin əməliyyatları, silinməz. Səssiz girişlər yalnız burada görünür. Cəmi {{count}} qeyd.",
+      "subtitle": "Cəmi {{count}} qeyd.",
+      "info": "Bütün super admin əməliyyatları, silinməz. Səssiz girişlər yalnız burada görünür.",
       "searchPlaceholder": "Müştəri və ya səbəb ilə axtar...",
       "actionFilter": "Əməliyyat filtri",
       "empty": "Qeyd tapılmadı.",

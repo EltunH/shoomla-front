@@ -185,11 +185,7 @@ describe('AGV3-SA A — sessions page and banner (SA-8, SA-22, SA-29, SA-39, SA-
     expect(within(card).getByText('Elçin Rəhimov')).toBeInTheDocument();
     expect(within(card).getByText(/^\d{2}:\d{2}$/)).toBeInTheDocument();
     expect(within(card).getByText('A · auditli')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Müştəri profilinə girişlər. Hər sessiya 30 dəqiqədir, sonra avtomatik bağlanır. Eyni anda bir sessiya ola bilər.',
-      ),
-    ).toBeInTheDocument();
+    // LT (lt-platform.md PL-4): the session rule moved into the h1 «i» (ltPlatformText.test.tsx).
 
     await ctx.user.click(within(card).getByRole('button', { name: /Sessiyanı bitir/i }));
     const confirm = await screen.findByRole('dialog', { name: 'Sessiya bitirilsin?' });
@@ -323,9 +319,7 @@ describe('AGV3-SA A — overview (SA-14)', () => {
     // SA P:119-122 legend, P:158 footnote.
     expect(screen.getByText('əkilmiş')).toBeInTheDocument();
     expect(screen.getByText('əkilməmiş')).toBeInTheDocument();
-    expect(
-      screen.getByText(/^Hesab qaydası: sahə = cərgə sayı × uzunluq × cərgə arası/),
-    ).toBeInTheDocument();
+    // LT (lt-platform.md PL-2): the figure rule moved into the crop table «i» (ltPlatformText.test.tsx).
   });
 });
 
@@ -333,9 +327,8 @@ describe('AGV3-SA A — licences (SA-16, SA-23, SI-13)', () => {
   test('KPIs come from the statistics read, the list pages from the backend', async () => {
     const ctx = await signIn();
     await openNav(ctx, /^Lisenziya$/i);
-    expect(
-      await screen.findByText('Limit aktiv bağ sayından az ola bilməz (R-51).'),
-    ).toBeInTheDocument();
+    // LT (lt-platform.md PL-3): the R-51 line moved into the h1 «i» (ltPlatformText.test.tsx).
+    await screen.findByText('7 gündə bitən');
     // LIC2b (Q736 b, Q749 a): «30 gündə bitən» became «7 gündə bitən» and «Gecikən».
     const kpi = screen.getByText('7 gündə bitən').parentElement!;
     expect(kpi).toHaveTextContent('ödəniş / sınaq');

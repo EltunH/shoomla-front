@@ -63,7 +63,7 @@ export function PlatformSessionsView() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={t('platform.sessions.title')} subtitle={t('platform.sessions.subtitle')} />
+      <PageHeader title={t('platform.sessions.title')} info={t('platform.sessions.subtitle')} />
 
       <Card className="p-4 sm:p-5">
         <h2 className="mb-2 text-sm font-semibold text-ink">{t('platform.sessions.liveTitle')}</h2>

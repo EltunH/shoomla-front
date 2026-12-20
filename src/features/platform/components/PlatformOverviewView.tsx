@@ -19,6 +19,7 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  InfoTip,
   ListSkeleton,
   PageHeader,
   Table,
@@ -101,7 +102,7 @@ export function PlatformOverviewView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('platform.overview.title')} subtitle={t('platform.overview.subtitle')} />
+      <PageHeader title={t('platform.overview.title')} />
 
       {/* P:89 (B-6): auto-fit columns of min 150 px, gap 10: 6 + 1 cards at 1280, 2 columns at 390. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
@@ -258,9 +259,13 @@ export function PlatformOverviewView() {
       </div>
 
       <Card className="p-4 sm:p-5">
-        <h2 className="mb-4 text-base font-semibold text-ink">
-          {t('platform.overview.cropTableTitle')}
-        </h2>
+        {/* LT (lt-platform.md PL-2): the figure rule (SA P:158) once, in the «i». */}
+        <div className="mb-4 flex items-center gap-2">
+          <h2 className="text-base font-semibold text-ink">
+            {t('platform.overview.cropTableTitle')}
+          </h2>
+          <InfoTip>{t('platform.overview.rule')}</InfoTip>
+        </div>
 
         {stats.byCrop.length === 0 ? (
           <EmptyState title={t('platform.overview.cropsEmpty')} />
@@ -319,8 +324,6 @@ export function PlatformOverviewView() {
             </Table>
           </div>
         )}
-        {/* SA P:158 (SA-14); the prototype's last sentence is about its own demo data and is left out. */}
-        <p className="mt-3 text-xs leading-relaxed text-muted">{t('platform.overview.rule')}</p>
       </Card>
     </div>
   );

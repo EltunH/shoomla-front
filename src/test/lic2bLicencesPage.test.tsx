@@ -47,7 +47,7 @@ async function signIn(path: string) {
 
 async function openLicences() {
   const ctx = await signIn('/platform/licences');
-  await screen.findByText('Limit aktiv bağ sayından az ola bilməz (R-51).');
+  await screen.findByRole('heading', { level: 1, name: 'Lisenziya' });
   return ctx;
 }
 

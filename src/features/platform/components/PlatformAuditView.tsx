@@ -83,6 +83,7 @@ export function PlatformAuditView() {
       <PageHeader
         title={t('platform.audit.title')}
         subtitle={t('platform.audit.subtitle', { count: totalQuery.data?.meta.total ?? 0 })}
+        info={t('platform.audit.info')}
         actions={
           <Button variant="secondary" loading={exporting.pending} onClick={onExport}>
             <Download aria-hidden className="size-4" />
