@@ -11,7 +11,7 @@ import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatUpTo } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton, LoadingLabel } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton, LoadingLabel } from '@/shared/ui';
 import { HISTORY_PAGE, machineryKeys } from '../api/machineryApi';
 import { MachineFormDialog } from './MachineFormDialog';
 import {
@@ -258,22 +258,29 @@ function Kpi({
   value,
   valueClass = 'text-ink',
   sub,
+  tip,
   children,
 }: {
   label: string;
   value: string;
   valueClass?: string;
-  sub: ReactNode;
+  sub?: ReactNode;
+  tip?: string;
   children?: ReactNode;
 }) {
   return (
     <div className="rounded-[12px] border border-[#eef2f6] bg-canvas px-[14px] py-3">
-      <p data-kpi-label className="text-[11.5px] font-semibold text-muted">
+      <p
+        data-kpi-label
+        className={cn('text-[11.5px] font-semibold text-muted', tip && 'flex items-center gap-1')}
+      >
         {label}
+        {/* -my-1: the 18 px «i» keeps the label line, so the values stay level with the other tiles. */}
+        {tip && <InfoTip className="-my-1">{tip}</InfoTip>}
       </p>
       <p className={cn('mt-1 text-[20px] font-bold tabular-nums', valueClass)}>{value}</p>
       {children}
-      <div className="mt-1 text-[11.5px] text-muted">{sub}</div>
+      {sub && <div className="mt-1 text-[11.5px] text-muted">{sub}</div>}
     </div>
   );
 }
@@ -370,6 +377,7 @@ function SelfKpis({ data }: { data: MachineDetail }) {
         label={t('machinery.kpi.costPerHour')}
         value={figures.costPerHour === null || used === 0 ? '—' : formatMoney(figures.costPerHour)}
         valueClass={isFew ? 'text-warning' : 'text-brand-700'}
+        tip={t('machinery.kpi.costFormula')}
         sub={
           used === 0 ? (
             t('machinery.kpi.noHours')
@@ -377,9 +385,7 @@ function SelfKpis({ data }: { data: MachineDetail }) {
             <span className="font-semibold text-warning">
               {t('machinery.kpi.fewHours', { value: milli(used) })}
             </span>
-          ) : (
-            t('machinery.kpi.costFormula')
-          )
+          ) : undefined
         }
       />
     </>
@@ -397,13 +403,13 @@ function ImplementKpis({ data }: { data: MachineDetail }) {
       <Kpi
         label={t('machinery.kpi.workHours')}
         value={t('machinery.row.hours', { value: milli(figures.usedMilli) })}
-        sub={t('machinery.kpi.fromTractor')}
+        tip={t('machinery.kpi.fromTractor')}
       />
       <Kpi
         label={t('machinery.kpi.costs')}
         // The card total is the backend's (AN-371); without it «—», never repair + other added here.
         value={figures.runningValue === undefined ? '—' : formatMoney(figures.runningValue)}
-        sub={t('machinery.kpi.repairOther')}
+        tip={t('machinery.kpi.repairOther')}
       />
       <Kpi
         label={t('machinery.kpi.residual')}
@@ -417,7 +423,14 @@ function ImplementKpis({ data }: { data: MachineDetail }) {
 function Rows({
   rows,
 }: {
-  rows: { key: string; label: string; value: string; strong?: boolean; tone?: string }[];
+  rows: {
+    key: string;
+    label: string;
+    value: string;
+    strong?: boolean;
+    tone?: string;
+    tip?: string;
+  }[];
 }) {
   return (
     <dl>
@@ -429,7 +442,10 @@ function Rows({
             row.strong && 'bg-canvas',
           )}
         >
-          <dt className="text-[13px] text-ink-3">{row.label}</dt>
+          <dt className={cn('text-[13px] text-ink-3', row.tip && 'flex items-center gap-1.5')}>
+            {row.label}
+            {row.tip && <InfoTip>{row.tip}</InfoTip>}
+          </dt>
           <dd
             className={cn(
               'text-end tabular-nums',
@@ -471,6 +487,7 @@ function CostsTab({ data }: { data: MachineDetail }) {
     {
       key: 'total',
       label: t('machinery.costs.total'),
+      tip: t('machinery.costs.note'),
       value: figures.runningValue === undefined ? '—' : formatMoney(figures.runningValue),
       strong: true,
     },
@@ -491,7 +508,6 @@ function CostsTab({ data }: { data: MachineDetail }) {
   return (
     <>
       <Rows rows={rows} />
-      <p className="mt-2 text-[11.5px] leading-normal text-muted">{t('machinery.costs.note')}</p>
     </>
   );
 }
@@ -516,7 +532,12 @@ function ValueTab({ data }: { data: MachineDetail }) {
             label: t('machinery.value.life'),
             value: t('machinery.value.lifeYears', { n: data.lifeYears }),
           },
-          { key: 'yearly', label: t('machinery.value.yearly'), value: money((d) => d.yearly) },
+          {
+            key: 'yearly',
+            label: t('machinery.value.yearly'),
+            tip: t('machinery.value.note'),
+            value: money((d) => d.yearly),
+          },
           {
             key: 'accumulated',
             label: t('machinery.value.accumulated'),
@@ -530,7 +551,6 @@ function ValueTab({ data }: { data: MachineDetail }) {
           },
         ]}
       />
-      <p className="mt-2 text-[11.5px] leading-normal text-muted">{t('machinery.value.note')}</p>
     </>
   );
 }

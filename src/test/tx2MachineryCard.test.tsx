@@ -259,7 +259,9 @@ test('T3 B2-5, B2-6: fuel-rate and cost-per-hour sub variants', async () => {
   expect(fuel.getByText('norma 5 L/saat — normadan çox')).toHaveClass('text-warning');
   let cost = kpi(box, 'Xərc / saat');
   expect(cost.getByText(/^72\s₼$/)).toHaveClass('text-brand-700');
-  expect(cost.getByText('yanacaq + təmir + digər ÷ iş saatı')).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(cost.queryByText('yanacaq + təmir + digər ÷ iş saatı')).toBeNull();
+  expect(cost.getByRole('button', { name: 'İzah' })).toBeVisible();
 
   box = await openCard(user, 'Norm');
   fuel = kpi(box, 'Yanacaq sərfi');
@@ -294,10 +296,13 @@ test('T4 B2-7: an implement card: three KPIs, no «Redaktə» / «Baxım yaz», 
   const box = await card('Çiləyici');
   const work = kpi(box, 'İş saatı');
   expect(await work.findByText('0 saat')).toBeVisible();
-  expect(work.getByText('traktorla görülən işlərdən')).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(work.queryByText('traktorla görülən işlərdən')).toBeNull();
+  expect(work.getByRole('button', { name: 'İzah' })).toBeVisible();
   const costs = kpi(box, 'Xərclər');
   expect(costs.getByText(/^90\s₼$/)).toBeVisible();
-  expect(costs.getByText('təmir + digər')).toBeVisible();
+  expect(costs.queryByText('təmir + digər')).toBeNull();
+  expect(costs.getByRole('button', { name: 'İzah' })).toBeVisible();
   const residual = kpi(box, 'Qalıq dəyər');
   expect(residual.getByText(/^14\s000\s₼$/)).toBeVisible();
   expect(residual.getByText(/^alış 14\s000\s₼$/)).toBeVisible();
@@ -335,7 +340,9 @@ test('T4 B2-7: the self-propelled «Xərclər» rows: fuel with litres, repair, 
     '1 184 ₼',
     '139,29 ₼/saat',
   ]);
-  expect(list.getByText(/^Yanacaq «Yanacaq» tabındakı verilmələrdən/)).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(list.queryByText(/^Yanacaq «Yanacaq» tabındakı verilmələrdən/)).toBeNull();
+  expect(list.getByRole('button', { name: 'İzah' })).toBeVisible();
 });
 
 test('T5 B2-8: the detail tab is kept when another card opens', async () => {
@@ -369,7 +376,12 @@ test('T7 B2-11: the Viewer reads the card with no write button and no «Xərc ya
   expect(
     await within(box).findByText('Motor-saat', { selector: '[data-kpi-label]' }),
   ).toBeVisible();
-  expect(within(box).queryAllByRole('button')).toEqual([]);
+  // LT: the «i» toggletips are read-only, every role has them.
+  expect(
+    within(box)
+      .queryAllByRole('button')
+      .filter((node) => node.getAttribute('aria-label') !== 'İzah'),
+  ).toEqual([]);
 });
 
 test('T7 B2-12: the Menecer: «Baxım yaz», «Redaktə»; no «Xərc yaz» (finance read-only) and no «Texnikanı sil»', async () => {
@@ -385,7 +397,12 @@ test('T7 B2-13: «Bütün bağlar»: the card reads, no write button', async () 
   const { user } = open('teskilat@shoomla.az', 'all');
   const box = await openCard(user, 'QA-Traktor');
   expect(await within(box).findByText(/BAXIM VAXTIDIR/)).toBeVisible();
-  expect(within(box).queryAllByRole('button')).toEqual([]);
+  // LT: the «i» toggletips are read-only, every role has them.
+  expect(
+    within(box)
+      .queryAllByRole('button')
+      .filter((node) => node.getAttribute('aria-label') !== 'İzah'),
+  ).toEqual([]);
 });
 
 test('T8 B2-14, B2-15: «Dəyər» rows from `depreciation`; «—» without a buy year', async () => {
@@ -418,7 +435,9 @@ test('T8 B2-14, B2-15: «Dəyər» rows from `depreciation`; «—» without a b
     'Yığılmış amortizasiya = 60 000 ₼',
     'Qalıq dəyər = 0 ₼',
   ]);
-  expect(panel.getByText(/^Amortizasiya düz xətt üsulu ilə/)).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(panel.queryByText(/^Amortizasiya düz xətt üsulu ilə/)).toBeNull();
+  expect(panel.getByRole('button', { name: 'İzah' })).toBeVisible();
   box = await openCard(user, 'dwadwwq');
   panel = within(within(box).getByRole('tabpanel'));
   expect(pairs()).toEqual([

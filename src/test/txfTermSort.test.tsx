@@ -24,7 +24,10 @@ async function openIssue() {
 test('G-1: the fuel footer names the orchard term', async () => {
   useFarmScopeStore.setState({ selection: 'f5' });
   signInAs('sezon@shoomla.az');
-  renderApp('/machinery?tab=fuel');
+  const { user } = renderApp('/machinery?tab=fuel');
+  // LT (owner 2026-12-20): the footer sits in the «i» of the «YN jurnalı» title.
+  const journal = await screen.findByRole('heading', { name: /^YN jurnalı/ });
+  await user.click(within(journal).getByRole('button', { name: 'İzah' }));
   expect(await screen.findByText(/\(parsel seçilibsə ora\)/)).toBeVisible();
   expect(screen.queryByText(/kvartal seçilibsə/)).toBeNull();
 });

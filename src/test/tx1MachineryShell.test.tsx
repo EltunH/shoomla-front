@@ -132,7 +132,13 @@ test('T1 B1-1: the Sahib opens /machinery: chips with counts, the add button, ro
   expect(fresh.getByText('0 saat')).toBeVisible();
   expect(fresh.getByText('təyin olunmayıb')).toBeVisible();
   expect(fresh.getByText('—')).toBeVisible();
-  expect(screen.getByText(/^Motor-saat iş qeydlərindən yığılır/)).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(screen.queryByText(/^Motor-saat iş qeydlərindən yığılır/)).toBeNull();
+  expect(
+    within(screen.getByRole('tablist', { name: 'Texnika' }).parentElement!).getByRole('button', {
+      name: t('common.explain'),
+    }),
+  ).toBeVisible();
   expect(screen.queryByText(t('common.readOnlyRole'))).toBeNull();
   expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   const urls = reads.map((url) => Object.fromEntries(new URL(url).searchParams));
@@ -223,7 +229,13 @@ test('T6 B1-8 .. B1-10: empty orchard box with the tab’s button; empty tab box
   expect(screen.getByText(/^Traktor, çiləyici və s\./)).toBeVisible();
   expect(screen.getByRole('button', { name: '+ Özügedən əlavə et' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Özügedən əlavə et' })).toBeNull();
-  expect(screen.getByText(/^Motor-saat iş qeydlərindən yığılır/)).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(screen.queryByText(/^Motor-saat iş qeydlərindən yığılır/)).toBeNull();
+  expect(
+    within(screen.getByRole('tablist', { name: 'Texnika' }).parentElement!).getByRole('button', {
+      name: t('common.explain'),
+    }),
+  ).toBeVisible();
   await user.click(await chip(/^Aqreqat/));
   expect(await screen.findByRole('button', { name: '+ Aqreqat əlavə et' })).toBeVisible();
 });

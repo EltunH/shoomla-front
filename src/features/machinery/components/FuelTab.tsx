@@ -1,21 +1,11 @@
-import {
-  AlertTriangle,
-  ClipboardCheck,
-  Fuel,
-  History,
-  Info,
-  Pencil,
-  Plus,
-  Users,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, ClipboardCheck, Fuel, History, Pencil, Plus, Users, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isOwner } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton, toast } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton, toast } from '@/shared/ui';
 import { useFuelDebts, useFuelMoves, useFuelTanks } from '../api/fuelApi';
 import type { FuelDebt, FuelMove, FuelTank } from '../fuelSchemas';
 import { FuelCountDialog } from './FuelCountDialog';
@@ -212,6 +202,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           <h3 className="flex items-center gap-2 text-[13px] font-bold text-[#0f172a]">
             <Users aria-hidden className="size-[15px] text-[#b45309]" />
             {t('machinery.fuel.debts.title')}
+            <InfoTip>{t('machinery.fuel.debts.foot')}</InfoTip>
           </h3>
           {debtGroups.map((group) => (
             <div key={group.farmId}>
@@ -230,7 +221,6 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
               ))}
             </div>
           ))}
-          <p className="mt-2 text-[11.5px] text-[#64748b]">{t('machinery.fuel.debts.foot')}</p>
         </section>
       )}
       <section className="mt-[14px] overflow-hidden rounded-[14px] border border-[#e2e8f0] bg-surface">
@@ -240,6 +230,8 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           <span className="text-[11px] font-normal text-[#94a3b8]">
             {t('machinery.fuel.journal.last60')}
           </span>
+          {/* LT (owner 2026-12-20): the fuel cost rules (the tab footer) sit in this «i». */}
+          <InfoTip>{t('machinery.fuel.footer', terms)}</InfoTip>
         </h3>
         {moves.isError && <ErrorState error={moves.error} onRetry={moves.refetch} />}
         {!moves.data && !moves.isError && <ListSkeleton />}
@@ -257,10 +249,6 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
           />
         ))}
       </section>
-      <p className="mt-[14px] flex gap-[7px] text-[11.5px] leading-normal text-[#64748b]">
-        <Info aria-hidden className="mt-px size-[13px] flex-none" />
-        {t('machinery.fuel.footer', terms)}
-      </p>
       {open && (
         <FuelMoveDetail
           move={open}

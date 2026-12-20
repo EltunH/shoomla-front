@@ -70,7 +70,8 @@ test('T1 B6-1: the fuel tab reads tanks, debts and the journal of the orchard an
   expect(screen.getByText('40 L')).toBeVisible();
   expect(await row('YN-013')).toBeVisible();
   expect(screen.getAllByTitle(t('machinery.fuel.journal.open'))).toHaveLength(13);
-  expect(screen.getByText(t('machinery.fuel.footer', { term: 'kvartal' }))).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMachineryText.test.tsx reads it).
+  expect(screen.queryByText(t('machinery.fuel.footer', { term: 'kvartal' }))).toBeNull();
   expect(screen.queryByText(t('machinery.footer'))).not.toBeInTheDocument();
   await waitFor(() => expect(reads.length).toBe(3));
   expect(reads.every((url) => new URL(url).searchParams.get('farmId') === 'f1')).toBe(true);
@@ -255,7 +256,7 @@ test('T11 B6-17: Tab order of the tab', async () => {
   await screen.findByText('Aaf Meyvə MMC');
   screen.getByRole('tab', { name: t('machinery.tabs.fuel') }).focus();
   const names: string[] = [];
-  for (let step = 0; step < 10; step += 1) {
+  for (let step = 0; step < 12; step += 1) {
     await user.tab();
     names.push(
       document.activeElement?.getAttribute('aria-label') ??
@@ -263,7 +264,7 @@ test('T11 B6-17: Tab order of the tab', async () => {
         '',
     );
   }
-  expect(names.slice(0, 9)).toEqual([
+  expect(names.slice(0, 11)).toEqual([
     t('machinery.fuel.actions.purchase'),
     t('machinery.fuel.actions.issue'),
     t('machinery.fuel.actions.count'),
@@ -272,7 +273,10 @@ test('T11 B6-17: Tab order of the tab', async () => {
     t('machinery.fuel.tank.delete'),
     t('machinery.fuel.tank.edit'),
     t('machinery.fuel.tank.delete'),
+    // LT: the «i» of the debts title, then the «i» of the journal title.
+    t('common.explain'),
     t('machinery.fuel.debts.return'),
+    t('common.explain'),
   ]);
-  expect(names[9]).toMatch(/^YN-013/);
+  expect(names[11]).toMatch(/^YN-013/);
 });

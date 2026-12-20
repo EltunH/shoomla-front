@@ -1,10 +1,10 @@
-import { Info, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout, ListSkeleton } from '@/shared/ui';
+import { Button, Callout, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useMachineCounts } from '../api/useMachineryQueries';
 import { machineryPermissions } from '../permissions';
 import { CLASS_OF, type DetailTab, type HistoryPeriod, type MachineClass } from '../schemas';
@@ -67,27 +67,31 @@ export function MachineryView() {
         </Callout>
       )}
       <div className="mb-[14px] flex flex-wrap items-center justify-between gap-2.5">
-        <div
-          role="tablist"
-          aria-label={t('shell.nav.machinery')}
-          className="inline-flex overflow-hidden rounded-[10px] border border-border bg-surface"
-        >
-          {TABS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={tab === item}
-              onClick={() => setTab(item)}
-              // P:11269-11270: 8px 18px, 12.5px / 700, the open chip green.
-              className={cn(
-                'cursor-pointer px-[18px] py-2 text-[12.5px] font-bold',
-                tab === item ? 'bg-brand-600 text-white' : 'bg-surface text-muted',
-              )}
-            >
-              {chipLabel(item)}
-            </button>
-          ))}
+        {/* LT (owner 2026-12-20): the list rules (P:2598 footer) sit in the «i» beside the tabs. */}
+        <div className="flex items-center gap-2">
+          <div
+            role="tablist"
+            aria-label={t('shell.nav.machinery')}
+            className="inline-flex overflow-hidden rounded-[10px] border border-border bg-surface"
+          >
+            {TABS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={tab === item}
+                onClick={() => setTab(item)}
+                // P:11269-11270: 8px 18px, 12.5px / 700, the open chip green.
+                className={cn(
+                  'cursor-pointer px-[18px] py-2 text-[12.5px] font-bold',
+                  tab === item ? 'bg-brand-600 text-white' : 'bg-surface text-muted',
+                )}
+              >
+                {chipLabel(item)}
+              </button>
+            ))}
+          </div>
+          {tab !== 'fuel' && <InfoTip>{t('machinery.footer')}</InfoTip>}
         </div>
         {tab !== 'fuel' && canWrite && hasMachines && (
           // P:2526 `mxAddTopHas`: the add modal on the tab's class (TX4).
@@ -121,11 +125,6 @@ export function MachineryView() {
               onClose: closeCard,
             }}
           />
-          {/* P:2598: under the list and under the empty boxes, for every role. */}
-          <p className="mt-[14px] flex gap-[7px] text-[11px] leading-normal text-subtle">
-            <Info aria-hidden className="mt-px size-[13px] flex-none" />
-            {t('machinery.footer')}
-          </p>
         </>
       )}
       {tab === 'fuel' && (
