@@ -84,12 +84,21 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
             </span>
           </div>
           {group.shown.map((parcel) => (
-            <div role="row" key={parcel.id} className={`${GRID} border-t border-divider`}>
+            // The whole row opens the parcel (P:795-811 `onClick`, cursor pointer): the name link stretches over the
+            // row (after:inset-0), so it stays the one interactive element, with Enter and a middle click.
+            <div
+              role="row"
+              key={parcel.id}
+              className={`${GRID} relative cursor-pointer border-t border-divider`}
+            >
               <span role="cell" className="flex min-w-0 items-center gap-[9px]">
                 <span className="flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                   <Sprout aria-hidden className="size-4" />
                 </span>
-                <Link to={ROUTES.parcel(parcel.id)} className={`${NAME} hover:underline`}>
+                <Link
+                  to={ROUTES.parcel(parcel.id)}
+                  className={`${NAME} after:absolute after:inset-0 hover:underline`}
+                >
                   {parcelLabel(parcel)}
                 </Link>
               </span>
