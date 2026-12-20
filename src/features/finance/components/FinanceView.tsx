@@ -76,22 +76,6 @@ const DRAWER_OF: Partial<Record<FinanceTab, 'cash' | 'capex' | 'income' | 'write
 };
 
 /**
- * Subtitle per sub-tab (P:8536-8559); Ziyan has none in the prototype's title map (FINANCE_SPEC 1.1). Göndərmələr and
- * Saxlama lotları show none either: their map entries are written after the Maliyyə line reads it (P:8556-8559), so the
- * rendered page has no line.
- */
-const SUBTITLE = {
-  income: 'finance.tabs.income.subtitle',
-  opex: 'finance.tabs.opex.subtitle',
-  cash: 'finance.tabs.cash.subtitle',
-  'cost-price': 'finance.tabs.cost-price.subtitle',
-  capex: 'finance.tabs.capex.subtitle',
-  shipments: null,
-  'storage-lots': null,
-  'write-offs': null,
-} as const satisfies Record<FinanceTab, string | null>;
-
-/**
  * «Maliyyə» screen (FINANCE_SPEC 8.1, sub-phase 17b): header per sub-tab, the sticky sub-tab strip with the period-lock
  * chip, and the sub-tab bodies (17c-17r). The tab lives in the URL so a reload or a shared link keeps it;
  * switching replaces the entry, like the prototype, which keeps no tab history.
@@ -165,7 +149,6 @@ export function FinanceView() {
       setIsLockOpen(true);
     }
   }
-  const subtitle = SUBTITLE[tab];
   // A tara prefill is used once: the history entry drops it, so a reload or Back / Forward never opens it again.
   // So is a machine card's link (it came from another module, like the tara prefill).
   const hasTaraState =
@@ -210,13 +193,7 @@ export function FinanceView() {
       body = <ExpenseView key={view} farmId={farmId} />;
       break;
     case 'income':
-      body = (
-        <IncomeView
-          key={view}
-          farmId={farmId}
-          onOpenWriteOffs={() => setParams({ tab: 'write-offs' }, { replace: true })}
-        />
-      );
+      body = <IncomeView key={view} farmId={farmId} />;
       break;
     case 'cost-price':
       body = <CostPriceView key={view} farmId={farmId} />;
@@ -251,7 +228,6 @@ export function FinanceView() {
     <>
       <PageHeader
         title={t('shell.nav.finance')}
-        {...(subtitle ? { subtitle: t(subtitle) } : {})}
         actions={
           <>
             {/* P:274-276, P:17127-17129: the export drawer, on the Ziyan journal with its filters on that tab, on

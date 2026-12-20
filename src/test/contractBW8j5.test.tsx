@@ -504,9 +504,8 @@ describe('BW8j5 Gəlir', () => {
     };
     const sold = alma.varieties.find((row) => row.revenue > 0);
     expect(sold).toBeDefined();
-    const block = await screen.findByRole('table', {
-      name: t('finance.income.season.title', { season: 'Alma' }),
-    });
+    // LT3: one line per sold variety in a list named after the season's product.
+    const block = await screen.findByRole('list', { name: 'Alma' });
     expect(plain(block.textContent)).toContain(plain(formatMoney(sold!.revenue)));
     expect(expectedDrift('GET /v1/finance/income-summary', 'seasonId')).toBeUndefined();
   });

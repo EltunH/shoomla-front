@@ -1,6 +1,6 @@
 # LT3 - finance text pass (draft inventory)
 
-Status: draft (owner review of fates pending)
+Status: in progress. Gəlir done (owner 2026-12-20 screenshot: Ziyan line, maya notes, season tables -> one line per sold variety, captions; all finance page subtitles removed). Next: Kassa, Maya, Sərmayə, Məsrəf, the rest. No gate (findings Phase LT).
 Source: owner 2026-12-20 (Phase LT, `findings.md` «Phase LT», model `docs/inventory/drafts/lt2-dashboard-text.md`):
 style frozen, only surplus text goes, an explanation the user still needs moves into a click «i» (`InfoTip`,
 `src/shared/ui/InfoTip.tsx`). Kept visible: numbers, amounts, warnings that ask for an action, empty states, form

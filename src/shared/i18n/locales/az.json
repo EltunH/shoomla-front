@@ -4048,26 +4048,21 @@
     "tabs": {
       "income": {
         "label": "Gəlir",
-        "subtitle": "Yerli / İxrac satış və məhsul gəliri",
         "action": "Yeni gəlir"
       },
       "opex": {
         "label": "Məsrəf",
-        "subtitle": "İllik təkrarlanan işlətmə xərci + maya dəyəri",
         "action": "Yeni məsrəf"
       },
       "cash": {
         "label": "Kassa",
-        "subtitle": "Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı",
         "action": "Kassa əməliyyatı"
       },
       "cost-price": {
-        "label": "Maya",
-        "subtitle": "Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla"
+        "label": "Maya"
       },
       "capex": {
         "label": "Sərmayə",
-        "subtitle": "Bağa qoyulan birdəfəlik investisiya (capex)",
         "action": "Sərmayə əlavə et"
       },
       "shipments": {
@@ -4886,16 +4881,12 @@
       "cost": "Maya dəyəri",
       "margin": "Xalis marja",
       "perKg": "{{price}}/kq",
-      "costNote": "Maya dəyəri = satılan sortların öz mayasının cəmi (sort cədvəli ilə eyni). Sort üzrə bölgü: Məsrəf → Maya paneli.",
+      "costNote": "Maya dəyəri = satılan sortların öz mayasının cəmi. Sort üzrə bölgü: Məsrəf → Maya paneli.",
       "costNoteEmpty": "Canlı maya üçün hələ yığım/xərc qeydi yoxdur — maya sezon xərcləri ÷ yığım çəkisindən çıxır (Məsrəf → Maya paneli).",
       "uncostedNote": "{{tons}} satışın ({{products}}) mayası yoxdur — maya dəyərinə və marjaya daxil deyil.",
       "denominatorNone": "Məxrəc yoxdur: {{sold}} satış var, tamamlanmış yığım faktı isə yoxdur — maya ₼/kq hesablana bilmir. Yığım qeydlərini «Sahə işləri»ndə tamamlayın.",
       "denominatorHigh": "Məxrəc şübhəlidir: satış yığımı {{ratio}}× üstələyir — yığılıb {{harvested}}, satılıb {{sold}}. Maya ₼/kq süni yüksək çıxır; çatmayan yığım faktlarını yazın.",
-      "writeOffs": "Ziyan — bu il: {{amount}} · {{count}} qeyd",
-      "writeOffsNote": " · məlumat üçün — mənfəətə/mayaya daxil deyil · Ətraflı bax →",
-      "writeOffsTitle": "Ziyan jurnalına keç",
       "channelsTitle": "Yerli / İxrac satış",
-      "channelsHint": "— seçilmiş bağın satışlarından canlı",
       "channelsEmpty": "Seçilmiş bağda hələ təsdiqlənmiş satış yoxdur.",
       "channel": {
         "LOCAL": "Yerli",
@@ -4907,17 +4898,8 @@
       "otherNote": "Satış cədvəlinə və maya hesabına GİRMİR — məhsul satışından ayrı gəlir axını.",
       "stockTitle": "Məhsul qalığı — bu sezon",
       "season": {
-        "title": "{{season}} — sezonun satışı",
-        "variety": "Sort",
-        "sold": "Satılıb",
-        "revenue": "Gəlir",
-        "average": "Orta qiymət",
-        "maya": "Canlı maya",
-        "costOfSold": "Satılanın mayası",
         "margin": "Marja",
-        "saleType": "{{type}}: {{revenue}} · {{tons}} · {{count}} satış",
-        "suspect": "məxrəc şübhəli",
-        "empty": "{{season}}: bu sezon satış yoxdur."
+        "suspect": "məxrəc şübhəli"
       },
       "stockNote": "Törəmə hesab: tamamlanmış yığım faktları − satışlar (bağ + sort, sezon başlanğıcından). Stok modeli deyil — qeydlərdən canlı.",
       "stockEmpty": "Bu sezon hələ yığım/satış qeydi yoxdur.",

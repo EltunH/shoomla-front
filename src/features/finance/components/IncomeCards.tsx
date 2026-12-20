@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useVarietyNames } from '@/features/plantings';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney, formatPerKg, formatTons } from '@/shared/lib/format';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { formatDate, formatKg, formatMoney, formatTons } from '@/shared/lib/format';
+import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import {
   useMayaScope,
   useOtherIncomeQuery,
@@ -28,21 +28,20 @@ const perKg = (price: number | null, t: TFunction) =>
 
 /**
  * «Satış xülasəsi» (FINANCE_SPEC 2.1 item 1, P:1445-1455): server totals only (Q50, AN-100); the frontend subtracts
- * nothing. The amber lines are the backend's warning and the Ziyan year line (→ tab Ziyan).
+ * nothing. The amber box is the backend's warning. LT3 (owner 2026-12-20): the Ziyan year line left (the Ziyan tab has
+ * it); the maya rule and the uncosted sales sit in the «i» of «Maya dəyəri».
  */
 export function SalesSummaryCard({
   summary,
   isError,
   error,
   onRetry,
-  onOpenWriteOffs,
   children,
 }: {
   summary: IncomeSummary | undefined;
   isError: boolean;
   error: unknown;
   onRetry: () => void;
-  onOpenWriteOffs: () => void;
   /** The season blocks (owner Q565 re-decided a). */
   children?: ReactNode;
 }) {
@@ -54,7 +53,6 @@ export function SalesSummaryCard({
   const costNote = ({ costPerKgByFruit: fruits }: IncomeSummary) =>
     t(fruits.length === 0 ? 'finance.income.costNoteEmpty' : 'finance.income.costNote');
   const denominator = summary?.denominator;
-  const writeOffs = summary?.writeOffs;
   const isLoss = (summary?.margin ?? 0) < 0;
   return (
     <section className={cn(CARD, 'p-[18px]')}>
@@ -84,7 +82,25 @@ export function SalesSummaryCard({
             −
           </span>
           <div>
-            <div className={FIGURE_LABEL}>{t('finance.income.cost')}</div>
+            <div className={cn(FIGURE_LABEL, 'flex items-center gap-1')}>
+              {t('finance.income.cost')}
+              {summary && (
+                <InfoTip>
+                  <span className="flex flex-col gap-1.5">
+                    <span>{costNote(summary)}</span>
+                    {/* The sales with no maya are out of the maya of sold and the margin (owner Q70 a): say so. */}
+                    {summary.uncosted && (
+                      <span className="text-warning-strong">
+                        {t('finance.income.uncostedNote', {
+                          tons: formatTons(summary.uncosted.quantityGram),
+                          products: summary.uncosted.products.join(', '),
+                        })}
+                      </span>
+                    )}
+                  </span>
+                </InfoTip>
+              )}
+            </div>
             <div className={cn(FIGURE, 'text-danger')}>{money(summary?.cost)}</div>
           </div>
           <span aria-hidden className="text-base font-bold text-disabled">
@@ -108,16 +124,6 @@ export function SalesSummaryCard({
           </div>
         </div>
       )}
-      {summary && <p className="mt-[11px] text-[11px] text-subtle">{costNote(summary)}</p>}
-      {/* The sales with no maya are out of the maya of sold and the margin (owner Q70 a): say so. */}
-      {summary?.uncosted && (
-        <p className="mt-1 text-[11px] text-warning-strong">
-          {t('finance.income.uncostedNote', {
-            tons: formatTons(summary.uncosted.quantityGram),
-            products: summary.uncosted.products.join(', '),
-          })}
-        </p>
-      )}
       {denominator && (
         <div className="mt-[10px] flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[9px]">
           <TriangleAlert aria-hidden className="mt-0.5 size-[15px] flex-none text-warning" />
@@ -132,37 +138,15 @@ export function SalesSummaryCard({
           </p>
         </div>
       )}
-      {writeOffs && (
-        <button
-          type="button"
-          onClick={onOpenWriteOffs}
-          title={t('finance.income.writeOffsTitle')}
-          className="mt-[9px] inline-flex rounded-[9px] border border-warning-border bg-warning-tint px-3 py-[7px] text-start text-label leading-[1.4] text-warning-strong"
-        >
-          {/* One flex item: the note's leading « · » keeps its space after the bold part. */}
-          <span>
-            <span className="font-bold">
-              {t('finance.income.writeOffs', {
-                amount: formatMoney(writeOffs.amount),
-                count: writeOffs.count,
-              })}
-            </span>
-            {t('finance.income.writeOffsNote')}
-          </span>
-        </button>
-      )}
       {children}
     </section>
   );
 }
 
-const SEASON_HEAD = 'px-[10px] py-2 text-end text-caption font-semibold text-subtle uppercase';
-const SEASON_CELL = 'px-[10px] py-2 text-end text-compact text-ink-3 tnum';
-
 /**
  * «Satış xülasəsi» per open season (owner Q565 re-decided a, J5-10, J5-18): one `GET /v1/finance/income-summary` per
- * season, its varieties with revenue, average price, live cost price, the cost of what was sold and the margin, and the
- * sale types; the figures as sent, nothing added across seasons.
+ * season. LT3 (owner 2026-12-20): one short line per sold variety (sold, revenue, margin, as sent; nothing added); the
+ * varieties with nothing sold and the per-variety maya columns left (the maya tab has them).
  */
 export function SeasonSales({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -170,7 +154,6 @@ export function SeasonSales({ farmId }: { farmId: string | null }) {
   const scope = useMayaScope(farmId, false);
   const reads = useSeasonIncomeQueries(scope.seasons);
   const varietyName = useVarietyNames(farmId ? [farmId] : user.farms.map((farm) => farm.id));
-  const money = (value: number | null) => (value === null ? '—' : formatMoney(value));
   return scope.seasons.map((season, index) => {
     const read = reads[index];
     const farm = user.farms.find((item) => item.id === season.farmId)?.name ?? '';
@@ -182,83 +165,42 @@ export function SeasonSales({ farmId }: { farmId: string | null }) {
         </div>
       );
     }
-    const data = read?.data;
-    if (!data) return null;
-    if (data.varieties.length === 0) {
-      return (
-        <p key={season.seasonId} className="mt-[14px] text-compact text-muted">
-          {t('finance.income.season.empty', { season: name })}
-        </p>
-      );
-    }
+    const sold = read?.data?.varieties.filter((row) => row.soldGram > 0) ?? [];
+    if (sold.length === 0) return null;
     return (
-      <div key={season.seasonId} className="mt-[14px] overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse">
-          <caption className="pb-1.5 text-start text-compact font-semibold text-ink">
-            {t('finance.income.season.title', { season: name })}
-          </caption>
-          <thead>
-            <tr>
-              <th className="px-[10px] py-2 text-start text-caption font-semibold text-subtle uppercase">
-                {t('finance.income.season.variety')}
-              </th>
-              {(['sold', 'revenue', 'average', 'maya', 'costOfSold', 'margin'] as const).map(
-                (key) => (
-                  <th key={key} className={SEASON_HEAD}>
-                    {t(`finance.income.season.${key}`)}
-                  </th>
-                ),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {data.varieties.map((row) => (
-              <tr key={row.varietyId} className="border-t border-divider">
-                <td className="px-[10px] py-2 text-compact font-semibold text-ink">
-                  {varietyName(row.varietyId)}
-                  {row.denominatorSuspect && (
-                    <span className="ms-1.5 rounded-md border border-warning-border bg-warning-tint px-1.5 py-px text-[10px] font-bold text-warning-strong">
-                      {t('finance.income.season.suspect')}
-                    </span>
-                  )}
-                </td>
-                <td className={SEASON_CELL}>{formatTons(row.soldGram)}</td>
-                <td className={SEASON_CELL}>{formatMoney(row.revenue)}</td>
-                {/* ₼/kq × 10⁴ shown as qəpik / kq, formatting only. */}
-                <td className={SEASON_CELL}>
-                  {row.averagePriceE4 === null ? '—' : perKg(row.averagePriceE4 / 100, t)}
-                </td>
-                <td className={SEASON_CELL}>
-                  {row.costPerKgE4 === null ? '—' : formatPerKg(row.costPerKgE4)}
-                </td>
-                <td className={SEASON_CELL}>{money(row.costOfSold)}</td>
-                <td
+      <div key={season.seasonId} className="mt-[14px]">
+        <p className="pb-1.5 text-compact font-semibold text-ink">{name}</p>
+        <ul aria-label={name}>
+          {sold.map((row) => (
+            <li
+              key={row.varietyId}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-[10px] py-2 text-compact text-ink-3 tnum"
+            >
+              <span className="min-w-[120px] font-semibold text-ink">
+                {varietyName(row.varietyId)}
+                {row.denominatorSuspect && (
+                  <span className="ms-1.5 rounded-md border border-warning-border bg-warning-tint px-1.5 py-px text-[10px] font-bold text-warning-strong">
+                    {t('finance.income.season.suspect')}
+                  </span>
+                )}
+              </span>
+              <span>
+                {formatTons(row.soldGram)} · {formatMoney(row.revenue)}
+              </span>
+              <span className="ms-auto">
+                {t('finance.income.season.margin')}{' '}
+                <span
                   className={cn(
-                    SEASON_CELL,
                     'font-semibold',
                     row.margin !== null && row.margin < 0 ? 'text-danger' : 'text-brand-700',
                   )}
                 >
-                  {money(row.margin)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {data.saleTypes.length > 0 && (
-          <p className="mt-1 text-badge text-subtle tnum">
-            {data.saleTypes
-              .map((row) =>
-                t('finance.income.season.saleType', {
-                  type: t(`finance.income.channel.${row.saleType}`),
-                  revenue: formatMoney(row.revenue),
-                  tons: formatTons(row.soldGram),
-                  count: row.saleCount,
-                }),
-              )
-              .join(' · ')}
-          </p>
-        )}
+                  {row.margin === null ? '—' : formatMoney(row.margin)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   });
@@ -272,10 +214,7 @@ export function ChannelsCard({ summary }: { summary: IncomeSummary | undefined }
     <section className={cn(CARD, 'p-[18px]')}>
       <h2 className={cn(TITLE, 'mb-[14px]')}>
         <Tags aria-hidden className="size-4 text-brand-600" />
-        {t('finance.income.channelsTitle')}{' '}
-        <span className="text-label font-medium text-muted">
-          {t('finance.income.channelsHint')}
-        </span>
+        {t('finance.income.channelsTitle')}
       </h2>
       {summary && channels.length === 0 && (
         <p className="text-compact text-muted">{t('finance.income.channelsEmpty')}</p>
@@ -338,6 +277,7 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
       <div className="mb-1 flex items-center gap-2">
         <HandCoins aria-hidden className="size-[15px] text-brand-600" />
         <h2 className="text-input font-bold text-ink">{t('finance.income.otherTitle')}</h2>
+        <InfoTip>{t('finance.income.otherNote')}</InfoTip>
         <span className="ms-auto text-label text-muted tnum">
           {t('finance.income.otherSum', {
             count: other.data?.total ?? 0,
@@ -345,7 +285,6 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
           })}
         </span>
       </div>
-      <p className="mb-1.5 text-badge text-subtle">{t('finance.income.otherNote')}</p>
       {rows.map((row) => {
         const isCredit = row.payment === 'OWED';
         return (
@@ -411,11 +350,13 @@ export function ProductBalanceCard({ farmId }: { farmId: string | null }) {
   const rows = balance.data ?? [];
   return (
     <section className={cn(CARD, 'px-[18px] py-4')}>
-      <h2 className="mb-1 flex items-center gap-2 text-input font-bold text-ink">
-        <Scale aria-hidden className="size-[15px] text-brand-600" />
-        {t('finance.income.stockTitle')}
-      </h2>
-      <p className="mb-[10px] text-badge text-subtle">{t('finance.income.stockNote')}</p>
+      <div className="mb-[10px] flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 text-input font-bold text-ink">
+          <Scale aria-hidden className="size-[15px] text-brand-600" />
+          {t('finance.income.stockTitle')}
+        </h2>
+        <InfoTip>{t('finance.income.stockNote')}</InfoTip>
+      </div>
       {balance.isError && <ErrorState error={balance.error} onRetry={balance.refetch} />}
       {balance.isPending && <ListSkeleton rows={2} />}
       {balance.data && rows.length === 0 && (

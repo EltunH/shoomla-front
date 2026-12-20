@@ -49,14 +49,7 @@ const saveButton = (drawer: Pick<typeof screen, 'getByRole'>) =>
 const farmSelect = (drawer: Pick<typeof screen, 'getByRole'>) =>
   drawer.getByRole('combobox', { name: startsWith(t('finance.expenseForm.farm')) });
 
-test('F-10: the «Ziyan — bu il» chip is an inline-flex box (radius 9, padding 7px 12px, mt 9), not a full row', async () => {
-  signInAs('sahib@shoomla.az');
-  renderApp(MODULE_PATHS.finance);
-  const chip = await screen.findByRole('button', { name: /Ziyan — bu il/ });
-  expect(chip).toHaveClass('inline-flex', 'mt-[9px]', 'rounded-[9px]', 'py-[7px]', 'px-3');
-  expect(chip).not.toHaveClass('w-full');
-  expect(chip).not.toHaveClass('block');
-});
+// F-10 (the «Ziyan — bu il» chip) left with LT3: owner 2026-12-20 dropped the Ziyan line from Gəlir.
 
 test('D-11, D-12: «Xidmət / Digər gəlir» keeps the half-width grid; the channel segment is 13px, radius 9, padding 0', async () => {
   const { user, drawer } = await openIncomeDrawer();

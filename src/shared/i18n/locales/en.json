@@ -4048,26 +4048,21 @@
     "tabs": {
       "income": {
         "label": "Income",
-        "subtitle": "Local / export sales and product income",
         "action": "New income"
       },
       "opex": {
         "label": "Expense",
-        "subtitle": "Yearly recurring operating cost + cost price",
         "action": "New expense"
       },
       "cash": {
         "label": "Cash",
-        "subtitle": "Cash, receivables/payables, credit and owner withdrawals",
         "action": "Cash operation"
       },
       "cost-price": {
-        "label": "Cost price",
-        "subtitle": "Season costs ÷ harvest weight — explained record by record"
+        "label": "Cost price"
       },
       "capex": {
         "label": "Capex",
-        "subtitle": "One-off investment in the orchard (capex)",
         "action": "Add capex"
       },
       "shipments": {
@@ -4886,16 +4881,12 @@
       "cost": "Cost price",
       "margin": "Net margin",
       "perKg": "{{price}}/kg",
-      "costNote": "Cost of sold = the sum of the sold varieties' own cost (the same as the variety table). Per-variety split: Expenses → Cost panel.",
+      "costNote": "Cost of sold = the sum of the sold varieties' own cost. Per-variety split: Expenses → Cost panel.",
       "costNoteEmpty": "No harvest or cost records for a live cost yet — cost comes from season costs ÷ harvest weight (Expenses → Cost panel).",
       "uncostedNote": "{{tons}} of sales ({{products}}) have no cost price — left out of the cost and the margin.",
       "denominatorNone": "No denominator: {{sold}} sold but no completed harvest fact — the cost per kg cannot be calculated. Complete the harvest records in «Field work».",
       "denominatorHigh": "Doubtful denominator: sales are {{ratio}}× the harvest — harvested {{harvested}}, sold {{sold}}. The cost per kg comes out artificially high; add the missing harvest facts.",
-      "writeOffs": "Losses — this year: {{amount}} · {{count}} records",
-      "writeOffsNote": " · for information — not in profit or cost · View details →",
-      "writeOffsTitle": "Go to the loss journal",
       "channelsTitle": "Local / Export sales",
-      "channelsHint": "— live from the selected farm's sales",
       "channelsEmpty": "No confirmed sales on the selected farm yet.",
       "channel": {
         "LOCAL": "Local",
@@ -4907,17 +4898,8 @@
       "otherNote": "NOT in the sales table or the cost calculation — an income stream apart from product sales.",
       "stockTitle": "Product balance — this season",
       "season": {
-        "title": "{{season}} — sales of the season",
-        "variety": "Variety",
-        "sold": "Sold",
-        "revenue": "Revenue",
-        "average": "Average price",
-        "maya": "Live cost price",
-        "costOfSold": "Cost of sold",
         "margin": "Margin",
-        "saleType": "{{type}}: {{revenue}} · {{tons}} · {{count}} sales",
-        "suspect": "denominator suspect",
-        "empty": "{{season}}: no sales this season."
+        "suspect": "denominator suspect"
       },
       "stockNote": "Derived: completed harvest facts − sales (farm + variety, from the season start). Not a stock model — live from the records.",
       "stockEmpty": "No harvest or sale records this season yet.",

@@ -42,13 +42,7 @@ const PAY_TONE = { PAID: 'success', OWED: 'danger', RETRO: 'neutral' } as const;
  * «Gəlir» (FINANCE_SPEC 2.1, P:1400-1519): sales summary, Yerli / İxrac cards, other income, product balance and the
  * sales list with its filters and sortable heads, all answered by the backend (Q50, AN-93, AN-100).
  */
-export function IncomeView({
-  farmId,
-  onOpenWriteOffs,
-}: {
-  farmId: string | null;
-  onOpenWriteOffs: () => void;
-}) {
+export function IncomeView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const summary = useIncomeSummaryQuery(farmId);
   const [filters, setFilters] = useState<SaleFilters>(EMPTY_SALE_FILTERS);
@@ -86,7 +80,6 @@ export function IncomeView({
         isError={summary.isError && !isPendingGone(summary.error)}
         error={summary.error}
         onRetry={() => void summary.refetch()}
-        onOpenWriteOffs={onOpenWriteOffs}
       >
         <SeasonSales farmId={farmId} />
       </SalesSummaryCard>

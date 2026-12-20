@@ -58,7 +58,8 @@ test('finance page: Gəlir by default, the daily tabs, «Daha çox» and the tab
   signInAs('sahib@shoomla.az');
   const { user, router } = renderApp(MODULE_PATHS.finance);
   await findHeading();
-  expect(screen.getByText(t('finance.tabs.income.subtitle'))).toBeVisible();
+  // LT3 (owner 2026-12-20): no page subtitle on any finance tab.
+  expect(document.querySelector('h1 + p')).toBeNull();
   expect(tabButton(t('finance.tabs.income.label'))).toHaveAttribute('aria-pressed', 'true');
   for (const id of ['opex', 'cash', 'cost-price'] as const) {
     expect(tabButton(t(`finance.tabs.${id}.label`))).toBeVisible();
@@ -69,7 +70,8 @@ test('finance page: Gəlir by default, the daily tabs, «Daha çox» and the tab
   await user.click(tabButton(t('finance.more')));
   await user.click(tabButton(t('finance.tabs.capex.label')));
   expect(router.state.location.search).toBe('?tab=capex');
-  expect(screen.getByText(t('finance.tabs.capex.subtitle'))).toBeVisible();
+  // LT3 (owner 2026-12-20): no page subtitle on any finance tab.
+  expect(document.querySelector('h1 + p')).toBeNull();
   // The active hidden tab stays in the row after «Daha çox» closes (P:16746).
   expect(tabButton(t('finance.tabs.capex.label'))).toHaveAttribute('aria-pressed', 'true');
   expect(strip().queryByRole('button', { name: t('finance.tabs.shipments.label') })).toBeNull();
@@ -80,7 +82,6 @@ test('finance page: Gəlir by default, the daily tabs, «Daha çox» and the tab
   await user.click(tabButton(t('finance.tabs.write-offs.label')));
   expect(router.state.location.search).toBe('?tab=write-offs');
   expect(await screen.findByText(t('finance.writeOffs.note'))).toBeVisible();
-  expect(screen.queryByText(t('finance.tabs.capex.subtitle'))).toBeNull();
   // Only «İxrac» in the header: no sub-tab's primary.
   for (const id of ['income', 'opex', 'cash', 'capex', 'shipments', 'storage-lots'] as const) {
     expect(screen.queryByRole('button', { name: t(`finance.tabs.${id}.action`) })).toBeNull();
@@ -91,7 +92,8 @@ test('finance page opens on the tab of the URL', async () => {
   signInAs('sahib@shoomla.az');
   renderApp(`${MODULE_PATHS.finance}?tab=cash`);
   await findHeading();
-  expect(screen.getByText(t('finance.tabs.cash.subtitle'))).toBeVisible();
+  // LT3 (owner 2026-12-20): no page subtitle on any finance tab.
+  expect(document.querySelector('h1 + p')).toBeNull();
   expect(tabButton(t('finance.tabs.cash.label'))).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -2323,24 +2325,34 @@ const incomeSummary = {
   writeOffs: { amount: 5_500, count: 2 },
 };
 
-test('Gəlir shows only what the backend sends; the Ziyan line opens the journal tab', async () => {
+test('Gəlir shows only what the backend sends', async () => {
   // Deliberately not consistent: sales − cost ≠ margin, so a frontend sum would show.
   server.use(http.get(`${env.apiBaseUrl}/v1/finance/income-summary`, () => ok(incomeSummary)));
-  const { user, router } = await openIncome();
+  const { user } = await openIncome();
   expect(await screen.findByText(money(111_100))).toBeVisible();
   expect(screen.getByText(money(22_200))).toBeVisible();
   expect(screen.getByText(money(33_300))).toBeVisible();
   expect(screen.getByText('2,5 t')).toBeVisible();
-  // Owner Q730 a: the note states the rule; the per-kg figure is not in the head.
-  expect(screen.getByText(/^Maya dəyəri = satılan sortların öz mayasının cəmi/)).toBeVisible();
+  // Owner Q730 a: the note states the rule (LT3: in the «i» of «Maya dəyəri»); the per-kg figure is not in the head.
+  await user.click(
+    within(screen.getByText(t('finance.income.cost')).parentElement!).getByRole('button', {
+      name: t('common.explain'),
+    }),
+  );
+  expect(
+    within(await screen.findByRole('dialog')).getByText(
+      /^Maya dəyəri = satılan sortların öz mayasının cəmi/,
+    ),
+  ).toBeVisible();
+  await user.keyboard('{Escape}');
   expect(screen.queryByText(/0,1500/)).toBeNull();
   expect(
     screen.getByText(t('finance.income.channel.EXPORT'), { selector: 'span.text-body' }),
   ).toBeVisible();
   expect(screen.getByText(/satışın 38%-i/)).toBeVisible();
   expect(screen.getByText(/Məxrəc şübhəlidir: satış yığımı 2,3×/)).toBeVisible();
-  await user.click(screen.getByRole('button', { name: /Ziyan — bu il/ }));
-  expect(router.state.location.search).toBe('?tab=write-offs');
+  // LT3 (owner 2026-12-20): no Ziyan line on Gəlir, the Ziyan tab has it.
+  expect(screen.queryByRole('button', { name: /Ziyan — bu il/ })).toBeNull();
 });
 
 test('Gəlir lists sales, other income apart, and the product balance with its amber line', async () => {
@@ -3081,15 +3093,23 @@ test('Q730 a + Q70 a: the Gəlir note states the cost-of-sold rule, no per-fruit
     ),
   );
   // Owner Q730 a (MORNING_QUESTIONS.md:4835-4836): the rule, word for word; the per-fruit average leaves the head.
+  // LT3: the clause on the variety table left with the table; the note sits in the «i» of «Maya dəyəri».
   const RULE =
-    'Maya dəyəri = satılan sortların öz mayasının cəmi (sort cədvəli ilə eyni). Sort üzrə bölgü: Məsrəf → Maya paneli.';
+    'Maya dəyəri = satılan sortların öz mayasının cəmi. Sort üzrə bölgü: Məsrəf → Maya paneli.';
+  const openRule = async (view: ReturnType<typeof renderApp>) => {
+    const label = await screen.findByText(t('finance.income.cost'));
+    await view.user.click(
+      await within(label.parentElement!).findByRole('button', { name: t('common.explain') }),
+    );
+    return within(await screen.findByRole('dialog'));
+  };
   signInAs('sahib@shoomla.az');
-  renderApp(`${MODULE_PATHS.finance}?tab=income`);
-  expect(await screen.findByText(RULE)).toBeInTheDocument();
+  let tip = await openRule(renderApp(`${MODULE_PATHS.finance}?tab=income`));
+  expect(tip.getByText(RULE)).toBeInTheDocument();
   expect(screen.queryByText(new RegExp(formatPerKg(4_391)))).toBeNull();
   expect(screen.queryByText(/Canlı maya/)).toBeNull();
   expect(
-    screen.getByText(
+    tip.getByText(
       plain(t('finance.income.uncostedNote', { tons: formatTons(300_000), products: 'Armud' })),
     ),
   ).toBeInTheDocument();
@@ -3101,15 +3121,15 @@ test('Q730 a + Q70 a: the Gəlir note states the cost-of-sold rule, no per-fruit
       null,
     ),
   );
-  renderApp(`${MODULE_PATHS.finance}?tab=income`);
-  expect(await screen.findByText(RULE)).toBeInTheDocument();
+  tip = await openRule(renderApp(`${MODULE_PATHS.finance}?tab=income`));
+  expect(tip.getByText(RULE)).toBeInTheDocument();
   expect(screen.queryByText(new RegExp(formatPerKg(4_391)))).toBeNull();
   expect(screen.queryByText(/mayası yoxdur/)).toBeNull();
   // No harvest fact: the empty note stays (P:10197).
   cleanup();
   server.use(summary([], null));
-  renderApp(`${MODULE_PATHS.finance}?tab=income`);
-  expect(await screen.findByText(t('finance.income.costNoteEmpty'))).toBeInTheDocument();
+  tip = await openRule(renderApp(`${MODULE_PATHS.finance}?tab=income`));
+  expect(tip.getByText(t('finance.income.costNoteEmpty'))).toBeInTheDocument();
   expect(screen.queryByText(RULE)).toBeNull();
 });
 
