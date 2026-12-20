@@ -59,3 +59,36 @@ rows. The other uncited hits are modal `stop` / close handlers.
 
 Not verified: prototype geometry at 390; the effect of the Maya variety row click (G-2); app picker options (G-5);
 roles other than Owner (the phase touches no role logic).
+
+## Round 2
+
+Date: 2026-12-20. Re-check of G-1 .. G-7 against `docs/inventory/clickable-rows.md` «Gate round 1 rows»
+(CR-9 .. CR-16), fix commit 38dd7e81 (`ParcelTable.tsx` lost `hover:underline`; CR rows; Q750).
+Scripts: `scripts/parity/gates/cr/r2/app-check.mjs`, `maya-390.mjs`; outputs `scripts/parity/gates/cr/r2/out/`
+(`app-check.txt`, `maya-390.txt`). Real hit testing with `page.mouse.click`, owner role (sahib@, teskilat@).
+
+| row   | from | check                                                                                               | measurement                                                                                                                                                                                                                                                                                                | verdict |
+| ----- | ---- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| CR-15 | G-6  | /orchards 1280 sahib@: name `text-decoration-line` at rest, mouse on rows / trees cell, on the name | `none` in all four states; prototype P:799 name span has no underline and the file has no underline CSS for it (only `.agri-row:hover` background, P:30)                                                                                                                                                   | ok      |
+| CR-15 | G-6  | click the area cell (hit `a`, cursor pointer), click the name, Tab focus + Enter                    | all three -> /orchards/f1k1 («1-ci kvartal»)                                                                                                                                                                                                                                                               | ok      |
+| CR-15 | G-6  | teskilat@ «Bütün bağlar», the same hover + clicks + Enter                                           | deco `none` in every state; all three -> /orchards/f4k1                                                                                                                                                                                                                                                    | ok      |
+| CR-9  | G-1  | /plantings kvartal panel sort row, click at 85 % then 50 % of the row width, 1280 and 390           | hit `span` cursor pointer; `aria-expanded` false -> true -> false at both widths; url stays /plantings (P:1118-1120 `p.toggle` on the whole row)                                                                                                                                                           | ok      |
+| CR-10 | G-2  | /finance?tab=cost-price fruit row «Alma», click, then click again                                   | 1280: false -> true -> false. 390: row 640 px wide in a 322 px `overflow-x:auto` scroller; clicks at 10 % and 50 % of its visible part hit the button, false -> true -> false (P:1606 `fg.toggle`)                                                                                                         | ok      |
+| CR-11 | G-2  | variety row «Golden» (title «Xərc-izahat — bu sorta düşən xərclər»), click                          | 1280 and 390: hit inside the button, cursor pointer; 0 dialogs; the in-page «Xərc-izahat — qeyd-qeyd» narrows from «12 qeyd · 26 bölgü sətri · 1 750,23 ₼» to «12 qeyd · 17 bölgü sətri · 1 422,28 ₼». Prototype P:1607 `fr2.open` = `set({finTab:'maya', mySort})` (P:12264), an in-page filter, no modal | ok      |
+| CR-12 | G-3  | n-a reason                                                                                          | P:12865 `kbNisye=false` with the comment «Nisyə — qeyd-qeyd kartı ÇIXDI» (P:12864): unreachable                                                                                                                                                                                                            | ok      |
+| CR-13 | G-4  | n-a reason                                                                                          | `wiki/prototype/Finance Ziyan Logic.md:105`: the `hasLines` branch is dead, every card `hasLines:false` (P:13782)                                                                                                                                                                                          | ok      |
+| CR-14 | G-5  | n-a reason                                                                                          | P:4863-4960 container handlers: `div onClick` only on `p.pick` options (P:4895-4896 selboxes); the rest (`onCPcCrew`, `onCPcEach`, `cPcAddRow`, `onWagePaid`, `cs.toggle`, `pr.del`, `*.clear`, `*.addNew`) are buttons / single controls; P:5275 `no.toggle` is an option row of the name dropdown        | ok      |
+| CR-16 | G-7  | Q750 in `MORNING_QUESTIONS.md`                                                                      | MORNING_QUESTIONS.md:5047-5058: context, a / b, Tövsiyəm a, `Default: a`, `Built: a (CatalogList.tsx:291)`; CatalogList.tsx:291 `onOpen && 'cursor-pointer'` matches                                                                                                                                       | ok      |
+
+### Findings
+
+| id  | severity | finding                                                                  | prototype | app |
+| --- | -------- | ------------------------------------------------------------------------ | --------- | --- |
+| -   | -        | No bug, no risk, no new nit. G-1 .. G-7 are closed by the round 1 fixes. | -         | -   |
+
+Note: a first probe at 390 clicked x = 370 on the fruit row and missed (hit `section`); that point is outside the
+row's 322 px scroller (ends at x = 356), a probe error, not an app defect; `maya-390.mjs` re-measured inside it.
+
+Not verified: CR-14 app picker options live (n-a row, no app element to compare); roles other than Owner.
+
+Result: pass

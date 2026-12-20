@@ -1286,13 +1286,13 @@ other listed files differ by EOL only). Never delete or overwrite the uncommitte
 ## Phase CR - clickable rows (owner bug 2026-12-20)
 
 Status: in_progress
-Inventory: `docs/inventory/drafts/clickable-rows.md`; audit tables `docs/inventory/drafts/clickable-rows/*.md`.
+Inventory: `docs/inventory/clickable-rows.md`; audit tables `docs/inventory/drafts/clickable-rows/*.md`.
 
 - CR1 land ledger: whole row opens the parcel (stretched name link). Status: complete (`f424688d`, e2e red then green).
 - CR2 audit: every list whose prototype row / card is clickable, live click on a non-name cell (4 worker-medium agents
-  by screen group: land, fin, ops, reg). Status: in_progress
-- CR3 fix every gap with the same pattern, tests red first (e2e hit test). Status: pending
-- CR4 one group gate (worker-medium), round 2 only after a bug / risk, closeout. Status: pending
+  by screen group: land, fin, ops, reg). Status: complete (2 gaps: REG-6, FIN-3)
+- CR3 fix every gap with the same pattern, tests red first (e2e hit test). Status: complete (`1405f143`)
+- CR4 one group gate (worker-medium), round 2 only after a bug / risk, closeout. Status: complete (r1 fail 2 risk / 5 nit, fixes `38dd7e81`, r2 pass)
 - CR5 one push, wiki ingest, progress. Status: pending
 
 ## Phase LIC - Super Admin licence model by bank transfer (owner 2026-12-10, Q731 / Q733 1a 2a 3a 4a)
