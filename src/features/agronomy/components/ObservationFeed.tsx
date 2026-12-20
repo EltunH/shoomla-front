@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { WorkEntry } from '@/features/field-work';
 import { formatDate } from '@/shared/lib/format';
+import { InfoTip } from '@/shared/ui';
 import { useObservationFeed } from '../api/agronomyApi';
 import { useParcelPlace } from './useParcelPlace';
 
@@ -18,11 +19,14 @@ export function ObservationFeed({ farmIds }: { farmIds: readonly string[] }) {
       aria-label={t('agronomy.feed.title')}
       className="mt-[18px] overflow-hidden rounded-card border border-border bg-surface"
     >
-      <h2 className="flex flex-wrap items-center gap-2 border-b border-divider px-[18px] py-[13px] text-sm font-semibold text-ink">
-        <Eye aria-hidden className="size-[15px] text-view" />
-        {t('agronomy.feed.title')}
-        <span className="text-xs font-medium text-muted">{t('agronomy.feed.sub')}</span>
-      </h2>
+      {/* LT AGT-3: the caption in the «i» beside the title. */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-divider px-[18px] py-[13px]">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <Eye aria-hidden className="size-[15px] text-view" />
+          {t('agronomy.feed.title')}
+        </h2>
+        <InfoTip>{t('agronomy.feed.sub')}</InfoTip>
+      </div>
       <ul>
         {rows.map((row) => (
           <FeedRow key={row.id} row={row} />

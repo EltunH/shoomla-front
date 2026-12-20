@@ -131,7 +131,7 @@ describe('AG3 search', () => {
     await hits('zzz', []);
     expect(await screen.findByText(NONE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: CLEAR })).toBeInTheDocument();
-    expect(screen.getByText(/^Açıq: 7 —/)).toBeInTheDocument();
+    expect(screen.getByText(/^Açıq: 7$/)).toBeInTheDocument();
   });
 
   test('T2 B3-4 .. B3-6, B3-10: number, preparation, dose, sort and date match; ISO date and linked work do not', async () => {
@@ -289,7 +289,7 @@ describe('AG3 observation feed', () => {
     expect(lines[2]).toMatch(
       /^23\.10\.2026 · Sİ-032 · .+ bağı · .+Tələlərdə 3 kəpənək, hədd altı$/,
     );
-    expect(within(await feed()).getByText(/skautinq işlərinin son nəticələri/)).toBeInTheDocument();
+    // The caption «skautinq işlərinin son nəticələri» is in the «i» of the title (LT AGT-3, ltAgronomyText).
     // One read per observation type and status, `limit` 8 (the backend has no observation filter, AN api-need).
     const asked = reads.map((url) => new URL(url).searchParams);
     expect(asked.every((query) => query.get('farmId') === 'f1' && query.get('limit') === '8')).toBe(

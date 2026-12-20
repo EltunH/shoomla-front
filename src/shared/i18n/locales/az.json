@@ -5718,7 +5718,7 @@
   },
   "agronomy": {
     "title": "Aqronom tövsiyələri",
-    "openCount": "Açıq: {{n}} — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»",
+    "openCount": "Açıq: {{n}}",
     "lateCount": "{{n}} gecikmiş",
     "add": "+ Tövsiyə yaz",
     "empty": {
@@ -5734,7 +5734,7 @@
     },
     "feed": {
       "title": "Müşahidə lenti",
-      "sub": "— skautinq işlərinin son nəticələri"
+      "sub": "Skautinq işlərinin son nəticələri."
     },
     "priority": {
       "NORMAL": "adi",

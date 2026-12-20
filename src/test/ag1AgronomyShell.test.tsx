@@ -22,10 +22,13 @@ const v1 = `${env.apiBaseUrl}/v1`;
 const SAHIB = 'sahib@shoomla.az';
 const TITLE = 'Aqronom tövsiyələri';
 const ADD = '+ Tövsiyə yaz';
-const FOOTER =
-  'Aqronom tövsiyə yazır və müşahidə lentinə baxır; icra («İş qeydinə çevir» / «Görülüb») bağ rəhbərindədir.';
-const sub = (n: number | string) =>
-  `Açıq: ${String(n)} — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»`;
+// LT AGT-1 / AGT-2 (owner 2026-12-20): the count without the usage hint; the footer is in the «i» of the title
+// (src/test/ltAgronomyText.test.tsx), so these tests check its trigger.
+const sub = (n: number | string) => `Açıq: ${String(n)}`;
+const footerTip = () =>
+  within(screen.getByRole('heading', { name: TITLE }).parentElement!).getByRole('button', {
+    name: t('common.explain'),
+  });
 
 function open(email = SAHIB, selection: string | null = 'f1') {
   useFarmScopeStore.setState({ selection });
@@ -93,7 +96,7 @@ describe('AG1 route, head and list read', () => {
     expect(await heading()).toBeInTheDocument();
     expect(await screen.findByText(sub(meta.openCount))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: ADD })).toBeInTheDocument();
-    expect(screen.getByText(FOOTER)).toBeInTheDocument();
+    expect(footerTip()).toBeInTheDocument();
     expect(screen.queryByText(t('common.readOnlyRole'))).toBeNull();
     expect(screen.queryByRole('heading', { name: t('shell.nav.agronomy') })).toBeNull();
     const list = await screen.findByRole('list', { name: TITLE });
@@ -151,7 +154,7 @@ describe('AG1 route, head and list read', () => {
       expect(screen.queryByText(/gecikmiş/)).toBeNull();
       expect(screen.queryByRole('list', { name: TITLE })).toBeNull();
       expect(screen.queryByRole('searchbox')).toBeNull();
-      expect(screen.getByText(FOOTER)).toBeInTheDocument();
+      expect(footerTip()).toBeInTheDocument();
       // «Bütün bağlar» is view only (OQ-2 c, gate G-1): the button only on a picked orchard.
       expect(screen.queryByRole('button', { name: ADD }) !== null).toBe(selection !== ALL_FARMS);
       router.dispose();

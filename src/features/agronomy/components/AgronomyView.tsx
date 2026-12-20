@@ -1,4 +1,4 @@
-import { Info, Leaf, Search } from 'lucide-react';
+import { Leaf, Search } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -6,7 +6,7 @@ import { accessOf, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { fieldWorkPermissions } from '@/features/field-work';
 import { nameKey } from '@/shared/lib/nameKeys';
-import { Button, Callout, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Button, Callout, ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useAgronomyLists } from '../api/agronomyApi';
 import { agronomyPermissions } from '../permissions';
 import type { AgroTask } from '../schemas';
@@ -82,7 +82,11 @@ export function AgronomyView() {
       {/* P:2235-2237: wraps on a phone, the button under the sub. */}
       <div className="mb-[14px] flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[15px] font-bold text-ink">{t('agronomy.title')}</h1>
+          {/* LT AGT-2: the role rule (was the footer) in the «i» beside the title. */}
+          <div className="flex items-center gap-1.5">
+            <h1 className="text-[15px] font-bold text-ink">{t('agronomy.title')}</h1>
+            <InfoTip>{t('agronomy.footer')}</InfoTip>
+          </div>
           <p className="mt-0.5 text-xs leading-[normal] text-muted">
             {t('agronomy.openCount', { n: list.openCount ?? '—' })}
           </p>
@@ -183,10 +187,6 @@ export function AgronomyView() {
         </>
       )}
       <ObservationFeed farmIds={farmIds} />
-      <p className="mt-[14px] flex items-start gap-[7px] text-[11px] leading-normal text-subtle">
-        <Info aria-hidden className="mt-px size-[13px] shrink-0" />
-        {t('agronomy.footer')}
-      </p>
     </div>
   );
 }

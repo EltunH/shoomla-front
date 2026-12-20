@@ -5718,7 +5718,7 @@
   },
   "agronomy": {
     "title": "Agronomist recommendations",
-    "openCount": "Open: {{n}} — the orchard head carries them out: «Turn into a work entry» or «Done»",
+    "openCount": "Open: {{n}}",
     "lateCount": "{{n}} overdue",
     "add": "+ Write a recommendation",
     "empty": {
@@ -5734,7 +5734,7 @@
     },
     "feed": {
       "title": "Observation feed",
-      "sub": "— the latest results of scouting work"
+      "sub": "The latest results of scouting work."
     },
     "priority": {
       "NORMAL": "normal",
