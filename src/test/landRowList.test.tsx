@@ -39,9 +39,7 @@ const parts = (row: HTMLElement) =>
 test('I-1 / I-4: the head and the caption of the rows card', async () => {
   open('f1k1');
   expect(await screen.findByRole('heading', { name: 'Cərgələr → sort' })).toBeInTheDocument();
-  expect(
-    screen.getByText('Cərgəyə klikləyin — sort bölgüsü və materiallar açılır.'),
-  ).toBeInTheDocument();
+  // LT land LTL-4: the «Cərgəyə klikləyin» hint is gone (ltLandText.test.tsx).
   expect(screen.queryByText(/Əkmələr modulu ilə gələcək/)).not.toBeInTheDocument();
 });
 

@@ -46,7 +46,7 @@ describe('loss history (I-1 .. I-6, I-13, I-14)', () => {
     open('f1k1', 61);
     const scope = await card();
     expect(await within(scope).findByText('İTKİ TARİXÇƏSİ')).toBeInTheDocument();
-    expect(within(scope).getByText('— bu cərgəyə düşən qeydlər')).toBeInTheDocument();
+    // LT land LTL-16: the «— bu cərgəyə düşən qeydlər» tail is gone.
     expect(lossLines(scope)).toEqual([
       '−150 Fuji — cərgə 60–62 üzrə bölünüb · Quruma · 22 İyul 2026 Yenidən əkin',
     ]);
@@ -81,7 +81,12 @@ describe('loss history (I-1 .. I-6, I-13, I-14)', () => {
         '−20 Rozblov · Şaxta / dolu · 2 Aprel 2026 → yeri doldurulub',
       ]),
     );
-    expect(within(scope).queryByRole('button')).not.toBeInTheDocument();
+    // Only the «i» of the title (LT land LTL-5) is a button here.
+    expect(
+      within(scope)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual([t('common.explain')]);
   });
 
   test('I-2: the recorder name follows the date when the backend gives it', async () => {

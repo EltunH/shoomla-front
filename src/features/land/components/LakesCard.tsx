@@ -59,7 +59,6 @@ export function LakesCard({
       <div className="flex items-center gap-[9px] border-b border-divider px-5 py-[15px]">
         <Waves aria-hidden className="size-[18px] shrink-0 text-info-accent" />
         <h2 className="text-card-title font-semibold text-ink">{t('land.lakes.title')}</h2>
-        <span className="text-label text-muted">{t('land.lakes.subtitle')}</span>
         <Link
           to={MODULE_PATHS.irrigation}
           className="ms-auto flex min-h-9 items-center rounded-lg border border-info-border bg-info-tint px-3 text-label font-bold text-info hover:bg-info-soft"

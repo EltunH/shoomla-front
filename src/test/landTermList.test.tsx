@@ -39,14 +39,15 @@ async function primary(user: User, drawer: HTMLElement, name: string) {
 }
 const next = (user: User, drawer: HTMLElement) => primary(user, drawer, 'Növbəti');
 
-test('I-1: the list subtitle names the term: «parsel» on Şamaxı, «kvartal» on Quba', async () => {
+// LT land LTL-1: the page subtitle is gone; the add button carries the term now.
+test('I-1: the add button names the term: «parsel» on Şamaxı, «kvartal» on Quba', async () => {
   open(MODULE_PATHS.orchards);
-  expect(await screen.findByText('Bağlar, parsel siyahısı və sahələr')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Parsel əlavə et' })).toBeInTheDocument();
 });
 
-test('I-1: Quba reads «Bağlar, kvartal siyahısı və sahələr»', async () => {
+test('I-1: Quba reads «Kvartal əlavə et»', async () => {
   open(MODULE_PATHS.orchards, 'f1');
-  expect(await screen.findByText('Bağlar, kvartal siyahısı və sahələr')).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Kvartal əlavə et' })).toBeInTheDocument();
 });
 
 test('I-2: «Bütün bağlar» names the base term', async () => {
@@ -79,16 +80,11 @@ test('I-7, I-8 (G-10): the Şamaxı row card names «blok», not «seksiya»', a
       'Blok bölgüsü yoxdur — cərgə tam 115 m boyunca, texnika dönüşü üçün boşluq yoxdur',
     ),
   ).toBeInTheDocument();
-  expect(plain(card.textContent)).toContain('— hər blok üzrə sortlar və ağac sayı');
+  expect(plain(card.textContent)).toContain('BLOK BÖLGÜSÜ');
   expect(plain(card.textContent)).not.toMatch(/seksiya/i);
 });
 
-test('I-9: the Şamaxı sort finder asks «hansı parsel, hansı cərgələr»', async () => {
-  const { user } = open(MODULE_PATHS.orchards);
-  await user.click(await screen.findByRole('button', { name: 'Filtr' }));
-  const root = await screen.findByRole('region', { name: 'Sort tapıcı' });
-  expect(within(root).getByText('— sort seçin: hansı parsel, hansı cərgələr')).toBeVisible();
-});
+// I-9 removed: the sort finder caption that carried the term is gone (LT land LTL-3).
 
 test('I-10: the impact dialog of a row cut names the free-text term', async () => {
   await withLotTerm(async () => {
@@ -149,12 +145,12 @@ test('I-12 .. I-15: the season card of Quba with the free term «Sahə Lotu»', 
   });
 });
 
-test('en: the Şamaxı detail reads «No Blok split», the subtitle «Parsel list»', async () => {
+test('en: the Şamaxı detail reads «No Blok split», the add button «Add Parsel»', async () => {
   await i18n.changeLanguage('en');
   try {
     open(ROUTES.parcel('f2k2'));
     expect(await screen.findByText('No Blok split · 115 m')).toBeInTheDocument();
-    expect(screen.getByText('Orchards, Parsel list and areas')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add Parsel' })).toBeInTheDocument();
   } finally {
     await i18n.changeLanguage('az');
   }

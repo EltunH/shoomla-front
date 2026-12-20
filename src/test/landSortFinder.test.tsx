@@ -61,7 +61,6 @@ test('B-2: a click opens the panel above the KPI row with the orchard’s sorts,
   await chip(root, 'Golden');
   expect(chipNames(root)).toEqual(['Golden', 'Fuji', 'Rozblov', 'Gala', 'Cresthaven', 'Redhaven']);
   expect(pressed(root)).toEqual([]);
-  expect(within(root).getByText('— sort seçin: hansı kvartal, hansı cərgələr')).toBeVisible();
   expect((await chip(root, 'Fuji')).firstElementChild).toHaveStyle({
     backgroundColor: 'rgb(245, 158, 11)',
   });

@@ -59,12 +59,11 @@ describe('LF1 writer (T-3 .. T-10, B-1, B-2, B-4)', () => {
     await user.click(kvartal);
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     expect(await termButton('Parsel')).toBeEnabled();
-    expect(await screen.findByText('Bağlar, parsel siyahısı və sahələr')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Parsel əlavə et' })).toBeInTheDocument();
     expect(FARM_SETTINGS.f1?.terminologyL2).toBe('Parsel');
     await user.click(await termButton('Parsel'));
     expect(await termButton('Kvartal')).toBeInTheDocument();
-    expect(await screen.findByText('Bağlar, kvartal siyahısı və sahələr')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Kvartal əlavə et' })).toBeInTheDocument();
     expect(bodies.map((body) => [body.farmId, body.terminologyL2])).toEqual([
       ['f1', 'Parsel'],
       ['f1', 'Kvartal'],

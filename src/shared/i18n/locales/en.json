@@ -1608,7 +1608,6 @@
     }
   },
   "land": {
-    "subtitle": "Orchards, {{Term}} list and areas",
     "add": "Add {{term}}",
     "allFarmsViewOnly": "All orchards are selected — the total of every orchard, view only. To add or change a {{Term}}, choose one orchard at the top.",
     "kpi": {
@@ -1693,7 +1692,6 @@
       "title": "Rows → variety",
       "caption": "Row 1 · start: {{startPoint}}",
       "single": "Row {{from}}",
-      "hint": "Click a row to open its variety split and materials.",
       "unsorted": "no variety",
       "cleared": "empty · was {{names}}{{more}}",
       "clearedMore": " +{{count}}",
@@ -1718,7 +1716,6 @@
       "approx": "≈ {{value}}",
       "capacity": "capacity ≈{{capacity}} trees",
       "sectionsCaption": "{{term}} breakdown",
-      "sectionsTail": "— varieties and trees per {{Term3}}",
       "noSections": "No {{Term3}} split — the row runs the full {{length}} m, no gap for machinery turns",
       "tileLive": "{{length}} m · {{prefix}}{{trees}} trees",
       "tileCapacity": "{{length}} m · capacity ≈{{capacity}} trees",
@@ -1727,9 +1724,7 @@
       "empty": "empty",
       "noSort": "No variety recorded — add it with <b>«Record planting»</b> above.",
       "splitCaption": "Variety breakdown",
-      "splitTail": "— row total",
       "lossCaption": "Loss history",
-      "lossTail": "— records on this row",
       "lossSplit": "— split over rows {{from}}–{{to}}",
       "lossFilled": "→ place refilled",
       "lossFilledOn": "→ place refilled ({{date}})",
@@ -1970,7 +1965,6 @@
     },
     "lakes": {
       "title": "Lakes & Irrigation",
-      "subtitle": "— which lake irrigates which area",
       "link": "Lakes section →",
       "empty": "No lakes yet — add them in «Lakes section →».",
       "fill": "Fill",
@@ -1984,7 +1978,6 @@
     "exportTitle": "Export this tab's report as CSV",
     "finder": {
       "title": "Variety finder",
-      "subtitle": "— pick a variety: which {{Term}}, which rows",
       "clear": "Clear ×",
       "hit": "{{product}} orchard · {{label}}",
       "hitAll": "{{farm}} · {{product}} orchard · {{label}}",

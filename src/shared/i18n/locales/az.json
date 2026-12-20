@@ -1608,7 +1608,6 @@
     }
   },
   "land": {
-    "subtitle": "Bağlar, {{term}} siyahısı və sahələr",
     "add": "{{term}} əlavə et",
     "allFarmsViewOnly": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. {{Term}} əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
@@ -1693,7 +1692,6 @@
       "title": "Cərgələr → sort",
       "caption": "Cərgə 1 · başlanğıc: {{startPoint}}",
       "single": "Cərgə {{from}}",
-      "hint": "Cərgəyə klikləyin — sort bölgüsü və materiallar açılır.",
       "unsorted": "sortsuz",
       "cleared": "boş · əvvəl {{names}}{{more}}",
       "clearedMore": " +{{count}}",
@@ -1718,7 +1716,6 @@
       "approx": "≈ {{value}}",
       "capacity": "tutum ≈{{capacity}} ağac",
       "sectionsCaption": "{{term}} bölgüsü",
-      "sectionsTail": "— hər {{term3}} üzrə sortlar və ağac sayı",
       "noSections": "{{Term3}} bölgüsü yoxdur — cərgə tam {{length}} m boyunca, texnika dönüşü üçün boşluq yoxdur",
       "tileLive": "{{length}} m · {{prefix}}{{trees}} ağac",
       "tileCapacity": "{{length}} m · tutum ≈{{capacity}} ağac",
@@ -1727,9 +1724,7 @@
       "empty": "boş",
       "noSort": "Sort qeyd olunmayıb — yuxarıdakı <b>«Əkmə qeyd et»</b> ilə daxil edilir.",
       "splitCaption": "Sort bölgüsü",
-      "splitTail": "— cərgə üzrə cəmi",
       "lossCaption": "İtki tarixçəsi",
-      "lossTail": "— bu cərgəyə düşən qeydlər",
       "lossSplit": "— cərgə {{from}}–{{to}} üzrə bölünüb",
       "lossFilled": "→ yeri doldurulub",
       "lossFilledOn": "→ yeri doldurulub ({{date}})",
@@ -1970,7 +1965,6 @@
     },
     "lakes": {
       "title": "Göllər & Suvarma",
-      "subtitle": "— hansı göl hansı ərazini suvarır",
       "link": "Göllər bölməsi →",
       "empty": "Hələ göl yoxdur — «Göllər bölməsi →» ilə əlavə edin.",
       "fill": "Doluluq",
@@ -1984,7 +1978,6 @@
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
     "finder": {
       "title": "Sort tapıcı",
-      "subtitle": "— sort seçin: hansı {{term}}, hansı cərgələr",
       "clear": "Təmizlə ×",
       "hit": "{{product}} bağı · {{label}}",
       "hitAll": "{{farm}} · {{product}} bağı · {{label}}",

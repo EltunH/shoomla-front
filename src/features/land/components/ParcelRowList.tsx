@@ -208,7 +208,6 @@ export function ParcelRowList({
             )}
           </div>
         )}
-        <p className="mb-3 text-badge text-subtle tnum">{t('land.rows.hint')}</p>
         <div className="min-h-0 flex-1 overflow-y-auto max-md:max-h-[330px]">
           {list.isPending && <ListSkeleton rows={3} />}
           {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}

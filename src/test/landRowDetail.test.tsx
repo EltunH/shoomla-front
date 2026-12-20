@@ -44,9 +44,7 @@ test('I-4 / I-5 / B-14: the head, the stats and the whole-row tiles (approximate
   open('f1k1', 1);
   const scope = await card();
   expect(within(scope).getByRole('heading', { name: 'Cərgə 1' })).toBeInTheDocument();
-  expect(
-    within(scope).getByText('Sort hər seksiya üzrə · material bütöv cərgəyə'),
-  ).toBeInTheDocument();
+  // LT land LTL-5: the rule under the title moved into its «i» (ltLandText.test.tsx).
   await waitFor(() => expect(stat(scope, 'Ağac sayı')).toBe('≈ 70'));
   expect(stat(scope, 'Cərgə uzunluğu')).toBe('210 m');
   expect(stat(scope, 'Seksiya sayı')).toBe('2');
@@ -225,14 +223,24 @@ test('I-17 / Q125 a: a view role reads «boş» as text, no button', async () =>
   open('f4k3', 1, { login: 'sezonbaxis@shoomla.az', selection: 'f4' });
   const scope = await card();
   await waitFor(() => expect(tiles(scope)[1]).toBe('2-ci seksiya 40 m · tutum ≈13 ağac boş'));
-  expect(within(scope).queryByRole('button')).not.toBeInTheDocument();
+  // Only the «i» of the title (LT land LTL-5) is a button here.
+  expect(
+    within(scope)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label')),
+  ).toEqual([t('common.explain')]);
 });
 
 test('I-17: «Bütün bağlar» as a writer reads the card, no button', async () => {
   open('f4k3', 1, { login: 'teskilat@shoomla.az', selection: 'all' });
   const scope = await card();
   await waitFor(() => expect(tiles(scope)).toHaveLength(2));
-  expect(within(scope).queryByRole('button')).not.toBeInTheDocument();
+  // Only the «i» of the title (LT land LTL-5) is a button here.
+  expect(
+    within(scope)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label')),
+  ).toEqual([t('common.explain')]);
 });
 
 test('I-3 / B-21: the breadcrumb ends «Cərgə N»; the kvartal label closes the card', async () => {

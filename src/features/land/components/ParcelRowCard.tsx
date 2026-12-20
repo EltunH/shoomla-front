@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDateLong, formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
-import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Card, ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useParcelRowQuery } from '../api/useLandQueries';
 import type { Parcel, ParcelRowDetail, ParcelRowLoss, PlantingPreset } from '../types';
 
@@ -22,13 +22,8 @@ function Dot({ color }: { color: string | null }) {
   );
 }
 
-function Caption({ head, tail, className }: { head: string; tail: string; className?: string }) {
-  return (
-    <p className={cn(CAPTION, className)}>
-      <span>{head.toLocaleUpperCase('az')}</span>{' '}
-      <span className="font-medium text-disabled">{tail}</span>
-    </p>
-  );
+function Caption({ head, className }: { head: string; className?: string }) {
+  return <p className={cn(CAPTION, className)}>{head.toLocaleUpperCase('az')}</p>;
 }
 
 function Stat({
@@ -83,11 +78,7 @@ function LossHistory({
   if (losses.length === 0) return null;
   return (
     <>
-      <Caption
-        head={t('land.rowCard.lossCaption')}
-        tail={t('land.rowCard.lossTail')}
-        className="mb-[5px]"
-      />
+      <Caption head={t('land.rowCard.lossCaption')} className="mb-[5px]" />
       <ul className="mb-[15px] flex flex-col gap-1">
         {losses.map((loss) => {
           const split =
@@ -190,10 +181,7 @@ function RowDetail({
           }
         />
       </dl>
-      <Caption
-        head={t('land.rowCard.sectionsCaption', { term })}
-        tail={t('land.rowCard.sectionsTail', { term3: lower })}
-      />
+      <Caption head={t('land.rowCard.sectionsCaption', { term })} />
       {detail.sections === null ? (
         <div className="mb-3.5 flex items-center gap-2 rounded-[9px] border border-caution-border bg-caution-tint px-3 py-[9px]">
           <MoveHorizontal aria-hidden className="size-[15px] flex-none text-caution" />
@@ -280,7 +268,7 @@ function RowDetail({
         </p>
       ) : (
         <>
-          <Caption head={t('land.rowCard.splitCaption')} tail={t('land.rowCard.splitTail')} />
+          <Caption head={t('land.rowCard.splitCaption')} />
           <div className="mb-[15px] flex flex-wrap gap-2">
             {detail.split.map((variety) => (
               <div
@@ -328,13 +316,13 @@ export function ParcelRowCard({
   const query = useParcelRowQuery(parcel.farmId, parcel.id, row);
   return (
     <Card data-testid="row-card" className="min-w-0 p-[18px]">
-      <h2 className="mb-1 flex items-center gap-2 text-input font-semibold text-ink">
-        <Package aria-hidden className="size-4 text-brand-600" />
-        {t('land.rowCard.title', { n: row })}
-      </h2>
-      <p className="mb-3 text-badge text-subtle">
-        {t('land.rowCard.subtitle', { term: level3.toLocaleLowerCase('az') })}
-      </p>
+      <div className="mb-3 flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
+          <Package aria-hidden className="size-4 text-brand-600" />
+          {t('land.rowCard.title', { n: row })}
+        </h2>
+        <InfoTip>{t('land.rowCard.subtitle', { term: level3.toLocaleLowerCase('az') })}</InfoTip>
+      </div>
       {query.isPending && <ListSkeleton rows={3} />}
       {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
       {query.isSuccess && (
