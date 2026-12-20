@@ -4220,6 +4220,7 @@
       }
     },
     "balances": {
+      "rowTitle": "Click the row — the party's open debt breakdown",
       "today": "Today",
       "todaySub": "we pay {{out}} · we collect {{in}}",
       "receivableExternal": "Receivable — external",

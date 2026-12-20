@@ -4220,6 +4220,7 @@
       }
     },
     "balances": {
+      "rowTitle": "Sətrə klik — tərəfin açıq borcunun tərkibi",
       "today": "Bu gün",
       "todaySub": "verəcəyik {{out}} · alacağıq {{in}}",
       "receivableExternal": "Alacaq — kənar",

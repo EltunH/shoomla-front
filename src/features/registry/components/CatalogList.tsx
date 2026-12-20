@@ -1,4 +1,5 @@
 import { Pencil, Rows3 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
@@ -263,18 +264,31 @@ export function CatalogList<R extends CatalogRow, F>({
               ),
             ]);
             const aside = shownCells.find((cell) => cell.cardAside);
+            // A click anywhere on the card opens the detail (`rc.open` on the card, P:2833); the head button is the
+            // keyboard path, its click bubbles to the card.
             const head = onOpen ? (
-              <button type="button" onClick={() => onOpen(row)} className="min-w-0 text-start">
+              <button type="button" className="min-w-0 text-start">
                 {cardHead(name, details)}
               </button>
             ) : (
               <div className="min-w-0">{cardHead(name, details)}</div>
             );
+            // The switch, its confirm (a portal, its clicks bubble through React), «Redaktə» and the aside cell do
+            // their own job and do not open the detail.
+            const own = (node: ReactNode) => (
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+              <span className="contents" onClick={(event) => event.stopPropagation()}>
+                {node}
+              </span>
+            );
             return (
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
               <li
                 key={row.id}
+                onClick={onOpen ? () => onOpen(row) : undefined}
                 className={cn(
                   'flex flex-col gap-2 rounded-card-sm border border-border bg-surface px-[14px] py-3',
+                  onOpen && 'cursor-pointer',
                   isDimmed(row) && 'opacity-60',
                 )}
               >
@@ -282,7 +296,7 @@ export function CatalogList<R extends CatalogRow, F>({
                   <div className="flex items-start justify-between gap-3">
                     {head}
                     <span className="shrink-0">
-                      <aside.Cell row={row} mode={cellMode} />
+                      {own(<aside.Cell row={row} mode={cellMode} />)}
                     </span>
                   </div>
                 ) : (
@@ -298,16 +312,17 @@ export function CatalogList<R extends CatalogRow, F>({
                   >
                     {t(row.active ? 'common.status.active' : 'common.status.inactive')}
                   </span>
-                  {hasSwitch(row) && statusSwitch(row)}
-                  {isWritable(row) && (
-                    <Button
-                      variant="secondary"
-                      className="ms-auto min-h-11 px-[14px] text-body"
-                      onClick={() => onEdit(row)}
-                    >
-                      {t('registry.cardEdit')}
-                    </Button>
-                  )}
+                  {hasSwitch(row) && own(statusSwitch(row))}
+                  {isWritable(row) &&
+                    own(
+                      <Button
+                        variant="secondary"
+                        className="ms-auto min-h-11 px-[14px] text-body"
+                        onClick={() => onEdit(row)}
+                      >
+                        {t('registry.cardEdit')}
+                      </Button>,
+                    )}
                 </div>
               </li>
             );

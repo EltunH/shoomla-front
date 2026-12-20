@@ -38,3 +38,39 @@ Behaviour table
 ## Audit (all lists)
 
 Filled from `docs/inventory/drafts/clickable-rows/*.md` (one per screen group).
+Four worker-medium agents, 2026-12-20, each with a live Playwright script that clicks a non-name point
+(`scripts/parity/clickable/<group>-check.mjs`, outputs in `out/`, gitignored).
+
+| group | table                                        | ok  | gap | n-a | gaps  |
+| ----- | -------------------------------------------- | --- | --- | --- | ----- |
+| land  | docs/inventory/drafts/clickable-rows/land.md | 13  | 0   | 5   | -     |
+| fin   | docs/inventory/drafts/clickable-rows/fin.md  | 12  | 1   | 3   | FIN-3 |
+| ops   | docs/inventory/drafts/clickable-rows/ops.md  | 11  | 0   | 1   | -     |
+| reg   | docs/inventory/drafts/clickable-rows/reg.md  | 12  | 1   | 6   | REG-6 |
+
+Not covered by the agents: `wiki/prototype/Field Work Complete Pay Logic.md` (not in the ops list); the land agent's
+search matched `{{ item.fn }}` handlers only (a plain `{{ fn }}` on a list container would be missed). The gate checks
+both.
+
+## CR3 - the gaps
+
+| id   | element                                                    | prototype             | status | ref                                                        |
+| ---- | ---------------------------------------------------------- | --------------------- | ------ | ---------------------------------------------------------- |
+| CR-5 | catalogue phone card (7 tabs) click outside the head       | P:2833, P:10067-10068 | built  | src/features/registry/components/CatalogList.tsx:288       |
+| CR-6 | catalogue card cursor pointer when it has a detail         | P:10067               | built  | src/features/registry/components/CatalogList.tsx:291       |
+| CR-7 | Kassa «Alacaq — kənar» row click outside the name (amount) | P:2120                | built  | src/features/finance/components/ReceivablesSection.tsx:138 |
+| CR-8 | «Ödəniş al» on that row opens the payment only             | P:2127, P:9224        | built  | src/features/finance/components/ReceivablesSection.tsx:170 |
+
+Behaviour table
+
+| row  | input / action                                            | prototype result                             | P:line  | test                                                     |
+| ---- | --------------------------------------------------------- | -------------------------------------------- | ------- | -------------------------------------------------------- |
+| CR-5 | units tab at phone width, click the «Aktiv» pill of «Ton» | the «Ton» detail opens                       | P:2833  | src/test/clickableRowsCr.test.tsx REG-6 (red 2026-12-20) |
+| CR-5 | «Redaktə» on a user card                                  | the edit form only, no detail                | P:10068 | same file, REG-6 «Redaktə»                               |
+| CR-5 | the switch, its confirm, the staff kassa aside            | their own job, no detail                     | P:10068 | own() wrappers; live 390 `reg-check.mjs 390`             |
+| CR-7 | Kassa, «Alacaq — kənar», click «12 100 ₼» / the amount    | the party detail opens                       | P:2120  | src/test/clickableRowsCr.test.tsx FIN-3 (red 2026-12-20) |
+| CR-8 | «Ödəniş al», then a click inside the payment dialog       | the payment only (`openPayAr` stops)         | P:9224  | same file, FIN-3 «Ödəniş al»                             |
+| CR-7 | row hover title                                           | «Sətrə klik — tərəfin açıq borcunun tərkibi» | P:2120  | finance.balances.rowTitle (az + en)                      |
+
+Live after the fix (2026-12-20): `reg-check.mjs 390` all seven catalogue tabs pointer + dialog (losses n-a: no detail);
+`fin-check.mjs` FIN-3 OPENED, cursor pointer at 1280 and 390.

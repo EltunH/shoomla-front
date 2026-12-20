@@ -130,16 +130,16 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
         aria-busy={list.isPlaceholderData}
       >
         {list.data?.items.map((row) => (
+          // A click anywhere on the row opens the party detail (`b.openAr` on the row, P:2120); a mouse target
+          // only: the name and the eye buttons are the keyboard path, their clicks bubble to the row.
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
           <div
             key={`${row.partyId}-${row.farmId}`}
-            className="flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px] hover:bg-canvas"
+            onClick={() => setDetail(row)}
+            title={t('finance.balances.rowTitle')}
+            className="flex cursor-pointer items-center gap-[10px] border-t border-canvas px-[18px] py-[11px] hover:bg-canvas"
           >
-            {/* The row opens the party detail (P:2077); its name is the button. */}
-            <button
-              type="button"
-              onClick={() => setDetail(row)}
-              className="min-w-0 flex-1 text-start"
-            >
+            <button type="button" className="min-w-0 flex-1 text-start">
               <span className="block text-body font-semibold text-ink">
                 {row.partyName}
                 {row.overdueDays !== null && (
@@ -159,13 +159,16 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
             </span>
             <button
               type="button"
-              onClick={() => setDetail(row)}
               aria-label={t('finance.balances.details', { party: row.partyName })}
               className="inline-flex flex-none items-center justify-center rounded-lg border border-border bg-surface px-[9px] py-[6px] pointer-coarse:min-h-11"
             >
               <Eye aria-hidden className="size-[14px] text-muted" />
             </button>
-            <PayButton payee={{ ...row, direction: 'IN', open: row.amount }} />
+            {/* «Ödəniş al» and its dialog (a portal, its clicks bubble through React) open the payment only (P:9224). */}
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+            <span className="contents" onClick={(event) => event.stopPropagation()}>
+              <PayButton payee={{ ...row, direction: 'IN', open: row.amount }} />
+            </span>
           </div>
         ))}
       </div>
