@@ -100,7 +100,8 @@ describe('LG1 route, head and roles', () => {
     const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     expect(await heading()).toBeInTheDocument();
-    expect(screen.getByText('Dəyişməz əməliyyat izi')).toBeInTheDocument();
+    // LT AUD-1: the page subtitle is gone, the card head keeps the immutable line.
+    expect(screen.queryByText('Dəyişməz əməliyyat izi')).toBeNull();
     expect(screen.getByRole('button', { name: 'İxrac' })).toBeInTheDocument();
     expect(screen.getByLabelText('Başlanğıc tarix')).toHaveValue('2026-11-03');
     expect(screen.getByLabelText('Son tarix')).toHaveValue('2026-12-03');

@@ -6303,7 +6303,6 @@
     }
   },
   "audit": {
-    "subtitle": "Immutable activity trail",
     "export": "Export",
     "immutable": "Immutable log — entries are never deleted, only added",
     "search": "search the log — who / module / change…",

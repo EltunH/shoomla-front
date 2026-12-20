@@ -133,7 +133,6 @@ export function AuditView() {
     <>
       <PageHeader
         title={t('shell.nav.audit')}
-        subtitle={t('audit.subtitle')}
         actions={
           // P:16620: the export views show one green «İxrac» (LG4-31).
           <Button size="page" onClick={() => setIsExportOpen(true)}>
