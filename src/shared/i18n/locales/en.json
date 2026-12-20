@@ -6517,7 +6517,6 @@
     }
   },
   "alerts": {
-    "subtitle": "Active signals from every module — click a row to open its page",
     "all": "All",
     "categories": {
       "FINANCE": "Finance",
@@ -6530,8 +6529,8 @@
     "chip": "{{label}} · {{n}}",
     "chipsLabel": "Category",
     "period": {
-      "label": "Below-norm signal period ",
-      "hint": "— affects below-norm signals only",
+      "label": "Below-norm signal period",
+      "hint": "Affects below-norm signals only",
       "toast": "Below-norm period: {{label}}"
     },
     "seenToggle": "«Seen»: {{n}} — show",
@@ -6540,7 +6539,6 @@
     "emptyCategory": "No active signal in this category",
     "headActive": "{{n}} active signals",
     "headSeen": "{{n}} «seen» signals",
-    "headHint": "— click a row to open its page · solved ones disappear by themselves",
     "list": "Signals",
     "seen": "Seen",
     "unsee": "Restore",

@@ -6517,7 +6517,6 @@
     }
   },
   "alerts": {
-    "subtitle": "Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır",
     "all": "Hamısı",
     "categories": {
       "FINANCE": "Maliyyə",
@@ -6530,8 +6529,8 @@
     "chip": "{{label}} · {{n}}",
     "chipsLabel": "Kateqoriya",
     "period": {
-      "label": "Norma-altı siqnalların dövrü ",
-      "hint": "— yalnız norma-altı siqnallara təsir edir",
+      "label": "Norma-altı siqnalların dövrü",
+      "hint": "Yalnız norma-altı siqnallara təsir edir",
       "toast": "Norma-altı dövrü: {{label}}"
     },
     "seenToggle": "«Görüldü» olanlar: {{n}} — göstər",
@@ -6540,7 +6539,6 @@
     "emptyCategory": "Bu kateqoriyada aktiv siqnal yoxdur",
     "headActive": "{{n}} aktiv siqnal",
     "headSeen": "{{n}} «görüldü» siqnal",
-    "headHint": "— sətrə klik aid səhifəyə aparır · həll olunan özü itir",
     "list": "Siqnallar",
     "seen": "Görüldü",
     "unsee": "Geri qaytar",

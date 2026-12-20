@@ -120,9 +120,8 @@ describe('Xəbərdarlıqlar screen (BF2a)', () => {
     const counts = await summary(SAHIB, 'farmId=f1');
     open();
     expect(await screen.findByRole('heading', { name: 'Xəbərdarlıqlar' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır'),
-    ).toBeInTheDocument();
+    // LT ALT-1: no page subtitle any more.
+    expect(screen.queryByText(/^Bütün modullardan aktiv siqnallar/)).toBeNull();
     expect(await screen.findByText(`${counts.total} aktiv siqnal`)).toBeInTheDocument();
     expect(await chip(new RegExp(`^Hamısı · ${counts.total}$`))).toHaveAttribute(
       'aria-pressed',

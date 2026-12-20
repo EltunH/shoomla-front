@@ -9,7 +9,15 @@ import { errorMessageKey } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Callout, ErrorState, ListSkeleton, LoadingLabel, PageHeader, toast } from '@/shared/ui';
+import {
+  Callout,
+  ErrorState,
+  InfoTip,
+  ListSkeleton,
+  LoadingLabel,
+  PageHeader,
+  toast,
+} from '@/shared/ui';
 import { alertTarget } from '../alertRoutes';
 import {
   useAlertsQuery,
@@ -81,7 +89,7 @@ export function AlertsView() {
 
   return (
     <>
-      <PageHeader title={t('shell.nav.alerts')} subtitle={t('alerts.subtitle')} />
+      <PageHeader title={t('shell.nav.alerts')} />
       {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {salary && (
         <SalaryFlow farmId={salary.farmId} month={salary.month} onClose={() => setSalary(null)} />
@@ -149,7 +157,6 @@ export function AlertsView() {
                 ? t('alerts.headSeen', { n: seenTotal })
                 : t('alerts.headActive', { n: active.data?.total ?? 0 })}
             </span>
-            <span className="text-label text-muted">{t('alerts.headHint')}</span>
           </div>
           <ul aria-label={t('alerts.list')}>
             {rows.map((row, index) => (
@@ -225,10 +232,9 @@ function PeriodRow({
   };
   return (
     <div className="mb-[10px] flex flex-wrap items-center gap-2">
-      <span className="text-label font-semibold text-muted">
-        {t('alerts.period.label')}
-        <span className="font-medium text-subtle">{t('alerts.period.hint')}</span>:
-      </span>
+      <span className="text-label font-semibold text-muted">{t('alerts.period.label')}:</span>
+      {/* LT ALT-3: the setting's scope in the «i» beside its label. */}
+      <InfoTip>{t('alerts.period.hint')}</InfoTip>
       {PERIODS.map((days) => {
         const isOn = value === days;
         return (
