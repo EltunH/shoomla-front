@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-20: NEXT = clickable rows (owner bug, screenshot 2026-12-20).** On «Bağlar & Torpaq» at 1280 a click on a
+kvartal row (crop, ownership, numbers, the `>` chevron) opens nothing; only the name is a link
+(`src/features/land/components/ParcelTable.tsx:92`; the chevron at `:127-128` is a plain icon). The logic map says
+«whole row clickable, pointer, click → detail» (`wiki/prototype/Land Orchards Logic.md:131`, P:795-811, P:10866-10878).
+How it slipped through: inventory `docs/inventory/land-all-orchards.md` B-12 accepted «link to `/orchards/{id}`» as
+built, and every test / e2e clicks the name link (`getByRole('link', { name: '1-ci kvartal' })`, e.g.
+`src/test/land.test.tsx:429`), so no test ever clicked the row. The 390 card list is fine (whole card is a link,
+`ParcelCardList.tsx:98`). Fix + audit every list in the app whose prototype row is clickable. Before that (2026-12-17):
+silent entry only (`32567c77`), DOC3 status sent (`944375ed`), main = branch.
+
 **2026-12-11 later: LIC3 (`7e5dfb04`), LIC4 (`0387df6d`) and owner Q740 b / Q741 b (`ad50d6e2`, `f5f7759c`) done and
 pushed; main = branch at `f5f7759c` (pre-push vitest 5557 / 5557, e2e 46 / 46). No open owner question in DOC2 / DOC3.
 NEXT: (1) owner sends DOC2 + DOC3 to the backend; (2) read `trialDaysLeft` once the backend adds it (AN-389); (3) note:
