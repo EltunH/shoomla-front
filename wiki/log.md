@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-11
+updated: 2026-12-20
 tags: [log]
 ---
 # Log
@@ -2239,3 +2239,11 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Audit of every prototype list with a row / card `onClick` (4 agents, live `page.mouse.click` on a non-name point): land 13 ok, fin 12 ok / 1 gap, ops 11 ok, reg 12 ok / 1 gap. Gaps fixed `1405f143`: catalogue phone card (P:2833), Kassa receivable row (P:2120).
 - Gate `docs/inventory/gates/clickable-rows.md`: r1 fail (0 bug, 2 risk = missing inventory rows, 5 nit), r2 pass. New owner question Q750 (losses card cursor, default a, built a).
 - Lesson: «row is clickable» is not «row has a link»; stretched links need real hit testing (e2e), jsdom cannot see them.
+
+## [2026-12-20] build | Phase LT less text: LT1 sidebar groups, LT2 dashboard
+- Owner design review: style frozen (font, colours, radius); surplus captions go, needed ones into a click «i» (InfoTip). Memory `style-frozen-less-text`, findings Phase LT.
+- LT1 `09eeaa00`: three nav group heads, 3px brand side bar, no alerts counter; Q751 (two «Sistem» heads, default a).
+- LT2 `6805a7dd` (+ budget `e038258f`): dashboard subs into «i», off signals one muted line, year cards 4 in a row at xl.
+- Gate `docs/inventory/gates/lt-group.md` r1 pass (0 bug, 0 risk, 3 nit, 1 q, 9 min); closeout fixed G-1, G-2.
+- Owner 2026-12-20: no parity gate for the text-only LT3+ screens (own live check + owner screenshots); a new interactive element brings a gate back.
+- Next: LT3 finance (draft `docs/inventory/drafts/lt3-finance-text.md`, 55 rows; LT3a Kassa first).

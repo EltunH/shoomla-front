@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-03
+updated: 2026-12-20
 tags: [module, dashboard, idare-paneli]
 ---
 # Dashboard («İdarə paneli», route `/`)
@@ -19,6 +19,18 @@ questions `docs/questions/ds.md` (Q659 .. Q673); API needs AN-334 .. AN-345 (`do
 requests BR-107 .. BR-117 (`docs/backend/w9/BACKEND_REQUESTS.md:1165-1294`); plan `task_plan.md` «Phase DS».
 Neighbours: [[Finance]] (every money card opens a Kassa / Maliyyə tab), [[Field Work]] (S3, S5, recent rows),
 [[Alerts]] (the S3 period window), [[Auth and Shell]] (landing, view guard), [[Real Backend]] (the second live target).
+
+## Less text (Phase LT2, 2026-12-20, `6805a7dd`)
+
+Owner decision 2026-12-20: the style stays frozen (font, colours, radius); surplus captions go, needed explanations move
+into a click «i» toggletip (`src/shared/ui/InfoTip.tsx`, Radix Popover, panel style of the FarmSwitcher menu, name
+«İzah»). Page subtitle removed. Hero, debt and year card sub lines, the chart and season-yield subs are in an «i»; on
+link cards the «i» sits at the card's top-end corner beside a full `Link` (a button cannot be inside a link). Off
+signals show no chip: one muted line «Başqa siqnal yoxdur» (some on) or «Siqnal yoxdur» (none). Year cards: short
+labels (Xərc, Sərmayə, Ziyan; the year is in the «i»), 4 in a row at xl, 2 x 2 below; debt cards stack below xl. Gate
+`docs/inventory/gates/lt-group.md` round 1 pass (0 bug, 0 risk), closeout `lt-group.closeout.md`. Inventory
+`docs/inventory/drafts/lt2-dashboard-text.md` (owner-decision rows, closed in drafts). Prototype parity n-a for these
+rows. Bundle budget 845.0 KB (`e038258f`).
 
 ## Built (2026-12-03)
 

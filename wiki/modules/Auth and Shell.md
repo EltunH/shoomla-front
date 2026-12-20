@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-05
+updated: 2026-12-20
 tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
@@ -17,6 +17,15 @@ pages) that every module renders inside. Built in phase 5 (repo commit 635ab82),
 
 Backend spec: `C:\Users\user\Desktop\Layihə analizi və hesabat\uploads\agri\texniki-hesabat\03-modullar\3.01-auth.md`.
 Product: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\` (Users and Roles, Terminology Config).
+
+## Sidebar groups (Phase LT1, 2026-12-20, `09eeaa00`)
+
+Owner decision: the dashboard first without a head, then «Təsərrüfat» (orchards, plantings, fieldWork, agronomy,
+irrigation, machinery), «Pul və anbar» (finance, materials), «Sistem» (registry, alerts, audit); heads use the Registry
+sub-nav head style, hide on the collapsed rail and when the role sees none of the group's modules; a 3px `brand-600`
+side bar on the active item; no counter on «Xəbərdarlıqlar». `MODULES` order stays (it orders the permission columns);
+the sidebar reads `NAV_GROUPS` (`src/app/layout/navItems.ts`). Two «Sistem» heads when Reyestr is open: Q751 (default
+a). Gate `docs/inventory/gates/lt-group.md` pass.
 
 ## File map
 

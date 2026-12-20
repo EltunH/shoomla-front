@@ -10,6 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-20, night): Phase LT (less text) LT1 + LT2 CLOSED.** Owner rule: style frozen, captions go or move
+into a click «i» (`src/shared/ui/InfoTip.tsx`). [[Auth and Shell]] sidebar groups (`09eeaa00`), [[Dashboard]] text pass
+(`6805a7dd`); gate `docs/inventory/gates/lt-group.md` pass, closeout. NEXT: LT3 [[Finance]] text pass, draft
+`docs/inventory/drafts/lt3-finance-text.md` (LT3a Kassa, LT3b Maya + Sərmayə, LT3c the rest); no gate for text-only
+screens (owner), before / after screenshots to the owner. Open: Q751, the Ziyan rule text (all in «i» or first
+sentence visible; recommended the latter).
+
 **Latest (2026-12-20): Phase CR (clickable rows) CLOSED.** Owner bug: the [[Orchards and Land]] ledger row opened only
 from its name; now the whole row opens the kvartal (`f424688d`, `38dd7e81`). Audit of every clickable prototype list
 found two more gaps, fixed in `1405f143`: [[Registry]] catalogue phone card, [[Finance]] Kassa receivable row. Gate
