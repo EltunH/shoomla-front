@@ -71,7 +71,8 @@ export function IrrigationView() {
 
   return (
     <>
-      <PageHeader title={t('shell.nav.irrigation')} subtitle={t('irrigation.subtitle')} />
+      {/* LT IRT-1: no subtitle, it repeated the tabs. */}
+      <PageHeader title={t('shell.nav.irrigation')} />
       {isViewOnly && <Callout tone="readOnly">{t('common.readOnlyRole')}</Callout>}
       {/* Not in the prototype (it writes to the first farm, P:10393): why a writer finds no write here (OQ-2 c). */}
       {farmId === null && !isViewOnly && (

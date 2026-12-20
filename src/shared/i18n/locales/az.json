@@ -3144,7 +3144,6 @@
     }
   },
   "irrigation": {
-    "subtitle": "Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla",
     "tabs": {
       "schedule": "Suvarma qrafiki",
       "journal": "Jurnal",

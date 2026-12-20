@@ -72,12 +72,10 @@ const person = (dialog: HTMLElement) =>
 const save = (dialog: HTMLElement) => within(dialog).getByRole('button', { name: 'Yadda saxla' });
 
 describe('IR1 page head and tabs (B-1, B-2)', () => {
-  test('B-1: title, sub and the three tabs; «Suvarma qrafiki» is the default tab', async () => {
+  // The sub under the title is gone (LT IRT-1, ltIrrigationText.test.tsx).
+  test('B-1: title and the three tabs; «Suvarma qrafiki» is the default tab', async () => {
     open();
     expect(await screen.findByRole('heading', { name: 'Suvarma & Göllər' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla'),
-    ).toBeInTheDocument();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
     expect(tabs).toEqual(['Suvarma qrafiki', 'Jurnal', 'Göllər']);
     expect(screen.getByRole('tab', { name: 'Suvarma qrafiki' })).toHaveAttribute(

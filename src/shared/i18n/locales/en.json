@@ -3144,7 +3144,6 @@
     }
   },
   "irrigation": {
-    "subtitle": "Irrigation schedules, the irrigation journal and ponds — measured in hours",
     "tabs": {
       "schedule": "Irrigation schedule",
       "journal": "Journal",
