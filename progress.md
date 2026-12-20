@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-20 (later): Phase CR (clickable rows) built, gate round 1 running.** CR1 `f424688d`: the land ledger row
+opens the parcel from any cell (stretched name link, `ParcelTable.tsx:100`; e2e `a click anywhere on a ledger row` and
+the «Bütün bağlar» one, red then green). CR2 audit (4 worker-medium agents, live `page.mouse.click` on a non-name
+point, `scripts/parity/clickable/*-check.mjs`): land 13 ok, fin 12 ok / 1 gap, ops 11 ok, reg 12 ok / 1 gap
+(`docs/inventory/drafts/clickable-rows.md` + `clickable-rows/*.md`). CR3 `1405f143`: catalogue phone card
+(`CatalogList.tsx:288`, P:2833) and Kassa receivable row (`ReceivablesSection.tsx:138`, P:2120) take the click; inner
+controls stop it (`src/test/clickableRowsCr.test.tsx`, red then green). e2e by hand 46 + 2 passed (modules / platform
+failed under load, passed alone). Not pushed yet. NEXT: gate report `docs/inventory/gates/clickable-rows.md`, round 2
+only after a bug / risk, closeout, inventory `complete` (move out of drafts), one push, wiki ingest.
+
 **2026-12-20: NEXT = clickable rows (owner bug, screenshot 2026-12-20).** On «Bağlar & Torpaq» at 1280 a click on a
 kvartal row (crop, ownership, numbers, the `>` chevron) opens nothing; only the name is a link
 (`src/features/land/components/ParcelTable.tsx:92`; the chevron at `:127-128` is a plain icon). The logic map says

@@ -72,5 +72,21 @@ Behaviour table
 | CR-8 | «Ödəniş al», then a click inside the payment dialog       | the payment only (`openPayAr` stops)         | P:9224  | same file, FIN-3 «Ödəniş al»                             |
 | CR-7 | row hover title                                           | «Sətrə klik — tərəfin açıq borcunun tərkibi» | P:2120  | finance.balances.rowTitle (az + en)                      |
 
+## Gate round 1 rows (G-1 .. G-7, `docs/inventory/gates/clickable-rows.md`)
+
+| id    | element                                                                                       | prototype   | status | ref                                                                                                |
+| ----- | --------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------------------------------------------------------------------------------- |
+| CR-9  | «Əkinlər» kvartal panel sort row toggles (whole-row button)                                   | P:1118-1120 | built  | src/features/plantings/components/ParcelPlantingPanel.tsx:123                                      |
+| CR-10 | Maya fruit row toggles its varieties (whole-row button)                                       | P:1606      | built  | src/features/finance/components/CostPriceView.tsx:468                                              |
+| CR-11 | Maya variety row opens «Xərc-izahat» (whole-row button)                                       | P:1607      | built  | src/features/finance/components/CostPriceView.tsx:522                                              |
+| CR-12 | Kassa «Nisyə» rows                                                                            | P:2200      | n-a    | unreachable: `kbNisye=false` (P:12865)                                                             |
+| CR-13 | Ziyan stat lines `zl.pick`                                                                    | P:1995      | n-a    | dead branch (`wiki/prototype/Finance Ziyan Logic.md:105`)                                          |
+| CR-14 | picker options (`p.pick`, `addNew`, `no.toggle`), Field Work Complete Pay P:4863-4960, P:5275 | P:4863-4960 | n-a    | options of a select list, not a list row with a name link; OPS-12                                  |
+| CR-15 | no underline on the kvartal name, also on row hover                                           | P:799       | built  | src/features/land/components/ParcelTable.tsx:100                                                   |
+| CR-16 | «İtki səbəbləri» phone card cursor                                                            | P:10068     | built  | src/features/registry/components/CatalogList.tsx:291 (Q750 default a: no pointer without a detail) |
+
+CR-15 test: e2e/land.spec.ts «a click anywhere on a ledger row» moves the mouse onto the trees cell and expects
+`text-decoration-line: none` (red 2026-12-20 with `hover:underline`: «underline»).
+
 Live after the fix (2026-12-20): `reg-check.mjs 390` all seven catalogue tabs pointer + dialog (losses n-a: no detail);
 `fin-check.mjs` FIN-3 OPENED, cursor pointer at 1280 and 390.

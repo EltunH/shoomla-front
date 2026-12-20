@@ -43,6 +43,14 @@ test('a click anywhere on a ledger row opens the parcel', async ({ page, isMobil
   const table = page.getByRole('table');
   const row = () =>
     table.getByRole('row').filter({ has: page.getByRole('link', { name: '2-ci kvartal' }) });
+  // No underline on the name, also while the row is hovered (P:799 has none; gate G-6).
+  const trees = await row().getByRole('cell').nth(5).boundingBox();
+  if (!trees) throw new Error('cell not laid out');
+  await page.mouse.move(trees.x + trees.width / 2, trees.y + trees.height / 2);
+  await expect(row().getByRole('link', { name: '2-ci kvartal' })).toHaveCSS(
+    'text-decoration-line',
+    'none',
+  );
   // Cells 3 (tenure), 6 (trees) and 8 (chevron): none of them holds the name link.
   for (const index of [2, 5, 7]) {
     const cell = row().getByRole('cell').nth(index);

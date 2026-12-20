@@ -5043,3 +5043,16 @@ Mənbə: DOC2 BR-185 (Proposal); Q743 a
 - Built: - (Phase UPR)
 
 Cavab:
+
+### Q750 - «İtki səbəbləri» telefon kartında əl (pointer) kursoru
+
+Mənbə: Phase CR gate G-7 (`docs/inventory/gates/clickable-rows.md`); P:10068 `cardStyle` (bütün reyestr kartlarına `cursor:pointer`)
+
+- Kontekst: prototipdə hər reyestr kartı əl kursoru göstərir, «İtki səbəbləri» kartı da. Amma bu kartın detalı yoxdur və klik heç nə etmir (prototipdə də belədir). App-da kursor adi oxdur.
+- a) Kursor adi qalır: klik heç nə açmırsa, əl kursoru istifadəçini aldadır.
+- b) Prototip kimi əl kursoru verilir.
+- Tövsiyəm: a. Səbəb: əl kursoru "basıla bilər" deməkdir; boş klik səhv kimi görünür [Subyektiv].
+- Default: a
+- Built: a (`CatalogList.tsx:291`: kursor yalnız detalı olan kartda)
+
+Cavab:

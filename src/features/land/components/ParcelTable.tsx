@@ -97,7 +97,7 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
                 </span>
                 <Link
                   to={ROUTES.parcel(parcel.id)}
-                  className={`${NAME} after:absolute after:inset-0 hover:underline`}
+                  className={`${NAME} after:absolute after:inset-0`}
                 >
                   {parcelLabel(parcel)}
                 </Link>
