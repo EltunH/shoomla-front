@@ -12,7 +12,7 @@ import {
   formatOrdinalAz,
   formatWeight,
 } from '@/shared/lib/format';
-import { Button, IconButton } from '@/shared/ui';
+import { Button, IconButton, InfoTip } from '@/shared/ui';
 import { formatRowRanges, parcelHarvestText } from '../format';
 import { useLossBadge } from '../hooks/useLossBadge';
 import type { LifeStage, ParcelPlantingSummary, Planting, PlantingLoss } from '../types';
@@ -276,7 +276,12 @@ function RowMap({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap justify-between gap-2">
-        <span className="text-label font-semibold text-muted">{t('plantings.rowMap.title')}</span>
+        <span className="flex items-center gap-1">
+          <span className="text-label font-semibold text-muted">{t('plantings.rowMap.title')}</span>
+          <InfoTip>
+            {t(others.length ? 'plantings.rowMap.noteMixed' : 'plantings.rowMap.noteSingle')}
+          </InfoTip>
+        </span>
         <span className="text-[11px] text-subtle tnum">
           {t('plantings.rowMap.summary', { rows: parcel.rowCount, count: plantings.length })}
         </span>
@@ -322,9 +327,6 @@ function RowMap({
           </span>
         </div>
       ))}
-      <p className="text-[11px] leading-[1.55] text-subtle">
-        {t(others.length ? 'plantings.rowMap.noteMixed' : 'plantings.rowMap.noteSingle')}
-      </p>
       {/* The row-by-row land view is LND-14 (AN-19); until it exists this opens the parcel's land page. */}
       <Link
         to={ROUTES.parcel(parcel.id)}

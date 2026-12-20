@@ -72,7 +72,8 @@ test('the row map tab draws the parcel rows and the legend', async () => {
   expect(
     within(panel).getByText(t('plantings.rowMap.legend', { count: 16, rows: '60–75' })),
   ).toBeInTheDocument();
-  expect(within(panel).getByText(t('plantings.rowMap.noteMixed'))).toBeInTheDocument();
+  // The strip note sits in the «i» beside the title (LT, ltPlantingsText.test.tsx).
+  expect(within(panel).queryByText(t('plantings.rowMap.noteMixed'))).toBeNull();
   expect(within(panel).getByTitle('Fuji · cərgə 60–75')).toBeInTheDocument();
 });
 

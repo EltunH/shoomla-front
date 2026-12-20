@@ -16,7 +16,7 @@ import {
   formatPerKg,
   formatWeight,
 } from '@/shared/lib/format';
-import { ErrorState, LoadingLabel, Skeleton, toast } from '@/shared/ui';
+import { ErrorState, InfoTip, LoadingLabel, Skeleton, toast } from '@/shared/ui';
 import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { isNoRoute } from '../api/plantingsApi';
@@ -732,9 +732,7 @@ export function SeasonsPanel({ farms, canManage }: { farms: SeasonFarm[]; canMan
       <div className="flex flex-wrap items-center gap-2">
         <CalendarRange aria-hidden className="size-[17px] flex-none text-brand-600" />
         <h2 className="text-card-title font-semibold">{t('plantings.season.panelTitle')}</h2>
-        <p className="flex-[1_1_240px] text-badge leading-normal text-muted">
-          {t('plantings.season.panelNote')}
-        </p>
+        <InfoTip>{t('plantings.season.panelNote')}</InfoTip>
       </div>
       {farms.map((farm) => (
         <FarmSeasonBlocks key={farm.farmId} {...farm} canManage={canManage} />

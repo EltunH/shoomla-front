@@ -525,7 +525,6 @@ export function PlantingsView() {
     <>
       <PageHeader
         title={t('shell.nav.plantings')}
-        subtitle={t('plantings.subtitle')}
         actions={
           canWrite ? (
             // Header create: the kept draft, else the first parcel with no variety (P:16651-16652, OQ-30 a).
