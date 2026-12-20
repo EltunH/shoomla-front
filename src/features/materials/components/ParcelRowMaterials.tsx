@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Dot, Info, StickyNote } from 'lucide-react';
+import { Dot, StickyNote } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -8,7 +8,7 @@ import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOneDecimal, formatQuantity } from '@/shared/lib/format';
-import { ErrorState, Skeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { materialKeys, materialsApi } from '../api/materialsApi';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 
@@ -57,11 +57,25 @@ export function ParcelRowMaterials({
 
   return (
     <div data-testid="row-materials">
-      <p className="mb-[5px] text-caption font-bold tracking-[.03em] text-subtle">
-        <span>{t('materials.rowShare.caption').toLocaleUpperCase('az')}</span>{' '}
-        <span className="font-medium text-disabled">
-          {t('materials.rowShare.captionTail', terms)}
-        </span>
+      <p className="mb-[5px] flex items-center gap-1.5 text-caption font-bold tracking-[.03em] text-subtle">
+        <span>{t('materials.rowShare.caption').toLocaleUpperCase('az')}</span>
+        {/* LT (owner 2026-12-20): the share rule and its «Sahə işləri» link sit in the «i» (the caption tail went). */}
+        {query.isSuccess && query.data.length > 0 && (
+          <InfoTip>
+            <span data-testid="row-materials-info">
+              {t('materials.rowShare.info', terms)}{' '}
+              {/* A link only for a role with «Sahə işləri» (as owner Q115 b); the prototype links for every role. */}
+              {canSee(access, 'fieldWork') ? (
+                <Link to={MODULE_PATHS.fieldWork} className="font-bold text-info underline">
+                  {link}
+                </Link>
+              ) : (
+                link
+              )}
+              .
+            </span>
+          </InfoTip>
+        )}
       </p>
       {query.isPending && <Skeleton className="h-10" />}
       {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
@@ -141,24 +155,6 @@ export function ParcelRowMaterials({
               )}
             </div>
           ))}
-          <div
-            data-testid="row-materials-info"
-            className="mt-2 flex items-start gap-[7px] text-[11px] leading-[1.5] text-subtle"
-          >
-            <Info aria-hidden className="mt-px size-[13px] flex-none" />
-            <span>
-              {t('materials.rowShare.info', terms)}{' '}
-              {/* A link only for a role with «Sahə işləri» (as owner Q115 b); the prototype links for every role. */}
-              {canSee(access, 'fieldWork') ? (
-                <Link to={MODULE_PATHS.fieldWork} className="font-bold text-info underline">
-                  {link}
-                </Link>
-              ) : (
-                link
-              )}
-              .
-            </span>
-          </div>
         </>
       )}
       {moving && (

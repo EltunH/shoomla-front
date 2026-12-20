@@ -15,8 +15,8 @@ import { BASE_TERMS } from './terms';
 // on Quba Bağı: Plastik yeşik first active type; the void tests tie SR-001 to the alış receipt TA-001.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const COUNT = 'Tara sayımı';
 const have = (loc: string, typeId: string) =>
   taraCalc(db.taraMoves, db.taraTypes).balanceOf(loc as never, typeId) / 1000;
@@ -26,7 +26,7 @@ async function openTara(email = 'sahib@shoomla.az') {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 async function openCount(user: UserEvent) {
@@ -252,7 +252,8 @@ test('I-17, I-18: voiding SR-001 (tied to TA-001) shows «Say balansı köhnə q
   expect(stale.getByText(STALE)).toBeVisible();
   await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
   expect(await screen.findByRole('dialog', { name: COUNT })).toBeVisible();
-  expect(await screen.findByText(INTRO)).toBeVisible();
+  // The count dialog is modal: the tara view behind it is aria-hidden.
+  expect(await screen.findByRole('heading', { name: TARA_JOURNAL, hidden: true })).toBeVisible();
 });
 
 test('I-17: «Aydındır» closes it; a void of a record without a receipt shows nothing', async () => {

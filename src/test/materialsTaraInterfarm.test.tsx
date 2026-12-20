@@ -16,8 +16,8 @@ import { server } from './server';
 // Şamaxı → Quba 55, TA-033 / TA-034 yeşik 2 out and back.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const TITLE = 'Bağlararası köçürmə';
 
 async function openTara(email = 'sahib@shoomla.az', farm?: string) {
@@ -26,7 +26,7 @@ async function openTara(email = 'sahib@shoomla.az', farm?: string) {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 /** The text nodes of an element joined by spaces (the row parts are separate elements). */

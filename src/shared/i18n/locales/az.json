@@ -3388,7 +3388,6 @@
     }
   },
   "materials": {
-    "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",
     "export": "İxrac",
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
     "import": {
@@ -3715,8 +3714,7 @@
           "subtitle": "netto: geri köçürmə avtomatik qaytarma sayılır"
         },
         "balance": {
-          "title": "Balans — kimdə nə var",
-          "subtitle": "yer sətrinə klik → ətraflı + qaytarma"
+          "title": "Balans — kimdə nə var"
         },
         "journal": {
           "title": "Qəbz jurnalı",
@@ -3978,7 +3976,6 @@
     },
     "rowShare": {
       "caption": "Materiallar",
-      "captionTail": "— cərgənin payı, {{term}} qeydlərindən",
       "none": "Bu {{term}} üçün material qeydi yoxdur. Qeydlər <b>Materiallar & Anbar</b>-da yaranır — yeni {{term}} yaradılanda trellis materialları avtomatik düşür, iş qeydində götürülən material da həmin {{term}} üzrə yazılır.",
       "whole": "{{term}} üzrə {{qty}}",
       "range": "cərgə {{from}}–{{to}}: {{qty}}",

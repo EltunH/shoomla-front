@@ -17,8 +17,8 @@ import { BASE_TERMS } from './terms';
 // 1 ₼; «Köhnə səbət» off, no price, no receipts. Şamaxı Bağı: «Plastik yeşik», «Bim». Test Bağı (yeni@): no type.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const ALL_FARMS_TOAST =
   'Əvvəl bağ seçin — tara növləri bağa məxsusdur («Bütün bağlar» yalnız baxışdır).';
 
@@ -27,7 +27,7 @@ async function openTara(email = 'sahib@shoomla.az') {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 const typesCard = async () =>
@@ -43,9 +43,10 @@ test('I-1, I-6, I-11, I-13, I-14: the Tara tab and its types with the backend co
   expect(plain(card.getByRole('heading', { name: /^Tara növləri/ }).textContent)).toBe(
     'Tara növləri · Quba Bağı',
   );
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMaterialsText.test.tsx reads it).
   expect(
-    card.getByText('Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir'),
-  ).toBeVisible();
+    card.queryByText('Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir'),
+  ).toBeNull();
   expect(card.getByText('AD')).toBeVisible();
   const rows = await card.findAllByRole('listitem');
   expect(rows.map(rowText)).toEqual([
@@ -65,7 +66,7 @@ test('I-2: the Tara tab survives a farm switch and a module round trip', async (
   ).toBe('Tara növləri · Şamaxı Bağı');
   await act(() => router.navigate(MODULE_PATHS.finance));
   await act(() => router.navigate(MODULE_PATHS.materials));
-  expect(await screen.findByText(INTRO)).toBeVisible();
+  expect(await screen.findByRole('heading', { name: TARA_JOURNAL })).toBeVisible();
 });
 
 test('I-7, I-12: no type, no balance → the empty card and «Növ yoxdur»', async () => {

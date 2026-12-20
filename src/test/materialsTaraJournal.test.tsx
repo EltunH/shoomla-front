@@ -18,15 +18,15 @@ import { server } from './server';
 // has TA-008, 010, 012, 013, 033, 034 and twelve «Bim» receipts that cancel out (TA-021..032); TA-034 is a transfer back.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 const journal = async () =>

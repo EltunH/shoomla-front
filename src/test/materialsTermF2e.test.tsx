@@ -125,12 +125,18 @@ describe('kvartal detail and row card (I-4 .. I-9)', () => {
   test('Şamaxı f2k4 row 13: caption tail, «parsel üzrə 2 000 metr» and the info line', async () => {
     openParcel(`${ROUTES.parcel('f2k4')}?row=13`);
     const scope = await screen.findByTestId('row-card');
-    expect(await within(scope).findByText('— cərgənin payı, parsel qeydlərindən')).toBeVisible();
+    // LT (owner 2026-12-20): no caption tail; the info line sits in the «i» beside «MATERİALLAR».
     await waitFor(() => expect(within(scope).getAllByTestId('row-material')).toHaveLength(1));
+    expect(within(scope).queryByText(/cərgənin payı/)).toBeNull();
     expect(plain(within(scope).getByTestId('row-material').textContent)).toBe(
       'Məftil ≈ 102 metr parsel üzrə 2 000 metr Anbara qaytar Yararsız',
     );
-    expect(plain(within(scope).getByTestId('row-materials-info').textContent)).toMatch(
+    fireEvent.click(
+      within(within(scope).getByText('MATERİALLAR').parentElement!).getByRole('button', {
+        name: 'İzah',
+      }),
+    );
+    expect(plain((await screen.findByTestId('row-materials-info')).textContent)).toMatch(
       /^Pay təxminidir \(≈\): parsel qeydi cərgələrə uzunluğa görə bölünür, /,
     );
   });

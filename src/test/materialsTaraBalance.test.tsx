@@ -18,8 +18,8 @@ import { server } from './server';
 // five batches 20, 16, 12, 8 and 4 days ago.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const daysSince = (iso: string) =>
   Math.round((Date.parse(`${todayIso()}T00:00:00`) - Date.parse(`${iso}T00:00:00`)) / 86_400_000);
 
@@ -28,7 +28,7 @@ async function openTara(email = 'sahib@shoomla.az') {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 const balance = async () =>
@@ -44,7 +44,8 @@ const text = (element: HTMLElement) => plain(element.textContent);
 test('I-1 .. I-3, I-7 .. I-9: the block, its sums, rows in order with tags, ages and the deposit', async () => {
   await openTara();
   const card = await balance();
-  expect(card.getByText('yer sətrinə klik → ətraflı + qaytarma')).toBeVisible();
+  // LT (owner 2026-12-20): the click hint is gone.
+  expect(card.queryByText('yer sətrinə klik → ətraflı + qaytarma')).toBeNull();
   expect(plain(card.getByText(/^Bizdə /).textContent)).toBe('Bizdə 684 · Kənarda 48 — 3 tərəfdə');
   await card.findAllByRole('listitem');
   const list = await placeRows();

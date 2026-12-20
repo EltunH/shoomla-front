@@ -26,8 +26,8 @@ const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 // `\s` takes the no-break spaces of the money format too.
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s/g, ' ');
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const MINUS = String.fromCharCode(0x2212);
 
 type BalanceDto = ApiSchemas['TaraBalanceResponseDTO'];
@@ -77,7 +77,7 @@ async function openTara(email = 'sahib@shoomla.az') {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 const card = async (title: string | RegExp) =>

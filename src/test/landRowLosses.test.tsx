@@ -235,7 +235,8 @@ describe('row share of materials (I-7 .. I-12)', () => {
     open('f1k2', 3);
     const scope = await card();
     expect(await within(scope).findByText('MATERİALLAR')).toBeInTheDocument();
-    expect(within(scope).getByText('— cərgənin payı, kvartal qeydlərindən')).toBeInTheDocument();
+    // LT (owner 2026-12-20): the caption tail is gone, no «i» without records.
+    expect(within(scope).queryByText(/cərgənin payı/)).toBeNull();
     expect(plain((await within(scope).findByTestId('row-materials-empty')).textContent)).toBe(
       'Bu kvartal üçün material qeydi yoxdur. Qeydlər Materiallar & Anbar-da yaranır — yeni kvartal yaradılanda trellis materialları avtomatik düşür, iş qeydində götürülən material da həmin kvartal üzrə yazılır.',
     );
@@ -306,7 +307,16 @@ describe('row share of materials (I-7 .. I-12)', () => {
   test('I-12 / B-36: the info line with the «Sahə işləri» link', async () => {
     const { user, router } = open('f1k1', 1);
     const scope = await card();
-    const info = await within(scope).findByTestId('row-materials-info');
+    // LT (owner 2026-12-20): the info line sits in the «i» beside «MATERİALLAR».
+    await waitFor(() =>
+      expect(within(scope).getAllByTestId('row-material').length).toBeGreaterThan(0),
+    );
+    await user.click(
+      within(within(scope).getByText('MATERİALLAR').parentElement!).getByRole('button', {
+        name: 'İzah',
+      }),
+    );
+    const info = await screen.findByTestId('row-materials-info');
     expect(plain(info.textContent)).toBe(
       'Pay təxminidir (≈): kvartal qeydi cərgələrə uzunluğa görə bölünür, Anker/Gripler cərgə sayına. Cərgə-cərgə ayrıca material qeydi aparılmır — gübrə/dərman sərfinin tarixi Sahə işləri jurnalındadır.',
     );

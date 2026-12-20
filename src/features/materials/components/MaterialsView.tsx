@@ -137,7 +137,6 @@ export function MaterialsView() {
     <>
       <PageHeader
         title={t('shell.nav.materials')}
-        subtitle={t('materials.subtitle')}
         actions={
           <>
             {/* «İmport» (opening stock, P:271-273) on both segments (owner Q172 a), only where stock can be written: not

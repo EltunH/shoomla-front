@@ -26,8 +26,8 @@ const ALIS_MONEY =
   'Pul qeydi yazılsın — SƏRMAYƏ. Dəyəri hər ay amortizasiya ilə mayaya düşür; qırılan / əskik taranın qalığı Ziyana.';
 const INCOME = (amount: string) =>
   `Tara ayrıca SATILIB — dəyərini gəlir kimi yaz (${amount}). Saxlayanda Gəlir formu açılacaq (Xidmət/Digər).`;
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const expenses = () => db.financeEvents.filter((item) => item.kind === 'EXPENSE').length;
 
 // ---- the sale tara block (Gəlir › Satış) ----
@@ -219,7 +219,7 @@ async function openTara(email = 'sahib@shoomla.az') {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 async function openForm(user: UserEvent, kind: string) {

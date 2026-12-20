@@ -290,7 +290,6 @@ export function TaraBalanceBlock({
           <h2 id={titleId} className="text-input font-bold whitespace-nowrap text-ink">
             {t('materials.tara.blocks.balance.title')}
           </h2>
-          <p className="text-[11px] text-subtle">{t('materials.tara.blocks.balance.subtitle')}</p>
         </div>
         {data && (
           <>

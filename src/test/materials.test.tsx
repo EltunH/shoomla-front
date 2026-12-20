@@ -40,7 +40,8 @@ test('page shows the header with «Alış» and the Anbar / Tara segment', async
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.materials);
   await findHeading();
-  expect(screen.getByText(t('materials.subtitle'))).toBeInTheDocument();
+  // LT (owner 2026-12-20): no page subtitle.
+  expect(screen.queryByText(/^3 vəziyyətli material inventarı/)).toBeNull();
   expect(screen.getByRole('button', { name: t('materials.purchase') })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: t('materials.tabs.stock') })).toHaveAttribute(
     'aria-pressed',

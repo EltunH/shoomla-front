@@ -23,8 +23,8 @@ import { BASE_TERMS } from './terms';
 // in and pay out, Rauf Hüseynov only pay out, the drivers neither (R-53).
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const HINT =
   'Depozit kassaya düşür: alınan depozit mədaxil, qaytarılan məxaric olur (tərəf kartında «açıq depozit»).';
 const PARTY = 'Bakı Marketləri ASC';
@@ -34,7 +34,7 @@ async function openForm(email = 'sahib@shoomla.az') {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(t('materials.stock.footNote', BASE_TERMS));
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   await view.user.click(await screen.findByRole('button', { name: 'Yeni tara qəbzi' }));
   const dialog = await screen.findByRole('dialog', { name: 'Tara qəbzi' });
   await within(dialog).findByTestId('tara-balance');

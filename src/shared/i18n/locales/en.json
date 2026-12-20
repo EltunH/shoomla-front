@@ -3388,7 +3388,6 @@
     }
   },
   "materials": {
-    "subtitle": "Three-state material inventory: in the field / in stock / unusable",
     "export": "Export",
     "exportTitle": "Export this tab as CSV",
     "import": {
@@ -3715,8 +3714,7 @@
           "subtitle": "net: a transfer back counts as a return"
         },
         "balance": {
-          "title": "Balance — who holds what",
-          "subtitle": "click a place → details + return"
+          "title": "Balance — who holds what"
         },
         "journal": {
           "title": "Receipt journal",
@@ -3978,7 +3976,6 @@
     },
     "rowShare": {
       "caption": "Materials",
-      "captionTail": "— the row share, from the {{Term}} records",
       "none": "No material records for this {{Term}}. Records are created in <b>Materials & Warehouse</b> — trellis materials are added automatically when a new {{Term}} is created, and material taken in a work entry is tied to that {{Term}} too.",
       "whole": "{{Term}}: {{qty}}",
       "range": "rows {{from}}–{{to}}: {{qty}}",

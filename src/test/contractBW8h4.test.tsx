@@ -27,8 +27,8 @@ vi.setConfig({ testTimeout: 40_000 });
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const NEW = 'Yeni tara növü · Quba Bağı';
 const EDIT = 'Tara növü — redaktə · Quba Bağı';
 const DUP = 'Bu adda növ artıq var.';
@@ -124,7 +124,7 @@ async function openTara(email = 'sahib@shoomla.az', farm?: string) {
   // The foot note names the farm's own terms (Şamaxı has its own): its fixed start is enough.
   await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 const typesCard = async () =>

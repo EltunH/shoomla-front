@@ -6,7 +6,16 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, DialogClose, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  ErrorState,
+  InfoTip,
+  Input,
+  ListSkeleton,
+  Modal,
+  toast,
+} from '@/shared/ui';
 import {
   useDeleteTaraType,
   useSetTaraTypeActive,
@@ -41,21 +50,22 @@ function CardHead({
   id,
   icon,
   title,
-  subtitle,
+  tip,
 }: {
   id: string;
   icon: ReactNode;
   title: ReactNode;
-  subtitle: string;
+  /** The card rule, in the «i» beside the title (LT, owner 2026-12-20). */
+  tip: string;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-[18px] py-[13px]">
       {icon}
-      <div className="min-w-[190px] flex-[1_1_190px]">
+      <div className="flex min-w-[190px] flex-[1_1_190px] items-center gap-1.5">
         <h2 id={id} className="text-input font-bold text-ink">
           {title}
         </h2>
-        <p className="text-[11px] text-subtle">{subtitle}</p>
+        <InfoTip>{tip}</InfoTip>
       </div>
     </div>
   );
@@ -95,7 +105,7 @@ function TransferBlock({
         id={id}
         icon={<ArrowLeftRight aria-hidden className="size-4 flex-none text-info" />}
         title={t('materials.tara.blocks.transfer.title')}
-        subtitle={t('materials.tara.blocks.transfer.subtitle')}
+        tip={t('materials.tara.blocks.transfer.subtitle')}
       />
       {failed && (
         <div className="p-4">
@@ -353,7 +363,6 @@ export function TaraView({
 
   return (
     <>
-      <p className="mb-3 text-badge text-subtle">{t('materials.tara.intro')}</p>
       {summary.isError && !isMissing(summary.error) && (
         <div className="mb-4">
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
@@ -397,7 +406,7 @@ export function TaraView({
               </span>
             </>
           }
-          subtitle={t('materials.tara.types.subtitle')}
+          tip={t('materials.tara.types.subtitle')}
         />
         {types.isError ? (
           <div className="p-4">

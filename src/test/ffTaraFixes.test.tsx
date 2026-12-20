@@ -10,8 +10,8 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 vi.setConfig({ testTimeout: 40_000 });
-const INTRO =
-  'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// LT (owner 2026-12-20): the tara intro moved into the journal «i»; its title marks the view.
+const TARA_JOURNAL = 'Qəbz jurnalı';
 const BAKI = 'Bakı Marketləri ASC';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** The BR-51 body of `POST /v1/tara/receipts` without a deposit (FINAL BR-51 «Request»). */
@@ -47,7 +47,7 @@ async function openTara() {
   const view = renderApp(MODULE_PATHS.materials);
   await screen.findByText(/^Yararsız kimi işarələnməyən material sistemdə mövcud görünür/);
   await view.user.click(screen.getByRole('button', { name: 'Tara' }));
-  await screen.findByText(INTRO);
+  await screen.findByRole('heading', { name: TARA_JOURNAL });
   return view;
 }
 async function openForm(user: UserEvent, kind?: string) {

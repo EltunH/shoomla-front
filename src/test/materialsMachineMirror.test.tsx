@@ -36,7 +36,9 @@ test('I-1, I-4, I-5: Texnika on: the card is active, the stock blocks go, the mi
   expect(card('Texnika')).toHaveAttribute('aria-pressed', 'true');
   const box = within(await mirror());
   expect(box.getByRole('heading', { name: 'Texnika' })).toBeVisible();
-  expect(box.getByText(MIRROR_SUB)).toBeVisible();
+  // LT (owner 2026-12-20): the caption moved into the «i» (ltMaterialsText.test.tsx reads it).
+  expect(box.queryByText(MIRROR_SUB)).toBeNull();
+  expect(box.getByRole('button', { name: 'İzah' })).toBeVisible();
   expect(screen.queryByText(t('materials.stock.value'))).toBeNull();
   expect(screen.queryByRole('textbox', { name: t('materials.stock.searchLabel') })).toBeNull();
   expect(screen.queryByText(t('materials.stock.footNote', BASE_TERMS))).toBeNull();

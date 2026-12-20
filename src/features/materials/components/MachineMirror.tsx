@@ -6,7 +6,7 @@ import { useSelectedFarm } from '@/features/farm-scope';
 import { useMachineRegister, useMachineTypeLabel } from '@/features/machinery';
 import { cn } from '@/shared/lib/cn';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import type { MachineClass } from '../types';
 
 /**
@@ -37,11 +37,12 @@ export function MachineMirror({
     >
       <div className="flex items-center gap-[10px] border-b border-divider bg-warning-tint px-[18px] py-[13px]">
         <Tractor aria-hidden className="size-[17px] flex-none text-warning" />
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <h2 id={titleId} className="text-input font-bold text-ink">
             {t(`materials.stock.categories.${machineClass}.label`)}
           </h2>
-          <p className="text-[11px] text-subtle">{t('materials.stock.mirror.subtitle')}</p>
+          {/* LT (owner 2026-12-20): the mirror rule sits in the «i». */}
+          <InfoTip>{t('materials.stock.mirror.subtitle')}</InfoTip>
         </div>
       </div>
       {machines.isError ? (

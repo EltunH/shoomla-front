@@ -8,7 +8,7 @@ import { partyNamesQuery } from '@/features/registry';
 import { ALL_FARMS_ID, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
-import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import { Button, ErrorState, InfoTip, ListSkeleton, Modal } from '@/shared/ui';
 import {
   countedOf,
   JOURNAL_KINDS,
@@ -276,11 +276,14 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
     >
       <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-[18px] py-[13px]">
         <Receipt aria-hidden className="size-4 flex-none text-brand-600" />
-        <div className="min-w-[190px] flex-[1_1_190px]">
+        <div className="flex min-w-[190px] flex-[1_1_190px] items-center gap-1.5">
           <h2 id={titleId} className="text-input font-bold text-ink">
             {t('materials.tara.blocks.journal.title')}
           </h2>
-          <p className="text-[11px] text-subtle">{t('materials.tara.blocks.journal.subtitle')}</p>
+          {/* LT (owner 2026-12-20): the journal rule and the tara intro (was above the blocks) sit in the «i». */}
+          <InfoTip>
+            {t('materials.tara.blocks.journal.subtitle')} {t('materials.tara.intro')}
+          </InfoTip>
         </div>
         {data && (
           <span className="text-[11px] font-bold text-subtle tnum">
