@@ -86,9 +86,7 @@ test('B-1, B-2, I-1 .. I-12, I-19: «İxrac» between «Filtr» and «Kvartal ə
   expect(type).toHaveValue('kvartal');
   expect(within(type).getByRole('option', { name: label('Kvartal') })).toBeInTheDocument();
   expect(
-    await drawer.findByText(
-      `${label('Kvartal')} — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.`,
-    ),
+    await drawer.findByText(`${label('Kvartal')} — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir.`),
   ).toBeVisible();
   const { name, lines } = await download(drawer, view.user);
   expect(name).toBe(`agri-kvartal-siyahisi-${todayIso()}.csv`);
@@ -141,9 +139,7 @@ test('B-13, I-14 (Q132 b): Şamaxı Bağı names its level 2 «Parsel» in the o
   expect(headerButtons()).toEqual(['Filtr', 'İxrac', 'Parsel əlavə et']);
   const drawer = await openExport(view);
   expect(
-    await drawer.findByText(
-      `${label('Parsel')} — Şamaxı Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.`,
-    ),
+    await drawer.findByText(`${label('Parsel')} — Şamaxı Bağı (yuxarıda seçilmiş bağ) · 4 sətir.`),
   ).toBeVisible();
   const { name, lines } = await download(drawer, view.user);
   expect(name).toBe(`agri-parsel-siyahisi-${todayIso()}.csv`);
@@ -181,11 +177,7 @@ test('B-4: «Bütün bağlar» lists every orchard under the base term, each row
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const view = await openLand();
   const drawer = await openExport(view);
-  expect(
-    await drawer.findByText(
-      `${label('Kvartal')} — bütün bağlar · 8 sətir. «İxrac et» faylı yükləyir.`,
-    ),
-  ).toBeVisible();
+  expect(await drawer.findByText(`${label('Kvartal')} — bütün bağlar · 8 sətir.`)).toBeVisible();
   const { name, lines } = await download(drawer, view.user);
   expect(name).toBe(`agri-kvartal-siyahisi-${todayIso()}.csv`);
   expect(lines[0]).toBe(head('Kvartal'));

@@ -96,7 +96,7 @@ test('B-1, B-4: «İxrac» on Gəlir preselects `fin`; the file is every finance
   expect(type).toHaveValue('fin');
   expect(
     await drawer.findByText(
-      /^Maliyyə qeydləri \(Gəlir\/Məsrəf\/Sərmayə\/Kassa\) — Quba Bağı \(yuxarıda seçilmiş bağ\) · \d+ sətir\. «İxrac et» faylı yükləyir\.$/,
+      /^Maliyyə qeydləri \(Gəlir\/Məsrəf\/Sərmayə\/Kassa\) — Quba Bağı \(yuxarıda seçilmiş bağ\) · \d+ sətir\.$/,
     ),
   ).toBeVisible();
   const count = await countOf(drawer);

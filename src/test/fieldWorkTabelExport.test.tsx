@@ -16,7 +16,7 @@ const t = i18n.t.bind(i18n);
 const HEAD = '"Tarix";"Bağ";"Növ";"Ad / kateqoriya";"Cins";"Say";"Status";"Yazan";"Qeyd"';
 const DRAWER = 'Hesabat ixracı';
 const hint = (scope: string, count: number) =>
-  `Davamiyyət tabeli (seçilmiş ay) — ${scope} · ${String(count)} sətir. «İxrac et» faylı yükləyir.`;
+  `Davamiyyət tabeli (seçilmiş ay) — ${scope} · ${String(count)} sətir.`;
 const QUBA = 'Quba Bağı (yuxarıda seçilmiş bağ)';
 
 // The seed month of f1 (src/mocks/attendance.ts): oldest first, staff rows then day-wage rows inside a record.

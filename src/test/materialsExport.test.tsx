@@ -72,7 +72,7 @@ test('I-1 .. I-5, I-13: «İxrac» opens the drawer on «Anbar balansı»; the f
   const count = await recordCount('f1');
   expect(
     await drawer.findByText(
-      `Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · ${String(count)} sətir. «İxrac et» faylı yükləyir.`,
+      `Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · ${String(count)} sətir.`,
     ),
   ).toBeVisible();
   const lines = await download(drawer, user);

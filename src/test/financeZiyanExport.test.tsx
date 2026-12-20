@@ -42,7 +42,6 @@ test('I-1 .. I-7: «CSV» opens the drawer on the Ziyan journal; «İxrac et» d
   const { user } = await openJournal();
   await user.click(csvButton());
   const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
-  expect(drawer.getByText('Sistem mövcud datadan hesabatı özü çıxarır')).toBeVisible();
   const type = drawer.getByRole('combobox', { name: 'Hesabat tipi' });
   expect(type).toHaveValue('ziyan');
   expect(
@@ -64,14 +63,10 @@ test('I-1 .. I-7: «CSV» opens the drawer on the Ziyan journal; «İxrac et» d
   ]);
   expect(
     await drawer.findByText(
-      /^Ziyan jurnalı \(filtrə tabe\) — Quba Bağı \(yuxarıda seçilmiş bağ\) · \d+ sətir\. «İxrac et» faylı yükləyir\.$/,
+      /^Ziyan jurnalı \(filtrə tabe\) — Quba Bağı \(yuxarıda seçilmiş bağ\) · \d+ sətir\.$/,
     ),
   ).toBeVisible();
-  expect(
-    drawer.getByText(
-      'Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.',
-    ),
-  ).toBeVisible();
+  // LT (lt-settings.md SET-4): the CSV format line moved into the count box's «i» (ltSettingsText.test.tsx).
   // Untouched, Escape closes it (owner Q717 a, OB9a; it kept the drawer before).
   await user.keyboard('{Escape}');
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Hesabat ixracı' })).toBeNull());

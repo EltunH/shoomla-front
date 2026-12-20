@@ -194,7 +194,7 @@ test('J9-4 the kvartal row count still comes from the pending preview; a refused
   let view = await openDrawer('sahib@shoomla.az');
   expect(
     await view.drawer.findByText(
-      'Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.',
+      'Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir.',
     ),
   ).toBeVisible();
   expect(queryOf(previews[0]!)).toEqual({ type: 'kvartal', farmId: 'f1' });
@@ -208,7 +208,7 @@ test('J9-4 the kvartal row count still comes from the pending preview; a refused
   view = await openDrawer('sahib@shoomla.az');
   expect(
     await view.drawer.findByText(
-      'Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · — sətir. «İxrac et» faylı yükləyir.',
+      'Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · — sətir.',
     ),
   ).toBeVisible();
   expect(view.drawer.getByRole('button', { name: 'İxrac et' })).toBeEnabled();

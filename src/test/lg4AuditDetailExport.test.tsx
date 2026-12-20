@@ -315,8 +315,7 @@ const typesOf = (drawer: Drawer) =>
     .getAllByRole('option')
     .map((option) => (option as HTMLOptionElement).value);
 // The header orchard narrows the file and the hint names it (owner Q678 b, OA1).
-const HINT =
-  /^Audit jurnalı — Quba Bağı \(yuxarıda seçilmiş bağ\) · (\d+) sətir\. «İxrac et» faylı yükləyir\.$/;
+const HINT = /^Audit jurnalı — Quba Bağı \(yuxarıda seçilmiş bağ\) · (\d+) sətir\.$/;
 
 describe('LG4 export', () => {
   test('T9 B4-20, B4-26: «İxrac» starts at fin; the audit type counts the current filter (from, to, q, the orchard) and names the orchard (Q678 b)', async () => {

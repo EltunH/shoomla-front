@@ -74,7 +74,7 @@ test('B-1, B-2, I-1, I-2, I-6, I-7, I-15: «İxrac» on «Jurnal» opens `fw`; t
   const count = entriesOf('f1').length;
   expect(
     await drawer.findByText(
-      `Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · ${String(count)} sətir. «İxrac et» faylı yükləyir.`,
+      `Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · ${String(count)} sətir.`,
     ),
   ).toBeVisible();
   const lines = await download(drawer, view.user);
@@ -154,9 +154,7 @@ test('B-4, I-14: «Bütün bağlar» lists both orchards, each kvartal in its or
   const drawer = await openExport(view);
   const count = entriesOf('f1', 'f2').length;
   expect(
-    await drawer.findByText(
-      `Sahə işləri jurnalı — bütün bağlar · ${String(count)} sətir. «İxrac et» faylı yükləyir.`,
-    ),
+    await drawer.findByText(`Sahə işləri jurnalı — bütün bağlar · ${String(count)} sətir.`),
   ).toBeVisible();
   const lines = await download(drawer, view.user);
   expect(lines).toHaveLength(count + 1);

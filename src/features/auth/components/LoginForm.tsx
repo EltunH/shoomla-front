@@ -98,7 +98,6 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
         <h1 className="text-auth-title font-bold tracking-[-0.02em] text-ink">
           {t('auth.loginTitle')}
         </h1>
-        <p className="mt-1.5 text-input text-muted">{t('auth.loginSubtitle')}</p>
       </div>
       {login.isError &&
         !noModuleRoles(login.error) &&

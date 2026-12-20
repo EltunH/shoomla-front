@@ -8,7 +8,7 @@ import { formatNumber } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, DialogClose, Drawer, Field, Select, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Drawer, Field, InfoTip, Select, toast } from '@/shared/ui';
 import {
   BUILT_EXPORTS,
   EXPORT_TYPES,
@@ -112,7 +112,6 @@ export function ExportDrawer({
       dirty={isTypeChanged}
       busy={inFlight.pending}
       title={t('exports.title')}
-      description={t('exports.subtitle')}
       width="md"
       footer={
         <>
@@ -170,9 +169,10 @@ export function ExportDrawer({
               : preview.data
                 ? t('exports.hint', { ...hintOf, count: preview.data.rowCount })
                 : t('exports.hintUnknown', hintOf)}
+            {/* LT (lt-settings.md SET-4): the file format line, once, in the «i». */}
+            <InfoTip className="ms-1 align-middle">{t('exports.note')}</InfoTip>
           </p>
         )}
-        <p className="text-badge leading-normal text-subtle">{t('exports.note')}</p>
       </div>
     </Drawer>
   );
