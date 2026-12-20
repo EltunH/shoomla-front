@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // Smoke E2E across the six modules added after the initial 7-spec suite:
 // Dashboard, Agronomy, Irrigation, Machinery, Alerts, and Audit (desktop + phone).
+// Six full page loads: about 20 s alone, past 30 s twice in a loaded pre-push run (2026-12-20), so 60 s.
+test.describe.configure({ timeout: 60_000 });
 test('owner opens Dashboard, Agronomy, Irrigation, Machinery, Alerts and Audit cleanly', async ({
   page,
 }) => {
