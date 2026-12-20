@@ -1,6 +1,7 @@
 # Inventory: cross-screen - clickable rows (Phase CR, 2026-12-20)
 
-Status: draft
+Status: complete
+Ids: I-n here = CR-n in commits, progress and the gate report.
 Scope: owner bug 2026-12-20 (screenshot): on «Bağlar & Torpaq» at 1280 a click on a kvartal row outside its name
 opened nothing. The prototype puts `onClick` and `cursor:pointer` on the whole row. Audit of every list whose prototype
 row / card is clickable, then the same fix.
@@ -19,21 +20,21 @@ nested controls, Enter and a middle click keep working); an inner control of its
 
 ## CR1 - land ledger (1280)
 
-| id   | element                                  | prototype            | status | ref                                                |
-| ---- | ---------------------------------------- | -------------------- | ------ | -------------------------------------------------- |
-| CR-1 | ledger row click outside the name        | P:796, P:10876-10877 | built  | src/features/land/components/ParcelTable.tsx:100   |
-| CR-2 | ledger row cursor pointer (every cell)   | P:10876              | built  | src/features/land/components/ParcelTable.tsx:92    |
-| CR-3 | same under «Bütün bağlar» (view only)    | P:10598, P:796       | built  | src/features/land/components/ParcelTable.tsx:100   |
-| CR-4 | phone card list (390), whole card a link | P:840                | built  | src/features/land/components/ParcelCardList.tsx:98 |
+| id  | element                                  | prototype            | status | ref                                                |
+| --- | ---------------------------------------- | -------------------- | ------ | -------------------------------------------------- |
+| I-1 | ledger row click outside the name        | P:796, P:10876-10877 | built  | src/features/land/components/ParcelTable.tsx:100   |
+| I-2 | ledger row cursor pointer (every cell)   | P:10876              | built  | src/features/land/components/ParcelTable.tsx:92    |
+| I-3 | same under «Bütün bağlar» (view only)    | P:10598, P:796       | built  | src/features/land/components/ParcelTable.tsx:100   |
+| I-4 | phone card list (390), whole card a link | P:840                | built  | src/features/land/components/ParcelCardList.tsx:98 |
 
 Behaviour table
 
-| row  | input / action                                                                   | prototype result                                           | P:line         | test                                                                                             |
-| ---- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
-| CR-1 | mouse click at the centre of the tenure / trees / chevron cell of «2-ci kvartal» | the kvartal detail opens                                   | P:796, P:10877 | e2e/land.spec.ts «a click anywhere on a ledger row» (red 2026-12-20: cursor auto, no navigation) |
-| CR-2 | computed cursor of those cells                                                   | pointer                                                    | P:10876        | same test                                                                                        |
-| CR-1 | Tab to the name link, Enter                                                      | n-a in the prototype (div, no keyboard); app: detail opens | -              | same test                                                                                        |
-| CR-3 | `teskilat@`, «Bütün bağlar», click the area cell of the first row                | the detail, view only                                      | P:10598        | e2e/land.spec.ts «under «Bütün bağlar»» (red 2026-12-20)                                         |
+| row     | input / action                                                                   | prototype result                                           | P:line         | test                                                                                             |
+| ------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| for I-1 | mouse click at the centre of the tenure / trees / chevron cell of «2-ci kvartal» | the kvartal detail opens                                   | P:796, P:10877 | e2e/land.spec.ts «a click anywhere on a ledger row» (red 2026-12-20: cursor auto, no navigation) |
+| for I-2 | computed cursor of those cells                                                   | pointer                                                    | P:10876        | same test                                                                                        |
+| for I-1 | Tab to the name link, Enter                                                      | n-a in the prototype (div, no keyboard); app: detail opens | -              | same test                                                                                        |
+| for I-3 | `teskilat@`, «Bütün bağlar», click the area cell of the first row                | the detail, view only                                      | P:10598        | e2e/land.spec.ts «under «Bütün bağlar»» (red 2026-12-20)                                         |
 
 ## Audit (all lists)
 
@@ -54,36 +55,36 @@ both.
 
 ## CR3 - the gaps
 
-| id   | element                                                    | prototype             | status | ref                                                        |
-| ---- | ---------------------------------------------------------- | --------------------- | ------ | ---------------------------------------------------------- |
-| CR-5 | catalogue phone card (7 tabs) click outside the head       | P:2833, P:10067-10068 | built  | src/features/registry/components/CatalogList.tsx:288       |
-| CR-6 | catalogue card cursor pointer when it has a detail         | P:10067               | built  | src/features/registry/components/CatalogList.tsx:291       |
-| CR-7 | Kassa «Alacaq — kənar» row click outside the name (amount) | P:2120                | built  | src/features/finance/components/ReceivablesSection.tsx:138 |
-| CR-8 | «Ödəniş al» on that row opens the payment only             | P:2127, P:9224        | built  | src/features/finance/components/ReceivablesSection.tsx:170 |
+| id  | element                                                    | prototype             | status | ref                                                        |
+| --- | ---------------------------------------------------------- | --------------------- | ------ | ---------------------------------------------------------- |
+| I-5 | catalogue phone card (7 tabs) click outside the head       | P:2833, P:10067-10068 | built  | src/features/registry/components/CatalogList.tsx:288       |
+| I-6 | catalogue card cursor pointer when it has a detail         | P:10067               | built  | src/features/registry/components/CatalogList.tsx:291       |
+| I-7 | Kassa «Alacaq — kənar» row click outside the name (amount) | P:2120                | built  | src/features/finance/components/ReceivablesSection.tsx:138 |
+| I-8 | «Ödəniş al» on that row opens the payment only             | P:2127, P:9224        | built  | src/features/finance/components/ReceivablesSection.tsx:170 |
 
 Behaviour table
 
-| row  | input / action                                            | prototype result                             | P:line  | test                                                     |
-| ---- | --------------------------------------------------------- | -------------------------------------------- | ------- | -------------------------------------------------------- |
-| CR-5 | units tab at phone width, click the «Aktiv» pill of «Ton» | the «Ton» detail opens                       | P:2833  | src/test/clickableRowsCr.test.tsx REG-6 (red 2026-12-20) |
-| CR-5 | «Redaktə» on a user card                                  | the edit form only, no detail                | P:10068 | same file, REG-6 «Redaktə»                               |
-| CR-5 | the switch, its confirm, the staff kassa aside            | their own job, no detail                     | P:10068 | own() wrappers; live 390 `reg-check.mjs 390`             |
-| CR-7 | Kassa, «Alacaq — kənar», click «12 100 ₼» / the amount    | the party detail opens                       | P:2120  | src/test/clickableRowsCr.test.tsx FIN-3 (red 2026-12-20) |
-| CR-8 | «Ödəniş al», then a click inside the payment dialog       | the payment only (`openPayAr` stops)         | P:9224  | same file, FIN-3 «Ödəniş al»                             |
-| CR-7 | row hover title                                           | «Sətrə klik — tərəfin açıq borcunun tərkibi» | P:2120  | finance.balances.rowTitle (az + en)                      |
+| row     | input / action                                            | prototype result                             | P:line  | test                                                     |
+| ------- | --------------------------------------------------------- | -------------------------------------------- | ------- | -------------------------------------------------------- |
+| for I-5 | units tab at phone width, click the «Aktiv» pill of «Ton» | the «Ton» detail opens                       | P:2833  | src/test/clickableRowsCr.test.tsx REG-6 (red 2026-12-20) |
+| for I-5 | «Redaktə» on a user card                                  | the edit form only, no detail                | P:10068 | same file, REG-6 «Redaktə»                               |
+| for I-5 | the switch, its confirm, the staff kassa aside            | their own job, no detail                     | P:10068 | own() wrappers; live 390 `reg-check.mjs 390`             |
+| for I-7 | Kassa, «Alacaq — kənar», click «12 100 ₼» / the amount    | the party detail opens                       | P:2120  | src/test/clickableRowsCr.test.tsx FIN-3 (red 2026-12-20) |
+| for I-8 | «Ödəniş al», then a click inside the payment dialog       | the payment only (`openPayAr` stops)         | P:9224  | same file, FIN-3 «Ödəniş al»                             |
+| for I-7 | row hover title                                           | «Sətrə klik — tərəfin açıq borcunun tərkibi» | P:2120  | finance.balances.rowTitle (az + en)                      |
 
 ## Gate round 1 rows (G-1 .. G-7, `docs/inventory/gates/clickable-rows.md`)
 
-| id    | element                                                                                       | prototype   | status | ref                                                                                                |
-| ----- | --------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------------------------------------------------------------------------------- |
-| CR-9  | «Əkinlər» kvartal panel sort row toggles (whole-row button)                                   | P:1118-1120 | built  | src/features/plantings/components/ParcelPlantingPanel.tsx:123                                      |
-| CR-10 | Maya fruit row toggles its varieties (whole-row button)                                       | P:1606      | built  | src/features/finance/components/CostPriceView.tsx:468                                              |
-| CR-11 | Maya variety row opens «Xərc-izahat» (whole-row button)                                       | P:1607      | built  | src/features/finance/components/CostPriceView.tsx:522                                              |
-| CR-12 | Kassa «Nisyə» rows                                                                            | P:2200      | n-a    | unreachable: `kbNisye=false` (P:12865)                                                             |
-| CR-13 | Ziyan stat lines `zl.pick`                                                                    | P:1995      | n-a    | dead branch (`wiki/prototype/Finance Ziyan Logic.md:105`)                                          |
-| CR-14 | picker options (`p.pick`, `addNew`, `no.toggle`), Field Work Complete Pay P:4863-4960, P:5275 | P:4863-4960 | n-a    | options of a select list, not a list row with a name link; OPS-12                                  |
-| CR-15 | no underline on the kvartal name, also on row hover                                           | P:799       | built  | src/features/land/components/ParcelTable.tsx:100                                                   |
-| CR-16 | «İtki səbəbləri» phone card cursor                                                            | P:10068     | built  | src/features/registry/components/CatalogList.tsx:291 (Q750 default a: no pointer without a detail) |
+| id   | element                                                                                        | prototype   | status | ref                                                                                                |
+| ---- | ---------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------------------------------------------------------------------------------- |
+| I-9  | «Əkinlər» kvartal panel sort row toggles (whole-row button)                                    | P:1118-1120 | built  | src/features/plantings/components/ParcelPlantingPanel.tsx:123                                      |
+| I-10 | Maya fruit row toggles its varieties (whole-row button)                                        | P:1606      | built  | src/features/finance/components/CostPriceView.tsx:468                                              |
+| I-11 | Maya variety row narrows the in-page «Xərc-izahat» to it (P:12264, no modal; whole-row button) | P:1607      | built  | src/features/finance/components/CostPriceView.tsx:522                                              |
+| I-12 | Kassa «Nisyə» rows                                                                             | P:2200      | n-a    | unreachable: `kbNisye=false` (P:12865)                                                             |
+| I-13 | Ziyan stat lines `zl.pick`                                                                     | P:1995      | n-a    | dead branch (`wiki/prototype/Finance Ziyan Logic.md:105`)                                          |
+| I-14 | picker options (`p.pick`, `addNew`, `no.toggle`), Field Work Complete Pay P:4863-4960, P:5275  | P:4863-4960 | n-a    | options of a select list, not a list row with a name link; OPS-12                                  |
+| I-15 | no underline on the kvartal name, also on row hover                                            | P:799       | built  | src/features/land/components/ParcelTable.tsx:100                                                   |
+| I-16 | «İtki səbəbləri» phone card cursor                                                             | P:10068     | built  | src/features/registry/components/CatalogList.tsx:291 (Q750 default a: no pointer without a detail) |
 
 CR-15 test: e2e/land.spec.ts «a click anywhere on a ledger row» moves the mouse onto the trees cell and expects
 `text-decoration-line: none` (red 2026-12-20 with `hover:underline`: «underline»).
