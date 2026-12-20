@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-21): Phase LT less text DONE across the whole app** (every module, one builder each; no gate by owner
+decision). Rules: page subtitles and usage hints removed, rules / formulas into the click «i» (`src/shared/ui/InfoTip.tsx`,
+`PageHeader info`), facts and action warnings stay. Tables per module in `docs/inventory/drafts/lt-*.md`. Open: dialogs /
+drawers, platform KPI sub lines, two land issues (findings Phase LT), Q751.
+
 **Latest (2026-12-20, night): Phase LT (less text) LT1 + LT2 CLOSED.** Owner rule: style frozen, captions go or move
 into a click «i» (`src/shared/ui/InfoTip.tsx`). [[Auth and Shell]] sidebar groups (`09eeaa00`), [[Dashboard]] text pass
 (`6805a7dd`); gate `docs/inventory/gates/lt-group.md` pass, closeout. NEXT: LT3 [[Finance]] text pass, draft

@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-21: Phase LT less text DONE across the whole app.** Every module has its fate table in
+`docs/inventory/drafts/lt-*.md` and its commit (finance `ebcebc9a` .. `385780f7`, land `1a3a78a6`, plantings `715020e1`,
+field work `cd8caf08`, agronomy `76f0f0c8`, irrigation `baa2f1d3`, machinery `154980a2`, materials `ec253fca`, registry
+`0a9594fd`, alerts `58056851`, audit `d06a5f18`, settings `1c576fcf`, platform). Left: dialogs / drawers beyond their
+description lines, platform KPI sub lines, two land issues (findings Phase LT), Q751. NEXT: owner's call.
+
 **2026-12-20 (late night): LT1 + LT2 pushed (`ebcebc9a`, pre-push vitest 5576 / 5576, e2e 48 / 48), wiki ingested.
 LT3 Gəlir done in the same push.** Owner: no gate and no screenshots for the text-only LT3 screens; work fast. Gəlir:
 no Ziyan line, maya rule + uncosted in the «i» of «Maya dəyəri», season tables -> one line per sold variety with its

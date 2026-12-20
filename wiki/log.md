@@ -2247,3 +2247,10 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Gate `docs/inventory/gates/lt-group.md` r1 pass (0 bug, 0 risk, 3 nit, 1 q, 9 min); closeout fixed G-1, G-2.
 - Owner 2026-12-20: no parity gate for the text-only LT3+ screens (own live check + owner screenshots); a new interactive element brings a gate back.
 - Next: LT3 finance (draft `docs/inventory/drafts/lt3-finance-text.md`, 55 rows; LT3a Kassa first).
+
+## [2026-12-21] build | Phase LT less text across the whole app
+- Owner 2026-12-20: «don't wait for my approval, clean the surplus words everywhere»; no gate, no screenshots for text-only screens (findings Phase LT).
+- Done per module (one builder each, brief `scripts/parity/lt/BUILD-BRIEF.md`, fate table `docs/inventory/drafts/lt-<module>.md`): finance (Gəlir by hand after the owner's screenshot: no Ziyan line, season tables -> one line per sold variety with its margin), land, plantings, field work, agronomy, irrigation, machinery, materials, registry, alerts, audit, login / exports, platform.
+- Rule applied: page subtitles and usage instructions removed; rules and formulas into the click «i» (`InfoTip`, `PageHeader info`); numbers, warnings asking for action, empty states, form hints, permission notices stay.
+- Fixes on the way: InfoTip 8 px from the screen edge (`1561ccae`); e2e modules smoke spec timeout 60 s (`d7354f12`); two registry tests skip the nav group heads.
+- Left: dialogs / drawers beyond their description lines; platform KPI sub lines; two land issues seen (390 lone KPI card, empty orchard ownership 0 % / 100 %), findings Phase LT.

@@ -1296,11 +1296,11 @@ change is an owner deviation from the prototype (parity n-a, source = this owner
   sees none of its modules; heads hidden on the collapsed rail; 3px brand side bar on the active item; logout stays.
   Inventory `docs/inventory/drafts/lt1-nav-groups.md`. Status: complete (09eeaa00, gate with LT2)
 - LT2 dashboard text pass (table: keep / «i» / remove per string, then cards layout). Inventory `docs/inventory/drafts/lt2-dashboard-text.md`. Status: complete (6805a7dd, gate lt-group pass)
-- LT3 finance text pass, draft `docs/inventory/drafts/lt3-finance-text.md` (55 rows; LT3a Kassa, LT3b Maya + Sərmayə, LT3c Gəlir, Məsrəf, lots, Ziyan, Göndərmələr); no gate (findings Phase LT). Status: pending
+- LT3 finance text pass, draft `docs/inventory/drafts/lt3-finance-text.md` (55 rows; LT3a Kassa, LT3b Maya + Sərmayə, LT3c Gəlir, Məsrəf, lots, Ziyan, Göndərmələr); no gate (findings Phase LT). Status: complete
 - LT4+ (owner 2026-12-20 «don't wait for my approval, clean the surplus words everywhere in the app»): one builder per
   module, sequential (shared locale files), brief `scripts/parity/lt/BUILD-BRIEF.md`, order: finance rest (Məsrəf,
   lots, Ziyan, Göndərmələr), orchards, plantings, fieldWork, agronomy, irrigation, machinery, materials, registry,
-  alerts, audit, settings / auth, super admin. No gate, no owner screenshots; one push per few modules. Status: pending
+  alerts, audit, settings / auth, super admin. No gate, no owner screenshots; one push per few modules. Status: complete 2026-12-21 (left: dialogs / drawers, platform KPI subs)
 
 ## Phase CR - clickable rows (owner bug 2026-12-20)
 
