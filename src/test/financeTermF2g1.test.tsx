@@ -19,8 +19,7 @@ const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) =>
   (text ?? '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-const ROW_HINT = (term: string) =>
-  `Sort sətrinə basanda aşağıdakı xərc-izahat həmin ${term} + sort üzrə süzülür.`;
+// LT3-22 (owner 2026-12-20): the opened-row hint is gone; the opened rows keep their term in the no-harvest note.
 const NO_HARVEST_NOTE = (term: string) =>
   `Xərc yığılır — bu ${term} üzrə hələ yığım faktı yoxdur; maya yığımdan sonra çıxır.`;
 const MAYA_HINT = (term: string) =>
@@ -94,21 +93,16 @@ async function openMaya(selection: string, user = 'sahib@shoomla.az') {
   return { ...view, card, scope: within(card) };
 }
 const hintOf = (card: HTMLElement) =>
-  plain(
-    within(card).getByText(
-      /· sətrə bas, sort-sort açılışı gör$|· click a row for the variety split$/,
-    ).textContent,
-  );
+  plain(within(card).getByText(/^— \d+ \D+$|^— \S+: \d+$/).textContent);
 
-test('Quba (base): title, count, head, Maya head title and the opened row hint read «kvartal»', async () => {
+test('Quba (base): title, count, head, Maya head title and the opened row note read «kvartal»', async () => {
   answerWith(overview([parcel(), poolOnly({ parcelId: 'f1k2', name: 'Alma bağı · Kvartal 2' })]));
   const { user, card, scope } = await openMaya('f1');
   expect(await scope.findByText('Kvartal üzrə')).toBeVisible();
-  expect(hintOf(card)).toBe('— 2 kvartal · sətrə bas, sort-sort açılışı gör');
+  expect(hintOf(card)).toBe('— 2 kvartal');
   expect(scope.getByRole('button', { name: 'Kvartal ▲' })).toBeVisible();
   expect(scope.getByTitle(MAYA_HINT('kvartal'))).toBeVisible();
   await user.click(scope.getByRole('button', { name: 'Alma bağı · Kvartal 1' }));
-  expect(scope.getByText(ROW_HINT('kvartal'))).toBeVisible();
   await user.click(scope.getByRole('button', { name: 'Alma bağı · Kvartal 2' }));
   expect(scope.getByText(NO_HARVEST_NOTE('kvartal'))).toBeVisible();
 });
@@ -116,7 +110,7 @@ test('Quba (base): title, count, head, Maya head title and the opened row hint r
 test('Şamaxı (seed, «Parsel»): every card text names «parsel», no «kvartal» outside the server names', async () => {
   const { user, card, scope } = await openMaya('f2');
   expect(await scope.findByText('Parsel üzrə')).toBeVisible();
-  expect(hintOf(card)).toBe('— 1 parsel · sətrə bas, sort-sort açılışı gör');
+  expect(hintOf(card)).toBe('— 1 parsel');
   expect(scope.getByRole('button', { name: 'Parsel ▲' })).toBeVisible();
   expect(scope.getByTitle(MAYA_HINT('parsel'))).toBeVisible();
   await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 1' }));
@@ -146,10 +140,9 @@ test('Şamaxı with young items and 21 rows: young texts, the more button and th
   answerWith(overview(rows, { young }));
   const { user, card, scope } = await openMaya('f2');
   expect(await scope.findByText('Parsel üzrə')).toBeVisible();
-  expect(hintOf(card)).toBe('— 21 parsel · sətrə bas, sort-sort açılışı gör');
+  expect(hintOf(card)).toBe('— 21 parsel');
   expect(scope.getByRole('button', { name: 'Daha 1 parsel göstər (1 qalıb)' })).toBeVisible();
   await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 1' }));
-  expect(scope.getByText(ROW_HINT('parsel'))).toBeVisible();
   await user.click(scope.getByRole('button', { name: /diqqət tələb edən 1 məqam/ }));
   const item = scope.getByRole('button', {
     name: /^Cavan parsel: 2 · 300\s₼ sərmayə \(sort mayasına girmir\)/,
@@ -200,7 +193,7 @@ test('free text «Sahə Lotu» on Quba: the typed words, lower case inside a sen
   );
   const { user, card, scope } = await openMaya('f1');
   expect(await scope.findByText('Sahə Lotu üzrə')).toBeVisible();
-  expect(hintOf(card)).toBe('— 1 sahə lotu · sətrə bas, sort-sort açılışı gör');
+  expect(hintOf(card)).toBe('— 1 sahə lotu');
   await user.click(scope.getByRole('button', { name: /diqqət tələb edən 2 məqam/ }));
   expect(scope.getByRole('button', { name: /^Cavan sahə lotu: 2 · 300\s₼/ })).toBeVisible();
   await user.click(
@@ -213,7 +206,7 @@ describe('«Bütün bağlar» (owner Q137 a, Q147 b)', () => {
   test('seed (sahib@ over Quba + Şamaxı): screen texts «kvartal», the Şamaxı row note «parsel» (mock farmId)', async () => {
     const { user, card, scope } = await openMaya(ALL_FARMS);
     expect(await scope.findByText('Kvartal üzrə')).toBeVisible();
-    expect(hintOf(card)).toMatch(/^— \d+ kvartal · sətrə bas, sort-sort açılışı gör$/);
+    expect(hintOf(card)).toMatch(/^— \d+ kvartal$/);
     expect(scope.getByRole('button', { name: 'Kvartal ▲' })).toBeVisible();
     expect(scope.getByTitle(MAYA_HINT('kvartal'))).toBeVisible();
     await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 1' }));
@@ -233,11 +226,9 @@ describe('«Bütün bağlar» (owner Q137 a, Q147 b)', () => {
     );
     const { user, card, scope } = await openMaya(ALL_FARMS);
     expect(await scope.findByText('Kvartal üzrə')).toBeVisible();
-    expect(hintOf(card)).toBe('— 3 kvartal · sətrə bas, sort-sort açılışı gör');
+    expect(hintOf(card)).toBe('— 3 kvartal');
     await user.click(scope.getByRole('button', { name: 'Alma bağı · Kvartal 1' }));
-    expect(scope.getByText(ROW_HINT('kvartal'))).toBeVisible();
     await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 1' }));
-    expect(await scope.findByText(ROW_HINT('parsel'))).toBeVisible();
     await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 2' }));
     expect(await scope.findByText(NO_HARVEST_NOTE('parsel'))).toBeVisible();
     await user.click(scope.getByRole('button', { name: /diqqət tələb edən 2 məqam/ }));
@@ -264,14 +255,8 @@ test('en locale: Şamaxı names «Parsel» as typed; count 1 and 2 read «Parsel
     );
     const { user, card, scope } = await openMaya('f2');
     expect(await scope.findByText('By Parsel')).toBeVisible();
-    expect(hintOf(card)).toBe('— Parsel: 2 · click a row for the variety split');
+    expect(hintOf(card)).toBe('— Parsel: 2');
     expect(scope.getByRole('button', { name: 'Parsel ▲' })).toBeVisible();
-    await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 1' }));
-    expect(
-      scope.getByText(
-        'Click a variety row to filter the cost breakdown below to this Parsel + variety.',
-      ),
-    ).toBeVisible();
     await user.click(scope.getByRole('button', { name: 'Üzüm bağı · Kvartal 2' }));
     expect(
       scope.getByText(

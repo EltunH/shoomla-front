@@ -12,7 +12,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { formatMoney } from '@/shared/lib/format';
-import { ConfirmDialog, ErrorState, LoadingLabel, toast } from '@/shared/ui';
+import { ConfirmDialog, ErrorState, InfoTip, LoadingLabel, toast } from '@/shared/ui';
 import { isMissingRead } from '../api/financeApi';
 import { financePermissions } from '../permissions';
 import { isMoney } from '../schemas';
@@ -23,7 +23,8 @@ const FIGURE = 'mt-1.5 text-page-title font-bold tnum';
 
 /**
  * Sərmayə cards (FINANCE_SPEC 2.5, P:3124-3140): «İlkin sərmayə», one figure per farm that touches neither the kassa
- * nor the cost price (N2, P:10805; AN-113), «Qeyd olunan sərmayə» and «Niyə ayrılır?». Totals are the backend's.
+ * nor the cost price (N2, P:10805; AN-113), and «Qeyd olunan sərmayə». The «Niyə ayrılır?» card text sits in the «i» of
+ * «Qeyd olunan sərmayə» (owner 2026-12-20, LT3-36). Totals are the backend's.
  */
 export function CapexCards({
   farmId,
@@ -35,27 +36,31 @@ export function CapexCards({
   const { t } = useTranslation();
   const { data } = summary;
   return (
-    <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[14px]">
+    <div className="mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[14px]">
       <div className="flex flex-col rounded-card-sm border border-s-4 border-border border-s-ink bg-surface px-[18px] py-4">
         <InitialCapital farmId={farmId} />
       </div>
       <div className="rounded-card-sm border border-s-4 border-border border-s-info-accent bg-surface px-[18px] py-4">
-        <h2 className={LABEL}>{t('finance.capex.recorded')}</h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className={LABEL}>{t('finance.capex.recorded')}</h2>
+          <InfoTip>
+            <span className="flex flex-col gap-1.5">
+              <span>{t('finance.capex.recordedSub')}</span>
+              <span>{t('finance.capex.whyText')}</span>
+            </span>
+          </InfoTip>
+        </div>
         {/* The summary route is pending (BR-62): its 404 / 422 is «—», another failure offers a retry. */}
         {summary.isError && !isMissingRead(summary.error) ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         ) : (
           <div className={cn(FIGURE, 'text-info')}>{data ? formatMoney(data.total) : '—'}</div>
         )}
-        <div className="mt-[3px] text-badge text-muted tnum">
-          {data && data.initialCapital > 0
-            ? t('finance.capex.recordedWithInitial', { amount: formatMoney(data.grandTotal) })
-            : t('finance.capex.recordedSub')}
-        </div>
-      </div>
-      <div className="rounded-card-sm border border-brand-100 bg-brand-50 px-[18px] py-4">
-        <h2 className="text-compact font-semibold text-brand-700">{t('finance.capex.whyTitle')}</h2>
-        <p className="mt-2 text-compact leading-normal text-ink-3">{t('finance.capex.whyText')}</p>
+        {data && data.initialCapital > 0 && (
+          <div className="mt-[3px] text-badge text-muted tnum">
+            {t('finance.capex.recordedWithInitial', { amount: formatMoney(data.grandTotal) })}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -138,7 +143,10 @@ function InitialCapital({ farmId }: { farmId: string | null }) {
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <h2 className={LABEL}>{t('finance.capex.initial')}</h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className={LABEL}>{t('finance.capex.initial')}</h2>
+          {farmId && <InfoTip>{t('finance.capex.initialSub')}</InfoTip>}
+        </div>
         {canEdit && !isEditing && (
           <button
             type="button"
@@ -200,9 +208,11 @@ function InitialCapital({ farmId }: { farmId: string | null }) {
               : t('finance.capex.initialEmpty')}
         </div>
       )}
-      <div className="mt-1 text-badge leading-[1.4] text-muted">
-        {t(farmId ? 'finance.capex.initialSub' : 'finance.capex.initialSubAll')}
-      </div>
+      {!farmId && (
+        <div className="mt-1 text-badge leading-[1.4] text-muted">
+          {t('finance.capex.initialSubAll')}
+        </div>
+      )}
       <ConfirmDialog
         open={isClearing}
         onOpenChange={setIsClearing}

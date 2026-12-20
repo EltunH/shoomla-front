@@ -10,7 +10,16 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
-import { Button, ErrorState, Input, ListSkeleton, Modal, SearchSelect, Select } from '@/shared/ui';
+import {
+  Button,
+  ErrorState,
+  InfoTip,
+  Input,
+  ListSkeleton,
+  Modal,
+  SearchSelect,
+  Select,
+} from '@/shared/ui';
 import {
   useMayaCategoriesQuery,
   useMayaExplainQuery,
@@ -442,9 +451,9 @@ function CategoryBars({
   const largest = Math.max(1, ...rows.map((row) => row.amount));
   return (
     <div className="mb-[14px]">
-      <div className={cn(STRIP_LABEL, 'mb-[7px]')}>
-        {t('finance.maya.explain.barsTitle')}
-        <span className="font-medium">{t('finance.maya.explain.barsHint')}</span>
+      <div className="mb-[7px] flex items-center gap-1">
+        <span className={STRIP_LABEL}>{t('finance.maya.explain.barsLabel')}</span>
+        <InfoTip>{t('finance.maya.explain.barsScope')}</InfoTip>
       </div>
       {rows.map((row) => (
         <button

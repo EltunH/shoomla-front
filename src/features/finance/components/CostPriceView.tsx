@@ -12,7 +12,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatManat, formatMoney, formatPerKg } from '@/shared/lib/format';
-import { Callout, ErrorState, ListSkeleton, Select } from '@/shared/ui';
+import { Callout, ErrorState, InfoTip, ListSkeleton, Select } from '@/shared/ui';
 import {
   useMayaForecastQueries,
   useMayaOverviewQuery,
@@ -255,10 +255,13 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
     <div className="flex flex-col gap-[14px]">
       <section className="rounded-card border border-border bg-surface p-[18px]">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-[10px]">
-          <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
-            <Calculator aria-hidden className="size-4 text-brand-600" />
-            {t('finance.maya.title')}
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 className="flex items-center gap-2 text-input font-semibold text-ink">
+              <Calculator aria-hidden className="size-4 text-brand-600" />
+              {t('finance.maya.title')}
+            </h2>
+            <InfoTip>{t('finance.maya.mayaHint', terms)}</InfoTip>
+          </div>
           <div className="flex flex-wrap items-center gap-[10px]">
             {/* No view: every row current; some rows on a closed season: «qalan n»; every row viewed: none (P:12092). */}
             {(archive.length === 0 || openCount > 0) && (
@@ -639,7 +642,7 @@ function ParcelTable({
         <span className="text-compact font-bold text-ink">
           {t('finance.maya.parcelsTitle', terms)}{' '}
           <span className="text-[11px] font-semibold text-subtle tnum">
-            {t('finance.maya.parcelsHint', { ...terms, count: rows.length })}
+            {t('finance.maya.parcelsCount', { ...terms, count: rows.length })}
           </span>
         </span>
         <div className="flex flex-wrap items-center gap-[7px]">
@@ -679,13 +682,9 @@ function ParcelTable({
               ? t('finance.maya.fc.toggleCount', { count: savedCount })
               : t('finance.maya.forecast')}
           </button>
+          <InfoTip>{t('finance.maya.fc.note')}</InfoTip>
         </div>
       </div>
-      {isForecast && (
-        <div className="border-t border-forecast-line bg-export-soft px-[15px] py-2 text-label leading-normal text-forecast-strong">
-          {t('finance.maya.fc.note')}
-        </div>
-      )}
       <div className="overflow-x-auto">
         <div className={isForecast ? 'min-w-[1290px]' : 'min-w-[840px]'}>
           <div className={cn(grid, 'border-t border-divider bg-surface')}>
@@ -952,10 +951,6 @@ function ParcelRow({
                 </tbody>
               </table>
             </div>
-          )}
-          {/* P:1662, owner Q158 a. */}
-          {parcel.varieties.length > 0 && (
-            <p className="mt-1.5 text-[10.5px] text-subtle">{t('finance.maya.rowHint', terms)}</p>
           )}
           {hasNoHarvest && (
             <p className="rounded-lg border border-warning-border bg-warning-tint px-3 py-[9px] text-label text-warning-strong">

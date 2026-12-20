@@ -2156,7 +2156,8 @@ test('Sərmayə lists capex events and purchases with the backend figures', asyn
   expect(within(table).getAllByText(/— anbar alışı$/).length).toBeGreaterThan(0);
   expect(within(table).queryByText('MS-001')).toBeNull();
   expect(screen.getByText(t('finance.capex.initialEmpty'))).toBeVisible();
-  expect(screen.getByText(t('finance.capex.recordedSub'))).toBeVisible();
+  // LT3-35: the definition sits in the «i» of «Qeyd olunan sərmayə» (lt3MayaCapexText.test.tsx).
+  expect(screen.queryByText(t('finance.capex.recordedSub'))).toBeNull();
 
   // Deliberately not a sum of the rows: the cards show what the backend sends (AN-94, AN-113).
   cleanup();
@@ -3317,7 +3318,8 @@ test('Maya forecast: live figures from the preview, saved and counted, emptied o
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
   const toggle = await screen.findByRole('button', { name: t('finance.maya.forecast') });
   await user.click(toggle);
-  expect(screen.getByText(t('finance.maya.fc.note'))).toBeVisible();
+  // LT3-25: the note sits in the «i» beside the toggle (lt3MayaCapexText.test.tsx).
+  expect(screen.queryByText(t('finance.maya.fc.note'))).toBeNull();
   const name = 'Alma bağı · Kvartal 1';
   const tons = screen.getByRole('textbox', { name: `${name}: gözlənilən ton` });
   await user.type(tons, '10');
