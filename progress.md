@@ -62,7 +62,8 @@ point, `scripts/parity/clickable/*-check.mjs`): land 13 ok, fin 12 ok / 1 gap, o
 controls stop it (`src/test/clickableRowsCr.test.tsx`, red then green). e2e by hand 46 + 2 passed (modules / platform
 failed under load, passed alone). Gate r1 fail (2 risk = missing inventory rows, 5 nit), fixes `38dd7e81` (G-6 no name underline on row hover,
 e2e red then green), r2 pass; inventory `docs/inventory/clickable-rows.md` complete. Owner Q750 (losses card cursor,
-default a, built a). NEXT: owner answers Q750; DOC2 / DOC3 follow-ups below.
+built a; owner answered a 2026-12-20). DOC2 sent (owner 2026-12-20), DOC3 sent (2026-12-17). NEXT: no open
+frontend phase; AN-389 `trialDaysLeft` once the backend adds it; owner problems list `docs/PROBLEMS.md` (P-1, parked).
 
 **2026-12-20: NEXT = clickable rows (owner bug, screenshot 2026-12-20).** On «Bağlar & Torpaq» at 1280 a click on a
 kvartal row (crop, ownership, numbers, the `>` chevron) opens nothing; only the name is a link

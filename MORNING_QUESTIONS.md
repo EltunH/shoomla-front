@@ -5055,4 +5055,4 @@ Mənbə: Phase CR gate G-7 (`docs/inventory/gates/clickable-rows.md`); P:10068 `
 - Default: a
 - Built: a (`CatalogList.tsx:291`: kursor yalnız detalı olan kartda)
 
-Cavab:
+Cavab: a (owner 2026-12-20: «adi kursor qalsın»). Built a, nothing to change.

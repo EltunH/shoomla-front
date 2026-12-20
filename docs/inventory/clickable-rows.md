@@ -75,16 +75,16 @@ Behaviour table
 
 ## Gate round 1 rows (G-1 .. G-7, `docs/inventory/gates/clickable-rows.md`)
 
-| id   | element                                                                                        | prototype   | status | ref                                                                                                |
-| ---- | ---------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------------------------------------------------------------------------------- |
-| I-9  | «Əkinlər» kvartal panel sort row toggles (whole-row button)                                    | P:1118-1120 | built  | src/features/plantings/components/ParcelPlantingPanel.tsx:123                                      |
-| I-10 | Maya fruit row toggles its varieties (whole-row button)                                        | P:1606      | built  | src/features/finance/components/CostPriceView.tsx:468                                              |
-| I-11 | Maya variety row narrows the in-page «Xərc-izahat» to it (P:12264, no modal; whole-row button) | P:1607      | built  | src/features/finance/components/CostPriceView.tsx:522                                              |
-| I-12 | Kassa «Nisyə» rows                                                                             | P:2200      | n-a    | unreachable: `kbNisye=false` (P:12865)                                                             |
-| I-13 | Ziyan stat lines `zl.pick`                                                                     | P:1995      | n-a    | dead branch (`wiki/prototype/Finance Ziyan Logic.md:105`)                                          |
-| I-14 | picker options (`p.pick`, `addNew`, `no.toggle`), Field Work Complete Pay P:4863-4960, P:5275  | P:4863-4960 | n-a    | options of a select list, not a list row with a name link; OPS-12                                  |
-| I-15 | no underline on the kvartal name, also on row hover                                            | P:799       | built  | src/features/land/components/ParcelTable.tsx:100                                                   |
-| I-16 | «İtki səbəbləri» phone card cursor                                                             | P:10068     | built  | src/features/registry/components/CatalogList.tsx:291 (Q750 default a: no pointer without a detail) |
+| id   | element                                                                                        | prototype   | status | ref                                                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------- | ----------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| I-9  | «Əkinlər» kvartal panel sort row toggles (whole-row button)                                    | P:1118-1120 | built  | src/features/plantings/components/ParcelPlantingPanel.tsx:123                                               |
+| I-10 | Maya fruit row toggles its varieties (whole-row button)                                        | P:1606      | built  | src/features/finance/components/CostPriceView.tsx:468                                                       |
+| I-11 | Maya variety row narrows the in-page «Xərc-izahat» to it (P:12264, no modal; whole-row button) | P:1607      | built  | src/features/finance/components/CostPriceView.tsx:522                                                       |
+| I-12 | Kassa «Nisyə» rows                                                                             | P:2200      | n-a    | unreachable: `kbNisye=false` (P:12865)                                                                      |
+| I-13 | Ziyan stat lines `zl.pick`                                                                     | P:1995      | n-a    | dead branch (`wiki/prototype/Finance Ziyan Logic.md:105`)                                                   |
+| I-14 | picker options (`p.pick`, `addNew`, `no.toggle`), Field Work Complete Pay P:4863-4960, P:5275  | P:4863-4960 | n-a    | options of a select list, not a list row with a name link; OPS-12                                           |
+| I-15 | no underline on the kvartal name, also on row hover                                            | P:799       | built  | src/features/land/components/ParcelTable.tsx:100                                                            |
+| I-16 | «İtki səbəbləri» phone card cursor                                                             | P:10068     | built  | src/features/registry/components/CatalogList.tsx:291 (owner Q750 a 2026-12-20: no pointer without a detail) |
 
 CR-15 test: e2e/land.spec.ts «a click anywhere on a ledger row» moves the mouse onto the trees cell and expects
 `text-decoration-line: none` (red 2026-12-20 with `hover:underline`: «underline»).
