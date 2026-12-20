@@ -246,3 +246,6 @@ total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total ha
   table, red-then-green tests, the builder's live check at 1280 / 960 / 390 and before / after screenshots for the
   owner. A screen that gets a new interactive element or changed behaviour goes back to a gate. LT inventories stay in `docs/inventory/drafts/` with
   `Status: closed`: their rows are owner decisions without a prototype P:line, which `scripts/check-inventory.mjs` needs.
+- Seen during LT land (2026-12-20, not caused by LT, not fixed yet): at 390 the 5th land KPI card «Mülkiyyət / İcarə»
+  sits alone in its row; on the empty «Test Bağı» (`yeni@`) that card shows «Mülkiyyət 0% · İcarə 100%» with no
+  parcels (expected «—»). Told the owner.
