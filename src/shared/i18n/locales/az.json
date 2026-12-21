@@ -3598,7 +3598,6 @@
     },
     "stocktake": {
       "title": "{{name}} — sayım",
-      "subtitle": "{{state}} — fiziki qalığı sistemlə tutuşdurun",
       "system": "Sistemdə",
       "counted": "Fiziki sayım",
       "countedPlaceholder": "anbarda neçə var?",
@@ -3819,7 +3818,6 @@
       },
       "move": {
         "title": "Tara qəbzi",
-        "subtitle": "hərəkət yalnız qəbzlə — balansı sistem törədir",
         "cancel": "İmtina",
         "submit": "Qəbzi yaz",
         "kind": "Qəbz növü",
@@ -5861,7 +5859,7 @@
       "titleMachine": "Yeni özügedən texnika",
       "titleImplement": "Yeni aqreqat",
       "titleEdit": "{{name}} — redaktə",
-      "editNote": "Ad, sinif, alış qiyməti və başlanğıc sayğac dəyişmir (amortizasiya və motor-saat tarixçəsi qorunur). Dəyişiklik auditə yazılır; keçmiş iş qeydləri öz sürücüsünü saxlayır.",
+      "editNote": "Ad, sinif, alış qiyməti və başlanğıc sayğac dəyişmir (amortizasiya və motor-saat tarixçəsi qorunur); keçmiş iş qeydləri öz sürücüsünü saxlayır.",
       "class": "Sinif",
       "classes": {
         "SELF_PROPELLED": {
@@ -6030,7 +6028,7 @@
       "notePlaceholder": "məs. yağ + filtr dəyişdirildi",
       "nextField": "Növbəti baxım (saatda)",
       "nextPlaceholder": "məs. cari + 250",
-      "moneyNote": "Baxımın PULU buradan yazılmır — xərci Məsrəfdə «Texnika» seçərək yazın; burada yalnız texniki qeyd saxlanılır. Qeyd Audit jurnalına düşür.",
+      "moneyNote": "Baxımın PULU buradan yazılmır — xərci Məsrəfdə «Texnika» seçərək yazın; burada yalnız texniki qeyd saxlanılır.",
       "save": "Baxımı yaz",
       "saved": "Baxım qeydə alındı",
       "errors": {

@@ -28,7 +28,8 @@ export function InfoTip({ children, className }: { children: ReactNode; classNam
           sideOffset={6}
           // Keep 8 px from the screen edge on a phone (LT: the panel touched the 390 edge).
           collisionPadding={8}
-          className="z-40 max-w-[260px] animate-fade rounded-[11px] border border-border bg-surface px-3 py-2.5 text-compact font-medium text-ink-3 shadow-menu"
+          // Above the Modal (z-60) and the Drawer (z-50): the «i» inside a dialog opened behind it (LT5).
+          className="z-70 max-w-[260px] animate-fade rounded-[11px] border border-border bg-surface px-3 py-2.5 text-compact font-medium text-ink-3 shadow-menu"
         >
           {children}
         </Popover.Content>

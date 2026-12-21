@@ -68,7 +68,7 @@ async function options(user: UserEvent, form: Form, label: RegExp) {
 test('I-1, I-4, I-7, I-8, I-10, I-15, I-16, I-17: gonder from the header: checks in order, then «TA-035 yazıldı»', async () => {
   const { user } = await openTara();
   const form = await openForm(user);
-  expect(form.getByText('hərəkət yalnız qəbzlə — balansı sistem törədir')).toBeVisible();
+  // LT5 (lt5-stock-dialogs.md LT5S-2): the «yalnız qəbzlə» description under the title is gone.
   const kind = form.getByRole('combobox', { name: 'Qəbz növü' });
   expect(
     within(kind)

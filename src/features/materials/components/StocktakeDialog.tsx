@@ -197,11 +197,6 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
         noValidate
         className="flex flex-col gap-3"
       >
-        {/* Under the header line like the prototype (P:6084), not a header description: 4px under the line, 14px
-            above the fields (the confirm body starts 12px down). */}
-        <p className="-mt-2 mb-0.5 text-compact text-muted">
-          {t('materials.stocktake.subtitle', { state: t('materials.stock.states.IN_STOCK.label') })}
-        </p>
         {staleFor === formKey && <Callout tone="danger">{t('materials.stocktake.stale')}</Callout>}
         <div className="grid grid-cols-2 gap-3">
           <div>

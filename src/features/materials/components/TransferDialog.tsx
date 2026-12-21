@@ -18,6 +18,7 @@ import {
   DialogClose,
   Field,
   FormSearchSelect,
+  InfoTip,
   Input,
   Modal,
   Select,
@@ -224,14 +225,12 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
         }}
         noValidate
       >
-        <p className="-mt-2 mb-[14px] text-compact text-muted">
-          {t('materials.transfer.subtitle')}
-        </p>
         <div className="mb-3 grid grid-cols-2 gap-3">
           <div>
             <span className="mb-1.5 block text-label font-semibold text-ink-2">
               {t('materials.transfer.from')}
               <span className="font-medium text-subtle"> — {t('materials.transfer.fromHint')}</span>
+              <InfoTip className="ms-1 align-middle">{t('materials.transfer.subtitle')}</InfoTip>
             </span>
             <div className="rounded-[9px] border border-border bg-canvas px-3 py-[10px] text-body font-semibold text-ink">
               {farmName(farmId)}

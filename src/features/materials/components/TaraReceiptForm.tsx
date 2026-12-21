@@ -385,11 +385,6 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
         </span>
       }
       title={t('materials.tara.move.title')}
-      description={
-        <span className="text-badge font-normal text-subtle">
-          {t('materials.tara.move.subtitle')}
-        </span>
-      }
       footer={
         <>
           <DialogClose asChild>

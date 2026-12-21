@@ -3598,7 +3598,6 @@
     },
     "stocktake": {
       "title": "{{name}} — stocktake",
-      "subtitle": "{{state}} — compare the physical stock with the system",
       "system": "In system",
       "counted": "Physical count",
       "countedPlaceholder": "how many are in store?",
@@ -3819,7 +3818,6 @@
       },
       "move": {
         "title": "Tara receipt",
-        "subtitle": "a move only by receipt — the system derives the balance",
         "cancel": "Cancel",
         "submit": "Write receipt",
         "kind": "Receipt kind",
@@ -5861,7 +5859,7 @@
       "titleMachine": "New self-propelled machine",
       "titleImplement": "New implement",
       "titleEdit": "{{name}} — edit",
-      "editNote": "Name, class, purchase price and starting meter do not change (depreciation and engine-hour history are kept). The change is written to the audit log; past work entries keep their own driver.",
+      "editNote": "Name, class, purchase price and starting meter do not change (depreciation and engine-hour history are kept); past work entries keep their own driver.",
       "class": "Class",
       "classes": {
         "SELF_PROPELLED": {
@@ -6030,7 +6028,7 @@
       "notePlaceholder": "e.g. oil + filter changed",
       "nextField": "Next service (hours)",
       "nextPlaceholder": "e.g. current + 250",
-      "moneyNote": "The MONEY of a service is not written here — write the cost in Expenses with «Machinery» selected; only the technical record is kept here. The record goes to the Audit log.",
+      "moneyNote": "The MONEY of a service is not written here — write the cost in Expenses with «Machinery» selected; only the technical record is kept here.",
       "save": "Log service",
       "saved": "Service recorded",
       "errors": {
