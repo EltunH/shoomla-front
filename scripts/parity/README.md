@@ -22,3 +22,7 @@ git show archive/parity-2026-12-07:scripts/parity/<group>/<file>
 ```
 
 List a group: `git ls-tree -r --name-only archive/parity-2026-12-07 scripts/parity/<group>`.
+
+Second archive (owner 2026-12-21): every script and brief from groups OB, LIC, AGV, UPR, CR, LT, LT5 and the gate
+rounds after 2026-12-07 (162 files) lives on `archive/parity-2026-12-21`, read the same way:
+`git show archive/parity-2026-12-21:scripts/parity/lt/BUILD-BRIEF.md`.
