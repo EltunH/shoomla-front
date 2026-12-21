@@ -6,7 +6,8 @@ the audit that found 241 differences (`docs/AUDIT_2026-11-03.md`).
 
 ## How the builder starts it
 
-Spawn one `worker-deep` agent (Agent tool, a fresh agent, not a fork) with this file as its brief plus only:
+Spawn one fresh agent (Agent tool, not a fork) with this file as its brief: `worker-medium` for round 1 checkers,
+`worker-deep` for round 2 (owner 2026-12-02 effort trial; memory note `gate-effort-trial`). Give it only:
 
 - the phase id and the list of inventory files `docs/inventory/<...>.md` it covers;
 - the app routes of those screens;

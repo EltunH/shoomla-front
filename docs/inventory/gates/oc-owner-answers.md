@@ -21,7 +21,7 @@ Baxır», Maliyyə «Görmür», then the Operator signs in on the same page). P
 `agri-data-2026-11-03.json`: `proto.mjs` (1280: Gəlir head, «Yeni rol»). Tests: `npx vitest run` of
 `phaseOcRest`, `phaseOcFinance`, `contractRE3`, `finance` test files: 4 files, 177 passed (`out/r1-vitest.txt`);
 `npm run i18n:check` ok, 5811 keys (`out/r1-i18n.txt`).
-Result: fail
+Result: pass
 
 Overall: 0 bug, 1 risk, 4 nit, 0 q.
 
@@ -90,4 +90,72 @@ Overall: 0 bug, 1 risk, 4 nit, 0 q.
 - The OC-5 hidden state at 390 (my script could not reach «Çıxış» in the 390 layout); 1280 holds.
 - A request in flight while Escape is pressed on «Yeni rol» (the mock answers too fast to press during it); code read
   only.
+- Real backend (5180 / 5000): not run.
+
+## Round 2
+
+Date: 2026-12-10
+Checked: one fresh round 2 checker on `scripts/parity/gates/agv/R2-BRIEF.md` (GROUP = OC), 16:29 - 16:41 AST (wall time
+about 12 min). Fix list `scripts/parity/gates/agv/R2-FIXES-OC-SAA.md` rows «OC G-1 .. G-5»; commits `06c99410` (code),
+`c27888cf` (inventory), `89e570a4` (RE3-1 test). Branch `feat/finance-17i` at `e150b3a6`; the working tree's
+uncommitted `src` files (`App.tsx`, `sessionBridge.ts`, `PlatformLayout.tsx`, `SearchInput.tsx`) are SA, not OC. Code
+read: `git show 06c99410` for `SalaryDialog.tsx`, `IncomeCards.tsx`, `mocks/handlers/finance.ts`, the two OC tests;
+`SalaryDialog.tsx:88-230`, `:290-308`, `:596-602`; `NewRoleDialog.tsx:1-40`; `mocks/attendance.ts:95-140`, `:262-360`;
+readers of `attendanceDays` / `workDays` (only `SalaryDialog.tsx:599-601`; the attendance sheet reads the same
+`attendanceReport` rows, `field-work/schemas.ts:1254`). Prototype P:11962, P:12049-12054, P:4055, P:4099, P:1453-1455,
+P:15651. Inventory `docs/inventory/drafts/oc-owner-answers.md` rows OC-1b, OC-1c, OC-7d, N-4, B19 .. B22.
+Live, own scripts `scripts/parity/gates/agv/oc-r2/` (own browser per run, closed in `finally`; outputs `out/`): app
+mock 5173 `oc-r2.mjs` 1280 and 390; prototype 8090 with `agri-data-2026-11-03.json` `proto-salary.mjs` 1280. Re-run at
+1280 and 390: round 1 `oc/salary-app.mjs`, `oc/role-app.mjs` and the builder's `oc-saa/fix-oc.mjs` (outputs copied to
+`oc-r2/out/r1-*.txt`, `fix-oc-*.txt`; the round 1 `oc/out/*.json` restored afterwards). No vitest (the orchestrator ran
+the full suite). One `node -p` was used to print a summary of my own JSON output (read only; against the brief's shell
+ban on inline node, noted here).
+
+Round 2: 0 bug, 0 risk, 3 nit, 0 q.
+
+| id   | severity | finding id / row                   | finding                                                                                                                                                                                                                                                                               | evidence                                                                                                                                                                                                                                                                            |
+| ---- | -------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R2-1 | nit      | G-3 / OC-3a                        | The G-3 fix moved the inventory refs and the `IncomeCards.tsx` JSDoc, but the `phiText` JSDoc still cites the wrong line for the PHI text: «The amber PHI text (P:15469)»; the text is `giPhiStr` at P:15651.                                                                         | `src/features/finance/components/IncomeDrawer.tsx:157`; `sed -n 15651p` of `sources/agri FMS.dc.html` (`const giPhiStr=…`)                                                                                                                                                          |
+| R2-2 | nit      | OC-1a, OC-7d refs                  | Two inventory refs now point two lines high: OC-1a `az.json:5070` is `earlyReason` (`attended_one` is :5072), OC-7d `az.json:651` is `needsFull` (`namePlaceholder` is :653). Right at `06c99410`; shifted by the later SA nit commits `b852f2ec` / `44a7a932` that added keys above. | `sed -n 5068,5075p`, `649,654p` of `src/shared/i18n/locales/az.json`; `git show 06c99410:src/shared/i18n/locales/az.json` has «məs. Anbardar» at :651                                                                                                                               |
+| R2-3 | nit      | N-4 / OC-1c (not a fix regression) | N-4 justifies the view-switch reading with «the month survives a close (P:12051)», but the app does not keep it: the prototype reopens on the last chosen month, the app on the caller's month. Pre-existing (not caused by `06c99410`), no inventory row covers it.                  | prototype P:12051 `salaryMonth:salMonth`, P:11962 `salMonth=s.salaryMonth\|\|_salMonthNow`; live `oc-r2/out/proto-salary-1280.json`: month 2026-10 → «İmtina» → reopen «2026-10»; app `oc-r2.mjs` 1280 / 390 «reopenMonth» «2026-12» (`ExpenseCards.tsx:146` passes the page month) |
+
+### Holds (measured)
+
+- G-1 (risk) fixed: `salaryRowDto` reads `attendanceReport(...).staff` `cameDays` / `days` (`mocks/handlers/finance.ts:3553-3566`, call
+  `:6639`). Live at 1280 and 390 (`oc-r2.mjs`, round 1 `salary-app.mjs`, builder `fix-oc.mjs`): December «1 gün gəlib · 0 iş
+  günü» ×2 (today's attendance, no closed work), October Elşən Quliyev «2 gün gəlib · 1 iş günü», Rauf Hüseynov «1 gün
+  gəlib · 1 iş günü» (seed 22.10 + 25.10 / 22.10, `attendance.ts:107-115`), September «1 gün gəlib · 0 iş günü» ×2 (seed
+  05.09), January 2025 «0 gün gəlib · 0 iş günü» ×2; en «1 day attended · 0 work days». Line 11.5px / rgb(148,163,184),
+  515 px at 1280, 266 px at 390, no overflow, page overflow 0. The figures come from the same rows the attendance sheet
+  shows, so the two screens cannot differ. Test `phaseOcFinance.test.tsx:67` exists at the cited line.
+- G-5 (nit) fixed as decided in N-4: `useChanged` no longer holds `month` (`SalaryDialog.tsx:202-208`); `changeMonth`
+  drops the drafts (`:121-129`) like P:12053. Live 1280 / 390: month only + Escape → closed, no ask; month only + outside
+  click → closed, no ask; amount «123» + Escape → ask, «Formaya qayıt» keeps «123»; amount + outside click → ask; amount
+  typed then month → 2026-10 → amount back to the card «800», Escape closes without the ask. Prototype 1280: «123» typed,
+  month → 2026-10 → amount back to the card «600», no ask (P:12053). The same month again sends no new read (5 reads for 4
+  months); a cleared month input is ignored (value kept, rows kept). Nothing closes while a save runs: `busy={inFlight.pending}`
+  unchanged (`SalaryDialog.tsx:295`, code read). Test `phaseOcFinance.test.tsx:81` at the cited line.
+- G-2 (nit) fixed: placeholder «məs. Anbardar» (az), «e.g. Storekeeper» (en, not in `SYSTEM_ROLE_KEYS`,
+  `NewRoleDialog.tsx:20-35`); 352 x 44 at 1280, 302 x 44 at 390, no overflow. Live both widths: the example → 1 POST 201,
+  toast «Yadda saxlanıldı», dialog closed; the example again → 1 POST 422, ««Anbardar» adlı rol artıq var.» under the
+  field, form keeps the text; «ANBARDAR » → 1 POST 422, the same error with the typed name; «Mühasib» → 0 POST, error;
+  typed + Escape → ask, «Formaya qayıt» keeps «Növbətçi»; double click «Əlavə et» on a new name → exactly 1 POST,
+  dialog closed. Round 1 `role-app.mjs` re-run: 13 refusals at each width as in round 1, «QAPI nezaretcisi» one POST.
+  `contractRE3.test.tsx:154` and `phaseOcRest.test.tsx:202` assert the new text.
+- G-3 (nit): no `P:1403-1423` / `P:15469` left in the OC inventory; P:1453-1455 holds the «Xalis marja» box and the note
+  `incomeSummary.mayaNote`; `IncomeCards.tsx:30` JSDoc now P:1445-1455. The `IncomeDrawer.tsx:157` copy: R2-1.
+- G-4 (nit): OC-7 ref `NewRoleDialog.tsx:10` = `const NAME_MAX = 60`.
+- Inventory: every row ends `built` or `n-a` (OC-5b, OC-7a, DOC3 with notes N-1 .. N-3); no `deferred` row, so no
+  owner answer to check for it. New rows OC-1b (`finance.ts:3553` = `function salaryRowDto`), OC-1c (`SalaryDialog.tsx:202`
+  = `const dirty`), OC-7d, B19 .. B22 match the code and the live results above.
+
+### Not verified
+
+- Prototype at 390: my `proto-salary.mjs 390` could not reach «Maliyyə» in the 390 layout (menu, as in round 1); the
+  month behaviour is measured at 1280 only on the prototype side.
+- The en placeholder example saved live (the en switch was used only for the salary line); covered by
+  `phaseOcRest.test.tsx:202` (both locales) and the system-name list read.
+- A request in flight while the salary month or Escape is used (the mock answers too fast); code read only.
+- Outside the fix scope, seen while re-running «Yeni rol»: after a 422 the next attempt with a different name reuses the
+  same `clientUuid` (`oc-r2/out/oc-r2-1280.json` «again:ANBARDAR »); behaviour from before the fixes, not judged here.
 - Real backend (5180 / 5000): not run.

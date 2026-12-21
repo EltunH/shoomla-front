@@ -8,6 +8,8 @@ test-results
 playwright-report
 .vite
 .claude/settings.local.json
+# Local Claude Code permissions of this machine (bypass mode): never shared through the repo.
+.claude/settings.json
 .playwright-mcp
 # Live-run / gate outputs: local evidence only, never committed (owner 2026-12-07).
 # Archive up to 2026-12-07: branch archive/parity-2026-12-07.
