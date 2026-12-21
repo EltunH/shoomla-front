@@ -2254,3 +2254,10 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Rule applied: page subtitles and usage instructions removed; rules and formulas into the click «i» (`InfoTip`, `PageHeader info`); numbers, warnings asking for action, empty states, form hints, permission notices stay.
 - Fixes on the way: InfoTip 8 px from the screen edge (`1561ccae`); e2e modules smoke spec timeout 60 s (`d7354f12`); two registry tests skip the nav group heads.
 - Left: dialogs / drawers beyond their description lines; platform KPI sub lines; two land issues seen (390 lone KPI card, empty orchard ownership 0 % / 100 %), findings Phase LT.
+
+## [2026-12-21] build | Phase LT5 less text in dialogs and drawers
+- Owner: «davam, təsdiq gözləmə». One worker-medium builder per group (brief `scripts/parity/lt/DIALOG-BRIEF.md`): finance `a02eaacc`, ops (land, plantings, field work, agronomy, irrigation) `99ebf89b`, stock (machinery, materials) `3df57eeb`, system (registry, settings, platform, alerts, audit + platform KPI sub lines) `5d0522e8`.
+- Bug found: InfoTip panel z-40 sat under Modal (z-60) / Drawer (z-50); now z-70. Live checks now test `elementFromPoint`, 12 / 12 finance + ops «i» on top.
+- Land fix `ac4652bd`: no area = tenure split «—» (mock, BR-186); 5th KPI card col-span-2 at phone width.
+- Pushed `e4ec65f7`, pre-push vitest 5647 / 5647, e2e 48 / 48. Open: Q751.
+

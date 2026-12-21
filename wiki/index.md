@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-21, later): LT5 dialogs / drawers DONE, pushed `e4ec65f7`** (vitest 5647 / 5647, e2e 48 / 48).
+Inside every dialog: restating intros and audit sentences removed, rules into «i», warnings / field hints kept (tables
+`docs/inventory/drafts/lt5-*-dialogs.md`). InfoTip panel z-70 (it opened under Modal / Drawer). Platform KPI sub lines
+done. Land: no area = tenure split «—» (BR-186), 5th KPI card spans the phone row. Open: Q751 only.
+
 **Latest (2026-12-21): Phase LT less text DONE across the whole app** (every module, one builder each; no gate by owner
 decision). Rules: page subtitles and usage hints removed, rules / formulas into the click «i» (`src/shared/ui/InfoTip.tsx`,
 `PageHeader info`), facts and action warnings stay. Tables per module in `docs/inventory/drafts/lt-*.md`. Open: dialogs /
