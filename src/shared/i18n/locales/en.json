@@ -2258,7 +2258,6 @@
       "newTitle": "New planting",
       "editTitle": "Edit planting",
       "newSubtitle": "Trees show in stock as “in the field”; a new planting also takes saplings out of stock",
-      "editSubtitle": "The change is written to the audit log",
       "modeRetro": "Record an existing planting",
       "modeRetroText": "The orchard is already planted — it is moved into the system; trees show as “in the field”.",
       "modeNew": "New planting",

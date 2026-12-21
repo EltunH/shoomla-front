@@ -220,7 +220,6 @@ test('edit: place read-only, no mode cards, and a cancelled edit never fills the
   await user.click(within(panel).getAllByRole('button', { name: /Golden/ })[0]!);
   await user.click(within(panel).getByRole('button', { name: t('plantings.card.edit') }));
   const drawer = await screen.findByRole('dialog', { name: d('editTitle') });
-  expect(within(drawer).getByText(d('editSubtitle'))).toBeInTheDocument();
   expect(field(drawer, d('farm'))).toBeDisabled();
   expect(field(drawer, d('parcel'))).toBeDisabled();
   expect(within(drawer).queryByText(d('modeRetro'))).toBeNull();

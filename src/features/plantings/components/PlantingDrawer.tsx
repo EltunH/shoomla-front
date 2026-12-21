@@ -757,7 +757,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
       busy={inFlight.pending}
       width="ml"
       title={t(isEdit ? 'plantings.drawer.editTitle' : 'plantings.drawer.newTitle')}
-      description={t(isEdit ? 'plantings.drawer.editSubtitle' : 'plantings.drawer.newSubtitle')}
+      description={isEdit ? undefined : t('plantings.drawer.newSubtitle')}
       footer={
         <>
           <DialogClose asChild>

@@ -176,11 +176,18 @@ test('I-6: an observation note placeholder names the level-3 term (Şamaxı «Bl
 
 test('free text: a spraying names the term in I-7 materials note and I-17 dose note', async () => {
   await withFreeTerms(async () => {
-    const { dialog } = await openComplete('f1', 'Sİ-014');
+    const { user, dialog } = await openComplete('f1', 'Sİ-014');
     expect(await textOf(dialog, /^Sərf seçilmiş partiyadan/)).toBe(
       'Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu sahə lotu üzrə mayaya düşür.',
     );
-    expect(await textOf(dialog, /^Norma kataloqdakı/)).toBe(
+    // LT5O-3: the dose note sits in the «i» beside the dose title.
+    const doseTitle = await within(dialog).findByText(t('fieldWork.dose.title'));
+    await user.click(
+      within(doseTitle.parentElement!).getByRole('button', { name: t('common.explain') }),
+    );
+    await waitFor(() => expect(screen.getAllByRole('dialog').length).toBeGreaterThan(1));
+    const tip = screen.getAllByRole('dialog').at(-1)!;
+    expect(await textOf(tip, /^Norma kataloqdakı/)).toBe(
       'Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar sahə lotu sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür.',
     );
   });

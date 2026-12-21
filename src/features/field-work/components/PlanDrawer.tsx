@@ -39,6 +39,7 @@ import {
   Drawer,
   Field,
   FormSearchSelect,
+  InfoTip,
   Input,
   openListProps,
   Select,
@@ -943,8 +944,9 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
               </span>
             </h3>
             <div className="mb-[10px] flex flex-wrap items-center gap-2">
-              <span className="text-label font-semibold text-ink-2">
+              <span className="flex items-center gap-1 text-label font-semibold text-ink-2">
                 {t('fieldWork.plan.payMode')}
+                {isPiece && <InfoTip>{t('fieldWork.plan.pieceNote')}</InfoTip>}
               </span>
               <div className="flex overflow-hidden rounded-[8px] border border-border">
                 {(['DAILY', 'PIECE'] as const).map((mode) => (
@@ -1036,8 +1038,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
                   <p className="text-[11.5px] font-semibold text-danger-strong">
                     {t('fieldWork.plan.pieceBad')}
                   </p>
-                )}
-                <p className="text-[11px] text-muted">{t('fieldWork.plan.pieceNote')}</p>
+                )}{' '}
               </div>
             )}
             <div className="flex flex-col gap-2">

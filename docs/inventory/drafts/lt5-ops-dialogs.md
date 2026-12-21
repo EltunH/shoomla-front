@@ -1,0 +1,21 @@
+# LT5 - ops dialogs, drawers and wizard steps (less text)
+
+Status: built. Owner 2026-12-20 (Phase LT, `scripts/parity/lt/DIALOG-BRIEF.md`): style frozen; audit notes and usage
+lines go, rules move into the click «i» (`InfoTip`), warnings / consequences / figures stay. No gate.
+Group: land, plantings, field-work, agronomy, irrigation. Tests `src/test/lt5OpsDialogs.test.tsx` (seen red 3/3
+before the code); live `scripts/parity/lt/ops-dialogs-check.mjs`. Texts are from `src/shared/i18n/locales/az.json`;
+lines are before the change (`src/features/<module>/components/`).
+
+| Row    | Key                                                                                                                                  | az text (start)                                     | file:line                                 | Fate                     | Reason                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------ |
+| LT5O-1 | plantings.drawer.editSubtitle                                                                                                        | Dəyişiklik Audit jurnalına düşür                    | plantings/PlantingDrawer:760              | removed (key gone)       | audit note under the title; `newSubtitle` (stock consequence) stays      |
+| LT5O-2 | fieldWork.plan.pieceNote                                                                                                             | Qiymət iş növü üçün yadda qalır. Haqq Tamamlamada … | field-work/PlanDrawer:1040                | «i» by «Ödəniş:» (piece) | formula of the piece wage; shown only in piece mode, as before           |
+| LT5O-3 | fieldWork.dose.note                                                                                                                  | Norma kataloqdakı etiket dəyəridir …                | field-work/CompleteDialog:1546            | «i» by «DOZA YOXLAMASI»  | how the dose check is made; the per-row results and the reason box stay  |
+| kept   | fieldWork.complete.materialsNote, wageNote, factNote, capexText, harvestNote, observationNote                                        | FIFO / wage / fact rules                            | CompleteDialog:1444, 1867, 2015, 1858 ... | kept                     | owner: FIFO / wage note stays visible; capex text is the checkbox's name |
+| kept   | fieldWork.phi.\*, reEntry.\*, plan.dayOver.\*, plan.multiVarietyNote, plan.pieceTreeNote                                             | warnings and what the entry splits                  | CompleteDialog, PlanDrawer                | kept                     | warnings that ask for a reason or prevent a wrong entry                  |
+| kept   | land.impact.intro / blockedIntro, land.delete.note, plantings.\*Dialog.note / text, irrigation.\*.note / Text, fieldWork.cancel.note | consequences of the action                          | ImpactDialog:90, various                  | kept                     | ConfirmDialog consequences («heç nə dəyişməyəcək», «geri alınmır»)       |
+| kept   | land.wizard.positionNote, defaultsNote, ownerHint, densityNote; plantings.drawer.scopeHint; irrigation.lakes.form.volumeWarn         | field rules                                         | StepPlace:180-274, PlantingDrawer:891 ... | kept                     | Field `hint` slot (label is a plain string, as in finance); only place   |
+| kept   | fieldWork.import.info, agronomy.done.text, fieldWork.detail.\*Sub, plantings.sortDialog.note, land.wizard.totalsNote                 | all-or-nothing import, who records, role captions   | JournalImportDialog:51, DoneDialog:72 ... | kept                     | the only place the fact shows                                            |
+
+Live (mock, `sahib@`, 1280 and 390): the three changed dialogs open with 0 px horizontal overflow; the two new «i» open
+inside the viewport (1280: x 358..628, bottom <= 670 of 1000; 390: x 88..382, bottom <= 805 of 844).

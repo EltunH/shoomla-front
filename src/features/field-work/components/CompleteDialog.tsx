@@ -25,7 +25,16 @@ import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, DialogClose, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
+import {
+  Button,
+  DialogClose,
+  Field,
+  FormSearchSelect,
+  InfoTip,
+  Input,
+  Modal,
+  toast,
+} from '@/shared/ui';
 import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import {
   useCompletePreviewQuery,
@@ -1449,7 +1458,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         {showDose && (
           <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-3">
             <div className="mb-[9px] flex items-center justify-between">
-              <span className={cn(sectionLabel, 'text-subtle')}>{t('fieldWork.dose.title')}</span>
+              <span className={cn(sectionLabel, 'flex items-center gap-1 text-subtle')}>
+                {t('fieldWork.dose.title')}
+                <InfoTip>{t('fieldWork.dose.note', term)}</InfoTip>
+              </span>
               {dosePct !== undefined && (
                 <span className="text-[11px] font-semibold text-subtle tnum">
                   {t('fieldWork.dose.threshold', { pct: dosePct })}
@@ -1542,9 +1554,6 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                 )}
               </div>
             )}
-            <p className="mt-1.5 text-caption leading-[1.4] text-subtle">
-              {t('fieldWork.dose.note', term)}
-            </p>
           </div>
         )}
 
