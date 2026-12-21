@@ -95,7 +95,10 @@ test('B-4: an orchard whose kvartals are all archived has no section and is not 
 
 test('B-5: no kvartal in any orchard: zeros, the header row, no empty-orchard card', async () => {
   openAll('bos@shoomla.az');
-  expect(await screen.findByText('Mülkiyyət 0% · İcarə 100%')).toBeInTheDocument();
+  // No area: the split reads «—» (BR-186).
+  expect(
+    await within((await screen.findByText(t('land.kpi.tenure'))).parentElement!).findByText('—'),
+  ).toBeInTheDocument();
   expect(await kpiValue('Bağ')).toBe('0');
   const table = await findTable();
   expect(within(table).getAllByRole('row')).toHaveLength(1);

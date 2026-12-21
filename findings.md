@@ -248,4 +248,5 @@ total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total ha
   `Status: closed`: their rows are owner decisions without a prototype P:line, which `scripts/check-inventory.mjs` needs.
 - Seen during LT land (2026-12-20, not caused by LT, not fixed yet): at 390 the 5th land KPI card «Mülkiyyət / İcarə»
   sits alone in its row; on the empty «Test Bağı» (`yeni@`) that card shows «Mülkiyyət 0% · İcarə 100%» with no
-  parcels (expected «—»). Told the owner.
+  parcels (expected «—»). Told the owner. Fixed 2026-12-21: the card spans both phone columns, no area = no split
+  (mock + BR-186), tests landEmptyCard / landListTotals / landAllOrchards.

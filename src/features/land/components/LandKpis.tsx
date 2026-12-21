@@ -65,7 +65,8 @@ export function LandKpis({ farmId }: { farmId: string | null }) {
         label={t('land.kpi.trees')}
         value={orDash(liveTreeCount, treesBreakable)}
       />
-      <div className={kpiCardClasses}>
+      {/* The 5th card would sit alone in the phone's 2-column row: it spans both (LT). */}
+      <div className={`${kpiCardClasses} col-span-2 md:col-span-1`}>
         <p className="mb-2 text-badge font-medium text-muted">{t('land.kpi.tenure')}</p>
         {/* The caption below carries the same figures as text. */}
         {hasSplit && (

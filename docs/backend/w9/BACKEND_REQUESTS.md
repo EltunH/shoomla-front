@@ -2142,6 +2142,16 @@ G-9; added 2026-12-11). Priority P1, ships with or after BR-10a / BR-10c / BR-11
 - Owner decision: Q743 a, Q744 a (`MORNING_QUESTIONS.md`, 2026-12-10); Q742 b re-confirms BR-159 (backend OD-x-3).
 - Source: `docs/backend/DOC2-2026-12.md` BR-185; frontend Phase UPR (`task_plan.md`).
 
+### BR-186 Tenure split: none when there is no area
+
+The land rollup (`ownedPercent` / `leasedPercent`, BR-39, AN-158) leaves both fields out when the active area of the
+scope is 0 (an orchard with no parcel, «Bütün bağlar» over empty orchards). The prototype printed 0 % / 100 %
+(P:10855), which claims a lease that does not exist; the KPI card then reads «—» without its bar. Priority P2, ships
+with BR-39.
+
+- Owner decision: frontend logic first (2026-11-30); seen in Phase LT (`findings.md`, 2026-12-20), fixed 2026-12-21.
+- Source: `src/mocks/handlers/land.ts` `rollupOf`; `src/features/land/components/LandKpis.tsx`.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -2338,3 +2348,4 @@ them without the backend.
 | BR-179 | Income head cost of sold = Σ sort costOfSold    | Q616 b (2026-12-07)                |
 | BR-180 | Custom role name: not a system role's name      | Q589 a (2026-12-07)                |
 | BR-185 | Per-user permission override (per farm)         | Q743 a, Q744 a (2026-12-10)        |
+| BR-186 | Tenure split: none when there is no area        | frontend logic first (2026-11-30)  |

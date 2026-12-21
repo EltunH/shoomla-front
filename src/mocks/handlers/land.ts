@@ -449,8 +449,9 @@ function rollupOf(farmIds: string[]) {
   const ownedM2 = active
     .filter((parcel) => tenureCard(parcel.id).tenure === 'OWNED')
     .reduce((sum, parcel) => sum + parcel.areaM2, 0);
-  // Prototype split (P:10855-10856): owned area over all area, whole percent, 0 when there is no area.
-  const ownedPercent = areaM2 === 0 ? 0 : Math.round((ownedM2 / areaM2) * 100);
+  // Prototype split (P:10855-10856): owned area over all area, whole percent. No area = no split (BR-186; the
+  // prototype's 0 % / 100 % claimed a lease that does not exist), the card reads «—».
+  const ownedPercent = areaM2 === 0 ? undefined : Math.round((ownedM2 / areaM2) * 100);
   return {
     parcelCount: active.length,
     areaM2,
@@ -459,7 +460,7 @@ function rollupOf(farmIds: string[]) {
     // Orchards with at least one active parcel (`bagIdsL`, P:10596).
     orchardCount: new Set(active.map((parcel) => parcel.farmId)).size,
     ownedPercent,
-    leasedPercent: 100 - ownedPercent,
+    leasedPercent: ownedPercent === undefined ? undefined : 100 - ownedPercent,
   };
 }
 

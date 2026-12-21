@@ -75,7 +75,13 @@ test('B-7, B-8, B-9: desktop shows the ledger header only after the KPI row; pho
   signInAs('yeni@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const card = await emptyCard();
-  const split = await screen.findByText('Mülkiyyət 0% · İcarə 100%');
+  // No area: the tenure split reads «—», not «Mülkiyyət 0% · İcarə 100%» (LT, BR-186); the lone 5th card spans both
+  // phone columns.
+  const tenureCard = (await screen.findByText(t('land.kpi.tenure'))).parentElement!;
+  const split = await within(tenureCard).findByText('—');
+  expect(screen.queryByText('Mülkiyyət 0% · İcarə 100%')).not.toBeInTheDocument();
+  expect(screen.queryByTestId('tenure-own')).not.toBeInTheDocument();
+  expect(tenureCard.className).toContain('col-span-2');
   const table = await screen.findByRole('table');
   expect(
     within(table)

@@ -41,22 +41,25 @@ test('B-2, B-11: Şamaxı Bağı splits 22 / 78 and its group totals use the wor
   expect(within(table).getByText('2 parsel · 2,1 ha · 1 350 ağac')).toBeInTheDocument();
 });
 
-test('B-3: an orchard with no parcel shows a zero KPI row and 0 / 100, not an error', async () => {
+test('B-3: an orchard with no parcel shows a zero KPI row and a «—» split (no area, BR-186), not an error', async () => {
   signInAs('yeni@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
-  expect(await screen.findByText('Mülkiyyət 0% · İcarə 100%')).toBeInTheDocument();
+  expect(
+    await within((await screen.findByText(t('land.kpi.tenure'))).parentElement!).findByText('—'),
+  ).toBeInTheDocument();
   expect(await kpiValue('Bağ')).toBe('0');
   expect(await kpiValue('Kvartal')).toBe('0');
   expect(screen.getByText('0,0 ha')).toBeInTheDocument();
-  expect(screen.getByTestId('tenure-own')).toHaveStyle({ width: '0%' });
-  expect(screen.getByTestId('tenure-lease')).toHaveStyle({ width: '100%' });
+  expect(screen.queryByTestId('tenure-own')).not.toBeInTheDocument();
   expect(screen.queryByText(t('common.errors.notFound'))).not.toBeInTheDocument();
 });
 
 test('B-3 (gate G-1): on an orchard with no parcel the empty card comes before the KPI row (P:496, P:759)', async () => {
   signInAs('yeni@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
-  const split = await screen.findByText('Mülkiyyət 0% · İcarə 100%');
+  const split = await within(
+    (await screen.findByText(t('land.kpi.tenure'))).parentElement!,
+  ).findByText('—');
   const empty = await screen.findByText(t('land.empty.title', { term: 'kvartal' }));
   expect(empty.compareDocumentPosition(split) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
