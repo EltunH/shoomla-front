@@ -78,7 +78,7 @@ describe('RS3a nav and access (I-1 .. I-3, Q322 a)', () => {
     const nav = screen.getByRole('navigation');
     expect(
       [...nav.querySelectorAll('p:not([data-nav-group])')].map((item) => item.textContent),
-    ).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Sistem']);
+    ).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Giriş və tənzimləmə']);
     expect(
       within(nav).getByRole('link', { name: 'Sistem girişi & Rollar' }).getAttribute('href'),
     ).toBe(usersPath);

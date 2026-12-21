@@ -82,7 +82,7 @@ describe('RS1a list', () => {
       (item) => item.textContent,
     );
     // «Sistem» after «Kataloq» for the Sahib since RS3a (P:8613, owner Q322 a).
-    expect(heads).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Sistem']);
+    expect(heads).toEqual(['Tərəflər', 'İşçilər', 'Kataloq', 'Giriş və tənzimləmə']);
     expect(within(nav).getByRole('link', { name: 'İşçilər' }).getAttribute('href')).toBe(staffPath);
   });
 

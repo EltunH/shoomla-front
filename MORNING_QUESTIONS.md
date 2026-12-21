@@ -5067,6 +5067,6 @@ Mənbə: Phase LT1 (`docs/inventory/drafts/lt1-nav-groups.md`); owner 2026-12-20
 - c) Reyestr alt menyusundakı başlıq dəyişir (məsələn «Giriş və tənzimləmə»).
 - Tövsiyəm: c. Səbəb: əsas qrup adını sən seçmisən; təkrar alt başlıqdadır və onun içində yalnız giriş/rollar və tənzimləmələr var [Subyektiv].
 - Default: a
-- Built: a
+- Built: c
 
-Cavab:
+Cavab: c (owner 2026-12-21). Built: the Reyestr sub-nav head reads «Giriş və tənzimləmə» (en «Access and settings»).
