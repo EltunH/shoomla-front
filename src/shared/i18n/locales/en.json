@@ -4069,7 +4069,7 @@
     },
     "count": {
       "title": "Kassa count — {{farm}}",
-      "date": "Date: {{date}} · count the cash in the kassa and enter it",
+      "date": "Date: {{date}}",
       "system": "System balance",
       "counted": "Counted amount (₼)",
       "countedPlaceholder": "e.g. 5 230.50",
@@ -4635,7 +4635,6 @@
     },
     "cashOp": {
       "title": "Cash operation",
-      "subtitle": "Transfers, other cash in / out and owner withdrawals change the cash balance",
       "save": "Record operation",
       "saved": "{{docNo}} — operation recorded",
       "kind": "Operation type",
@@ -5556,7 +5555,6 @@
       "openCard": "OPEN",
       "closed": "FINAL",
       "cardTitle": "{{docNo}} · {{product}}",
-      "cardSub": "storage lot — the card is LIVE",
       "metaDate": "Date",
       "metaSource": "Source",
       "sourceOwn": "Own harvest",
@@ -5680,7 +5678,6 @@
     "nisye": {
       "title": "{{docNo}} · open credit sale",
       "sale": "Credit sale",
-      "sub": "Credit sale — tracked record by record, «Collect payment» closes exactly this record",
       "amount": "{{amount}} left",
       "lines": {
         "customer": "Customer",

@@ -361,7 +361,6 @@ export function CashOperationDrawer({
       busy={inFlight.pending}
       width="kassa"
       title={t('finance.cashOp.title')}
-      description={t('finance.cashOp.subtitle')}
       footer={
         <>
           <DialogClose asChild>

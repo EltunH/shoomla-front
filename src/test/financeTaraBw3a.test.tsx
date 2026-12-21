@@ -103,10 +103,13 @@ test('T-3: «Qayıtmır» on a type without a price keeps the no-price line', as
 });
 
 test('T-4: the help under the block says no expense record is written (no «avto Məsrəf»)', async () => {
-  const { drawer, taraOn } = await openDrawer();
+  const { drawer, taraOn, user } = await openDrawer();
   await taraOn();
-  expect(await drawer.findByText(HELP)).toBeVisible();
-  expect(drawer.queryByText(/avto Məsrəf/)).toBeNull();
+  // LT5 (owner 2026-12-20): the help sits in the «i» beside the tara switch.
+  const tara = drawer.getByRole('switch', { name: t('finance.incomeForm.tara') });
+  await user.click(within(tara.parentElement!).getByRole('button', { name: t('common.explain') }));
+  expect(await screen.findByText(HELP)).toBeInTheDocument();
+  expect(screen.queryByText(/avto Məsrəf/)).toBeNull();
 });
 
 test('T-5, T-8: one save on a double click: TA gonder + TA satis, no «Qablaşdırma» expense', async () => {

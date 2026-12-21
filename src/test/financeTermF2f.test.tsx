@@ -51,11 +51,18 @@ test('Quba (base): I-1 .. I-3 read «Kvartal» with no case ending', async () =>
     'Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır',
   );
   await user.click(drawer.getByRole('button', { name: 'Kvartal üzrə bölgü' }));
+  // LT5 (owner 2026-12-20): the scope rule sits in the «i» beside «{scope}».
+  await user.click(
+    within(drawer.getByText(t('finance.expenseForm.scope'))).getByRole('button', {
+      name: t('common.explain'),
+    }),
+  );
   expect(
-    drawer.getByText(
+    await screen.findByText(
       'Kvartal üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır.',
     ),
-  ).toBeVisible();
+  ).toBeInTheDocument();
+  await user.keyboard('{Escape}');
 });
 
 test('Quba screen, «Bağ» = Şamaxı: I-1 .. I-7, I-10, I-15, I-16, I-18 name «parsel», no «kvartal» word', async () => {
@@ -66,11 +73,18 @@ test('Quba screen, «Bağ» = Şamaxı: I-1 .. I-7, I-10, I-15, I-16, I-18 name 
     ),
   );
   await user.click(drawer.getByRole('button', { name: 'Parsel üzrə bölgü' }));
+  // LT5 (owner 2026-12-20): the scope rule sits in the «i» beside «{scope}».
+  await user.click(
+    within(drawer.getByText(t('finance.expenseForm.scope'))).getByRole('button', {
+      name: t('common.explain'),
+    }),
+  );
   expect(
-    drawer.getByText(
+    await screen.findByText(
       'Parsel üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır.',
     ),
-  ).toBeVisible();
+  ).toBeInTheDocument();
+  await user.keyboard('{Escape}');
   const box = drawer.getByRole('combobox', { name: 'Parsel — sətir 1' });
   expect(box).toHaveAttribute('placeholder', 'parsel axtar…');
   await waitFor(async () =>

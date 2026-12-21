@@ -77,7 +77,10 @@ test('B-1, T-2, T-14: the switch turns on one row with the first type, «Qayıd�
       t('finance.incomeForm.taraBalance', { qty: String(farmBalance('tt-f1-box')) }),
     ),
   ).toBeVisible();
-  expect(drawer.getByText(t('finance.incomeForm.taraHelp'))).toBeVisible();
+  // LT5 (owner 2026-12-20): the help sits in the «i» beside the switch.
+  expect(
+    within(taraSwitch().parentElement!).getByRole('button', { name: t('common.explain') }),
+  ).toBeVisible();
 });
 
 test('B-2, B-3, B-4, B-5: the count gates the save; over the balance «Anbarda bu qədər yoxdur.»', async () => {

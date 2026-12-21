@@ -38,6 +38,7 @@ import {
   DialogClose,
   Drawer,
   Field,
+  InfoTip,
   Input,
   SearchSelect,
   Select,
@@ -1343,28 +1344,31 @@ export function IncomeDrawer({
         {isSale && (
           // The tara that went with the load (P:5883-5914): its balances and values are the preview's (AN-90, AN-122).
           <div className="rounded-[10px] border border-border bg-canvas px-[14px] py-3">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isTaraOn}
-              onClick={() => {
-                // On again keeps the lines; with none, one fresh line (`giTaraTgl` P:15700).
-                if (!isTaraOn && taraLines.length === 0) setTaraLines([NEW_TARA_LINE]);
-                setIsTaraOn(!isTaraOn);
-              }}
-              className="flex w-full items-start gap-[10px] text-start text-compact leading-[1.45] font-semibold text-ink-2"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  'mt-px flex h-5 w-9 flex-none items-center rounded-[10px] p-0.5 transition-colors',
-                  isTaraOn ? 'justify-end bg-brand-600' : 'bg-disabled',
-                )}
+            <div className="flex items-start gap-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isTaraOn}
+                onClick={() => {
+                  // On again keeps the lines; with none, one fresh line (`giTaraTgl` P:15700).
+                  if (!isTaraOn && taraLines.length === 0) setTaraLines([NEW_TARA_LINE]);
+                  setIsTaraOn(!isTaraOn);
+                }}
+                className="flex w-full items-start gap-[10px] text-start text-compact leading-[1.45] font-semibold text-ink-2"
               >
-                <span className="size-4 rounded-full bg-white" />
-              </span>
-              {t('finance.incomeForm.tara')}
-            </button>
+                <span
+                  aria-hidden
+                  className={cn(
+                    'mt-px flex h-5 w-9 flex-none items-center rounded-[10px] p-0.5 transition-colors',
+                    isTaraOn ? 'justify-end bg-brand-600' : 'bg-disabled',
+                  )}
+                >
+                  <span className="size-4 rounded-full bg-white" />
+                </span>
+                {t('finance.incomeForm.tara')}
+              </button>
+              {isTaraOn && <InfoTip>{t('finance.incomeForm.taraHelp')}</InfoTip>}
+            </div>
             {isTaraOn && (
               <>
                 {(lastTara ?? typeRead.data) && taraTypes.length === 0 && (
@@ -1483,9 +1487,6 @@ export function IncomeDrawer({
                   <Plus aria-hidden className="size-3" />
                   {t('finance.incomeForm.taraAdd')}
                 </button>
-                <p className="mt-2 text-caption leading-normal text-subtle">
-                  {t('finance.incomeForm.taraHelp')}
-                </p>
               </>
             )}
           </div>

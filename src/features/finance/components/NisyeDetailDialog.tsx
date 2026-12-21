@@ -45,7 +45,6 @@ export function NisyeDetailDialog({
       maxHeight="85vh"
       variant="confirm"
       title={t('finance.nisye.title', { docNo: data?.docNo ?? docNo ?? t('finance.nisye.sale') })}
-      description={t('finance.nisye.sub')}
       icon={
         <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[9px] bg-caution-tint">
           <Clock aria-hidden className="size-4 text-caution" />

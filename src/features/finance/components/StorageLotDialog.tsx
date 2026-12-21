@@ -15,7 +15,16 @@ import {
 import { useState } from 'react';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
-import { Button, ConfirmDialog, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
+import {
+  Button,
+  ConfirmDialog,
+  ErrorState,
+  InfoTip,
+  Input,
+  ListSkeleton,
+  Modal,
+  toast,
+} from '@/shared/ui';
 import { useStorageLotCloseMutation } from '../api/useFinanceMutations';
 import { useStorageLotQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
@@ -74,7 +83,6 @@ export function StorageLotDialog({
         </span>
       }
       title={t('finance.lots.cardTitle', { docNo: row.docNo, product: row.product })}
-      description={t('finance.lots.cardSub')}
       headerAction={
         <span
           className={cn(
@@ -280,7 +288,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
         <div className="mb-2 flex items-center gap-[7px]">
           <Calculator aria-hidden className="size-[13px] flex-none text-info" />
           <span className="min-w-0 flex-1 text-[11px] font-bold tracking-[.03em] text-info-strong">
-            {t('finance.lots.costTitle')}
+            {t('finance.lots.costTitle')} <InfoTip>{t('finance.lots.costHint')}</InfoTip>
           </span>
           {canAddCost && (
             <button
@@ -372,9 +380,6 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
             </div>
           </div>
         </div>
-        <p className="mt-[7px] text-caption leading-normal text-muted">
-          {t('finance.lots.costHint')}
-        </p>
       </div>
     </>
   );

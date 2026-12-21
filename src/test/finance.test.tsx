@@ -800,9 +800,8 @@ test('F1: a sale row in the party detail opens its nisyə detail: lines, beh and
     receipt({ docNo: 'ÖD-002', amount: 30_000, businessDate: '2026-10-05', executedById: null }),
   );
   const { dialog } = await openSaleDetail();
-  expect(
-    dialog.getByText('Nisyə satış — qeyd-qeyd izlənir, «Ödəniş al» məhz bu qeydi bağlayır'),
-  ).toBeVisible();
+  // LT5 (owner 2026-12-20): the sub line repeated the info box; it left.
+  expect(dialog.queryByText(/qeyd-qeyd izlənir/)).toBeNull();
   expect(await dialog.findByText(`${money(100_000)} qalıq`)).toBeVisible();
   expect(nisyeLine(dialog, 'Müştəri')).toBe('Aaf Meyvə MMC');
   expect(nisyeLine(dialog, 'Bağ / kassa')).toBe('Quba Bağı kassası');

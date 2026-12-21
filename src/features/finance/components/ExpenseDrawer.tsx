@@ -37,6 +37,7 @@ import {
   DialogClose,
   Drawer,
   Field,
+  InfoTip,
   Input,
   SearchSelect,
   Select,
@@ -724,7 +725,10 @@ export function ExpenseDrawer({
         {/* A load or lot cost is farm-level: it goes on the card, so it has no kvartal split (P:5858, P:16560). */}
         {!isLinked && (
           <div>
-            <span className={FORM_LABEL}>{t('finance.expenseForm.scope')}</span>
+            <span className={cn(FORM_LABEL, 'flex items-center gap-1')}>
+              {t('finance.expenseForm.scope')}
+              <InfoTip>{t('finance.expenseForm.scopeNote', terms)}</InfoTip>
+            </span>
             <div className="flex gap-2">
               {[false, true].map((split) => (
                 <button
@@ -744,9 +748,6 @@ export function ExpenseDrawer({
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-badge text-subtle">
-              {t('finance.expenseForm.scopeNote', terms)}
-            </p>
           </div>
         )}
 

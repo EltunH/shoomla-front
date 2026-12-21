@@ -4069,7 +4069,7 @@
     },
     "count": {
       "title": "Kassa sayımı — {{farm}}",
-      "date": "Tarix: {{date}} · kassadakı nağd pulu sayıb yazın",
+      "date": "Tarix: {{date}}",
       "system": "Sistem qalığı",
       "counted": "Sayılan məbləğ (₼)",
       "countedPlaceholder": "məs. 5 230,50",
@@ -4635,7 +4635,6 @@
     },
     "cashOp": {
       "title": "Kassa əməliyyatı",
-      "subtitle": "Köçürmə, mədaxil-məxaric və sahibkar çıxışı kassa balansını dəyişir",
       "save": "Əməliyyatı qeyd et",
       "saved": "{{docNo}} — əməliyyat qeyd olundu",
       "kind": "Əməliyyat növü",
@@ -5556,7 +5555,6 @@
       "openCard": "AÇIQ",
       "closed": "YEKUN",
       "cardTitle": "{{docNo}} · {{product}}",
-      "cardSub": "saxlama lotu — kart CANLIDIR",
       "metaDate": "Tarix",
       "metaSource": "Mənbə",
       "sourceOwn": "Öz yığımı",
@@ -5680,7 +5678,6 @@
     "nisye": {
       "title": "{{docNo}} · açıq nisyə",
       "sale": "Nisyə satış",
-      "sub": "Nisyə satış — qeyd-qeyd izlənir, «Ödəniş al» məhz bu qeydi bağlayır",
       "amount": "{{amount}} qalıq",
       "lines": {
         "customer": "Müştəri",

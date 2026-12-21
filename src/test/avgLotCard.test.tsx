@@ -33,13 +33,12 @@ test('AVG-1: Escape still closes the card (owner OQ-18 / OQ-24: a dialog without
   await waitFor(() => expect(screen.queryByRole('dialog', { name: /^LT-001 · / })).toBeNull());
 });
 
-test('AVG gate G-1 / G-2: head top-aligned with an 11 px gap, sub line 11.5px / 400 subtle (P:4340, P:4343)', async () => {
+test('AVG gate G-1: head top-aligned with an 11 px gap (P:4340); the sub line left in LT5 (owner 2026-12-20)', async () => {
   const { card } = await openLotCard();
-  const sub = within(card).getByText(t('finance.lots.cardSub'));
-  expect(sub).toHaveClass('text-[11.5px]', 'font-normal', 'text-subtle', 'mt-0');
-  // Live: prototype title y 95.5 / sub 115.5 at 1280 (title 2 px below the tile top, sub right under it).
-  expect(within(card).getByText(/^LT-001 · /)).toHaveClass('mt-[2px]');
-  const head = sub.parentElement?.parentElement;
+  // Live: prototype title y 95.5 at 1280 (title 2 px below the tile top).
+  const title = within(card).getByText(/^LT-001 · /);
+  expect(title).toHaveClass('mt-[2px]');
+  const head = title.parentElement?.parentElement;
   expect(head).toHaveClass('items-start', 'gap-[11px]');
   expect(head).not.toHaveClass('items-center');
 });

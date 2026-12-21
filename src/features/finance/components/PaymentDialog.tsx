@@ -16,6 +16,7 @@ import {
   Callout,
   DialogClose,
   Field,
+  InfoTip,
   Input,
   Modal,
   SearchSelect,
@@ -294,10 +295,6 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       : payee.partyType === 'CUSTOMER'
         ? t('finance.payment.intro.inCustomer', { amount: open })
         : t('finance.payment.intro.inRefund', { amount: open });
-  const breakNote =
-    selected.length > 0
-      ? t('finance.payment.breakdown.noteSelected', { count: selected.length })
-      : t('finance.payment.breakdown.note');
 
   return (
     <Modal
@@ -356,8 +353,9 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
         )}
         {isOut && rows.length > 0 && (
           <div className="max-h-[180px] overflow-y-auto rounded-[10px] border border-divider px-3 py-[10px]">
-            <p className="mb-1 text-[11px] font-bold tracking-[.03em] text-muted uppercase">
+            <p className="mb-1 flex items-center gap-1 text-[11px] font-bold tracking-[.03em] text-muted uppercase">
               {t('finance.payment.breakdown.title')}
+              <InfoTip>{t('finance.payment.breakdown.note')}</InfoTip>
             </p>
             <ul>
               {rows.map((item) => {
@@ -401,7 +399,11 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
                 );
               })}
             </ul>
-            <p className="mt-[7px] text-[11px] leading-normal text-subtle">{breakNote}</p>
+            {selected.length > 0 && (
+              <p className="mt-[7px] text-[11px] leading-normal text-subtle">
+                {t('finance.payment.breakdown.noteSelected', { count: selected.length })}
+              </p>
+            )}
           </div>
         )}
         {figures && figures.overpay > 0 && (
