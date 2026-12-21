@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-21 (later): owner «davam, təsdiq gözləmə».** Land KPI fix committed (not pushed): no area = tenure split
+«—» (mock + BR-186), 5th card spans the phone row (`fix(land)`, live check `scripts/parity/lt/land-kpi-check.mjs`).
+LT5 dialogs / drawers pass started, one worker-medium agent per module group in turn (brief
+`scripts/parity/lt/DIALOG-BRIEF.md`): DONE, finance `a02eaacc`, ops `99ebf89b`, stock `3df57eeb` (also fixed InfoTip
+z-40 -> z-70: the «i» inside a Modal / Drawer opened under it), system `5d0522e8` (with the platform KPI sub lines);
+every dialog «i» checked on top with elementFromPoint (12 / 12 finance + ops). Lesson: a popover check needs
+elementFromPoint, a bounding box inside the viewport proves nothing.
+Q751 still the owner's. The owner's 5173 server was down; the orchestrator runs `npx vite --port 5173 --strictPort`.
+
 **2026-12-21: Phase LT less text DONE across the whole app.** Every module has its fate table in
 `docs/inventory/drafts/lt-*.md` and its commit (finance `ebcebc9a` .. `385780f7`, land `1a3a78a6`, plantings `715020e1`,
 field work `cd8caf08`, agronomy `76f0f0c8`, irrigation `baa2f1d3`, machinery `154980a2`, materials `ec253fca`, registry

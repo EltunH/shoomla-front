@@ -42,6 +42,12 @@ async function tip(p, w, name, label) {
   await button.click();
   await p.waitForTimeout(700);
   console.log(w, name, 'tip', JSON.stringify((await facts(p)).boxes.at(-1)));
+  const onTop = await p.evaluate(() => {
+    const tipEl = [...document.querySelectorAll('[role="dialog"]')].at(-1);
+    const r = tipEl.getBoundingClientRect();
+    return tipEl.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  });
+  console.log(w, name, 'onTop', onTop);
   await p.screenshot({ path: `${OUT}ops-dialogs-${name}-${w}.png` });
   await p.keyboard.press('Escape');
 }
