@@ -43,11 +43,14 @@ function StatCard({
   label,
   value,
   sub,
+  info,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
-  sub: string;
+  sub?: string;
+  /** A scope that is not a figure (LT5): in the «i» beside the label instead of the sub line. */
+  info?: string;
 }) {
   return (
     <div className="rounded-[13px] border border-border bg-surface px-[15px] py-[13px]">
@@ -56,9 +59,10 @@ function StatCard({
           {icon}
         </span>
         <span className="text-badge font-medium text-muted">{label}</span>
+        {info && <InfoTip>{info}</InfoTip>}
       </div>
       <p className="mt-2 text-[20px] leading-6 font-bold text-ink tnum">{value}</p>
-      <p className="mt-1 text-xs text-muted tnum">{sub}</p>
+      {sub && <p className="mt-1 text-xs text-muted tnum">{sub}</p>}
     </div>
   );
 }
@@ -147,7 +151,7 @@ export function PlatformOverviewView() {
           icon={<Banknote aria-hidden className="size-4" />}
           label={t('platform.licences.kpi.received')}
           value={formatManat(stats.receivedThisMonthAmount)}
-          sub={t('platform.licences.kpi.receivedSub')}
+          info={t('platform.licences.kpi.receivedSub')}
         />
         <StatCard
           icon={<CreditCard aria-hidden className="size-4" />}

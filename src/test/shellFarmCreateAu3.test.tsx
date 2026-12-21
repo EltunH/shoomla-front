@@ -79,7 +79,8 @@ test('N-4 .. N-7 (B-4 .. B-6): the form, its placeholders and note; «Bağı yar
   const { user, dialog, name, region, save } = await openForm();
   expect(name).toHaveAttribute('placeholder', 'məs. Xaçmaz Bağı');
   expect(region).toHaveAttribute('placeholder', 'məs. Xaçmaz rayonu');
-  expect(within(dialog).getByText(t('shell.farmCreate.note'))).toBeInTheDocument();
+  // LT5Y-2: the next-step note is gone (src/test/lt5SystemDialogs.test.tsx).
+  expect(within(dialog).queryByText(/ilk kvartalı torpaq səhifəsindəki/)).toBeNull();
   expect(save).toBeDisabled();
   for (const [value, enabled] of [
     ['A', false],

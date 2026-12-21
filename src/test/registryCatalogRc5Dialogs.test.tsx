@@ -190,7 +190,7 @@ describe('step 6: create', () => {
       within(dialog).getByText('Norma — adambaşı/gün (bu bağ üçün)').parentElement!.textContent,
       // OA8 (owner Q494 re-decided): a live field, no coming-soon note (BR-29).
     ).toBe('Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)');
-    expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Qeyd birbaşa Reyestrə/)).toBeNull();
     for (const typed of ['', 'K', ' K ']) {
       await user.clear(name);
       if (typed) await user.type(name, typed);

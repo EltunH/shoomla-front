@@ -125,7 +125,7 @@ describe('step 4: add', () => {
     expect(name).toHaveAttribute('placeholder', 'məs. Dolu');
     expect(name).toHaveAttribute('maxLength', '120');
     expect(within(dialog).getAllByRole('textbox')).toHaveLength(1);
-    expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Qeyd birbaşa Reyestrə/)).toBeNull();
     // Fewer than five children: the 420 card at every width (P:4229).
     expect(dialog.className).toContain('max-w-[420px]');
     expect(dialog.className).not.toContain('880px');

@@ -11,6 +11,7 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  InfoTip,
   ListSkeleton,
   PageHeader,
   Table,
@@ -57,10 +58,12 @@ export function PlatformLicencesView() {
   const stats = statsQuery.data;
   // Every figure from the statistics read (BR-183): the app never counts licences itself.
   // Five cards, Q749 a: the prototype's positions (P:995-998) with the overdue count split out (BR-183).
+  // [key, value, sub line, «i»] (LT5): the scopes that are not figures sit in the «i» beside the label.
   const kpis = [
     [
       'received',
       formatManat(stats.receivedThisMonthAmount),
+      null,
       t('platform.licences.kpi.receivedSub'),
     ],
     [
@@ -70,10 +73,11 @@ export function PlatformLicencesView() {
       t('platform.licences.kpi.farmUseSub', {
         pct: formatNumber(Math.round(stats.farmUseBp / 100)),
       }),
+      null,
     ],
-    ['dueSoon', String(stats.dueSoonCount), t('platform.licences.kpi.endSub')],
-    ['overdue', String(stats.overdueCount), t('platform.licences.kpi.endSub')],
-    ['atLimit', String(stats.atLimitCount), t('platform.licences.kpi.atLimitSub')],
+    ['dueSoon', String(stats.dueSoonCount), null, t('platform.licences.kpi.endSub')],
+    ['overdue', String(stats.overdueCount), null, t('platform.licences.kpi.endSub')],
+    ['atLimit', String(stats.atLimitCount), null, null],
   ] as const;
 
   return (
@@ -81,11 +85,14 @@ export function PlatformLicencesView() {
       <PageHeader title={t('platform.licences.title')} info={t('platform.licences.subtitle')} />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
-        {kpis.map(([key, value, sub]) => (
+        {kpis.map(([key, value, sub, info]) => (
           <Card key={key} className="p-4">
-            <div className="text-xs text-muted">{t(`platform.licences.kpi.${key}`)}</div>
+            <div className="flex items-center gap-1 text-xs text-muted">
+              <span>{t(`platform.licences.kpi.${key}`)}</span>
+              {info && <InfoTip>{info}</InfoTip>}
+            </div>
             <div className="mt-1 text-xl font-bold text-ink tnum">{value}</div>
-            <div className="mt-0.5 text-xs text-muted">{sub}</div>
+            {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
           </Card>
         ))}
       </div>

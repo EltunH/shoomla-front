@@ -18,14 +18,11 @@ type CatalogFormModalProps = {
   width?: 'compact' | 'wide';
   /** The fields differ from their start values: every close asks first (owner Q717 a, Q722 a). */
   dirty?: boolean;
-  /** false: no create note (the role form: there is no form to preselect a role in, draft RE C-4). */
-  createNote?: boolean;
   children: ReactNode;
 };
 
 /**
- * The add / edit frame of every catalogue tab (prototype `catAdd`, P:4226-4264): fields, the create note or the amber
- * edit note, then «Əlavə et» / «Yadda saxla», «Ləğv et» and on an edit from the pencil «Sil».
+ * The add / edit frame of every catalogue tab (prototype `catAdd`, P:4226-4264): fields, the amber edit note, then «Əlavə et» / «Yadda saxla», «Ləğv et» and on an edit from the pencil «Sil».
  */
 export function CatalogFormModal({
   title,
@@ -36,7 +33,6 @@ export function CatalogFormModal({
   onDelete,
   width = 'wide',
   dirty = false,
-  createNote = true,
   children,
 }: CatalogFormModalProps) {
   const { t } = useTranslation();
@@ -89,7 +85,7 @@ export function CatalogFormModal({
         className="flex flex-col gap-[14px]"
       >
         {children}
-        {isEdit ? (
+        {isEdit && (
           // Amber edit note (P:4255): info icon 13px #b45309, 11.5px #92400e, radius 9, padding 9px 12px, gap 7.
           <div className="flex items-start gap-[7px] rounded-control border border-warning-border bg-warning-tint px-3 py-[9px]">
             <Info aria-hidden className="mt-px size-[13px] shrink-0 text-warning" />
@@ -97,8 +93,6 @@ export function CatalogFormModal({
               {t('registry.form.editNote')}
             </span>
           </div>
-        ) : (
-          createNote && <p className="text-badge text-subtle">{t('registry.form.createNote')}</p>
         )}
       </form>
     </Modal>

@@ -26,8 +26,7 @@ const usersPath = ROUTES.registryTab('users');
 const MATRIX = 'Rol – icazə matrisi';
 const EDIT = 'Rolun icazələrini redaktə et';
 const OPERATOR_MODAL = 'Rol icazələri — Operator';
-const NOTE =
-  'Seçim dərhal yadda saxlanır və auditə düşür. Baxır = yalnız oxu (yazı-blok tətbiqi mərhələlidir), Tam = əlavə/redaktə daxil.';
+const NOTE = 'Seçim dərhal yadda saxlanır. Baxır = yalnız oxu, Tam = əlavə/redaktə daxil.';
 const NAV = [
   'İdarə paneli',
   'Bağlar & Torpaq',

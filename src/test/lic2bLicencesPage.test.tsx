@@ -52,7 +52,8 @@ async function openLicences() {
 }
 
 const row = (orgId: string) => screen.getByRole('link', { name: nameOf(orgId) }).closest('tr')!;
-const kpiCard = (label: string) => screen.getByText(label).parentElement!;
+// LT5: the label sits in a row with its «i»; the card is the row's parent.
+const kpiCard = (label: string) => screen.getByText(label).closest('div')!.parentElement!;
 
 function urls(path: string) {
   const seen: URL[] = [];
@@ -105,10 +106,10 @@ describe('LIC2b «Lisenziya» page', () => {
     await waitFor(() => {
       expect(kpiCard('Bu ay daxil olan')).toHaveTextContent(money(receivedThisMonth()));
     });
-    expect(kpiCard('Bu ay daxil olan')).toHaveTextContent('köçürmələr, ləğv edilənsiz');
+    expect(kpiCard('Bu ay daxil olan')).not.toHaveTextContent('köçürmələr, ləğv edilənsiz');
     expect(kpiCard('Bağ istifadəsi')).toHaveTextContent('6 / 1155% dolu');
-    expect(kpiCard('7 gündə bitən')).toHaveTextContent(/^7 gündə bitən1ödəniş \/ sınaq$/);
-    expect(kpiCard('Gecikən')).toHaveTextContent(/^Gecikən2ödəniş \/ sınaq$/);
+    expect(kpiCard('7 gündə bitən')).toHaveTextContent(/^7 gündə bitən1$/);
+    expect(kpiCard('Gecikən')).toHaveTextContent(/^Gecikən2$/);
     expect(kpiCard('Limiti dolan')).toHaveTextContent(/^Limiti dolan2/);
     expect(grid.className).toContain('grid-cols-[repeat(auto-fit,minmax(160px,1fr))]');
     expect(screen.queryByText('Tarif')).not.toBeInTheDocument();
@@ -201,7 +202,7 @@ describe('LIC2b İcmal and customers list', () => {
     await signIn('/platform');
     const card = (await screen.findByText('Bu ay daxil olan')).closest('div')!.parentElement!;
     await waitFor(() => expect(card).toHaveTextContent(money(receivedThisMonth())));
-    expect(card).toHaveTextContent('köçürmələr, ləğv edilənsiz');
+    expect(card).not.toHaveTextContent('köçürmələr, ləğv edilənsiz');
     const grid = card.parentElement!;
     expect(grid.children).toHaveLength(7);
     expect(grid.children[5]).toBe(card);

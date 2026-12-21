@@ -173,7 +173,6 @@
       "namePlaceholder": "məs. Xaçmaz Bağı",
       "region": "Bölgə",
       "regionPlaceholder": "məs. Xaçmaz rayonu",
-      "note": "Bağ yaradılandan sonra ilk kvartalı torpaq səhifəsindəki bələdçi ilə əlavə edəcəksiniz.",
       "cancel": "İmtina",
       "save": "Bağı yarat",
       "saved": "Yadda saxlanıldı",
@@ -632,7 +631,7 @@
       "differsTitle": "Fərdi icazələr: {{farms}}",
       "title": "Fərdi icazələr — {{name}}",
       "description": "{{role}} · {{farm}}",
-      "note": "Bu icazələr yalnız bu istifadəçiyə və seçilmiş bağa aiddir; rolun özü dəyişmir. «Yadda saxla» ilə yadda saxlanır və auditə düşür.",
+      "note": "Bu icazələr yalnız bu istifadəçiyə və seçilmiş bağa aiddir; rolun özü dəyişmir.",
       "farm": "Bağ",
       "same": "Rolun icazələri ilə eynidir",
       "differsSince": "Roldan fərqli · son dəyişiklik {{date}}",
@@ -656,7 +655,7 @@
         "FULL": "tam"
       },
       "dialogTitle": "Rol icazələri — {{role}}",
-      "note": "Seçim dərhal yadda saxlanır və auditə düşür. <b>Baxır</b> = yalnız oxu (yazı-blok tətbiqi mərhələlidir), <b>Tam</b> = əlavə/redaktə daxil.",
+      "note": "Seçim dərhal yadda saxlanır. <b>Baxır</b> = yalnız oxu, <b>Tam</b> = əlavə/redaktə daxil.",
       "options": {
         "NONE": "Görmür",
         "VIEW": "Baxır",
@@ -805,7 +804,6 @@
       "clash": "«{{name}}» bu bağda artıq {{type}} kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «{{typed}} ({{own}})»).",
       "renameDuplicate": "«{{name}}» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).",
       "renameClash": "«{{name}}» bu bağda artıq {{type}} kimi var — ad dəyişdirilmədi.",
-      "createNote": "Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.",
       "editNote": "Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).",
       "nameTaken": "«{{name}}» adı bu bağda artıq var — fərqli ad yazın."
     },
@@ -815,7 +813,7 @@
       "blocked": "Açıq balans var: <strong>{{amount}}</strong> — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "blockedFuel": "Yanacaq borcu var: <strong>{{litres}}</strong> — yanacaq qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "blockedTara": "Bağın tarası bu tərəfdədir: <strong>{{qty}}</strong> — tara geri qəbul edilməyincə qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
-      "advice": "Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.",
+      "advice": "Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.",
       "warn": "Bu qeydlə bağlı {{n}} {{what}} var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).",
       "what": {
         "CUSTOMER": "satış/ödəniş qeydi",
@@ -7068,8 +7066,7 @@
         "atLimit": "Limiti dolan",
         "farmUseSub": "{{pct}}% dolu",
         "receivedSub": "köçürmələr, ləğv edilənsiz",
-        "endSub": "ödəniş / sınaq",
-        "atLimitSub": "əlavə bağ satışı imkanı"
+        "endSub": "ödəniş / sınaq"
       },
       "col": {
         "usage": "Bağ limiti"

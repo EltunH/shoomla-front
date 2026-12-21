@@ -308,11 +308,7 @@ export function PartyFormDialog({
             />
           )}
         </Field>
-        {party ? (
-          <Callout tone="warning">{t('registry.form.editNote')}</Callout>
-        ) : (
-          <p className="text-badge text-subtle">{t('registry.form.createNote')}</p>
-        )}
+        {party && <Callout tone="warning">{t('registry.form.editNote')}</Callout>}
       </form>
     </Modal>
   );

@@ -92,7 +92,7 @@ describe('step 5: add', () => {
     // BW8b2 (resolved Q224 b): the unit is a select of «Vahidlər», «—» first.
     expect(unit.tagName).toBe('SELECT');
     expect((unit as HTMLSelectElement).options[0]?.text).toBe('—');
-    expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Qeyd birbaşa Reyestrə/)).toBeNull();
     await waitFor(() =>
       expect([...category.options].map((option) => option.text)).toEqual(CATEGORY_OPTIONS),
     );

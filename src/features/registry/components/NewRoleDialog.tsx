@@ -78,7 +78,6 @@ export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClos
       onClose={onClose}
       width="compact"
       dirty={name.trim() !== ''}
-      createNote={false}
     >
       <Field label={t('registry.roles.nameLabel')} required error={error}>
         {(control) => (

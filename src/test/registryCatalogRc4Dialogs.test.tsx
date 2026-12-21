@@ -163,7 +163,7 @@ describe('step 5: add', () => {
     expect(ripen).toHaveValue('');
     expect(low).toHaveValue('');
     expect(high).toHaveValue('');
-    expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Qeyd birbaşa Reyestrə/)).toBeNull();
     for (const typed of ['Q', ' Q ', '   ']) {
       await user.clear(name);
       await user.type(name, typed);

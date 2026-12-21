@@ -173,7 +173,6 @@
       "namePlaceholder": "e.g. Xachmaz Orchard",
       "region": "Region",
       "regionPlaceholder": "e.g. Xachmaz district",
-      "note": "Once the orchard is created, you add its first kvartal with the wizard on the land page.",
       "cancel": "Cancel",
       "save": "Create orchard",
       "saved": "Saved",
@@ -632,7 +631,7 @@
       "differsTitle": "Personal permissions: {{farms}}",
       "title": "Personal permissions — {{name}}",
       "description": "{{role}} · {{farm}}",
-      "note": "These permissions apply only to this user and the selected orchard; the role itself does not change. «Save» stores them and they go to the audit log.",
+      "note": "These permissions apply only to this user and the selected orchard; the role itself does not change.",
       "farm": "Orchard",
       "same": "Same as the role's permissions",
       "differsSince": "Differs from role · last change {{date}}",
@@ -656,7 +655,7 @@
         "FULL": "full"
       },
       "dialogTitle": "Role permissions — {{role}}",
-      "note": "A choice is saved at once and goes to the audit log. <b>View</b> = read only (the write block is applied in stages), <b>Full</b> = add / edit included.",
+      "note": "A choice is saved at once. <b>View</b> = read only, <b>Full</b> = add / edit included.",
       "options": {
         "NONE": "No access",
         "VIEW": "View",
@@ -805,7 +804,6 @@
       "clash": "«{{name}}» already exists in this orchard as a {{type}} — one name on two parties would mix their balances. Type a different name (e.g. «{{typed}} ({{own}})»).",
       "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (letter case and i/ı count as the same name).",
       "renameClash": "«{{name}}» already exists in this orchard as a {{type}} — the name was not changed.",
-      "createNote": "The record goes straight into the Registry and is selected in the form automatically.",
       "editNote": "Old records are not changed (paper-ledger principle) — they keep the previous name. Even after a rename, reports, balances and stock gather the old and new name in ONE line (party, finance category, material, variety).",
       "nameTaken": "«{{name}}» already exists in this orchard — type a different name."
     },
@@ -815,7 +813,7 @@
       "blocked": "Open balance: <strong>{{amount}}</strong> — a record with an unsettled debt cannot be deleted. Settle the account in Cash & Balances first, then delete. For now you can only deactivate it with the status switch.",
       "blockedFuel": "Fuel owed: <strong>{{litres}}</strong> — the record cannot be deleted until the fuel is taken back. For now you can only deactivate it with the status switch.",
       "blockedTara": "This party holds the orchard's tara: <strong>{{qty}}</strong> — the record cannot be deleted until the tara is taken back. For now you can only deactivate it with the status switch.",
-      "advice": "A copy of the deleted record goes to the Audit log. To keep the record but remove it from pickers, deactivate it with the status switch instead.",
+      "advice": "To keep the record but remove it from pickers, deactivate it with the status switch instead of deleting.",
       "warn": "Linked {{what}}: {{n}} — if this record is deleted, history keeps the old name (paper ledger principle).",
       "what": {
         "CUSTOMER": "sale/payment records",
@@ -7068,8 +7066,7 @@
         "atLimit": "At limit",
         "farmUseSub": "{{pct}}% used",
         "receivedSub": "transfers, voids excluded",
-        "endSub": "payment / trial",
-        "atLimitSub": "room to sell extra farms"
+        "endSub": "payment / trial"
       },
       "col": {
         "usage": "Farm limit"

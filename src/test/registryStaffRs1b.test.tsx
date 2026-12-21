@@ -100,7 +100,7 @@ describe('RS1b create form', () => {
     expect(leftOn()).toBeNull();
     expect(formOf(dialog).name.maxLength).toBe(120);
     expect(save()).toHaveProperty('disabled', true);
-    expect(within(dialog).getByText(t('registry.form.createNote'))).toBeTruthy();
+    expect(within(dialog).queryByText(/Qeyd birbaşa Reyestrə/)).toBeNull();
   });
 
   test('E-4, E-11, E-12, B-2 .. B-10: the name gate, the number filter, the pay-day clean-up and errors', async () => {

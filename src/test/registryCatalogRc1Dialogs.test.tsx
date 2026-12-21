@@ -173,7 +173,7 @@ describe('step 4: add and edit', () => {
     expect(name).toHaveAttribute('placeholder', 'məs. Litr');
     expect(short).toHaveAttribute('placeholder', 'məs. l');
     expect(name).toHaveAttribute('maxLength', '120');
-    expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Qeyd birbaşa Reyestrə/)).toBeNull();
     const gate: [string, string, boolean][] = [
       ['', '', false],
       ['L', 'l', false],

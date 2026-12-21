@@ -136,7 +136,6 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
             />
           )}
         </Field>
-        <p className="text-[11.5px] leading-normal text-subtle">{t('shell.farmCreate.note')}</p>
       </form>
     </Modal>
   );

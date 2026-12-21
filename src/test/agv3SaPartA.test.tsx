@@ -330,10 +330,11 @@ describe('AGV3-SA A — licences (SA-16, SA-23, SI-13)', () => {
     // LT (lt-platform.md PL-3): the R-51 line moved into the h1 «i» (ltPlatformText.test.tsx).
     await screen.findByText('7 gündə bitən');
     // LIC2b (Q736 b, Q749 a): «30 gündə bitən» became «7 gündə bitən» and «Gecikən».
-    const kpi = screen.getByText('7 gündə bitən').parentElement!;
-    expect(kpi).toHaveTextContent('ödəniş / sınaq');
+    const kpi = screen.getByText('7 gündə bitən').closest('div')!.parentElement!;
+    // LT5 (lt5-system-dialogs.md LT5Y-6): «ödəniş / sınaq» moved into the «i», the «Limiti dolan» sub line went.
+    expect(kpi).not.toHaveTextContent('ödəniş / sınaq');
     expect(screen.getByText(/% dolu$/)).toBeInTheDocument();
-    expect(screen.getByText('əlavə bağ satışı imkanı')).toBeInTheDocument();
+    expect(screen.queryByText('əlavə bağ satışı imkanı')).toBeNull();
     expect(screen.getByText('1–4 / 4')).toBeInTheDocument();
     expect(screen.getAllByText(/^\d+ gün( keçib)?$/).length).toBeGreaterThan(0);
   });

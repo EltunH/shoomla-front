@@ -156,7 +156,7 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
     expect(within(form).getByText('*')).toBeTruthy();
     expect(within(form).getByRole('button', { name: 'Ləğv et' })).toBeTruthy();
     await waitFor(() => expect(document.activeElement).toBe(field));
-    expect(form.textContent).not.toContain(t('registry.form.createNote'));
+    expect(form.textContent).not.toContain('Qeyd birbaşa Reyestrə');
   });
 
   test('RE3-2, RE3-3: «Əlavə et» needs two characters after trimming', async () => {
