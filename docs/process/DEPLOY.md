@@ -41,6 +41,6 @@ node scripts/tunnel-check.mjs https://<name>.trycloudflare.com   # sign-in, deep
 - No account needed. The link changes at every start and dies with the process or the PC. At most 200 requests at once,
   no uptime guarantee, for tests only (Cloudflare docs).
 - A new link can take 2 - 22 minutes to resolve (error 1016 / 530 until then): a known Cloudflare delay since 2026-12-15
-  (cloudflared issue #1835). Keep the process running and wait; a new tunnel starts the wait again. A named tunnel on
-  the owner's own domain has a fixed address and no such delay.
+  (cloudflared issue #1835). Keep the process running and wait; a new tunnel starts the wait again. The
+  owner chose to stay with this quick link, no named tunnel on `shoomla.az` (2026-12-22).
 - Anyone with the link can open it. The mock data lives in each visitor's own browser: nobody sees another's entries.
