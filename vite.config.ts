@@ -33,5 +33,8 @@ export default defineConfig({
     css: false,
     // Drawer tests type and wait for the debounced preview; under the pre-commit load one ran 5.2 s (1.2 s alone).
     testTimeout: 15_000,
+    // The default (15 on the 16-thread dev PC) took ~300 MB each: with other work open the RAM ran out, the machine
+    // swapped and random tests passed the timeout, so pushes failed (2026-12-22: 1 GB of 15.6 GB free).
+    maxWorkers: 6,
   },
 });
