@@ -1,0 +1,12 @@
+# Only what `vite build` reads goes into the image build.
+*
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!tsconfig.node.json
+!nginx.conf
+!public
+!src
+src/test
