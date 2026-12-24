@@ -217,3 +217,19 @@ Range `c502dd91..08ca05c4`. All given to a fix agent on `bs/c`, 11 only as a req
 
 Not reached: export files, `MayaExplain`, `MayaAttention`, `MovementDialog`, income and capital cards, shipment and lot lists,
 `TaraCountForm`, `TaraTypeForm`, `TransferDialog`, `BulkPriceDialog`, `StocktakeDialog`. For the cross-module reviewer.
+
+## BS4 review, part D (cross-module, unread screens), 2026-12-24
+
+Range `c502dd91..08ca05c4`. Fixes go to `bs/a` after the parts A and B are committed there.
+
+| #   | Kind | Finding                                                                                                                                                     |
+| --- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | bug  | The job completion stays shut on an old fuel shortage after fuel was bought (`useFieldWorkQueries.ts:136-148`, `CompleteDialog.tsx:896`)                    |
+| 2   | bug  | «Toplu qiymət» drops a wrongly typed price without a word and says saved (`BulkPriceDialog.tsx:51, 86-104`)                                                 |
+| 3   | risk | The lakes card links the Accountant into a closed section (`LakesCard.tsx:62-67`; owner Q115 b already settles it in `ParcelAttributes.tsx:153-154`)        |
+| 4   | nit  | Links into closed sections for custom roles: `SeasonsPanel.tsx:601-614`, `SeasonSortDialog.tsx:149-162`, dashboard finance cards, `MayaExplain.tsx:150-153` |
+| 5   | nit  | `FuelMoveDetail.tsx:101-109` asks for the work entry without the field-work right                                                                           |
+| 6   | nit  | Caches of other modules left old for up to 30 s: party edit, sale, lock date, catalogue import, material writes, search                                     |
+
+Left open by this reviewer and given to part E: rights line by line, units and shared types, error codes of the journal import,
+`IncomeView`, `IncomeLotBlock`, `LotLinks`, `ShipmentLinks`, the rest of `SeasonsPanel` and `MayaExplain`.
