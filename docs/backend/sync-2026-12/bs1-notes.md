@@ -67,3 +67,27 @@ discriminator mapping.
 
 - C4: the old test J4-5 named «load and lot links are sent» but only read the drift list. It is deleted; write the real test
   (`shipmentIds` / `lotIds` in `POST /v1/finance/events`).
+- C2 (Q757 a): the Manager writes a tara deposit. Facts, `tara-deposits.spec.ts:239-266`: ships / sales / returns 201 at the
+  default Finance level, 403 at Finance «Baxır»; without SEE_MONEY a deposit is taken in (201, keys left out of the answer)
+  but never paid back (403).
+
+## Orchestrator decisions for wave 2 (2026-12-24)
+
+- B2 owns the `/finance/maya` schema change (keys left out without `SEE_MONEY`) and checks every reader; C5 takes it over
+  later.
+- B2: F-2 and F-5 go before F-3.
+- B2: age, life stage and loss badge code stays (owner 2026-11-30). The mock drops the four keys the backend lacks; the
+  display keeps one test on a fixture that carries them.
+- A4: the Accountant reads plantings in the backend (`rbac-matrix.ts:186`), our default list gives no access: check the
+  menu and the route with `muhasib.a`.
+- A4: a Manager without `SEE_MONEY` opens the dashboard and it asks `GET /finance/payroll-today` and
+  `GET /balances/summary`; both answer 403 (seen live by C1). Do not send them without the right, then remove the two
+  allowed 403s from `scripts/parity/backend/live-c1.mjs`.
+- A2: F2 (hidden amounts must not wipe stored rates) starts after A1 is merged; the shared delete dialog (F1, F8) is A2's,
+  A3 only reads it.
+- C2 starts after C1 (shared `cash-persons` and refusal texts); its mock preview is fixed first, then fix 3.
+- C3 / C4 / C5: with Finance open and `SEE_MONEY` off six answers break our schemas (seen live by A1, keys listed in
+  `a1.md`): `/finance/income-summary`, `/finance/shipments`, `/finance/storage-lots` (C3), `/accounts/cash`,
+  `/finance/capex-summary` (C4), `/finance/maya/overview` (C5). Hidden is «—» or «gizli», never 0.
+- A4: A1 says the dashboard asks no money route without the right any more; confirm it at the BS3 merge with
+  `live-c1.mjs` and drop its two allowed 403s then.
