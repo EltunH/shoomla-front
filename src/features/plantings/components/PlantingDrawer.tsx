@@ -9,6 +9,7 @@ import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@
 import { isUniqueClash, varietyName } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -329,8 +330,8 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   const update = useUpdatePlantingMutation(activeFarmId);
   const createVariety = useCreateVarietyMutation(activeFarmId);
   const writeErrorText = useWriteErrorText();
-  // One idempotency key per drawer: a retried POST after a lost response does not create a second planting.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // A retried POST after a lost response does not create a second planting.
+  const retryKey = useRetryKey();
   // Varieties created by «Digər sort…» before a failed planting save are reused on the retry.
   const [createdVarieties, setCreatedVarieties] = useState<Variety[]>([]);
   // The retry key of each typed sort (openapi `clientUuid`): a lost answer's retry returns the sort it created.
@@ -692,15 +693,15 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         },
       );
     }
+    const body = {
+      ...fields,
+      // Optional and not nullable on a create: whole rows leave it out (openapi `CreatePlantingRequestDTO`).
+      ...(sectionIndex === null ? {} : { sectionIndex }),
+      parcelId: values.parcelId,
+      mode: values.mode,
+    };
     return create.mutateAsync(
-      {
-        ...fields,
-        // Optional and not nullable on a create: whole rows leave it out (openapi `CreatePlantingRequestDTO`).
-        ...(sectionIndex === null ? {} : { sectionIndex }),
-        clientUuid,
-        parcelId: values.parcelId,
-        mode: values.mode,
-      },
+      { ...body, clientUuid: retryKey(body) },
       {
         onSuccess: (saved) => {
           toast.success(t('plantings.drawer.saved'));

@@ -9,7 +9,7 @@ import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
  * Detail body of a person (P:9855-9862; live L-6): Vəzifə, Cinsiyyət, Bağ (the session farm of `farmId`), Ödəniş and
  * Ödəniş günləri as the row says them (owner Q308 a: a day-wage driver is «40 ₼/gün», not the prototype's «0 ₼/ay»),
  * the leave day of a leaver, then «İş qeydləri» (live work lines naming the person) and «Balans» (negative = «—
- * veriləcək»), not in the backend yet (BR-30, BR-25): «—» without them (owner Q494 a, BW8c3 C3-10).
+ * veriləcək»): «—» without them (BR-30: no balance without the money right; owner Q494 a, BW8c3 C3-10).
  */
 export function StaffDetail({ row }: { row: StaffRow }) {
   const { t } = useTranslation();

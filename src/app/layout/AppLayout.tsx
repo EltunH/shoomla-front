@@ -5,7 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { authApi, authKeys, RequireAuth, useCurrentUser, useSessionStore } from '@/features/auth';
 import { ArchivedFarmNotice, useRereadOnFarmSwitch } from '@/features/farm-scope';
-import { EndSessionButton, platformKeys, usePlatformAuthStore } from '@/features/platform';
+import {
+  dropTenantSession,
+  EndSessionButton,
+  platformKeys,
+  usePlatformAuthStore,
+} from '@/features/platform';
 import { isApiError } from '@/shared/api';
 import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { formatDateTime } from '@/shared/lib/format';
@@ -46,7 +51,6 @@ function SupportSessionBar() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useCurrentUser();
-  const endTenantSession = useSessionStore((s) => s.endSession);
   const extend = useInFlight();
 
   // An org-entry session whose entry token is gone (ended here, or refused by the server: SA-46 in App's session bridge)
@@ -57,11 +61,10 @@ function SupportSessionBar() {
         useSessionStore.getState().isPlatformEntry &&
         usePlatformAuthStore.getState().entryToken === null
       ) {
-        endTenantSession();
-        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'platform' });
+        dropTenantSession(queryClient);
       }
     },
-    [endTenantSession, queryClient],
+    [queryClient],
   );
 
   const session = user.platformSession;

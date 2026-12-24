@@ -15,6 +15,7 @@ import {
 } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -73,8 +74,8 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const canWriteUnits = user.farmIds.length === 0;
   const units = useCatalogListQuery(unitsSource, null);
   const createUnit = useCreateCatalogRow(unitsSource);
-  // One retry key per open form (openapi: the same `clientUuid` returns the type it created).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // openapi: the same `clientUuid` returns the type it created.
+  const retryKey = useRetryKey();
   const [name, setName] = useState(type?.name ?? '');
   // null = the default: the row's own unit, a new type's PIECE (P:11709 «ədəd») once the units are read.
   const [picked, setPicked] = useState<string | null>(type?.unitId ?? null);
@@ -209,12 +210,18 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
       ...(initMilli > 0 ? { openingMilli: initMilli } : {}),
     };
     const trimmedNote = note.trim();
-    const body: CreateTaraTypeRequest = {
-      clientUuid,
+    const typedBody = {
       ...fields,
       ...(hasPrice ? { price: priceQepik } : {}),
       ...(trimmedNote ? { note: trimmedNote } : {}),
     };
+    // The unit as picked or typed: after a lost answer a typed one is found in the list and goes by its id.
+    const clientUuid = retryKey({
+      ...typedBody,
+      unitId: undefined,
+      newUnit: isNewUnit ? newUnit.trim() : unit,
+    });
+    const body: CreateTaraTypeRequest = { clientUuid, ...typedBody };
     return save
       .mutateAsync(
         type

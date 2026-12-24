@@ -5,7 +5,7 @@
 // BR-50), Q544 re-decided b the «Alış» form stays (typed total `totalQepik`, `noMoneyRecord`, BR-77), Q545 a the
 // forms read the backend lists when a preview answers 404, Q549 a a return into another farm sends `toFarmId` (
 // BR-83). «Qaldı» stays on the `POST /tara/receipts` (BR-51); both previews stay called (BR-08).
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -760,4 +760,61 @@ test('H6-18 (live run): «Bütün bağlar» offers no receipt; Şamaxı writes i
   await write(user, form);
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
   expect((await ships.all())[0]).toMatchObject({ farmId: 'f2' });
+});
+
+test('code review A2: a lost receipt, then a corrected quantity: another clientUuid', async () => {
+  server.use(http.post(`${v1}/tara-moves/ships`, () => HttpResponse.error()));
+  const ships = bodiesOf('POST', /\/v1\/tara-moves\/ships$/);
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await ship(user, form, '1');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await user.type(qtyBox(form), '2');
+    await write(user, form);
+    await waitFor(() => expect(ships.count()).toBe(count));
+  }
+  const keys = (await ships.all()).map((body) => body.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});
+
+test('code review A2: a lost purchase sent again keeps its clientUuid when only the type price moved', async () => {
+  server.use(http.post(`${v1}/tara-moves/purchases`, () => HttpResponse.error()));
+  const purchases = bodiesOf('POST', /\/v1\/tara-moves\/purchases$/);
+  const { user, queryClient } = await openTara('menecer@shoomla.az');
+  const form = await openForm(user, 'alis');
+  await user.type(qtyBox(form), '5');
+  for (const count of [1, 2]) {
+    if (count === 2) {
+      db.taraTypes.find((type) => type.id === 'tt-f1-box')!.price = 350;
+      await act(() => queryClient.invalidateQueries());
+    }
+    await write(user, form);
+    await waitFor(() => expect(purchases.count()).toBe(count));
+  }
+  expect((await purchases.all()).map((body) => body.unitPrice)).toEqual([300, 350]);
+  const keys = (await purchases.all()).map((body) => body.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+});
+
+test('code review A2: a lost count sent again keeps its clientUuid, a corrected one takes another', async () => {
+  server.use(http.post(`${v1}/tara-moves/counts`, () => HttpResponse.error()));
+  const counts = bodiesOf('POST', /\/v1\/tara-moves\/counts$/);
+  const held = store('f:f1', 'tt-f1-box');
+  const { user } = await openTara();
+  const form = await openCount(user);
+  await user.type(countTotal(form), String(held / 1000 + 4));
+  await user.type(await form.findByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sayıldı');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) {
+      await user.clear(countTotal(form));
+      await user.type(countTotal(form), String(held / 1000 + 5));
+    }
+    await waitFor(() => expect(countSave(form)).toBeEnabled());
+    await user.click(countSave(form));
+    await waitFor(() => expect(counts.count()).toBe(count));
+  }
+  const keys = (await counts.all()).map((body) => body.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
 });

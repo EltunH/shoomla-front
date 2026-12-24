@@ -3,9 +3,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, CreditCard, LogIn, Pencil, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import { useSessionStore } from '@/features/auth';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS, PLATFORM_ROUTES } from '@/shared/config/routes';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import {
   formatDate,
@@ -55,6 +55,7 @@ import {
   RecordPaymentDialog,
 } from './ProfileModals';
 import { LicenceTab } from './LicenceTab';
+import { enterTenantSession } from '../lib/tenantSession';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
 
 type ProfileTab = 'summary' | 'farms' | 'users' | 'activity' | 'licence' | 'notes' | 'history';
@@ -89,10 +90,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   const [tab, setTab] = useState<ProfileTab>('summary');
   const navigate = useNavigate();
   const setEntryToken = usePlatformAuthStore((s) => s.setEntryToken);
-  const startTenantSession = useSessionStore((s) => s.startSession);
   const [modal, setModal] = useState<'payment' | 'limit' | 'status' | 'edit' | null>(null);
   const [noteText, setNoteText] = useState('');
-  const [noteClientUuid, setNoteClientUuid] = useState(() => crypto.randomUUID());
+  const noteKey = useRetryKey();
   const [refreshedInvite, setRefreshedInvite] = useState<PlatformInviteLink | null>(null);
   const [invitingUserId, setInvitingUserId] = useState<string | null>(null);
   const noteSubmit = useInFlight();
@@ -173,7 +173,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
         await queryClient.invalidateQueries({ queryKey: platformKeys.session });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'sessions'] });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
-        startTenantSession(res.accessToken, { platformEntry: true });
+        enterTenantSession(queryClient, res.accessToken);
         void navigate(MODULE_PATHS.dashboard);
       } catch (err) {
         toast.error(
@@ -201,9 +201,10 @@ function CustomerProfile({ orgId }: { orgId: string }) {
     }
     noteSubmit.run(async () => {
       try {
-        await platformApi.addNote(org.id, { clientUuid: noteClientUuid, text: trimmed });
+        const body = { text: trimmed };
+        await platformApi.addNote(org.id, { clientUuid: noteKey(body), ...body });
         setNoteText('');
-        setNoteClientUuid(crypto.randomUUID());
+        noteKey.done();
         await queryClient.invalidateQueries({ queryKey: platformKeys.orgNotes(org.id) });
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
         toast.success(t('platform.profile.notes.added'));

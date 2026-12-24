@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { looksAlike } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
@@ -29,8 +30,8 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
   const [region, setRegion] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const [limitError, setLimitError] = useState(false);
-  // One retry key per open form (the dialog mounts per open): a save sent again gets the farm the first one created.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // A save sent again gets the farm the first one created.
+  const retryKey = useRetryKey();
   const canSave = name.trim().length >= NAME_MIN;
   // The creator holds every orchard (`/me` farms): a name that only looks like one of them gets the amber note, no
   // block (owner Q451 b, Q435 a; the backend has no farm `?similarTo=`, AN-155).
@@ -39,11 +40,12 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
     .filter((farm) => looksAlike(farm.name, name))
     .map((farm) => `«${farm.name}»`);
 
-  const save = () =>
+  const save = () => {
+    // A blank region is left out (`location?`, BW8d5 D5-1).
+    const body = { name: name.trim(), ...(region.trim() ? { location: region.trim() } : {}) };
     inFlight.run(() =>
       create.mutateAsync(
-        // A blank region is left out (`location?`, BW8d5 D5-1).
-        { clientUuid, name: name.trim(), ...(region.trim() ? { location: region.trim() } : {}) },
+        { clientUuid: retryKey(body), ...body },
         {
           onSuccess: (farm) => {
             select(farm.id);
@@ -63,6 +65,7 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
         },
       ),
     );
+  };
 
   return (
     <Modal

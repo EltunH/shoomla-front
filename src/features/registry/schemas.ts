@@ -407,7 +407,7 @@ export const materialDoseUnitSchema = z.enum([
   'KG_PER_HA',
 ]);
 
-/** The orchard's records of a material per state and their quantity, unit × 1000 (AN-235): not in the backend (BR-56). */
+/** The orchard's records of a material per state and their quantity, unit × 1000 (AN-235; `MaterialStockDTO`, BR-56). */
 const materialStockSchema = z.object({
   batchCount: z.number().int(),
   totalMilli: z.number().int(),
@@ -423,8 +423,7 @@ const materialStockSchema = z.object({
  * too (its own schema); `farmId=all` = the «Bütün bağlar» merge (AN-5). The unit comes by id; «Gübrə-dərman» is
  * `isPreparation`, «Ting» a `seedlingProductId` (the form's category, AN-79); quantities are thousandths of the unit; a
  * base row (`systemKey`) is stored in English and shown through the label map, its «Səviyyə» too (owner Q449 a). The
- * stock relations are not in the backend (BR-56): the mock keeps sending `stock`, a row without it shows «—» (owner
- * Q494 a).
+ * stock relations (`stock`, BR-56) come on the list rows only: a row without them shows «—» (owner Q494 a).
  */
 export const materialRowSchema: z.ZodType<
   ApiSchemas['MaterialResponseDTO'] & { stock?: z.infer<typeof materialStockSchema> }
@@ -455,7 +454,7 @@ export const materialPreviewSchema = z.object({ similarTara: z.string().nullable
 
 /**
  * The details of a task type's 422 `3.10.5-unique`: the existing row with its id (the plan drawer picks it, P:16562).
- * The backend sends none yet (BR-26): without them the field error names the typed text.
+ * A rename that lost a race answers without them (BR-26): the field error names the typed text.
  */
 export const taskTypeDuplicateSchema = z.object({
   existing: z.object({ id: z.string(), name: z.string(), active: z.boolean() }),

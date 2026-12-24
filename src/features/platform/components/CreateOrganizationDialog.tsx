@@ -4,6 +4,7 @@ import { Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { isApiError } from '@/shared/api';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
@@ -22,7 +23,7 @@ export function CreateOrganizationDialog({
   const queryClient = useQueryClient();
   const submit = useInFlight();
 
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [name, setName] = useState('');
   const [ownerName, setOwnerName] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
@@ -51,13 +52,13 @@ export function CreateOrganizationDialog({
     }
     submit.run(async () => {
       try {
-        const res = await platformApi.createOrganization({
-          clientUuid,
+        const body = {
           name: name.trim(),
           owner: { name: ownerName.trim(), email: ownerEmail.trim() },
           phone: phone.trim() || null,
           region: region.trim() || null,
-        });
+        };
+        const res = await platformApi.createOrganization({ clientUuid: retryKey(body), ...body });
         setCreated(res);
         await queryClient.invalidateQueries({ queryKey: ['platform', 'organizations'] });
         await queryClient.invalidateQueries({ queryKey: platformKeys.statistics });

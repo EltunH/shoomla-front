@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useSessionStore } from '@/features/auth';
 
 /**
  * «Kvartallar» search text (prototype `plantSearch`, P:9022): it stays across an orchard switch, «Bütün bağlar» and
@@ -11,3 +12,10 @@ export const usePlantSearchStore = create<{
   search: '',
   setSearch: (search) => set({ search }),
 }));
+
+// A session that ends clears it, like the journal view (owner Q66 b).
+useSessionStore.subscribe((state, previous) => {
+  if (previous.accessToken !== null && state.accessToken === null) {
+    usePlantSearchStore.setState({ search: '' });
+  }
+});

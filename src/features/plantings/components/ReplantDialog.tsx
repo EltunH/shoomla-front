@@ -2,6 +2,7 @@ import { Info, Sprout } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { formatDate, formatDateLong, formatNumber } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -41,8 +42,8 @@ export function ReplantDialog({
   const replant = useReplantMutation(farmId);
   const fill = useFillLossMutation(farmId);
   const reasonOf = useLossReasonText(farmId);
-  // The retry key of this open dialog (openapi `clientUuid`): a lost answer's retry returns the planting it made.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // The retry key (openapi `clientUuid`): a lost answer’s retry returns the planting it made.
+  const retryKey = useRetryKey();
   // `free: 0` on save still blocks: the rows filled up after the check was read.
   const [isLateBlocked, setLateBlocked] = useState(false);
   // The backend's refusal on save under the fields: the maximum it names, or the date window.
@@ -78,7 +79,8 @@ export function ReplantDialog({
     if (!canSave || Date.now() < lockedUntil.current) return;
     lockedUntil.current = Date.now() + 400;
     // The promise, not mutate's callbacks: the toast still shows when the dialog closes first.
-    return replant.mutateAsync({ loss, body: { clientUuid, qty: qtyNumber, plantDate } }).then(
+    const body = { qty: qtyNumber, plantDate };
+    return replant.mutateAsync({ loss, body: { clientUuid: retryKey(body), ...body } }).then(
       () => {
         toast.success(t('plantings.replantDialog.done'));
         onClose();

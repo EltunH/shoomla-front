@@ -8,6 +8,7 @@ import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { lossReasonName, useLossReasonPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
@@ -80,9 +81,9 @@ export function LossDialog({
   });
   // '' = the catalogue's first reason, once it has loaded.
   const [reasonChoice, setReasonChoice] = useState('');
-  // The retry keys of this open dialog (openapi `clientUuid`), one per record kind: a lost answer's retry returns the
-  // loss or move it made; a loss's key on a move (or a move's on a loss) is another record's, 409 DUPLICATE (:8933).
-  const [clientUuids] = useState(() => ({ LOSS: crypto.randomUUID(), MOVE: crypto.randomUUID() }));
+  // The retry key (openapi `clientUuid`): a lost answer’s retry returns the loss or move it made; a loss’s key on a move
+  // (or a move’s on a loss) is another record’s, 409 DUPLICATE (:8933), so the kind is a part of the content.
+  const retryKey = useRetryKey();
   const [mode, qtyText, lossDate, typedReason, rowsText, targetParcelId, targetRows] = useWatch({
     control: form.control,
     name: ['mode', 'qty', 'lossDate', 'reason', 'rows', 'targetParcelId', 'targetRows'],
@@ -214,39 +215,34 @@ export function LossDialog({
     if (!isOk) return;
     const rows = spanOf(data.rows);
     const common = {
-      clientUuid: clientUuids[data.mode],
       qty: Number(data.qty),
       // Both ends or neither: a loss without rows leaves them out (openapi optional, not nullable).
       ...(rows ? { fromRow: rows.fromRow, toRow: rows.toRow } : {}),
     };
     // The promise, not mutate's callbacks: the toast still shows when a refetch unmounts the dialog first.
     if (data.mode === 'MOVE' && targetSpan) {
+      const body = {
+        ...common,
+        moveDate: data.lossDate,
+        targetParcelId: data.targetParcelId,
+        targetFromRow: targetSpan.fromRow,
+        targetToRow: targetSpan.toRow,
+      };
       return move
-        .mutateAsync({
-          plantingId: planting.id,
-          body: {
-            ...common,
-            moveDate: data.lossDate,
-            targetParcelId: data.targetParcelId,
-            targetFromRow: targetSpan.fromRow,
-            targetToRow: targetSpan.toRow,
-          },
-        })
+        .mutateAsync({ plantingId: planting.id, body: { clientUuid: retryKey(body), ...body } })
         .then(() => {
           toast.success(t('plantings.lossDialog.doneMove', { count: formatNumber(common.qty) }));
           onClose();
         }, onError);
     }
+    const body = {
+      ...common,
+      // A picked reason by its row, a typed one by its text (one of the two, 3.5.5-loss-reason).
+      ...(isCustom ? { reason } : { lossReasonId: choice }),
+      lossDate: data.lossDate,
+    };
     return addLoss
-      .mutateAsync({
-        plantingId: planting.id,
-        // A picked reason by its row, a typed one by its text (one of the two, 3.5.5-loss-reason).
-        body: {
-          ...common,
-          ...(isCustom ? { reason } : { lossReasonId: choice }),
-          lossDate: data.lossDate,
-        },
-      })
+      .mutateAsync({ plantingId: planting.id, body: { clientUuid: retryKey(body), ...body } })
       .then(() => {
         toast.success(t('plantings.lossDialog.done'));
         onClose();

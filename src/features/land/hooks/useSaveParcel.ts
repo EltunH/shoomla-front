@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import {
   useCreateParcelMutation,
   useUpdateParcelMutation,
@@ -30,7 +31,7 @@ export type SaveResult =
     };
 
 /**
- * Saves the wizard. Create sends the tenure inside POST /parcels with one `clientUuid` per open wizard (a retry gets the
+ * Saves the wizard. Create sends the tenure inside POST /parcels with a `clientUuid` per content (a retry gets the
  * kvartal its first attempt made), then step 4 as its own write (Q526 a, BR-41); edit needs two requests because tenure
  * has its own endpoint and lock token (LAND_SPEC L-19). After a partial failure the next attempt uses the saved parcel's
  * new `updatedAt`, so a retry does not run into its own 409.
@@ -47,9 +48,9 @@ export function useSaveParcel(
   const update = useUpdateParcelMutation(farmId);
   const updateTenure = useUpdateTenureMutation(farmId);
   const [latest, setLatest] = useState({ parcel, tenure });
-  const [clientUuid] = useState(() => crypto.randomUUID());
-  // Step 4's own retry key, one per open wizard (BR-41, FF-e-2).
-  const [trellisUuid] = useState(() => crypto.randomUUID());
+  // Step 4 is its own write with its own key (BR-41, FF-e-2): a changed material keeps the kvartal's.
+  const parcelKey = useRetryKey();
+  const trellisKey = useRetryKey();
 
   const save = async (
     values: ParcelFormValues,
@@ -59,29 +60,28 @@ export function useSaveParcel(
   ): Promise<SaveResult> => {
     const tenureFields = toTenureFields(values, seesMoney);
     if (!latest.parcel) {
+      const body = {
+        ...toCreateFields(values),
+        farmId,
+        productId: values.productId,
+        ...(values.position === '' ? {} : { position: Number(values.position) }),
+        // No tenure row means owned land (PM:149).
+        ...(tenureFields.tenure === 'OWNED' ? {} : { tenure: tenureFields }),
+      };
       let created: Parcel;
       try {
-        created = await create.mutateAsync({
-          ...toCreateFields(values),
-          clientUuid,
-          farmId,
-          productId: values.productId,
-          ...(values.position === '' ? {} : { position: Number(values.position) }),
-          // No tenure row means owned land (PM:149).
-          ...(tenureFields.tenure === 'OWNED' ? {} : { tenure: tenureFields }),
-        });
+        created = await create.mutateAsync({ ...body, clientUuid: parcelKey(body) });
       } catch (error) {
         return { ok: false, error, isPartial: false };
       }
       if (!trellis) return { ok: true, parcel: created };
+      // The kvartal is a part of the content: another one's material is another record.
+      const material = toTrellisRequest(trellis, keptGroups(values.rowGroups));
+      const clientUuid = trellisKey({ parcelId: created.id, ...material });
       try {
         await writeTrellis.mutateAsync({
           parcelId: created.id,
-          body: {
-            clientUuid: trellisUuid,
-            farmId,
-            ...toTrellisRequest(trellis, keptGroups(values.rowGroups)),
-          },
+          body: { clientUuid, farmId, ...material },
         });
         return { ok: true, parcel: created };
       } catch {
