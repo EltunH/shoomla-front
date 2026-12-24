@@ -357,7 +357,7 @@ test('I-9: on edit with the product missing from the list the placeholder keeps 
   expect(lifespan(drawer).getAttribute('placeholder')).toMatch(/25/);
 });
 
-test('I-14: a failed preview read of an older form does not turn the save on while the new one waits', async () => {
+test('I-14: a failed preview read never turns the save on (B2 F-6)', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/plantings/preview`, () =>
       HttpResponse.json({ error: { code: 'UNAVAILABLE', message: 'down' } }, { status: 503 }),
@@ -366,8 +366,11 @@ test('I-14: a failed preview read of an older form does not turn the save on whi
   const { user, drawer } = await openHeader();
   await pick(user, drawer, d('variety'), 'Gala');
   await rows(user, drawer, '1', '2');
-  await waitFor(() => expect(saveButton(drawer)).toBeEnabled(), { timeout: 8000 });
-  await user.type(within(drawer).getAllByLabelText(d('toRow'))[0]!, '0');
+  await within(drawer).findByRole(
+    'button',
+    { name: i18n.t('common.actions.retry') },
+    { timeout: 8000 },
+  );
   expect(saveButton(drawer)).toBeDisabled();
 }, 15_000);
 

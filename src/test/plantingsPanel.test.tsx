@@ -1,6 +1,9 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { db } from '@/mocks/db';
+import { withCounts } from '@/mocks/plantings';
+import { page } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { server } from './server';
 import { ALL_FARMS } from '@/features/farm-scope';
@@ -46,7 +49,24 @@ test('a parcel without planting has no tabs and no extra text', async () => {
   ).not.toBeInTheDocument();
 });
 
+/** The planting list with the age figures the backend does not send yet (b2.md R-1): the card shows them once they come. */
+function serveAges() {
+  server.use(
+    http.get(`${env.apiBaseUrl}/v1/plantings`, () => {
+      const rows = db.plantings.flatMap((record) => {
+        const parcel = db.parcels.find((item) => item.id === record.parcelId);
+        if (parcel?.farmId !== 'f1') return [];
+        const currentAge = new Date().getFullYear() - Number(record.plantDate.slice(0, 4));
+        const full = withCounts(record, parcel, db.losses);
+        return [{ ...full, currentAge, lifeStage: 'PEAK', lifePercent: 32 }];
+      });
+      return page(rows, { page: 1, limit: 100, total: rows.length });
+    }),
+  );
+}
+
 test('the expanded card shows current age, area, section and the life stage', async () => {
+  serveAges();
   signInAs('sahib@shoomla.az');
   const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
   await user.click(within(panel).getByRole('button', { name: /Golden/ }));
@@ -157,7 +177,7 @@ test('loss dialog checks rows and live trees while typing; the save stays grey u
   expect(await screen.findByText(t('plantings.lossDialog.done'))).toBeInTheDocument();
 });
 
-test('move mode records a move: not a loss, the badge says «köçürülüb»', async () => {
+test('move mode records a move: not a loss; the badge counts the trees gone (no split yet, b2.md R-1)', async () => {
   signInAs('sahib@shoomla.az');
   const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
   await user.click(within(panel).getByRole('button', { name: /Fuji/ }));
@@ -194,7 +214,7 @@ test('move mode records a move: not a loss, the badge says «köçürülüb»', 
   expect(
     await screen.findByText(t('plantings.lossDialog.doneMove', { count: 10 })),
   ).toBeInTheDocument();
-  expect(await within(panel).findByText('− 150 itki · 10 köçürülüb')).toBeInTheDocument();
+  expect(await within(panel).findByText('− 160 ağac')).toBeInTheDocument();
 });
 
 test('a typed reason joins the farm catalogue for the next loss', async () => {
@@ -304,7 +324,7 @@ test('gate G-2 / G-5: the loss badge groups thousands; an open card stays open a
   const save = within(dialog).getByRole('button', { name: t('plantings.lossDialog.submit') });
   await waitFor(() => expect(save).toBeEnabled());
   await user.click(save);
-  expect(await within(panel).findByText('− 1 200 itki')).toBeInTheDocument();
+  expect(await within(panel).findByText('− 1 200 ağac')).toBeInTheDocument();
 
   await user.click(within(panel).getByRole('button', { name: t('plantings.panel.tabs.history') }));
   await user.click(

@@ -73,10 +73,23 @@ export function useUpdateParcelMutation(farmId: string) {
 }
 
 export function useDeleteParcelMutation(farmId: string) {
-  const invalidate = useInvalidateFarmLand(farmId);
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (parcelId: string) => landApi.remove(farmId, parcelId),
-    onSuccess: invalidate,
+    // The kvartal's own detail is still open here: its reads stop and only go stale, or each would ask for the deleted
+    // id and get a 404. Everything else of the farm refreshes as after any parcel write.
+    onSuccess: async (_answer, parcelId) => {
+      const isDeleted = ({ queryKey }: { queryKey: readonly unknown[] }) =>
+        queryKey.includes(parcelId);
+      await queryClient.cancelQueries({ predicate: isDeleted });
+      queryClient.removeQueries({ queryKey: landKeys.orgParcels() });
+      await Promise.all([
+        queryClient.invalidateQueries({ predicate: isDeleted, refetchType: 'none' }),
+        ...[landKeys.farm(farmId), landKeys.org(), materialKeys.all].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey, predicate: (query) => !isDeleted(query) }),
+        ),
+      ]);
+    },
   });
 }
 

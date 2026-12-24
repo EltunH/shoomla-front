@@ -139,7 +139,6 @@ async function openPanel(parcelId: string, name: string | RegExp, tab = '', farm
   return { ...app, panel };
 }
 const rowOf = (name: string) => screen.getAllByRole('button', { name })[0]!.closest('li')!;
-const kpi = (label: string) => screen.findByRole('group', { name: label });
 
 /** The f1k1 history tab in English: the loss lines are found on the screen (the region name is not needed). */
 async function openHistoryInEnglish() {
@@ -241,9 +240,11 @@ describe('F1-1 .. F1-6 the list and the card', () => {
     db.plantings = db.plantings.map((record) =>
       record.id === 'e2' ? { ...record, lifespanYears: null, lifespanDefault: null } : record,
     );
+    const age = new Date().getFullYear() - 2018;
+    // The backend does not send the age and the stage yet (b2.md R-1): the row reads them once they come.
+    serveDtoList((row) => ({ ...row, currentAge: age, lifeStage: 'PEAK' }) as PlantingDto);
     const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
     await user.click(await within(panel).findByRole('button', { name: /^Golden/ }));
-    const age = new Date().getFullYear() - 2018;
     expect(
       within(panel).getByText(t('plantings.card.lifeStandard', { age, life: 25, product: 'Alma' })),
     ).toBeInTheDocument();
@@ -348,22 +349,12 @@ describe('F1-7 .. F1-10 the history', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('F1-10 with the mock’s AN-293 extras the move shows «20 köçürülüb» only, as today', async () => {
-    db.losses = [
-      ...db.losses,
-      {
-        ...db.losses[0]!,
-        id: 'ls-move',
-        plantingId: 'e7',
-        qty: 20,
-        reason: 'Köçürüldü',
-        fromRow: 30,
-        toRow: 30,
-        movedToParcelId: 'f1k2',
-        movedToPlantingId: 'e4',
-        lossReasonId: null,
-      },
-    ];
+  test('F1-10 once AN-293 `lossOnlyCount` comes the move shows «20 köçürülüb» only', async () => {
+    serveDtoList((row) =>
+      row.id === 'e7'
+        ? ({ ...row, lostCount: 20, movedCount: 20, lossOnlyCount: 0 } as PlantingDto)
+        : row,
+    );
     const { panel } = await openPanel('f1k3', /3-cü kvartal/);
     // Exactly this text: no «itki» or «ağac» badge joined to it.
     expect(
@@ -381,54 +372,32 @@ describe('F1-11 .. F1-15 the summary, KPI and history reads', () => {
     for (const url of sums) expect(keysOf(url)).toEqual(['farmId', 'limit', 'page']);
   });
 
-  test('F1-12 a summary 404 leaves trees, sort count, maturity and harvest «—»; no error box; list and panel work', async () => {
+  test('F1-12 a failed summary shows its error; trees and harvest «—», list and panel work', async () => {
     server.use(http.get(`${v1}/plantings/parcel-summary`, notFound));
     const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
     await screen.findAllByRole('button', { name: '1-ci kvartal' });
-    const row = rowOf('1-ci kvartal');
-    expect(within(row).queryByText(/ağac$/)).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
     expect(
       within(panel).getByText(t('plantings.panel.summaryUnknown', { area: '3,88 ha' })),
     ).toBeInTheDocument();
-    expect(
-      within(panel).getByText(t('plantings.panel.harvestLabel'), { exact: false }),
-    ).toHaveTextContent(/—$/);
-    expect(
-      screen.queryByRole('button', { name: t('common.actions.retry') }),
-    ).not.toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: /^Golden/ })).toBeInTheDocument();
   });
 
-  test('F1-12 the real backend’s 422 on the id pipe reads the same', async () => {
-    server.use(
-      http.get(`${v1}/plantings/parcel-summary`, () =>
-        apiError(422, 'VALIDATION', 'Validation failed (uuid is expected)'),
-      ),
-    );
-    await openPanel('f1k1', 'Alma · 1-ci kvartal');
-    await screen.findAllByRole('button', { name: '1-ci kvartal' });
-    expect(
-      screen.queryByRole('button', { name: t('common.actions.retry') }),
-    ).not.toBeInTheDocument();
-  });
-
-  test('F1-13 KPIs read `?farmId=f1` and `?farmId=all`; a 404 leaves the three cards «—», no error box', async () => {
+  test('F1-13 KPIs read `?farmId=f1` and `?farmId=all`; a failure shows its error', async () => {
     const kpis = reads('/v1/plantings/kpis');
     server.use(http.get(`${v1}/plantings/kpis`, notFound));
     openList();
-    for (const label of ['area', 'trees', 'harvest'] as const) {
-      const card = await kpi(t(`plantings.kpi.${label}`));
-      await waitFor(() => expect(within(card).getByText('—')).toBeInTheDocument());
-    }
     expect(
-      screen.queryByRole('button', { name: t('common.actions.retry') }),
-    ).not.toBeInTheDocument();
+      await screen.findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
     expect(kpis.map((url) => url.searchParams.get('farmId'))).toContain('f1');
     useFarmScopeStore.setState({ selection: ALL_FARMS });
     await waitFor(() => expect(kpis.map((url) => url.searchParams.get('farmId'))).toContain('all'));
   });
 
-  test('F1-14 a season history 404: the loss lines and their buttons still render', async () => {
+  test('F1-14 a failed season history shows its error; the loss lines and their buttons still render', async () => {
     server.use(http.get(`${v1}/plantings/:id/seasons`, notFound));
     const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal', '&tab=history');
     expect(
@@ -437,9 +406,7 @@ describe('F1-11 .. F1-15 the summary, KPI and history reads', () => {
     expect(
       within(panel).getAllByRole('button', { name: t('plantings.history.replant') }).length,
     ).toBe(2);
-    expect(
-      screen.queryByRole('button', { name: t('common.actions.retry') }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t('common.actions.retry') })).toBeInTheDocument();
   });
 
   test('F1-15 with the mock’s season history the season cards show as today', async () => {

@@ -35,7 +35,7 @@ test('opens a parcel, shows its plantings and records a loss', async () => {
   // Fuji carries the seeded loss of 150 trees (1 120 planted).
   await user.click(within(panel).getByRole('button', { name: /Fuji/ }));
   expect(
-    within(panel).getByText(t('plantings.card.lossBadge', { count: 150 })),
+    within(panel).getByText(t('plantings.card.treesBadge', { count: 150 })),
   ).toBeInTheDocument();
   await user.click(within(panel).getByRole('button', { name: t('plantings.card.loss') }));
 
@@ -47,7 +47,7 @@ test('opens a parcel, shows its plantings and records a loss', async () => {
   await user.click(within(dialog).getByRole('button', { name: t('plantings.lossDialog.submit') }));
 
   expect(
-    await within(panel).findByText(t('plantings.card.lossBadge', { count: 160 })),
+    await within(panel).findByText(t('plantings.card.treesBadge', { count: 160 })),
   ).toBeInTheDocument();
 });
 
@@ -233,7 +233,7 @@ test('S4 RB-21: «İtkini qeyd et» is busy and the dialog cannot be cancelled w
     within(dialog).getByRole('button', { name: t('plantings.lossDialog.cancel') }),
   ).toBeDisabled();
   expect(
-    await within(panel).findByText(t('plantings.card.lossBadge', { count: 160 })),
+    await within(panel).findByText(t('plantings.card.treesBadge', { count: 160 })),
   ).toBeInTheDocument();
   expect(posts).toHaveLength(1);
 });

@@ -304,6 +304,8 @@ await step('delete', async () => {
   await page.getByRole('button', { name: t('land.detail.delete'), exact: true }).click();
   await press(page, t('land.delete.confirm'));
   await page.waitForTimeout(1500);
+  const gone = own.problems.filter((line) => line.startsWith('GET') && line.includes(spare.id));
+  check('F-14 no read of the deleted kvartal', gone.length === 0, gone);
   check('a free kvartal is deleted', own.last('DELETE', new RegExp(spare.id))?.status === 200, own.last('DELETE', /parcels/)?.status);
   await own.go(url);
   await page.getByRole('button', { name: t('land.detail.delete'), exact: true }).click();
@@ -318,6 +320,46 @@ await step('delete', async () => {
   const row = must(await owner('GET', `/parcels/${created.id}?${F}`), 'archived');
   check('a linked kvartal is archived with its reason', patch?.status === 200 && row.archiveReason === 'B1 canlı yoxlama', { status: patch?.status, by: row.archivedBy });
   must(await owner('POST', '/parcels', { ...body, clientUuid: randomUUID() }), 'kept');
+});
+
+await step('row group removed', async () => {
+  await own.go('/orchards');
+  await page.getByRole('button', { name: t('land.add', { term: 'Kvartal' }) }).first().click();
+  const drawer = drawerOf(page);
+  await drawer.getByLabel(t('land.wizard.product')).first().click();
+  await drawer.getByRole('option', { name: 'Alma', exact: true }).click();
+  await drawer.getByLabel(t('land.wizard.rowSpacing')).fill('4');
+  await drawer.getByLabel(t('land.wizard.treeSpacing')).fill('2');
+  await press(page, t('land.wizard.next'));
+  const sizes = [['10', '100'], ['5', '80'], ['4', '60']];
+  for (const [index, [rows, length]] of sizes.entries()) {
+    if (index > 0) await drawer.getByRole('button', { name: t('land.wizard.addGroup') }).click();
+    await drawer.getByLabel(t('land.wizard.rowCount')).nth(index).fill(rows);
+    await drawer.getByLabel(t('land.wizard.length')).nth(index).fill(length);
+  }
+  await press(page, t('land.wizard.next'));
+  await press(page, t('land.wizard.next'));
+  const second = drawer.getByRole('region', { name: t('land.wizard.groupTitle', { n: 2 }) });
+  await second.getByLabel(/— miqdar$/).last().fill('7');
+  // A note of its own keeps the line a record apart, with the rows of its group.
+  await second.getByLabel(/— qeyd$/).last().fill('B1 qrup');
+  await press(page, t('land.wizard.back'));
+  await press(page, t('land.wizard.back'));
+  await drawer.getByRole('button', { name: t('land.wizard.removeGroup', { n: 1 }) }).click();
+  await press(page, t('land.wizard.next'));
+  await press(page, t('land.wizard.next'));
+  await page.waitForTimeout(900);
+  await press(page, t('land.wizard.create', { Term: 'Kvartal' }));
+  check('create after a removed group closes the drawer', await closed(page));
+  const trellis = own.last('POST', /\/trellis$/);
+  const id = trellis.path.split('/')[2];
+  const read = must(await owner('GET', `/parcels/${id}/field-records`), 'field records');
+  const saved = (Array.isArray(read) ? read : read.items).filter((item) => item.quantityMilli === 7_000);
+  check(
+    'F-13 the line is stored on its own group (rows 1-5, 7)',
+    saved.length === 1 && saved[0].fromRow === 1 && saved[0].toRow === 5,
+    { sent: trellis.sent?.lines, saved },
+  );
 });
 
 await step('length', async () => {

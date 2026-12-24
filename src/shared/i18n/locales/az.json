@@ -2097,6 +2097,7 @@
       "done": "Sezon bağlandı",
       "endBeforeStart": "Son tarix sezon başlanğıcından ({{start}}) əvvəl ola bilməz.",
       "endInFuture": "Gələcək tarixlə sezonu bağlamaq olmaz.",
+      "endAfterFarmDay": "Son tarix bağın bu günündən ({{today}}) sonra ola bilməz.",
       "endEmpty": "Son tarixi seçin.",
       "checksLoading": "Yoxlanılır…",
       "warningsTitle": "Yadda saxlayanda bu bəndlər tapıldı — səbəb yazın:",
@@ -2130,7 +2131,8 @@
       "cancel": "Ləğv",
       "submit": "Yenidən aç",
       "done": "Sezon yenidən açıldı",
-      "blocked": "Sezonu yenidən açmaq olmur — növbəti sezona satış yazılıb və ya siyahı köhnəlib. Siyahını yeniləyin."
+      "notLast": "Yalnız son bağlanmış sezon yenidən açılır — siyahı köhnəlib, yeniləyin.",
+      "hasSales": "Növbəti sezona satış yazılıb — sezonu yenidən açmaq olmur."
     },
     "sortDialog": {
       "title": "{{product}} · {{variety}}",
@@ -2315,7 +2317,10 @@
         "section": "Seçilmiş {{term3}} bu {{term}} üçün yoxdur — {{term3}} seçimini yeniləyin.",
         "lossRows": "Cərgə {{rows}}: bu əkmənin itkiləri bu cərgələrdədir — onları əkmədən çıxarmaq olmaz.",
         "lossQty": "Bu əkmədə {{lost}} ağac itki yazılıb, yeni cərgələrdə isə {{trees}} ağac qalır — itkilər ağaclardan çox ola bilməz.",
-        "rangeOverrides": "Aralıq üzrə fərqli sort / tarix hələ backend-də yoxdur — «sort/tarix fərqləndir» seçimini söndürüb hər sortu ayrıca yazın."
+        "varietyOff": "Bu sort aktiv deyil və ya başqa məhsul üçündür — siyahıdan seçin.",
+        "movedSplit": "Bu əkmə köçürmədən yaranıb — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
+        "replantSplit": "Bu əkmə itkinin yerinə əkilib — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
+        "lossDate": "Əkim tarixi bu əkmənin itki tarixindən ({{date}}) sonra ola bilməz."
       },
       "calcTitle": "Canlı hesablama",
       "calcSuffix": "— {{term}} həndəsəsindən",
@@ -2365,7 +2370,8 @@
         "overLine": "mövcud {{live}} + yeni {{added}} = {{sum}} — nominal tutum ~{{capacity}}-dən artıqdır",
         "overTail": "Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin.",
         "carve": "Cərgə {{rows}} hazırda bütöv-cərgə qeydindədir. Yadda saxlayanda avtomatik bölünəcək: seçdiyiniz {{term3}} hissəsi yeni sorta keçir, qalan {{term3}} hissələri köhnə sortda qalır (tarixçəyə düşür).",
-        "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın."
+        "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın.",
+        "capped": "Siyahı uzundur — yalnız ilk 1000 cərgə göstərilir."
       }
     },
     "lossDialog": {
@@ -2412,7 +2418,8 @@
       "moveInfo": "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə {{term}} üzrə xərc orada qalır; köçürmədən sonrakı xərc yeni {{term}} üzrə yazılır.",
       "section": "{{ordinal}} {{term3}}",
       "reasonOff": "Bu səbəb söndürülüb — Reyestrdə yandırın və ya siyahıdan seçin.",
-      "rangeUnknown": "Cərgə {{rows}}: bu əkmə qeydində hazırda — ağac (say backend-də hələ yoxdur; yadda saxlayanda yoxlanılır).",
+      "targetOff": "Bu {{term}} arxivdədir və ya başqa məhsul üçündür — siyahıdan başqasını seçin.",
+      "moveBeforeLoss": "Ağaclar itkinin yerinə köçür — tarix həmin itkidən ({{date}}) əvvəl ola bilməz.",
       "moveSame": "Bu sort hədəf cərgələrdə artıq var — ağaclar ora yalnız onun açıq itkisinin yerinə köçə bilər.",
       "moveRoom": "Hədəf cərgələrdə {{free}} ağaclıq boş yer var."
     },
@@ -2434,6 +2441,7 @@
       "parcel": "{{product}} bağı · {{label}}",
       "seasons": "{{count}} mövsüm qeydi bu əkməyə bağlıdır — tarixçəsi ilə birlikdə siyahıdan çıxacaq.",
       "blocked": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
+      "blockedCount": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
       "audit": "Silinmə Audit jurnalına yazılır.",
       "confirm": "Sil",
       "done": "Yadda saxlanıldı",

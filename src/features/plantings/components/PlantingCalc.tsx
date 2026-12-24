@@ -36,7 +36,9 @@ export function PlantingCalc({
   // read «—» and no verdict (gate G-1, G-2).
   const sapling = isNew && isFresh && !isError ? preview?.sapling : undefined;
   const shortage = sapling?.shortage ?? 0;
-  const stockValue = isError ? '—' : sapling ? formatNumber(sapling.stock) : '…';
+  // No product yet: nothing is asked, so no stock is awaited.
+  const isUnasked = isError || !productName;
+  const stockValue = isUnasked ? '—' : sapling ? formatNumber(sapling.stock) : '…';
   const tone =
     !isNew || !sapling
       ? 'bg-divider text-ink-3'
@@ -45,7 +47,7 @@ export function PlantingCalc({
         : 'bg-brand-100 text-brand-700';
   const status = !isNew
     ? t('plantings.drawer.statusRetro')
-    : isError
+    : isUnasked
       ? t('plantings.drawer.statusUnknown')
       : !sapling
         ? t('plantings.drawer.statusPending')

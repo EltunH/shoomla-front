@@ -3,6 +3,7 @@ import { CalendarRange } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { type SeasonMaya, useMayaSeasonViewStore, useSeasonMayaQuery } from '@/features/finance';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
@@ -19,14 +20,13 @@ import {
 import { ErrorState, InfoTip, LoadingLabel, Skeleton, toast } from '@/shared/ui';
 import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { isNoRoute } from '../api/plantingsApi';
 import {
   useSeasonParcelsQuery,
   useSeasonsQuery,
   useSeasonStatusQuery,
 } from '../api/usePlantingQueries';
 import { useSetBearingYearMutation } from '../api/usePlantingMutations';
-import { distinctVarietyIds, seasonStatusText } from '../format';
+import { seasonStatusText } from '../format';
 import { useActiveParcels } from '../hooks/useActiveParcels';
 import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
 import type { Season, SeasonParcel, SeasonStatusDetail } from '../types';
@@ -60,12 +60,18 @@ const dayMonth = (monthDay: string) => monthDay.split('-').reverse().join('.');
 
 type MayaRow = SeasonMaya['varieties'][number];
 
+/** No figures to show: the Maya tab is on an archive, or the reader has no Maliyyə. */
+const NO_FIGURES = { harvest: '—', cost: '—', maya: '—' };
+
 /**
  * The row's harvest, cost (with the R-07g carry suffixes) and maya, shared by the row and its sort modal (P:14482):
- * openapi `GET /v1/finance/maya` (BW8j5, `totalAmount`); the young harvest and the carry out / in are read when the
- * backend sends them (pending BR-64, AN-135).
+ * openapi `GET /v1/finance/maya` (BW8j5, `totalAmount`). A sort without a maya row has no harvest and no cost; money the
+ * reader may not see is null and stays «—», never 0.
  */
-function figuresOf(row: MayaRow | undefined, t: TFunction) {
+function figuresOf(maya: SeasonMaya | undefined, varietyId: string, t: TFunction) {
+  if (!maya) return NO_FIGURES;
+  const row: MayaRow | undefined = maya.varieties.find((item) => item.varietyId === varietyId);
+  const isMoneyHidden = maya.fruit.totalAmount === null;
   const harvest = formatWeight(row?.harvestGram ?? 0);
   const young = row?.youngHarvestGram ?? 0;
   const deferred = row?.deferredAmount ?? 0;
@@ -78,16 +84,16 @@ function figuresOf(row: MayaRow | undefined, t: TFunction) {
             young: formatKg(young, { unit: false }),
           })
         : harvest,
-    cost: [
-      formatManat(row?.totalAmount ?? 0),
-      deferred > 0 ? t('plantings.season.costDeferred', { amount: formatManat(deferred) }) : '',
-      carried > 0 ? t('plantings.season.costCarried', { amount: formatManat(carried) }) : '',
-    ].join(''),
+    cost: isMoneyHidden
+      ? '—'
+      : [
+          formatManat(row?.totalAmount ?? 0),
+          deferred > 0 ? t('plantings.season.costDeferred', { amount: formatManat(deferred) }) : '',
+          carried > 0 ? t('plantings.season.costCarried', { amount: formatManat(carried) }) : '',
+        ].join(''),
     maya: row?.costPerKgE4 != null ? formatPerKg(row.costPerKgE4) : '—',
   };
 }
-
-const ARCHIVE_FIGURES = { harvest: '—', cost: '—', maya: '—' };
 
 function VarietyRows({
   ids,
@@ -98,7 +104,8 @@ function VarietyRows({
   isArchiveViewed,
 }: {
   ids: string[];
-  maya: SeasonMaya;
+  /** undefined = the reader has no Maliyyə: no figures. */
+  maya: SeasonMaya | undefined;
   /** The Maya tab shows a closed season of this orchard · product: no figures here (P:14445). */
   isArchiveViewed: boolean;
   markOf: (varietyId: string) => SortMark;
@@ -108,9 +115,8 @@ function VarietyRows({
 }) {
   const { t } = useTranslation();
   return ids.map((varietyId) => {
-    const row = maya.varieties.find((item) => item.varietyId === varietyId);
     const mark = markOf(varietyId);
-    const figures = isArchiveViewed ? ARCHIVE_FIGURES : figuresOf(row, t);
+    const figures = isArchiveViewed ? NO_FIGURES : figuresOf(maya, varietyId, t);
     // One status per row, by priority: done › window ended › harvest outside the window › ongoing (P:14443).
     const state = mark.doneOn
       ? {
@@ -165,8 +171,7 @@ function VarietyRows({
 
 /**
  * «▸ Kvartallar (4) · 1 cavan — 41 ₼ sərmayə» and the bearing-year rows (P:964-980, P:14459-14476): the rows from
- * `GET /seasons/{id}/parcels` (Z-09 b), the young count and cost from the pending status read, left out when it failed
- * (owner Q534 a).
+ * `GET /seasons/{id}/parcels` (Z-09 b), the young count and cost from the status read.
  */
 function ParcelMaturity({
   farmId,
@@ -179,7 +184,7 @@ function ParcelMaturity({
   farmId: string;
   season: Season;
   rows: SeasonParcel[];
-  status: SeasonStatusDetail | null;
+  status: SeasonStatusDetail;
   parcels: Parcel[];
   canManage: boolean;
 }) {
@@ -202,20 +207,16 @@ function ParcelMaturity({
       },
     );
   if (rows.length === 0) return null;
-  const youngOf = (parcelId: string) => status?.parcels.find((item) => item.parcelId === parcelId);
+  const youngOf = (parcelId: string) => status.parcels.find((item) => item.parcelId === parcelId);
   const hasYoungHarvest = rows.some(
     (row) => row.young && (youngOf(row.parcelId)?.youngHarvestGram ?? 0) > 0,
   );
-  // Without the status read only «hamısı məhsuldar» can be said (no count, no cost).
-  const youngText = status
-    ? status.youngCount > 0
+  const youngText =
+    status.youngCount > 0
       ? t('plantings.season.parcels.young', {
           count: status.youngCount,
           cost: status.youngCostQepik === null ? '—' : formatManat(status.youngCostQepik),
         })
-      : t('plantings.season.parcels.allMature')
-    : rows.some((row) => row.young)
-      ? ''
       : t('plantings.season.parcels.allMature');
 
   return (
@@ -368,7 +369,6 @@ function SeasonBlock({
   season,
   closed,
   parcels,
-  plantedIds,
   varietyName,
   canManage,
   onClose,
@@ -382,8 +382,6 @@ function SeasonBlock({
   /** Closed seasons of the same product, newest first. */
   closed: Season[];
   parcels: Parcel[];
-  /** The varieties planted on the product's kvartals: the rows while the status read is missing. */
-  plantedIds: string[];
   varietyName: (varietyId: string) => string;
   canManage: boolean;
   onClose: () => void;
@@ -391,35 +389,27 @@ function SeasonBlock({
 }) {
   const { t } = useTranslation();
   const terms = termVars(useTerm(farmId));
-  const maya = useSeasonMayaQuery(farmId, season.id);
+  // The figures are a Maliyyə read: without it they are not asked and show «—»; the rest of the block stays.
+  const readsFinance = canSee(accessOf(useCurrentUser(), farmId), 'finance');
+  const maya = useSeasonMayaQuery(farmId, season.id, readsFinance);
   const status = useSeasonStatusQuery(farmId, season.id);
   const seasonParcels = useSeasonParcelsQuery(farmId, season.id);
   const [isOpen, setOpen] = useState(true);
   const [isArchiveOpen, setArchiveOpen] = useState(false);
   const [sortId, setSortId] = useState<string | null>(null);
-  // The pending read (BR-39): its 404 leaves out the windows, the warnings and «hazır N / M» (owner Q534 a).
-  const statusGone = status.isError && isNoRoute(status.error);
-  const windows = status.data?.varieties;
-  // Planted varieties, plus any variety the backend reports figures for (harvested, then removed), so the rows add up
-  // to the header totals; without the status read, the planted ones and the marked ones, by name.
-  const ids = windows
-    ? [
-        ...new Set([
-          ...windows.map((row) => row.varietyId),
-          ...(maya.data?.varieties ?? []).map((row) => row.varietyId),
-        ]),
-      ]
-    : [
-        ...new Set([
-          ...plantedIds,
-          ...(maya.data?.varieties ?? []).map((row) => row.varietyId),
-          ...season.harvestDone.map((mark) => mark.varietyId),
-        ]),
-      ].toSorted((a, b) => varietyName(a).localeCompare(varietyName(b), 'az'));
+  const windows = status.data?.varieties ?? [];
+  // The season's varieties, plus any variety the backend reports figures for (harvested, then removed), so the rows add
+  // up to the header totals.
+  const ids = [
+    ...new Set([
+      ...windows.map((row) => row.varietyId),
+      ...(maya.data?.varieties ?? []).map((row) => row.varietyId),
+    ]),
+  ];
   // The mark from the season row, the window from the status read; a sort with figures but no planting has no window
   // (P:14423, P:14445).
   const markOf = (varietyId: string): SortMark => {
-    const window = windows?.find((item) => item.varietyId === varietyId);
+    const window = windows.find((item) => item.varietyId === varietyId);
     return {
       varietyId,
       doneOn: season.harvestDone.find((mark) => mark.varietyId === varietyId)?.doneOn ?? null,
@@ -440,12 +430,11 @@ function SeasonBlock({
   const isReady = status.data?.readyToClose ?? false;
   const failed = maya.isError
     ? maya
-    : status.isError && !statusGone
+    : status.isError
       ? status
       : seasonParcels.isError
         ? seasonParcels
         : null;
-  const isStatusSettled = status.isSuccess || statusGone;
 
   return (
     <div className="overflow-hidden rounded-[11px] border border-border">
@@ -483,7 +472,7 @@ function SeasonBlock({
             <span className="text-compact font-semibold text-ink tnum">
               {t('plantings.season.totals', {
                 kg: formatWeight(totals.harvestGram),
-                cost: formatManat(totals.totalAmount),
+                cost: totals.totalAmount === null ? '—' : formatManat(totals.totalAmount),
               })}
               {totals.youngHarvestGram > 0 &&
                 t('plantings.season.totalsYoung', {
@@ -524,7 +513,7 @@ function SeasonBlock({
             <span>{t('plantings.season.columns.cost')}</span>
             <span>{t('plantings.season.columns.maya')}</span>
           </div>
-          {(maya.isPending || status.isPending || seasonParcels.isPending) && (
+          {(maya.isLoading || status.isPending || seasonParcels.isPending) && (
             <Skeleton className="mx-3 my-2 h-8" />
           )}
           {failed && (
@@ -532,7 +521,7 @@ function SeasonBlock({
               <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />
             </div>
           )}
-          {maya.isSuccess && isStatusSettled && (
+          {(maya.isSuccess || !readsFinance) && status.isSuccess && (
             <>
               <VarietyRows
                 ids={ids}
@@ -552,12 +541,7 @@ function SeasonBlock({
                   })}
                   // The row's own strings: «—» while the Maya shows an archive (P:14445, P:14482).
                   figures={
-                    isArchiveViewed
-                      ? ARCHIVE_FIGURES
-                      : figuresOf(
-                          maya.data.varieties.find((item) => item.varietyId === sortMark.varietyId),
-                          t,
-                        )
+                    isArchiveViewed ? NO_FIGURES : figuresOf(maya.data, sortMark.varietyId, t)
                   }
                   mark={sortMark}
                   canManage={canManage}
@@ -568,8 +552,13 @@ function SeasonBlock({
                 <ParcelMaturity
                   farmId={farmId}
                   season={season}
-                  rows={seasonParcels.data.toSorted((a, b) => a.position - b.position)}
-                  status={status.data ?? null}
+                  // The read lists archived kvartals too; the status names the season's active ones.
+                  rows={seasonParcels.data
+                    .filter((row) =>
+                      status.data.parcels.some((item) => item.parcelId === row.parcelId),
+                    )
+                    .toSorted((a, b) => a.position - b.position)}
+                  status={status.data}
                   parcels={parcels}
                   canManage={canManage}
                 />
@@ -657,7 +646,7 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
   const productName = useProductName(farmId);
   const seasons = useSeasonsQuery(farmId);
   const { parcels } = useActiveParcels(farmId);
-  const { varietyName, plantingsOf } = usePlantingsByParcel(farmId);
+  const { varietyName } = usePlantingsByParcel(farmId);
   const [closing, setClosing] = useState<Season | null>(null);
   const [reopening, setReopening] = useState<Season | null>(null);
   if (seasons.isPending) return <Skeleton className="h-12" />;
@@ -685,11 +674,6 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
             .filter((item) => item.status === 'CLOSED' && item.productId === season.productId)
             .sort((a, b) => b.startOn.localeCompare(a.startOn))}
           parcels={parcels}
-          plantedIds={distinctVarietyIds(
-            parcels
-              .filter((parcel) => parcel.productId === season.productId)
-              .flatMap((parcel) => plantingsOf(parcel.id)),
-          )}
           varietyName={varietyName}
           canManage={canManage}
           onClose={() => setClosing(season)}

@@ -18,5 +18,5 @@ test('owner opens a parcel and records a tree loss', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Ağac itkisi / köçürmə' });
   await dialog.getByLabel('İtən ağac sayı').fill('5');
   await dialog.getByRole('button', { name: 'İtkini qeyd et' }).click();
-  await expect(panel.getByText('− 155 itki')).toBeVisible();
+  await expect(panel.getByText('− 155 ağac')).toBeVisible();
 });

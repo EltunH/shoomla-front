@@ -151,7 +151,7 @@ test('I-12: a refused reopen (409) says why and closes the dialog', async () => 
   const { user, dialog } = await openReopen();
   await user.type(reason(dialog), 'abc');
   await user.click(save(dialog));
-  expect(await screen.findByText(r('blocked'))).toBeInTheDocument();
+  expect(await screen.findByText(r('notLast'))).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
@@ -183,7 +183,7 @@ test('I-12: a 423 (the next season has a sale) says why and closes the dialog (3
   const { user, dialog } = await openReopen();
   await user.type(reason(dialog), 'abc');
   await user.click(save(dialog));
-  expect(await screen.findByText(r('blocked'))).toBeInTheDocument();
+  expect(await screen.findByText(r('hasSales'))).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 

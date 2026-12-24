@@ -252,7 +252,7 @@ test('F2-3: a save retried after a lost answer sends the same `clientUuid`; one 
   expect(db.plantings).toHaveLength(before + 1);
 });
 
-test('F2-4: a range override the backend refuses (422 on `rowRanges`) gives the AN-137 toast', async () => {
+test('F2-4: a refused range (422 on `rowRanges`) names the rows, with an override too', async () => {
   refuse(
     'post',
     '/plantings',
@@ -265,10 +265,25 @@ test('F2-4: a range override the backend refuses (422 on `rowRanges`) gives the 
   await user.click(within(drawer).getByRole('button', { name: d('diffOn') }));
   await user.type(within(drawer).getByLabelText(d('rangeAge')), '3');
   await save(user, drawer);
-  await toastText(drawer, d('errors.rangeOverrides'));
+  expect(await within(drawer).findByText(d('errors.rows'))).toBeInTheDocument();
   // Q529 c: the body as before, the range carries its own age (AN-137).
   expect(rangesOf(sent[0])[0]).toMatchObject({ fromRow: 1, toRow: 1, treesPerRow: 2, treeAge: 3 });
-  expect(within(drawer).queryByText(d('errors.rows'))).toBeNull();
+});
+
+test.each([
+  ['3.5.5-move', { field: 'rowRanges' }, 'errors.movedSplit'],
+  ['3.5.5-replant', { field: 'rowRanges' }, 'errors.replantSplit'],
+  ['3.5.5-loss-date', { field: 'plantDate', lossDate: '2026-07-22' }, 'errors.lossDate'],
+  ['3.10.5-fk', { field: 'rowRanges[0].varietyId' }, 'errors.varietyOff'],
+  ['3.10.5-fk', { field: 'varietyId' }, 'errors.varietyOff'],
+  ['3.10.5-fk', { field: 'parcelId' }, 'errors.archived'],
+  ['R-15-mix', { rows: [4, 5], rowsCapped: true }, 'errors.mix'],
+])('B2 F-4: 422 %s %o has its own text', async (rule, details, key) => {
+  refuse('post', '/plantings', apiError(422, 'VALIDATION', rule, { rule, details }));
+  const { user, drawer } = await openSaveable();
+  await save(user, drawer);
+  const text = d(key, { date: '22.07.2026', rows: '4–5 …' });
+  expect(await within(drawer).findByText(text)).toBeInTheDocument();
 });
 
 test('F2-4: without the toggle no range carries a sort, date or age key', async () => {
@@ -287,14 +302,16 @@ test('F2-5: the preview is called (BR-08, AN-26)', async () => {
   await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
 });
 
-test('F2-6: a 404 preview leaves every figure «—» and the save usable; the backend refuses on save', async () => {
-  server.use(http.post(`${v1}/plantings/preview`, () => apiError(404, 'NOT_FOUND', 'Cannot POST')));
+test('F2-6: a failed preview shows its error, every figure «—» and holds the save until a retry answers (B2 F-6)', async () => {
+  server.use(http.post(`${v1}/plantings/preview`, () => apiError(404, 'NOT_FOUND', 'Gone')));
   const { user, drawer } = await openSaveable();
   const calc = within(drawer).getByRole('region', { name: d('calcTitle') });
-  await waitFor(() =>
-    expect(within(calc).getByText(d('calcTrees')).nextElementSibling).toHaveTextContent('—'),
-  );
+  const retry = await within(drawer).findByRole('button', { name: t('common.actions.retry') });
+  expect(within(calc).getByText(d('calcTrees')).nextElementSibling).toHaveTextContent('—');
   expect(within(calc).getByText(d('calcArea')).nextElementSibling).toHaveTextContent('—');
+  expect(saveButton(drawer)).toBeDisabled();
+  server.resetHandlers();
+  await user.click(retry);
   await save(user, drawer);
   expect(await screen.findByText(d('saved'))).toBeInTheDocument();
 });
@@ -595,15 +612,14 @@ test('F2-16: «Sil» still reads the delete check (BR-36) and shows the seasons 
   expect(checks[0]?.searchParams.get('farmId')).toBe('f2');
 });
 
-test('F2-17: a 404 delete check keeps «Sil» disabled with the «tezliklə» hint and sends no DELETE (Q530 b)', async () => {
+test('F2-17: a 404 delete check (the planting is gone) shows its error; «Sil» sends no DELETE', async () => {
   server.use(
-    http.get(`${v1}/plantings/:id/delete-check`, () => apiError(404, 'NOT_FOUND', 'Cannot GET')),
+    http.get(`${v1}/plantings/:id/delete-check`, () => apiError(404, 'NOT_FOUND', 'Gone')),
   );
   const deletes = urls('DELETE', /\/v1\/plantings\/e9$/);
   const { user, dialog } = await openDelete('f2k2', 'Üzüm · 2-ci parsel', /Bayanşirə/, 'f2');
-  await waitFor(() => expect(confirm(dialog)).toBeDisabled());
-  expect(confirm(dialog).closest('[title]')).toHaveAttribute('title', t('common.soon'));
-  expect(within(dialog).queryByText(t('common.errors.notFound'))).toBeNull();
+  expect(await within(dialog).findByText(t('common.errors.notFound'))).toBeInTheDocument();
+  expect(confirm(dialog)).toHaveAttribute('aria-disabled', 'true');
   await user.click(confirm(dialog));
   expect(deletes).toHaveLength(0);
   expect(screen.getByRole('dialog', { name: del('title') })).toBeInTheDocument();

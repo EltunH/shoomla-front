@@ -12,6 +12,7 @@ import {
   toPreviewRequest,
   toTenureFields,
   toTrellisRequest,
+  withoutGroup,
 } from '@/features/land/parcelFields';
 import { parcelFormSchema } from '@/features/land/schemas';
 import type { ParcelFormValues } from '@/features/land/types';
@@ -198,7 +199,7 @@ describe('F-2 trellis lines of a removed row group', () => {
       ...NEW_TRELLIS,
       lines: { '0.anchor': { quantity: '5' }, '1.anchor': { quantity: '7' } },
     };
-    expect(toTrellisRequest(trellis, 1).lines.map((line) => line.group)).toEqual([0]);
+    expect(toTrellisRequest(trellis, [0]).lines.map((line) => line.group)).toEqual([0]);
     const empty = { rowCount: '', treesPerRow: '', length: '' };
     const body = toPreviewRequest(
       { ...VALUES, rowGroups: [...VALUES.rowGroups, empty] },
@@ -206,6 +207,89 @@ describe('F-2 trellis lines of a removed row group', () => {
       trellis,
     );
     expect(body.trellis?.lines.map((line) => line.group)).toEqual([0]);
+  });
+});
+
+describe('F-13 the material lines stay with their own row group', () => {
+  test('group 1 of three is removed: the line typed on group 2 is saved on it, not on the old group 3', async () => {
+    const writes = bodies('POST', /\/parcels\/[^/]+\/trellis$/);
+    const { user, drawer } = await openCreate();
+    await next(user, drawer);
+    const add = within(drawer).getByRole('button', { name: t('land.wizard.addGroup') });
+    await user.click(add);
+    await user.click(add);
+    const inputs = (key: ParseKeys) => within(drawer).getAllByLabelText(t(key), { exact: false });
+    for (const [index, [rows, length]] of [
+      ['10', '100'],
+      ['5', '80'],
+      ['4', '60'],
+    ].entries()) {
+      await user.type(inputs('land.wizard.rowCount')[index]!, rows!);
+      await user.type(inputs('land.wizard.length')[index]!, length!);
+    }
+    await next(user, drawer);
+    await next(user, drawer);
+    const quantity = async (group: number) =>
+      (
+        await within(
+          await within(drawer).findByRole('region', {
+            name: t('land.wizard.groupTitle', { n: group }),
+          }),
+        ).findAllByLabelText(/— (miqdar|quantity)$/)
+      ).at(-1)!;
+    await user.clear(await quantity(2));
+    await user.type(await quantity(2), '7');
+    await user.click(within(drawer).getByRole('button', { name: t('land.wizard.back') }));
+    await user.click(within(drawer).getByRole('button', { name: t('land.wizard.back') }));
+    await user.click(
+      within(drawer).getByRole('button', { name: t('land.wizard.removeGroup', { n: 1 }) }),
+    );
+    await next(user, drawer);
+    await next(user, drawer);
+    expect(await quantity(1)).toHaveValue('7');
+    await clickPrimary(user, drawer, t('land.wizard.create', { Term: t('farm.terms.level2') }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect((await writes[0]!).lines).toEqual([
+      expect.objectContaining({ group: 0, quantityMilli: 7_000 }),
+    ]);
+  });
+
+  test('an emptied group before it does not move a line; its own group removed takes it away', () => {
+    const lines = { '0.anchor': { quantity: '5' }, '2.anchor': { quantity: '7' } };
+    const trellis = { ...NEW_TRELLIS, lines };
+    const full = { rowCount: '5', treesPerRow: '', length: '50' };
+    const empty = { rowCount: '', treesPerRow: '', length: '' };
+    const sent = (input: typeof trellis, rowGroups: ParcelFormValues['rowGroups']) =>
+      toPreviewRequest({ ...VALUES, rowGroups }, null, input).trellis?.lines.map((line) => [
+        line.group,
+        line.quantityMilli,
+      ]);
+    expect(sent(trellis, [full, empty, full])).toEqual([
+      [0, 5_000],
+      [1, 7_000],
+    ]);
+    expect(withoutGroup(trellis, 0).lines).toEqual({ '1.anchor': { quantity: '7' } });
+    expect(withoutGroup(trellis, 2).lines).toEqual({ '0.anchor': { quantity: '5' } });
+  });
+});
+
+describe('F-14 a deleted kvartal is not asked for again', () => {
+  test('no request names it after the DELETE', async () => {
+    const seen: string[] = [];
+    const on = ({ request }: { request: Request }) => {
+      if (request.url.includes('f2k4')) seen.push(`${request.method} ${request.url}`);
+    };
+    server.events.on('request:start', on);
+    onTestFinished(() => server.events.removeListener('request:start', on));
+    const { user, router } = openParcel('f2k4', 'f2');
+    await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: t('land.delete.confirm') }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.orchards));
+    await screen.findByRole('table');
+    const at = seen.findIndex((call) => call.startsWith('DELETE'));
+    expect(at).toBeGreaterThan(-1);
+    expect(seen.slice(at + 1)).toEqual([]);
   });
 });
 

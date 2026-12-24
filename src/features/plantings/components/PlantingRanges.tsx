@@ -4,8 +4,14 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { FormSearchSelect, Input } from '@/shared/ui';
-import { CUSTOM_VARIETY } from '../schemas';
-import { EMPTY_RANGE, isBadWhole, isWholeText } from '../rangeForm';
+import {
+  CUSTOM_VARIETY,
+  RANGES_MAX,
+  TREES_PER_ROW_MAX,
+  VARIETY_NAME_MAX,
+  YEARS_MAX,
+} from '../schemas';
+import { EMPTY_RANGE, isBadWhole, isOver, isWholeText } from '../rangeForm';
 import type { TermVars } from '@/features/farm-scope';
 import type { PlantingFormValues, PlantingPreview } from '../types';
 
@@ -71,11 +77,22 @@ export function PlantingRanges({
             fieldError(rangeErrors?.fromRow) ??
             (reversed ? undefined : fieldError(rangeErrors?.toRow)) ??
             fieldError(rangeErrors?.treesPerRow) ??
-            (typedBad ? t(VALIDATION_KEYS.positiveWhole) : undefined);
+            (typedBad ? t(VALIDATION_KEYS.positiveWhole) : undefined) ??
+            (isOver(range.treesPerRow, TREES_PER_ROW_MAX)
+              ? t(VALIDATION_KEYS.overLimit)
+              : undefined);
           const ageMessage =
             fieldError(rangeErrors?.treeAge) ??
             (range.diff && range.treeAge.trim() !== '' && !isWholeText(range.treeAge)
               ? t(VALIDATION_KEYS.nonNegativeWhole)
+              : isOver(range.treeAge, YEARS_MAX)
+                ? t(VALIDATION_KEYS.overLimit)
+                : undefined);
+          const nameMessage =
+            fieldError(rangeErrors?.varietyId) ??
+            fieldError(rangeErrors?.customVarietyName) ??
+            (range.customVarietyName.trim().length > VARIETY_NAME_MAX
+              ? t(VALIDATION_KEYS.textTooLong)
               : undefined);
           const info = previewRanges[index];
           const auto =
@@ -209,7 +226,7 @@ export function PlantingRanges({
                         {...form.register(`ranges.${index}.customVarietyName`)}
                         aria-label={d('rangeCustomLabel')}
                         placeholder={d('rangeCustomPlaceholder')}
-                        aria-invalid={Boolean(rangeErrors?.customVarietyName)}
+                        aria-invalid={Boolean(nameMessage)}
                         className={cn(small, 'w-[100px]')}
                       />
                     )}
@@ -233,13 +250,9 @@ export function PlantingRanges({
                   </>
                 )}
               </div>
-              {(ageMessage ??
-                fieldError(rangeErrors?.customVarietyName) ??
-                fieldError(rangeErrors?.plantDate)) && (
+              {(ageMessage ?? nameMessage ?? fieldError(rangeErrors?.plantDate)) && (
                 <p role="alert" className="text-label text-danger-strong">
-                  {ageMessage ??
-                    fieldError(rangeErrors?.customVarietyName) ??
-                    fieldError(rangeErrors?.plantDate)}
+                  {ageMessage ?? nameMessage ?? fieldError(rangeErrors?.plantDate)}
                 </p>
               )}
             </li>
@@ -249,7 +262,9 @@ export function PlantingRanges({
       <button
         type="button"
         onClick={() => ranges.append(EMPTY_RANGE)}
-        className="mt-2 flex w-full cursor-pointer items-center justify-center gap-[7px] rounded-[10px] border border-dashed border-disabled bg-surface p-[9px] text-[12px] font-semibold text-brand-700 hover:brightness-[0.955] pointer-coarse:min-h-11"
+        // The backend takes at most 100 ranges.
+        disabled={ranges.fields.length >= RANGES_MAX}
+        className="mt-2 flex w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 items-center justify-center gap-[7px] rounded-[10px] border border-dashed border-disabled bg-surface p-[9px] text-[12px] font-semibold text-brand-700 hover:brightness-[0.955] pointer-coarse:min-h-11"
       >
         <Plus aria-hidden className="size-[13px]" />
         {d('addRange')}

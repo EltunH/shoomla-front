@@ -9,13 +9,18 @@ import type { ParcelFormValues, ParcelPreview } from '@/features/land/types';
 import { ParcelSummary } from './ParcelSummary';
 import { SMALL_INPUT, SmallField } from './SmallField';
 
-type StepRowsProps = { form: UseFormReturn<ParcelFormValues>; preview: ParcelPreview | undefined };
+type StepRowsProps = {
+  form: UseFormReturn<ParcelFormValues>;
+  preview: ParcelPreview | undefined;
+  /** The step 4 material of the group goes with it. */
+  onRemoveGroup: (index: number) => void;
+};
 
 /**
  * Step 2 «Cərgələr»: row groups (P:5468-5514). Ranges, auto trees and lengths, the R-29 check and the summary are the
  * backend's preview (AN-15, AN-21); the step only formats them.
  */
-export function StepRows({ form, preview }: StepRowsProps) {
+export function StepRows({ form, preview, onRemoveGroup }: StepRowsProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const groups = useFieldArray({ control: form.control, name: 'rowGroups' });
@@ -58,7 +63,10 @@ export function StepRows({ form, preview }: StepRowsProps) {
                 <IconButton
                   label={t('land.wizard.removeGroup', { n: index + 1 })}
                   icon={<X className="size-[14px]" />}
-                  onClick={() => groups.remove(index)}
+                  onClick={() => {
+                    groups.remove(index);
+                    onRemoveGroup(index);
+                  }}
                   // 28px like the prototype (P:5477).
                   className="size-7 rounded-[7px]"
                 />

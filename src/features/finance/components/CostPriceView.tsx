@@ -216,7 +216,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         costMinE4: row?.costMinE4 ?? null,
         costMaxE4: row?.costMaxE4 ?? null,
         unassignedHarvestGram: row?.unassignedHarvestGram ?? 0,
-        isPoolOnly: varieties.length === 0 && cells.some((cell) => cell.totalAmount > 0),
+        isPoolOnly: varieties.length === 0 && cells.some((cell) => (cell.totalAmount ?? 0) > 0),
         forecast: saved
           ? {
               expectedGram: saved.expectedGram,
@@ -412,7 +412,7 @@ function SeasonNotes({ name, data }: { name: string; data: SeasonMaya }) {
       {data.incomplete && (
         <p className={NOTE}>{t('finance.maya.seasonIncomplete', { season: name })}</p>
       )}
-      {data.unassignedAmount > 0 && (
+      {data.unassignedAmount !== null && data.unassignedAmount > 0 && (
         <p className={NOTE}>
           {t('finance.maya.seasonUnassigned', {
             season: name,
@@ -420,7 +420,7 @@ function SeasonNotes({ name, data }: { name: string; data: SeasonMaya }) {
           })}
         </p>
       )}
-      {data.youngCapitalAmount > 0 && (
+      {data.youngCapitalAmount !== null && data.youngCapitalAmount > 0 && (
         <p className={NOTE}>
           {t('finance.maya.seasonYoung', {
             season: name,
@@ -508,9 +508,7 @@ function FruitTable({
                   <span className="text-end text-body text-ink-2 tnum">
                     {formatKg(fruit.harvestGram)}
                   </span>
-                  <span className="text-end text-body text-ink-2 tnum">
-                    {formatManat(fruit.cost)}
-                  </span>
+                  <span className="text-end text-body text-ink-2 tnum">{manat(fruit.cost)}</span>
                   <span className="text-end text-base font-bold text-brand-700 tnum">
                     {perKg(fruit.costPerKgE4)}
                   </span>
@@ -547,7 +545,7 @@ function FruitTable({
                           {formatKg(variety.harvestGram)}
                         </span>
                         <span className="text-end text-compact text-ink-3 tnum">
-                          {formatManat(variety.cost)}
+                          {manat(variety.cost)}
                         </span>
                         <span className="text-end text-body font-bold text-brand-700 tnum">
                           {perKg(variety.costPerKgE4)}
@@ -922,19 +920,19 @@ function ParcelRow({
                         {formatKg(row.harvestGram)}
                       </td>
                       <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
-                        {formatManat(row.direct)}
+                        {manat(row.direct)}
                       </td>
                       <td className="px-[10px] py-[9px] text-end text-compact text-ink-3 tnum">
-                        {formatManat(row.share)}
+                        {manat(row.share)}
                       </td>
                       {/* Net of the R-07g carry-out, 600 / ink (P:1660, P:12179, AN-135). */}
                       <td className="px-[10px] py-[9px] text-end text-compact font-semibold text-ink tnum">
-                        {row.deferred > 0
+                        {row.deferred !== null && row.deferred > 0
                           ? t('finance.maya.totalDeferred', {
-                              total: formatManat(row.total),
+                              total: manat(row.total),
                               deferred: formatManat(row.deferred),
                             })
-                          : formatManat(row.total)}
+                          : manat(row.total)}
                       </td>
                       <td
                         className={cn(
@@ -942,9 +940,10 @@ function ParcelRow({
                           row.costPerKgE4 === null ? 'text-subtle' : 'text-brand-700',
                         )}
                       >
-                        {row.costPerKgE4 === null
+                        {/* «məhsulsuz» only when the cost is known; hidden money is «—». */}
+                        {row.costPerKgE4 === null && row.total !== null
                           ? t('finance.maya.noHarvestCell')
-                          : formatPerKg(row.costPerKgE4)}
+                          : perKg(row.costPerKgE4)}
                       </td>
                     </tr>
                   ))}
