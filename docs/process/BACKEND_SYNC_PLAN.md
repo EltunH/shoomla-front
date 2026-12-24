@@ -86,11 +86,11 @@ wave 3: A3, B3, C3 tables done)
 Three worktrees with their own `node_modules`, one branch and one organisation each. Slices of a track run one after
 another, tracks in parallel.
 
-| Track    | Slices, in order                                                                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A `bs/a` | A1 auth + session + roles + users · A2 registry parties, staff, settings · A3 registry catalogues, imports, exports · A4 dashboard, alerts, search, audit · A5 platform (Super Admin)   |
-| B `bs/b` | B1 land + tenure · B2 plantings + seasons · B3 field work (plan, complete, preview) · B4 attendance, irrigation · B5 machinery + fuel, agronomy                                         |
-| C `bs/c` | C1 materials · C2 tara · C3 finance income + sales + lots + shipments · C4 finance expense, capex, cash, payments, balances, wages, salaries · C5 maya, write-offs, inter-farm, exports |
+| Track    | Slices, in order                                                                                                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A `bs/a` | A1 auth + session + roles + users · A2 registry parties, staff, settings · A3 registry catalogues, imports, exports · A4 dashboard, alerts, search, audit · A5 platform (Super Admin)           |
+| B `bs/b` | B1 land + tenure · B2 plantings + seasons · B3 field work (plan, complete, preview) · B4 attendance, irrigation · B5 machinery + fuel, agronomy                                                 |
+| C `bs/c` | C1 materials · C2 tara · C3 finance income + sales + lots + shipments · C4a expense, capex, cash, lock, then C4b balances, payments, wages, salaries · C5 maya, write-offs, inter-farm, exports |
 
 Each slice:
 
