@@ -127,7 +127,10 @@ describe('G-2 the mock audit file words values as the table', () => {
 describe('G-3 the search finds a row by its field and value words (BR-123 qField / qValue)', () => {
   test('R1-3 field words add qField, enum value words add qValue', () => {
     expect(searchKeys('Gözləyir')).toMatchObject({ qField: [], qValue: ['PENDING'] });
-    expect(searchKeys('Məbləğ')).toMatchObject({ qField: ['amount'], qValue: [] });
+    expect(searchKeys('Məbləğ')).toMatchObject({
+      qField: ['amount', 'systemAmount', 'countedAmount', 'unassignedAmount'],
+      qValue: [],
+    });
     expect(searchKeys('Sərmayə')).toMatchObject({
       qModule: ['finance:capex'],
       qValue: ['CAPEX'],
@@ -137,7 +140,10 @@ describe('G-3 the search finds a row by its field and value words (BR-123 qField
       qValue: ['CONFIRMED'],
     });
     expect(searchKeys('ləğv edildi').qValue).toEqual(['CANCELLED', 'VOID']);
-    expect(searchKeys('sahib')).toMatchObject({ qField: [], qValue: [] });
+    expect(searchKeys('sahib')).toMatchObject({
+      qField: ['ownerSet', 'ownerPartyId'],
+      qValue: ['OWNER_WITHDRAWAL', 'LANDOWNER'],
+    });
     // BS2 A4: sent as they are; the backend has the keys (BR-123).
     expect(searchQuery('Gözləyir')).toEqual({
       q: 'Gözləyir',

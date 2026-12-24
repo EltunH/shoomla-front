@@ -122,13 +122,13 @@ describe('LGF1 search words → codes (BR-123)', () => {
     expect(searchKeys('giriş')).toEqual({
       qModule: ['auth'],
       qOperation: ['login', 'login_refused_suspended'],
-      qField: ['lastLoginAt'],
+      qField: ['lastLoginAt', 'reiFlag', 'reiHandDays', 'reiMachineDays'],
       qValue: [],
     });
     expect(searchKeys('GİRİŞ')).toEqual({
       qModule: ['auth'],
       qOperation: ['login', 'login_refused_suspended'],
-      qField: ['lastLoginAt'],
+      qField: ['lastLoginAt', 'reiFlag', 'reiHandDays', 'reiMachineDays'],
       qValue: [],
     });
     expect(searchKeys('yaradıldı')).toEqual({
@@ -137,15 +137,30 @@ describe('LGF1 search words → codes (BR-123)', () => {
       ...none,
     });
     expect(searchKeys('Reyestr')).toEqual({ qModule: ['registry'], qOperation: [], ...none });
-    expect(searchKeys('Bağlar')).toEqual({ qModule: ['land'], qOperation: [], ...none });
+    expect(searchKeys('Bağlar')).toEqual({
+      qModule: ['land'],
+      qOperation: [],
+      qField: ['allFarms', 'farmIds'],
+      qValue: [],
+    });
     // Owner Q716 b: `tenure` reads «Mülkiyyət / İcarə».
-    expect(searchKeys('İcarə')).toEqual({ qModule: ['tenure'], qOperation: [], ...none });
+    expect(searchKeys('İcarə')).toEqual({
+      qModule: ['tenure'],
+      qOperation: [],
+      qField: ['leaseWarnDays', 'leaseFee', 'leasePay', 'leaseStart', 'leaseEnd'],
+      qValue: ['LEASE', 'SHARE_LEASE', 'SUBLEASE'],
+    });
     expect(searchKeys('rədd')).toEqual({
       qModule: [],
       qOperation: ['login_refused_suspended', 'forbidden'],
       ...none,
     });
-    expect(searchKeys('sahib')).toEqual({ qModule: [], qOperation: [], ...none });
+    expect(searchKeys('sahib')).toEqual({
+      qModule: [],
+      qOperation: [],
+      qField: ['ownerSet', 'ownerPartyId'],
+      qValue: ['OWNER_WITHDRAWAL', 'LANDOWNER'],
+    });
   });
 
   test('T2 the English words count too', () => {
@@ -161,7 +176,12 @@ describe('LGF1 search words → codes (BR-123)', () => {
       qOperation: ['login_refused_suspended', 'forbidden'],
       ...none,
     });
-    expect(searchKeys('Lease')).toEqual({ qModule: ['tenure'], qOperation: [], ...none });
+    expect(searchKeys('Lease')).toEqual({
+      qModule: ['tenure'],
+      qOperation: [],
+      qField: ['leaseWarnDays', 'leaseFee', 'leasePay', 'leaseStart', 'leaseEnd'],
+      qValue: ['LEASE', 'SHARE_LEASE', 'SUBLEASE'],
+    });
   });
 
   test('T3 a typed day, minute or month is sent as its instants in the browser zone; no such day adds none', () => {
@@ -316,7 +336,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
       ],
     });
     expect(changeLine(row, az, FARMS, fields)).toBe(
-      `priceQepik: ${formatMoney(150_000)} → ${formatMoney(160_000)} · qty: ${formatNumber(12_000)} → ${formatNumber(13_000)} · ${az('audit.fields.status')}: WEIRD → Aktiv`,
+      `priceQepik: ${formatMoney(150_000)} → ${formatMoney(160_000)} · Say: ${formatNumber(12_000)} → ${formatNumber(13_000)} · ${az('audit.fields.status')}: WEIRD → Aktiv`,
     );
     expect(detailParts(row, az, FARMS, fields).map((part) => part.value)).toEqual([
       `${formatMoney(150_000)} → ${formatMoney(160_000)}`,
@@ -325,7 +345,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     ]);
     // Without the catalogue: as today, the raw values.
     expect(changeLine(row, az, FARMS)).toBe(
-      `priceQepik: 150000 → 160000 · qty: 12000 → 13000 · ${az('audit.fields.status')}: WEIRD → ACTIVE`,
+      `priceQepik: 150000 → 160000 · Say: 12000 → 13000 · ${az('audit.fields.status')}: WEIRD → ACTIVE`,
     );
   });
 
@@ -335,7 +355,9 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     const reads = recordRequests('GET', '/v1/audit/fields');
     server.use(
       http.get(`${v1}/audit/fields`, () =>
-        HttpResponse.json({ data: [{ module: 'finance', field: 'priceQepik', kind: 'money' }] }),
+        HttpResponse.json({
+          data: [{ module: 'finance', field: 'priceQepik', kind: 'money', moneyRead: true }],
+        }),
       ),
     );
     open();
@@ -346,7 +368,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     expect(reads).toHaveLength(1);
   });
 
-  test('T10b a 404 catalogue (the real backend today) leaves the value as sent', async () => {
+  test('T10b a 404 catalogue leaves the value as sent', async () => {
     const row = entry({ diff: [{ field: 'priceQepik', old: null, new: 150_000 }] });
     serve([row]);
     server.use(
@@ -358,7 +380,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     open();
     const table = await screen.findByRole('table');
     await waitFor(() => expect(plain(table.textContent)).toContain('priceQepik: 150000'));
-    // A refused read is not asked again when the table mounts anew (live real backend: two 404s per visit).
+    // A refused read is not asked again when the table mounts anew (two reads per visit).
     fireEvent.change(searchBox(), { target: { value: 'zzqq' } });
     await waitFor(() =>
       expect(plain(screen.getByRole('table').textContent)).toContain('priceQepik: 150000'),

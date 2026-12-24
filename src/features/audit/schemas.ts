@@ -42,13 +42,47 @@ export const auditMetaSchema = pageMetaSchema.extend({
 });
 
 /**
- * A field of the catalogue (BR-125 proposal `GET /v1/audit/fields`, AN-352): per module and diff field its kind, no
- * words; an `enum` lists its value codes. The app writes the words.
+ * The form of a value (`GET /v1/audit/fields`, BR-125): its kind; `unit` of a milli, `values` of an enum, `of` the object
+ * an id names, `element` of a list, `shape` the members of an object (each with its `field`), `forms` of a oneOf.
+ */
+export type AuditForm = {
+  field?: string | undefined;
+  kind: string;
+  unit?: string | undefined;
+  values?: string[] | undefined;
+  of?: string | undefined;
+  element?: AuditForm | undefined;
+  shape?: AuditForm[] | undefined;
+  forms?: AuditForm[] | undefined;
+};
+const formShape = {
+  // Open texts: a kind the app does not know yet shows the value as sent.
+  kind: z.string(),
+  unit: z.string().optional(),
+  values: z.array(z.string()).optional(),
+  of: z.string().optional(),
+};
+const auditFormSchema: z.ZodType<AuditForm> = z.lazy(() =>
+  z.object({
+    ...formShape,
+    field: z.string().optional(),
+    element: auditFormSchema.optional(),
+    shape: z.array(auditFormSchema).optional(),
+    forms: z.array(auditFormSchema).optional(),
+  }),
+);
+
+/**
+ * A field of the catalogue: per module and diff field its form, no words (the app writes them). A name built at run time
+ * is a template («batch:{batch}», «{holder}.{toggle}»); `keys` limits its parts.
  */
 export const auditFieldSchema = z.object({
+  ...formShape,
   module: z.string(),
   field: z.string(),
-  kind: z.string(),
-  values: z.array(z.string()).optional(),
+  element: auditFormSchema.optional(),
+  shape: z.array(auditFormSchema).optional(),
+  forms: z.array(auditFormSchema).optional(),
+  keys: z.record(z.string(), z.object({ values: z.array(z.string()).optional() })).optional(),
 });
 export type AuditField = z.infer<typeof auditFieldSchema>;

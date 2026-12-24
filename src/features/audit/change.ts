@@ -1,54 +1,34 @@
 import type { TFunction } from 'i18next';
 import { MODULES } from '@/shared/config/routes';
-import { formatDate, formatDateTime, formatMoney, formatNumber } from '@/shared/lib/format';
 import type { AuditEntry, AuditField } from './schemas';
+import { fieldWord, formText, nameOf, plainText, valueText, type Farms } from './value';
 
 // «Köhnə → Yeni» (P:2881, map §5, §11): the backend sends the change raw (`diff[{field, old, new}]`, `docNo`, `reason`).
 // The table line, the audit file and the detail name what the app can, the rest as sent (owner Q681 a; names behind
-// ids AN-350, units and kinds AN-352; LG2-20, LG4-17 .. LG4-23, gate LG G-1).
+// ids BR-122, forms BR-125; LG2-20, LG4-17 .. LG4-23, gate LG G-1).
 
-/** A raw value as text: none «—», a text or number as is, anything else as JSON. */
-const valueText = (value: unknown) =>
-  value === null || value === undefined
-    ? '—'
-    : typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
-      ? String(value)
-      : JSON.stringify(value);
-
-type Farms = readonly { id: string; name: string }[];
 type Fields = readonly AuditField[];
 
-/** The catalogue entry of a row's field: its module, else the part before «:» (`finance:expense` → `finance`). */
-const entryOf = (row: AuditEntry, field: string, fields: Fields) =>
-  fields.find((item) => item.module === row.sourceModule && item.field === field) ??
-  fields.find((item) => item.module === row.sourceModule.split(':')[0] && item.field === field);
+/** Whether a template name («batch:{batch}», «{holder}.{module}») makes the field; a part with `values` is one of them. */
+function isMadeBy({ field: template, keys }: AuditField, field: string) {
+  const names = [...template.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? '');
+  if (names.length === 0) return false;
+  const pattern = template.replaceAll('.', '\\.').replaceAll(/\{\w+\}/g, '(.+)');
+  const parts = new RegExp(`^${pattern}$`).exec(field)?.slice(1);
+  return (
+    parts?.every((part, at) => keys?.[names[at] ?? '']?.values?.includes(part) !== false) === true
+  );
+}
 
-/**
- * The value by its catalogue kind (BR-125, LGF2-2): money ₼, cm metres, int a number, date a day, instant a time, enum
- * its word (a value with no word as sent). Without an entry: a farm id of the reader → its name, `…Cm` in metres,
- * `amount` in ₼, a day or an instant as the app writes dates.
- */
-function namedValue(
-  field: string,
-  raw: unknown,
-  farms: Farms,
-  t: TFunction,
-  entry: AuditField | undefined,
-) {
-  const kind = entry?.kind;
-  if (typeof raw === 'number' && kind === 'money') return formatMoney(raw);
-  if (typeof raw === 'number' && kind === 'cm') return `${formatNumber(raw / 100)} m`;
-  if (typeof raw === 'number' && kind === 'int') return formatNumber(raw);
-  if (typeof raw === 'string' && kind === 'date') return formatDate(raw);
-  if (typeof raw === 'string' && kind === 'instant') return formatDateTime(raw);
-  if (typeof raw === 'string' && kind === 'enum')
-    return t(`audit.values.${field}.${raw}`, { defaultValue: raw });
-  if (typeof raw === 'number' && field.endsWith('Cm')) return `${formatNumber(raw / 100)} m`;
-  if (typeof raw === 'number' && field === 'amount') return formatMoney(raw);
-  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return formatDate(raw);
-  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/.test(raw))
-    return formatDateTime(raw);
-  return farms.find((farm) => farm.id === raw)?.name ?? valueText(raw);
+/** The catalogue entry of a row's field: its module, else the part before «:» (`finance:expense` → `finance`). */
+function entryOf(row: AuditEntry, field: string, fields: Fields) {
+  for (const module of new Set([row.sourceModule, row.sourceModule.split(':')[0]])) {
+    const own = fields.filter((item) => item.module === module);
+    const entry =
+      own.find((item) => item.field === field) ?? own.find((item) => isMadeBy(item, field));
+    if (entry) return entry;
+  }
+  return undefined;
 }
 
 /**
@@ -71,19 +51,52 @@ function rightsWords(field: string, t: TFunction) {
     label: key ? `${word} · ${switches[key] ?? key}` : word,
     value: (raw: unknown) =>
       typeof raw === 'boolean'
-        ? t(raw ? 'audit.switch.on' : 'audit.switch.off')
+        ? switchWord(raw, t)
         : ((typeof raw === 'string' ? levels[raw] : undefined) ?? valueText(raw)),
   };
 }
 
+/**
+ * A field name made at run time: a stock batch «Partiya {name}», a role's cell «{role} · {menu word | switch}» with the
+ * level and switch words. null: a plain name.
+ */
+function madeWords(row: AuditEntry, field: string, t: TFunction, farms: Farms) {
+  const name = (id: string) => nameOf(id, undefined, { names: row.names, farms, t });
+  if (field.startsWith('batch:')) {
+    const id = field.slice('batch:'.length);
+    return { label: `${fieldWord('batch', t)} ${name(id) ?? id}`, value: null };
+  }
+  const [holder = '', cell] = field.split('.');
+  if (cell === undefined) return null;
+  const switches: Partial<Record<string, string>> = t('registry.roles.toggles', {
+    returnObjects: true,
+  });
+  const word = rightsWords(cell, t);
+  const role = name(holder) ?? t(`shell.roles.${holder}`, { defaultValue: holder });
+  return {
+    label: `${role} · ${word?.label ?? switches[cell] ?? cell}`,
+    value: word?.value ?? ((raw: unknown) => switchWord(raw, t)),
+  };
+}
+const switchWord = (raw: unknown, t: TFunction) =>
+  typeof raw === 'boolean' ? t(raw ? 'audit.switch.on' : 'audit.switch.off') : valueText(raw);
+
 /** A row's field label and value words: a rights row's cells by `rightsWords`, the rest by the field catalogue. */
 function wordsOf(row: AuditEntry, t: TFunction, farms: Farms, fields: Fields) {
+  const context = { names: row.names, farms, t };
   const rights = (field: string) =>
-    row.operation.startsWith('user_permissions_') ? rightsWords(field, t) : null;
+    row.operation.startsWith('user_permissions_')
+      ? rightsWords(field, t)
+      : madeWords(row, field, t, farms);
   return {
-    label: (field: string) => rights(field)?.label ?? fieldLabel(field, t),
-    value: (field: string, raw: unknown) =>
-      rights(field)?.value(raw) ?? namedValue(field, raw, farms, t, entryOf(row, field, fields)),
+    label: (field: string) => rights(field)?.label ?? fieldWord(field, t),
+    value: (field: string, raw: unknown) => {
+      const entry = entryOf(row, field, fields);
+      return (
+        rights(field)?.value?.(raw) ??
+        (entry ? formText(entry, field, raw, context) : plainText(field, raw, context))
+      );
+    },
   };
 }
 
@@ -120,43 +133,13 @@ export function changeLine(row: AuditEntry, t: TFunction, farms: Farms, fields: 
   return parts.length ? parts.join(' · ') : '—';
 }
 
-/** The diff fields the app has a word for; any other is shown as sent (the field catalogue, AN-352). */
-export const FIELD_KEYS = [
-  'status',
-  'note',
-  'amount',
-  'kind',
-  'op',
-  'name',
-  'surname',
-  'type',
-  'email',
-  'varietyId',
-  'plantDate',
-  'taskTypeId',
-  'businessDate',
-  'rowSpacingCm',
-  'treeSpacingCm',
-  'farmId',
-  'productId',
-  'lastLoginAt',
-  'fileName',
-  'rowCount',
-] as const;
-type FieldKey = (typeof FIELD_KEYS)[number];
-const isFieldKey = (value: string): value is FieldKey =>
-  (FIELD_KEYS as readonly string[]).includes(value);
-const fieldLabel = (field: string, t: TFunction) =>
-  isFieldKey(field) ? t(`audit.fields.${field}`) : field;
-
 export type DetailPart = { key: string; value: string };
 
 /**
  * «Dəyişiklik — təfərrüat» (P:10145-10168, map §7): `docNo` first as «Sənəd» (a refusal's text per `errorCode` in its
  * place, LG4-24), then one part per diff field (a create its new value, else «old → new»; both empty: none), the
  * `reason` as «Səbəb» (not a refusal's English one), the `rule` as «Qayda». Values the app can name are named (owner Q681
- * a): a farm id of the reader, `…Cm` in metres, `amount` in ₼, a day or an instant as the app writes dates; the rest
- * as sent (names behind ids AN-350, units and kinds AN-352).
+ * a) by the catalogue (`value.ts`); a row older than the kept names says that its names are read now (BR-122).
  */
 export function detailParts(
   row: AuditEntry,
@@ -186,5 +169,8 @@ export function detailParts(
       ? [{ key: t('audit.detail.reason'), value: row.reason }]
       : []),
     ...(row.rule ? [{ key: t('audit.detail.rule'), value: row.rule }] : []),
+    ...(row.namesApproximate && Object.keys(row.names).length > 0
+      ? [{ key: t('audit.detail.names'), value: t('audit.detail.namesApproximate') }]
+      : []),
   ];
 }

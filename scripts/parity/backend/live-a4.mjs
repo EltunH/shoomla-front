@@ -218,9 +218,16 @@ try {
   await all.context.close();
 
   // ---- 3. audit ----
-  await boss.go('/audit');
+  await Promise.all([boss.page.waitForResponse((res) => res.url().startsWith(`${V1}/audit?`)), boss.go('/audit')]);
+  await boss.page.getByRole('textbox', { name: t('audit.search') }).waitFor();
+  await sleep(800);
   const table = boss.page.getByRole('table');
   await table.waitFor();
+  const rawIn = (rows) => rows.filter((text) => /[{}[\]]|[0-9a-f]{8}-[0-9a-f]{4}-/.test(text));
+  const journal = (await table.getByRole('row').allTextContents()).slice(1).map(plain);
+  check('4 the journal has rows, no change shows JSON', journal.length > 0 && journal.every((text) => !/[{}[\]]/.test(text)), rawIn(journal).slice(0, 4).join(' // '));
+  console.log(`INFO rows with an id no name was sent for: ${rawIn(journal).length} of ${journal.length} :: ${rawIn(journal).slice(0, 4).join(' // ').slice(0, 900)}`);
+  console.log(`INFO first rows :: ${journal.slice(0, 14).join(' // ').slice(0, 2600)}`);
   const lastAudit = () => new URLSearchParams(boss.calls.filter((call) => /^\/audit\?/.test(call.path)).at(-1).path.split('?')[1]);
   const settle = async (page = boss.page) => {
     await sleep(600);
