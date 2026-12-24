@@ -80,8 +80,8 @@ Three agents in the main tree, disjoint files, no commits by agents. Fix the 118
 
 ### BS2 - Module by module, against the running backend
 
-Status: in_progress (wave 1 done: A1 `74a3929a`, B1 `a97b67cc` + `36d44348`, C1 `436ba5d3`; wave 2: A2, B2, C2 in code and live run;
-wave 3: A3, B3, C3 tables done)
+Status: in_progress (wave 1: A1, B1, C1 done; wave 2 and 3: A2 `ff4886d6`, B2 `006578c4`, B3 `31dae4f0`, C2 `56da7d31` done; A3, B4, C3 in
+work; every comparison table is written)
 
 Three worktrees with their own `node_modules`, one branch and one organisation each. Slices of a track run one after
 another, tracks in parallel.

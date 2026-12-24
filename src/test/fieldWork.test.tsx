@@ -149,16 +149,14 @@ test('completing a harvest shows the backend total and closes the line', async (
   expect(await within(dialog).findAllByText(t('validation.required'))).toHaveLength(2);
   const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
   await pick(user, assignedBy!, 'Elşən Quliyev');
-  await pick(user, paidBy!, t('fieldWork.me', { name: 'Elçin Şəfa' }));
+  await pick(user, paidBy!, 'Elçin Şəfa');
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
 
   await waitFor(() =>
     expect(within(rowOf('Sİ-012')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
-  // FAKT carries the harvest split (P:15240, FW-02).
-  expect(rowOf('Sİ-012').textContent).toContain(
-    `${formatWeight(1_500_000)} (Golden ${formatWeight(1_500_000)})`,
-  );
+  // The backend's journal row has no harvest lines (b3.md R-8): FAKT carries the total, the detail the split.
+  expect(rowOf('Sİ-012').textContent).toContain(formatWeight(1_500_000));
 });
 
 // The longest flow of the file (two pickers, batches, dose rows): ~5 s under the parallel suite; it runs on the
@@ -722,10 +720,10 @@ test('complete: the hourly driver pay comes from the preview; the detail shows t
   const detail = await screen.findByRole('dialog', { name: /Sİ-011/ });
   expect(
     within(detail).getByText(
-      t('fieldWork.detail.driverHours', {
+      // The backend keeps the pay, not the rate (b3.md R-3).
+      t('fieldWork.detail.driverHoursAmount', {
         name: 'Elnur Məmmədov',
         hours: '6,50',
-        rate: '8 ₼',
         amount: '52 ₼',
       }),
     ),
@@ -802,7 +800,7 @@ test('Q27 b: a role without money sees the driver pay amount but no rate (owner 
     // A machine was picked: «Ləğv et» asks first (owner Q717 a, Q720 a; OB9a).
     await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
 
-    // Sİ-007: the seeded hourly pay, the amount without the rate.
+    // Sİ-007: the detail leaves a driver's pay out without the money right (b3.md R-10), the hours stay.
     await user.click(
       within(rowOf('Sİ-007')).getByRole('button', {
         name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-007' }),
@@ -811,11 +809,7 @@ test('Q27 b: a role without money sees the driver pay amount but no rate (owner 
     const detail = await screen.findByRole('dialog', { name: /Sİ-007/ });
     expect(
       await within(detail).findByText(
-        t('fieldWork.detail.driverHoursAmount', {
-          name: 'Elnur Məmmədov',
-          hours: '6,50',
-          amount: formatMoney(5_200),
-        }).replaceAll(String.fromCharCode(160), ' '),
+        t('fieldWork.detail.driverHoursMasked', { name: 'Elnur Məmmədov', hours: '6,50' }),
       ),
     ).toBeInTheDocument();
     expect(within(detail).queryByText(/× 8/)).not.toBeInTheDocument();
@@ -1056,7 +1050,7 @@ async function pickWagePersons(
   await pick(
     user,
     within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
-    t('fieldWork.me', { name: 'Elçin Şəfa' }),
+    'Elçin Şəfa',
   );
 }
 
@@ -1577,7 +1571,7 @@ test('Q38 b: a spray without material asks only the no-material reason; the diff
   ).toBeInTheDocument();
 });
 
-test('Q38 b: the API takes a no-material spray with one reason; without it the no-material field is refused', async () => {
+test('Q38 b: the API takes a no-material spray with the reason under both keys; without it the no-material field is refused', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const entry = db.workEntries.find((item) => item.docNo === 'Sİ-031')!;
@@ -1592,6 +1586,7 @@ test('Q38 b: the API takes a no-material spray with one reason; without it the n
     ...base,
     materials: [],
     noMaterialReason: 'Hava imkan vermədi',
+    agronomyReason: 'Hava imkan vermədi',
   });
   expect(done.agronomy?.reason).toBe('Hava imkan vermədi');
   // Unticking: a no-material spray without its reason is refused on that field only.
@@ -1835,14 +1830,12 @@ test('FW-07 R2-4: the system task sends its material and no `fertigation` key (Q
 });
 
 // FW-02 / FW-03 (audit; map wiki/prototype/Field Work Journal Logic.md, P:15240, P:14825, P:1404): the FAKT cell.
-test('FW-02: the FAKT cell carries the harvest split and « · note», weights in tons from 1 000 kq (P:15240, OQ-15)', async () => {
+test('FW-02: the FAKT cell carries the harvest total and « · note», weights in tons from 1 000 kq (P:15240, OQ-15)', async () => {
   db.workEntries = db.workEntries.map((entry) =>
     entry.docNo === 'Sİ-007' ? { ...entry, note: 'Yaxşı keyfiyyət' } : entry,
   );
   await openJournal('sahib@shoomla.az');
-  expect(rowOf('Sİ-007').textContent).toContain(
-    `${formatWeight(4_000_000)} (Golden ${formatWeight(3_000_000)}, Fuji ${formatWeight(1_000_000)}) · Yaxşı keyfiyyət`,
-  );
+  expect(rowOf('Sİ-007').textContent).toContain(`${formatWeight(4_000_000)} · Yaxşı keyfiyyət`);
 });
 
 test('FW-03: a cancelled line shows «Ləğv: <reason>» in FAKT (P:14825)', async () => {
@@ -2955,7 +2948,7 @@ describe('S4 request buttons', () => {
     await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '1500');
     const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
     await pick(user, assignedBy!, 'Elşən Quliyev');
-    await pick(user, paidBy!, t('fieldWork.me', { name: 'Elçin Şəfa' }));
+    await pick(user, paidBy!, 'Elçin Şəfa');
     const submit = within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') });
     await slowDoubleClick(submit);
     expect(submit).toHaveAttribute('aria-busy', 'true');

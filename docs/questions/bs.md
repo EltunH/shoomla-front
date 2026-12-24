@@ -105,6 +105,18 @@ ləğv edib yenisini yazmaq lazımdır.
 
 Cavab:
 
+### Q761 - Yanacaq alışında bank köçürməsi və nisyənin son tarixi
+
+Fakt: backend yanacaq alışında köçürmə ilə ödənişi və nisyə üçün son tarixi qəbul edir, formada bu iki sahə yoxdur
+(`docs/backend/sync-2026-12/b5.md`).
+
+- a) İndi əlavə edilmir.
+- b) Formaya əlavə olunur (material alışındakı kimi).
+- Tövsiyəm: a, Q758 ilə eyni səbəb. Yanacağı bankla alırsansa, b-ni seç: onda bu, funksiya çatışmazlığıdır.
+- Default: a
+
+Cavab:
+
 ## İş zamanı verilən qərarlar
 
 Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.

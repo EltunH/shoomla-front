@@ -52,13 +52,13 @@ test('I-7: «Bütün bağlar» names the base term', async () => {
   expect(screen.getByRole('combobox', { name: 'Kvartal: hamısı' })).toBeInTheDocument();
 });
 
-test('I-4, I-5: the split note and the grouped detail line name the free-text term', async () => {
+test('I-4, I-5: the split note names the plan, the grouped detail line the free-text term', async () => {
   const term = FARM_SETTINGS.f1!.terminologyL2;
   FARM_SETTINGS.f1!.terminologyL2 = 'Sahə Lotu';
   try {
     const { user } = await openJournal('f1');
     const row = await waitFor(() => rowOf('Sİ-010'));
-    expect(plain(row.textContent)).toContain('cəmi 135 ₼ ÷ 2 sahə lotu');
+    expect(plain(row.textContent)).toContain('planın cəmi 135 ₼');
     await user.click(
       within(row).getByRole('button', {
         name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-010' }),

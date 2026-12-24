@@ -276,6 +276,13 @@ test('I-4: the server rule R-56 names the term under the fact', async () => {
   await withFreeTerms(async () => {
     const { user, dialog } = await openComplete('f1', 'Sİ-011');
     await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+    // Its driver is paid by the hour: the motor-hours are asked for (422 3.12.5-hours).
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+        exact: false,
+      }),
+      '2',
+    );
     await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.payable') }));
     await pick(
       user,

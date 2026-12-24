@@ -39,6 +39,10 @@ function useInvalidateFarm(farmId: string) {
       // A recommendation's state follows the lines made from it (AG6, BR-128): `agronomyKeys.all` (agronomy reads
       // field work, so the key is written here, not imported).
       queryClient.invalidateQueries({ queryKey: ['agronomy'] }),
+      // Motor-hours and fuel move the machine and the tank, a fertigation its lake's figures (both features read field
+      // work, so the keys are written here too).
+      queryClient.invalidateQueries({ queryKey: ['machinery'] }),
+      queryClient.invalidateQueries({ queryKey: ['irrigation'] }),
     ]);
 }
 

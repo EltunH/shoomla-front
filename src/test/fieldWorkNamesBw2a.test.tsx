@@ -3,7 +3,7 @@ import i18n from 'i18next';
 import type { WorkEntry } from '@/features/field-work';
 import type { AttendanceSheet } from '@/mocks/attendance';
 import { db, softDelete } from '@/mocks/db';
-import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES, staffNameOf } from '@/mocks/fieldWork';
+import { EMPLOYEES, WORKER_CATEGORIES, staffNameOf } from '@/mocks/fieldWork';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
@@ -51,7 +51,7 @@ test('N-1: the three field-work catalogue reads send no includeDeleted', async (
   for (const url of seen) expect(new URL(url).searchParams.has('includeDeleted')).toBe(false);
 });
 
-test('N-2: a work line carries its task unit and the names of its crew categories and staff', async () => {
+test('N-2: a work line carries the names of its crew categories and staff', async () => {
   const rows = await read<WorkEntry[]>('/work-entries?farmId=f1&from=2026-10-01&to=2026-10-31');
   const crewLine = rows.find((entry) => entry.docNo === 'Sİ-007')!;
   for (const line of crewLine.crew ?? [])
@@ -62,7 +62,6 @@ test('N-2: a work line carries its task unit and the names of its crew categorie
   expect(staffLine.staffIds.map((id) => staffLine.names[id])).toEqual(
     staffLine.staffIds.map((id) => staffNameOf(id)),
   );
-  expect(staffLine.taskUnit).toBe('metr');
 });
 
 test('N-3: a deleted crew category keeps its name in the entry detail (Sİ-007)', async () => {
@@ -73,14 +72,13 @@ test('N-3: a deleted crew category keeps its name in the entry detail (Sİ-007)'
   expect(within(dialog).getByText(category.name)).toBeInTheDocument();
 });
 
-test('N-4: deleted staff and a deleted task keep their names and unit in the entry detail (Sİ-008)', async () => {
+test('N-4: deleted staff keep their names in the entry detail (Sİ-008)', async () => {
   const entry = byDoc('Sİ-008');
   const names = entry.staffIds.map((id) => staffNameOf(id)!);
   for (const id of entry.staffIds) softDelete(EMPLOYEES.find((item) => item.id === id)!);
-  softDelete(TASK_TYPES.find((item) => item.id === entry.taskTypeId)!);
   const dialog = await openEntry('Sİ-008');
   expect(within(dialog).getByText(names.join(', '))).toBeInTheDocument();
-  // The fact keeps the unit of the line's task (420 metr), not a bare figure.
+  // The unit comes from the task type; the backend sends none with the line (a deleted task: b3.md R-9).
   expect(within(dialog).getAllByText(/420\s*metr/).length).toBeGreaterThan(0);
 });
 

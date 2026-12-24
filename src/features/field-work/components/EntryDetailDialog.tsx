@@ -497,7 +497,9 @@ function MachineBox({ entry, lookups }: { entry: WorkEntry; lookups: FieldWorkLo
   // without money read gets the amount without the rate (owner Q27 b, 2026-11-08).
   const pay = entry.driverPay;
   if (driverName) {
-    const hours = pay?.mode === 'HOURLY' && pay.hoursMilli ? pay.hoursMilli : null;
+    // The line keeps no pay mode (b3.md R-3): the driver's card says whether the hours are what is paid.
+    const mode = pay?.mode ?? (entry.driverId ? lookups.employee(entry.driverId)?.payMode : null);
+    const hours = mode === 'HOURLY' ? pay?.hoursMilli || entry.machineHoursMilli || null : null;
     const options = { name: driverName, hours: formatQuantity(hours ?? 0, null) };
     const line = () => {
       if (hours === null) return driverName;

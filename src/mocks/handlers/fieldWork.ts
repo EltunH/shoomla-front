@@ -60,6 +60,8 @@ const READERS: readonly Role[] = [
 ];
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
+/** `finance:wage-payments` CREATE (BE rbac-matrix.ts:111, :170, :217; any role with Maliyyə «Tam», farm-cells.ts). */
+const WAGE_PAYERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
 /**
  * Attendance (PF F-o, F-w): day records written by S M O, approved by S only; every reader of the module reads the
  * records and the sheet (owner FW-19, Q121 a; AN-186, AN-187), money masked by `seesMoney` (Q120 a).
@@ -104,7 +106,7 @@ const planBody = z.object({
           parcelId: z.string(),
           taskTypeId: z.string(),
           planText: z.string().optional(),
-          // Mock only (AN-75, BR-128): the recommendation the line is planned from (contractDrift).
+          // The recommendation the line is planned from (AN-75, BR-128).
           recommendationId: z.string().optional(),
           varietyId: z.string().optional(),
           varietyIds: z.array(z.string()).min(2).optional(),
@@ -450,12 +452,21 @@ function rowsCheck(entry: WorkEntry, actualMilli: number | undefined) {
 /** Motor-hours of one line are at most 24 h (S12:264, 3.12.5-hours). */
 const MAX_HOURS_MILLI = 24_000;
 
-/** Roles without finance read get the driver's pay amount but not the rate (owner Q27 b, 2026-11-08; AN-64). */
-function maskDriverPay<T extends { rate: number | null; amount: number | null }>(
-  pay: T | null,
-  money: boolean,
-): T | null {
-  return pay && (money ? pay : { ...pay, rate: null });
+/**
+ * The preview's `driverPay` (BE work-completion-figures.helper.ts:457 `driverPayPreview`): the rate only with the money
+ * right and never of a monthly driver, the hours only of an hourly one; a key without a value is left out, not null.
+ */
+function driverPayPreview(driver: ReturnType<typeof driverPayOf>, money: boolean) {
+  if (!driver) return null;
+  const { mode, rate, hoursMilli, amount } = driver.pay;
+  return {
+    mode,
+    ...(money && rate !== null ? { rate } : {}),
+    ...(mode === 'HOURLY' && hoursMilli !== null ? { hoursMilli } : {}),
+    // An hourly driver without hours has no amount yet.
+    ...(mode === 'HOURLY' && hoursMilli === null ? {} : { amount: amount ?? 0 }),
+    dayAlreadyCharged: driver.dayAlreadyCharged,
+  };
 }
 
 /** The material of a stored name on the line's orchard (the records keep names; the answer names ids). */
@@ -476,7 +487,8 @@ function belowNormServed(entry: StoredWorkEntry) {
       medianPerHeadMilli: flag.normPerHeadMilli,
       sampleSize: flag.sampleCount,
       thresholdPct,
-      // BR-29 extras (AN-163): the heads, the totals, the shortfall and the norm's source.
+      source: flag.source,
+      // BR-29 extras (AN-163), not in the backend: the heads, the totals and the shortfall.
       heads: flag.heads,
       unit: flag.unit,
       isHarvest: flag.isHarvest,
@@ -484,7 +496,6 @@ function belowNormServed(entry: StoredWorkEntry) {
       actualTotalMilli: flag.actualTotalMilli,
       shortfallMilli: flag.shortfallMilli,
       shortfallPct: flag.shortfallPct,
-      source: flag.source,
     };
   }
   const norm = normCheck(entry, entry.actualMilli ?? 0);
@@ -498,55 +509,47 @@ function belowNormServed(entry: StoredWorkEntry) {
 }
 
 /**
- * The entry as the backend answers it (BW8g1, decision D-g1): openapi `WorkEntryResponseDTO`, with the detail keys of
- * `WorkEntryDetailResponseDTO` when `detail`, plus the BR extras the app still reads (owner Q494 a): the stored task
- * name and unit (BR-43), the names a record keeps (BR-22), the crew text, the crew lines and staff, the plan size and
- * the wage total on a list row, the harvest, material and fuel lines on a list row (BR-48), the authors and the
- * finance records (AN-162), the fertigation flag (BR-45), the agronomy diff (AN-75), the import
- * marks (BR-49) and the row's orchard (BR-05). Money keys are left out for a role without the finance read (the
- * openapi list); the wage share, the crew total and the day rate go to the Operator too (owner §30 Q2 = b, Q540 a)
- * and only the Agronomist's are masked (Q120 a, its reads are the BR-14 extra) while his money toggle is off (Q620 b,
- * off by default, Q608 a). The mock-internal `voidedWage` stays
- * out.
+ * The entry as the backend answers it: a write's plain row (`WorkEntryResponseDTO`), a journal row with the crew, the
+ * staff, the names and the plan's wage total (`WorkEntryRowResponseDTO`), or the detail (`WorkEntryDetailResponseDTO`).
+ * The one key the backend lacks is `fertigation` (asked for: b3.md R-4). Money keys are left out for a role without the
+ * money read; the wage share, the crew total and the day rate go to the Operator too (owner §30 Q2 = b, Q540 a) and only
+ * the Agronomist's are left out (Q120 a) while his money toggle is off (Q620 b, off by default, Q608 a).
  */
 const served = (
   entry: StoredWorkEntry,
   request: Request,
   links = workEntryFinanceRecords([entry.farmId]),
-  detail = true,
+  shape: 'plain' | 'row' | 'detail' = 'detail',
 ) => {
   const money = seesMoney(request);
   // Owner Q620 b: the Agronomist's day wage follows his money toggle (off by default), not his role.
   const hidesWage = roleOf(request) === 'AGRONOMIST' && !money;
   const financeRecords = (links.get(entry.id) ?? []).map((record) =>
     // A wage amount is money; the driver's pay amount is shown to every role (owner Q27 b).
-    money || record.kind !== 'WAGE' ? record : { ...record, amount: null },
+    money || record.kind !== 'WAGE' ? record : (({ amount: _amount, ...rest }) => rest)(record),
   );
   const parcel = parcelOf(entry.parcelId, entry.farmId);
   const varieties = entry.varietyIds;
   const isPiece = entry.payMode === 'PIECE';
   // A completed piece line stores its pay as the line's wage (one line, no split: wage total = share).
   const pieceWage = isPiece && entry.piece ? entry.wageTotal : null;
-  const crew = entry.crew.map((line) => (hidesWage ? { ...line, rate: null, total: null } : line));
-  const fuel = entryFuel(db, entry.id).map((line) => ({
+  const crew = entry.crew.map(({ rate, total, ...line }) =>
+    hidesWage ? line : { ...line, rate, total },
+  );
+  const fuel = entryFuel(db, entry.id).map(({ tankName: _tankName, value, ...line }) => ({
     ...line,
     viaWorkEntry: true,
-    // Extras (AN-67): the tank's name and the FIFO value, masked without the finance read.
-    value: money ? line.value : null,
+    ...(money ? { value } : {}),
   }));
-  const materials = entry.materials.map(({ materialName, unit, ...line }) => ({
-    ...line,
-    // BR-22 extras: the names the line was written with.
-    materialName,
-    unit,
-  }));
+  const materials = entry.materials.map(
+    ({ materialName: _materialName, unit: _unit, ...line }) => line,
+  );
   const harvest = entry.harvest;
   const phiItem = entry.phi && {
     materialId: entry.phi.materialId ?? materialIdOf(entry.phi.materialName, entry.farmId),
     appliedOn: entry.phi.sprayedOn,
     phiDays: entry.phi.phiDays ?? daysBetween(entry.phi.sprayedOn, entry.phi.safeFrom),
     safeOn: entry.phi.safeFrom,
-    materialName: entry.phi.materialName,
   };
   const row = {
     id: entry.id,
@@ -591,8 +594,6 @@ const served = (
                 actualMilli: item.actualMilli,
                 normMilli: item.normMilli,
                 pct: item.deviationPct,
-                // BR-22 extra: the name the line was written with.
-                materialName: item.materialName,
               },
             ],
       ),
@@ -609,8 +610,6 @@ const served = (
           reason: entry.phi.resolved.reason,
           resolvedBy: entry.phi.resolved.byId ?? null,
           resolvedAt: entry.phi.resolved.at,
-          // AN-299 extra: the name of who marked it.
-          resolvedByName: entry.phi.resolved.byName,
         }
       : null,
     reiFlag: entry.reEntry && {
@@ -638,7 +637,7 @@ const served = (
     paidById: entry.paidById,
     paidByUser: USERS.some((user) => user.id === entry.paidById),
     completedAt: entry.completedBy?.at ?? null,
-    wageShare: hidesWage ? null : (entry.wageShare ?? 0),
+    ...(hidesWage ? {} : { wageShare: entry.wageShare ?? 0 }),
     machineId: entry.machineId,
     implementId: entry.implementId,
     driverId: entry.driverId,
@@ -673,41 +672,34 @@ const served = (
         }))
       : null,
     pieceSplitDiff: null,
-    // ---- BR extras (see above) ----
-    taskUnit: entry.taskUnit,
-    names: entry.names,
-    crewText: entryCrewText(entry),
+    // Not in the backend (b3.md R-4).
+    fertigation: entry.fertigation,
+  };
+  if (shape === 'plain') return row;
+  const listed = {
+    ...row,
     crew,
     staffIds: entry.staffIds,
-    planLineCount: entry.planLineCount,
-    dayOverReason: entry.dayOverReason ?? null,
-    fertigation: entry.fertigation,
-    responsibleName: entry.responsibleName,
+    names: entry.names,
+    ...(hidesWage ? {} : { wageTotal: entry.wageTotal ?? 0 }),
+  };
+  if (shape === 'row') return listed;
+  return {
+    ...listed,
+    planSize: entry.planLineCount,
     fullSize: fullSizeOf(entry),
-    createdAt: entry.createdAt,
     createdBy: entry.createdBy,
     completedBy: entry.completedBy,
     financeRecords,
-    wageDocNo: money ? entry.wageDocNo : null,
-    machineName: entry.machineName,
-    implementName: entry.implementName,
-    driverName: entry.driverName,
-    driverPay: maskDriverPay(entry.driverPay, money),
-  };
-  const wageTotal = hidesWage ? null : (entry.wageTotal ?? 0);
-  if (!detail) return { ...row, wageTotal, harvest, materials, fuel };
-  return {
-    ...row,
-    planSize: entry.planLineCount,
-    wageTotal,
+    ...(money ? { wageDocNo: entry.wageDocNo } : {}),
     workers: [
-      ...crew.map((line, index) => ({
+      ...entry.crew.map((line, index) => ({
         lineNo: index + 1,
         categoryId: line.categoryId,
         employeeId: null,
         headcount: line.headcount,
         gender: line.gender,
-        rate: line.rate,
+        ...(hidesWage ? {} : { rate: line.rate }),
       })),
       ...entry.staffIds.map((employeeId, index) => ({
         lineNo: crew.length + index + 1,
@@ -745,7 +737,7 @@ const planAnswers = new Map<string, PlanAnswerExtras>();
 
 /**
  * openapi `WorkPlanResponseDTO` of a plan's rows: the wage total (0 for a piece plan: no day wage), the crew lines and
- * the rows as the journal lists them (with the BR extras).
+ * the plain rows.
  */
 function planAnswer(planId: string, rows: StoredWorkEntry[], request: Request) {
   const [first] = rows;
@@ -760,12 +752,15 @@ function planAnswer(planId: string, rows: StoredWorkEntry[], request: Request) {
     responsible: detail?.responsible ?? null,
     dayOver: extras?.dayOver ?? null,
     workers: detail && 'workers' in detail ? detail.workers : [],
-    entries: rows.map((row) => served(row, request, undefined, false)),
+    entries: rows.map((row) => served(row, request, undefined, 'plain')),
     reiWarnings: extras?.reiWarnings ?? [],
   };
 }
 const plantedVarieties = (parcelId: string | null) =>
   new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
+/** A live, active employee of the farm: who ordered the work is one, never a system user. */
+const isEmployee = (id: string, farmId: string) =>
+  EMPLOYEES.some((item) => item.id === id && item.farmId === farmId && item.active);
 const driverOf = (id: string, farmId: string) =>
   EMPLOYEES.find(
     (item) => item.id === id && item.farmId === farmId && item.active && item.isDriver,
@@ -1179,24 +1174,23 @@ const pieceBodyOf = (body: PieceKeys) => ({
   treesOverride: body.pieceTrees,
 });
 
-/** Piece pay of a line (AN-53); null for a day-wage line. Money is masked like the wage. */
-function pieceOf(entry: WorkEntry, factMilli: number | undefined, body: PieceKeys, money: boolean) {
-  if (entry.payMode !== 'PIECE') return null;
-  const result = piecePay(
-    entry,
-    factMilli ?? 0,
-    parcelOf(entry.parcelId, entry.farmId),
-    pieceBodyOf(body),
-  );
-  return money
-    ? result
-    : {
-        ...result,
-        rateE4: null,
-        amount: null,
-        perHead: null,
-        rowAmounts: (result.rowAmounts ?? []).map(() => null),
-      };
+/** Piece pay of a line (AN-53); null for a day-wage line. */
+const pieceOf = (entry: WorkEntry, factMilli: number | undefined, body: PieceKeys) =>
+  entry.payMode === 'PIECE'
+    ? piecePay(entry, factMilli ?? 0, parcelOf(entry.parcelId, entry.farmId), pieceBodyOf(body))
+    : null;
+
+/** The preview's `piece`: the money keys left out without the money read. */
+function pieceServed(piece: ReturnType<typeof pieceOf>, money: boolean) {
+  if (!piece || money) return piece;
+  const {
+    rateE4: _rateE4,
+    amount: _amount,
+    perHead: _perHead,
+    rowAmounts: _rowAmounts,
+    ...figures
+  } = piece;
+  return figures;
 }
 
 /** The same rule the app uses (shared from the feature): irrigation, not an observation, not cancelled (AN-68). */
@@ -1407,14 +1401,15 @@ const importBody = z.object({
   dryRun: z.boolean(),
   rows: z.array(
     z.object({
-      line: z.number().int(),
-      date: z.string().optional(),
-      task: z.string().optional(),
-      kv: z.string().optional(),
-      who: z.string().optional(),
-      count: z.string().optional(),
-      qty: z.string().optional(),
-      note: z.string().optional(),
+      // BE `WORK_IMPORT_LIMIT`: line 1 is the header; a cell holds 120 characters, the note 500.
+      line: z.number().int().min(2),
+      date: z.string().max(120),
+      task: z.string().max(120),
+      kv: z.string().max(120),
+      who: z.string().max(120),
+      count: z.string().max(120),
+      qty: z.string().max(120),
+      note: z.string().max(500),
     }),
   ),
 });
@@ -1500,15 +1495,7 @@ function planJournalImport({ farmId, rows }: ImportBody) {
       row.count,
       row.qty,
       row.note,
-    ].map((value) => (value ?? '').trim()) as [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-    ];
+    ].map((value) => value.trim()) as [string, string, string, string, string, string, string];
     const date = importDate(dateRaw);
     const countMilli = countCell ? importNumber(countCell, 1000) : 0;
     const qtyMilli = qtyCell ? importNumber(qtyCell, 1000) : 0;
@@ -1624,7 +1611,7 @@ export const fieldWorkHandlers = [
           (item) =>
             !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
         ),
-    ).map((item) => served(item, request, links, false));
+    ).map((item) => served(item, request, links, 'row'));
     return paged(rows, request);
   }),
 
@@ -1895,24 +1882,28 @@ export const fieldWorkHandlers = [
     const tank = fuel ? tankOf(db, fuel.tankId, found.farmId) : undefined;
     const balanceMilli = tank ? leftOf(db, tank.id) : 0;
     const driver = driverPayOf(found, body.data.machineHoursMilli);
+    const norm = fact === undefined ? null : normCheck(found, fact);
+    const reEntry = reEntryOf(found);
     return ok({
       harvestGram: isHarvest ? (fact ?? 0) : null,
-      norm: fact === undefined ? null : normCheck(found, fact),
+      norm: norm && {
+        belowNorm: norm.belowNorm,
+        medianMilli: norm.medianMilli,
+        actualPerHeadMilli: norm.actualPerHeadMilli,
+      },
       stockShort,
       dose,
-      piece: pieceOf(found, fact, body.data, seesMoney(request)),
+      piece: pieceServed(pieceOf(found, fact, body.data), seesMoney(request)),
       rows: rowsCheck(found, isHarvest ? undefined : body.data.actualMilli),
       // AN-66: the same balance check the complete answers with 409 R-47.
       fuel:
         fuel && tank
           ? { tankId: tank.id, balanceMilli, short: fuel.litresMilli > balanceMilli }
           : null,
-      driverPay: maskDriverPay(
-        driver && { ...driver.pay, dayAlreadyCharged: driver.dayAlreadyCharged },
-        seesMoney(request),
-      ),
+      driverPay: driverPayPreview(driver, seesMoney(request)),
       phi: isHarvest ? phiOf(found) : null,
-      reEntry: reEntryOf(found),
+      // `hours` only on a wash (BE `WorkCompletePreviewReEntryResponseDTO`): left out, not null.
+      reEntry: reEntry?.hours === null ? (({ hours: _hours, ...wait }) => wait)(reEntry) : reEntry,
       agronomy: agronomyOf(found, body.data.materials ?? []),
       // AN-71: the season gates the complete repeats (R-07f, AN-76).
       ...seasonGates(
@@ -1928,6 +1919,21 @@ export const fieldWorkHandlers = [
     if (denied) return denied;
     const body = completeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    // Before anything is read (BE work-completion.service.ts:108-113): a payment, its payer or capital needs the wage
+    // payment right; a money-blind role's choice is ignored instead.
+    const money = seesMoney(request);
+    if (
+      money &&
+      (body.data.wageStatus === 'PAID' ||
+        body.data.paidById !== undefined ||
+        body.data.isCapex === true)
+    ) {
+      const refusal = await guard(request, WAGE_PAYERS, {
+        module: 'finance',
+        farmId: body.data.farmId,
+      });
+      if (refusal) return refusal;
+    }
     const found = findEntry(route.id, body.data.farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
     if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'The line is not pending');
@@ -2054,15 +2060,15 @@ export const fieldWorkHandlers = [
     if (needsMaterial && materials.length === 0 && !reasonOk(body.data.noMaterialReason)) {
       return field('noMaterialReason', 'Material use or a no-material reason is required');
     }
-    // A3 / A7: use against the linked recommendation needs a reason, never a block (AN-75). With no material at all
-    // the no-material reason (checked above) covers the diff (owner Q38 b, 2026-11-08; the prototype asks both).
+    // A3 / A7: use against the linked recommendation, or a spraying with none, needs its own reason, also with no
+    // material at all (BE work-completion.service.ts:484-493); never a block (AN-75).
     const agronomy = agronomyOf(found, materials);
-    const agronomyReason =
-      materials.length === 0 ? body.data.noMaterialReason : body.data.agronomyReason;
+    const { agronomyReason } = body.data;
     if (agronomy && !reasonOk(agronomyReason)) {
       return field(
         'agronomyReason',
         'Material use differs from the recommendation: a reason is required',
+        '3.6.5-agronomy',
       );
     }
     const figures = materialFigures(found, { ...body.data, materials }, body.data.tankCount);
@@ -2094,9 +2100,7 @@ export const fieldWorkHandlers = [
     if (norm?.belowNorm && !reasonOk(body.data.belowNormReason)) {
       return field('belowNormReason', 'Below the norm: a reason is required', 'R-27');
     }
-    const role = roleOf(request);
-    const operator = role === 'OPERATOR';
-    const piece = pieceOf(found, fact, body.data, true);
+    const piece = pieceOf(found, fact, body.data);
     if (piece) {
       const violation = pieceViolation(found, fact ?? 0, body.data);
       if (violation) return violation;
@@ -2114,9 +2118,19 @@ export const fieldWorkHandlers = [
       }
     }
     const hasWage = piece ? (piece.amount ?? 0) > 0 : (found.wageShare ?? 0) > 0;
-    const wageStatus = hasWage ? (operator ? 'PAYABLE' : (body.data.wageStatus ?? null)) : null;
-    // R-26 (BE :1046-1060), one field at a time in the backend's order.
-    if (hasWage && !operator) {
+    // Without the money read the wage keys are ignored and the share is owed (BE `wage`, :799-833).
+    const wageStatus = hasWage ? (money ? (body.data.wageStatus ?? null) : 'PAYABLE') : null;
+    const wageKeys = (['wageStatus', 'isCapex', 'assignedById', 'paidById'] as const).filter(
+      (key) => body.data[key] !== undefined,
+    );
+    if (money && !hasWage && wageKeys.length > 0) {
+      return apiError(422, 'VALIDATION', 'The row has no wage to pay or owe', {
+        rule: 'R-26',
+        details: { fields: wageKeys },
+      });
+    }
+    // R-26, one field at a time in the backend's order.
+    if (hasWage && money) {
       if (!wageStatus) return field('wageStatus', 'A row with a wage is paid or owed', 'R-26');
       if (!body.data.assignedById) {
         return field('assignedById', 'A wage names who ordered the work', 'R-26');
@@ -2126,6 +2140,9 @@ export const fieldWorkHandlers = [
       }
       if (wageStatus === 'PAYABLE' && body.data.paidById) {
         return field('paidById', 'Nobody pays an owed wage yet', 'R-26');
+      }
+      if (!isEmployee(body.data.assignedById, found.farmId)) {
+        return field('assignedById', 'Unknown employee', '3.10.5-fk');
       }
     }
     // Motor-hours and fuel only on a line with a machine; ≤ 24 h per line (S12:264, S12:305-315).
@@ -2269,9 +2286,9 @@ export const fieldWorkHandlers = [
       agronomy: agronomy && { ...agronomy, reason: agronomyReason?.trim() ?? '' },
       attendeeIds: body.data.attendeeIds,
       wageStatus,
-      isCapex: !operator && hasWage ? (body.data.isCapex ?? false) : false,
-      assignedById: !operator && hasWage ? (body.data.assignedById ?? null) : null,
-      paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
+      isCapex: money && hasWage ? (body.data.isCapex ?? false) : false,
+      assignedById: money && hasWage ? (body.data.assignedById ?? null) : null,
+      paidById: money && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
       wageDocNo,
       machineHoursMilli: machineHoursMilli ?? null,
       water,
@@ -2327,7 +2344,7 @@ export const fieldWorkHandlers = [
     };
     const updated = { ...found, phi: { ...found.phi, resolved } };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
-    return ok(served(updated, request, undefined, false));
+    return ok(served(updated, request, undefined, 'plain'));
   }),
 
   http.post(`${v1}/work-entries/:id/phi-reopen`, async ({ request, params: route }) => {
@@ -2341,7 +2358,7 @@ export const fieldWorkHandlers = [
     if (!found.phi.resolved) return markTransition('The harvest is not marked resolved');
     const updated = { ...found, phi: { ...found.phi, resolved: null } };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
-    return ok(served(updated, request, undefined, false));
+    return ok(served(updated, request, undefined, 'plain'));
   }),
 
   // The water fact set afterwards (openapi `PUT …/water`, BE work-entry.service.ts `setWater`): the Sahib and the
@@ -2529,9 +2546,9 @@ export const fieldWorkHandlers = [
       cancelReason: body.data.reason.trim(),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? cancelled : item));
-    return ok(served(cancelled, request, undefined, false));
+    return ok(served(cancelled, request, undefined, 'plain'));
   }),
-  // NOT IN BACKEND YET (AN-201): the journal import «köhnə qeyd». A dry run answers per row; a write re-runs the rules
+  // The journal import «köhnə qeyd» (BE work-import.controller.ts). A dry run answers per row; a write re-runs the rules
   // and is all or nothing; each new row is a completed line with no plan, money, stock or attendance (P:9547-9557).
   http.post(`${v1}/imports/work-entries`, async ({ request }) => {
     // The backend's body cap comes before any rule (FX5b-8): the rows go as JSON, so the CSV caps do not apply.
@@ -2553,8 +2570,10 @@ export const fieldWorkHandlers = [
     }
     if (counts.error > 0) {
       return apiError(422, 'VALIDATION', 'Import has error rows', {
-        rule: 'import-all-or-nothing',
-        details: { lines: planned.filter((row) => row.error).map((row) => row.line) },
+        rule: 'IM-rows',
+        details: {
+          errors: planned.flatMap(({ line, error }) => (error ? [{ line, ...error }] : [])),
+        },
       });
     }
     const now = new Date().toISOString();
