@@ -227,8 +227,7 @@ describe('AG6 «İş qeydinə çevir» and the evaluation', () => {
     expect((bodies[0]!.entries as Entry[])[0]).not.toHaveProperty('recommendationId');
   });
 
-  test('T3b AG6-13: on the real backend the plan body has no `recommendationId` (the work plan refuses it until AN-75)', async () => {
-    mutableEnv.isApiMocking = false;
+  test('T3b AG6-13: the plan body names its recommendation (BE `PlanEntryDTO.recommendationId`, B3 F-8)', async () => {
     const bodies = bodiesOf('/work-entries');
     open();
     const drawer = await toWork('AQ-004');
@@ -236,8 +235,8 @@ describe('AG6 «İş qeydinə çevir» and the evaluation', () => {
       expect(planText(drawer).value).toMatch(/^Aqronom tövsiyəsi AQ-004: Monilioz/);
     });
     await saveDrawer(drawer);
-    expect((bodies[0]!.entries as Entry[])[0]).not.toHaveProperty('recommendationId');
-    expect(recordOf('ag-f1-3').entryIds).toHaveLength(0);
+    expect((bodies[0]!.entries as Entry[])[0]).toHaveProperty('recommendationId', 'ag-f1-3');
+    expect(recordOf('ag-f1-3').entryIds).toHaveLength(1);
   });
 
   test('T4 B6-9, B6-10: «Təsirli oldu» sends one evaluation for a double click, the toast and the green result; the Aqronom’s name', async () => {

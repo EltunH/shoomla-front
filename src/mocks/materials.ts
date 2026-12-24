@@ -676,6 +676,7 @@ export function allocate(
   const stockShort = batches
     .filter((batch) => (requested.get(batch.id) ?? 0) > batch.inStockMilli)
     .map((batch) => ({
+      materialId: batch.materialId,
       batchId: batch.id,
       requestedMilli: requested.get(batch.id) ?? 0,
       availableMilli: batch.inStockMilli,

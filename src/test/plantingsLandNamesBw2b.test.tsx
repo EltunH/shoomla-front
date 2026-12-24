@@ -167,13 +167,20 @@ test('N-15: a deleted variety keeps its name on the season sort rows', async () 
   );
 });
 
-test('N-16: a deleted variety keeps its name in the journal and the entry detail (line sorts, harvest split)', async () => {
+test('N-16: a deleted variety keeps its name in the journal and the entry detail (line sorts)', async () => {
   softDelete(variety('var-f1-fuji'));
   const { user } = await openJournal();
   await screen.findByText('Sİ-024');
   // The sub-line under the task is the line's sorts (no rows on Sİ-024); the plan text «~1 t, Fuji» is separate.
   expect(within(rowOf('Sİ-024')).getByText('Fuji')).toBeInTheDocument();
-  expect(within(rowOf('Sİ-007')).getByText(/Fuji 1/)).toBeInTheDocument();
+  // The harvest split comes with the detail, not with the journal row (b3.md R-8).
+  await user.click(
+    within(rowOf('Sİ-007')).getByRole('button', {
+      name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-007' }),
+    }),
+  );
+  expect(await screen.findByRole('dialog', { name: /Sİ-007/ })).toHaveTextContent('Fuji');
+  await user.keyboard('{Escape}');
   await user.click(
     within(rowOf('Sİ-024')).getByRole('button', {
       name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-024' }),

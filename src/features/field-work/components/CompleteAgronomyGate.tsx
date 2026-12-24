@@ -3,6 +3,7 @@ import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useFieldError } from '@/shared/i18n';
 import { Input } from '@/shared/ui';
+import { REASON_MAX } from '../schemas';
 import type { CompleteFormValues, CompletePreview } from '../types';
 
 type CompleteAgronomyGateProps = {
@@ -42,6 +43,7 @@ export function CompleteAgronomyGate({ register, errors, agronomy }: CompleteAgr
       </p>
       <Input
         {...register('agronomyReason')}
+        maxLength={REASON_MAX}
         aria-label={t('fieldWork.agronomy.reason')}
         aria-invalid={Boolean(errors.agronomyReason)}
         placeholder={t('fieldWork.agronomy.reasonPlaceholder')}

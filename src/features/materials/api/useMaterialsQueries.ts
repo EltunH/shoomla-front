@@ -17,13 +17,18 @@ import { materialKeys, materialsApi, type JoinedStockLine } from './materialsApi
  * Active catalogue materials of the farm: the purchase drawer's options; a base material by its label (owner Q449 a,
  * BW8b5), following a language switch through `select`.
  */
-/** `enabled: false` keeps a reader that may not need the names from asking (the field-work joins, BW8g1). */
-export function useCatalogQuery(farmId: string, enabled = true) {
+/**
+ * `enabled: false` keeps a reader that may not need the names from asking (the field-work joins, BW8g1); `withInactive`
+ * keeps the switched-off ones, which past work still names.
+ */
+export function useCatalogQuery(farmId: string, enabled = true, withInactive = false) {
   const { t } = useTranslation();
   const select = useCallback(
     (rows: Awaited<ReturnType<typeof materialsApi.catalog>>) =>
-      rows.filter((row) => row.active).map((row) => ({ ...row, name: materialName(row, t) })),
-    [t],
+      rows
+        .filter((row) => withInactive || row.active)
+        .map((row) => ({ ...row, name: materialName(row, t) })),
+    [t, withInactive],
   );
   return useQuery({
     queryKey: materialKeys.catalog(farmId),

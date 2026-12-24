@@ -71,7 +71,10 @@ test('Q620 b: the work line detail answers the Aqronom the wage keys only with t
       wageShare: number | null;
       wageTotal: number | null;
     };
-  expect(await wageOf()).toMatchObject({ wageShare: null, wageTotal: null });
+  // The backend leaves the money keys out.
+  const hidden = await wageOf();
+  expect(hidden).not.toHaveProperty('wageShare');
+  expect(hidden).not.toHaveProperty('wageTotal');
   await moneyToggle(true);
   expect(await wageOf()).toMatchObject({
     wageShare: expect.any(Number) as number,

@@ -29,13 +29,6 @@ export type ContractDrift = {
 export const contractDrift: readonly ContractDrift[] = [
   // pending: frontend routes the backend does not have yet; the app shows «—» on their 404 (owner Q494 a)
   {
-    op: 'POST /v1/work-entries',
-    key: 'recommendationId',
-    kind: 'body',
-    slice: 'pending',
-    note: 'a plan line made with «İş qeydinə çevir» names its recommendation, so the recommendation’s state and links follow (AG6, `entries[].recommendationId`, AN-75), sent to the mock only: BR-128',
-  },
-  {
     op: 'POST /v1/fuel-moves/counts/preview',
     kind: 'route',
     slice: 'pending',

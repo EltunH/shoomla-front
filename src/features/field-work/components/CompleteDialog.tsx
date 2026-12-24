@@ -17,7 +17,9 @@ import {
 } from 'lucide-react';
 import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import { termVars, useFarmSettingsQuery, useTerm } from '@/features/farm-scope';
+import { financePermissions, useCashPayerOptions } from '@/features/finance';
 import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -55,7 +57,7 @@ import {
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { NO_LAKE, useLakeChoice } from '../hooks/useLakeChoice';
 import { useMaterialName } from '../hooks/useMaterialName';
-import { completeFormSchema, isDecimal } from '../schemas';
+import { completeFormSchema, isDecimal, REASON_MAX } from '../schemas';
 import type {
   CompleteFormValues,
   CompletePreviewRequest,
@@ -75,7 +77,7 @@ type CompleteDialogProps = {
   farmId: string;
   entry: WorkEntry;
   lookups: FieldWorkLookups;
-  /** Sahib / Menecer choose PAID or PAYABLE and the persons; Operator's wage is always PAYABLE (R-21). */
+  /** The caller sees money: names who ordered the work; without it the wage is owed (R-21, `permissions.canSetWage`). */
   canSetWage: boolean;
   onClose: () => void;
 };
@@ -121,6 +123,8 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   waterLakeId: { name: 'waterLakeId', message: 'fieldWork.water.rejected' },
 };
 
+/** openapi `PieceSplitLineDTO.label`. */
+const PIECE_NAME_MAX = 80;
 /** A refusal's `details` as an object (empty when absent). */
 const detailsOf = (error: { details: unknown }): Record<string, unknown> =>
   typeof error.details === 'object' && error.details !== null && !Array.isArray(error.details)
@@ -129,6 +133,13 @@ const detailsOf = (error: { details: unknown }): Record<string, unknown> =>
 const idsOf = (value: unknown) =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 const numberOf = (value: unknown) => (typeof value === 'number' ? value : null);
+/** The harvests a late spray covers (R-30 `details.harvests`), by their number. */
+const harvestDocsOf = (value: unknown) =>
+  Array.isArray(value)
+    ? value.flatMap((item: { docNo?: unknown } | null) =>
+        typeof item?.docNo === 'string' ? [item.docNo] : [],
+      )
+    : [];
 /** An employee paid by the hour or the day (a driver), not a monthly attendee (P:14616). */
 const isNotMonthly = (lookups: FieldWorkLookups, id: string) =>
   lookups.employees.some(
@@ -175,6 +186,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const term = termVars(useTerm(farmId));
   const farmSettings = useFarmSettingsQuery(farmId);
   const fieldError = useFieldError();
+  const user = useCurrentUser();
+  // «Verildi», its payer and capital need the wage payment right (403 without it): the wage is owed then, and the form
+  // says so before the save.
+  const canPayWage = canSetWage && financePermissions(accessOf(user, farmId)).canPayWages;
   const complete = useCompleteMutation(farmId);
   // A `3.6.5-crew` refusal of an attendee, shown under the attendees until the ticks change.
   const [attendeeError, setAttendeeError] = useState<string | null>(null);
@@ -204,6 +219,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     [stock.data, isFertSys],
   );
   const batchOf = (id: string): StockBatch | undefined => spendable.find((item) => item.id === id);
+  // «Ödəyən»: the people of the orchard's cash box (R-53), as every other form that pays out of it.
+  const payerOptions = useCashPayerOptions(canPayWage ? farmId : '');
   const isPiece = entry.payMode === 'PIECE';
   const planted = lookups.plantedVarieties(entry.parcelId);
   const hasMachine = entry.machineId !== null;
@@ -235,7 +252,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       // A driver paid by the day or hour is no attendee (P:14616): it has no chip to untick, and the backend refuses
       // it (3.6.5-crew, BE work-completion.service.ts:180).
       attendeeIds: entry.staffIds.filter((id) => !isNotMonthly(lookups, id)),
-      wageStatus: 'PAID',
+      wageStatus: canPayWage ? 'PAID' : 'PAYABLE',
       isCapex: false,
       assignedById: '',
       paidById: '',
@@ -427,7 +444,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     () => JSON.parse(debouncedJson) as CompletePreviewRequest,
     [debouncedJson],
   );
-  const preview = useCompletePreviewQuery(entry.id, requested);
+  const preview = useCompletePreviewQuery(entry.id, requested, !complete.isPending);
   const shown = preview.data;
   // The answer on screen may still be the previous input's (debounce, kept data): submit gates trust a current one only.
   const isCurrent = debouncedJson === bodyJson && !preview.isPlaceholderData;
@@ -455,9 +472,11 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const windowIds = shown?.harvestWindow?.varietyIds ?? [];
   // R-30 PHI (AN-72): the answer does not depend on the input, so a 422 keeps the gate open, with its safe day and
   // materials (`details`). PHI never blocks (Z-11 b, openapi).
-  const [phiRefusal, setPhiRefusal] = useState<{ safeOn: string | null; ids: string[] } | null>(
-    null,
-  );
+  const [phiRefusal, setPhiRefusal] = useState<{
+    safeOn: string | null;
+    ids: string[];
+    harvests: string[];
+  } | null>(null);
   const phi = shown?.phi ?? null;
   const needsPhiReason = phi !== null || phiRefusal !== null;
   // Re-entry / wash after a spray (AN-74, R-62): the same kind of gate with its own reason and flag (Q33).
@@ -503,7 +522,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
           names: quotedNames(phiRefusal.ids) || '—',
           safe: formatDate(phiRefusal.safeOn),
         })
-      : t('fieldWork.phi.warnServer');
+      : phiRefusal?.harvests.length
+        ? t('fieldWork.phi.warnLateSpray', { docs: phiRefusal.harvests.join(', ') })
+        : t('fieldWork.phi.warnServer');
   // A refusal's kind and safe day (R-62 `details`) when the preview has none.
   const reiRefusalText =
     reiRefusal?.safeOn && reiRefusal.kind
@@ -556,8 +577,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   // Before a current answer (or when it failed) a piece line still asks for the wage persons: the backend will.
   const hasWage = isPiece
     ? !isCurrent || !piece || piece.amount === null || piece.amount > 0
-    : // A list row without the crew lines (BR-48) asks for the wage persons: the backend decides.
-      entry.crew === null || entry.crew.length > 0;
+    : // The backend refuses the wage keys on a share of 0 (R-26); a hidden share asks for the crew.
+      entry.wageShare === null
+      ? entry.crew === null || entry.crew.length > 0
+      : entry.wageShare > 0;
   const wageAmount = isPiece ? (piece?.amount ?? null) : entry.wageShare;
   const trees = piece?.trees ?? null;
   const treesText = !trees
@@ -613,8 +636,20 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const linesOf = (batchId: string) =>
     validMaterials.filter((line) => line.batchId === batchId).length;
   const stockShort = materialPart
-    ? (shown?.stockShort ?? []).filter((item) => linesOf(item.batchId) > 0)
+    ? (shown?.stockShort ?? []).filter((item) =>
+        item.batchId === null
+          ? validMaterials.some((line) => line.materialId === item.materialId)
+          : linesOf(item.batchId) > 0,
+      )
     : [];
+  // The shortages said under the lines: a batch several lines take from, or a material with no batch left.
+  const sharedShort = stockShort.filter(
+    (item) => item.batchId === null || linesOf(item.batchId) > 1,
+  );
+  const batchOfRow = (row: { materialId: string; batchId: string | null }) =>
+    spendable.find((batch) =>
+      row.batchId === null ? batch.materialId === row.materialId : batch.id === row.batchId,
+    );
   const dose = materialPart ? (shown?.dose ?? null) : null;
   // «hədd ±N%» whenever the box shows (P:14917, audit FW-21): the preview's figure, else the farm's setting (the
   // settings read `useTerm` already makes).
@@ -633,8 +668,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     needsMaterial &&
     (Boolean(dose?.rows.length) || taskType?.group === 'SPRAY_FERT' || isFert || needsDoseReason);
   const shortOf = (batchId: string) => stockShort.find((item) => item.batchId === batchId);
-  const batchQuantity = (batchId: string, milli: number) =>
-    formatQuantity(milli, batchOf(batchId)?.unit ?? null);
+  const rowQuantity = (row: { materialId: string; batchId: string | null }, milli: number) =>
+    formatQuantity(milli, batchOfRow(row)?.unit ?? null);
   const batchLabel = (batch: StockBatch) =>
     [
       t('fieldWork.complete.batchOption', {
@@ -653,7 +688,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       .filter(Boolean)
       .join(' · ');
   const doseText = (row: DoseRow) => {
-    const batch = batchOf(row.batchId);
+    const batch = batchOfRow(row);
     const name = batch?.materialName ?? '—';
     const doseUnit = row.doseUnit ? t(`fieldWork.doseUnit.${row.doseUnit}`) : '';
     const perTank =
@@ -691,8 +726,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                   ? t('fieldWork.dose.scopeRows', { rows: formatRows(entry.rowRanges) })
                   : t('fieldWork.dose.scopeParcel', term),
               pct: signedPct(row.deviationPct ?? 0),
-              need: batchQuantity(row.batchId, row.neededMilli ?? 0),
-              used: batchQuantity(row.batchId, row.usedMilli),
+              need: rowQuantity(row, row.neededMilli ?? 0),
+              used: rowQuantity(row, row.usedMilli),
               perTank,
             })
           : t('fieldWork.dose.per100L', {
@@ -709,15 +744,15 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     .map(
       (row) =>
         [
-          batchOf(row.batchId)?.materialName ?? '—',
+          batchOfRow(row)?.materialName ?? '—',
           row.deviationPct !== null ? signedPct(row.deviationPct) : '',
         ]
           .filter(Boolean)
           .join(' ') +
         (row.neededMilli !== null
           ? t('fieldWork.dose.deviationNeed', {
-              need: batchQuantity(row.batchId, row.neededMilli),
-              used: batchQuantity(row.batchId, row.usedMilli),
+              need: rowQuantity(row, row.neededMilli),
+              used: rowQuantity(row, row.usedMilli),
             })
           : ''),
     )
@@ -731,13 +766,14 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       doseReason: needsMaterial,
       belowNormReason: true,
       harvestDoneReason: isHarvest,
-      phiReason: isHarvest,
-      // A 422 opens the box in the same update that sets the error, so the field is always there.
+      // A 422 opens the box in the same update that sets the error, so the field is always there. PHI also stops a late
+      // spray over a completed harvest.
+      phiReason: true,
       reEntryReason: true,
-      agronomyReason: needsMaterial,
+      agronomyReason: true,
       assignedById: hasWage && canSetWage,
-      paidById: hasWage && canSetWage && wageStatus === 'PAID',
-      wageStatus: hasWage && canSetWage,
+      paidById: hasWage && canPayWage && wageStatus === 'PAID',
+      wageStatus: hasWage && canPayWage,
       pieceRows: isPiece && isEach,
       pieceRowsText: isPiece && isTreePaid,
       treesOverride: isPiece && isTreePaid,
@@ -799,6 +835,12 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     // R-07f: the reason is the note (P:15044, Q35).
     if (needsLateReason && values.note.trim().length < 3) {
       issues.push(['note', t('fieldWork.season.lateReasonMissing')]);
+    } else if (needsLateReason && values.note.trim().length > REASON_MAX) {
+      issues.push(['note', t('validation.textTooLong')]);
+    }
+    // An hourly driver is paid by the motor-hours (422 3.12.5-hours): asked for before the save.
+    if (hasDriver && shown?.driverPay?.mode === 'HOURLY' && !hoursPart) {
+      issues.push(['machineHours', t('fieldWork.machine.hoursHourly')]);
     }
     if (needsDoneReason && values.harvestDoneReason.trim().length < 3) {
       issues.push(['harvestDoneReason', t('fieldWork.season.doneReasonMissing')]);
@@ -875,16 +917,19 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),
       ...(needsPhiReason ? { phiReason: values.phiReason.trim() } : {}),
       ...(needsReEntryReason ? { reiReason: values.reEntryReason.trim() } : {}),
-      // The mock's preview only names a recommendation diff (owner Q541 b, `pending` AN-75).
-      ...(showsAgronomy && values.agronomyReason.trim()
-        ? { agronomyReason: values.agronomyReason.trim() }
-        : {}),
+      // «Materialsız tamamla» asks one reason (owner Q38 b); the backend wants it under both keys on a spraying, and
+      // drops this one where there is no difference to explain.
+      ...(isMaterialGateOpen
+        ? { agronomyReason: values.noMaterialReason.trim() }
+        : showsAgronomy && values.agronomyReason.trim()
+          ? { agronomyReason: values.agronomyReason.trim() }
+          : {}),
       ...(needsLateReason ? { lateReason: values.note.trim() } : {}),
       ...(hasWage && canSetWage
         ? {
             wageStatus: values.wageStatus,
-            isCapex: values.isCapex,
             assignedById: values.assignedById,
+            ...(canPayWage ? { isCapex: values.isCapex } : {}),
             ...(values.wageStatus === 'PAID' ? { paidById: values.paidById } : {}),
           }
         : {}),
@@ -948,7 +993,46 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       if (attendee) {
         const id = attendeeIds[Number(attendee[1])];
         const person = lookups.employees.find((item) => item.id === id);
-        setAttendeeError(t('fieldWork.complete.attendeeNotMonthly', { name: person?.name ?? '—' }));
+        setAttendeeError(
+          t(
+            error.rule === '3.10.5-fk'
+              ? 'fieldWork.complete.attendeeGone'
+              : 'fieldWork.complete.attendeeNotMonthly',
+            { name: person?.name ?? '—' },
+          ),
+        );
+        return;
+      }
+      // The row's own parts gone or changed since the plan: the way out is to cancel it.
+      if (field === 'parcelId' || field === 'driverId') {
+        toast.error(
+          t(
+            field === 'parcelId'
+              ? 'fieldWork.complete.parcelGone'
+              : 'fieldWork.complete.driverRefused',
+            term,
+          ),
+        );
+        return;
+      }
+      if (field === 'assignedById' && error.rule === '3.10.5-fk') {
+        form.setError('assignedById', { message: t('fieldWork.complete.personGone') });
+        return;
+      }
+      if (/^harvest\[\d+\]\.varietyId$/.test(field)) {
+        form.setError('harvest', { message: t('fieldWork.complete.harvestVariety') });
+        return;
+      }
+      const material = /^materials\[(\d+)\]\.(?:materialId|batchId)$/.exec(field);
+      if (material) {
+        form.setError(`materials.${Number(material[1])}.batchId`, {
+          message: t('fieldWork.complete.materialRefused'),
+        });
+        return;
+      }
+      // R-26 on a wage of 0: its `details` name the keys, not one field.
+      if (error.rule === 'R-26' && !field) {
+        toast.error(t('fieldWork.complete.noWage'));
         return;
       }
       // The piece fields (BE :441-484): the rows worked, the hand count, the split.
@@ -984,6 +1068,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         });
         return;
       }
+      if (field === 'machineHoursMilli' && !hoursPart) {
+        form.setError('machineHours', { message: t('fieldWork.machine.hoursHourly') });
+        return;
+      }
       const target = SERVER_FIELDS[field];
       if (target?.name === 'belowNormReason') setNormGatedFor(factKey);
       if (target?.name === 'doseReason') {
@@ -997,6 +1085,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         setPhiRefusal({
           safeOn: typeof details.safeOn === 'string' ? details.safeOn : null,
           ids: idsOf(details.materialIds),
+          harvests: harvestDocsOf(details.harvests),
         });
       }
       if (target?.name === 'reEntryReason') {
@@ -1054,22 +1143,20 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const attendeeChoices = lookups.employees.filter(
     (person) => person.payMode !== 'HOURLY' && person.payMode !== 'DAILY',
   );
-  const toOption = (person: (typeof lookups.people)[number]) => ({
+  // «Tapşırıq verən» is an employee of the orchard (3.10.5-fk refuses a system user).
+  const personOptions = lookups.employees.map((person) => ({
     value: person.id,
-    label: person.isMe ? t('fieldWork.me', { name: person.name }) : person.name,
-  });
-  const personOptions = lookups.people.map(toOption);
-  // «Ödəyən»: only staff with the kassa-out permission (R-53, P:15427, P:16186; the backend's flag, AN-91). The
-  // signed-in user stays: the app has no flag for system users yet (AN-265).
-  const payerOptions = lookups.people
-    .filter(
-      (person) =>
-        person.isMe || lookups.employees.some((item) => item.id === person.id && item.canPayOut),
-    )
-    .map(toOption);
+    label: person.name,
+  }));
   const varietyOptions = planted.map((id) => ({ value: id, label: lookups.varietyName(id) }));
   const batchOptions = spendable.map((item) => ({ value: item.id, label: batchLabel(item) }));
   const staff = useNewStaff();
+  // Said before the save to whoever may not pay: the wage is written as a debt.
+  const owedNote = (
+    <p className="rounded-[8px] border border-border bg-canvas px-[11px] py-2 text-[11.5px] leading-normal text-ink-3">
+      {t('fieldWork.complete.operatorWage')}
+    </p>
+  );
 
   return (
     <Modal
@@ -1292,6 +1379,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
             </p>
             <Input
               {...form.register('belowNormReason')}
+              maxLength={REASON_MAX}
               aria-label={t('fieldWork.complete.normReason')}
               aria-invalid={Boolean(errors.belowNormReason)}
               placeholder={t('fieldWork.complete.normReason')}
@@ -1332,6 +1420,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                 {noMaterial && (
                   <Input
                     {...form.register('noMaterialReason')}
+                    maxLength={REASON_MAX}
                     aria-label={t('fieldWork.complete.noMaterialPlaceholder')}
                     aria-invalid={Boolean(errors.noMaterialReason)}
                     placeholder={t('fieldWork.complete.noMaterialPlaceholder')}
@@ -1411,7 +1500,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                 </div>
               );
             })}
-            {stockShort.some((item) => linesOf(item.batchId) > 1) && (
+            {sharedShort.length > 0 && (
               <div
                 role="alert"
                 className="mt-1.5 rounded-[9px] border border-danger-border bg-danger-tint px-3 py-[9px]"
@@ -1420,20 +1509,18 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                   <CircleAlert aria-hidden className="size-[13px] shrink-0 text-danger" />
                   {t('fieldWork.complete.stockBlocked')}
                 </p>
-                {stockShort
-                  .filter((item) => linesOf(item.batchId) > 1)
-                  .map((item) => (
-                    <p
-                      key={item.batchId}
-                      className="ps-5 text-[11.5px] leading-normal text-danger-strong tnum"
-                    >
-                      {t('fieldWork.complete.stockBlockedLine', {
-                        name: batchOf(item.batchId)?.materialName ?? '—',
-                        requested: batchQuantity(item.batchId, item.requestedMilli),
-                        available: batchQuantity(item.batchId, item.availableMilli),
-                      })}
-                    </p>
-                  ))}
+                {sharedShort.map((item) => (
+                  <p
+                    key={item.batchId ?? item.materialId}
+                    className="ps-5 text-[11.5px] leading-normal text-danger-strong tnum"
+                  >
+                    {t('fieldWork.complete.stockBlockedLine', {
+                      name: batchOfRow(item)?.materialName ?? '—',
+                      requested: rowQuantity(item, item.requestedMilli),
+                      available: rowQuantity(item, item.availableMilli),
+                    })}
+                  </p>
+                ))}
               </div>
             )}
             {spendable.length > 0 && (
@@ -1542,6 +1629,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                 </p>
                 <Input
                   {...form.register('doseReason')}
+                  maxLength={REASON_MAX}
                   aria-label={t('fieldWork.dose.reason')}
                   aria-invalid={Boolean(errors.doseReason)}
                   placeholder={t('fieldWork.dose.reason')}
@@ -1694,6 +1782,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                   <div key={row.id} className="flex items-center gap-1.5">
                     <Input
                       {...form.register(`pieceRows.${index}.name`)}
+                      maxLength={PIECE_NAME_MAX}
                       aria-label={t('fieldWork.piece.workerName')}
                       placeholder={t('fieldWork.piece.workerName')}
                       className="min-h-11 min-w-0 flex-1 rounded-[8px] px-[10px] py-0 text-input"
@@ -1779,24 +1868,28 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
             </div>
             {canSetWage ? (
               <>
-                <div className="mb-[9px] flex gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={wageStatus === 'PAID'}
-                    onClick={() => form.setValue('wageStatus', 'PAID')}
-                    className={wageSegment(wageStatus === 'PAID')}
-                  >
-                    {t('fieldWork.complete.paid')}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={wageStatus === 'PAYABLE'}
-                    onClick={() => form.setValue('wageStatus', 'PAYABLE')}
-                    className={wageSegment(wageStatus === 'PAYABLE')}
-                  >
-                    {t('fieldWork.complete.payable')}
-                  </button>
-                </div>
+                {canPayWage ? (
+                  <div className="mb-[9px] flex gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={wageStatus === 'PAID'}
+                      onClick={() => form.setValue('wageStatus', 'PAID')}
+                      className={wageSegment(wageStatus === 'PAID')}
+                    >
+                      {t('fieldWork.complete.paid')}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={wageStatus === 'PAYABLE'}
+                      onClick={() => form.setValue('wageStatus', 'PAYABLE')}
+                      className={wageSegment(wageStatus === 'PAYABLE')}
+                    >
+                      {t('fieldWork.complete.payable')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mb-[9px]">{owedNote}</div>
+                )}
                 {errors.wageStatus && (
                   <p role="alert" className="-mt-1 mb-[9px] text-label text-danger-strong">
                     {fieldError(errors.wageStatus)}
@@ -1836,7 +1929,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                       error={fieldError(errors.paidById)}
                     >
                       {(control) => (
-                        // Search picker «işçi axtar…» (selCwO, P:4810).
+                        // Search picker «işçi axtar…» (selCwO, P:4810). No «+ Yeni işçi»: a new card has no cash grant yet,
+                        // so it could not pay (R-53).
                         <FormSearchSelect
                           {...control}
                           control={form.control}
@@ -1844,34 +1938,28 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                           options={payerOptions}
                           placeholder={t('fieldWork.complete.personPlaceholder')}
                           emptyText={t('fieldWork.complete.noMatch')}
-                          add={staff.add(entry.farmId, (id) =>
-                            form.setValue('paidById', id, {
-                              shouldDirty: true,
-                              shouldValidate: true,
-                            }),
-                          )}
                           inputClassName="text-compact"
                         />
                       )}
                     </Field>
                   )}
                 </div>
-                <label className="flex cursor-pointer items-start gap-2">
-                  <input
-                    type="checkbox"
-                    {...form.register('isCapex')}
-                    className="mt-0.5 accent-brand-600"
-                  />
-                  <span className="text-[11.5px] leading-normal text-ink-3">
-                    <b>{t('fieldWork.complete.capexTitle')}</b>{' '}
-                    {t('fieldWork.complete.capexText', term)}
-                  </span>
-                </label>
+                {canPayWage && (
+                  <label className="flex cursor-pointer items-start gap-2">
+                    <input
+                      type="checkbox"
+                      {...form.register('isCapex')}
+                      className="mt-0.5 accent-brand-600"
+                    />
+                    <span className="text-[11.5px] leading-normal text-ink-3">
+                      <b>{t('fieldWork.complete.capexTitle')}</b>{' '}
+                      {t('fieldWork.complete.capexText', term)}
+                    </span>
+                  </label>
+                )}
               </>
             ) : (
-              <p className="rounded-[8px] border border-border bg-canvas px-[11px] py-2 text-[11.5px] leading-normal text-ink-3">
-                {t('fieldWork.complete.operatorWage')}
-              </p>
+              owedNote
             )}
             <p className="mt-2 text-[11px] text-subtle">{t('fieldWork.complete.wageNote')}</p>
           </div>
@@ -1897,6 +1985,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         {hasMachine && (
           <CompleteMachineBlock
             entry={entry}
+            driverName={entry.driverName ?? lookups.personName(entry.driverId, entry.names)}
             term={term}
             register={form.register}
             errors={errors}

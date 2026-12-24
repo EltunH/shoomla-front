@@ -358,7 +358,7 @@ describe('OB9a-C cancel and complete', () => {
     await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '1500');
     const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
     await pick(user, assignedBy!, 'Elşən Quliyev');
-    await pick(user, paidBy!, t('fieldWork.me', { name: 'Elçin Şəfa' }));
+    await pick(user, paidBy!, 'Elçin Şəfa');
     const release = holdRequests('post', '/v1/work-entries/:id/complete');
     await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
     await waitFor(() =>

@@ -2486,7 +2486,9 @@
       },
       "done": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
       "info": "Hər sətir «tamamlandı» jurnal qeydi kimi yazılır — pul, anbar və davamiyyət dəyişmir. Bu bağda eyni tarix, iş növü, {{term}} və miqdarla olan qeyd ötürülür (ləğv olunmuş qeyd sayılmır). Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
-      "oldRecord": "köhnə qeyd (import)"
+      "oldRecord": "köhnə qeyd (import)",
+      "cellTooLong": "{{line}}-ci sətir, «{{field}}»: mətn çox uzundur (ən çox {{max}} simvol).",
+      "refused": "Heç nə yazılmadı — xətalı sətir: {{count}}. Birincisi: {{error}}."
     },
     "export": "İxrac",
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
@@ -2500,7 +2502,7 @@
     "withFertigation": "{{task}} · fertiqasiya",
     "monthlyPaid": "Aylıq maaşlı",
     "monthlyCount": "{{count}} nəfər aylıq",
-    "splitNote": "cəmi {{total}} ÷ {{count}} {{term}}",
+    "splitNote": "planın cəmi {{total}}",
     "people": "{{count}} nəfər",
     "crewOne_one": "{{name}} {{count}} nəfər",
     "crewOne_other": "{{name}} {{count}} nəfər",
@@ -2770,7 +2772,14 @@
       "fertSysRefuse": "Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır.",
       "wageStatusMissing": "«Verildi» və ya «Veriləcək» seçin.",
       "hardCapRetro": "Bu ödəniş işin tarixindən ({{date}}) bu günə qədər bir günün kassa qalığını mənfiyə salır — «Veriləcək» seçin və ya əvvəl kassaya mədaxil yazın.",
-      "attendeeNotMonthly": "{{name}} aylıq işçi deyil (gündəlik / saatlıq ödənilir) — iştirakçılardan çıxarın."
+      "attendeeNotMonthly": "{{name}} aylıq işçi deyil (gündəlik / saatlıq ödənilir) — iştirakçılardan çıxarın.",
+      "attendeeGone": "{{name}} artıq aktiv işçi deyil — iştirakçılardan çıxarın.",
+      "personGone": "Seçilmiş şəxs artıq aktiv işçi deyil — başqasını seçin.",
+      "parcelGone": "Bu işin {{term}} qeydi silinib — iş tamamlanmır, onu ləğv edin.",
+      "driverRefused": "Sürücünün kartı silinib və ya həmin gün başqa üsulla ödənilib — işi ləğv edib yenidən planlayın.",
+      "harvestVariety": "Seçilmiş sort bu işin hədəf cərgələrində yoxdur — başqa sort seçin.",
+      "materialRefused": "Bu material bu işə yazıla bilməz — başqasını seçin.",
+      "noWage": "Bu işin haqqı 0 ₼-dır — ödəniş yazılmır. Formanı bağlayıb yenidən açın."
     },
     "machine": {
       "machine": "Texnika (özügedən)",
@@ -2811,7 +2820,9 @@
       "driverPayAmount": "<b>Sürücü haqqı: {{amount}}</b> — {{name}}. İşçiyə borc (veriləcək) yazılır, dövr sonu ödəniş qrafiki ilə verilir.",
       "driverRateHourly": "{{rate}} ₼/motor-saat",
       "driverRateDaily": "{{rate}} ₼/gün (günəmuzd)",
-      "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır."
+      "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır.",
+      "hoursHintHourly": "məcburi: sürücü saatla ödənilir",
+      "hoursHourly": "Sürücü saatla ödənilir — motor-saat yazın."
     },
     "season": {
       "doneMsg": "«Yığım bitdi» işarəli sort: {{sorts}} — yenə yığım yazılır. Səbəb yazın (qeydə mane olmur).",
@@ -2882,7 +2893,8 @@
       "warnRefusal": "PHI XƏBƏRDARLIĞI: {{names}} — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
       "noFlag": "Bu iş qeydində PHI xəbərdarlığı yoxdur — siyahını yeniləyin.",
       "detailMany": "PHI pozulmuş yığım — {{count}} preparat, təhlükəsiz yığım {{safe}}-dən; səbəb: {{reason}}",
-      "item": "«{{name}}» {{sprayed}}-də vurulub · gözləmə {{days}} gün · təhlükəsiz yığım {{safe}}-dən"
+      "item": "«{{name}}» {{sprayed}}-də vurulub · gözləmə {{days}} gün · təhlükəsiz yığım {{safe}}-dən",
+      "warnLateSpray": "PHI XƏBƏRDARLIĞI: bu dərmanın gözləmə müddəti artıq tamamlanmış yığımı əhatə edir — {{docs}}. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."
     },
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",
@@ -2974,7 +2986,11 @@
         "pieceRate": "İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır.",
         "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin.",
         "pieceMonthly": "İşə görə ödəniş yalnız günəmuzd işçilər üçündür — aylıq maaşlı sətirləri silin və ya Günəmuzd seçin.",
-        "responsible": "Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin."
+        "responsible": "Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin.",
+        "irrigation": "Suvarma işi burada planlanmır — «Suvarma & Göllər» bölməsində yazın.",
+        "wageTooBig": "Briqadanın günəmuzd cəmi icazə verilən həddən böyükdür — adam sayını və ya tarifi yoxlayın.",
+        "driverRefused": "Bu sürücü həmin günə yazıla bilməz: kartı aktiv deyil və ya ödəniş üsulu sonra dəyişib. Başqasını seçin və ya boş qoyun.",
+        "recommendation": "Bu tövsiyə artıq bağlanıb və ya silinib — planı tövsiyəsiz, «+ Yeni əməliyyat» ilə yazın."
       },
       "workersHintPiece": "— haqq görülən işə görə (fakt × qiymət)",
       "pieceOwnerOnly": "İşə görə qiyməti Sahib / Menecer yazır",
