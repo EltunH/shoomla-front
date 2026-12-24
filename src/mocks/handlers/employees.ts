@@ -31,6 +31,8 @@ const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 
 const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
 const DELETERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
 
+/** openapi `salary` / `dayRate` / `hourRate`: 1 .. 100 000 000 qepik. */
+const amount = z.number().int().min(1).max(100_000_000).nullable().optional();
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const day = z.string().regex(ISO_DAY);
 const fields = {
@@ -40,10 +42,10 @@ const fields = {
   position: z.string().nullable().optional(),
   isDriver: z.boolean(),
   payMode: z.enum(['MONTHLY', 'HOURLY', 'DAILY']),
-  salary: z.number().int().nullable().optional(),
+  salary: amount,
   payday: z.string().nullable().optional(),
-  hourRate: z.number().int().nullable().optional(),
-  dayRate: z.number().int().nullable().optional(),
+  hourRate: amount,
+  dayRate: amount,
   hiredOn: day.nullable().optional(),
 };
 const createSchema = z.object({ clientUuid: z.string(), farmId: z.string(), ...fields });
@@ -97,20 +99,26 @@ function paydayError(payday: string) {
   return to - from > 7 ? 'span' : null;
 }
 
-/** The pay fields of one person, normalised to their mode; an error answer when a required one is missing. */
-function payOf(data: Fields) {
-  if (!data.isDriver && data.payMode !== 'MONTHLY') return fieldError('payMode', 'Monthly staff');
+/**
+ * The pay fields of one person, normalised to their mode; an error answer when a required one is missing. The pay day is
+ * optional; the stored one sent back is not checked (BE `checkedPayday`).
+ */
+function payOf(data: Fields, storedPayday: string | null = null) {
+  const refuse = (field: string, message: string) => fieldError(field, message, '3.10.5-pay-mode');
+  if (!data.isDriver && data.payMode !== 'MONTHLY') return refuse('payMode', 'Monthly staff');
   if (data.payMode === 'HOURLY') {
-    if (!data.hourRate || data.hourRate <= 0) return fieldError('hourRate', 'Rate must be > 0');
+    if (!data.hourRate || data.hourRate <= 0) return refuse('hourRate', 'Rate must be > 0');
     return { salary: null, payday: null, hourRate: data.hourRate, dayRate: null, hiredOn: null };
   }
   if (data.payMode === 'DAILY') {
-    if (!data.dayRate || data.dayRate <= 0) return fieldError('dayRate', 'Rate must be > 0');
+    if (!data.dayRate || data.dayRate <= 0) return refuse('dayRate', 'Rate must be > 0');
     return { salary: null, payday: null, hourRate: null, dayRate: data.dayRate, hiredOn: null };
   }
-  if (!data.salary || data.salary <= 0) return fieldError('salary', 'Salary must be > 0');
-  const payday = (data.payday ?? '').trim();
-  if (paydayError(payday)) return fieldError('payday', 'Pay day');
+  if (!data.salary || data.salary <= 0) return refuse('salary', 'Salary must be > 0');
+  const payday = data.payday?.trim() || null;
+  if (payday !== null && payday !== storedPayday && paydayError(payday)) {
+    return fieldError('payday', 'Pay day', '3.10.5-payday');
+  }
   return {
     salary: data.salary,
     payday,
@@ -174,8 +182,7 @@ const isUsed = (id: string) => recordsOf(id) > 0;
 
 /**
  * The API row: openapi `EmployeeResponseDTO` (BW8c3), the money keys and `payModeSince` left out for a role without the
- * finance read; the kassa grants as `cashPay` / `cashReceive` (no grant without the Owner's, AN-91 / AN-116). The live
- * relations `workEntryCount` and `balance` are not in the backend yet (BR-30, BR-25): mock extras (owner Q494 a).
+ * finance read; the kassa grants as `cashPay` / `cashReceive` (no grant without the Owner's, AN-91 / AN-116).
  */
 function view(person: EmployeeRecord, request: Request) {
   const money = seesMoney(request);
@@ -193,6 +200,7 @@ function view(person: EmployeeRecord, request: Request) {
           dayRate: person.dayRate,
           hourRate: person.hourRate,
           payModeSince: null,
+          balance: employeeBalance(person),
         }
       : {}),
     isDriver: person.isDriver,
@@ -206,7 +214,6 @@ function view(person: EmployeeRecord, request: Request) {
     cashPay: person.canPayOut === true,
     cashReceive: person.canReceive === true,
     workEntryCount: workEntriesOf(person.id),
-    balance: money ? employeeBalance(person) : null,
   };
 }
 
@@ -261,6 +268,9 @@ export const employeesHandlers = [
     const name = data.name.trim();
     const surname = data.surname?.trim() || null;
     if (name.length < 2) return fieldError('name', 'Name too short');
+    if (data.hiredOn && data.hiredOn > todayIso()) {
+      return fieldError('hiredOn', 'The day has not come yet', '3.10.5-hired');
+    }
     const pay = payOf(data);
     if (pay instanceof Response) return pay;
     const existing = clashOf(farmId, staffName({ name, surname }));
@@ -288,8 +298,9 @@ export const employeesHandlers = [
     return ok(view(created, request), 201);
   }),
 
-  // The edit form and the status switch (3.10-registry.md:158): `active: false` writes the given day or today (a day
-  // after today or before the hire day is 422 `3.10.5-left`), `active: true` clears it; `leftOn` alone is 422.
+  // The edit form and the status switch (BE `leftOnOf`, `assertHiredBeforeLeft`): `active: false` of an active person
+  // writes the given day or today (after today 422 `3.10.5-left`, before the hire day 422 `3.10.5-hired`), `active: true`
+  // clears it; another day of a person already out, or `leftOn` alone, is 422 `3.10.5-left`.
   http.patch(`${v1}/employees/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -304,7 +315,8 @@ export const employeesHandlers = [
       return apiError(409, 'STALE_UPDATE', 'Employee was changed by someone else');
     }
     const { active, leftOn: askedLeftOn, updatedAt: _stamp, farmId: _farm, ...patch } = body.data;
-    if (askedLeftOn !== undefined && active !== false) {
+    const deactivates = active === false && current.active;
+    if (askedLeftOn !== undefined && askedLeftOn !== current.leftOn && !deactivates) {
       return fieldError('leftOn', 'Leave day only with a switch-off', '3.10.5-left');
     }
     const merged: Fields = {
@@ -323,12 +335,7 @@ export const employeesHandlers = [
     if (
       // «Maaşı dəyişə bilər» on the person's farm (W8-26; off for the Menecer by default, Q575 c; group RE5).
       !toggleOnRequest(request, 'registry.SET_SALARY', [current.farmId]) &&
-      managerSalaryChange(
-        current,
-        merged,
-        patch.hiredOn,
-        active === false ? askedLeftOn : undefined,
-      )
+      managerSalaryChange(current, merged, patch.hiredOn, deactivates ? askedLeftOn : undefined)
     ) {
       return apiError(403, 'FORBIDDEN_SCOPE', 'Salary fields are the salary roles', {
         rule: '3.10.5-pending-salary',
@@ -337,23 +344,27 @@ export const employeesHandlers = [
     const name = merged.name.trim();
     const surname = merged.surname?.trim() || null;
     if (name.length < 2) return fieldError('name', 'Name too short');
-    const pay = payOf(merged);
+    if (patch.hiredOn && patch.hiredOn !== current.hiredOn && patch.hiredOn > todayIso()) {
+      return fieldError('hiredOn', 'The day has not come yet', '3.10.5-hired');
+    }
+    const pay = payOf(merged, current.payday);
     if (pay instanceof Response) return pay;
     const existing = clashOf(current.farmId, staffName({ name, surname }), current.id);
     if (existing) return clashError(existing);
     const nextActive = active ?? current.active;
     let leftOn = current.leftOn;
     if (active === true) leftOn = null;
-    if (active === false) {
-      leftOn = askedLeftOn ?? (current.active ? todayIso() : current.leftOn) ?? todayIso();
-      if (leftOn > todayIso() || (pay.hiredOn !== null && leftOn < pay.hiredOn)) {
-        return fieldError('leftOn', 'Leave day', '3.10.5-left');
-      }
+    if (deactivates) {
+      leftOn = askedLeftOn ?? todayIso();
+      if (leftOn > todayIso()) return fieldError('leftOn', 'Leave day', '3.10.5-left');
+    }
+    if (leftOn !== null && pay.hiredOn !== null && leftOn < pay.hiredOn) {
+      const moved = pay.hiredOn !== current.hiredOn ? 'hiredOn' : 'leftOn';
+      return fieldError(moved, 'Hired after the leaving day', '3.10.5-hired');
     }
     // A deactivated employee keeps no cash grant; reactivated, it starts ungranted (BE employee.service.ts:202-220).
-    const drops = active === false && current.active;
     Object.assign(current, {
-      ...(drops ? { canPayOut: false, canReceive: false } : {}),
+      ...(deactivates ? { canPayOut: false, canReceive: false } : {}),
       name,
       surname,
       gender: merged.gender,
@@ -378,6 +389,13 @@ export const employeesHandlers = [
     if (!current || current.farmId !== farmId) {
       return apiError(404, 'NOT_FOUND', 'Employee not found');
     }
+    const balance = employeeBalance(current);
+    if (balance !== 0) {
+      return apiError(422, 'VALIDATION', 'Open balance', {
+        rule: '3.10.5-balance',
+        details: { balance },
+      });
+    }
     // A role without the salary cell deletes no employee still owed a month (bx1-c:84, BE employee.service.ts delete,
     // 1a5a53e9; not in openapi on this route, BR-106); the salary toggle stands for the cell as on the PATCH above.
     if (
@@ -386,13 +404,6 @@ export const employeesHandlers = [
     ) {
       return apiError(403, 'FORBIDDEN_SCOPE', 'The employee is owed salary months', {
         rule: '3.10.5-pending-salary',
-      });
-    }
-    const balance = employeeBalance(current);
-    if (balance !== 0) {
-      return apiError(422, 'VALIDATION', 'Open balance', {
-        rule: '3.10.5-balance',
-        details: { balance },
       });
     }
     const answer = view(current, request);
@@ -445,8 +456,7 @@ export const employeesHandlers = [
     return ok({
       // Every record kind that names the person, one number (owner Q350 b, B3; BG1b G-1; BR-25).
       linkedCount: recordsOf(current.id),
-      blocked: balance !== 0,
-      balance: balance === 0 ? null : balance,
+      ...(balance === 0 ? { balance: null } : { blocked: true, balance }),
     });
   }),
 ];

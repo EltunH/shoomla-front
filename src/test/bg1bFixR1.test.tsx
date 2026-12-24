@@ -474,7 +474,7 @@ describe('G-31: the four «Silə bilər» toggles take effect (Q580 a)', () => {
 describe('G-1 / G-2: the staff delete (B3, Q350 b)', () => {
   test('G-1: the warning counts every record that names the person, not only work lines', async () => {
     const free = await send('sahib@shoomla.az', 'GET', '/employees/emp-f2-3/delete-impact');
-    expect(free.data).toMatchObject({ linkedCount: 0, blocked: false });
+    expect(free.data).toEqual({ linkedCount: 0, balance: null });
     // A kassa operation that names Nərmin as «Tapşırıq verən» (she has no work line).
     db.cashOperations.push({
       ...structuredClone(db.cashOperations.find((item) => item.farmId === 'f2')!),
@@ -482,7 +482,7 @@ describe('G-1 / G-2: the staff delete (B3, Q350 b)', () => {
       assignedById: 'emp-f2-3',
     });
     const used = await send('sahib@shoomla.az', 'GET', '/employees/emp-f2-3/delete-impact');
-    expect(used.data).toMatchObject({ linkedCount: 1, blocked: false });
+    expect(used.data).toEqual({ linkedCount: 1, balance: null });
   });
 
   test('G-2: a seeded person with an open balance is blocked in the dialog and by the mock', async () => {

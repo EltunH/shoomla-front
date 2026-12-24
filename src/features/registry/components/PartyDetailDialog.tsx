@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isApiError } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, Modal, Skeleton } from '@/shared/ui';
 import { partiesApi, partyKeys } from '../api/partiesApi';
@@ -37,8 +36,7 @@ const RELATED = {
 
 /**
  * «Əlaqəli qeydlər — canlı» (P:4202-4212, P:9843-9854): the backend's summary of the party on its own orchard (AN-3,
- * owner Q143 a), read again each time the detail opens. Rows: padding 6px 0, no divider. The backend has no summary
- * route yet (BR-30): its 404 shows «—» in every row (owner Q494 a); any other failure keeps the retry.
+ * owner Q143 a), read again each time the detail opens. Rows: padding 6px 0, no divider. A failure keeps the retry.
  */
 function PartyRelations({ party }: { party: Party }) {
   const { t } = useTranslation();
@@ -47,9 +45,7 @@ function PartyRelations({ party }: { party: Party }) {
     queryFn: ({ signal }) => partiesApi.summary(party.id, party.farmId, signal),
     staleTime: 0,
   });
-  const missing = isApiError(query.error) && query.error.status === 404;
   const valueOf = (key: (typeof RELATED)[Party['type']][number]) => {
-    if (missing) return '—';
     if (!query.data) return <Skeleton className="h-4 w-24" />;
     if (key === 'openCredit') {
       return query.data.openCredit > 0
@@ -66,7 +62,7 @@ function PartyRelations({ party }: { party: Party }) {
       <p className="mb-1 text-caption font-bold tracking-[.06em] text-subtle uppercase">
         {t('registry.related.title')}
       </p>
-      {query.isError && !missing ? (
+      {query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <dl>

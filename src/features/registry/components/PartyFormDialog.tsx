@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch, type UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
+import { VALIDATION_KEYS, useFieldError } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
@@ -47,8 +47,8 @@ function isFormField(field: string | undefined): field is keyof PartyFormValues 
 }
 
 /**
- * Puts a backend validation error on its field; returns false when it belongs to no field. A 422 `3.10.5-unique` with
- * no holder in `details` (the backend's answer until BR-26) names the typed name.
+ * Puts a backend validation error on its field, in the app's words (the backend's are English); returns false when it
+ * belongs to no field. A 422 `3.10.5-unique` with no holder in `details` (a race) names the typed name.
  */
 function applyServerError(
   error: unknown,
@@ -61,7 +61,7 @@ function applyServerError(
     return true;
   }
   if (!isFormField(error.field)) return false;
-  setError(error.field, { message: error.message });
+  setError(error.field, { message: VALIDATION_KEYS.textRefused });
   return true;
 }
 

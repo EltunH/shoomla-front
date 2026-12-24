@@ -319,15 +319,15 @@ describe('D1-3 .. D1-6, D1-13 the lock chip, the dialog and the lock answer', ()
     expect(dialog.queryByText(/Bağlanan dövrdə açıq işlər/)).toBeNull();
   });
 
-  test('D1-6 the preview answers 404: no open-items line, the save still works (BR-08)', async () => {
+  test('D1-6 (sync A2 F11) a failed preview says so, the save still works (BR-08)', async () => {
     server.use(
       http.post(`${v1}/farm-settings/lock-date/preview`, () =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
+        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no farm' } }, { status: 404 }),
       ),
     );
     const { dialog, user } = await openLockDialog();
     typeLockDay(dialog, '2026-09-30');
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(await dialog.findByText(t('finance.lockDialog.openUnread'))).toBeVisible();
     expect(dialog.queryByText(/Bağlanan dövrdə açıq işlər/)).toBeNull();
     await user.click(dialog.getByRole('button', { name: t('finance.lockDialog.save') }));
     expect(

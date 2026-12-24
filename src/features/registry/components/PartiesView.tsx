@@ -22,8 +22,8 @@ import { PartyList } from './PartyList';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 
 const SEARCH_DEBOUNCE_MS = 300;
-/** The backend's `q` minimum (openapi minLength 2): one letter keeps the list unfiltered (owner Q508 a, AN-286). */
-const SEARCH_MIN = 2;
+/** The backend's `q` maximum (openapi maxLength 100): a longer text is refused, so the rest is not asked. */
+const SEARCH_MAX = 100;
 
 /** Registry parties screen: customers, suppliers or landowners of the selected orchard. */
 export function PartiesView({ type }: { type: PartyType }) {
@@ -32,8 +32,7 @@ export function PartiesView({ type }: { type: PartyType }) {
   const { farm, farmId, farms } = useSelectedFarm();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
-  const typed = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
-  const q = typed.length >= SEARCH_MIN ? typed : '';
+  const q = useDebouncedValue(search.trim().slice(0, SEARCH_MAX), SEARCH_DEBOUNCE_MS);
   const query = usePartiesQuery(farmId, { type, q });
   const dialogs = usePartyDialogs();
   const [isImportOpen, setIsImportOpen] = useState(false);

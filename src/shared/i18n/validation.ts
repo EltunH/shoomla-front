@@ -18,6 +18,7 @@ export const VALIDATION_KEYS = {
   passwordTooShort: 'validation.passwordTooShort',
   passwordMismatch: 'validation.passwordMismatch',
   textTooLong: 'validation.textTooLong',
+  textRefused: 'validation.textRefused',
   overLimit: 'validation.overLimit',
   rowsLimit: 'validation.rowsLimit',
 } as const satisfies Record<string, ParseKeys>;

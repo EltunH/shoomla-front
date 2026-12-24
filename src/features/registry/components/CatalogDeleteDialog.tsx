@@ -9,10 +9,13 @@ import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/cat
 import { unitShort } from '../systemLabels';
 import type { CatalogRow, Unit } from '../types';
 
-/** The amount of a 422 `3.10.5-balance` refusal on confirm (no impact read, or a payment since): BW8c3 C3-13. */
-const refusedBalance = (error: unknown) =>
+/**
+ * A 422 `3.10.5-balance` refusal on confirm (a payment since the impact read): BW8c3 C3-13. No `balance` = the amount is
+ * a salary the caller does not see.
+ */
+const refusalOf = (error: unknown): { balance?: number | undefined } | null =>
   isApiError(error) && error.rule === '3.10.5-balance'
-    ? (z.object({ balance: z.number() }).safeParse(error.details).data?.balance ?? 0)
+    ? { balance: z.object({ balance: z.number() }).safeParse(error.details).data?.balance }
     : null;
 
 type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
@@ -30,9 +33,8 @@ type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
  * warns and is soft-deleted; only an open balance blocks (`blocked`: a material's stock or planted seedling, Q278 b),
  * which says why and keeps «Sil» off. Escape and an outside
  * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128). The
- * backend has no impact route yet (BR-25): its 404 asks the plain confirm with no warning, and the delete's own refusal
- * still shows (owner Q494 a): an employee's open balance (422 `3.10.5-balance`) as the blocked text with its amount,
- * the driver of a live machine or a pending line (422 `3.10.5-driver`) as a toast (BW8c3 C3-13).
+ * delete's own refusal still shows: an open balance (422 `3.10.5-balance`) as the blocked text, with its amount when the
+ * caller sees it, the driver of a live machine or a pending line (422 `3.10.5-driver`) as a toast (BW8c3 C3-13).
  */
 export function CatalogDeleteDialog<R extends CatalogRow, F>({
   tab,
@@ -52,10 +54,9 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
     enabled: !remove.isPending && !remove.isSuccess,
   });
   const linked = impact.data?.linkedCount ?? 0;
-  const refused = refusedBalance(remove.error);
+  const refused = refusalOf(remove.error);
   const blocked = impact.data?.blocked === true || refused !== null;
-  const noImpact = isApiError(impact.error) && impact.error.status === 404;
-  const balance = refused ?? impact.data?.balance;
+  const balance = refused ? refused.balance : impact.data?.balance;
   // A material's stock in its own unit (the row's joined `unitId`), a system unit in the app language; `stock.unit` is
   // the stored short (FF-b-3).
   const rowUnit = (row as { unit?: Unit | null }).unit;
@@ -71,7 +72,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       // before (BR-25, owner Q494 a), an employee owed a salary month deleted by a role without the salary cell (bx1-c:84,
       // owner Q657 a); an open balance shows in the dialog.
       onError: (error) => {
-        if (refusedBalance(error) !== null) return;
+        if (refusalOf(error) !== null) return;
         toast.error(
           isApiError(error) && error.rule === '3.7.5-stock'
             ? t('registry.catalog.blocked.materialStockRefused')
@@ -94,8 +95,8 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       isPending={remove.isPending}
       // Five children in the prototype card (P:4106-4143): 880 from 960px up.
       grows
-      // Unknown impact (loading, failed): nothing to confirm yet; no impact route (404): the plain confirm.
-      isBlocked={blocked || (!noImpact && !impact.data)}
+      // Unknown impact (loading, failed): nothing to confirm yet.
+      isBlocked={blocked || !impact.data}
     >
       <p>
         <Trans
@@ -108,22 +109,24 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <Callout tone="danger" className="leading-[1.55]">
           {/* B3 open balance: an employee's money (P:4118, 3.10-registry.md:158, AN-249) names the amount; a material
           its stock left (3.07-materials.md:34, AN-236, P:9693, owner Q258 a), else a seedling in a live planting. */}
-          {refused !== null || balance ? (
+          {balance ? (
             <Trans
               i18nKey="registry.delete.blocked"
               // The backend's sign, positive = owed (FF-b-5), printed as the ledger: «−800 ₼» (P:4118).
-              values={{ amount: formatMoney(0 - (balance ?? 0)) }}
+              values={{ amount: formatMoney(0 - balance) }}
               components={{ strong: <strong /> }}
             />
           ) : impact.data?.stock ? (
             t('registry.catalog.blocked.materialStock', {
               qty: formatQuantity(impact.data.stock.milli, stockUnit ?? impact.data.stock.unit),
             })
-          ) : (
+          ) : tab.segment === 'materials' ? (
             t('registry.catalog.blocked.materialSeedling')
+          ) : (
+            t('registry.delete.blockedNoAmount')
           )}
         </Callout>
-      ) : noImpact ? null : impact.isError ? (
+      ) : impact.isError ? (
         <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
       ) : !impact.data ? (
         <Skeleton className="h-5" />
