@@ -165,3 +165,36 @@ Backend requests to file from the tables: «Bağ» column in `parties/export?far
 in the audit catalogue (A4), preview of a tank count (B5b R-1), `belowNorm` totals (B3 R-11), a person who left stays on a
 corrected day (B4 R-10), `repeatOfId` typed wrongly in openapi (B5a), money keys required in openapi but left out without
 `SEE_MONEY` (C3, C4a).
+
+## BS4 review, part A (access, registry, platform), 2026-12-24
+
+Range `c502dd91..0dc15c24`; reviewer read only. Findings, all given to a fix agent on `bs/a`:
+
+| #   | Kind | Finding                                                                                                        |
+| --- | ---- | -------------------------------------------------------------------------------------------------------------- |
+| 1   | bug  | Support session of customer B shows user, orchards and rights of customer A from the cache (Back, then end)    |
+| 2   | bug  | Platform payment: answer lost, amount corrected, same `clientUuid`: the first amount stays, the app says saved |
+| 3   | risk | The same fixed key in employees, brigades, parties, roles, users, orchards, customers, notes, plantings, tara  |
+| 4   | risk | A stored user whose answer was lost is refused by the form's own name check on the repeat                      |
+| 5   | nit  | A customer's sign-out in another tab ends the Super Admin's support view                                       |
+| 6   | nit  | Untrue «not in the backend yet» comments                                                                       |
+
+Still open for finance, after C4b and C5: the fixed key in `IncomeDrawer`, `ExpenseDrawer`, `CapexDrawer`, `CashOperationDrawer`,
+`CashCountDialog`, `OpeningBalanceDialog`, `StorageLotForm` (and what C4b leaves in `PaymentDialog`, `SalaryDialog`).
+
+Not reached by the reviewer: value wording of the audit (`change.ts`, `value.ts`, `search.ts`), the inside of
+`CatalogImportDialog`, errors of `AccountActions`, export screens, details of the platform's session, audit and licence views.
+
+## BS4 review, part B (land, field, machines, stock), 2026-12-24
+
+| #   | Kind | Finding                                                                                               | State                      |
+| --- | ---- | ----------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1   | bug  | Fixed `clientUuid` in tara, planting, loss, replant and parcel forms (as A-2)                         | fix on `bs/a`              |
+| 2   | bug  | «Təkrar lazımdır» loses the chosen sorts: the recommendation is stored for the whole parcel           | fix on `bs/a`              |
+| 3   | risk | Tara receipt / count takes the first type when the picked orchard has none of that name (owner Q89 a) | asked, Q762 in `bs.md`     |
+| 4   | nit  | A corrected water fact leaves the irrigation journal old for 30 s                                     | fix on `bs/a`              |
+| 5-6 | nit  | Untrue «not in backend yet» comments                                                                  | fix on `bs/a`              |
+| 7   | q    | Planting edit after a 409: the old form values are sent with the fresh `updatedAt`                    | facts asked from the fixer |
+
+Not reached: `EntryDetailDialog`, `StockView`, `FuelMoveDetail`, `JournalImportDialog`, `SeasonsPanel`; whether each `.optional()` key
+of land, plantings, field work and materials is required in the DTO.

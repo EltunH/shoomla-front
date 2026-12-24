@@ -117,6 +117,19 @@ Fakt: backend yanacaq alışında köçürmə ilə ödənişi və nisyə üçün
 
 Cavab:
 
+### Q762 - Tara qəbzində bağ dəyişəndə növ
+
+Fakt: 11 noyabr qərarına görə (Q89 a) yeni bağda eyni adlı tara növü yoxdursa, forma siyahının birinci növünü qoyur
+(`TaraReceiptForm.tsx:240-243`, `TaraCountForm.tsx:81-84`). Yazılmış say qalır. Məsələn, «Yeşik 20 kq» üçün 50 yazılıb, sonra başqa
+bağın yeri seçilir: forma 50 ədədi həmin bağın birinci növünə yazmağa hazır olur, backend isə səhvi tanıya bilmir.
+
+- a) Eyni adlı növ yoxdursa, növ boş qalır və istifadəçi özü seçir.
+- b) İndiki kimi qalır (Q89 a).
+- Tövsiyəm: a. Səbəb: səhv növə yazılan qəbz anbar sayını iki növdə birdən pozur, bir klik isə bunun qarşısını alır.
+- Default: b (sənin qərarındır, cavabsız dəyişmirəm)
+
+Cavab:
+
 ## İş zamanı verilən qərarlar
 
 Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.
