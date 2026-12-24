@@ -149,7 +149,7 @@ test('completing a harvest shows the backend total and closes the line', async (
   expect(await within(dialog).findAllByText(t('validation.required'))).toHaveLength(2);
   const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
   await pick(user, assignedBy!, 'Elşən Quliyev');
-  await pick(user, paidBy!, 'Elçin Şəfa');
+  await pick(user, paidBy!, 'Elçin Şəfa (siz)');
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
 
   await waitFor(() =>
@@ -1050,7 +1050,7 @@ async function pickWagePersons(
   await pick(
     user,
     within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
-    'Elçin Şəfa',
+    'Elçin Şəfa (siz)',
   );
 }
 
@@ -2948,7 +2948,7 @@ describe('S4 request buttons', () => {
     await user.type(within(dialog).getByLabelText(t('fieldWork.complete.kg')), '1500');
     const [assignedBy, paidBy] = within(dialog).getAllByRole('combobox').slice(1);
     await pick(user, assignedBy!, 'Elşən Quliyev');
-    await pick(user, paidBy!, 'Elçin Şəfa');
+    await pick(user, paidBy!, 'Elçin Şəfa (siz)');
     const submit = within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') });
     await slowDoubleClick(submit);
     expect(submit).toHaveAttribute('aria-busy', 'true');

@@ -258,7 +258,7 @@ test('T7 B7-13, B7-15, B7-16: purchase defaults, the save rule, Nisyə hides the
   expect(field(dialog, 'Litr')).toHaveAttribute('placeholder', 'məs. 500');
   expect(field(dialog, 'Qiymət')).toHaveAttribute('placeholder', 'məs. 1.10');
   expect(field(dialog, 'Ödəniş')).toHaveDisplayValue('Nağd');
-  expect(await within(dialog).findByDisplayValue('Elçin Şəfa')).toBeVisible();
+  expect(await within(dialog).findByDisplayValue('Elçin Şəfa (siz)')).toBeVisible();
   expect(within(dialog).getByText(/^Pul tərəfi avtomatik MS-qeydi ilə yazılır/)).toBeVisible();
   expect(save).toBeDisabled();
   await fill('0', '1.2');

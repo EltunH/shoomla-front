@@ -165,7 +165,7 @@ async function wageStep(
     await pick(
       user,
       within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
-      'Elçin Şəfa',
+      'Elçin Şəfa (siz)',
     );
   }
 }

@@ -30,7 +30,7 @@ const money = (qepik: number) => formatMoney(qepik).replace(/\s/g, ' ');
 const keysOf = (body: object) => Object.keys(body).toSorted();
 /** A name that starts with this text (its regex characters escaped). */
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
-const OWNER = 'Elçin Şəfa';
+const OWNER = 'Elçin Şəfa (siz)';
 const params = (url: string | undefined) => new URL(url ?? 'http://x/').searchParams;
 const queryOf = (url: string | undefined) => Object.fromEntries(params(url));
 

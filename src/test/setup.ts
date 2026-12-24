@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
+import { basename } from 'node:path';
 import { cleanup, configure } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import { useSessionStore } from '@/features/auth';
 import { usePlatformAuthStore } from '@/features/platform';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -49,8 +50,13 @@ if (!('ResizeObserver' in window)) {
 
 // Loaded only when asked: the contract file is about 3 MB (docs/process/BACKEND_SYNC_PLAN.md, BS0).
 if (import.meta.env.VITE_CONTRACT_ANSWERS === 'record') {
-  const { recordAnswers } = await import('./contractAnswers');
-  recordAnswers(server.events);
+  const { createAnswerRecorder } = await import('./contractAnswers');
+  const record = createAnswerRecorder(basename(expect.getState().testPath ?? ''));
+  // Before every test, not once: a test's own `removeAllListeners()` drops the recorder as well.
+  beforeEach(() => {
+    server.events.removeListener('response:mocked', record);
+    server.events.on('response:mocked', record);
+  });
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

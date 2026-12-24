@@ -87,7 +87,7 @@ test('T-19: gonder with a deposit of 20 ₼: «Qəbul edən» from the kassa-in 
   await user.type(deposit(form), '20');
   // The employees with the grant and the system users (`cash-persons`), as every kassa list.
   const receivers = await options(user, form, /^Qəbul edən/);
-  expect(receivers).toEqual(expect.arrayContaining(['Elşən Quliyev', 'Elçin Şəfa']));
+  expect(receivers).toEqual(expect.arrayContaining(['Elşən Quliyev', 'Elçin Şəfa (siz)']));
   expect(receivers).not.toContain('Rauf Hüseynov');
   await waitFor(() => expect(errorText(form)).toBe('Depoziti qəbul edəni seçin (kassaya mədaxil)'));
   expect(save(form)).toBeDisabled();
@@ -207,7 +207,7 @@ test('T-20: qayıt with 10 ₼ paid back: «Ödəyən» from the kassa-out perso
   );
   await user.type(deposit(form), '10');
   expect(await options(user, form, /^Ödəyən/)).toEqual(
-    expect.arrayContaining(['Elşən Quliyev', 'Rauf Hüseynov', 'Elçin Şəfa']),
+    expect.arrayContaining(['Elşən Quliyev', 'Rauf Hüseynov', 'Elçin Şəfa (siz)']),
   );
   await waitFor(() => expect(errorText(form)).toBe('Depoziti ödəyəni seçin (kassadan məxaric)'));
   await pick(user, form, /^Ödəyən/, 'Rauf Hüseynov');

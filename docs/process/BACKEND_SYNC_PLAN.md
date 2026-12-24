@@ -148,15 +148,17 @@ logout revocation; role and farm checks by direct API calls for every role; a se
 one's ids; injection in text fields shown on screen; CSV formulas in exports; open redirects; secrets in the bundle;
 response headers of `nginx.conf`; dependency audit. Frontend findings are fixed, backend findings are filed.
 
-### Parallel: Phase DS - design without «AI slop» (owner 2026-12-24)
+### Parallel: Phase DS - the present design, polished by the «unslop» rules (owner 2026-12-24)
 
-Status: in_progress (own orchestrator session, worktree `Desktop\shoomla-bs\design`, branch `design/no-slop`)
+Status: in_progress (worktree `Desktop\shoomla-bs\unslop`, branch `design/unslop`)
 
-- Plan: `docs/process/DESIGN_NO_SLOP_PLAN.md` on that branch. Way back: tag `working-2026-12-24` (`b17ceff8`).
-- After every BS3 merge the backend orchestrator tells the design session which modules are merged; only then does it
-  edit their screens.
-- Not merged here without the owner's word. After BS7: a second tag for the finished backend version, `feat/backend-sync`
-  merged into the design branch, `e2e-backend` run on it, then both versions shown to the owner side by side.
+- The owner looked at the first redesign (`design/no-slop`, last commit `9de00c89`) and rejected it: branch and worktree
+  deleted. The present design stays.
+- Reference: github.com/heydamir/unslop (CC BY 4.0, Damir Sokolovsky), read only, not installed. Its «light slop» mode:
+  palette, type family, layout and order of sections stay; only the signs found by the audit are fixed.
+- Pilot first (shell, dashboard, one list, one dialog), before / after shown to the owner; the other screens only after
+  the owner's word. Not merged into `feat/backend-sync` without it.
+- Way back: branch `archive/working-2026-12-24` = tag `working-2026-12-24` (`b17ceff8`), the code that runs on :8080.
 
 ### BS7 - Close
 

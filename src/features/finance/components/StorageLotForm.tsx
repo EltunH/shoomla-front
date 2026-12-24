@@ -103,18 +103,11 @@ export function StorageLotForm({
   const [payment, setPayment] = useState<'PAID' | 'OWED'>('PAID');
   const [dueDate, setDueDate] = useState('');
   const [assignedById, setAssignedById] = useState('');
-  // «Ödəyən» starts as the signed-in user when the farm's cash list has them (P:12322 `buyOd`, R-53): by id, else by
-  // name (the list keeps a same-named employee in place of the user row); a pick or a clear replaces it (null =
-  // untouched).
+  // «Ödəyən» starts as the signed-in user when the farm's cash list has them (P:12322 `buyOd`, R-53); a pick or a
+  // clear replaces it (null = untouched).
   const [pickedPayer, setPaidById] = useState<string | null>(null);
   const payers = useCashPayerOptions(isPurchase ? farmId : '');
-  const paidById =
-    pickedPayer ??
-    (
-      payers.find((option) => option.value === user.id) ??
-      payers.find((option) => option.label === user.name)
-    )?.value ??
-    '';
+  const paidById = pickedPayer ?? payers.find((option) => option.isMe)?.value ?? '';
 
   // The own lot's products and sorts and the orchard's warning days (pending BR-59); a purchase picks from the catalogue.
   const options = useStorageLotOptionsQuery(farmId);
@@ -776,7 +769,8 @@ function PurchaseBlock(props: {
                 placeholder={t('finance.payment.personPlaceholder')}
                 emptyText={t('finance.payment.noPerson')}
                 inputClassName="px-3 py-[10px]"
-                add={staff.add(props.farmId, props.onPaid)}
+                // A new person has no kassa permission yet: not put into the payer picker (Q349 a).
+                add={staff.add(props.farmId)}
               />
             )}
           </Field>

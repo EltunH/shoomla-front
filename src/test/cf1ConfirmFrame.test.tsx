@@ -61,7 +61,8 @@ test('CF1-A1 / G1 (Q709 a): a content-rich card (`grows`) is 400 and 880 from lg
 
 test('CF1-A1 / G1 callers: registry delete and the field confirms grow; the lake restore drops its 420', () => {
   for (const src of [catalogDeleteSrc, deletePartySrc, copyRolesSrc, staffStatusSrc])
-    expect(src).toMatch(/\n\s+grows\n/);
+    // A Windows checkout (autocrlf) holds CRLF line ends.
+    expect(src.replaceAll('\r\n', '\n')).toMatch(/\n\s+grows\n/);
   expect(lakesTabSrc).not.toContain('width="compact"');
 });
 

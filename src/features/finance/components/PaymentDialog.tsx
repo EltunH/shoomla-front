@@ -25,7 +25,7 @@ import {
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreatePaymentMutation } from '../api/useFinanceMutations';
 import {
-  useCashPersonsQuery,
+  useCashPayerOptions,
   usePayeeItemsQuery,
   usePaymentPreviewQuery,
 } from '../api/useFinanceQueries';
@@ -75,7 +75,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   const isEmployee = payee.partyType === 'EMPLOYEE';
   // The open records are listed for money going out only, like the prototype (`payBreakRows`, P:15803).
   const party = usePayeeItemsQuery(payee, { enabled: isOut });
-  const cashPeople = useCashPersonsQuery(payee.farmId, isOut ? 'OUT' : 'IN').data;
+  // «Ödəyən» / «Qəbul edən»: the farm's cash list for the direction (R-53, P:16182; OQ2 §49 Y5).
+  const executorOptions = useCashPayerOptions(payee.farmId, isOut ? 'OUT' : 'IN');
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [values, setValues] = useState<PaymentFormValues>({
     amount: fromScaled(payee.open, QEPIK_PER_MANAT),
@@ -144,8 +145,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     ) || values.amount.trim() !== amountStart;
 
   // Q63 b: the signed-in user pays when the farm's cash list has them; a pick replaces it.
-  const ownPayer =
-    isOut && cashPeople?.users.some((person) => person.id === user.id) ? user.id : '';
+  const ownPayer = (isOut && executorOptions.find((option) => option.isMe)?.value) || '';
   const executedById = values.executedById || ownPayer;
 
   // The earliest date depends on the picked records: only the answer for this pick counts.
@@ -273,15 +273,6 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   const personOptions = (employees.data ?? [])
     .filter((person) => person.active)
     .map((person) => ({ value: person.id, label: person.name }));
-  // «Ödəyən» / «Qəbul edən»: the farm's cash list for the direction (R-53, P:16182; OQ2 §49 Y5), the backend's: its
-  // employees with the owner's grant and its system users; a login that is also a listed employee is offered once.
-  const listedEmployees = cashPeople?.employees ?? [];
-  const executorOptions = [
-    ...listedEmployees,
-    ...(cashPeople?.users ?? []).filter(
-      (person) => !listedEmployees.some((employee) => employee.name === person.name),
-    ),
-  ].map((person) => ({ value: person.id, label: person.name }));
   // The full worker form belongs to a module not built yet: the add row shows «tezliklə» (Q17).
   const staff = useNewStaff();
   // Oldest first, like the allocator closes them (P:15824).
@@ -486,7 +477,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
                 onChange={(id) => change({ executedById: id })}
                 placeholder={t('finance.payment.personPlaceholder')}
                 emptyText={t('finance.payment.noPerson')}
-                add={staff.add(payee.farmId, (id) => change({ executedById: id }))}
+                // A new person has no kassa permission yet: not put into the payer picker (Q349 a).
+                add={staff.add(payee.farmId)}
                 inputClassName="px-3 py-[10px]"
               />
             )}

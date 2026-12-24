@@ -1249,7 +1249,7 @@ test('kassa drawer: «Pul gətir» sends the other farm as the source, with the 
     await pick(
       user,
       drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
-      'Elçin Şəfa',
+      'Elçin Şəfa (siz)',
     );
     const save = drawer.getByRole('button', { name: t('finance.cashOp.save') });
     await waitFor(() => expect(save).toBeEnabled());

@@ -26,7 +26,7 @@ import { useCreateCashOperationMutation } from '../api/useFinanceMutations';
 import {
   useCashAccountsQuery,
   useCashOperationPreviewQuery,
-  useCashPersonsQuery,
+  useCashPayerOptions,
   useHasOpeningQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
@@ -167,17 +167,9 @@ export function CashOperationDrawer({
   // its employees with the owner's grant and its system users. A transfer's sender is a system user only (BE
   // cash-operation.service.ts `userOnly`, P selKsO).
   // Until a transfer's other farm is picked, the open farm's list (the pick resets with the farms, as before).
-  const payers = useCashPersonsQuery(isOut ? farmId || activeFarmId : '', 'OUT');
-  const receivers = useCashPersonsQuery(isIn ? activeFarmId : '', 'IN');
-  const cashPeople = (isIn ? receivers : payers).data;
-  const listedEmployees = isTransfer ? [] : (cashPeople?.employees ?? []);
-  // A login that is also a listed employee (the same person, AN-262) is offered once, as the employee.
-  const executorOptions = [
-    ...listedEmployees,
-    ...(cashPeople?.users ?? []).filter(
-      (person) => !listedEmployees.some((employee) => employee.name === person.name),
-    ),
-  ].map((person) => ({ value: person.id, label: person.name }));
+  const payers = useCashPayerOptions(isOut ? farmId || activeFarmId : '', 'OUT', isTransfer);
+  const receivers = useCashPayerOptions(isIn ? activeFarmId : '', 'IN');
+  const executorOptions = isIn ? receivers : payers;
   // Who brought / took the cash (Q553 a): a live party of the farm; a name that is no party goes in the note.
   const parties = usePartyNamesQuery(activeFarmId);
   const partyOptions = (parties.data ?? [])
@@ -333,6 +325,8 @@ export function CashOperationDrawer({
     onChange: (id: string) => void,
     control: object,
     options: { value: string; label: string }[],
+    // A new person has no kassa permission yet: not put into the payer / receiver picker (Q349 a).
+    handOver = true,
   ) => (
     <SearchSelect
       {...control}
@@ -344,10 +338,15 @@ export function CashOperationDrawer({
       }}
       placeholder={t('finance.payment.personPlaceholder')}
       emptyText={t('finance.payment.noPerson')}
-      add={staff.add(farmId || activeFarmId, (id) => {
-        onChange(id);
-        touch();
-      })}
+      add={staff.add(
+        farmId || activeFarmId,
+        handOver
+          ? (id) => {
+              onChange(id);
+              touch();
+            }
+          : undefined,
+      )}
       inputClassName="px-3 py-[10px]"
     />
   );
@@ -607,7 +606,9 @@ export function CashOperationDrawer({
                 required
                 error={errors.executedById}
               >
-                {(control) => personPicker(executedById, setExecutedById, control, executorOptions)}
+                {(control) =>
+                  personPicker(executedById, setExecutedById, control, executorOptions, false)
+                }
               </Field>
             </div>
             <p className="text-caption text-subtle">
@@ -623,7 +624,9 @@ export function CashOperationDrawer({
             required
             error={errors.executedById}
           >
-            {(control) => personPicker(executedById, setExecutedById, control, executorOptions)}
+            {(control) =>
+              personPicker(executedById, setExecutedById, control, executorOptions, false)
+            }
           </Field>
         )}
       </form>
