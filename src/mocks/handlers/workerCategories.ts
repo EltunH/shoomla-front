@@ -523,7 +523,7 @@ export const workerCategoriesHandlers = [
     }
     const { period } = body.data;
     current.payPeriod = period === settingOf(current.farmId, 'payPeriod') ? null : period;
-    return ok({ id: current.id, farmId: current.farmId, period: current.payPeriod });
+    return ok(view(current, request));
   }),
 
   // B3: an open wage balance blocks; a category any record names is soft-deleted, a free one removed.

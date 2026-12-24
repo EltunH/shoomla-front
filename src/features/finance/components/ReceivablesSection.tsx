@@ -6,7 +6,8 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useBalancesQuery } from '../api/useFinanceQueries';
 import type { AgeBucket, BalanceRow, BalanceSummary } from '../types';
-import { LateChip, PayButton, SECTION_CARD } from './BalanceBits';
+import { useFinancePermissions } from '../permissions';
+import { HiddenDebts, LateChip, PayButton, SECTION_CARD } from './BalanceBits';
 import { OpeningBalanceButton } from './OpeningBalanceDialog';
 import { PartyBalanceDialog } from './PartyBalanceDialog';
 
@@ -53,6 +54,7 @@ const AGING_OF: Record<AgeBucket, 'age0To30' | 'age31To60' | 'age61To90' | 'ageO
  */
 export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
   const { t } = useTranslation();
+  const { seesMoney } = useFinancePermissions();
   const [bucket, setBucket] = useState<AgeBucket | null>(null);
   const [detail, setDetail] = useState<BalanceRow | null>(null);
   const list = useBalancesQuery(farmId, { side: 'RECEIVABLE', bucket });
@@ -116,7 +118,7 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
         )}
       </header>
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
-      {list.isPending && <ListSkeleton rows={3} />}
+      {!seesMoney ? <HiddenDebts /> : list.isPending && <ListSkeleton rows={3} />}
       {list.data?.items.length === 0 && (
         <p className="px-[18px] py-4 text-compact text-muted">
           {t('finance.balances.receivableEmpty')}

@@ -112,8 +112,8 @@ export type PaymentPayee = {
   partyType: BalancePartyType;
   farmId: string;
   direction: PaymentDirection;
-  /** The payee's open balance on that side, as the row read it. */
-  open: number;
+  /** The payee's open balance on that side, as the row read it; null when it is hidden or not known. */
+  open: number | null;
   /** A record the payment closes first (a Məsrəf row's «Ödə», P:9012); the modal opens with it picked. */
   target?: string;
   /** An opening goes as `{openingId}`, every other record as `{eventId}` (openapi `PaymentTargetRequestDTO`). */
@@ -666,11 +666,11 @@ export type SaleFilters = {
 };
 /** A picker option of `GET /v1/fin-categories`: `name` is the label (a system row by `finCategoryName`). */
 export type FinanceCategory = { id: string; farmId: string; name: string };
-/** The month's payroll (every page): the staff count is `meta.total`; the booked / left counts are pending (BR-69b). */
+/** The month's payroll (every page): the staff count is `meta.total`, the booked / left counts `meta.sum` (BR-69b). */
 export type SalaryMonth = {
   staffCount: number;
-  calculatedCount: number | null;
-  pendingCount: number | null;
+  calculatedCount: number;
+  pendingCount: number;
   rows: SalaryRow[];
 };
 

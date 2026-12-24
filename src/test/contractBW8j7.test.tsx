@@ -39,11 +39,14 @@ const money = (qepik: number) => plain(formatMoney(qepik));
 const keysOf = (value: unknown) => Object.keys(value as object).toSorted();
 const refuse = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ error: { code, message: code, requestId: 'r', ...extra } }, { status });
-const missing = () => refuse(404, 'NOT_FOUND');
 const pageOf = (rows: unknown[], meta: Record<string, unknown> = {}) =>
   HttpResponse.json({
     data: rows,
-    meta: { page: 1, limit: 100, total: rows.length, totalCapped: false, ...meta },
+    meta: {
+      ...{ page: 1, limit: 100, total: rows.length, totalCapped: false },
+      sum: { calculatedCount: 0, pendingCount: rows.length },
+      ...meta,
+    },
   });
 
 // A day in November: October is over (booked on its last day), November runs (an early booking needs a reason).
@@ -145,18 +148,21 @@ describe('BW8j7 the month list', () => {
     signInAs('sahib@shoomla.az');
     useFarmScopeStore.setState({ selection: 'f1' });
     renderApp(`${MODULE_PATHS.finance}?tab=opex`);
-    // The mock sends the pending counts (BR-69b): the line as before.
+    // The staff count is `meta.total`, the others `meta.sum` (BR-69b, sync C4b).
     expect(
       await screen.findByText(
         t('finance.expenses.salaryLine', { count: 2, month: '2026-11', done: 0, left: 2 }),
       ),
     ).toBeVisible();
-    // The real backend's page: the staff count is `meta.total`, the counts «—».
-    server.use(http.get(`${v1}/finance/salaries`, () => pageOf([ROW_DTO], { total: 1 })));
+    server.use(
+      http.get(`${v1}/finance/salaries`, () =>
+        pageOf([ROW_DTO], { total: 5, sum: { calculatedCount: 3, pendingCount: 2 } }),
+      ),
+    );
     cleanupAndRender();
     expect(
       await screen.findByText(
-        t('finance.expenses.salaryLine', { count: 1, month: '2026-11', done: '—', left: '—' }),
+        t('finance.expenses.salaryLine', { count: 5, month: '2026-11', done: 3, left: 2 }),
       ),
     ).toBeVisible();
   });
@@ -303,10 +309,10 @@ describe('BW8j7 the booking', () => {
     ]);
   });
 
-  test('J7-9 / J7-10: no preview: «—», «Təsdiqlə» on, paid rows send their amount and a cash payer', async () => {
+  test('J7-9 / J7-10: a server error of the preview: «—», no full payment, a typed part goes with a cash payer', async () => {
     const previews = sent('POST', /\/v1\/finance\/salaries\/preview$/);
     const posts = sent('POST', /\/v1\/finance\/salaries\/calculate$/);
-    server.use(http.post(`${v1}/finance/salaries/preview`, missing));
+    server.use(http.post(`${v1}/finance/salaries/preview`, () => refuse(500, 'INTERNAL')));
     const view = await openSalary();
     const { dialog } = view;
     // The second row owed: one row leaves the kassa.
@@ -316,13 +322,22 @@ describe('BW8j7 the booking', () => {
     await pick(view, dialog, new RegExp(t('finance.salary.executedBy')), 'Elçin Şəfa (siz)');
     await waitFor(() => expect(previews.length).toBeGreaterThan(0));
     expect(dialog.getByText(t('finance.salary.total', { count: 2, summary: '—' }))).toBeVisible();
+    // What an advance covers is not known: the full amount is not sent (sync C4b-3).
+    expect(await dialog.findByText(t('finance.salary.noFigures'), { exact: false })).toBeVisible();
+    expect(confirmOf(dialog)).toBeDisabled();
+    await view.user.click(
+      dialog.getAllByRole('button', { name: t('finance.salary.partOpen') })[0]!,
+    );
+    const part = dialog.getByRole('textbox', { name: t('finance.salary.paidNow') });
+    await view.user.clear(part);
+    await view.user.type(part, '300');
     await waitFor(() => expect(confirmOf(dialog)).toBeEnabled());
     await view.user.click(confirmOf(dialog));
     expect(await screen.findByText(/ÖD-\d+/)).toBeVisible();
     const body = await bodyOf(posts[0]);
     expect(body.paidById).toBe('u-owner');
     expect(body.rows).toEqual([
-      { employeeId: 'emp-f1-1', paidNow: 80_000 },
+      { employeeId: 'emp-f1-1', paidNow: 30_000 },
       { employeeId: 'emp-f1-2' },
     ]);
   });
@@ -410,8 +425,8 @@ describe('BW8j7 the booking', () => {
     expect(first.earlyReason).toBe('tez yazılır');
     expect(first.lateReason).toBeUndefined();
     expect(second).toMatchObject({ earlyReason: 'tez yazılır', lateReason: 'gec yazılır' });
-    // The same form, the same key (3.0.5).
-    expect(second.clientUuid).toBe(first.clientUuid);
+    // The reason changed the body: a new key, else the backend answers the first record (sync C4b).
+    expect(second.clientUuid).not.toBe(first.clientUuid);
   });
 
   test('J7-12: 409 DUPLICATE marks the named rows and reloads the month', async () => {
@@ -511,19 +526,10 @@ describe('BW8j7 the mock answers the backend', () => {
     );
     expect(keysOf(answer)).toEqual(['businessDate', 'month', 'rows']);
     expect(answer).toMatchObject({ month: OCTOBER, businessDate: '2026-10-31' });
-    expect(keysOf(answer.rows[0])).toEqual([
-      'amount',
-      'docNo',
-      'employeeId',
-      'eventId',
-      'paidNow',
-      'paymentDocNo',
-      'paymentId',
-      'retro',
-    ]);
-    expect(answer.rows[0]).toMatchObject({ amount: 80_000, paidNow: 80_000, retro: false });
+    // What the screen reads: the money keys are left out for a writer without it (sync C4b).
+    expect(keysOf(answer.rows[0])).toEqual(['docNo', 'employeeId', 'eventId', 'paymentDocNo']);
     expect(answer.rows[0]!.paymentDocNo).toMatch(/^ÖD-/);
-    expect(answer.rows[1]).toMatchObject({ paidNow: 0, paymentId: null, paymentDocNo: null });
+    expect(answer.rows[1]).toMatchObject({ paymentDocNo: null });
     // The month's list reads it back by the DTO.
     const month = await financeApi.salaries('f1', OCTOBER);
     expect(month.rows.find((row) => row.employeeId === 'emp-f1-2')?.booked).toMatchObject({

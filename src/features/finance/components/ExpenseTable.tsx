@@ -216,7 +216,7 @@ export function ExpenseRowActions({
                   farmId: row.farmId,
                   direction: 'OUT',
                   // The record's own remaining (P:9152, audit M-6), named in the head.
-                  open: row.remaining ?? 0,
+                  open: row.remaining,
                   target: row.id,
                   targetDocNo: row.docNo ?? undefined,
                   // «Tapşıran» opens with the record's own (Q63 b, BW8j2 J2-17).

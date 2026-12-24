@@ -135,8 +135,6 @@ async function session(email) {
     check(`${step}: unexpected ${res.request().method()} ${path} ${res.status()}`, false, body?.error);
   });
   page.on('console', (msg) => {
-    // Row 31 of c4.md, slice C4b: the salaries of a reader without the money.
-    if (step === 'the Mühasib without the money' && msg.text().includes('/finance/salaries')) return void console.log('left  /finance/salaries: C4b');
     if (msg.type() === 'error' && msg.text().includes('does not match the contract')) check(`${step}: CONTRACT`, false, msg.text().slice(0, 400));
   });
   page.on('pageerror', (e) => check(`${step}: page error`, false, String(e).slice(0, 300)));
@@ -508,8 +506,6 @@ try {
     const was = await seesNow();
     try {
       if (was) await money(false);
-      // C4b's rows: the balances, the wages and the salaries still ask what this role is refused.
-      expected = [[403, '/finance/payroll-today'], [403, '/balances'], [422, '/balances'], [403, '/finance/salaries']];
       const B = await session('muhasib.c@shoomla.az');
       await B.tab('opex');
       await B.see('expenses open', fi.expenses.allGroup);

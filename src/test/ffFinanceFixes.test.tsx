@@ -79,6 +79,7 @@ describe('FF-f-4 «Bu gün» party dues are registry parties only (owner Q596 b)
         partyTotal: 100,
       },
     ],
+    more: false,
   });
   test('CUSTOMER / SUPPLIER / LANDOWNER parse; WORKER / EMPLOYEE are not this read', () => {
     for (const type of ['CUSTOMER', 'SUPPLIER', 'LANDOWNER'])

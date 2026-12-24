@@ -327,10 +327,6 @@ const OLDEST_FIRST: readonly AgeBucket[] = ['AGE_OVER_90', 'AGE_61_90', 'AGE_31_
 const oldestAge = (aging: Aging | null) =>
   aging ? (OLDEST_FIRST.find((bucket) => aging[AGING_KEYS[bucket]] > 0) ?? null) : null;
 
-/** A pending read (D-j6): the backend lacks the route (404) or matches it as another one (422). */
-const isMissingRead = (error: unknown) =>
-  isApiError(error) && (error.status === 404 || error.status === 422);
-
 /**
  * The load card as the screen reads it: the backend figures as sent, the margin's basis points as a percent (a format),
  * and its cost lines. A closed card has none: its one production row is the backend's `productionCost`.
@@ -651,7 +647,7 @@ export const financeApi = {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** Section totals and receivable aging (pending BR-62, AN-104): a 404 / 422 shows «—» (D-j6). */
+  /** Section totals and receivable aging (BR-62); a reader without the money is refused whole. */
   balanceSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/balances/summary', balanceSummarySchema, {
       query: farmScopeQuery(farmId),
@@ -660,17 +656,25 @@ export const financeApi = {
   /**
    * «Bu gün» (owner Q557 a): the wages and salaries due by the farm's today (`/finance/payroll-today`), the open credits
    * due today or late (`/balances/nisye`), the salary months not booked yet (`/finance/salaries/pending`) and the
-   * parties' dues (pending `/balances/today`, owner Q596 b, BR-62; a 404 / 422 lists none). The salary months are a
-   * salaries read (Sahib, Mühasib; BE `rbac-matrix.ts` SALARIES): another role does not ask (BW8j7, J7-15).
+   * parties' dues (`/balances/today`, owner Q596 b, BR-62). The salary months are a salaries read (Sahib, Mühasib; BE
+   * `rbac-matrix.ts` SALARIES): another role does not ask (BW8j7, J7-15). The other three are refused whole to a reader
+   * without the money: not asked.
    */
-  today: async (farmId: FarmScope, readsSalaries: boolean, signal?: AbortSignal) => {
+  today: async (
+    farmId: FarmScope,
+    readsSalaries: boolean,
+    seesMoney: boolean,
+    signal?: AbortSignal,
+  ) => {
     const scope = farmScopeQuery(farmId);
     const [payroll, credits, salaries, parties] = await Promise.all([
-      apiRequest('/finance/payroll-today', payrollTodaySchema, {
-        query: scope satisfies ApiQuery<'/v1/finance/payroll-today', 'get'>,
-        ...signalOption(signal),
-      }),
-      apiAllPages('/balances/nisye', openCreditSchema, scope, signal),
+      seesMoney
+        ? apiRequest('/finance/payroll-today', payrollTodaySchema, {
+            query: scope satisfies ApiQuery<'/v1/finance/payroll-today', 'get'>,
+            ...signalOption(signal),
+          })
+        : { wages: [], wagesMore: false, employees: [], employeesMore: false },
+      seesMoney ? apiAllPages('/balances/nisye', openCreditSchema, scope, signal) : [],
       readsSalaries
         ? apiAllPages(
             '/finance/salaries/pending',
@@ -679,25 +683,21 @@ export const financeApi = {
             signal,
           )
         : [],
-      apiRequest('/balances/today', partyDuesSchema, {
-        query: scope,
-        ...signalOption(signal),
-      }).catch((error: unknown) => {
-        if (isMissingRead(error)) return { payables: [] };
-        throw error;
-      }),
+      seesMoney
+        ? apiRequest('/balances/today', partyDuesSchema, { query: scope, ...signalOption(signal) })
+        : { payables: [], more: false },
     ]);
     return {
       payroll,
       credits: credits.filter((item) => item.dueToday || item.overdueDays !== null),
       salaries,
       parties: parties.payables,
+      more: payroll.wagesMore || payroll.employeesMore || parties.more,
     };
   },
   /**
    * One side of the balances: the parties (`GET /v1/balances`, every page), the monthly employees
-   * (`/balances/employees`; one holding an advance is a receivable) and the crews by category (pending BR-78; a 404
-   * lists none). Signed `balance`: positive = the farm owes.
+   * (`/balances/employees`; one holding an advance is a receivable) and the crews by category (BR-78). Signed `balance`: positive = the farm owes.
    */
   balances: async (
     farmId: FarmScope,
@@ -713,9 +713,6 @@ export const financeApi = {
       apiRequest('/balances/wages/categories', z.array(crewBalanceRowSchema), {
         query: scope,
         ...signalOption(signal),
-      }).catch((error: unknown) => {
-        if (isMissingRead(error)) return [];
-        throw error;
       }),
     ]);
     const farmOf = (id: string | undefined) => id ?? farmId ?? '';
@@ -834,8 +831,8 @@ export const financeApi = {
     return balance;
   },
   /**
-   * The open records a payment may pick: a party's debts (its detail), a crew's wages (`/balances/wages` rows of the
-   * category, pending `categoryId` BR-78: none on today's backend) or an employee's salaries.
+   * The open records a payment may pick: a party's debts (its detail), a crew's wages (`/balances/wages` of the category,
+   * its share of a wage several crews earned) or an employee's salaries.
    */
   payeeItems: async (
     farmId: string,
@@ -844,20 +841,19 @@ export const financeApi = {
     signal?: AbortSignal,
   ): Promise<PayeeItem[]> => {
     if (partyType === 'WORKER') {
-      const wages = await apiAllPages('/balances/wages', wageDebtSchema, { farmId }, signal);
-      return wages
-        .filter((item) => item.categoryId === partyId && item.open > 0)
-        .map((item) => ({
-          id: item.eventId,
-          kind: 'WAGE',
-          docNo: item.docNo,
-          businessDate: item.businessDate,
-          dueDate: item.dueOn,
-          description: item.description ?? '',
-          quantityGram: null,
-          remaining: item.open,
-          overdueDays: item.overdueDays,
-        }));
+      const query = { farmId, categoryId: partyId };
+      const wages = await apiAllPages('/balances/wages', wageDebtSchema, query, signal);
+      return wages.map((item) => ({
+        id: item.eventId,
+        kind: 'WAGE',
+        docNo: item.docNo,
+        businessDate: item.businessDate,
+        dueDate: item.dueOn,
+        description: item.description ?? '',
+        quantityGram: null,
+        remaining: item.open,
+        overdueDays: item.overdueDays,
+      }));
     }
     if (partyType === 'EMPLOYEE') {
       const data = await apiRequest(
@@ -1163,7 +1159,7 @@ export const financeApi = {
   },
   /**
    * openapi `GET /v1/finance/salaries?farmId&month` (every page of 100): the staff count is `meta.total`, the booked /
-   * left counts the pending meta keys (BR-69b, AN-126). «Bütün bağlar» sends `farmId=all` (owner Q446 a, BR-05): one sum
+   * left counts `meta.sum` (BR-69b, AN-126). «Bütün bağlar» sends `farmId=all` (owner Q446 a, BR-05): one sum
    * over farms would be a frontend figure (Q455 a).
    */
   salaries: async (
@@ -1192,8 +1188,8 @@ export const financeApi = {
       if (page * meta.limit >= meta.total) {
         return {
           staffCount: meta.total,
-          calculatedCount: meta.calculatedCount ?? null,
-          pendingCount: meta.pendingCount ?? null,
+          calculatedCount: meta.sum.calculatedCount,
+          pendingCount: meta.sum.pendingCount,
           rows,
         };
       }
@@ -1223,7 +1219,7 @@ export const financeApi = {
       method: 'PATCH',
       body,
     }),
-  /** Pending `POST /v1/finance/salaries/preview` (BR-08, AN-126): a 404 shows «—» and the booking still goes (D-j1). */
+  /** `POST /v1/finance/salaries/preview` (BR-08, AN-126); refused whole to a writer without the money. */
   salaryPreview: (body: SalaryPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/salaries/preview', salaryPreviewSchema, {
       method: 'POST',
