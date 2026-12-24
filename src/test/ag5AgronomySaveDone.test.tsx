@@ -1,13 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { addDaysIso } from '@/features/field-work';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
 import { apiError } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatDate } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests } from './requests';
 import { server } from './server';
@@ -25,15 +22,6 @@ const OTHER = '__other';
 const DONE_TITLE = 'Tövsiyə görülüb?';
 
 type Body = Record<string, unknown>;
-
-// The app runs on the mock here (`VITE_API_MOCKING=false` in the test env): the structured keys go to the mock only.
-const mutableEnv = env as { isApiMocking: boolean };
-beforeEach(() => {
-  mutableEnv.isApiMocking = true;
-});
-afterEach(() => {
-  mutableEnv.isApiMocking = false;
-});
 
 /** Every body sent to `POST path` (the real mock handler still answers). */
 function bodiesOf(path: string) {
@@ -145,13 +133,13 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
     expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument();
   });
 
-  test('T2 B5-5, B5-6: doses with comma or dot go as numbers; a dose that is not a positive number blocks the save with its message', async () => {
+  test('T2 B5-5, B5-6: doses with comma or dot go in thousandths; a dose that is not a positive number blocks the save with its message', async () => {
     const bodies = bodiesOf('/agro-tasks');
     const dialog = await openForm();
     await fill(dialog);
     fireEvent.click(within(dialog).getByRole('button', { name: '+ preparat' }));
     await pickName(dialog, 1, 'Bordo qarışığı');
-    for (const bad of ['abc', '-3', '0']) {
+    for (const bad of ['abc', '-3', '0', '0,1234']) {
       fireEvent.change(doses(dialog)[0]!, { target: { value: bad } });
       expect(within(dialog).getByText('Doza düzgün deyil')).toBeInTheDocument();
       expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
@@ -164,12 +152,12 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
       expect(bodies).toHaveLength(1);
     });
     expect(bodies[0]!.materials).toEqual([
-      expect.objectContaining({ materialId: 'mat-f1-topaz', dose: 1.5 }),
-      expect.objectContaining({ materialId: 'mat-f1-bordo', dose: 2.25 }),
+      expect.objectContaining({ materialId: 'mat-f1-topaz', doseMilli: 1_500 }),
+      expect.objectContaining({ materialId: 'mat-f1-bordo', doseMilli: 2_250 }),
     ]);
   });
 
-  test('T2b B5-6: an empty dose is no dose (no `dose` key)', async () => {
+  test('T2b B5-6: an empty dose is no dose (no `doseMilli` key)', async () => {
     const bodies = bodiesOf('/agro-tasks');
     const dialog = await openForm();
     await fill(dialog);
@@ -224,73 +212,6 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
     expect(Object.keys(body)).not.toContain('method');
     expect(Object.keys(body)).not.toContain('dueDate');
     expect(Object.values(body)).not.toContain(null);
-  });
-
-  test('T3b AG5-9, gate G-2: on the real backend only the keys its create takes; the picked parts go into `text` as one line (Q701 default, until BR-129)', async () => {
-    mutableEnv.isApiMocking = false;
-    server.use(http.post(`${v1}/agro-tasks`, () => apiError(403, 'FORBIDDEN_SCOPE', 'stop')));
-    const bodies = bodiesOf('/agro-tasks');
-    const dialog = await openForm();
-    await fill(dialog);
-    fireEvent.change(doses(dialog)[0]!, { target: { value: '1,5' } });
-    fireEvent.change(within(dialog).getAllByLabelText('Ölçü vahidi')[0]!, {
-      target: { value: 'L_PER_HA' },
-    });
-    fireEvent.change(within(dialog).getByLabelText('Qeyd'), {
-      target: { value: ' Monilioz əlaməti ' },
-    });
-    fireEvent.click(save(dialog));
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
-    });
-    expect(Object.keys(bodies[0]!).sort()).toEqual([
-      'clientUuid',
-      'farmId',
-      'parcelId',
-      'priority',
-      'text',
-    ]);
-    const due = formatDate(addDaysIso(todayIso(), 5));
-    expect(bodies[0]!.text).toBe(
-      `Unlu şeh · Topaz 100 EC 1,5 L/ha · çiləmə · Son tarix: ${due} · Monilioz əlaməti`,
-    );
-  });
-
-  test('T3d gate AG R2-1: on the real backend the folded text keeps the dose as typed (no rounding)', async () => {
-    mutableEnv.isApiMocking = false;
-    server.use(http.post(`${v1}/agro-tasks`, () => apiError(403, 'FORBIDDEN_SCOPE', 'stop')));
-    const bodies = bodiesOf('/agro-tasks');
-    const dialog = await openForm();
-    await fill(dialog);
-    fireEvent.change(doses(dialog)[0]!, { target: { value: ' 0.125 ' } });
-    fireEvent.click(save(dialog));
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
-    });
-    expect(bodies[0]!.text).toContain('Topaz 100 EC 0,125 ');
-  });
-
-  test('T3c gate G-2: on the real backend a folded text over 200 characters shows the line and sends nothing (no silent cut)', async () => {
-    mutableEnv.isApiMocking = false;
-    const bodies = bodiesOf('/agro-tasks');
-    const dialog = await openForm();
-    await fill(dialog);
-    fireEvent.change(within(dialog).getByLabelText('Qeyd'), {
-      target: { value: 'a'.repeat(200) },
-    });
-    expect(line(dialog)).toHaveTextContent(
-      'Tövsiyə mətni 200 simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi, hədəfi və ya preparat siyahısını qısaldın.',
-    );
-    expect(save(dialog)).toHaveAttribute('aria-disabled', 'true');
-    fireEvent.click(save(dialog));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(bodies).toHaveLength(0);
-    // The mock stores the note on its own: the same note is fine there.
-    mutableEnv.isApiMocking = true;
-    fireEvent.change(within(dialog).getByLabelText('Qeyd'), {
-      target: { value: 'b'.repeat(200) },
-    });
-    expect(line(dialog)).toBeNull();
   });
 
   test('T4 B5-9 .. B5-11: one POST for a double click, the toast with the number, the list refetched; another orchard adds no card here', async () => {
@@ -412,7 +333,7 @@ describe('AG5 «Tövsiyəni yaz» and «Görülüb»', () => {
       expect(save(dialog)).not.toBeDisabled();
     });
     fireEvent.click(save(dialog));
-    expect(await within(dialog).findByText(/ən az 5/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/ən çox 200 simvol/)).toBeInTheDocument();
     await waitFor(() => {
       expect(save(dialog)).not.toBeDisabled();
     });

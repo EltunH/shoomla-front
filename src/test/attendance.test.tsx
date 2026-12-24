@@ -81,7 +81,7 @@ test('the brigade records today; the record shows on the today card', async () =
   // f1 staff: Elşən, Rauf and the two drivers (15e-2, AN-63) - drivers are employees too.
   expect(
     await screen.findByText(
-      t('fieldWork.attendance.todayFilled', { staff: 4, crews: 0, who: 'Elçin Şəfa' }),
+      t('fieldWork.attendance.todayFilled', { staff: 4, crews: 0, who: '—' }),
     ),
   ).toBeInTheDocument();
 });
@@ -146,7 +146,7 @@ test('the Sahib approves a pending day from the dialog', async () => {
   // Gate FW-08 G-3: «⚠ » and the time of the write (P:14602).
   expect(
     within(dialog).getByText(
-      `⚠ SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: Rəşad Hüseynov · ${formatDateTime(`${day}T08:00:00.000Z`)}`,
+      `⚠ SAHİB TƏSDİQİ GÖZLƏYİR — keçmiş günə yazılıb: — · ${formatDateTime(`${day}T08:00:00.000Z`)}`,
     ),
   ).toBeInTheDocument();
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.attendance.approve') }));
@@ -205,7 +205,7 @@ test('FW-08: a saved day says «Bu tarixin qeydi göstərilir …», a change tu
   const again = await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') });
   expect(
     within(again).getByText(
-      /^Bu tarixin qeydi göstərilir — Elçin Şəfa · .*\. Dəyişməsən heç nə yazılmır\.$/,
+      /^Bu tarixin qeydi göstərilir — — · .*\. Dəyişməsən heç nə yazılmır\.$/,
     ),
   ).toBeInTheDocument();
   // The note is not prefilled from the record (P:16885).
@@ -432,7 +432,7 @@ test('FW-01b (Q407 b): Şamaxı picked in the header writes its own record only 
   expect(db.attendanceDays.find((item) => item.id === 'att-f1-today')?.note).toBeNull();
 });
 
-test('FW-01b: the monthly sheet of every orchard: one staff card, one row per day, crews merged by name (P:14617-14623, P:1318-1334)', async () => {
+test('FW-01b: the monthly sheet of every orchard: one staff card, one row per day, a category its orchard’s own (P:14617-14623, P:1318-1334; b4.md F-2)', async () => {
   await openAllFarmsAttendance();
   const staffCard = (
     await screen.findByRole('heading', { name: t('fieldWork.attendance.staffTitle') })
@@ -444,15 +444,10 @@ test('FW-01b: the monthly sheet of every orchard: one staff card, one row per da
   const dayCard = screen
     .getByRole('heading', { name: t('fieldWork.attendance.dayTitle') })
     .closest('section')!;
-  // Today was written on both orchards: one row, 20 + 20 of each day-wage category.
+  // Today was written on both orchards: one row, 20 of each day-wage category per orchard.
   expect(within(dayCard).getAllByText(formatDate(todayIso()))).toHaveLength(1);
-  expect(
-    within(dayCard).getByText(
-      new RegExp(
-        t('fieldWork.attendance.crewCount', { name: 'Həmyəlidən gələnlər — kişi', count: 40 }),
-      ),
-    ),
-  ).toBeInTheDocument();
+  const line = within(dayCard).getByText(/Həmyəlidən gələnlər \(Quba Bağı\) — kişi × 20/);
+  expect(line).toHaveTextContent('Həmyəlidən gələnlər (Şamaxı Bağı) — kişi × 20');
 });
 
 test('FW-01b round 1: the dialog day survives a tab and a header change; the today line counts heads (G-1, G-2, P:14614, P:16889-16890)', async () => {
@@ -461,7 +456,7 @@ test('FW-01b round 1: the dialog day survives a tab and a header change; the tod
   const qubaStaff = EMPLOYEES.filter((person) => person.farmId === 'f1').length;
   expect(
     await screen.findByText(
-      t('fieldWork.attendance.todayFilled', { staff: qubaStaff, crews: 80, who: 'Elşən Quliyev' }),
+      t('fieldWork.attendance.todayFilled', { staff: qubaStaff, crews: 80, who: '—' }),
     ),
   ).toBeInTheDocument();
   // G-1 on an orchard (owner Q407 b: «Bütün bağlar» has no dialog): Şamaxı, yesterday, «Ləğv et».
@@ -502,7 +497,8 @@ test('FW-01b round 1: the merged day row and the day-wage card are sorted by the
     .map(staffName)
     .sort();
   const crews = ['Alətli işçi', 'Göylərdən', 'Həmyəlidən gələnlər', 'Qonaqkənddən']
-    .map((name) => t('fieldWork.attendance.crewCount', { name: `${name} — kişi`, count: 40 }))
+    .flatMap((name) => [`${name} (Quba Bağı)`, `${name} (Şamaxı Bağı)`])
+    .map((name) => t('fieldWork.attendance.crewCount', { name: `${name} — kişi`, count: 20 }))
     .sort();
   expect(
     await within(dayCard).findByText(`${staff.join(', ')} · ${crews.join(' · ')}`, {

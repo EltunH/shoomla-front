@@ -7,7 +7,7 @@ import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { formatDate, formatOrdinalAz } from '@/shared/lib/format';
-import { db } from '../db';
+import { db, isLive } from '../db';
 import { attendanceReport, type AttendanceDayRecord, servedDay } from '../attendance';
 import {
   crewRate,
@@ -1602,9 +1602,14 @@ export const fieldWorkHandlers = [
         .filter((item) => scope.includes(item.farmId))
         .filter((item) => (!from || item.businessDate >= from) && (!to || item.businessDate <= to))
         .filter((item) => !parcelId || item.parcelId === parcelId)
-        // `taskTypeId` (work-entry-list-query.dto.ts): the agronomy feed reads one observation type at a time (AG3).
+        // `observation` (work-entry-list-query.dto.ts): only rows whose task type has no unit now; the agronomy feed.
+        .filter(
+          (item) =>
+            query.get('observation') !== 'true' ||
+            !TASK_TYPES.find((type) => type.id === item.taskTypeId)?.unit,
+        )
         .filter((item) => !query.get('taskTypeId') || item.taskTypeId === query.get('taskTypeId'))
-        .filter((item) => !query.get('status') || item.status === query.get('status'))
+        .filter((item) => !query.has('status') || query.getAll('status').includes(item.status))
         .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
         .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
         .filter(
@@ -2445,26 +2450,29 @@ export const fieldWorkHandlers = [
     }
     // R-52 (S16 #24).
     if (isLocked(body.data.farmId, day)) return locked([body.data.farmId], day, 'day');
-    const staff = new Set(
-      EMPLOYEES.filter((item) => item.farmId === body.data.farmId).map((item) => item.id),
-    );
-    const daily = new Set(
-      WORKER_CATEGORIES.filter((item) => item.farmId === body.data.farmId).map((item) => item.id),
-    );
-    if (
-      body.data.staffIds.some((id) => !staff.has(id)) ||
-      body.data.crews.some((crew) => !daily.has(crew.categoryId))
-    ) {
-      return apiError(422, 'VALIDATION', 'Unknown staff or category', { rule: '3.10.5-fk' });
-    }
-    // A category and gender is counted on one line (BE attendance-day.service.ts:212-218).
-    const pairs = body.data.crews.map((crew) => `${crew.categoryId}|${crew.gender ?? ''}`);
-    const twice = pairs.findIndex((pair, index) => pairs.indexOf(pair) !== index);
-    if (twice >= 0) {
-      return apiError(422, 'VALIDATION', 'A category and gender is counted on one line', {
-        rule: '3.6.4-14-crew',
-        details: { field: `crews[${String(twice)}]` },
+    // Live, active people; then each crew line: a live, active category, paid by the day, each category and gender once
+    // (BE attendance-day.service.ts `assertPeople`).
+    const { farmId, staffIds, crews } = body.data;
+    const usable = (item: { id: string; farmId: string; active: boolean }) =>
+      item.farmId === farmId && item.active && isLive(item);
+    const refusal = (rule: string, field: string) =>
+      apiError(422, 'VALIDATION', 'The day names a person or a category it may not', {
+        rule,
+        details: { field },
       });
+    const gone = staffIds.findIndex(
+      (id) => !EMPLOYEES.some((item) => item.id === id && usable(item)),
+    );
+    if (gone >= 0) return refusal('3.10.5-fk', `staffIds[${String(gone)}]`);
+    const seen = new Set<string>();
+    for (const [index, crew] of crews.entries()) {
+      const line = `crews[${String(index)}]`;
+      const category = WORKER_CATEGORIES.find((item) => item.id === crew.categoryId);
+      if (!category || !usable(category)) return refusal('3.10.5-fk', `${line}.categoryId`);
+      if (category.kind !== 'DAILY') return refusal('3.6.4-14-crew', `${line}.categoryId`);
+      const pair = `${crew.categoryId}|${crew.gender ?? ''}`;
+      if (seen.has(pair)) return refusal('3.6.4-14-crew', line);
+      seen.add(pair);
     }
     const found = db.attendanceDays.find(
       (item) => item.farmId === body.data.farmId && item.day === day,

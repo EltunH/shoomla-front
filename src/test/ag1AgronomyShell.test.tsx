@@ -51,7 +51,7 @@ async function mockMeta(email: string, farmId: string) {
   return body.meta;
 }
 
-/** One row in the backend's shape (`AgroTaskResponseDTO`), without the mock-only keys. */
+/** One row in the backend's shape (`AgroTaskResponseDTO`). */
 const row = (index: number) => ({
   id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
   createdAt: '2026-12-01T08:00:00.000Z',
@@ -66,23 +66,37 @@ const row = (index: number) => ({
   doneByName: null,
   doneAt: null,
   doneNote: null,
+  docNo: `AQ-${String(index)}`,
+  target: null,
+  targetKey: null,
+  materials: [],
+  method: null,
+  varieties: [],
+  dueDate: null,
+  state: 'OPEN',
+  isLate: false,
+  lateDays: null,
+  links: [],
+  fact: [],
+  evaluation: null,
+  evaluationDueDays: 0,
 });
 
-/** The backend's answer today: no `openCount` / `lateCount` on `meta`; `status=OPEN` gives the open total. */
-function serveBackend(count: number, openTotal: number) {
+/** `count` rows, paged; `meta` counts the open ones. */
+function serveBackend(count: number, openCount: number) {
   server.use(
     http.get(`${v1}/agro-tasks`, ({ request }) => {
       const params = new URL(request.url).searchParams;
       const page = Number(params.get('page') ?? 1);
       const limit = Number(params.get('limit') ?? 20);
-      const total = params.get('status') === 'OPEN' ? openTotal : count;
+      const total = count;
       const rows = Array.from({ length: total }, (_, index) => row(index)).slice(
         (page - 1) * limit,
         page * limit,
       );
       return HttpResponse.json({
         data: rows,
-        meta: { requestId: 'r', page, limit, total, totalCapped: false },
+        meta: { requestId: 'r', page, limit, total, totalCapped: false, openCount, lateCount: 0 },
       });
     }),
   );
@@ -106,7 +120,7 @@ describe('AG1 route, head and list read', () => {
     expect(Object.fromEntries(asked)).toEqual({ farmId: 'f1', page: '1', limit: '100' });
   });
 
-  test('T2 B1-2, B1-17: the late pill «{N} gecikmiş» only with a late recommendation; the backend without the counts reads status=OPEN', async () => {
+  test('T2 B1-2, B1-17: the late pill «{N} gecikmiş» only with a late recommendation; the counts come with the list', async () => {
     const meta = await mockMeta(SAHIB, 'f1');
     expect(meta.lateCount).toBeGreaterThan(0);
     const first = open();
@@ -119,7 +133,7 @@ describe('AG1 route, head and list read', () => {
     open();
     expect(await screen.findByText(sub(2))).toBeInTheDocument();
     expect(screen.queryByText(/gecikmiş/)).toBeNull();
-    expect(seen.map((url) => new URL(url).searchParams.get('status'))).toEqual([null, 'OPEN']);
+    expect(seen.map((url) => new URL(url).searchParams.get('status'))).toEqual([null]);
   });
 
   test('T3 B1-3: «Bütün bağlar» reads each covered orchard and sums the counts; view only: no button, the notice (OQ-2 c, gate G-1)', async () => {

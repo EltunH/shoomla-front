@@ -1,9 +1,7 @@
 import { z } from 'zod';
 import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
 
-// `AgroTaskResponseDTO` of backend `main` cdf4568 (src/modules/agronomy/models/agro-task/agro-task-response.dto.ts:9-39).
-// The optional keys are the prototype's that the backend lacks (owner Q686 a, Q687 a): the mock fills them, the real
-// backend does not send them yet and the screen shows «—» (BR-126 .. BR-133).
+// `AgroTaskResponseDTO` (BE src/modules/agronomy/models/agro-task/agro-task-response.dto.ts).
 /** The prototype's four dose units (P:3575-3579). */
 const doseUnitSchema = z.enum(['L_PER_HA', 'KG_PER_HA', 'ML_PER_100L', 'G_PER_100L']);
 
@@ -22,29 +20,26 @@ export const agroTaskSchema = z.object({
   doneByName: z.string().nullable(),
   doneAt: z.string().nullable(),
   doneNote: z.string().nullable(),
-  /** «AQ-nnn» (BR-129, owner Q687 a). */
-  docNo: z.string().optional(),
-  /** The structured recommendation (BR-129, owner Q686 a): target, preparations with dose, method, sorts. */
-  target: z.string().nullable().optional(),
-  materials: z
-    .array(
-      z.object({
-        materialId: z.string(),
-        name: z.string(),
-        dose: z.number().nullable(),
-        doseUnit: doseUnitSchema,
-      }),
-    )
-    .optional(),
-  method: z.enum(['SPRAY', 'FERTIGATION', 'ROOT']).nullable().optional(),
-  varieties: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
-  /** BR-127. */
-  dueDate: z.string().nullable().optional(),
-  /** From the linked work entries (BR-128). */
-  state: z.enum(['OPEN', 'IN_WORK', 'EXECUTED', 'DONE']).optional(),
-  isLate: z.boolean().optional(),
-  lateDays: z.number().int().nullable().optional(),
-  /** The work entries made from it, cancelled ones left out (BR-128, AN-75). */
+  /** «AQ-nnn»; null on a row written before the numbers. */
+  docNo: z.string().nullable(),
+  /** The structured recommendation: target, preparations with the dose in thousandths, method, sorts. */
+  target: z.string().nullable(),
+  materials: z.array(
+    z.object({
+      materialId: z.string(),
+      name: z.string(),
+      doseMilli: z.number().int().nullable(),
+      doseUnit: doseUnitSchema,
+    }),
+  ),
+  method: z.enum(['SPRAY', 'FERTIGATION', 'ROOT']).nullable(),
+  varieties: z.array(z.object({ id: z.string(), name: z.string() })),
+  dueDate: z.string().nullable(),
+  /** From the linked work entries. */
+  state: z.enum(['OPEN', 'IN_WORK', 'EXECUTED', 'DONE']),
+  isLate: z.boolean(),
+  lateDays: z.number().int().nullable(),
+  /** The work entries made from it, cancelled ones left out; no key for a reader without the field-work right. */
   links: z
     .array(
       z.object({
@@ -55,7 +50,7 @@ export const agroTaskSchema = z.object({
       }),
     )
     .optional(),
-  /** What the completed / partial links used (BR-132): figures of the backend, the card formats them. */
+  /** What the completed / partial links used, left out like `links`; the card formats the figures. */
   fact: z
     .array(
       z.object({
@@ -66,6 +61,7 @@ export const agroTaskSchema = z.object({
             name: z.string(),
             usedMilli: z.number().int(),
             unit: z.string(),
+            unitKey: z.string().nullable(),
             actualDoseMilli: z.number().int().nullable(),
             doseUnit: doseUnitSchema.nullable(),
             deviationPct: z.number().nullable(),
@@ -76,7 +72,6 @@ export const agroTaskSchema = z.object({
       }),
     )
     .optional(),
-  /** BR-131 (owner Q690 a). */
   evaluation: z
     .object({
       result: z.enum(['EFFECTIVE', 'REPEAT']),
@@ -84,10 +79,9 @@ export const agroTaskSchema = z.object({
       at: z.string(),
       repeatDocNo: z.string().nullable(),
     })
-    .nullable()
-    .optional(),
-  /** Days since the execution while not evaluated, 0 below five (BR-133). */
-  evaluationDueDays: z.number().int().optional(),
+    .nullable(),
+  /** Days since the execution while not evaluated, 0 below five. */
+  evaluationDueDays: z.number().int(),
 });
 
 /**
@@ -114,10 +108,10 @@ export const agroTargetSchema = z.object({
   name: z.string(),
 }) satisfies z.ZodType<ApiSchemas['AgroTargetResponseDTO']>;
 
-/** The page's `meta` with the orchard's counts the backend is asked for (BR-126 «Açıq: N», BR-127 «N gecikmiş»). */
+/** The page's `meta` with the orchard's counts, whatever the page («Açıq: N», «N gecikmiş»). */
 export const agroTaskMetaSchema = pageMetaSchema.extend({
-  openCount: z.number().int().optional(),
-  lateCount: z.number().int().optional(),
+  openCount: z.number().int(),
+  lateCount: z.number().int(),
 });
 
 export type AgroTask = z.infer<typeof agroTaskSchema>;

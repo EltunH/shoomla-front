@@ -209,7 +209,7 @@ describe('G5-1 .. G5-5 the day rows', () => {
     expect(JSON.stringify(refused.json?.error?.details)).toContain('status');
   });
 
-  test('G5-3: today’s record without the writer’s name says «—»; with the mock extra as today', async () => {
+  test('G5-3: today’s record without the writer’s name says «—»; with the name sent it shows', async () => {
     serveDays([dayDto()]);
     await openAttendance();
     expect(
@@ -219,7 +219,8 @@ describe('G5-1 .. G5-5 the day rows', () => {
     ).toBeInTheDocument();
   });
 
-  test('G5-3: the mock’s writer name still shows', async () => {
+  test('G5-3: a writer’s name in the answer still shows', async () => {
+    serveDays([{ ...dayDto(), updatedByName: 'Elşən Quliyev' } as DayDto]);
     await openAttendance();
     expect(await screen.findByText(/^Bu gün: .* — Elşən Quliyev$/)).toBeInTheDocument();
   });
@@ -239,13 +240,13 @@ describe('G5-1 .. G5-5 the day rows', () => {
     expect(selects[1]).toHaveDisplayValue('Həmyəlidən gələnlər');
   });
 
-  test('G5-4: with the record’s own names (the mock extra) a deleted category keeps its name', async () => {
-    db.attendanceDays = [
-      stored(today(), {
-        crews: [{ categoryId: 'wc-f1-gone', gender: 'MALE', count: 2 }],
+  test('G5-4: with the record’s own names in the answer a deleted category keeps its name', async () => {
+    serveDays([
+      {
+        ...dayDto({ crews: [{ categoryId: 'wc-f1-gone', gender: 'MALE', count: 2 }] }),
         names: { 'wc-f1-gone': 'Köhnə briqada' },
-      }),
-    ];
+      } as DayDto,
+    ]);
     const { dialog } = await openDialog();
     expect(within(dialog).getByLabelText(t('fieldWork.plan.category'))).toHaveDisplayValue(
       'Köhnə briqada',
@@ -444,7 +445,7 @@ describe('G5-11, G5-12 approval', () => {
     expect(
       within(dialog).getByText(
         t('fieldWork.attendance.pendingOther', {
-          who: 'Rəşad Hüseynov',
+          who: '—',
           when: formatDateTime(`${day}T08:00:00.000Z`),
         }),
       ),
@@ -574,8 +575,8 @@ describe('G5-13 .. G5-16 the tabel', () => {
     const rows = within(staff).getAllByRole('button', { name: /gün işdə/ });
     expect(rows).toHaveLength(3);
     // A deleted person keeps the row by name; no position = the monthly mark.
-    expect(within(rows[2]!).getByText('Silinmiş İşçi')).toBeInTheDocument();
-    expect(within(rows[2]!).getByText(t('fieldWork.detail.monthly'))).toBeInTheDocument();
+    const deleted = within(staff).getByRole('button', { name: /Silinmiş İşçi/ });
+    expect(within(deleted).getByText(t('fieldWork.detail.monthly'))).toBeInTheDocument();
     expect(reads.map((item) => queryOf(item.url))).toContainEqual({
       farmId: 'f1',
       month: '2026-11',

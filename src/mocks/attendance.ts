@@ -10,9 +10,8 @@ import { EMPLOYEES, recordNames, staffName, staffNameOf, WORKER_CATEGORIES } fro
 // P:14340-14458, AN-60). App code never computes these figures.
 
 /**
- * A stored attendance day (the mock's own type, D-g1): the backend's fields plus what the mock keeps for its extras -
- * the names the record took when written (AN-280), the writer's and the approver's names (AN-298, AN-299) and the
- * approver's user id (`approvedBy` of the answer).
+ * A stored attendance day (the mock's own type, D-g1): the backend's fields plus what the mock keeps for the sheet, the
+ * alerts and the tabel file - the names the record took when written (AN-280), the writer's and the approver's names.
  */
 export type AttendanceDayRecord = {
   id: string;
@@ -32,10 +31,7 @@ export type AttendanceDayRecord = {
   createdAt?: string;
 };
 
-/**
- * The answer row: openapi `AttendanceDayResponseDTO` plus the mock extras `names`, `updatedByName`, `approvedByName`
- * (BR-22 / AN-298 / AN-299; the backend has the approver's id only and no writer at all).
- */
+/** The answer row, openapi `AttendanceDayResponseDTO`: no names, no writer, the approver by id (AN-298, AN-299). */
 export const servedDay = (record: AttendanceDayRecord) => ({
   id: record.id,
   createdAt: record.createdAt ?? record.updatedAt,
@@ -48,9 +44,6 @@ export const servedDay = (record: AttendanceDayRecord) => ({
   status: record.status,
   approvedBy: record.approvedById ?? null,
   approvedAt: record.approvedAt,
-  names: record.names,
-  updatedByName: record.updatedByName,
-  approvedByName: record.approvedByName,
 });
 
 const category = (key: string) => `wc-f1-${key}`;
@@ -229,8 +222,8 @@ function splitByWeight(total: number, weights: number[]): number[] {
 
 /**
  * The monthly sheet as the backend derives it; money is masked for roles without finance read. Several orchards
- * («Bütün bağlar», AN-151): their staff in one list, a day one row, a day-wage category one bucket by its name (the
- * prototype keys them by name, P:14541-14543, P:14617).
+ * («Bütün bağlar», AN-151): their staff in one list, a day one row; a day-wage category stays its own farm's
+ * (attendance.service.ts: by category id).
  */
 export function attendanceReport(
   farmIds: string[],
@@ -246,15 +239,6 @@ export function attendanceReport(
   const records = days.filter(
     (item) => farmIds.includes(item.farmId) && item.day.startsWith(month),
   );
-  // The first orchard's category of that name stands for every orchard's one.
-  const canon = (categoryId: string) => {
-    const name = WORKER_CATEGORIES.find((item) => item.id === categoryId)?.name;
-    return (
-      WORKER_CATEGORIES.find((item) => item.name === name && farmIds.includes(item.farmId))?.id ??
-      categoryId
-    );
-  };
-
   const farmOf = (categoryId: string) =>
     WORKER_CATEGORIES.find((item) => item.id === categoryId)?.farmId ?? '';
 
@@ -274,7 +258,7 @@ export function attendanceReport(
       first.crew.map((line) => line.total ?? 0),
     );
     first.crew.forEach((line, index) => {
-      const categoryId = canon(line.categoryId);
+      const { categoryId } = line;
       const row = crewRows.find(
         (item) => item.categoryId === categoryId && item.gender === line.gender,
       );
@@ -358,7 +342,7 @@ export function attendanceReport(
 
   const dates = [
     ...new Set([...done.map((entry) => entry.businessDate), ...records.map((item) => item.day)]),
-  ].sort((a, b) => b.localeCompare(a));
+  ].sort((a, b) => a.localeCompare(b));
   const reportDays = dates.map((date) => {
     // One row per day: the records of every orchard of that day merged (P:14617).
     const dayRecords = records.filter((item) => item.day === date);
@@ -372,7 +356,7 @@ export function attendanceReport(
     const worked = workedStaff(date);
     const cameCrews: CrewCount[] = [];
     for (const crew of record?.crews ?? []) {
-      addCrew(cameCrews, { ...crew, categoryId: canon(crew.categoryId) });
+      addCrew(cameCrews, crew);
     }
     const idle: Gap[] = [];
     const over: Gap[] = [];
@@ -412,7 +396,8 @@ export function attendanceReport(
   return {
     month,
     names: named,
-    staff: staff.sort((a, b) => b.days - a.days),
+    // By name (employee.repo.ts:279); the days oldest first (attendance.service.ts:121).
+    staff: staff.sort((a, b) => a.name.localeCompare(b.name, 'az')),
     dayWage: crewRows.map(({ earned, ...row }) => (seesMoney ? { ...row, earned } : row)),
     days: reportDays,
   };

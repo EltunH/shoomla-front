@@ -230,12 +230,12 @@ test('T6 B3-11, B3-12: the implement’s history lists the tractor’s entries w
   expect(asked[0]!.get('farmId')).toBe('f1');
 });
 
-test('T7 B3-13, B3-14: a failed read shows the error with a retry in the tab; the missing route (404) shows «—»', async () => {
+test('T7 B3-13, B3-14: a failed read shows the error with a retry in the tab; a reader without the field-work right (403) is told so', async () => {
   let fail = true;
   server.use(
     http.get(`${v1}/machines/:id/work-entries`, ({ params }) =>
       params.id === 'mc-f1-mtz80'
-        ? HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 })
+        ? HttpResponse.json({ error: { code: 'FORBIDDEN_SCOPE', message: 'no' } }, { status: 403 })
         : fail
           ? HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 })
           : HttpResponse.json({
@@ -259,7 +259,11 @@ test('T7 B3-13, B3-14: a failed read shows the error with a retry in the tab; th
   await user.click(retry);
   expect(await panel(box).findByText('1 iş · 2 saat · 15 L yanacaq')).toBeVisible();
   const other = await openCard(user, 'MTZ-80');
-  await waitFor(() => expect(panel(other).getAllByText('—').length).toBeGreaterThan(0));
+  expect(
+    await panel(other).findByText(
+      'İş tarixçəsini görmək üçün bu bağda «Sahə işləri» bölməsinə icazə lazımdır.',
+    ),
+  ).toBeVisible();
   expect(panel(other).queryByRole('button', { name: 'Yenidən cəhd et' })).toBeNull();
 });
 

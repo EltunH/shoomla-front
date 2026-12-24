@@ -217,7 +217,9 @@ export function allowsOn(entry: FarmAccess, { module, write, roles }: Rule) {
   if (now === own) return base || (!write && shared && !isSystemRole(entry.role));
   // Lowered: no writes; at «Görmür» only the shared reads and the Reyestr catalogues the other screens pick from.
   if (now < own) return !write && base && (now > 0 || shared || module === 'registry');
-  if (base) return true;
+  // Raised to «Baxır»: the level's own actions, a read, also where the role wrote below it (BE farm-cells.ts:193-201: the
+  // Operator writes lakes at Reyestr «Görmür» by default, not at «Baxır»).
+  if (base) return !write || now === 2;
   return roles.some((role) => {
     const level = RANK[defaultLevel(role, module)];
     return role !== 'OWNER' && (write ? now === 2 && level === 2 : level > 0 && level <= now);

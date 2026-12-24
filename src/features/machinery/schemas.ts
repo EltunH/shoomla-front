@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
+import { MACHINE_TYPE_KEYS } from '@/shared/config/machineTypes';
 
 // Contract for `/v1/machines*` and `/v1/machine-types` (backend `src/modules/machinery/`, openapi BW8g4 / TX0 probe
 // scripts/parity/tx/out/tx0-backend.txt). Every figure is the backend's (machine-figures.dto.ts); the app formats only.
@@ -71,6 +72,8 @@ export const machineDetailSchema = machineSchema.extend({
     runningValue: z.number().int().optional(),
   }),
   lastService: machineServiceSchema.nullable(),
+  /** A deleted machine is still answered, with its day (machine.service.ts): the card closes. */
+  deletedAt: z.string().nullable(),
 });
 
 /** `GET /v1/machines/options` (`MachineOptionResponseDTO`, MACHINE_LIST READ: the Operator too). */
@@ -84,23 +87,7 @@ export const machineOptionSchema = z.object({
 /** `GET /v1/machine-types?farmId`: a system type carries `systemKey` (its label, TX1-42 / AN-369). */
 export const machineTypeSchema = z.object({
   id: z.string(),
-  systemKey: z
-    .enum([
-      'TRACTOR',
-      'COMBINE',
-      'TRUCK',
-      'WATER_PUMP',
-      'OTHER_SELF_PROPELLED',
-      'PLOUGH',
-      'DISC_HARROW',
-      'CULTIVATOR',
-      'SPRAYER',
-      'SEEDER',
-      'ROTARY_TILLER',
-      'TRAILER',
-      'OTHER_IMPLEMENT',
-    ])
-    .nullable(),
+  systemKey: z.enum(MACHINE_TYPE_KEYS).nullable(),
   machineClass: machineClassSchema,
   name: z.string(),
 }) satisfies z.ZodType<
@@ -126,8 +113,8 @@ export type CreateMachineTypeBody = ApiSchemas['CreateMachineTypeRequestDTO'];
 export type CreateMachineServiceBody = ApiSchemas['CreateMachineServiceRequestDTO'];
 
 /**
- * One row of a machine's work history (TX3). The backend has no such read yet (AN-372 / BR-143): this is the shape the
- * mock serves for the proposed `GET /v1/machines/{id}/work-entries`; CANCELLED rows are left out by the server.
+ * One row of a machine's work history, `GET /v1/machines/{id}/work-entries` (`MachineHistoryRowResponseDTO`); CANCELLED
+ * rows are left out by the server.
  */
 export const machineWorkSchema = z.object({
   id: z.string(),

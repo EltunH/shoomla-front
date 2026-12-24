@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { apiError } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { nameKey } from '@/shared/lib/nameKeys';
@@ -19,13 +18,23 @@ const SAVE = 'Tövsiyəni yaz';
 
 type Body = Record<string, unknown>;
 
-const mutableEnv = env as { isApiMocking: boolean };
-beforeEach(() => {
-  mutableEnv.isApiMocking = true;
-});
-afterEach(() => {
-  mutableEnv.isApiMocking = false;
-});
+/** The keys of a text-only row (`AgroTaskResponseDTO`). */
+const REST = {
+  docNo: null,
+  target: null,
+  targetKey: null,
+  materials: [],
+  method: null,
+  varieties: [],
+  dueDate: null,
+  state: 'OPEN',
+  isLate: false,
+  lateDays: null,
+  links: [],
+  fact: [],
+  evaluation: null,
+  evaluationDueDays: 0,
+};
 
 function bodiesOf(path: string) {
   const bodies: Body[] = [];
@@ -114,19 +123,6 @@ describe('OA3 the optional kvartal of «Yeni tövsiyə» (Q688 b)', () => {
     expect(made.textContent).toMatch(/· Quba Bağı · bütün bağ · yazdı:/);
   });
 
-  test('T4 B4: on the real backend path the body holds only clientUuid, farmId, priority, text', async () => {
-    mutableEnv.isApiMocking = false;
-    server.use(http.post(`${v1}/agro-tasks`, () => apiError(403, 'FORBIDDEN_SCOPE', 'stop')));
-    const bodies = bodiesOf('/agro-tasks');
-    const dialog = await openForm();
-    await fillWithoutParcel(dialog);
-    fireEvent.click(save(dialog));
-    await waitFor(() => {
-      expect(bodies).toHaveLength(1);
-    });
-    expect(Object.keys(bodies[0]!).sort()).toEqual(['clientUuid', 'farmId', 'priority', 'text']);
-  });
-
   test('T5 B5: a kvartal picked, then the whole orchard again: no Sort field, no parcelId', async () => {
     const bodies = bodiesOf('/agro-tasks');
     const dialog = await openForm();
@@ -167,6 +163,7 @@ describe('OA3 the optional kvartal of «Yeni tövsiyə» (Q688 b)', () => {
               doneByName: null,
               doneAt: null,
               doneNote: null,
+              ...REST,
             },
             {
               id: 'oa3-parcel',
@@ -182,6 +179,7 @@ describe('OA3 the optional kvartal of «Yeni tövsiyə» (Q688 b)', () => {
               doneByName: null,
               doneAt: null,
               doneNote: null,
+              ...REST,
             },
           ],
           meta: { page: 1, limit: 100, total: 2, totalCapped: false, openCount: 2, lateCount: 0 },

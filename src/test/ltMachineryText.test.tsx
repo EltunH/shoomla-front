@@ -78,7 +78,7 @@ function serve(rows: Detail[]) {
         (row) => row.machineClass === new URL(request.url).searchParams.get('machineClass'),
       );
       return HttpResponse.json({
-        data: list,
+        data: list.map(({ lastService: _last, deletedAt: _deleted, ...row }) => row),
         meta: { page: 1, limit: 20, total: list.length, totalCapped: false },
       });
     }),

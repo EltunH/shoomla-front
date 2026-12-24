@@ -72,7 +72,7 @@ const costClassOf = (categoryId: string | null) =>
 /**
  * `MachineFiguresDTO` from the mock's own records (migration 1790384000000-SplitMachineCounters): hours of its
  * completed and partial work rows, its YN- issues at their FIFO value, its confirmed expenses by their category's class
- * (M-10). `runningValue` (fuel + repair + other) is mock-only: AN-371 / BR-142. The Texnika alerts read it too (AM5).
+ * (M-10). `runningValue` = fuel + repair + other. The Texnika alerts read it too (AM5).
  */
 export function figuresOf(machine: MachineRecord) {
   const self = machine.class === 'SELF_PROPELLED';
@@ -170,7 +170,7 @@ async function machineOf(request: Request, id: string) {
 }
 
 /**
- * A machine's work history (TX3, AN-372 / BR-143, mock-only route): its work rows as tractor (`machineId`) or as
+ * A machine's work history (TX3, machine-history.service.ts): its work rows as tractor (`machineId`) or as
  * implement (`implementId`), CANCELLED out, in the asked period (`from` / `to`, inclusive), newest day first, then the
  * newest doc number; the sum over every filtered row (done = COMPLETED or PARTIAL: their hours and litres; PENDING apart).
  */
@@ -246,8 +246,17 @@ const cardOf = (machine: MachineRecord) => ({
   inspectionDueOn: machine.inspectionDueOn,
 });
 
-/** `MachineListItemResponseDTO`: the card and its figures. */
-const listItem = (machine: MachineRecord) => ({ ...cardOf(machine), figures: figuresOf(machine) });
+/** `MachineListItemResponseDTO`: the card, its type and driver by name, and its figures. */
+const listItem = (machine: MachineRecord) => {
+  const type = machineTypesOf(machine.farmId).find((item) => item.id === machine.typeId);
+  return {
+    ...cardOf(machine),
+    typeSystemKey: type?.systemKey ?? null,
+    typeName: type?.name ?? machine.typeName,
+    driverName: EMPLOYEES.find((person) => person.id === machine.driverId)?.name ?? null,
+    figures: figuresOf(machine),
+  };
+};
 
 // Writes (TX4): `POST /v1/machines`, `PATCH /v1/machines/{id}`, `POST /v1/machine-types` as machine.service.ts:115-232
 // and machine-type.service.ts:40-90 answer them. MACHINERY CREATE / UPDATE: Owner, Manager (rbac-matrix.ts).
@@ -520,11 +529,13 @@ export const machineryHandlers = [
     return paged(servicesOf(machine.id).map(serviceItem), request);
   }),
 
-  // `GET /v1/machines/{id}/work-entries?farmId&from&to&page&limit`: not in the backend (AN-372 / BR-143, drift entry
-  // `pending`); the proposed shape, `meta.sum` beside the page window. TX8 («İş qeydinə bağla») reads it too.
+  // `GET /v1/machines/{id}/work-entries?farmId&from&to&page&limit` (machine-history.service.ts): `meta.sum` beside the
+  // page window; field-work READ too (403). TX8 («İş qeydinə bağla») reads it too.
   http.get(`${v1}/machines/:id/work-entries`, async ({ request, params }) => {
     const { denied, machine } = await machineOf(request, String(params.id));
     if (denied) return denied;
+    const unread = await guard(request, LIST_READERS, { module: 'fieldWork' });
+    if (unread) return unread;
     const { rows, sum: totals } = historyOf(request, machine);
     const query = new URL(request.url).searchParams;
     const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
