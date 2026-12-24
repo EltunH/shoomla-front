@@ -85,6 +85,14 @@ function simulateReload() {
   useSessionStore.getState().endSession();
 }
 
+// BS6 (docs/backend/sync-2026-12/bs6-security.md F-1): a link such as `https://app//host/finance` was kept as the way back;
+// the router refuses `//host/...` as an external address, so the person stayed on the sign-in page.
+test('a link that starts with // does not block the sign-in', async () => {
+  const { user, router } = renderApp('//evil.example/finance');
+  await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);
+  await waitFor(() => expect(router.state.location.pathname).toBe('/evil.example/finance'));
+});
+
 test('a reload restores the session from the refresh cookie', async () => {
   const { user } = renderApp(ROUTES.login);
   await fillLogin(user, 'sahib@shoomla.az', MOCK_PASSWORD);

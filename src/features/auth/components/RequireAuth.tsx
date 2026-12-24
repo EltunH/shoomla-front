@@ -13,7 +13,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (!hasSession) {
     // The whole address, so a shared link to a tab or filter (`/finance?tab=cash`) opens it after sign-in.
-    const from = `${location.pathname}${location.search}${location.hash}`;
+    // One leading slash: the router refuses `//host/...` as an external address, and the sign-in would end nowhere.
+    const from = `${location.pathname.replace(/^\/{2,}/, '/')}${location.search}${location.hash}`;
     return <Navigate to={ROUTES.login} replace state={{ from }} />;
   }
   if (me.isPending) return <ListSkeleton rows={6} />;
