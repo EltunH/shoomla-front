@@ -578,9 +578,8 @@ export function useMayaScope(farmId: string | null, withViews: boolean) {
   const lists = useSeasonsOf(farmIds);
   const products = useQueries({ queries: farmIds.map((id) => productsQueryOptions(id)) });
   const views = useMayaSeasonViewStore((state) => state.views);
-  const productNames = new Map(
-    products.flatMap((list) => list.data?.items ?? []).map((row) => [row.id, productName(row, t)]),
-  );
+  const productRows = products.flatMap((list) => list.data?.items ?? []);
+  const productNames = new Map(productRows.map((row) => [row.id, productName(row, t)]));
   const seasons: MayaScopeSeason[] = lists.flatMap((list) => {
     const rows = list.data ?? [];
     return rows
@@ -594,6 +593,7 @@ export function useMayaScope(farmId: string | null, withViews: boolean) {
         seasonId: season.id,
         productId: season.productId,
         productName: productNames.get(season.productId) ?? season.productName,
+        storedProductName: productRows.find((row) => row.id === season.productId)?.name,
         startOn: season.startOn,
         endOn: season.endOn,
         status: season.status,

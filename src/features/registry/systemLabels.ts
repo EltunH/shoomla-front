@@ -109,6 +109,13 @@ export const orderUnits = <R extends { systemKey: string | null; createdAt: stri
   rows: readonly R[],
 ) => systemFirst(rows, UNIT_KEYS);
 
+/**
+ * A text the backend begins with a system row's stored name («Apple · 1», «Labour (avto — iş haqqı)»): our label in its
+ * place; any other text as sent.
+ */
+export const relabel = (text: string, stored: string | undefined, label: string) =>
+  stored && text.startsWith(stored) ? label + text.slice(stored.length) : text;
+
 type Ordered = { systemKey: string | null; createdAt: string };
 type Named = { systemKey?: string | null; name: string };
 

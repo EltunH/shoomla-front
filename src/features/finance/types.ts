@@ -457,6 +457,8 @@ export type MayaScopeSeason = {
   seasonId: string;
   productId: string;
   productName: string;
+  /** The name the backend keeps (a system product in English). */
+  storedProductName: string | undefined;
   startOn: string;
   endOn: string | null;
   status: 'OPEN' | 'CLOSED';

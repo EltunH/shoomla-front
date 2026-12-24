@@ -58,7 +58,7 @@ test('I-1, I-2, I-3, I-5 .. I-10: the count opens on the active farm; figures, d
   expect(place).toHaveValue('f:f1');
   expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f1-box');
   const box = have('f:f1', 'tt-f1-box');
-  expect(system(form)).toBe(`${String(box)} ədəd`);
+  expect(system(form)).toBe(`${String(box)} əd`);
   expect(total(form)).toHaveAttribute('placeholder', 'cari cəm');
   expect(diff(form)).toBe('Faktı yazın — fərqi sistem tapacaq');
   expect(save(form)).toBeDisabled();
@@ -67,7 +67,7 @@ test('I-1, I-2, I-3, I-5 .. I-10: the count opens on the active farm; figures, d
   expect(form.queryByRole('textbox', { name: /^Fərqin səbəbi/ })).toBeNull();
   expect(save(form)).toBeEnabled();
   await setTotal(user, form, String(box - 3));
-  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 əd — ƏSKİK ziyan jurnalına düşəcək'));
   const reason = form.getByRole('textbox', { name: /^Fərqin səbəbi/ });
   expect(reason).toHaveAttribute('placeholder', 'məs. sınıb, Qubada qalıb sayılmamışdı…');
   expect(save(form)).toBeDisabled();
@@ -76,14 +76,14 @@ test('I-1, I-2, I-3, I-5 .. I-10: the count opens on the active farm; figures, d
   await user.type(reason, 'c');
   expect(save(form)).toBeEnabled();
   await setTotal(user, form, String(box + 2));
-  await waitFor(() => expect(diff(form)).toBe('Fərq: +2 ədəd — ARTIQ balansa əlavə olunacaq'));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: +2 əd — ARTIQ balansa əlavə olunacaq'));
   await setTotal(user, form, '-1');
   await waitFor(() =>
-    expect(diff(form)).toBe(`Fərq: -${String(box)} ədəd — ƏSKİK ziyan jurnalına düşəcək`),
+    expect(diff(form)).toBe(`Fərq: -${String(box)} əd — ƏSKİK ziyan jurnalına düşəcək`),
   );
   await setTotal(user, form, '1.5');
   await waitFor(() =>
-    expect(diff(form)).toBe(`Fərq: -${String(box - 1.5)} ədəd — ƏSKİK ziyan jurnalına düşəcək`),
+    expect(diff(form)).toBe(`Fərq: -${String(box - 1.5)} əd — ƏSKİK ziyan jurnalına düşəcək`),
   );
   expect(
     form.getByText(
@@ -99,7 +99,7 @@ test('I-3, I-4: a party counts the active farm types; another farm takes its sam
   // A party place by its id (BW8h6).
   await user.selectOptions(place, 'p:pty-c-01');
   await waitFor(() =>
-    expect(system(form)).toBe(`${String(have('p:Bakı Marketləri ASC', 'tt-f1-box'))} ədəd`),
+    expect(system(form)).toBe(`${String(have('p:Bakı Marketləri ASC', 'tt-f1-box'))} əd`),
   );
   expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f1-box');
   await user.selectOptions(form.getByRole('combobox', { name: 'Tara növü' }), 'tt-f1-bim');
@@ -107,7 +107,7 @@ test('I-3, I-4: a party counts the active farm types; another farm takes its sam
   await waitFor(() =>
     expect(form.getByRole('combobox', { name: 'Tara növü' })).toHaveValue('tt-f2-bim'),
   );
-  await waitFor(() => expect(system(form)).toBe(`${String(have('f:f2', 'tt-f2-bim'))} ədəd`));
+  await waitFor(() => expect(system(form)).toBe(`${String(have('f:f2', 'tt-f2-bim'))} əd`));
 });
 
 test('I-7, I-8: a new figure keeps the last difference and the reason while its preview loads (gate G-3)', async () => {
@@ -115,13 +115,13 @@ test('I-7, I-8: a new figure keeps the last difference and the reason while its 
   const form = await openCount(user);
   const box = have('f:f1', 'tt-f1-box');
   await setTotal(user, form, String(box - 3));
-  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 əd — ƏSKİK ziyan jurnalına düşəcək'));
   await user.type(form.getByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
   fireEvent.change(total(form), { target: { value: String(box - 2) } });
-  expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək');
+  expect(diff(form)).toBe('Fərq: -3 əd — ƏSKİK ziyan jurnalına düşəcək');
   expect(form.getByRole('textbox', { name: /^Fərqin səbəbi/ })).toHaveValue('sınıb');
   expect(save(form)).toBeDisabled();
-  await waitFor(() => expect(diff(form)).toBe('Fərq: -2 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -2 əd — ƏSKİK ziyan jurnalına düşəcək'));
   expect(save(form)).toBeEnabled();
 });
 
@@ -326,7 +326,7 @@ test('I-3, I-5, I-7: a «Yer» change with a figure typed shows no stale system 
   const form = await openCount(user);
   const box = have('f:f1', 'tt-f1-box');
   await setTotal(user, form, String(box - 3));
-  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
+  await waitFor(() => expect(diff(form)).toBe('Fərq: -3 əd — ƏSKİK ziyan jurnalına düşəcək'));
   await user.type(form.getByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
   fireEvent.change(form.getByRole('combobox', { name: 'Yer' }), {
     // A party place by its id (BW8h6).
@@ -337,6 +337,6 @@ test('I-3, I-5, I-7: a «Yer» change with a figure typed shows no stale system 
   expect(form.getByRole('textbox', { name: /^Fərqin səbəbi/ })).toHaveValue('sınıb');
   expect(save(form)).toBeDisabled();
   const party = have('p:Bakı Marketləri ASC', 'tt-f1-box');
-  await waitFor(() => expect(system(form)).toBe(`${String(party)} ədəd`));
+  await waitFor(() => expect(system(form)).toBe(`${String(party)} əd`));
   expect(diff(form)).not.toBe('…');
 });

@@ -841,6 +841,15 @@ export function useTaraUnitOf(farmId: FarmScope) {
   };
 }
 
+/** A preview answers its type's unit as the backend stores it («pcs»): ours by the type, which may be another farm's. */
+function useOwnUnit() {
+  const { unitOf } = useTaraUnitOf(null);
+  return <T extends { type: { id: string; unit: string } | null }>(answer: T): T =>
+    answer.type
+      ? { ...answer, type: { ...answer.type, unit: unitOf(answer.type.id) || answer.type.unit } }
+      : answer;
+}
+
 export function useTaraTransfersQuery(farmId: FarmScope) {
   return useQuery({
     queryKey: taraKeys.transfers(farmId),
@@ -880,9 +889,11 @@ export function useTaraReceiptQuery(id: string, farmId: string) {
 
 /** The form figures for a draft (AN-90); the last answer stays while the next one loads. */
 export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
+  const select = useOwnUnit();
   return useQuery({
     queryKey: [...materialKeys.farm(body.farmId), 'tara', 'move-preview', body],
     queryFn: ({ signal }) => taraApi.previewMove(body, signal),
+    select,
     placeholderData: keepPreviousData,
   });
 }
@@ -905,9 +916,11 @@ export function useCreateTaraMove() {
 
 /** The count figures for a draft (AN-90); not asked without a type (the backend needs one of the place's farm). */
 export function useTaraCountPreviewQuery(body: TaraCountDraft) {
+  const select = useOwnUnit();
   return useQuery({
     queryKey: [...materialKeys.farm(body.farmId), 'tara', 'count-preview', body],
     queryFn: ({ signal }) => taraApi.previewCount(body, signal),
+    select,
     placeholderData: keepPreviousData,
     enabled: body.typeId !== '',
   });

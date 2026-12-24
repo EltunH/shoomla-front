@@ -215,3 +215,98 @@ export const shows = async (ui: Ui, where: Locator, pieces: string[]): Promise<v
       .toPass({ timeout: 15_000 });
   expect.soft(ui.problems).toEqual([]);
 };
+
+/** The system's apple as the screen names it (the API keeps «Apple»). */
+export const FRUIT = az.registry.system.products.APPLE;
+/**
+ * The orchard a chain starts from, written past the screens (`season.spec.ts` builds the same through them): a kvartal of
+ * apple, 10 rows × 100 m, 4 m apart = 400 m² a row; sort A on the rows 1–6, sort B on 7–10; a day crew of 25 ₼ and a
+ * worker who gives the orders.
+ */
+export async function orchard(api: Api, farmId: string) {
+  const make = <T = { id: string }>(path: string, body: object) =>
+    api.create<T>(path, { farmId, ...body });
+  const product = (
+    await api.list<{ id: string; systemKey: string | null }>(`/products?farmId=${farmId}`)
+  ).find((row) => row.systemKey === 'APPLE');
+  if (!product) throw new Error('no apple in the new orchard');
+  const parcel = await make('/parcels', {
+    ...{ productId: product.id, rowSpacingCm: 400, treeSpacingCm: 200, startPoint: 'BS5' },
+    rowGroups: [{ rowCount: 10, lengthCm: 10_000 }],
+  });
+  const sort = async (name: string, fromRow: number, toRow: number) => {
+    const { id } = await make('/varieties', { name, productId: product.id });
+    await make('/plantings', {
+      ...{ parcelId: parcel.id, varietyId: id, rowRanges: [{ fromRow, toRow }] },
+      ...{ plantDate: '2020-03-01', treeAge: 2, mode: 'RETROSPECTIVE' },
+    });
+    return { id, name };
+  };
+  const a = await sort(`BS5 Alma ${TAG}`, 1, 6);
+  const b = await sort(`BS5 Qış ${TAG}`, 7, 10);
+  const crew = `BS5 Fəhlə ${TAG}`;
+  await make('/worker-categories', {
+    ...{ name: crew, payType: 'DAILY', rate: 2_500 },
+    paySchedule: { everyDays: 7, startOn: day() },
+  });
+  const boss = `BS5 Usta ${TAG}`;
+  await make('/employees', { name: boss, gender: 'MALE', salary: 50_000 });
+  const season = (
+    await api.list<{ id: string }>(`/seasons?farmId=${farmId}&productId=${product.id}`)
+  )[0];
+  if (!season) throw new Error('the planting opened no season');
+  return { product, parcel, a, b, crew, boss, season };
+}
+
+/** The Field work screen of a user: a job of the crew on the kvartal, and its completion form. */
+export function fieldWork(ui: Ui, api: Api, farmId: string, crew: string) {
+  const f = az.fieldWork;
+  const entries = () =>
+    api.list<{ id: string; docNo: string; status: string }>(`/work-entries?farmId=${farmId}`);
+  return {
+    entries,
+    /** «Yeni əməliyyat»; `more` fills what the job has beside its task. Answers the new job. */
+    plan: async (task: string, heads: string, more: () => Promise<void> = async () => {}) => {
+      const before = (await entries()).map((row) => row.id);
+      await ui.open('/field-work');
+      await ui.page.getByRole('button', { name: f.add }).first().click();
+      await ui.pick(f.plan.category, crew);
+      await ui.field(f.plan.headcount).fill(heads);
+      await ui.pick(put(f.plan.parcel, { term: 'kvartal' }), FRUIT);
+      await ui.pick(f.plan.task, task);
+      await more();
+      await ui.save(az.common.actions.save);
+      const job = (await entries()).find((row) => !before.includes(row.id));
+      if (!job) throw new Error(`${task}: no job`);
+      return job;
+    },
+    /** «yalnız bu sort» of the job being planned. */
+    onlySort: async (name: string) => {
+      await ui.dialog
+        .getByRole('button', { name: starts(put(f.plan.varieties, { list: '' }).trim()) })
+        .click();
+      await ui.dialog.getByRole('button', { name }).click();
+    },
+    openComplete: async (docNo: string) => {
+      await ui.open('/field-work');
+      await ui.page
+        .locator('tr', { hasText: docNo })
+        .getByRole('button', { name: f.journal.complete })
+        .click();
+      await ui.dialog.getByText(f.complete.factNote).waitFor();
+    },
+    /** The sorts and kilograms of a harvest being completed. */
+    harvest: async (rows: [string, string][]) => {
+      for (const [index, [name, kg]] of rows.entries()) {
+        if (index > 0) await ui.button(f.complete.addVariety).click();
+        await ui.pick(f.complete.variety, name);
+        await ui.field(f.complete.kg).fill(kg);
+      }
+    },
+    /** The day wage as a debt, ordered by `boss`. */
+    owed: async (boss: string) => {
+      await ui.button(f.complete.payable).click();
+      await ui.pick(f.complete.assignedBy, boss);
+    },
+  };
+}

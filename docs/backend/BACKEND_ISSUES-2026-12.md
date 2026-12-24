@@ -46,6 +46,22 @@ category q module` and names the rest in the text of `module`.
 - Expected: `EXPLAIN (ANALYZE, BUFFERS)` of the statement on a season's volume, as `CONVENTIONS.md` asks for finance reads.
 - Meanwhile: nothing in the frontend; the screens wait with their loading state.
 
+- **BI-16 - the dose of a job for one sort is checked on the whole kvartal** | kind: wrong figure | severity: medium
+- Where: `field-work/services/work-completion-figures.service.ts:255` asks `targetArea(entry.parcelId, entry.rowRanges)`
+  (`field-work/repos/work-entry.repo.ts:988-1010`: «its target rows, or the whole parcel»). A job planned for some sorts
+  has `rowRanges: null`, and its `variety_areas`, kept since planning, are not read.
+- Request (scenario `e2e-backend/agronomy.spec.ts`): a kvartal of 10 rows x 100 m x 4 m, sort A on the rows 1-6, a job of
+  the recommendation for sort A alone; `POST /work-entries/{id}/complete-preview` with 1.2 L of a material whose label
+  says 2 L/ha.
+- Answer: `areaHaMilli` 400 (0.4 ha), `areaScope` PARCEL, 3 L/ha, +50 %. On the 0.24 ha the job is for it is 5 L/ha,
+  +150 %. The other way round, the right 0.48 L reads as 1.2 L/ha, -40 %, and asks for a reason.
+- Expected: the sum of `variety_areas` when the job names its sorts and no rows; `fullSize` (`work-entry.repo.ts:439`)
+  the same way: it offers 10 rows for a job on 6. The cost price already splits by these areas
+  (migration `1790388800000-SplitSeveralVarietyCosts`).
+- Searched for a decision: `test/field-work/work-complete-preview.spec.ts:495-591` covers PARCEL and ROWS, no job by sort;
+  `CONVENTIONS.md` and `sources/uploads/agri` for «R-36», «doza», «dose»: nothing about sorts.
+- Meanwhile: nothing in the frontend, it shows the area and the scope as answered; the scenario holds today's figure.
+
 ## Collected from the slice tables (2026-12-24)
 
 Source of each line: the named table in `docs/backend/sync-2026-12/`, where the frontend side is written out. «Seen live» is
@@ -72,24 +88,25 @@ said where a request was sent; everything else was found by reading the backend 
 
 None blocks a screen. A key the app already reads when it comes is marked «ready».
 
-| Module      | Request                                                                                                                                                                                       | Source              |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Registry    | Correct the leave day of a person already switched off (owner Q306 b); null = default for dose, norm, lease and fuel (AN-290)                                                                 | a2 R1, R2           |
-| Registry    | A last column «Bağ» in `GET /parties/export` with `farmId=all`                                                                                                                                | a3 R1               |
-| Platform    | Sign-in that survives a reload (BR-178); a support session outlives the platform token                                                                                                        | a5                  |
-| Land        | `GET /farms/rollup`; `isBelowCapacity`, `densityPerHa`, longest `rowLengthCm` on parcel reads; the task's and material's system key in the timeline                                           | b1 R-1 .. R-3       |
-| Plantings   | `lossOnlyCount`, `currentAge`, `lifeStage`, `lifePercent` on `PlantingResponseDTO`                                                                                                            | b2 R-1              |
-| Field work  | On `GET /work-entries`: `phiFlag` filter, repeatable `parcelId`; on the row: `planSize`, `harvest`, the task type's unit, the fertiliser mark                                                 | b3 R-1, 2, 4, 8, 9  |
-| Field work  | On the detail: driver's pay mode and rate, name of who resolved the PHI lot, `driverWage` for a role without money (owner Q27 b)                                                              | b3 R-3, 5, 10       |
-| Field work  | `belowNorm`: `heads`, `normTotalMilli`, `actualTotalMilli`, `shortfallMilli`, `shortfallPct` (ready; «—» until then)                                                                          | b3 R-11             |
-| Field work  | Harvests of a late spray in `complete-preview`; `line` from 1 in the work import                                                                                                              | b3 R-6, 7           |
-| Field work  | `machineName` on the work row and detail (ready): the Agronomist has no machine list (`rbac-matrix.ts:304`) and sees «—»                                                                      | bs1-notes, part E 6 |
-| Attendance  | `status` filter on `GET /attendance-days`; names of the writer and approver                                                                                                                   | b4 R-1, 2           |
-| Irrigation  | `cancelledById` or name; waiting works and counts in the journal; `plans/summary` with the list's filters and order; preview of a schedule's first days                                       | b4 R-3 .. R-6       |
-| Irrigation  | Lakes: own `parcelIds`, counts before a delete, volume preview, `farmId=all`                                                                                                                  | b4 R-7 .. R-9       |
-| Fuel        | `POST /fuel-moves/counts/preview` (BR-147)                                                                                                                                                    | b5 R-1              |
-| Materials   | Unit code beside the Azerbaijani text; price on field records; a flag for an unpriced batch in a locked period                                                                                | c1 3 .. 5           |
-| Tara        | Previews: `type: null` answered 200 for a type of another farm; the receiving type of a transfer checked                                                                                      | c2 4, 5             |
-| Finance     | `GET /finance/events`: a filter that leaves other income out of sales; `state`, `source`, `categoryName`, `partyName` on the detail; the sale preview marks a lot bought after the sale's day | c3 1, 3, c4 1       |
-| Finance     | `source` filter on `/finance/maya/explain`; `season` on the exports `maya` and `mayaiz`; export type `cilame` (AN-175)                                                                        | c5 1 .. 3           |
-| Permissions | Per-user override (BR-185); BR-159 needs a corrected text: the backend reads the money toggle alone                                                                                           | a1                  |
+| Module      | Request                                                                                                                                                                                                      | Source              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Registry    | Correct the leave day of a person already switched off (owner Q306 b); null = default for dose, norm, lease and fuel (AN-290)                                                                                | a2 R1, R2           |
+| Registry    | A last column «Bağ» in `GET /parties/export` with `farmId=all`                                                                                                                                               | a3 R1               |
+| Platform    | Sign-in that survives a reload (BR-178); a support session outlives the platform token                                                                                                                       | a5                  |
+| Land        | `GET /farms/rollup`; `isBelowCapacity`, `densityPerHa`, longest `rowLengthCm` on parcel reads; the task's and material's system key in the timeline                                                          | b1 R-1 .. R-3       |
+| Plantings   | `lossOnlyCount`, `currentAge`, `lifeStage`, `lifePercent` on `PlantingResponseDTO`                                                                                                                           | b2 R-1              |
+| Field work  | On `GET /work-entries`: `phiFlag` filter, repeatable `parcelId`; on the row: `planSize`, `harvest`, the task type's unit, the fertiliser mark                                                                | b3 R-1, 2, 4, 8, 9  |
+| Field work  | On the detail: driver's pay mode and rate, name of who resolved the PHI lot, `driverWage` for a role without money (owner Q27 b)                                                                             | b3 R-3, 5, 10       |
+| Field work  | `belowNorm`: `heads`, `normTotalMilli`, `actualTotalMilli`, `shortfallMilli`, `shortfallPct` (ready; «—» until then)                                                                                         | b3 R-11             |
+| Field work  | Harvests of a late spray in `complete-preview`; `line` from 1 in the work import                                                                                                                             | b3 R-6, 7           |
+| Field work  | `machineName` on the work row and detail (ready): the Agronomist has no machine list (`rbac-matrix.ts:304`) and sees «—»                                                                                     | bs1-notes, part E 6 |
+| Attendance  | `status` filter on `GET /attendance-days`; names of the writer and approver                                                                                                                                  | b4 R-1, 2           |
+| Irrigation  | `cancelledById` or name; waiting works and counts in the journal; `plans/summary` with the list's filters and order; preview of a schedule's first days                                                      | b4 R-3 .. R-6       |
+| Irrigation  | Lakes: own `parcelIds`, counts before a delete, volume preview, `farmId=all`                                                                                                                                 | b4 R-7 .. R-9       |
+| Fuel        | `POST /fuel-moves/counts/preview` (BR-147)                                                                                                                                                                   | b5 R-1              |
+| Materials   | Unit code beside the Azerbaijani text; price on field records; a flag for an unpriced batch in a locked period                                                                                               | c1 3 .. 5           |
+| Tara        | Previews: `type: null` answered 200 for a type of another farm; the receiving type of a transfer checked                                                                                                     | c2 4, 5             |
+| Finance     | `GET /finance/events`: a filter that leaves other income out of sales; `state`, `source`, `categoryName`, `partyName` on the detail; the sale preview marks a lot bought after the sale's day                | c3 1, 3, c4 1       |
+| Finance     | `source` filter on `/finance/maya/explain`; `season` on the exports `maya` and `mayaiz`; export type `cilame` (AN-175)                                                                                       | c5 1 .. 3           |
+| Finance     | A loss of a part of a storage lot: `POST /finance/damage-entries` names no lot, so the lot's rest stays as it was; today only the close writes a loss, of the whole rest. A `lotId` on it (or its own route) | bs5 lots.spec.ts    |
+| Permissions | Per-user override (BR-185); BR-159 needs a corrected text: the backend reads the money toggle alone                                                                                                          | a1                  |

@@ -355,8 +355,6 @@ test('people: attendance, day and piece wages of two crews, the month’s salary
           .first()
           .click();
       };
-      await openVoid();
-      await expect.soft(page.getByText(fi.voidExpense.paidBlock)).toBeVisible();
       const paid = (
         await api.list<{
           docNo: string;
@@ -366,6 +364,20 @@ test('people: attendance, day and piece wages of two crews, the month’s salary
         }>(`/payments?${F}`)
       ).filter((row) => row.status === 'CONFIRMED' && row.employeeId === aliId);
       expect.soft(sum(paid, (row) => row.amount)).toBe(50_000);
+      // The payment written with the salary names it, and holds it (BE payment-writer.service.ts:127, named-debt.helper.ts:21-31).
+      await openVoid();
+      await dialog.getByRole('textbox').fill(reason);
+      ui.allow(['423 cancel']);
+      await ui.press(fi.voidPayment.confirm);
+      await expect
+        .soft(
+          page.getByText(
+            new RegExp(paid.map(({ docNo }) => put(fi.voidExpense.paidBlock, { docNo })).join('|')),
+          ),
+        )
+        .toBeVisible();
+      ui.allow([]);
+      await moved('refused, nothing moved');
       for (const { docNo } of paid) {
         await ui.open('/finance?tab=cash');
         await page
