@@ -10,6 +10,7 @@ import {
   lateDaysOf,
   linksOf,
   stateOf,
+  UNIT_KEY,
   type AgroTaskRecord,
   type DoseUnit,
 } from '../agroTasks';
@@ -26,10 +27,7 @@ import { guard, userFromRequest } from '../session';
 // scripts/parity/ag/out/ag0-backend.txt): the list of one farm, the create and «Görülüb». Rights are the backend's
 // (rbac-matrix.ts: AGRONOMY read Owner / Manager / Agronomist / Viewer, create Owner / Agronomist; EXECUTION update
 // Owner / Manager), narrowed or widened by the farm's levels as every guarded route (session.ts `guard`); the
-// evaluation (BR-131, mock only) Owner / Agronomist, as the create. The answer
-// carries the mock-only extensions the screen reads (BR-126 .. BR-133): `docNo`, the structured fields, `dueDate`,
-// `state`, `isLate`, `lateDays`, `links`, `fact`, `evaluation`, `evaluationDueDays`, and `meta.openCount` /
-// `meta.lateCount`.
+// evaluation Owner / Agronomist (EVALUATION update), as the create.
 
 const v1 = `${env.apiBaseUrl}/v1`;
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'AGRONOMIST', 'VIEWER'];
@@ -43,10 +41,20 @@ const METHODS = ['SPRAY', 'FERTIGATION', 'ROOT'] as const;
 const TEXT_MIN = 5;
 const TEXT_MAX = 200;
 const NOTE_MAX = 200;
+const TARGET_MAX = 200;
+const FARM_TARGETS = 200;
+const MATERIALS_MAX = 20;
+/** A dose unit is of the material's own family (dose-unit.helper.ts): ml / L for litres, g / kg for kilograms. */
+const UNITS_OF: Record<string, readonly DoseUnit[]> = {
+  LITRE: ['ML_PER_100L', 'L_PER_HA'],
+  KILOGRAM: ['G_PER_100L', 'KG_PER_HA'],
+};
+const targetKeyOf = (name: string | null) =>
+  BASE_AGRO_TARGETS.find((item) => item.name === name)?.systemKey ?? null;
 
 const nameOf = (userId: string | null) => USERS.find((user) => user.id === userId)?.name ?? null;
 
-/** The row as the backend answers it (`AgroTaskResponseDTO`) with the mock's extensions. */
+/** The row as the backend answers it (`AgroTaskResponseDTO`). */
 function answerOf(record: AgroTaskRecord) {
   const today = todayIso();
   const state = stateOf(record, db.workEntries);
@@ -68,6 +76,7 @@ function answerOf(record: AgroTaskRecord) {
     doneNote: record.doneNote,
     docNo: record.docNo,
     target: record.target,
+    targetKey: targetKeyOf(record.target),
     materials: record.materials,
     method: record.method,
     varieties: record.varieties,
@@ -98,7 +107,11 @@ const invalid = (field: string, constraint: string) =>
     details: [{ field, constraints: { [constraint]: `${field} is not valid` } }],
   });
 
-/** The evaluation and its journal row «nəticə» (AG6-19, AG6-30; the backend is asked for both, BR-131). */
+/** A 422 of the service on one field (agro-task.service.ts `refused`). */
+const refused = (field: string, message: string) =>
+  apiError(422, 'VALIDATION', message, { details: { field } });
+
+/** The evaluation and its journal row «nəticə» (agro-task.service.ts `journalEvaluation`). */
 function evaluate(
   record: AgroTaskRecord,
   result: 'EFFECTIVE' | 'REPEAT',
@@ -115,16 +128,29 @@ function evaluate(
     farmId: record.farmId,
     sourceEntityId: record.id,
     docNo: record.docNo,
-    diff: [{ field: 'evaluation', old: null, new: result }],
+    diff: [
+      { field: 'evaluation', old: null, new: result },
+      ...(repeatId === null
+        ? []
+        : [
+            {
+              field: 'repeatDocNo',
+              old: null,
+              new: db.agroTasks.find((item) => item.id === repeatId)?.docNo ?? null,
+            },
+          ]),
+    ],
   });
 }
 
 const oneOf = <T extends string>(values: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (values as readonly string[]).includes(value);
 
-/** Open first (the enum's order), then the newest day, the newest written, the highest id (agro-task.repo.ts:51-58). */
-const byBackendOrder = (a: AgroTaskRecord, b: AgroTaskRecord) =>
-  (a.status === b.status ? 0 : a.status === 'OPEN' ? -1 : 1) ||
+/** Late first, then those to carry out, then the rest; the newest day, the newest written, the highest id (BR-134). */
+const rankOf = (row: ReturnType<typeof answerOf>) =>
+  row.isLate ? 0 : row.state === 'OPEN' || row.state === 'IN_WORK' ? 1 : 2;
+const byBackendOrder = (a: ReturnType<typeof answerOf>, b: ReturnType<typeof answerOf>) =>
+  rankOf(a) - rankOf(b) ||
   b.taskDate.localeCompare(a.taskDate) ||
   b.createdAt.localeCompare(a.createdAt) ||
   b.id.localeCompare(a.id);
@@ -150,8 +176,8 @@ export const agroTasksHandlers = [
     if (priority !== null && !oneOf(PRIORITIES, priority)) return invalid('priority', 'isEnum');
     const rows = db.agroTasks
       .filter((record) => record.farmId === farmId)
-      .sort(byBackendOrder)
-      .map(answerOf);
+      .map(answerOf)
+      .sort(byBackendOrder);
     const shown = rows.filter(
       (row) => (!status || row.status === status) && (!priority || row.priority === priority),
     );
@@ -181,20 +207,30 @@ export const agroTasksHandlers = [
       (record) => record.clientUuid === body.clientUuid && record.farmId === farmId,
     );
     if (earlier) return ok(answerOf(earlier), 201);
-    // Mock only (BR-129): the structured keys; with them the text is optional (owner Q689 a).
+    // With a target the text is a note and may be empty (create-agro-task-request.dto.ts).
     const materials = Array.isArray(body.materials)
-      ? (body.materials as { materialId: string; dose?: number; doseUnit: DoseUnit }[])
+      ? (body.materials as { materialId: string; doseMilli?: number | null; doseUnit: DoseUnit }[])
       : [];
     const target = typeof body.target === 'string' ? body.target.trim() : '';
-    const structured = target !== '' || materials.length > 0;
     const text = typeof body.text === 'string' ? body.text.trim() : '';
-    if (text.length < (structured ? 0 : TEXT_MIN)) return invalid('text', 'minLength');
+    if (text.length < (target !== '' ? 0 : TEXT_MIN)) return invalid('text', 'minLength');
     if (text.length > TEXT_MAX) return invalid('text', 'maxLength');
     if (body.priority !== undefined && !oneOf(PRIORITIES, body.priority))
       return invalid('priority', 'isEnum');
+    if (Array.from(target).length > TARGET_MAX) return invalid('target', 'maxLength');
+    if (materials.length > MATERIALS_MAX) return invalid('materials', 'arrayMaxSize');
+    const badDose = materials.findIndex(
+      ({ doseMilli }) =>
+        doseMilli !== undefined &&
+        doseMilli !== null &&
+        !(Number.isInteger(doseMilli) && doseMilli >= 1),
+    );
+    if (badDose >= 0) return invalid(`materials.${String(badDose)}.doseMilli`, 'isInt');
     // One preparation once per recommendation (BR-137).
     if (new Set(materials.map((line) => line.materialId)).size < materials.length)
       return invalid('materials', 'unique');
+    if (materials.length > 0 && target === '')
+      return refused('target', 'A recommendation that names preparations names its target');
     const parcelId = typeof body.parcelId === 'string' ? body.parcelId : null;
     if (
       parcelId !== null &&
@@ -208,15 +244,40 @@ export const agroTasksHandlers = [
         details: { field: 'parcelId' },
       });
     }
+    const varietyIds = Array.isArray(body.varietyIds) ? (body.varietyIds as string[]) : [];
+    if (varietyIds.length > 0 && parcelId === null)
+      return refused('varietyIds', 'Sorts are named on a parcel');
+    if (
+      varietyIds.some(
+        (id) => !db.plantings.some((row) => row.parcelId === parcelId && row.varietyId === id),
+      )
+    )
+      return refused('varietyIds', 'Each sort is planted on the parcel');
+    for (const [index, line] of materials.entries()) {
+      const material = materialOf(line.materialId);
+      if (material?.farmId !== farmId || material.active === false)
+        return refused(
+          `materials.${String(index)}.materialId`,
+          'materialId must name a live, active preparation of this farm',
+        );
+      const units = UNITS_OF[UNIT_KEY[material.unit] ?? ''];
+      if (units && !units.includes(line.doseUnit))
+        return refused(
+          `materials.${String(index)}.doseUnit`,
+          `${material.name} is not dosed in ${line.doseUnit}`,
+        );
+    }
+    if (typeof body.dueDate === 'string' && body.dueDate < todayIso())
+      return refused('dueDate', `The due day is not before the farm's today, ${todayIso()}`);
     const user = userFromRequest(request);
     // One series per organisation (BR-129): the caller's orchards are its organisation's.
     const farms = new Set(user?.farms.map((farm) => farm.id));
-    // Mock only (AG6, BR-131): «Təkrar lazımdır» saves the new one and evaluates the old one in one write; the old one
-    // must still be executed and not evaluated (409 otherwise, nothing written).
+    // «Təkrar lazımdır» saves the new one and evaluates the old one in one write; the old one
+    // is of the same farm (404), still executed and not evaluated (409), else nothing is written.
     const repeatOf =
       body.repeatOfId === undefined
         ? null
-        : db.agroTasks.find((item) => item.id === body.repeatOfId && farms.has(item.farmId));
+        : db.agroTasks.find((item) => item.id === body.repeatOfId && item.farmId === farmId);
     if (repeatOf === undefined) return apiError(404, 'NOT_FOUND', 'Recommendation not found');
     if (repeatOf && (repeatOf.evaluation || stateOf(repeatOf, db.workEntries) !== 'EXECUTED')) {
       return apiError(409, 'STALE_UPDATE', 'The recommendation is already evaluated');
@@ -233,6 +294,12 @@ export const agroTasksHandlers = [
       ...BASE_AGRO_TARGETS,
       ...db.agroTargets.filter((item) => item.farmId === farmId),
     ].find((item) => nameKey(item.name) === nameKey(target))?.name;
+    if (
+      target !== '' &&
+      !listed &&
+      db.agroTargets.filter((item) => item.farmId === farmId).length >= FARM_TARGETS
+    )
+      return refused('target', `The farm's list holds at most ${String(FARM_TARGETS)} targets`);
     if (target !== '' && !listed && user) {
       db.agroTargets.push({ name: target, farmId });
       logAudit(user, {
@@ -242,7 +309,6 @@ export const agroTasksHandlers = [
         diff: [{ field: 'name', old: null, new: target }],
       });
     }
-    const varietyIds = Array.isArray(body.varietyIds) ? (body.varietyIds as string[]) : [];
     const now = new Date().toISOString();
     const record: AgroTaskRecord = {
       id: crypto.randomUUID(),
@@ -264,7 +330,7 @@ export const agroTasksHandlers = [
       materials: materials.map((line) => ({
         materialId: line.materialId,
         name: materialOf(line.materialId)?.name ?? line.materialId,
-        dose: typeof line.dose === 'number' ? line.dose : null,
+        doseMilli: line.doseMilli ?? null,
         doseUnit: line.doseUnit,
       })),
       method: oneOf(METHODS, body.method) ? body.method : null,
@@ -278,7 +344,7 @@ export const agroTasksHandlers = [
     return ok(answerOf(record), 201);
   }),
 
-  // Mock only (BR-131, owner Q690 a): «Təsirli oldu» of an executed recommendation by the Owner or the Agronomist; a
+  // «Təsirli oldu» of an executed recommendation by the Owner or the Agronomist; a
   // second evaluation, or one of a recommendation not executed, is a 409. «Təkrar lazımdır» goes with the create.
   http.post(`${v1}/agro-tasks/:id/evaluation`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS, module);
@@ -306,7 +372,8 @@ export const agroTasksHandlers = [
       (item) => item.id === params.id && item.farmId === body.farmId,
     );
     if (!record) return apiError(404, 'NOT_FOUND', 'Recommendation not found');
-    if (record.status === 'DONE') {
+    // An executed or evaluated one is not closed either (agro-task.service.ts `done`).
+    if (!['OPEN', 'IN_WORK'].includes(stateOf(record, db.workEntries))) {
       return apiError(409, 'STALE_UPDATE', 'The recommendation is no longer open', {
         rule: '3.0.4-2',
       });

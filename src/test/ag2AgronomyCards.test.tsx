@@ -11,7 +11,7 @@ import { server } from './server';
 // Slice AG2 (docs/inventory/drafts/ag2-agronomy-cards.md, behaviour table B2-1 .. B2-16): one recommendation card
 // (number, chips, meta, structured lines, late line, text, linked work, fact, result, evaluation block, execution
 // buttons, closed line) and the list order. Rows are served as the mock backend answers them (with the mock-only keys of
-// BR-127 .. BR-133) or as the real backend does today (without them).
+// BR-127 .. BR-133).
 
 const v1 = `${env.apiBaseUrl}/v1`;
 const SAHIB = 'sahib@shoomla.az';
@@ -40,6 +40,7 @@ const rec = (docNo: string, extra: Record<string, unknown> = {}): Served => ({
   isLate: false,
   lateDays: null,
   target: null,
+  targetKey: null,
   materials: [],
   method: null,
   varieties: [],
@@ -97,8 +98,11 @@ const order = async () =>
 
 describe('AG2 recommendation cards', () => {
   test('T1 B2-1: an open card shows number, chips, meta and both execution buttons for the Sahib; a backend row shows «—» and its status', async () => {
-    // The real backend's row today (`AgroTaskResponseDTO`): none of the mock-only keys.
+    // A row without a number and without the field-work keys (`links`, `fact`: a reader without that right).
+    const { links: _links, fact: _fact, ...bare } = rec('');
     const backendRow = {
+      ...bare,
+      docNo: null,
       id: 'id-backend',
       createdAt: '2026-11-01T08:00:00.000Z',
       updatedAt: '2026-11-01T08:00:00.000Z',
@@ -173,9 +177,11 @@ describe('AG2 recommendation cards', () => {
             docNo: 'Sİ-904',
             materials: [
               {
+                materialId: 'mat-f1-topaz',
                 name: 'Topaz 100 EC',
                 usedMilli: 1_000,
                 unit: 'L',
+                unitKey: 'LITRE',
                 actualDoseMilli: 400_000,
                 doseUnit: 'ML_PER_100L',
                 deviationPct: 900,
@@ -261,15 +267,17 @@ describe('AG2 recommendation cards', () => {
         dueDate: '2026-11-28',
         text: '',
         materials: [
-          { materialId: 'm1', name: 'Topaz 100 EC', dose: 40, doseUnit: 'ML_PER_100L' },
-          { materialId: 'm2', name: 'Mis kuporosu', dose: null, doseUnit: 'KG_PER_HA' },
+          { materialId: 'm1', name: 'Topaz 100 EC', doseMilli: 40_000, doseUnit: 'ML_PER_100L' },
+          { materialId: 'm2', name: 'Mis kuporosu', doseMilli: null, doseUnit: 'KG_PER_HA' },
         ],
       }),
       rec('AQ-011', {
         target: 'Monilioz',
         method: 'FERTIGATION',
         text: 'Küləksiz səhər',
-        materials: [{ materialId: 'm1', name: 'Bordo qarışığı', dose: 2.5, doseUnit: 'KG_PER_HA' }],
+        materials: [
+          { materialId: 'm1', name: 'Bordo qarışığı', doseMilli: 2_500, doseUnit: 'KG_PER_HA' },
+        ],
       }),
       rec('AQ-012', { authorName: null, text: 'Bütün bağa baxış' }),
     ]);

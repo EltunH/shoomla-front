@@ -9,7 +9,7 @@ import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/share
 import { useCreateLogMutation, useSameDayQuery, type CreateLogBody } from '../api/irrigationApi';
 import { hoursMilliOf, hoursText } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
-import { useRetryKey } from '../hooks/useRetryKey';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { refusalKey } from '../refusal';
 
 /** Backend `IRRIGATION_LIMIT` (irrigation.constant.ts): 24 h a fact, a 500-character note. */

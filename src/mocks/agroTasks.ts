@@ -12,10 +12,9 @@ type Entry = Pick<
 >;
 
 // Agronomist recommendations of the mock backend (group AG, AG1 inventory «MSW mock the build needs»): the backend's
-// `agro_tasks` row (`AgroTaskEntity`, src/modules/agronomy/) and the prototype's extras the backend lacks (BR-126 ..
-// BR-133): a number per organisation (`docNo`), the structured fields, a due day, the work entries made from it
-// (`entryIds`, AN-75) and the evaluation. The state, the late flag, the links, the fact and the counts are derived on
-// every read, as the backend would.
+// `agro_tasks` row (`AgroTaskEntity`, src/modules/agronomy/) with its number, structured fields, due day, linked work
+// entries (`entryIds`) and evaluation. The state, the late flag, the links, the fact and the counts are derived on every
+// read, as the backend does (agro-task.converter.ts).
 
 export type DoseUnit = 'L_PER_HA' | 'KG_PER_HA' | 'ML_PER_100L' | 'G_PER_100L';
 
@@ -35,21 +34,20 @@ export type AgroTaskRecord = {
   doneById: string | null;
   doneAt: string | null;
   doneNote: string | null;
-  /** Mock only (BR-129): «AQ-nnn», one series per organisation. */
+  /** «AQ-nnn», one series per organisation. */
   docNo: string;
-  /** Mock only (BR-129): what it is against («Monilioz»); null when not given. */
+  /** What it is against («Monilioz»); null when not given. */
   target: string | null;
-  /** Mock only (BR-129): the preparations with the name as written (R-25) and the dose (null = not given). */
-  materials: { materialId: string; name: string; dose: number | null; doseUnit: DoseUnit }[];
-  /** Mock only (BR-129). */
+  /** The preparations with the name as written (R-25) and the dose in thousandths (null = not given). */
+  materials: { materialId: string; name: string; doseMilli: number | null; doseUnit: DoseUnit }[];
   method: 'SPRAY' | 'FERTIGATION' | 'ROOT' | null;
-  /** Mock only (BR-129): the sorts it is for, names as written; none = the whole kvartal. */
+  /** The sorts it is for, names as written; none = the whole kvartal. */
   varieties: { id: string; name: string }[];
-  /** Mock only (BR-127): the day it must be carried out by. */
+  /** The day it must be carried out by. */
   dueDate: string | null;
-  /** Mock only (AN-75, BR-128): the work entries made from it with «İş qeydinə çevir». */
+  /** The work entries made from it with «İş qeydinə çevir». */
   entryIds: string[];
-  /** Mock only (BR-131): «Təsirli oldu» / «Təkrar lazımdır» (with the recommendation the repeat wrote). */
+  /** «Təsirli oldu» / «Təkrar lazımdır» (with the recommendation the repeat wrote). */
   evaluation: {
     result: 'EFFECTIVE' | 'REPEAT';
     byId: string | null;
@@ -60,7 +58,7 @@ export type AgroTaskRecord = {
 
 export type AgroTaskState = 'OPEN' | 'IN_WORK' | 'EXECUTED' | 'DONE';
 
-/** Mock only (BR-135): the prototype's base targets (P:11884-11886, map §3), one list for every organisation. */
+/** `AGRO_BASE_TARGETS` (agro-target.constant.ts): one list for every farm. */
 export const BASE_AGRO_TARGETS = [
   { systemKey: 'CODLING_MOTH', name: 'Alma meyvə qurdu' },
   { systemKey: 'POWDERY_MILDEW', name: 'Unlu şeh' },
@@ -77,6 +75,8 @@ export const BASE_AGRO_TARGETS = [
 export type AgroTargetRecord = { name: string; farmId: string };
 
 const DAY_MS = 86_400_000;
+/** The system unit of the seed's unit text. */
+export const UNIT_KEY: Record<string, string> = { L: 'LITRE', kq: 'KILOGRAM', ədəd: 'PIECE' };
 const isDone = (entry: Pick<Entry, 'status'>) =>
   entry.status === 'COMPLETED' || entry.status === 'PARTIAL';
 
@@ -125,9 +125,11 @@ export const factOf = (record: AgroTaskRecord, entries: readonly Entry[]) =>
           (item) => item.materialName === line.materialName,
         );
         return {
+          materialId: line.materialId,
           name: line.materialName,
           usedMilli: line.quantityMilli,
           unit: line.unit,
+          unitKey: UNIT_KEY[line.unit] ?? null,
           actualDoseMilli: dose?.actualMilli ?? null,
           doseUnit: dose?.doseUnit ?? null,
           deviationPct: dose?.deviationPct ?? null,
@@ -174,10 +176,10 @@ const TEXTS = [
 const PRIORITIES = ['NORMAL', 'IMPORTANT', 'URGENT'] as const;
 
 /** A preparation of the orchard's catalogue, its name as the catalogue has it. */
-const material = (materialId: string, dose: number | null, doseUnit: DoseUnit) => ({
+const material = (materialId: string, doseMilli: number | null, doseUnit: DoseUnit) => ({
   materialId,
   name: materialOf(materialId)?.name ?? materialId,
-  dose,
+  doseMilli,
   doseUnit,
 });
 const variety = (id: string) => ({ id, name: varietyNameOf(id) ?? id });
@@ -236,13 +238,13 @@ export function seedAgroTasks(entries: readonly Pick<Entry, 'id'>[]): AgroTaskRe
   // Fresh objects per record: a write on one record never reaches another.
   const spray = (): Partial<AgroTaskRecord> => ({
     method: 'SPRAY',
-    materials: [material('mat-f1-topaz', 40, 'ML_PER_100L')],
+    materials: [material('mat-f1-topaz', 40_000, 'ML_PER_100L')],
   });
   const repeat = (): Partial<AgroTaskRecord> => ({
     parcelId: 'f1k1',
     target: 'Qidalanma çatışmazlığı',
     method: 'FERTIGATION',
-    materials: [material('mat-f1-urea', 50, 'KG_PER_HA')],
+    materials: [material('mat-f1-urea', 50_000, 'KG_PER_HA')],
   });
   const f1 = [
     make('f1', 0, 12, {
@@ -261,7 +263,7 @@ export function seedAgroTasks(entries: readonly Pick<Entry, 'id'>[]): AgroTaskRe
       method: 'SPRAY',
       text: '',
       materials: [
-        material('mat-f1-bordo', 3, 'KG_PER_HA'),
+        material('mat-f1-bordo', 3_000, 'KG_PER_HA'),
         material('mat-f1-copper', null, 'KG_PER_HA'),
       ],
     }),

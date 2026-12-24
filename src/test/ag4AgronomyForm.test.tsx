@@ -345,13 +345,11 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     expect(within(dialog).getByPlaceholderText(placeholder)).toHaveValue('Yeni zərərverici');
   });
 
-  test('T6b AG4-25: without the target route (the real backend today) only the placeholder and «Başqa»', async () => {
-    server.use(http.get(`${v1}/agro-targets`, () => apiError(404, 'NOT_FOUND', 'Cannot GET')));
+  test('T6b: a failed target read shows its error in the form (no silent empty list)', async () => {
+    server.use(http.get(`${v1}/agro-targets`, () => apiError(500, 'INTERNAL', 'boom')));
     const dialog = await openForm();
-    await waitFor(() => {
-      expect(optionTexts(targetSelect(dialog))).toEqual(['— hədəf seçin', OTHER]);
-    });
-    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+    expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
+    expect(optionTexts(targetSelect(dialog))).toEqual(['— hədəf seçin', OTHER]);
   });
 
   test('T7 B4-14 .. B4-18: name pick fills an empty dose and the unit, keeps a typed dose, shows the safety parts; the amber note without preparations', async () => {
@@ -482,7 +480,7 @@ describe('AG4 «Yeni tövsiyə» form', () => {
       ),
     ).toEqual(['false', 'false', 'true']);
 
-    const hint = 'Son tarix keçmişdədir — tövsiyə dərhal «gecikmiş» görünəcək.';
+    const hint = 'Son icra tarixi bu gündən əvvəl ola bilməz';
     const due = within(dialog).getByLabelText('Son icra tarixi');
     expect(within(dialog).queryByText(hint)).not.toBeInTheDocument();
     fireEvent.change(due, { target: { value: addDaysIso(todayIso(), -1) } });

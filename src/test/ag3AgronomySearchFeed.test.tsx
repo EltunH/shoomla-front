@@ -49,6 +49,7 @@ const rec = (docNo: string, extra: Record<string, unknown> = {}): Served => ({
   isLate: false,
   lateDays: null,
   target: null,
+  targetKey: null,
   materials: [],
   method: null,
   varieties: [],
@@ -140,7 +141,12 @@ describe('AG3 search', () => {
         parcelId: 'f1k2',
         target: 'Unlu şeh',
         materials: [
-          { materialId: 'm1', name: 'QA-S Fungisid Kaptan', dose: 250, doseUnit: 'G_PER_100L' },
+          {
+            materialId: 'm1',
+            name: 'QA-S Fungisid Kaptan',
+            doseMilli: 250_000,
+            doseUnit: 'G_PER_100L',
+          },
         ],
         method: 'SPRAY',
         varieties: [{ id: 'v1', name: 'QA-S Regina' }],
@@ -264,7 +270,7 @@ describe('AG3 search', () => {
 });
 
 describe('AG3 observation feed', () => {
-  test('T6 B3-16, B3-17: only completed / partial observation lines, «—» without a note; read per observation type and status', async () => {
+  test('T6 B3-16, B3-17: only completed / partial observation lines, «—» without a note; one read', async () => {
     const reads = recordRequests('GET', /\/v1\/work-entries$/);
     const day = addDaysIso(todayIso(), -2);
     observation('Sİ-901', { status: 'PENDING', businessDate: day });
@@ -290,20 +296,9 @@ describe('AG3 observation feed', () => {
       /^23\.10\.2026 · Sİ-032 · .+ bağı · .+Tələlərdə 3 kəpənək, hədd altı$/,
     );
     // The caption «skautinq işlərinin son nəticələri» is in the «i» of the title (LT AGT-3, ltAgronomyText).
-    // One read per observation type and status, `limit` 8 (the backend has no observation filter, AN api-need).
-    const asked = reads.map((url) => new URL(url).searchParams);
-    expect(asked.every((query) => query.get('farmId') === 'f1' && query.get('limit') === '8')).toBe(
-      true,
-    );
-    expect(
-      asked
-        .map((query) => `${query.get('taskTypeId') ?? ''}:${query.get('status') ?? ''}`)
-        .toSorted(),
-    ).toEqual([
-      'tt-f1-scout:COMPLETED',
-      'tt-f1-scout:PARTIAL',
-      'tt-f1-u-look:COMPLETED',
-      'tt-f1-u-look:PARTIAL',
+    // One read (work-entry-list-query.dto.ts `observation`, a repeated `status`).
+    expect(reads.map((url) => new URL(url).search)).toEqual([
+      '?farmId=f1&observation=true&status=COMPLETED&status=PARTIAL&page=1&limit=8',
     ]);
   });
 

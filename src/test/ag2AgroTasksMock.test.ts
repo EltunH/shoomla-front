@@ -24,7 +24,7 @@ type Row = {
   doneNote: string | null;
   target?: string | null;
   method?: string | null;
-  materials?: { materialId: string; name: string; dose: number | null; doseUnit: string }[];
+  materials?: { materialId: string; name: string; doseMilli: number | null; doseUnit: string }[];
   varieties?: { id: string; name: string }[];
   links?: { workEntryId: string; docNo: string; workDate: string; status: string }[];
   fact?: {
@@ -78,7 +78,7 @@ describe('AG2 mock: the card keys', () => {
     );
     const twoMaterials = rows.find((row) => (row.materials?.length ?? 0) === 2)!;
     expect(twoMaterials.target).toBeNull();
-    expect(twoMaterials.materials?.some((line) => line.dose === null)).toBe(true);
+    expect(twoMaterials.materials?.some((line) => line.doseMilli === null)).toBe(true);
     expect(rows.some((row) => row.varieties?.some((item) => item.name === 'Golden'))).toBe(true);
     expect(rows.some((row) => row.method === 'SPRAY')).toBe(true);
     const done = byState(rows, 'DONE');
@@ -93,9 +93,11 @@ describe('AG2 mock: the card keys', () => {
     const fact = withDose.fact!.find((item) => item.docNo === 'Sİ-019')!;
     expect(fact.materials).toEqual([
       {
+        materialId: 'mat-f1-topaz',
         name: 'Topaz 100 EC',
         usedMilli: 1_000,
         unit: 'L',
+        unitKey: 'LITRE',
         actualDoseMilli: 400_000,
         doseUnit: 'ML_PER_100L',
         deviationPct: 900,
@@ -145,7 +147,12 @@ describe('AG2 mock: the card keys', () => {
     expect(agronomyOf(entry, [{ materialId: 'mat-f1-topaz' }])).toBeNull();
     const record = db.agroTasks.find((item) => item.entryIds.includes('we-26'))!;
     record.materials = [
-      { materialId: 'mat-f1-bordo', name: 'Bordo qarışığı', dose: 3, doseUnit: 'KG_PER_HA' },
+      {
+        materialId: 'mat-f1-bordo',
+        name: 'Bordo qarışığı',
+        doseMilli: 3_000,
+        doseUnit: 'KG_PER_HA',
+      },
     ];
     expect(agronomyOf(entry, [{ materialId: 'mat-f1-topaz' }])).toEqual({
       kind: 'DIFF',

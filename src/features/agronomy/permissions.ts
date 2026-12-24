@@ -2,8 +2,8 @@ import { allowsOn, isArchived, type Access, type Role } from '@/features/auth';
 
 // UX only, mirrors the backend (rbac-matrix.ts at cdf4568, live scripts/parity/ag/out/ag0-backend.txt): AGRONOMY read
 // Owner / Manager / Agronomist / Viewer; create Owner / Agronomist (the Manager does not write one, D26③); the
-// execution («İş qeydinə çevir», «Görülüb», `agronomy:execution` UPDATE) Owner / Manager; the evaluation (no backend
-// route, BR-131, owner Q690 a) Owner / Agronomist, as the prototype (P:11837). The farm's levels narrow or widen each.
+// execution («İş qeydinə çevir», «Görülüb», `agronomy:execution` UPDATE) Owner / Manager; the evaluation
+// (`agronomy:evaluation` UPDATE, owner Q690 a) Owner / Agronomist, as the prototype (P:11837). The farm's levels narrow or widen each.
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'AGRONOMIST', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'AGRONOMIST'];
 const EXECUTORS: readonly Role[] = ['OWNER', 'MANAGER'];

@@ -5831,7 +5831,7 @@
       "noPreparations": "Kataloqda «Gübrə-dərman» kateqoriyalı material yoxdur — Reyestr → Materiallar → Kateqoriya.",
       "method": "Üsul",
       "due": "Son icra tarixi",
-      "duePast": "Son tarix keçmişdədir — tövsiyə dərhal «gecikmiş» görünəcək.",
+      "duePast": "Son icra tarixi bu gündən əvvəl ola bilməz",
       "priority": "Prioritet",
       "note": "Qeyd",
       "notePlaceholder": "istəyə görə — məs. küləksiz səhər saatlarında",
@@ -5845,8 +5845,11 @@
       "duplicate": "«{{name}}» iki dəfə seçilib — bir sətirdə saxlayın, dozanı orada yazın",
       "doseInvalid": "Doza düzgün deyil",
       "parcelGone": "Bu {{term}} artıq aktiv deyil — başqasını seçin",
-      "textInvalid": "Qeyd ən az 5, ən çox 200 simvol olmalıdır",
-      "textTooLong": "Tövsiyə mətni {{max}} simvoldan uzun alınır (hədəf, preparat, üsul, tarix və qeyd bir mətndə) — qeydi, hədəfi və ya preparat siyahısını qısaldın."
+      "textInvalid": "Qeyd ən çox 200 simvol olmalıdır",
+      "targetRefused": "Bu hədəf əlavə olunmadı: ad ən çox 200 simvol, bağın öz hədəfləri ən çox 200 ola bilər — siyahıdan seçin",
+      "sortsGone": "Seçilən sortlardan biri artıq bu {{term}} üzrə əkilməyib — sortları yenidən seçin",
+      "preparationGone": "Bu preparat artıq kataloqda aktiv deyil — başqasını seçin",
+      "unitRefused": "Bu ölçü vahidi preparata uyğun deyil: litrlə ölçülən üçün ml və ya L, kiloqramla ölçülən üçün q və ya kq seçin"
     },
     "toast": {
       "created": "Tövsiyə yazıldı — {{no}}",
@@ -6129,6 +6132,7 @@
       "pending": "gözləyir",
       "litres": "{{value}} L",
       "empty": "Bu dövrdə bu texnika ilə iş qeydi yoxdur. İş qeydində texnika seçiləndə burada görünür.",
+      "noAccess": "İş tarixçəsini görmək üçün bu bağda «Sahə işləri» bölməsinə icazə lazımdır.",
       "more": "Daha {{n}} göstər ({{rest}} qalıb)"
     },
     "fuel": {

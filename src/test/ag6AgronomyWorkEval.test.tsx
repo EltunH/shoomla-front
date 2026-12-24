@@ -34,14 +34,6 @@ const STALE = 'Bu tövsiyənin nəticəsi artıq yazılıb.';
 type Body = Record<string, unknown>;
 type Entry = Record<string, unknown>;
 
-const mutableEnv = env as { isApiMocking: boolean };
-beforeEach(() => {
-  mutableEnv.isApiMocking = true;
-});
-afterEach(() => {
-  mutableEnv.isApiMocking = false;
-});
-
 /** Every body sent to `POST path` (the real mock handler still answers). */
 function bodiesOf(path: string) {
   const bodies: Body[] = [];
@@ -312,7 +304,9 @@ describe('AG6 «İş qeydinə çevir» and the evaluation', () => {
       docNo: 'AQ-091',
       parcelId: 'f1k2',
       target: 'Xüsusi zərər',
-      materials: [{ ...recordOf('ag-f1-4').materials[0]!, dose: null, doseUnit: 'ML_PER_100L' }],
+      materials: [
+        { ...recordOf('ag-f1-4').materials[0]!, doseMilli: null, doseUnit: 'ML_PER_100L' },
+      ],
       method: null,
       taskDate: addDaysIso(todayIso(), -60),
     });

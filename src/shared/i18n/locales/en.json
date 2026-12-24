@@ -5831,7 +5831,7 @@
       "noPreparations": "The catalogue has no material of the «Fertiliser / chemical» category — Registry → Materials → Category.",
       "method": "Method",
       "due": "Due date",
-      "duePast": "The due date is in the past — the recommendation will show as «late» at once.",
+      "duePast": "The due date cannot be before today",
       "priority": "Priority",
       "note": "Note",
       "notePlaceholder": "optional — e.g. calm morning hours",
@@ -5845,8 +5845,11 @@
       "duplicate": "«{{name}}» is picked twice — keep it in one row and write the dose there",
       "doseInvalid": "The dose is not valid",
       "parcelGone": "This {{term}} is no longer active — pick another one",
-      "textInvalid": "The note must be 5 to 200 characters",
-      "textTooLong": "The recommendation text runs over {{max}} characters (target, preparations, method, date and note in one text) — shorten the note, the target or the preparation list."
+      "textInvalid": "The note must be at most 200 characters",
+      "targetRefused": "This target was not added: a name has at most 200 characters and an orchard at most 200 targets of its own — pick one from the list",
+      "sortsGone": "One of the picked varieties is no longer planted on this {{term}} — pick the varieties again",
+      "preparationGone": "This preparation is no longer active in the catalogue — pick another one",
+      "unitRefused": "This unit does not fit the preparation: pick ml or L for one measured in litres, g or kg for one measured in kilograms"
     },
     "toast": {
       "created": "Recommendation written — {{no}}",
@@ -6129,6 +6132,7 @@
       "pending": "pending",
       "litres": "{{value}} L",
       "empty": "No work entries with this machine in this period. They show here once the machine is chosen in a work entry.",
+      "noAccess": "Seeing the work history needs access to «Field work» on this orchard.",
       "more": "Show {{n}} more ({{rest}} left)"
     },
     "fuel": {

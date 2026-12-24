@@ -20,7 +20,7 @@ import {
 } from '../api/lakesApi';
 import { CM_PER_M, metresText, scaledOf, typedNumber, volumeText } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
-import { useRetryKey } from '../hooks/useRetryKey';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { refusalKey } from '../refusal';
 import { LAKE_SOURCES, LAKE_STATUSES, type LakeSource } from '../schemas';
 import { LakeRemoveDialog } from './LakeRemoveDialog';

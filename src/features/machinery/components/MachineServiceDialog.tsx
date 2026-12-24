@@ -5,6 +5,7 @@ import { fromScaled, isDecimal, MILLI, toScaled } from '@/features/field-work';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatUpTo } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
@@ -38,8 +39,7 @@ export function MachineServiceDialog({ machine, onClose, onCloseAutoFocus }: Pro
   const writeErrorText = useWriteErrorText();
   const service = useServiceMachineMutation();
   const inFlight = useInFlight();
-  // One retry key per open (3.0.5): a repeated send returns the line it wrote.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const counter = machine.figures.counterMilli ?? 0;
   const [draft, setDraft] = useState<Draft>(() => ({
     date: todayIso(),
@@ -93,20 +93,17 @@ export function MachineServiceDialog({ machine, onClose, onCloseAutoFocus }: Pro
 
   const submit = () => {
     if (!isReady || (nextMilli !== null && Number.isNaN(nextMilli))) return;
+    const body = {
+      farmId: machine.farmId,
+      serviceOn: draft.date,
+      atHoursMilli: atMilli,
+      note,
+      // QS-049: empty keeps the card's target, so it is not sent.
+      ...(nextMilli !== null && { nextServiceMilli: nextMilli }),
+    };
     inFlight.run(() =>
       service
-        .mutateAsync({
-          machineId: machine.id,
-          body: {
-            clientUuid,
-            farmId: machine.farmId,
-            serviceOn: draft.date,
-            atHoursMilli: atMilli,
-            note,
-            // QS-049: empty keeps the card's target, so it is not sent.
-            ...(nextMilli !== null && { nextServiceMilli: nextMilli }),
-          },
-        })
+        .mutateAsync({ machineId: machine.id, body: { ...body, clientUuid: retryKey(body) } })
         .then(() => {
           toast.success(t('machinery.service.saved'));
           onClose();

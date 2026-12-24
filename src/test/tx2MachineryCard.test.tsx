@@ -121,7 +121,9 @@ function serve(rows: Detail[], services: Record<string, Service[]> = {}) {
       const list = rows.filter((row) => row.machineClass === params.get('machineClass'));
       const limit = Number(params.get('limit') ?? 20);
       return HttpResponse.json({
-        data: list.slice(0, limit),
+        data: list
+          .slice(0, limit)
+          .map(({ lastService: _last, deletedAt: _deleted, ...row }) => row),
         meta: { page: 1, limit, total: list.length, totalCapped: false },
       });
     }),

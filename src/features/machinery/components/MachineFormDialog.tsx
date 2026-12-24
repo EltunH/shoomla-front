@@ -13,6 +13,7 @@ import {
 import { todayIso } from '@/features/plantings';
 import { machineTypeName, useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { similarKey } from '@/shared/lib/nameKeys';
@@ -143,8 +144,7 @@ export function MachineFormDialog({
   const createType = useCreateMachineTypeMutation();
   const inFlight = useInFlight();
   const typeFlight = useInFlight();
-  // One retry key per open form (3.0.5): a repeated send returns the machine it created.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [draft, setDraft] = useState(() => draftOf(machine?.machineClass ?? machineClass, machine));
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, string>>>({});
   // The raw type pick, not the shown first type (that one arrives with the type list, not from the user).
@@ -291,8 +291,7 @@ export function MachineFormDialog({
     const year = draft.buyYear.trim();
     const life = draft.lifeYears.trim();
     const model = draft.model.trim();
-    const body: CreateMachineBody = {
-      clientUuid,
+    const body: Omit<CreateMachineBody, 'clientUuid'> = {
       farmId,
       name,
       machineClass: draft.machineClass,
@@ -307,7 +306,7 @@ export function MachineFormDialog({
       ...(isSelf && draft.driverId && { driverId: draft.driverId }),
     };
     inFlight.run(() =>
-      create.mutateAsync(body).then((card) => {
+      create.mutateAsync({ ...body, clientUuid: retryKey(body) }).then((card) => {
         toast.success(t('machinery.form.created'));
         onCreated?.(card.id);
         onClose();

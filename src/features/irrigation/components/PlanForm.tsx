@@ -8,7 +8,7 @@ import { Button, Field, Input, Select, toast } from '@/shared/ui';
 import { useCreatePlanMutation, type CreatePlanBody } from '../api/irrigationApi';
 import { hoursMilliOf } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
-import { useRetryKey } from '../hooks/useRetryKey';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { refusalKey } from '../refusal';
 
 /** The form's values as typed (P:10432 `irF`): «Yeni qrafik» opens it empty, «Təkrarla» prefilled (P:10354). */

@@ -94,7 +94,7 @@ export const machineryApi = {
       { farmId },
       signal,
     ),
-  /** One page of the machine's work history and the period's sum (AN-372 / BR-143: mock-only route, 404 on the backend). */
+  /** One page of the machine's work history and the period's sum (field-work READ too, else 403). */
   history: (
     farmId: string,
     machineId: string,
