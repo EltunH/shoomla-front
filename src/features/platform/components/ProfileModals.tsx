@@ -5,6 +5,7 @@ import { isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { invalidateLicenceReads, platformApi, platformKeys } from '../api/platformApi';
+import { isPhone, NAME_MAX, PHONE_MAX, reasonProblem, REGION_MAX } from '../lib/limits';
 import { addMonthIso, isMoney, todayIso, toQepik } from '../lib/paymentForm';
 import type { OrgStatus, PlatformOrgDetail } from '../schemas';
 
@@ -269,8 +270,9 @@ export function FarmLimitDialog({
       setError(t('platform.profile.licence.limitInvalid'));
       return;
     }
-    if (reason.trim().length < 5) {
-      setError(t('platform.profile.reasonMin'));
+    const badReason = reasonProblem(reason.trim());
+    if (badReason !== null) {
+      setError(t(badReason));
       return;
     }
     if (limitNum === org.farmLimit) {
@@ -428,8 +430,9 @@ export function OrgStatusDialog({
       setError(t(problem));
       return;
     }
-    if (reason.trim().length < 5) {
-      setError(t('platform.profile.reasonMin'));
+    const badReason = reasonProblem(reason.trim());
+    if (badReason !== null) {
+      setError(t(badReason));
       return;
     }
     submit.run(async () => {
@@ -546,9 +549,6 @@ export function OrgStatusDialog({
   );
 }
 
-// BR-176: phone digits, «+» and spaces, at most 32; region at most 100; name at most 200.
-const PHONE = /^[\d+ ]*$/;
-
 export function EditOrganizationDialog({
   org,
   open,
@@ -577,7 +577,7 @@ export function EditOrganizationDialog({
       setError(t('platform.profile.editModal.nameRequired'));
       return;
     }
-    if (!PHONE.test(next.phone ?? '')) {
+    if (next.phone !== null && !isPhone(next.phone)) {
       setError(t('platform.profile.editModal.phoneInvalid'));
       return;
     }
@@ -626,7 +626,7 @@ export function EditOrganizationDialog({
             <Input
               {...props}
               value={name}
-              maxLength={200}
+              maxLength={NAME_MAX}
               onChange={(e) => {
                 setName(e.target.value);
                 setError(null);
@@ -640,7 +640,7 @@ export function EditOrganizationDialog({
               {...props}
               type="tel"
               value={phone}
-              maxLength={32}
+              maxLength={PHONE_MAX}
               onChange={(e) => {
                 setPhone(e.target.value);
                 setError(null);
@@ -653,7 +653,7 @@ export function EditOrganizationDialog({
             <Input
               {...props}
               value={region}
-              maxLength={100}
+              maxLength={REGION_MAX}
               onChange={(e) => {
                 setRegion(e.target.value);
                 setError(null);

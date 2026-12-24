@@ -33,10 +33,12 @@ import {
   toast,
 } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
+import { NOTE_MAX } from '../lib/limits';
 import {
   auditActionTone,
   cropLabel,
   formatOrgAuditAction,
+  formatOrgAuditActor,
   formatOrgAuditChange,
   formatPlatformAlertSub,
   formatPlatformAuditDetailWithReason,
@@ -45,7 +47,7 @@ import {
   orgStatusTone,
   sessionModeLabel,
 } from '../lib/platformFormat';
-import type { PlatformAlert } from '../schemas';
+import type { PlatformAlert, PlatformInviteLink } from '../schemas';
 import {
   EditOrganizationDialog,
   FarmLimitDialog,
@@ -91,9 +93,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
   const [modal, setModal] = useState<'payment' | 'limit' | 'status' | 'edit' | null>(null);
   const [noteText, setNoteText] = useState('');
   const [noteClientUuid, setNoteClientUuid] = useState(() => crypto.randomUUID());
-  const [refreshedInvite, setRefreshedInvite] = useState<{ userId: string; link: string } | null>(
-    null,
-  );
+  const [refreshedInvite, setRefreshedInvite] = useState<PlatformInviteLink | null>(null);
   const [invitingUserId, setInvitingUserId] = useState<string | null>(null);
   const noteSubmit = useInFlight();
   const enterSubmit = useInFlight();
@@ -195,6 +195,10 @@ function CustomerProfile({ orgId }: { orgId: string }) {
       toast.error(t('platform.profile.notes.tooShort'));
       return;
     }
+    if (trimmed.length > NOTE_MAX) {
+      toast.error(t('platform.profile.notes.tooLong'));
+      return;
+    }
     noteSubmit.run(async () => {
       try {
         await platformApi.addNote(org.id, { clientUuid: noteClientUuid, text: trimmed });
@@ -211,14 +215,25 @@ function CustomerProfile({ orgId }: { orgId: string }) {
 
   function onResendInvite(userId: string) {
     setInvitingUserId(userId);
+    setRefreshedInvite(null);
     inviteSubmit.run(async () => {
       try {
-        const res = await platformApi.resendInvite(org.id, userId);
-        setRefreshedInvite({ userId, link: res.inviteLink });
+        setRefreshedInvite(await platformApi.resendInvite(org.id, userId));
         await queryClient.invalidateQueries({ queryKey: ['platform', 'audit'] });
         toast.success(t('platform.profile.users.inviteGenerated'));
-      } catch {
-        toast.error(t('platform.profile.users.inviteFailed'));
+      } catch (err) {
+        const rule = isApiError(err) ? err.rule : undefined;
+        toast.error(
+          t(
+            rule === '3.2.4-9'
+              ? 'platform.profile.users.inviteAccepted'
+              : rule === '3.2.5-inactive'
+                ? 'platform.profile.users.inviteInactive'
+                : 'platform.profile.users.inviteFailed',
+          ),
+        );
+        // The row was older than the account's state.
+        await queryClient.invalidateQueries({ queryKey: platformKeys.orgUsers(org.id) });
       } finally {
         setInvitingUserId(null);
       }
@@ -253,7 +268,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
               <Badge tone={orgStatusTone(org.status)}>{orgStatusLabel(org.status, t)}</Badge>
             </div>
             <p className="text-sm text-muted">
-              {[org.owner.name, org.region ?? '—', org.owner.email, org.phone ?? '—'].join(' · ')}
+              {[org.owner?.name, org.region, org.owner?.email, org.phone]
+                .map((part) => part ?? '—')
+                .join(' · ')}
             </p>
             <p className="text-xs text-muted tnum">
               {/* A-23 (Q733, Q748 a): since the customer was made, then the trial end or the paid-until. */}
@@ -440,7 +457,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                   <tbody>
                     {org.byCrop.map((c) => (
                       <Tr key={c.crop}>
-                        <Td className="font-medium text-ink">{cropLabel(c.crop, t)}</Td>
+                        <Td className="font-medium text-ink">
+                          {cropLabel(c.crop, t, org.cropNames)}
+                        </Td>
                         <Td className="text-end tnum">{formatHectares(c.areaM2)} ha</Td>
                         <Td className="text-end tnum">{formatHectares(c.plantedM2)} ha</Td>
                         <Td className="text-end tnum">{formatTons(c.harvestGram)}</Td>
@@ -491,9 +510,9 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                   {org.farms.map((farm) => (
                     <Tr key={farm.id}>
                       <Td className="font-medium text-ink">{farm.name}</Td>
-                      <Td className="text-muted">{farm.location}</Td>
+                      <Td className="text-muted">{farm.location ?? '—'}</Td>
                       <Td className="text-xs text-muted">
-                        {farm.crops.map((c) => cropLabel(c, t)).join(', ') || '—'}
+                        {farm.crops.map((c) => cropLabel(c, t, org.cropNames)).join(', ') || '—'}
                       </Td>
                       <Td className="text-end tnum">{farm.parcelCount}</Td>
                       <Td className="text-end tnum">{formatHectares(farm.areaM2)} ha</Td>
@@ -510,12 +529,17 @@ function CustomerProfile({ orgId }: { orgId: string }) {
         <Card className="space-y-3 p-4">
           {refreshedInvite && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 p-3 text-xs">
-              <code className="min-w-0 flex-1 break-all text-ink">{refreshedInvite.link}</code>
+              <code className="min-w-0 flex-1 break-all text-ink">{refreshedInvite.url}</code>
+              <span className="text-muted tnum">
+                {t('platform.customers.create.inviteUntil', {
+                  date: formatDateTime(refreshedInvite.expiresAt),
+                })}
+              </span>
               <Button
                 size="sm"
                 variant="secondary"
                 className="min-h-11"
-                onClick={() => onCopyInvite(refreshedInvite.link)}
+                onClick={() => onCopyInvite(refreshedInvite.url)}
               >
                 <Copy aria-hidden className="size-3.5" />
                 {t('platform.customers.create.copyLink')}
@@ -553,7 +577,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                     {usersQuery.data.items.map((u) => {
                       const scopeNames = u.allFarms
                         ? t('platform.profile.users.allFarms')
-                        : u.farmIds
+                        : (u.farmIds ?? [])
                             .map((fid) => org.farms.find((f) => f.id === fid)?.name ?? fid)
                             .join(', ');
                       return (
@@ -565,8 +589,11 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                               <span className="font-semibold">
                                 {t(`shell.roles.${u.role}`, { defaultValue: u.role })}
                               </span>
-                              {u.invitePending && (
+                              {u.status === 'INVITE_PENDING' && (
                                 <Badge tone="pending">{t('platform.profile.users.pending')}</Badge>
+                              )}
+                              {u.status === 'LOCKED' && (
+                                <Badge tone="danger">{t('platform.profile.users.locked')}</Badge>
                               )}
                               {!u.active && (
                                 <Badge tone="neutral">{t('platform.profile.users.inactive')}</Badge>
@@ -579,7 +606,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                           </Td>
                           <Td className="text-end">
                             {/* Only an invitation not yet taken is renewed (SA-19, Q727 c). */}
-                            {u.invitePending && (
+                            {u.status === 'INVITE_PENDING' && (
                               <Button
                                 size="sm"
                                 variant="secondary"
@@ -635,8 +662,10 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                     <tbody>
                       {activityQuery.data.items.map((row) => (
                         <Tr key={row.id}>
-                          <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
-                          <Td className="font-medium text-ink">{row.actorName}</Td>
+                          <Td className="text-xs text-muted tnum">
+                            {formatDateTime(row.occurredAt)}
+                          </Td>
+                          <Td className="font-medium text-ink">{formatOrgAuditActor(row, t)}</Td>
                           <Td className="text-xs">{formatOrgAuditAction(row, t)}</Td>
                           <Td className="text-xs text-muted">
                             {formatOrgAuditChange(row, t, org.farms)}
@@ -677,7 +706,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                   <li key={row.id} className="py-2.5">
                     <div className="flex items-center justify-between gap-2 text-xs text-muted">
                       <span className="font-semibold text-ink">{row.platformAdminName}</span>
-                      <span className="tnum">{formatDateTime(row.at)}</span>
+                      <span className="tnum">{formatDateTime(row.occurredAt)}</span>
                     </div>
                     <p className="mt-1 text-ink">{formatPlatformAuditDetailWithReason(row, t)}</p>
                   </li>
@@ -763,7 +792,7 @@ function CustomerProfile({ orgId }: { orgId: string }) {
                 <tbody>
                   {historyQuery.data.items.map((row) => (
                     <Tr key={row.id}>
-                      <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
+                      <Td className="text-xs text-muted tnum">{formatDateTime(row.occurredAt)}</Td>
                       <Td className="font-medium text-ink">{row.platformAdminName}</Td>
                       <Td>
                         <Badge tone={auditActionTone(row.action)}>

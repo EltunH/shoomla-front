@@ -19,7 +19,6 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, toast } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
-import { platformSignedOutMarker } from '../api/platformClient';
 import { formatCountdown, sessionModeLabel } from '../lib/platformFormat';
 import type { PlatformLiveSession } from '../schemas';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
@@ -170,7 +169,6 @@ function PlatformShell() {
 
   function onLogout() {
     logout.run(async () => {
-      platformSignedOutMarker.set();
       try {
         await platformApi.logout();
       } catch {

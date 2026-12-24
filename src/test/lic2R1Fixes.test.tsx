@@ -189,8 +189,10 @@ describe('B-3: customers CSV (BR-165)', () => {
     const res = await fetch(`${base}/exports?kind=organizations&sort=paidUntil`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    const [, ...lines] = (await res.text()).replace('﻿', '').split('\r\n');
-    const cells = lines.map((l) => l.slice(1, -1).split('","'));
+    const [, ...lines] = ((await res.json()) as { data: { content: string } }).data.content
+      .replace('﻿', '')
+      .split('\r\n');
+    const cells = lines.map((l) => l.slice(1, -1).split('";"'));
     expect(cells.map((c) => c[0])).toEqual(list.items.map((o) => o.name));
     for (const [i, o] of list.items.entries()) {
       expect(cells[i]![1]).toBe(

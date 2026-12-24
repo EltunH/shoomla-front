@@ -188,8 +188,9 @@ export const platformOrgSummarySchema = z.object({
   statusReason: z.string().nullable(),
   statusChangedAt: z.string().nullable(),
   createdAt: z.string(),
-  ownerName: z.string(),
-  ownerEmail: z.string(),
+  /** Null without an active owner. */
+  ownerName: z.string().nullable(),
+  ownerEmail: z.string().nullable(),
   region: z.string().nullable(),
   crops: z.array(z.string()),
   areaM2: z.number().int(),
@@ -199,6 +200,8 @@ export const platformOrgSummarySchema = z.object({
   licence: platformLicenceSchema,
   /** BR-171, Q737 a: the trial's end, null unless TRIAL. */
   trialUntil: z.string().nullable(),
+  /** Days to `trialUntil`, below 0 once past; null unless TRIAL. */
+  trialDaysLeft: z.number().int().nullable(),
   lastLoginAt: z.string().nullable(),
   health: platformOrgHealthSchema,
   alerts: z.array(platformAlertSchema),
@@ -225,17 +228,28 @@ export const platformOrgListMetaSchema = z.object({
 
 export type PlatformOrgListMeta = z.infer<typeof platformOrgListMetaSchema>;
 
+/** A one-time link: the backend answers it once and never again. */
+export const platformInviteLinkSchema = z.object({
+  url: z.string(),
+  expiresAt: z.string(),
+});
+
+export type PlatformInviteLink = z.infer<typeof platformInviteLinkSchema>;
+
 export const platformCreateOrgResponseSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  phone: z.string().nullable().optional(),
-  region: z.string().nullable().optional(),
+  organization: z.object({
+    id: z.string(),
+    name: z.string(),
+    phone: z.string().nullable(),
+    region: z.string().nullable(),
+  }),
   owner: z.object({
     id: z.string(),
     name: z.string(),
     email: z.string(),
   }),
-  inviteLink: z.string(),
+  /** Null on a repeated `clientUuid`: the customer exists, its first link is not told twice. */
+  inviteLink: platformInviteLinkSchema.nullable(),
 });
 
 export type PlatformCreateOrgResponse = z.infer<typeof platformCreateOrgResponseSchema>;
@@ -243,7 +257,7 @@ export type PlatformCreateOrgResponse = z.infer<typeof platformCreateOrgResponse
 export const platformFarmSchema = z.object({
   id: z.string(),
   name: z.string(),
-  location: z.string(),
+  location: z.string().nullable(),
   status: z.enum(['ACTIVE', 'ARCHIVED']),
   crops: z.array(z.string()),
   parcelCount: z.number().int(),
@@ -267,7 +281,8 @@ export const platformOrgDetailSchema = z.object({
   statusReason: z.string().nullable(),
   statusChangedAt: z.string().nullable(),
   createdAt: z.string(),
-  owner: z.object({ id: z.string(), name: z.string(), email: z.string() }),
+  /** Null without an active owner. */
+  owner: z.object({ id: z.string(), name: z.string(), email: z.string() }).nullable(),
   phone: z.string().nullable(),
   region: z.string().nullable(),
   licence: platformLicenceSchema,
@@ -281,6 +296,7 @@ export const platformOrgDetailSchema = z.object({
   figures: platformOrgFiguresSchema,
   byCrop: z.array(platformCropStatSchema),
   farms: z.array(platformFarmSchema),
+  cropNames: cropNamesSchema,
 });
 
 export type PlatformOrgDetail = z.infer<typeof platformOrgDetailSchema>;
@@ -291,23 +307,22 @@ export const platformOrgUserSchema = z.object({
   email: z.string(),
   role: z.string(),
   active: z.boolean(),
-  invitePending: z.boolean(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'LOCKED', 'INVITE_PENDING']),
   allFarms: z.boolean(),
-  farmIds: z.array(z.string()),
+  /** Left out with `allFarms`. */
+  farmIds: z.array(z.string()).optional(),
   lastLoginAt: z.string().nullable(),
 });
 
 export type PlatformOrgUser = z.infer<typeof platformOrgUserSchema>;
 
-export const platformInviteLinkSchema = z.object({
-  inviteLink: z.string(),
-});
-
 export const platformOrgAuditEntrySchema = z.object({
   id: z.string(),
-  at: z.string(),
-  actorName: z.string(),
-  actorType: z.enum(['USER', 'PLATFORM']),
+  occurredAt: z.string(),
+  actorKind: z.enum(['USER', 'SYSTEM', 'PLATFORM']),
+  /** Null for SYSTEM and PLATFORM; PLATFORM is named by `platformAdminName`. */
+  actorName: z.string().nullable(),
+  platformAdminName: z.string().nullable(),
   sourceModule: z.string(),
   operation: z.string(),
   reason: z.string().nullable(),
@@ -327,7 +342,7 @@ export type PlatformNote = z.infer<typeof platformNoteSchema>;
 
 export const platformAuditRowSchema = z.object({
   id: z.string(),
-  at: z.string(),
+  occurredAt: z.string(),
   platformAdminId: z.string(),
   platformAdminName: z.string(),
   action: z.string(),
@@ -338,10 +353,24 @@ export const platformAuditRowSchema = z.object({
   operation: z.string().nullable(),
   sourceEntityId: z.string().nullable(),
   reason: z.string().nullable(),
-  diff: z.array(z.object({ field: z.string(), old: z.unknown(), new: z.unknown() })),
+  docNo: z.string().nullable(),
+  /** Set on a refused silent change, with the broken `rule`. */
+  errorCode: z.string().nullable(),
+  rule: z.string().nullable(),
+  /** Null on a row that changes nothing (a sign-in, a session start). */
+  diff: z
+    .array(z.object({ field: z.string(), old: z.unknown(), new: z.unknown() }))
+    .nullable()
+    .transform((diff) => diff ?? []),
 });
 
 export type PlatformAuditRow = z.infer<typeof platformAuditRowSchema>;
+
+export const platformExportFileSchema = z.object({
+  fileName: z.string(),
+  content: z.string(),
+  rowCount: z.number().int(),
+});
 
 export const platformUpdateOrgResponseSchema = z.object({
   id: z.string(),

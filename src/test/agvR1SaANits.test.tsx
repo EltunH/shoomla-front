@@ -113,7 +113,7 @@ describe('AGV R1 SA-A nits — journal', () => {
     await ctx.user.click(screen.getByRole('button', { name: /CSV ixrac/i }));
     expect(await screen.findByText('CSV faylı endirildi')).toBeInTheDocument();
     const content = new TextDecoder('utf-8').decode(await (blob as Blob | null)!.arrayBuffer());
-    expect(content).toContain('Tarix,Admin,Əməliyyat,Müştəri,Rejim,Detal,Səbəb');
+    expect(content).toContain('"Tarix";"Admin";"Əməliyyat";"Müştəri";"Rejim";"Detal";"Səbəb"');
     expect(content).toContain('"Müştəri siyahısı · 4 sətir"');
   });
 });

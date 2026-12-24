@@ -7,6 +7,7 @@ import {
   addPlatformAudit,
   computeOrgAlerts,
   cropNamesOf,
+  daysUntil,
   expireLapsedSessions,
   extensionDiff,
   getLivePlatformSession,
@@ -16,14 +17,15 @@ import {
   orgLicence,
   PLATFORM_ADMIN,
   platformDb,
-  platformRefreshCookie,
   sessionMinutes,
   todayYmd,
   type MockPayment,
   type MockPlatformAuditRow,
   type MockPlatformOrg,
+  type MockPlatformOrgAudit,
+  type MockPlatformOrgUser,
 } from '../platform';
-import { apiError, noContent, ok, paged } from '../respond';
+import { apiError, ok, paged } from '../respond';
 
 const DETAIL_FIELDS: Record<string, string> = {
   farmLimit: 'limit',
@@ -105,6 +107,75 @@ function auditRowMatches(row: MockPlatformAuditRow, needle: string): boolean {
   );
 }
 
+/** A journal row as `GET /platform/audit` answers it: no `diff` when nothing changed, no operation of its own but these. */
+function auditAnswer({ at, operation, sourceModule, diff, ...row }: MockPlatformAuditRow) {
+  const named = operation !== row.action;
+  return {
+    ...row,
+    occurredAt: at,
+    sessionId: row.action.startsWith('imp_') ? row.sourceEntityId : null,
+    sourceModule: named ? sourceModule : null,
+    operation: named ? operation : null,
+    farmId: null,
+    diff: diff.length > 0 ? diff : null,
+    docNo: null,
+    errorCode: null,
+    rule: null,
+  };
+}
+
+/** A customer's journal row as `GET .../audit-entries` answers it: the vendor's name goes by `platformAdminName`. */
+function orgAuditAnswer({ at, actorName, actorType, ...row }: MockPlatformOrgAudit) {
+  const vendor = actorType === 'PLATFORM';
+  return {
+    ...row,
+    occurredAt: at,
+    actorKind: actorType,
+    actorId: vendor ? null : 'u-owner',
+    actorName: vendor ? null : actorName,
+    actorRole: vendor ? null : 'OWNER',
+    platformAdminId: vendor ? PLATFORM_ADMIN.id : null,
+    platformAdminName: vendor ? PLATFORM_ADMIN.name : null,
+    farmId: null,
+    sourceEntityId: null,
+    docNo: null,
+    errorCode: null,
+    rule: null,
+  };
+}
+
+/** A user as the tenant's `UserResponseDTO`: `status` in place of the mock's flag, `farmIds` only without `allFarms`. */
+function userAnswer(
+  { invitePending, farmIds, ...user }: MockPlatformOrgUser,
+  org: MockPlatformOrg,
+) {
+  return {
+    ...user,
+    createdAt: org.createdAt,
+    updatedAt: org.createdAt,
+    periodLockDelegate: false,
+    customRoleId: null,
+    status: !user.active ? 'INACTIVE' : invitePending ? 'INVITE_PENDING' : 'ACTIVE',
+    ...(user.allFarms ? {} : { farmIds }),
+    note: null,
+    employee: null,
+  };
+}
+
+/** A one-time link, a week long. */
+const inviteAnswer = (userId: string) => ({
+  url: `https://app.shoomla.az/parol-teyin-et?token=mock-inv-${userId}-${crypto.randomUUID().slice(0, 6)}`,
+  expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+});
+
+/** The counts and the trial's days every customer answer carries. */
+const orgCounts = (org: MockPlatformOrg) => ({
+  userCount: org.users.length,
+  deactivatedUserCount: org.users.filter((u) => !u.active).length,
+  pendingInviteCount: org.users.filter((u) => u.active && u.invitePending).length,
+  trialDaysLeft: org.status === 'TRIAL' ? daysUntil(org.trialUntil) : null,
+});
+
 const base = `${env.apiBaseUrl}/v1/platform`;
 /** BR-165: an export file never holds more rows; over it a 422 names the cap (gate SA-A G-4, SA-27). */
 const EXPORT_CAP = 10_000;
@@ -156,9 +227,9 @@ const CSV_ACTION: Record<string, string> = {
   imp_end: 'Sessiya bitdi',
   imp_expire: 'Sessiya vaxtı bitdi',
   imp_change: 'Səssiz dəyişiklik',
-  org_create: 'Müştəri yaradılıb',
-  org_update: 'Müştəri redaktə olunub',
-  invite: 'Dəvət linki yenilənib',
+  org_create: 'Müştəri yaradıldı',
+  org_update: 'Müştəri məlumatı dəyişdi',
+  invite: 'Dəvət linki',
   status: 'Status',
   lic: 'Lisenziya',
   note: 'Daxili qeyd',
@@ -197,8 +268,9 @@ function summarizeOrg(org: MockPlatformOrg) {
     statusReason: org.statusReason,
     statusChangedAt: org.statusChangedAt,
     createdAt: org.createdAt,
-    ownerName: org.owner.name,
-    ownerEmail: org.owner.email,
+    ownerName: org.owner?.name ?? null,
+    ownerEmail: org.owner?.email ?? null,
+    ...orgCounts(org),
     region: org.region,
     crops,
     areaM2: figs.areaM2,
@@ -212,6 +284,14 @@ function summarizeOrg(org: MockPlatformOrg) {
     alerts,
   };
 }
+
+const organizationAnswer = ({ id, name, createdAt, phone, region }: MockPlatformOrg) => ({
+  id,
+  name,
+  createdAt,
+  phone,
+  region,
+});
 
 const isYmd = (v: unknown): v is string =>
   typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -325,7 +405,6 @@ function requirePlatformAdmin(request: Request) {
 function issuePlatformToken() {
   const accessToken = `mock-platform-${crypto.randomUUID()}`;
   platformDb.tokens.add(accessToken);
-  platformRefreshCookie.set(PLATFORM_ADMIN.id);
   return { accessToken, expiresIn: 3600 };
 }
 
@@ -351,19 +430,10 @@ export const platformHandlers = [
     return ok(issuePlatformToken());
   }),
 
-  http.post(`${base}/auth/refresh`, () => {
-    const adminId = platformRefreshCookie.read();
-    if (adminId !== PLATFORM_ADMIN.id) {
-      return apiError(401, 'UNAUTHORIZED', 'No platform refresh cookie');
-    }
-    return ok(issuePlatformToken());
-  }),
-
   http.post(`${base}/auth/logout`, ({ request }) => {
     const header = request.headers.get('Authorization') ?? '';
     const token = header.replace(/^Bearer /, '');
     if (token) platformDb.tokens.delete(token);
-    platformRefreshCookie.clear();
     const live = getLivePlatformSession();
     if (live) {
       live.endedAt = new Date().toISOString();
@@ -379,7 +449,7 @@ export const platformHandlers = [
         diff: [{ field: 'durationMinutes', old: null, new: sessionMinutes(live) }],
       });
     }
-    return noContent();
+    return ok({ loggedOut: true });
   }),
 
   http.get(`${base}/me`, ({ request }) => {
@@ -480,17 +550,14 @@ export const platformHandlers = [
       });
     }
 
-    return ok(
-      {
-        accessToken: entryToken,
-        expiresIn: 1800,
-        sessionId,
-        mode: body.data.mode,
-        expiresAt,
-        maxExpiresAt,
-      },
-      201,
-    );
+    return ok({
+      accessToken: entryToken,
+      expiresIn: 7200,
+      sessionId,
+      mode: body.data.mode,
+      expiresAt,
+      maxExpiresAt,
+    });
   }),
 
   http.post(`${base}/organizations/:orgId/sessions/:sessionId/extend`, ({ request, params }) => {
@@ -529,6 +596,7 @@ export const platformHandlers = [
       startedAt: live.startedAt,
       expiresAt: live.expiresAt,
       maxExpiresAt: live.maxExpiresAt,
+      endedAt: null,
     });
   }),
 
@@ -714,8 +782,8 @@ export const platformHandlers = [
       rows = rows.filter(
         (r) =>
           r.name.toLowerCase().includes(needle) ||
-          r.ownerName.toLowerCase().includes(needle) ||
-          r.ownerEmail.toLowerCase().includes(needle) ||
+          (r.ownerName ?? '').toLowerCase().includes(needle) ||
+          (r.ownerEmail ?? '').toLowerCase().includes(needle) ||
           (r.region ?? '').toLowerCase().includes(needle),
       );
     }
@@ -765,17 +833,15 @@ export const platformHandlers = [
       const existing = platformDb.orgs.find((o) => o.id === existingId);
       if (existing) {
         return ok(
-          {
-            id: existing.id,
-            name: existing.name,
-            phone: existing.phone,
-            region: existing.region,
-            owner: existing.owner,
-            inviteLink: `https://app.shoomla.az/parol-teyin-et?token=mock-inv-${existing.id}`,
-          },
+          { organization: organizationAnswer(existing), owner: existing.owner, inviteLink: null },
           201,
         );
       }
+    }
+
+    const ownerMail = owner.email.trim().toLowerCase();
+    if (platformDb.orgs.some((o) => o.users.some((u) => u.email === ownerMail))) {
+      return fieldError('owner.email', 'The address is taken', 'platform-owner-email');
     }
 
     const id = `org-${crypto.randomUUID().slice(0, 8)}`;
@@ -792,7 +858,7 @@ export const platformHandlers = [
       statusReason: null,
       statusChangedAt: null,
       createdAt: nowIso,
-      owner: { id: ownerId, name: owner.name.trim(), email: owner.email.trim().toLowerCase() },
+      owner: { id: ownerId, name: owner.name.trim(), email: ownerMail },
       phone: trimmedPhone,
       region: trimmedRegion,
       payments: [],
@@ -806,7 +872,7 @@ export const platformHandlers = [
         {
           id: ownerId,
           name: owner.name.trim(),
-          email: owner.email.trim().toLowerCase(),
+          email: ownerMail,
           role: 'OWNER',
           active: true,
           invitePending: true,
@@ -835,12 +901,9 @@ export const platformHandlers = [
 
     return ok(
       {
-        id,
-        name: trimmedName,
-        phone: trimmedPhone,
-        region: trimmedRegion,
+        organization: organizationAnswer(newOrg),
         owner: newOrg.owner,
-        inviteLink: `https://app.shoomla.az/parol-teyin-et?token=mock-inv-${id}`,
+        inviteLink: inviteAnswer(ownerId),
       },
       201,
     );
@@ -874,7 +937,7 @@ export const platformHandlers = [
       if (rawQ) rows = rows.filter((r) => auditRowMatches(r, rawQ));
       rowCount = rows.length;
       // P:1118 order without «Rol» (Z-30.1 a); BR-165.
-      const lines = ['Tarix,Admin,Əməliyyat,Müştəri,Rejim,Detal,Səbəb'];
+      const lines = ['"Tarix";"Admin";"Əməliyyat";"Müştəri";"Rejim";"Detal";"Səbəb"'];
       for (const row of rows) {
         lines.push(
           [
@@ -884,10 +947,10 @@ export const platformHandlers = [
             row.orgName ?? '—',
             row.mode ?? '—',
             auditDetailText(row),
-            row.reason ?? '',
+            row.reason ?? '—',
           ]
             .map((cell) => `"${cell.replaceAll('"', '""')}"`)
-            .join(','),
+            .join(';'),
         );
       }
       csv = bom + lines.join('\r\n');
@@ -901,8 +964,8 @@ export const platformHandlers = [
         rows = rows.filter(
           (r) =>
             r.name.toLowerCase().includes(rawQ) ||
-            r.ownerName.toLowerCase().includes(rawQ) ||
-            r.ownerEmail.toLowerCase().includes(rawQ) ||
+            (r.ownerName ?? '').toLowerCase().includes(rawQ) ||
+            (r.ownerEmail ?? '').toLowerCase().includes(rawQ) ||
             (r.region ?? '').toLowerCase().includes(rawQ),
         );
       }
@@ -912,7 +975,7 @@ export const platformHandlers = [
       sortOrgRows(rows, params.get('sort') ?? 'area');
       rowCount = rows.length;
       const lines = [
-        'Ad,Status,Sahib,E-poçt,Rayon,Məhsullar,Sahə ha,Əkilmiş ha,Yığım t,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit,Son aktivlik',
+        '"Ad";"Status";"Sahib";"E-poçt";"Rayon";"Məhsullar";"Sahə ha";"Əkilmiş ha";"Yığım t";"Satış AZN";"Ödənilib (tarixə qədər)";"Bağ";"Limit";"Son aktivlik"',
       ];
       const figsById = new Map(platformDb.orgs.map((o) => [o.id, orgFigures(o)]));
       for (const r of rows) {
@@ -922,13 +985,13 @@ export const platformHandlers = [
           [
             r.name,
             CSV_STATUS[r.status],
-            r.ownerName,
-            r.ownerEmail,
+            r.ownerName ?? '—',
+            r.ownerEmail ?? '—',
             r.region ?? '—',
-            r.crops.map((c) => cropNames[c] ?? c).join(', '),
-            (r.areaM2 / 10_000).toFixed(1),
-            (figs.plantedM2 / 10_000).toFixed(1),
-            (figs.harvestGram / 1_000_000).toFixed(1),
+            r.crops.map((c) => cropNames[c] ?? 'Digər').join(', ') || '—',
+            (r.areaM2 / 10_000).toFixed(1).replace('.', ','),
+            (figs.plantedM2 / 10_000).toFixed(1).replace('.', ','),
+            (figs.harvestGram / 1_000_000).toFixed(1).replace('.', ','),
             Math.round(r.salesAmount / 100),
             // L-9: a TRIAL row writes the screen's value, the date `sort=paidUntil` orders it by.
             r.status === 'TRIAL' && r.trialUntil
@@ -941,7 +1004,7 @@ export const platformHandlers = [
             r.lastLoginAt ? bakuTime(r.lastLoginAt, false) : '—',
           ]
             .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
-            .join(','),
+            .join(';'),
         );
       }
       csv = bom + lines.join('\r\n');
@@ -952,7 +1015,7 @@ export const platformHandlers = [
         'VALIDATION',
         `The file would hold more than ${String(EXPORT_CAP)} rows`,
         {
-          rule: 'platform-export-cap',
+          rule: 'EX-cap',
           details: { cap: EXPORT_CAP },
         },
       );
@@ -973,13 +1036,7 @@ export const platformHandlers = [
       ],
     });
 
-    return new HttpResponse(csv, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${fileName}"`,
-      },
-    });
+    return ok({ fileName, content: csv, rowCount });
   }),
 
   http.get(`${base}/organizations/:orgId`, ({ request, params }) => {
@@ -1000,12 +1057,17 @@ export const platformHandlers = [
       trialUntil: org.trialUntil,
       activeFarmCount: orgActiveFarmCount(org),
       farmLimit: org.farmLimit,
-      userCount: org.users.length,
+      ...orgCounts(org),
       lastLoginAt: org.lastLoginAt,
+      health: orgHealth(computeOrgAlerts(org)),
       alerts: computeOrgAlerts(org),
       figures: orgFigures(org),
       byCrop: org.byCrop,
       farms: org.farms,
+      cropNames: cropNamesOf([
+        ...org.byCrop.map((c) => c.crop),
+        ...org.farms.flatMap((farm) => farm.crops),
+      ]),
     });
   }),
 
@@ -1254,6 +1316,7 @@ export const platformHandlers = [
       status: org.status,
       statusReason: org.statusReason,
       statusChangedAt: org.statusChangedAt,
+      trialUntil: org.trialUntil,
     });
   }),
 
@@ -1261,7 +1324,10 @@ export const platformHandlers = [
     if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const org = platformDb.orgs.find((o) => o.id === params.orgId);
     if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
-    return paged(org.users, request);
+    return paged(
+      org.users.map((user) => userAnswer(user, org)),
+      request,
+    );
   }),
 
   http.post(`${base}/organizations/:orgId/users/:userId/invite-link`, ({ request, params }) => {
@@ -1270,6 +1336,10 @@ export const platformHandlers = [
     if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
     const user = org.users.find((u) => u.id === params.userId);
     if (!user) return apiError(404, 'NOT_FOUND', 'User not found');
+    if (!user.active) return apiError(422, 'VALIDATION', 'Deactivated', { rule: '3.2.5-inactive' });
+    if (!user.invitePending) {
+      return apiError(422, 'VALIDATION', 'Already accepted', { rule: '3.2.4-9' });
+    }
     addPlatformAudit({
       action: 'invite',
       orgId: org.id,
@@ -1281,16 +1351,14 @@ export const platformHandlers = [
       reason: null,
       diff: [],
     });
-    return ok({
-      inviteLink: `https://app.shoomla.az/parol-teyin-et?token=mock-inv-${user.id}-${crypto.randomUUID().slice(0, 6)}`,
-    });
+    return ok(inviteAnswer(user.id));
   }),
 
   http.get(`${base}/organizations/:orgId/audit-entries`, ({ request, params }) => {
     if (!requirePlatformAdmin(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const org = platformDb.orgs.find((o) => o.id === params.orgId);
     if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
-    return paged(org.auditEntries, request);
+    return paged(org.auditEntries.map(orgAuditAnswer), request);
   }),
 
   http.get(`${base}/organizations/:orgId/notes`, ({ request, params }) => {
@@ -1307,8 +1375,8 @@ export const platformHandlers = [
     if (!org) return apiError(404, 'NOT_FOUND', 'Organisation not found');
     const body = (await request.json()) as { clientUuid: string; text: string };
     const text = body.text.trim();
-    if (text.length < 3) {
-      return apiError(422, 'VALIDATION', 'Note must be at least 3 characters', {
+    if (text.length < 3 || text.length > 2000) {
+      return apiError(422, 'VALIDATION', 'Note must be 3 to 2000 characters', {
         details: { field: 'text' },
       });
     }
@@ -1360,6 +1428,6 @@ export const platformHandlers = [
       const needle = rawQ.toLowerCase();
       rows = rows.filter((r) => auditRowMatches(r, needle));
     }
-    return paged(rows, request);
+    return paged(rows.map(auditAnswer), request);
   }),
 ];

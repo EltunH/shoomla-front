@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { changeLine, moduleLabel, operationBadge } from '@/features/audit';
 import { PRODUCT_KEYS, productName } from '@/features/registry';
-import { isApiError } from '@/shared/api';
+import { exportCapOf } from '@/shared/lib/exportCap';
 import { formatDate, formatMoney, formatNumber, formatUpTo } from '@/shared/lib/format';
 import type {
   OrgStatus,
@@ -22,10 +22,8 @@ export const SESSION_ACTIONS = 'imp_start,imp_extend,imp_end,imp_expire,imp_chan
 
 /** A refused export: over the backend's cap (BR-165 422 `details.cap`) the cap is named, else the general failure. */
 export function platformExportError(error: unknown, t: TFunction): string {
-  const details = isApiError(error) ? error.details : null;
-  const cap =
-    typeof details === 'object' && details !== null && 'cap' in details ? details.cap : null;
-  return typeof cap === 'number'
+  const cap = exportCapOf(error);
+  return cap !== null
     ? t('platform.common.exportCapped', { cap: formatNumber(cap) })
     : t('platform.customers.exportFailed');
 }
@@ -165,6 +163,12 @@ export function formatPlatformAuditDetail(row: PlatformAuditRow, t: TFunction): 
       return [
         row.sourceModule ? moduleLabel(row.sourceModule, t) : null,
         row.operation ? operationBadge(row.operation, t).label : null,
+        row.docNo,
+        // A refusal is journalled under the operation it refused; a `forbidden_*` one already says so.
+        row.errorCode !== null && !row.operation?.startsWith('forbidden_')
+          ? t('audit.operations.refused')
+          : null,
+        row.rule,
       ]
         .filter(Boolean)
         .join(' · ');
@@ -262,6 +266,14 @@ export function formatOrgAuditAction(row: PlatformOrgAuditEntry, t: TFunction): 
   return `${moduleLabel(row.sourceModule, t)} · ${action}`;
 }
 
+/** Who wrote a customer-journal row: the user, «Sistem», or the vendor with the administrator's name. */
+export function formatOrgAuditActor(row: PlatformOrgAuditEntry, t: TFunction): string {
+  if (row.actorKind === 'SYSTEM') return t('audit.actor.system');
+  if (row.actorKind === 'USER') return row.actorName ?? '—';
+  const vendor = t('audit.actor.platform');
+  return row.platformAdminName ? `${vendor} (${row.platformAdminName})` : vendor;
+}
+
 /** A customer-journal row's change (P:284 `e.diff`) as the tenant audit writes it, with the reason last. */
 export function formatOrgAuditChange(
   row: PlatformOrgAuditEntry,
@@ -271,8 +283,8 @@ export function formatOrgAuditChange(
   return changeLine(
     {
       id: row.id,
-      occurredAt: row.at,
-      actorKind: row.actorType,
+      occurredAt: row.occurredAt,
+      actorKind: row.actorKind,
       actorId: null,
       actorName: row.actorName,
       actorRole: null,

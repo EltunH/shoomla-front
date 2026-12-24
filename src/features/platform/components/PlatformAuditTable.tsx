@@ -32,7 +32,7 @@ export function PlatformAuditTable({ rows }: { rows: PlatformAuditRow[] }) {
         <tbody>
           {rows.map((row) => (
             <Tr key={row.id}>
-              <Td className="text-xs text-muted tnum">{formatDateTime(row.at)}</Td>
+              <Td className="text-xs text-muted tnum">{formatDateTime(row.occurredAt)}</Td>
               <Td className="font-medium text-ink">{row.platformAdminName}</Td>
               <Td>
                 <Badge tone={auditActionTone(row.action)}>

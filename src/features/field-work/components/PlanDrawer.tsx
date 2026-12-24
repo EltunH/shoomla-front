@@ -358,7 +358,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
     resolver: zodResolver(planFormSchema),
     defaultValues: planDefaults(
       farmId,
-      lookups.me.id,
+      lookups.defaultPersonId,
       lookups,
       { date: today, payMode: 'DAILY' },
       prefill,
@@ -370,7 +370,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
   const refill = useRef(prefill !== undefined && lookups.isPending);
   const resetToFarm = (next: string, loaded: FieldWorkLookups | null) => {
     const { date, payMode } = form.getValues();
-    form.reset(planDefaults(next, lookups.me.id, loaded, { date, payMode }, prefill));
+    form.reset(planDefaults(next, lookups.defaultPersonId, loaded, { date, payMode }, prefill));
   };
   const refillLoaded = useEffectEvent(() => resetToFarm(farmId, lookups));
   const isLoaded = !lookups.isPending;
@@ -892,6 +892,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
               {...form.register('responsibleId')}
               className="min-h-11 py-0 text-input"
             >
+              {lookups.defaultPersonId === '' && <option value="">—</option>}
               {lookups.people.map((person) => (
                 <option key={person.id} value={person.id}>
                   {person.isMe ? t('fieldWork.me', { name: person.name }) : person.name}

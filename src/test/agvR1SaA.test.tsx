@@ -112,7 +112,7 @@ describe('AGV R1 SA-A — searches, export cap, sizes (G-4: SI-9, SA-27, SI-2, S
     server.use(
       http.get(`${env.apiBaseUrl}/v1/platform/exports`, () =>
         apiError(422, 'VALIDATION', 'The file would hold more than 10000 rows', {
-          rule: 'platform-export-cap',
+          rule: 'EX-cap',
           details: { cap: 10_000 },
         }),
       ),

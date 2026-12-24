@@ -120,18 +120,9 @@ export function PlatformLicencesView() {
                     org.farmLimit > 0
                       ? Math.min(100, Math.round((org.activeFarmCount / org.farmLimit) * 100))
                       : 0;
-                  // B-14 / B-15: a trial's days come from its alert, never counted in the app (BR-172).
+                  // B-14 / B-15: the days are the backend's, never counted in the app (BR-172).
                   const trial = org.status === 'TRIAL';
-                  const trialAlert = org.alerts.find(
-                    (a) => a.kind === 'TRIAL_EXPIRED' || a.kind === 'TRIAL_EXPIRING',
-                  );
-                  const daysLeft = trial
-                    ? trialAlert?.days === undefined
-                      ? null
-                      : trialAlert.kind === 'TRIAL_EXPIRED'
-                        ? -trialAlert.days
-                        : trialAlert.days
-                    : org.licence.daysLeft;
+                  const daysLeft = trial ? org.trialDaysLeft : org.licence.daysLeft;
                   return (
                     <Tr key={org.id}>
                       <Td>

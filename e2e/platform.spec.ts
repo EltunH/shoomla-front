@@ -8,23 +8,27 @@ test('super admin manages customers and runs a support session into the customer
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
     const url = message.location().url;
-    const isSignedOutRefresh =
-      url.includes('/v1/auth/refresh') || url.includes('/v1/platform/auth/refresh');
+    const isSignedOutRefresh = url.includes('/v1/auth/refresh');
     if (message.type() === 'error' && !isSignedOutRefresh) consoleErrors.push(message.text());
   });
 
   await page.goto('/platform');
   await expect(page).toHaveURL(/\/platform\/login$/);
-  await page.getByLabel('E-poçt').fill('admin@shoomla.az');
-  await page.getByLabel('Şifrə').fill('demo1234');
-  await page.getByRole('button', { name: 'Daxil ol' }).click();
+  const signIn = async () => {
+    await page.getByLabel('E-poçt').fill('admin@shoomla.az');
+    await page.getByLabel('Şifrə').fill('demo1234');
+    await page.getByRole('button', { name: 'Daxil ol' }).click();
+  };
+  await signIn();
 
   await expect(page).toHaveURL(/\/platform$/);
   await expect(page.getByRole('heading', { name: 'İcmal' })).toBeVisible();
   await expect(page.getByText(/Diqqət tələb edir/i)).toBeVisible();
 
-  // Platform refresh cookie keeps admin signed in across a reload (BR-178).
+  // The platform token lives in memory only: a reload asks to sign in again (BR-178 is open).
   await page.reload();
+  await expect(page).toHaveURL(/\/platform\/login$/);
+  await signIn();
   await expect(page.getByRole('heading', { name: 'İcmal' })).toBeVisible();
 
   // Customers list + create modal with one-time invite link.

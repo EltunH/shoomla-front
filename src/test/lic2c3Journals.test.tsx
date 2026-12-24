@@ -22,7 +22,7 @@ function row(over: Partial<PlatformAuditRow>): PlatformAuditRow {
   seq += 1;
   return {
     id: `pa-lic2c3-${String(seq)}`,
-    at: '2026-12-10T10:00:00.000Z',
+    occurredAt: '2026-12-10T10:00:00.000Z',
     action: 'lic',
     orgId: 'org-1',
     orgName: 'Şəfa Bağları MMC',
@@ -33,6 +33,9 @@ function row(over: Partial<PlatformAuditRow>): PlatformAuditRow {
     operation: null,
     sourceEntityId: 'org-1',
     reason: null,
+    docNo: null,
+    errorCode: null,
+    rule: null,
     diff: [],
     ...over,
   };

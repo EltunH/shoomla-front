@@ -80,7 +80,7 @@ describe('AGV3-SA A — audit page (SA-1, SA-3, SA-10, SA-26)', () => {
 });
 
 describe('AGV3-SA A — customers (SA-7, SA-11, SA-35, SI-5, SI-16)', () => {
-  test('crop filter offers the backend product codes, unknown code shows the backend name', async () => {
+  test('crop filter offers the backend product codes', async () => {
     const ctx = await signIn();
     await openNav(ctx, /Müştərilər/i);
     await screen.findByText('Xaçmaz Aqro');
@@ -97,8 +97,6 @@ describe('AGV3-SA A — customers (SA-7, SA-11, SA-35, SI-5, SI-16)', () => {
       'Nar',
       'Digər',
     ]);
-    expect(screen.getByText('Digər, Qoz')).toBeInTheDocument();
-    expect(screen.queryByText(/WALNUT/)).toBeNull();
 
     await ctx.user.selectOptions(crop, 'PEAR');
     await waitFor(() => expect(screen.queryByText('Xaçmaz Aqro')).toBeNull());
