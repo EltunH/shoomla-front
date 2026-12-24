@@ -107,3 +107,23 @@ discriminator mapping.
 - C4: the backend imports employees and opening balances, the app has no button (owner question Q758, default: not added).
 - B3: F-4 / F-5 are money (a Manager without the money right picks «Verildi» and a debt is written): `worker-deep`, live check with
   the written payment read back. The mock is corrected before F-1, F-2 and F-13.
+- C4 (C3 for the lot rows): the mock answer of `POST /finance/events/{id}/cancel` differs from the contract in 30 places (C2);
+  the backend sends no `taraReceiptId` on it, the app opens the count dialog by `sourceModule: 'tara'`: drop the mock's key.
+- BS5 scenarios, not reachable live in the slices: failed preview of a planting, refusals of a tree move and a replanting, reopening a
+  season with sales (423), deleting a party with an open tara deposit or a fuel debt, R-52 texts with a real lock date, a network
+  error and 429 during refresh.
+- BS4 review, C2: another farm's place picked in a tara form takes the same-named type, else the first one (`TaraReceiptForm.tsx:130`,
+  `TaraCountForm.tsx:231`). Judge whether a silently picked other type can be saved by mistake; an empty choice is safer.
+- BS5, tara: closed period (423), archived farm, `HARD_CAP_RETRO`, `R-28`, credit purchase.
+
+## Orchestrator decisions for wave 4 (2026-12-24)
+
+- B4 starts on `bs/b` after the B3 commit. F-5 (lake rights): two conditions stand in the backend, `farm-cells.ts:231` (the lakes cell
+  must have UPDATE, from the registry level) and `farm-cells.spec.ts:150,333` (`VOID_LAKES` gives nothing while Irrigation is NONE):
+  follow both, one test per case.
+- B4: F-6b first; live check = edit a lake twice and compare the served kvartals before and after.
+- B4: «today» comes from the browser, in the backend from the farm's time zone; note it for BS5 (a run near midnight).
+- A4 starts on `bs/a` after A3. Fix 1 (search breaks on a salary row without `partyName`) first, live with the Manager and the Viewer.
+- C4 is cut in two on `bs/c`, after C3: C4a (rows 1-29: expense, capital, cash, lock), C4b (rows 30-53: debts, payments, wages,
+  salaries). Both `worker-deep`. C4a order: the fuel void, then answers that save but show an error (double entry risk), then the
+  rest. C4b order: `categoryId` of a split wage, the salary preview (a failed preview never sends the full amount), then the rest.

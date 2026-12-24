@@ -101,10 +101,11 @@ export function useCashPersonsQuery(farmId: string, direction: CashDirection) {
 
 /**
  * «Ödəyən» options of a form that pays out of the farm's box: its cash list (employees with the owner's grant, then the
- * system users not named alike; R-53, OQ2 §49 Y5, Q512 a), as the payment dialog builds it (J1-18).
+ * system users not named alike; R-53, OQ2 §49 Y5, Q512 a), as the payment dialog builds it (J1-18). `IN`: who may take
+ * money into it.
  */
-export function useCashPayerOptions(farmId: string) {
-  const people = useCashPersonsQuery(farmId, 'OUT').data;
+export function useCashPayerOptions(farmId: string, direction: CashDirection = 'OUT') {
+  const people = useCashPersonsQuery(farmId, direction).data;
   return useMemo(() => {
     const employees = people?.employees ?? [];
     return [

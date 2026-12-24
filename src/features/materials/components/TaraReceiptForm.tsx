@@ -3,15 +3,10 @@ import { AlertCircle, Receipt } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import { useAccess, useWriteErrorText } from '@/features/farm-scope';
-import {
-  isDecimal,
-  MILLI,
-  QEPIK_PER_MANAT,
-  toScaled,
-  useEmployeesQuery,
-} from '@/features/field-work';
-import { financePermissions, type TaraIncomeState } from '@/features/finance';
+import { isDecimal, MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { financePermissions, useCashPayerOptions, type TaraIncomeState } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -33,12 +28,11 @@ import {
   toast,
 } from '@/shared/ui';
 import {
-  isMissingRoute,
   leftBody,
   TARA_MOVE_KINDS,
   useCreateTaraMove,
-  useTaraMoveFallback,
   useTaraMovePreviewQuery,
+  useTaraTypesQuery,
   type CreateTaraMoveRequest,
   type TaraMoveDraft,
   type TaraMoveKind,
@@ -46,6 +40,7 @@ import {
   type TaraReturnLink,
 } from '../api/taraApi';
 import { taraQty, taraRaw } from '../format';
+import { materialPermissions } from '../permissions';
 import { AlisMoneyBlock, MoneyToggleRow, type TaraMoneyState } from './TaraMoneyBlock';
 
 /** What an opener fills in (P:11613 «Yeni tara qəbzi», P:11561 the location detail «Qaytar»). */
@@ -91,6 +86,11 @@ const isDepositTaken = (kind: TaraMoveKind) => kind === 'gonder' || kind === 'sa
 /** The kassa a deposit moves (BR-50): the receipt's farm side, else the active farm (qaldı). */
 const kassaFarmOf = (from: string, to: string, homeLoc: string) =>
   ([from, to].find((loc) => loc.startsWith('f:')) ?? homeLoc).slice(2);
+/** The farm whose types the backend takes (`receiptFields`): a side's farm, else the active one; qayıt the active one. */
+const typeFarmOf = (
+  { kind, from, to }: Pick<FormState, 'kind' | 'from' | 'to'>,
+  homeLoc: string,
+) => (kind === 'qayit' ? homeLoc.slice(2) : kassaFarmOf(from, to, homeLoc));
 
 type Props = {
   /** The active farm (a receipt is written in one farm only, owner OQ-2 c). */
@@ -125,30 +125,45 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     assignedById: '',
     paidById: '',
   }));
-  const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
+  // A type belongs to one farm and the backend refuses another's: a place in another farm drops it (and the «Qaytar» link),
+  // then the answer names the new farm's same-name type (owner Q89 a). So does a party of another «Haradan» farm.
+  const set = (patch: Partial<FormState>) =>
+    setForm((current) => {
+      const next = { ...current, ...patch };
+      // The tara goes to another farm: the backend refuses the same one, so its answer would name no types.
+      if (next.kind === 'kocur' && next.from !== '' && next.to === next.from) next.to = '';
+      if (typeFarmOf(next, homeLoc) === typeFarmOf(current, homeLoc)) return next;
+      return {
+        ...next,
+        typeId: '',
+        link: null,
+        ...(patch.to === undefined && next.to.startsWith('p:') ? { to: '' } : {}),
+      };
+    });
   // The opener's prefill and today are start values (owner Q717 a, Q722 a); text as the save trims it.
   const dirty = useChanged(
     ...Object.values(form).map((value) => (typeof value === 'string' ? value.trim() : value)),
   );
   const qtyMilli = positive(form.qty, MILLI);
   const [lastAnswer, setLastAnswer] = useState<TaraMovePreview | undefined>();
-  // The money toggles and the kassa deposit write finance records: a role without finance write gets the receipt alone
-  // (gate G-4, owner Q467 b; owner Q3: write rules follow the backend RBAC, finance writes are Sahib and Mühasib, AC-7).
+  // The money toggles write finance records: a role without finance write gets the receipt alone (gate G-4; owner Q3:
+  // write rules follow the backend RBAC, finance writes are Sahib and Mühasib, AC-7).
   const canMoney = financePermissions(useAccess()).canWrite;
-  // A hidden deposit counts as empty (owner Q90 a, gate B11d1 G-7): only a shown field sends or checks it.
-  const depositSent = depositShownFor(form.kind, lastAnswer, canMoney)
-    ? positive(form.deposit, QEPIK_PER_MANAT) || null
-    : null;
-  // A text field taking «,» and «.» (owner Q612 b): typed text that is no number is the field's error, nothing is sent.
-  const isDepositInvalid =
-    depositShownFor(form.kind, lastAnswer, canMoney) &&
-    form.deposit.trim() !== '' &&
-    !isDecimal(form.deposit);
   const depositFarm = kassaFarmOf(form.from, form.to, homeLoc);
+  // The deposit follows the rights on its kassa's farm; the Menecer writes it too (owner Q757 a).
+  const kassaAccess = accessOf(useCurrentUser(), depositFarm);
+  const isDepositShown = depositShownFor(form.kind, lastAnswer, {
+    canDeposit: financePermissions(kassaAccess).canWriteTaraDeposits,
+    seesMoney: materialPermissions(kassaAccess).seesMoney,
+  });
+  // A hidden deposit counts as empty (owner Q90 a, gate B11d1 G-7): only a shown field sends or checks it.
+  const depositSent = isDepositShown ? positive(form.deposit, QEPIK_PER_MANAT) || null : null;
+  // A text field taking «,» and «.» (owner Q612 b): typed text that is no number is the field's error, nothing is sent.
+  const isDepositInvalid = isDepositShown && form.deposit.trim() !== '' && !isDecimal(form.deposit);
   // The backend's refusal of a deposit (BR-50: over the open deposit, or R-01 the kassa cannot pay it back, owner Q467 c)
   // stays under the field for that figure and kassa (gate BG5 G-27).
   const [depositRefused, setDepositRefused] = useState<{ key: string; text: string } | null>(null);
-  const shortKey = `${String(depositSent)}|${depositFarm}|${form.kind}`;
+  const shortKey = `${String(depositSent)}|${depositFarm}|${form.kind}|${form.date}`;
   const depositRefusedText = depositRefused?.key === shortKey ? depositRefused.text : null;
   /** A place pick; a new kassa farm offers other persons, so the picked one goes. */
   const setPlace = (patch: { from?: string; to?: string }, extra: Partial<FormState> = {}) =>
@@ -161,29 +176,46 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     });
   // Only the typed figures wait for the typing to stop; a kind, type or place change asks at once.
   const typed = useDebouncedBody({ qtyMilli, depositQepik: depositSent });
+  // The backend's preview refuses the inter-farm «Qaytar» of a switched-off type that its save takes (BR-84, owner Q97 a):
+  // the places are then asked without the type; its name and price come from the types, its balance is the save's check.
+  const [isOffReturn, setIsOffReturn] = useState(false);
+  const isLinkedMove = !!form.link && form.kind === 'kocur';
+  const asksNoType = isOffReturn && isLinkedMove;
+  const offType = useTaraTypesQuery(farmId, isOffReturn).data?.find(
+    (type) => type.id === form.typeId,
+  );
   const draft: TaraMoveDraft = {
     farmId,
     kind: form.kind,
-    typeId: form.typeId,
+    typeId: asksNoType ? '' : form.typeId,
     from: form.from || null,
     to: form.to || null,
-    ...typed.debounced,
+    qtyMilli: typed.debounced.qtyMilli,
+    // A kind without a deposit is refused with one: a field just hidden never waits for the typing.
+    depositQepik: depositSent === null ? null : typed.debounced.depositQepik,
   };
   // One retry key per open form (openapi: the same `clientUuid` returns the move it wrote).
   const [clientUuid] = useState(() => crypto.randomUUID());
-  // A preview the backend does not serve (404, BR-08) is not asked again: the form reads the backend lists instead and
-  // leaves the figures to the save (owner Q545 a).
-  const [noPreview, setNoPreview] = useState(false);
-  const preview = useTaraMovePreviewQuery(draft, !noPreview);
-  if (!noPreview && preview.isError && isMissingRoute(preview.error)) setNoPreview(true);
-  const fallback = useTaraMoveFallback(draft, noPreview);
-  const data = noPreview ? fallback : preview.data;
-  const isFresh = noPreview ? !!fallback : isFreshAnswer(preview, typed.isCurrent);
-  const isOwnAnswer = noPreview ? !!fallback : !!data && !preview.isPlaceholderData;
-  // «Haradan» lists depend on the kind and the type only, «Hara» lists on the kind (P:11622-11629): each answer is kept
-  // by that key, so a typed figure or a place pick keeps the list, and a new kind or type never offers the previous one's
-  // (gate B11d1 G-2, G-18).
-  const fromKey = `${form.kind}|${form.typeId}`;
+  const preview = useTaraMovePreviewQuery(draft);
+  // A draft the backend refuses (422) keeps the form with its last answer and says why; any other failure is an error.
+  const refusal =
+    isApiError(preview.error) && preview.error.status === 422 && preview.isError
+      ? preview.error
+      : null;
+  if (refusal?.rule === '3.7.5-tara-inactive' && isLinkedMove && !isOffReturn) setIsOffReturn(true);
+  const shown = preview.data ?? (refusal ? lastAnswer : undefined);
+  const data =
+    shown && offType && (asksNoType || refusal)
+      ? { ...shown, type: { ...offType, price: offType.price ?? null } }
+      : shown;
+  const isFresh = isFreshAnswer(preview, typed.isCurrent) && !preview.isError;
+  const isOwnAnswer = !!preview.data && !preview.isPlaceholderData;
+  // The last type's name: a cleared type comes back as the new farm's same-name one (owner Q89 a).
+  const [typeName, setTypeName] = useState('');
+  // «Haradan» lists depend on the kind (the holders on the type too), «Hara» lists on the kind (P:11622-11629): each
+  // answer is kept by that key, so a typed figure or a place pick keeps the list, and a new kind or type never offers the
+  // previous one's (gate B11d1 G-2, G-18).
+  const fromKey = HOLDER_KINDS.includes(form.kind) ? `${form.kind}|${form.typeId}` : form.kind;
   const [fromFor, setFromFor] = useState<Record<string, TaraMovePreview['fromOptions']>>({});
   const [toFor, setToFor] = useState<Record<string, TaraMovePreview['toOptions']>>({});
   // Derived while rendering (React «adjusting state on a prop change»): each own answer is kept for the deposit rule and
@@ -194,9 +226,10 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     !!form.link &&
     // A kind change that empties «Haradan» picks no other farm (P:11620, gate G-9).
     (form.from === prefill.from || form.from === '') &&
-    data?.type?.id === form.typeId;
-  if (isOwnAnswer && data && lastAnswer !== data) {
-    setLastAnswer(data);
+    (asksNoType || data?.type?.id === form.typeId);
+  if (isOwnAnswer && data && lastAnswer !== preview.data) {
+    setLastAnswer(preview.data);
+    if (data.type) setTypeName(data.type.name);
     setFromFor({ ...fromFor, [fromKey]: data.fromOptions });
     setToFor({ ...toFor, [form.kind]: data.toOptions });
     if (
@@ -204,7 +237,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
       !keepsLinkedType &&
       !data.types.some((type) => type.id === form.typeId)
     ) {
-      const name = data.type?.name.trim().toLocaleLowerCase('az');
+      const name = (data.type?.name ?? typeName).trim().toLocaleLowerCase('az');
       const next =
         data.types.find((type) => type.name.trim().toLocaleLowerCase('az') === name) ??
         data.types[0];
@@ -222,20 +255,19 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const save = useCreateTaraMove();
   const inFlight = useInFlight();
   const navigate = useNavigate();
-  // The alış money record (P:11632-11634): the typed amount, else the receipt value; 0 writes none. Without a preview
-  // the value is the backend's: the record goes with the type's price (owner Q545 a).
+  // The alış money record (P:11632-11634): the typed amount, else the receipt value; 0 writes none.
   const isTyped = !!form.amount.trim();
   const moneyQepik =
     canMoney && form.kind === 'alis' && form.finOn
       ? isTyped
         ? positive(form.amount, QEPIK_PER_MANAT)
-        : (data?.value ?? (noPreview ? (data?.type?.price ?? 0) : 0))
+        : (data?.value ?? 0)
       : 0;
   // qaldı with a value and the toggle on opens the Gəlir drawer (P:11663).
   const link =
     canMoney && form.kind === 'qaldi' && form.maya && data?.value ? data.moneyLink : null;
-  // The backend's refusal of a field (409 STOCK_INSUFFICIENT, 422 3.7.5-tara-backdate / -inactive) stays under that
-  // field until the draft changes.
+  // The backend's refusal of a field (409 STOCK_INSUFFICIENT, 422 3.7.5-tara-backdate / -inactive, 3.0.9-3) stays under
+  // that field until the draft changes.
   const serverKey = JSON.stringify([
     form.kind,
     form.typeId,
@@ -244,18 +276,28 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     form.from,
     form.to,
   ]);
-  const [refused, setRefused] = useState<{
-    key: string;
-    field: 'qty' | 'date' | 'type';
-    text: string;
-  } | null>(null);
-  const refusedOn = (field: 'qty' | 'date' | 'type') =>
-    refused?.key === serverKey && refused.field === field ? refused.text : undefined;
+  const [refused, setRefused] = useState<(FieldRefusal & { key: string }) | null>(null);
+  const place = data?.balance && data.balance.mode !== 'NO_FROM' ? data.balance.label : '';
+  const draftRefused = refusal && fieldRefusal(refusal, place, t);
+  const refusedOn = (field: FieldRefusal['field']) =>
+    refused?.key === serverKey && refused.field === field
+      ? refused.text
+      : draftRefused?.field === field
+        ? draftRefused.text
+        : undefined;
+  // A farm without an active type has nothing to pick.
+  const hasNoType = isOwnAnswer && !asksNoType && data?.types.length === 0;
 
   const failed = data
-    ? firstError(form, qtyMilli, moneyQepik, depositSent, canMoney, data, fromList, toList)
+    ? firstError(form, qtyMilli, moneyQepik, depositSent, isDepositShown, data, fromList, toList)
     : null;
-  const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
+  const error = failed
+    ? t(`materials.tara.move.errors.${failed.key}`, failed.values)
+    : refusal && !draftRefused
+      ? refusal.field === 'partyId'
+        ? t(`materials.tara.move.errors.${isDepositTaken(form.kind) ? 'to' : 'from'}`)
+        : writeErrorText(refusal)
+      : null;
   const canSave =
     !!data &&
     isFresh &&
@@ -338,23 +380,9 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
           onClose();
         },
         (failure: unknown) => {
-          // A pending key the backend does not take yet (BR-50, BR-77, BR-83) is refused by name: say which.
-          const pending = pendingKeyRefused(failure);
-          if (pending) {
-            toast.error(t(`materials.tara.move.refused.${pending}`));
-            return;
-          }
-          const field = refusedField(failure);
+          const field = fieldRefusal(failure, place, t);
           if (field) {
-            const place = data.balance && data.balance.mode !== 'NO_FROM' ? data.balance.label : '';
-            setRefused({
-              key: serverKey,
-              field,
-              text:
-                field === 'qty'
-                  ? t('materials.tara.move.errors.overServer', { place })
-                  : t(`materials.tara.move.errors.${field === 'date' ? 'backdate' : 'inactive'}`),
-            });
+            setRefused({ key: serverKey, ...field });
             return;
           }
           const deposit = depositSent === null ? null : depositRefusal(failure, t);
@@ -362,7 +390,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             setDepositRefused({ key: shortKey, text: deposit });
             return;
           }
-          toast.error(writeErrorText(failure));
+          toast.error((body.money && purchaseRefusal(failure, t)) || writeErrorText(failure));
         },
       ),
     );
@@ -399,7 +427,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
       }
     >
       {/* A failed read keeps what was typed: the form comes back with it after the retry. */}
-      {!noPreview && preview.isError ? (
+      {preview.isError && !data ? (
         <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
       ) : !data ? (
         <ListSkeleton rows={5} />
@@ -440,7 +468,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               label={t('materials.tara.move.type')}
               required
               size="compact"
-              error={refusedOn('type')}
+              error={refusedOn('type') ?? (hasNoType ? t('materials.tara.move.noType') : undefined)}
             >
               {(control) => (
                 <Select
@@ -569,7 +597,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               )}
             </div>
           )}
-          {depositShownFor(form.kind, data, canMoney) && (
+          {isDepositShown && (
             <DepositField
               form={form}
               data={data}
@@ -629,7 +657,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             )}
           </Field>
           {/* Shown only with a type (P:6284). */}
-          {error && data.type && (
+          {error && (data.type || refusal) && (
             <div
               role="alert"
               className="mt-3 flex items-center gap-[7px] rounded-control border border-danger-border bg-danger-tint px-3 py-[9px]"
@@ -736,8 +764,8 @@ function DepositField({
 }
 
 /**
- * «Qəbul edən» / «Ödəyən» of a typed deposit (owner Q467 a): the active persons of that kassa who may take money in /
- * pay out (R-53, AN-91, AN-116).
+ * «Qəbul edən» / «Ödəyən» of a typed deposit (owner Q467 a): the kassa's cash list, who may take money in / pay out
+ * (R-53): employees with the grant and system users.
  */
 function DepositPersonField({
   farmId,
@@ -751,10 +779,7 @@ function DepositPersonField({
   onChange: (personId: string) => void;
 }) {
   const { t } = useTranslation();
-  const employees = useEmployeesQuery(farmId);
-  const options = (employees.data ?? [])
-    .filter((person) => person.active && (isTaken ? person.canReceive : person.canPayOut))
-    .map((person) => ({ value: person.id, label: person.name }));
+  const options = useCashPayerOptions(farmId, isTaken ? 'IN' : 'OUT');
   return (
     <div className="mb-3">
       <Field
@@ -782,34 +807,46 @@ function DepositPersonField({
 }
 
 /**
- * Sent with gonder / satış; with qayıt / qaldı only when the «Haradan» party has an open deposit (P:11777-11779); only
- * for a role that writes finance, the deposit being kassa money (owner Q467 b).
+ * Sent with gonder / satış; with qayıt / qaldı only when the «Haradan» party has an open deposit (P:11777-11779). A
+ * payback also needs the money seen on the kassa's farm (the backend refuses it blind, 403).
  */
-function depositShownFor(kind: TaraMoveKind, data: TaraMovePreview | undefined, canMoney: boolean) {
-  if (!canMoney) return false;
+function depositShownFor(
+  kind: TaraMoveKind,
+  data: TaraMovePreview | undefined,
+  { canDeposit, seesMoney }: { canDeposit: boolean; seesMoney: boolean },
+) {
+  if (!canDeposit) return false;
   if (isDepositTaken(kind)) return true;
-  return (kind === 'qayit' || kind === 'qaldi') && (data?.openDeposit ?? 0) > 0;
+  return seesMoney && (kind === 'qayit' || kind === 'qaldi') && (data?.openDeposit ?? 0) > 0;
 }
 
-/** The pending body keys (whitelist refusal by name, no rule) and the text that says which feature waits. */
-const PENDING_KEYS: Record<string, 'deposit' | 'toFarm' | 'purchase'> = {
-  depositQepik: 'deposit',
-  depositPersonId: 'deposit',
-  toFarmId: 'toFarm',
-  totalQepik: 'purchase',
-  noMoneyRecord: 'purchase',
-};
-function pendingKeyRefused(failure: unknown) {
-  if (!isApiError(failure) || failure.code !== 'VALIDATION' || failure.rule) return null;
-  return PENDING_KEYS[failure.field ?? ''] ?? null;
-}
-/** The form field of a backend refusal (openapi `POST /v1/tara-moves/*`): over the place, too early, an off type. */
-function refusedField(failure: unknown): 'qty' | 'date' | 'type' | null {
+/** The form field and text of a backend refusal (openapi `POST /v1/tara-moves/*` and the preview). */
+type FieldRefusal = { field: 'qty' | 'date' | 'type'; text: string };
+function fieldRefusal(failure: unknown, place: string, t: TFunction): FieldRefusal | null {
   if (!isApiError(failure)) return null;
-  if (failure.code === 'STOCK_INSUFFICIENT') return 'qty';
-  if (failure.rule === '3.7.5-tara-backdate') return 'date';
-  if (failure.rule === '3.7.5-tara-inactive') return 'type';
-  return null;
+  if (failure.code === 'STOCK_INSUFFICIENT')
+    return { field: 'qty', text: t('materials.tara.move.errors.overServer', { place }) };
+  // The purchase's date rule names no field, so the rule does.
+  if (failure.rule === '3.0.9-3')
+    return { field: 'date', text: t('materials.tara.move.errors.futureDate') };
+  if (failure.rule === '3.7.5-tara-backdate')
+    return { field: 'date', text: t('materials.tara.move.errors.backdate') };
+  if (failure.rule === '3.7.5-tara-inactive')
+    return { field: 'type', text: t('materials.tara.move.errors.inactive') };
+  // A transfer into a farm whose type of this name counts in another unit.
+  if (failure.field === 'toTypeId')
+    return { field: 'type', text: t('materials.tara.move.errors.otherUnit') };
+  return failure.field === 'typeId'
+    ? { field: 'type', text: t('materials.tara.move.errors.type') }
+    : null;
+}
+
+/** The text of a refused alış payment (the purchase drawer's own for the kassa and the due date). */
+function purchaseRefusal(failure: unknown, t: TFunction): string | null {
+  if (!isApiError(failure)) return null;
+  if (failure.code === 'OVERDRAFT') return t('materials.purchaseForm.errors.overdraft');
+  if (failure.code === 'HARD_CAP_RETRO') return t('materials.tara.move.errors.pastDay');
+  return failure.rule === 'R-28' ? t('materials.purchaseForm.errors.duePast') : null;
 }
 
 /**
@@ -831,6 +868,7 @@ function depositRefusal(failure: unknown, t: TFunction): string | null {
       ? t('materials.tara.move.errors.depositOver', { amount: formatMoney(open) })
       : t('materials.tara.move.errors.depositNone');
   }
+  if (failure.code === 'HARD_CAP_RETRO') return t('materials.tara.move.errors.pastDay');
   if (failure.code === 'OVERDRAFT' || failure.rule === 'R-01') {
     const balance = figure('balance');
     return balance === null
@@ -864,7 +902,7 @@ function firstError(
   moneyQepik: number,
   /** The deposit sent (null = none): it needs its kassa person (owner Q467 a). */
   depositQepik: number | null,
-  canMoney: boolean,
+  isDepositShown: boolean,
   data: TaraMovePreview,
   /** undefined while the kind / type is first asked. */
   fromList: TaraMovePreview['fromOptions'] | undefined,
@@ -888,7 +926,7 @@ function firstError(
       qty: taraQty(data.balance.haveMilli, data.type.unit),
     });
   // Only a shown deposit is checked (owner Q90 a, gate B11d1 G-17).
-  if (data.depositOver && depositShownFor(form.kind, data, canMoney))
+  if (data.depositOver && isDepositShown)
     return data.openDeposit
       ? key('depositOver', { amount: formatMoney(data.openDeposit) })
       : key('depositNone');

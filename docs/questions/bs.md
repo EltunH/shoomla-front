@@ -119,3 +119,7 @@ Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçü
 - 2026-12-24, göl arxivi (A1): «Sil / Arxiv» və «Geri qaytar» Menecer və Operatorda da görünür. Prototipdə yalnız Sahibdədir.
   Səbəb: backend `VOID_LAKES` açarını bu iki rola standart olaraq açıq verir (`farm-permission.defaults.ts`). Geri qaytarmaq:
   Sahib rol redaktorunda açarı söndürür, kod dəyişmir.
+
+- 2026-12-24, paket həddi: app 845 -> 865 KB, ən böyük hissə (finance) 245 -> 253 KB. Səbəb: B3-də app tam 845 KB oldu, qalan modullar
+  isə hələ yeni rədd mətnləri və yoxlamalar əlavə edir; istifadəsiz tərcümə açarları cəmi 30-dur, silinməsi bir KB-a qədər qazandırır. Bu,
+  müvəqqəti ehtiyatdır: BS7-də hədd ölçülən rəqəm + 0.1 KB-a endirilir. Geri qaytarmaq: `bundle-budget.json`.

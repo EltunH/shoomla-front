@@ -2150,7 +2150,7 @@ function expenseViolation(request: Request, data: ExpenseData & { amount: number
  * a system user of its cash list (`cashUsersOf`) or, except a transfer's sender, its active employee with the owner's
  * grant; without the grant 403 R-53, nobody known 422 R-26.
  */
-function cashPersonRefusal(
+export function cashPersonRefusal(
   request: Request,
   field: string,
   id: string,
@@ -2242,6 +2242,12 @@ function cashOpViolation(request: Request, data: CashOpData) {
 
 // ---- Məsrəf (FINANCE_SPEC 2.2; AN-93, AN-94). ----
 
+/** The live tara receipt a record's note names, «(TA-NNN)» (P:16312-16315). */
+const taraReceiptOf = (event: FinanceEvent) => {
+  const id = /\((TA-\d+)\)/.exec(event.note ?? '')?.[1];
+  return id && db.taraMoves.some((move) => move.id === id) ? id : null;
+};
+
 type ExpenseState = 'PAID' | 'OWED' | 'PARTIAL' | 'SETTLED' | 'RETRO' | 'VOID';
 type ExpenseMockRow = {
   id: string;
@@ -2252,6 +2258,7 @@ type ExpenseMockRow = {
   source: 'MANUAL' | 'PURCHASE' | 'FIELD_WORK' | 'SALARY' | 'SALE';
   /** The purchase or work entry behind an auto row. */
   sourceId: string | null;
+  sourceModule?: 'tara';
   businessDate: string;
   categoryId: string;
   categoryName: string;
@@ -2422,14 +2429,24 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
       const machine = MACHINES.find((entry) => entry.id === item.machineId)?.name;
       const { kind } = item;
       const party = partyName(item.partyId);
+      // The capital spend of a tara purchase names its receipt.
+      const taraId = kind === 'CAPEX' ? taraReceiptOf(item) : null;
       return {
         id: item.id,
         kind,
         farmId: item.farmId,
         farmName: farmName(item.farmId),
         docNo: item.docNo,
-        source: kind === 'INCOME' ? 'SALE' : item.docNo.startsWith('MW-') ? 'SALARY' : 'MANUAL',
-        sourceId: null,
+        source:
+          kind === 'INCOME'
+            ? 'SALE'
+            : item.docNo.startsWith('MW-')
+              ? 'SALARY'
+              : taraId
+                ? 'PURCHASE'
+                : 'MANUAL',
+        sourceId: taraId,
+        ...(taraId ? { sourceModule: 'tara' as const } : {}),
         businessDate: item.businessDate,
         categoryId: item.categoryId,
         categoryName: categoryName(item.categoryId),
@@ -2828,7 +2845,8 @@ function eventDto(row: ExpenseMockRow) {
     amount: row.amount,
     payment,
     sourceModule:
-      row.source === 'PURCHASE' ? 'materials' : row.source === 'FIELD_WORK' ? 'field-work' : null,
+      row.sourceModule ??
+      (row.source === 'PURCHASE' ? 'materials' : row.source === 'FIELD_WORK' ? 'field-work' : null),
     sourceId: row.sourceId,
     assignedById: event?.assignedById ?? purchase?.assignedById ?? entry?.assignedById ?? null,
     paidById:
@@ -6240,11 +6258,10 @@ export const financeHandlers = [
         : item,
     );
     // A record tied to a tara receipt (its note names «(TA-NNN)», P:16312-16315): the count balance did not move.
-    const taraId = /\((TA-\d+)\)/.exec(event.note ?? '')?.[1];
     const voided = db.financeEvents.find((item) => item.id === event.id) ?? event;
     return ok({
       ...recordDto(voided),
-      taraReceiptId: taraId && db.taraMoves.some((move) => move.id === taraId) ? taraId : null,
+      taraReceiptId: taraReceiptOf(voided),
     });
   }),
   // MS §4.1 `POST /v1/purchases/{id}/void` (PMt:41), offered from the Məsrəf rows (Q45 a); mocked here for its

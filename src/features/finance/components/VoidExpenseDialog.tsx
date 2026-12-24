@@ -38,9 +38,9 @@ function blockOf(error: unknown): Block | null {
 
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a Məsrəf row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16060-16110): a typed-in or
- * salary event (`/finance/events/{id}/cancel`) or a purchase (`/purchases/{id}/void`, Q45 a). A debt that payments
- * already closed in part is blocked before the save, from the row's state (P:16077); the backend's 423 says the same
- * and a touched batch (R-13).
+ * salary event or a tara purchase's money (`/finance/events/{id}/cancel`) or a purchase (`/purchases/{id}/void`,
+ * Q45 a). A debt that payments already closed in part is blocked before the save, from the row's state (P:16077); the
+ * backend's 423 says the same and a touched batch (R-13).
  */
 export function VoidExpenseDialog({
   row,
@@ -88,7 +88,9 @@ export function VoidExpenseDialog({
     return cancel.mutateAsync({ row, reason: trimmed }).then(
       (record) => {
         toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
-        if (record.taraReceiptId) setStaleOf(record.taraReceiptId);
+        // The backend names a tara purchase by its module; its number is the receipt's.
+        const receiptId = record.taraReceiptId ?? (row.sourceModule === 'tara' && row.docNo);
+        if (receiptId) setStaleOf(receiptId);
         else onClose();
       },
       (error: unknown) => {

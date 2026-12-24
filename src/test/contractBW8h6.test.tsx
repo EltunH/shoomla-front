@@ -77,29 +77,6 @@ const refusal = (status: number, code: string, rule: string | null, field: strin
     },
     { status },
   );
-/** The whitelist refusal of an undeclared body key (the real backend; the mock guard answers the same). */
-const unknownKey = (key: string) =>
-  HttpResponse.json(
-    {
-      error: {
-        code: 'VALIDATION',
-        message: 'Validation failed',
-        requestId: 'r',
-        details: [{ field: key, constraints: [`property ${key} should not exist`] }],
-      },
-    },
-    { status: 422 },
-  );
-const notFound = (path: string) =>
-  server.use(
-    http.post(`${v1}${path}`, () =>
-      HttpResponse.json(
-        { error: { code: 'NOT_FOUND', message: 'Cannot POST', requestId: 'r' } },
-        { status: 404 },
-      ),
-    ),
-  );
-
 async function openTara(email = 'sahib@shoomla.az') {
   signInAs(email);
   const view = renderApp(MODULE_PATHS.materials);
@@ -405,7 +382,8 @@ describe('H6-7 .. H6-9: «Alış» (owner Q544 b) and «Onlarda qaldı»', () =>
     const amount = form.getByRole('spinbutton', { name: 'Cəm məbləğ (₼)' });
     await user.clear(amount);
     await user.type(amount, '4');
-    await pick(user, form, /^Təchizatçı/, BAKI);
+    const supplier = db.parties.find((item) => item.farmId === 'f1' && item.type === 'SUPPLIER')!;
+    await pick(user, form, /^Təchizatçı/, supplier.name);
     await user.click(form.getByRole('button', { name: 'Nisyə (veriləcək)' }));
     await user.type(form.getByLabelText(/^Gözlənilən ödəniş tarixi/), '2026-12-20');
     await pick(user, form, /^Tapşırıq verən/, 'Elşən Quliyev');
@@ -429,7 +407,7 @@ describe('H6-7 .. H6-9: «Alış» (owner Q544 b) and «Onlarda qaldı»', () =>
     ]);
     expect(body).toMatchObject({
       payMethod: 'CREDIT',
-      partyId: 'pty-c-01',
+      partyId: supplier.id,
       dueDate: '2026-12-20',
       totalQepik: 400,
     });
@@ -526,18 +504,6 @@ describe('H6-10 .. H6-13: deposit, another farm, refusals', () => {
     expect(body).toMatchObject({ depositQepik: 1000, depositPersonId: ELSEN });
   });
 
-  test('H6-10: a backend that refuses the deposit keys says «depozitsiz yazın»; the form stays', async () => {
-    server.use(http.post(`${v1}/tara-moves/ships`, () => unknownKey('depositQepik')));
-    const { user } = await openTara();
-    const form = await openForm(user);
-    await ship(user, form, '1');
-    await user.type(form.getByRole('textbox', { name: /^Depozit/ }), '20');
-    await pick(user, form, /^Qəbul edən/, 'Elşən Quliyev');
-    await write(user, form);
-    expect(await screen.findByText(t('materials.tara.move.refused.deposit'))).toBeVisible();
-    expect(screen.getByRole('dialog', { name: 'Tara qəbzi' })).toBeVisible();
-  });
-
   test('H6-11 (owner Q549 a): a party return into Şamaxı sends toFarmId; the mock lands it on the same-name type', async () => {
     const returns = bodiesOf('POST', /\/v1\/tara-moves\/returns$/);
     const before = store('f:f2', 'tt-f2-box');
@@ -555,18 +521,6 @@ describe('H6-10 .. H6-13: deposit, another farm, refusals', () => {
       to: 'f:f2',
     });
     expect(store('f:f2', 'tt-f2-box')).toBe(before + 2000);
-  });
-
-  test('H6-11: a backend that refuses toFarmId says so; the form stays', async () => {
-    server.use(http.post(`${v1}/tara-moves/returns`, () => unknownKey('toFarmId')));
-    const { user } = await openTara();
-    const form = await openForm(user, 'qayit');
-    await pick(user, form, /^Haradan/, BAKI);
-    await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
-    await user.type(qtyBox(form), '2');
-    await write(user, form);
-    expect(await screen.findByText(t('materials.tara.move.refused.toFarm'))).toBeVisible();
-    expect(screen.getByRole('dialog', { name: 'Tara qəbzi' })).toBeVisible();
   });
 
   test('H6-12: 409 STOCK_INSUFFICIENT shows the over-balance error under «Say» without a number', async () => {
@@ -665,53 +619,6 @@ describe('H6-10 .. H6-13: deposit, another farm, refusals', () => {
     });
     expect(off.status).toBe(422);
     expect(off.error).toMatchObject({ rule: '3.7.5-tara-inactive', details: { field: 'typeId' } });
-  });
-});
-
-describe('H6-14: the receipt form without its preview (owner Q545 a)', () => {
-  test('H6-14: a preview 404: types from /v1/tara-types, holders from /v1/tara/balances?typeId, «var» from that row; save enabled', async () => {
-    notFound('/tara/receipts/preview');
-    const balances = recordRequests('GET', /\/v1\/tara\/balances$/);
-    const returns = bodiesOf('POST', /\/v1\/tara-moves\/returns$/);
-    const { user } = await openTara();
-    await user.click(await screen.findByRole('button', { name: 'Yeni tara qəbzi' }));
-    const form = within(await screen.findByRole('dialog', { name: 'Tara qəbzi' }));
-    const type = await form.findByRole('combobox', { name: /^Tara növü/ });
-    // The active types as the types read lists them (no app sort).
-    expect(
-      within(type)
-        .getAllByRole('option')
-        .map((o) => plain(o.textContent)),
-    ).toEqual(['Plastik yeşik · 3 ₼', 'Taxta palet · 15 ₼', 'Bim · 1 ₼']);
-    await user.selectOptions(type, 'tt-f1-box');
-    // The farm's active customers and suppliers, as the parties read lists them.
-    expect(await options(user, form, /^Hara\b/)).toEqual(
-      db.parties
-        .filter(
-          (party) =>
-            party.farmId === 'f1' &&
-            party.active &&
-            (party.type === 'CUSTOMER' || party.type === 'SUPPLIER'),
-        )
-        .map((party) => party.name)
-        .toSorted((a, b) => a.localeCompare(b, 'az')),
-    );
-    await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
-    await waitFor(async () => expect(await options(user, form, /^Haradan/)).toEqual([BAKI]));
-    await pick(user, form, /^Haradan/, BAKI);
-    await waitFor(() =>
-      expect(plain(form.getByTestId('tara-balance').textContent)).toBe(
-        'Bakı Marketləri ASC — tərəfdə: 35 əd',
-      ),
-    );
-    await user.type(qtyBox(form), '2');
-    expect(form.queryByTestId('tara-value')).toBeNull();
-    await write(user, form);
-    expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
-    expect(balances.some((url) => new URL(url).searchParams.get('typeId') === 'tt-f1-box')).toBe(
-      true,
-    );
-    expect((await returns.all())[0]).toMatchObject({ partyId: 'pty-c-01', quantityMilli: 2000 });
   });
 });
 
@@ -816,25 +723,6 @@ describe('H6-15 .. H6-17: «Tara sayımı»', () => {
     expect(await form.findByText(t('materials.tara.count.reasonRefused'))).toBeVisible();
     expect(reason).toHaveAttribute('aria-invalid', 'true');
   });
-
-  test('H6-17: a count preview 404: the system figure from the balances row, difference «—», the reason shown, save enabled', async () => {
-    notFound('/tara/counts/preview');
-    const counts = bodiesOf('POST', /\/v1\/tara-moves\/counts$/);
-    const { user } = await openTara();
-    await user.click(await screen.findByRole('button', { name: 'Sayım' }));
-    const form = within(await screen.findByRole('dialog', { name: 'Tara sayımı' }));
-    await user.selectOptions(await form.findByRole('combobox', { name: 'Tara növü' }), 'tt-f1-box');
-    await waitFor(() =>
-      expect(plain(form.getByTestId('tara-count-system').textContent)).toBe('43 əd'),
-    );
-    await user.type(countTotal(form), '40');
-    expect(plain(form.getByTestId('tara-count-diff').textContent)).toBe('—');
-    await user.type(form.getByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
-    await waitFor(() => expect(countSave(form)).toBeEnabled());
-    await user.click(countSave(form));
-    expect(await screen.findByText('Sayım yazıldı — fərq -3 · ziyana düşdü')).toBeVisible();
-    expect((await counts.all())[0]).toMatchObject({ countedMilli: 40_000, reason: 'sınıb' });
-  });
 });
 
 describe('H6-18: roles', () => {
@@ -847,12 +735,12 @@ describe('H6-18: roles', () => {
     },
   );
 
-  test('H6-18: the Menecer writes a ship without the deposit keys', async () => {
+  test('H6-18: an empty deposit of the Menecer (owner Q757 a) sends no deposit keys', async () => {
     const ships = bodiesOf('POST', /\/v1\/tara-moves\/ships$/);
     const { user } = await openTara('menecer@shoomla.az');
     const form = await openForm(user);
     await ship(user, form, '1');
-    expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
+    expect(form.getByRole('textbox', { name: /^Depozit/ })).toHaveValue('');
     await write(user, form);
     expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
     const [body] = await ships.all();
