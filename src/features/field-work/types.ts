@@ -33,6 +33,8 @@ import type {
 export type TaskType = z.output<typeof taskTypeSchema> & {
   unit: string | null;
   unitLabel: string | null;
+  /** The name the backend keeps (a base row in English); `name` is the shown one. */
+  storedName: string;
 };
 export type WorkerCategory = z.infer<typeof workerCategorySchema>;
 export type Employee = z.infer<typeof employeeSchema>;

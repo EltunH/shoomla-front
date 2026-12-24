@@ -55,6 +55,7 @@ export function useTaskTypesQuery(farmId: string) {
       rows.map(({ unitRow, ...row }) => ({
         ...row,
         name: taskTypeName(row, t),
+        storedName: row.name,
         ...unitTexts(row.unitId, unitRow, t),
       })),
     [t],

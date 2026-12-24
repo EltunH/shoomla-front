@@ -537,7 +537,7 @@
       }
     },
     {
-      "files": ["*.js", "*.ts", "scripts/**", "e2e/**"],
+      "files": ["*.js", "*.ts", "scripts/**", "e2e/**", "e2e-backend/**"],
       "env": {
         "node": true
       }
