@@ -2548,6 +2548,7 @@
       "dose": "dose off",
       "belowNormTip": "{{heads}} should have done {{norm}} by the norm, did {{actual}} — {{shortfall}} less. Reason: {{reason}}",
       "belowNormTipPerHead": "Norm (per head): {{norm}} · actual: {{actual}} — {{shortfall}} less. Reason: {{reason}}",
+      "belowNormTipManual": "Norm (per head, set by hand in the registry): {{norm}} · actual: {{actual}} · limit {{pct}}%. Reason: {{reason}}",
       "belowNormTipMedian": "Norm (per head, median of {{count}} lines): {{norm}} · actual: {{actual}} · limit {{pct}}%. Reason: {{reason}}",
       "doseTip": "Dose off (±{{limit}}%): {{items}} · reason: {{reason}}"
     },
@@ -2639,6 +2640,7 @@
         "actualHarvest": "Actually picked:",
         "actualWork": "Actually done:",
         "perHeadNorm": "Norm — per head (average of recent jobs):",
+        "perHeadNormManual": "Norm — per head:",
         "perHeadHarvest": "Actually picked — per head:",
         "perHeadWork": "Actual — per head:",
         "shortfall": "Below the norm by:",

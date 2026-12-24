@@ -1,15 +1,18 @@
 import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { getResponse, http, HttpResponse } from 'msw';
 import { createSessionBridge } from '@/features/auth';
 import { fieldWorkApi } from '@/features/field-work/api/fieldWorkApi';
 import { workEntrySchema } from '@/features/field-work/schemas';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
+import { fieldWorkHandlers } from '@/mocks/handlers/fieldWork';
 import { issueSession } from '@/mocks/session';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
 
 // S3 B19b (audit FW-06, AN-163; draft docs/inventory/drafts/fieldwork-norm-dose-b19b.md, map
 // wiki/prototype/Field Work Detail Logic.md §3.9, §3.10, Field Work Journal Logic.md §6, P:15332-15359, P:11045-11048):
@@ -20,6 +23,34 @@ const v1 = `${env.apiBaseUrl}/v1`;
 const NB = ' ';
 const byDoc = (docNo: string) => db.workEntries.find((entry) => entry.docNo === docNo)!;
 const rowOf = (docNo: string) => screen.getByText(docNo).closest('tr')!;
+
+/**
+ * The figures asked of the backend (BR-29, b3.md R-11) and not served yet, by it or by the mock: a test that reads them
+ * adds them to the mock's answers from the stored flag.
+ */
+type Served = { id: string; belowNorm: object | null };
+function serveNormTotals() {
+  const withTotals = (row: Served): Served => {
+    const flag = db.workEntries.find((entry) => entry.id === row.id)?.belowNorm;
+    if (!flag || !('heads' in flag)) return row;
+    const { heads, unit, isHarvest, normTotalMilli, actualTotalMilli } = flag;
+    const { shortfallMilli, shortfallPct } = flag;
+    const totals = { normTotalMilli, actualTotalMilli, shortfallMilli, shortfallPct };
+    return { ...row, belowNorm: { ...row.belowNorm, heads, unit, isHarvest, ...totals } };
+  };
+  const answer = async ({ request }: { request: Request }) => {
+    const live = (await getResponse(fieldWorkHandlers, request))!;
+    if (!live.ok) return live;
+    const body = (await live.json()) as { data: Served | Served[] };
+    const data = Array.isArray(body.data) ? body.data.map(withTotals) : withTotals(body.data);
+    return HttpResponse.json({ ...body, data }, { status: live.status });
+  };
+  server.use(
+    http.get(`${v1}/work-entries`, answer),
+    http.get(`${v1}/work-entries/:id`, answer),
+    http.post(`${v1}/work-entries/:id/complete`, answer),
+  );
+}
 
 async function read<T>(path: string): Promise<T> {
   const owner = USERS.find((user) => user.email === 'sahib@shoomla.az')!;
@@ -81,10 +112,11 @@ const SI019 =
   'görə güclü doza · işçi məhlul 250 L · 3 çən';
 
 test('AN-163: the entry read keeps the below-norm and dose figures', async () => {
+  serveNormTotals();
   const entry = workEntrySchema.parse(
     await read<unknown>(`/work-entries/${byDoc('Sİ-007').id}?farmId=f1`),
   );
-  // openapi `BelowNormResponseDTO` with the mock's BR-29 extras (BW8g1).
+  // openapi `BelowNormResponseDTO` with the BR-29 extras (BW8g1).
   expect(entry.belowNorm).toEqual({
     reason: 'Son toplama, az məhsul',
     perHeadMilli: 500_000,
@@ -133,6 +165,7 @@ test('AN-163: the entry read keeps the below-norm and dose figures', async () =>
 });
 
 test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
+  serveNormTotals();
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-007');
   expect(normBlock(dialog)).toEqual({
     rows: SI007,
@@ -141,8 +174,39 @@ test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () =>
 });
 
 test('B-2, B-9: a non-harvest task below the median of n lines (Sİ-009)', async () => {
+  serveNormTotals();
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-009');
   expect(normBlock(dialog).rows).toEqual(SI009);
+});
+
+// What the backend sends today (work-entry-response.dto.ts:41-64): per head, the sample, the limit and the source.
+test('the served flag alone: a hand norm is named as such, never as «0 qeydin medianı» (Sİ-007)', async () => {
+  const entry = await read<{ belowNorm: object }>(`/work-entries/${byDoc('Sİ-007').id}?farmId=f1`);
+  expect(entry.belowNorm).toEqual({
+    reason: 'Son toplama, az məhsul',
+    perHeadMilli: 500_000,
+    medianPerHeadMilli: 600_000,
+    sampleSize: 0,
+    thresholdPct: 20,
+    source: 'MANUAL',
+  });
+  const dialog = await openEntry('sahib@shoomla.az', 'Sİ-007');
+  expect(normBlock(dialog)).toEqual({
+    rows: [
+      'Norma — adambaşı: | 600 kq',
+      'Faktiki yığılıb — adambaşı: | 500 kq',
+      'Normadan az: | —',
+      'Norma haradan: | reyestrdə əl ilə təyin edilib',
+      'Kənarlaşma həddi: | 20%',
+    ],
+    footer: 'Səbəb (tamamlayanda yazılıb): Son toplama, az məhsul',
+  });
+  expect(chipTitle('Sİ-007', t('fieldWork.flags.belowNorm'))).toBe(
+    'Norma (adambaşı, reyestrdə əl ilə təyin edilib): 600 kq · fakt: 500 · hədd 20%. Səbəb: Son toplama, az məhsul',
+  );
+  expect(chipTitle('Sİ-009', t('fieldWork.flags.belowNorm'))).toBe(
+    'Norma (adambaşı, 5 qeydin medianı): 5 cərgə · fakt: 1 · hədd 20%. Səbəb: Yeni işçilər, təlim günü',
+  );
 });
 
 test('B-8: a flag without a reason: «— səbəb yazılmayıb», the backend figures, never the reason alone (Sİ-018, BW8g1 G1-14)', async () => {
@@ -160,6 +224,7 @@ test('B-8: a flag without a reason: «— səbəb yazılmayıb», the backend fi
 });
 
 test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %, median without a count', async () => {
+  serveNormTotals();
   const patch = (docNo: string, belowNorm: object) => {
     const entry = byDoc(docNo);
     entry.belowNorm = { ...entry.belowNorm!, ...belowNorm };
@@ -241,6 +306,7 @@ test('B-3, B-4, B-5, B-6, B-7, B-9: rounding to 0.1, per-head rows, fact 0, 0 %,
 });
 
 test('B-7: a non-harvest line without a head count reads «Faktiki — adambaşı:»', async () => {
+  serveNormTotals();
   const entry = byDoc('Sİ-009');
   entry.belowNorm = { ...entry.belowNorm!, heads: 0 };
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-009');
@@ -317,6 +383,7 @@ test('B-13, B-14: tanks without a solution have no tank text; a 0 % item has no 
 });
 
 test('B-10, B-15: the chips carry the figures in their title', async () => {
+  serveNormTotals();
   await openJournal('sahib@shoomla.az');
   await screen.findByText('Sİ-007');
   const below = t('fieldWork.flags.belowNorm');
@@ -337,12 +404,14 @@ test('B-10, B-15: the chips carry the figures in their title', async () => {
 test.each(['operator@shoomla.az', 'aqronom@shoomla.az', 'baxis@shoomla.az'])(
   'B-17: %s reads the same figures',
   async (email) => {
+    serveNormTotals();
     const dialog = await openEntry(email, 'Sİ-009');
     expect(normBlock(dialog).rows).toEqual(SI009);
   },
 );
 
 test('B-18: a completion below the norm and off the dose stores the figures at once', async () => {
+  serveNormTotals();
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   // Sİ-011: a two-head Budama on f1k4; 1 cərgə in all is far below the seed's median.
@@ -354,7 +423,7 @@ test('B-18: a completion below the norm and off the dose stores the figures at o
     wageStatus: 'PAYABLE',
     assignedById: 'emp-f1-1',
   });
-  // The backend's flag (openapi `BelowNormResponseDTO`, BW8g1) with the mock's BR-29 extras (AN-163).
+  // The backend's flag (openapi `BelowNormResponseDTO`, BW8g1) with the BR-29 extras (AN-163).
   const norm = done.belowNorm!;
   expect(norm).toMatchObject({
     reason: 'yağış düşdü',

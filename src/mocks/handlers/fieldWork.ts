@@ -488,14 +488,6 @@ function belowNormServed(entry: StoredWorkEntry) {
       sampleSize: flag.sampleCount,
       thresholdPct,
       source: flag.source,
-      // BR-29 extras (AN-163), not in the backend: the heads, the totals and the shortfall.
-      heads: flag.heads,
-      unit: flag.unit,
-      isHarvest: flag.isHarvest,
-      normTotalMilli: flag.normTotalMilli,
-      actualTotalMilli: flag.actualTotalMilli,
-      shortfallMilli: flag.shortfallMilli,
-      shortfallPct: flag.shortfallPct,
     };
   }
   const norm = normCheck(entry, entry.actualMilli ?? 0);

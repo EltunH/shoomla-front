@@ -2548,6 +2548,7 @@
       "dose": "doza kənarı",
       "belowNormTip": "{{heads}} norma ilə {{norm}} etməli idi, edib {{actual}} — {{shortfall}} az. Səbəb: {{reason}}",
       "belowNormTipPerHead": "Norma (adambaşı): {{norm}} · fakt: {{actual}} — {{shortfall}} az. Səbəb: {{reason}}",
+      "belowNormTipManual": "Norma (adambaşı, reyestrdə əl ilə təyin edilib): {{norm}} · fakt: {{actual}} · hədd {{pct}}%. Səbəb: {{reason}}",
       "belowNormTipMedian": "Norma (adambaşı, {{count}} qeydin medianı): {{norm}} · fakt: {{actual}} · hədd {{pct}}%. Səbəb: {{reason}}",
       "doseTip": "Doza kənarı (±{{limit}}%): {{items}} · səbəb: {{reason}}"
     },
@@ -2639,6 +2640,7 @@
         "actualHarvest": "Faktiki yığıblar:",
         "actualWork": "Faktiki görüblər:",
         "perHeadNorm": "Norma — adambaşı (son işlərin ortalaması):",
+        "perHeadNormManual": "Norma — adambaşı:",
         "perHeadHarvest": "Faktiki yığılıb — adambaşı:",
         "perHeadWork": "Faktiki — adambaşı:",
         "shortfall": "Normadan az:",

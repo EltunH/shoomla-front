@@ -233,21 +233,24 @@ async function voidRecord(user: UserEvent, docNo: string) {
 }
 /**
  * A record tied to a tara receipt: the alış Sərmayə names its receipt (`handlers/tara.ts`, «Tara alışı — … (TA-NNN)»).
- * Since BW3a no Məsrəf is tied to one (owner Q453 b): SR-001 is tied to the alış TA-001 here.
+ * Since BW3a no Məsrəf is tied to one (owner Q453 b): SR-001 becomes the record of the alış TA-001 here, under the
+ * receipt's number as the backend writes it (tara-purchase.service.ts:139-143, one `docNo` for both).
  */
 function tieSr001() {
   db.financeEvents = db.financeEvents.map((event) =>
-    event.docNo === 'SR-001' ? { ...event, note: 'Tara alışı — 100 ədəd (TA-001)' } : event,
+    event.docNo === 'SR-001'
+      ? { ...event, docNo: 'TA-001', note: 'Tara alışı — 100 ədəd (TA-001)' }
+      : event,
   );
 }
 const STALE =
-  'SR-001 pul qeydi TA-001 tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin.';
+  'TA-001 pul qeydi TA-001 tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin.';
 
-test('I-17, I-18: voiding SR-001 (tied to TA-001) shows «Say balansı köhnə qaldı»; «Sayıma keç» opens the count', async () => {
+test('I-17, I-18: voiding the money record of TA-001 shows «Say balansı köhnə qaldı»; «Sayıma keç» opens the count', async () => {
   tieSr001();
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=capex`);
-  await voidRecord(user, 'SR-001');
+  await voidRecord(user, 'TA-001');
   const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
   expect(stale.getByText(STALE)).toBeVisible();
   await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
@@ -264,8 +267,8 @@ test('I-17: «Aydındır» closes it; a void of a record without a receipt shows
   expect(await screen.findByText(t('finance.voidExpense.done', { docNo: 'MS-001' }))).toBeVisible();
   expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();
   await act(() => router.navigate(`${MODULE_PATHS.finance}?tab=capex`));
-  await voidRecord(user, 'SR-001');
-  expect(await screen.findByText(t('finance.voidExpense.done', { docNo: 'SR-001' }))).toBeVisible();
+  await voidRecord(user, 'TA-001');
+  expect(await screen.findByText(t('finance.voidExpense.done', { docNo: 'TA-001' }))).toBeVisible();
   const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
   await user.click(stale.getByRole('button', { name: 'Aydındır' }));
   expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();

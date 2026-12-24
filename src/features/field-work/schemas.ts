@@ -207,8 +207,8 @@ export const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', '
 
 /**
  * openapi `BelowNormResponseDTO` (R-27): the fact per head, the norm it fell below (the median per head of the last
- * completed lines), the sample and the farm's limit, all the backend's. The mock's BR-29 extras (AN-163): the heads,
- * the totals, the shortfall and the norm's source; absent from the backend («—»).
+ * completed lines, or the hand norm: `source` MANUAL, sample 0), the sample and the farm's limit, all the backend's.
+ * The heads, the totals and the shortfall are asked for (BR-29, b3.md R-11) and not served yet («—»).
  */
 const belowNormSchema = z.object({
   reason: z.string(),

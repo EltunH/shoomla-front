@@ -325,9 +325,9 @@ export function EntryDetailDialog({
 
 /**
  * «NƏTİCƏ NORMADAN AŞAĞIDIR» (P:4617-4629, P:15332-15357): the backend's figures row by row, rounded to 0.1. With the
- * mock's BR-29 extras (AN-163) the heads, the totals and the shortfall, per head when the line has no head count; the
- * backend's flag alone (BW8g1 G1-14) gives the per-head norm (the median of `sampleSize` lines) and fact and the farm's
- * limit, the shortfall «—».
+ * totals asked for (BR-29, b3.md R-11) the heads, the totals and the shortfall, per head when the line has no head
+ * count; the flag served today (BW8g1 G1-14) gives the per-head norm (set by hand, or the median of `sampleSize`
+ * lines) and fact and the farm's limit, the shortfall «—».
  */
 function BelowNormBox({
   belowNorm,
@@ -345,6 +345,7 @@ function BelowNormBox({
   const { heads, normTotalMilli, actualTotalMilli, shortfallMilli } = belowNorm;
   const shortfallPct = belowNorm.shortfallPct ?? 0;
   const source = t('fieldWork.detail.norm.source');
+  const isManual = belowNorm.source === 'MANUAL';
   if (
     heads === undefined ||
     normTotalMilli === undefined ||
@@ -352,10 +353,18 @@ function BelowNormBox({
     shortfallMilli === undefined
   ) {
     rows.push(
-      [t('fieldWork.detail.norm.perHeadNorm'), formatFigure(belowNorm.medianPerHeadMilli, unit)],
+      [
+        t(`fieldWork.detail.norm.${isManual ? 'perHeadNormManual' : 'perHeadNorm'}`),
+        formatFigure(belowNorm.medianPerHeadMilli, unit),
+      ],
       [t(`fieldWork.detail.norm.perHead${kind}`), formatFigure(belowNorm.perHeadMilli, unit)],
       [t('fieldWork.detail.norm.shortfall'), '—'],
-      [source, t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleSize })],
+      [
+        source,
+        isManual
+          ? t('fieldWork.detail.norm.sourceMANUAL')
+          : t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleSize }),
+      ],
       [
         t('fieldWork.detail.norm.threshold'),
         t('fieldWork.detail.norm.thresholdValue', { pct: belowNorm.thresholdPct }),
@@ -391,7 +400,7 @@ function BelowNormBox({
     }
     rows.push([
       source,
-      belowNorm.source === 'MANUAL'
+      isManual
         ? t('fieldWork.detail.norm.sourceMANUAL')
         : belowNorm.sampleSize > 0
           ? t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleSize })

@@ -160,13 +160,20 @@ async function session(name) {
     await dialog.getByText(c.factNote).waitFor();
   };
   const press = (name) => dialog.getByRole('button', { name, exact: true }).click();
+  /** Saves the completion. A norm another script left on a system task type asks for its reason first (R-27). */
+  const submit = async () => {
+    await page.waitForTimeout(1200);
+    const reason = dialog.getByLabel(c.normReason);
+    if ((await reason.count()) && !(await reason.inputValue())) await reason.fill(`norma ${TAG}`);
+    await press(c.submit);
+  };
   const closed = () => dialog.waitFor({ state: 'hidden', timeout: 20_000 }).then(() => true, () => false);
   const see = async (name, text, where = page) => {
     const ok = await where.getByText(text).first().waitFor().then(() => true, () => false);
     check(`${name}: text`, ok, ok ? null : plain(await page.locator('body').innerText()).slice(-700));
   };
   const last = (part) => sent.findLast((x) => x.path.endsWith(part));
-  return { page, dialog, open, row, pick, complete, press, closed, see, last, sent };
+  return { page, dialog, open, row, pick, complete, press, submit, closed, see, last, sent };
 }
 const run = async (name, body) => {
   step = name;
@@ -249,7 +256,7 @@ try {
     await O.press(c.paid);
     await O.pick(c.assignedBy, boss.name);
     await O.pick(c.paidBy, payer.name);
-    await O.press(c.submit);
+    await O.submit();
     check('complete closes the form', await O.closed());
     const row = await entryOf(job.id);
     same('F-4 stored as picked', [row.status, row.wageStatus, row.assignedById, row.paidById, row.paidByUser], ['COMPLETED', 'PAID', boss.id, payer.id, true]);
@@ -266,7 +273,7 @@ try {
     await O.dialog.getByLabel(rx(c.kg.replace(' *', ''))).or(O.dialog.getByPlaceholder(c.kg)).first().fill('120,5');
     await O.press(c.payable);
     await O.pick(c.assignedBy, boss.name);
-    await O.press(c.submit);
+    await O.submit();
     if (!(await O.closed())) throw new Error(plain(await O.dialog.innerText()).slice(-600));
     const row = await entryOf(job.id);
     same('harvest read back', [row.status, row.actualMilli, row.harvest.map((x) => x.varietyId), Object.values(row.harvest[0]).includes(120_500)], ['COMPLETED', 120_500, [sort.id], true]);
@@ -281,12 +288,12 @@ try {
     await O.dialog.getByLabel(rx(c.actual)).fill('10');
     await O.press(c.payable);
     await O.pick(c.assignedBy, boss.name);
-    await O.press(c.submit);
+    await O.submit();
     await O.see('F-13 hours asked for before the save', f.machine.hoursHourly, O.dialog);
     check('nothing was sent', !O.last(`${job.id}/complete`));
     await O.dialog.getByLabel(new RegExp(`Motor-saat — ${machine.name}`)).fill('6,5');
     await O.see('F-13 pay and name of the driver', new RegExp(driver.name), O.dialog);
-    await O.press(c.submit);
+    await O.submit();
     if (!(await O.closed())) throw new Error(plain(await O.dialog.innerText()).slice(-600));
     const row = await entryOf(job.id);
     same('6,5 h x 8 ₼', [row.status, row.machineHoursMilli, row.driverWage], ['COMPLETED', 6_500, 5_200]);
@@ -308,7 +315,7 @@ try {
     await O.dialog.getByLabel(rx(c.quantity)).fill('99');
     await O.press(c.payable);
     await O.pick(c.assignedBy, boss.name);
-    await O.press(c.submit);
+    await O.submit();
     await O.see('over the stock', /çox olmayan sərf yazın/, O.dialog);
     same('stock unchanged, job still planned', [await stockMilli(), (await entryOf(job.id)).status], [15_000, 'PENDING']);
   });
@@ -322,7 +329,7 @@ try {
     await O.press(c.payable);
     await O.pick(c.assignedBy, gone.name);
     await must('PATCH', `/employees/${gone.id}`, { farmId, updatedAt: gone.updatedAt, active: false });
-    await O.press(c.submit);
+    await O.submit();
     await O.see('F-6 the refusal has its text', c.personGone, O.dialog);
     same('nothing is written', (await entryOf(job.id)).status, 'PENDING');
   });
@@ -377,7 +384,7 @@ try {
     same('no «Verildi», no capital', [await M.dialog.getByRole('button', { name: c.paid }).count(), await M.dialog.getByText(c.capexTitle).count()], [0, 0]);
     await M.dialog.getByLabel(rx(c.actual)).fill('10');
     await M.pick(c.assignedBy, boss.name);
-    await M.press(c.submit);
+    await M.submit();
     if (!(await M.closed())) throw new Error(plain(await M.dialog.innerText()).slice(-600));
     const row = await entryOf(job.id);
     same('F-4 a debt, read by the Owner', [row.wageStatus, row.paidById, row.assignedById, row.isCapex, (await wageEvent(job))?.payment], ['PAYABLE', null, boss.id, false, 'OWED']);
@@ -392,7 +399,7 @@ try {
     await M.dialog.getByLabel(rx(c.actual)).fill('10');
     await M.dialog.getByText(c.noMaterial, { exact: true }).click();
     await M.dialog.getByPlaceholder(c.noMaterialPlaceholder).or(M.dialog.getByLabel(rx(c.noMaterialPlaceholder))).first().fill(`sifariş ${TAG}`);
-    await M.press(c.submit);
+    await M.submit();
     if (!(await M.closed())) throw new Error(plain(await M.dialog.innerText()).slice(-600));
     const body = M.last('/complete').body;
     same('no wage key is sent', ['wageStatus', 'assignedById', 'paidById', 'isCapex'].filter((key) => key in body), []);
@@ -400,6 +407,36 @@ try {
     const row = await entryOf(job.id);
     same('stored', [row.status, row.noMaterialReason, row.wageStatus], ['COMPLETED', `sifariş ${TAG}`, 'PAYABLE']);
   });
+
+  // A hand norm of 20 on the run's own task type, 10 done by two heads: 5 a head, below 80 %.
+  const belowNorm = async (S, extra = async () => {}) => {
+    const own = await post('/task-types', { name: `B3 Norma ${uuid().slice(0, 6)}`, unitId: taskOf('SPRAYING').unitId });
+    await must('PUT', `/task-types/${own.id}/norm`, { farmId, normMilli: 20_000 });
+    const job = (await post('/work-entries', { businessDate: TODAY, workers: [{ categoryId: category.id, headcount: 2 }], entries: [{ parcelId: P[0].id, taskTypeId: own.id }] })).entries[0];
+    await S.complete(job.docNo);
+    await S.dialog.getByLabel(rx(c.actual)).fill('10');
+    await extra();
+    const reason = S.dialog.getByLabel(c.normReason);
+    check('the reason is asked before the save', await reason.waitFor().then(() => true, () => false));
+    const before = S.sent.filter((x) => x.path.endsWith('/complete')).length;
+    await S.press(c.submit);
+    await S.page.waitForTimeout(500);
+    same('nothing is sent without it', S.sent.filter((x) => x.path.endsWith('/complete')).length, before);
+    await reason.fill(`yağış ${TAG}`);
+    await S.press(c.submit);
+    if (!(await S.closed())) throw new Error(plain(await S.dialog.innerText()).slice(-600));
+    const { belowNorm: stored } = await entryOf(job.id);
+    same('stored below the norm', [stored?.reason, stored?.source, stored?.medianPerHeadMilli, stored?.perHeadMilli], [`yağış ${TAG}`, 'MANUAL', 20_000, 5_000]);
+    const tip = await (await S.row(job.docNo)).locator('[title]', { hasText: f.flags.belowNorm }).first().getAttribute('title');
+    check('the journal names a hand norm', tip.includes('əl ilə') && !tip.includes('median'), tip);
+  };
+  await run('below the norm: the Owner', () =>
+    belowNorm(O, async () => {
+      await O.press(c.payable);
+      await O.pick(c.assignedBy, boss.name);
+    }),
+  );
+  await run('below the norm: a Manager who sees no money', async () => belowNorm(await session('menecer')));
 
   await run('role: read only', async () => {
     const V = await session('baxis');

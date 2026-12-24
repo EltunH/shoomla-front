@@ -503,8 +503,9 @@ export function JournalCard({
 
 /**
  * «norma altı» chip title (P:11045-11046): the backend's figures rounded to 0.1, the unit after the norm only. With the
- * mock's BR-29 extras (AN-163) the totals over the heads, or per head without a head count; the backend's flag alone
- * gives the per-head norm (the median of `sampleSize` lines), the per-head fact and the farm's limit (BW8g1 G1-14).
+ * totals asked for (BR-29, b3.md R-11) the totals over the heads, or per head without a head count; the flag served
+ * today gives the per-head norm (set by hand, or the median of `sampleSize` lines), the per-head fact and the farm's
+ * limit (BW8g1 G1-14).
  */
 function belowNormTip(
   belowNorm: NonNullable<WorkEntry['belowNorm']>,
@@ -519,13 +520,15 @@ function belowNormTip(
     actualTotalMilli === undefined ||
     shortfallMilli === undefined
   ) {
-    return t('fieldWork.flags.belowNormTipMedian', {
+    const figures = {
       norm: formatFigure(belowNorm.medianPerHeadMilli, unit, 2),
       actual: formatFigure(belowNorm.perHeadMilli, null, 2),
-      count: belowNorm.sampleSize,
       pct: belowNorm.thresholdPct,
       reason,
-    });
+    };
+    return belowNorm.source === 'MANUAL'
+      ? t('fieldWork.flags.belowNormTipManual', figures)
+      : t('fieldWork.flags.belowNormTipMedian', { ...figures, count: belowNorm.sampleSize });
   }
   const stored = belowNorm.unit ?? unit;
   const shortfall = formatFigure(shortfallMilli, null);

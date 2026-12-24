@@ -67,6 +67,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'finance.canPayWages',
       // C2 (owner Q757 a): a tara deposit, backend `finance:tara-deposits` (rbac-matrix.ts:112, 171, 218).
       'finance.canWriteTaraDeposits',
+      // C3: money is seen by the switch, on by default for these roles (backend farm-permission.defaults.ts:149-164).
+      'finance.seesMoney',
       'finance.canLock',
       'finance.canCloseShipment',
       'finance.canCloseLot',
@@ -118,6 +120,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'finance.canPayWages',
       // C2 (owner Q757 a): a tara deposit, backend `finance:tara-deposits` (rbac-matrix.ts:112, 171, 218).
       'finance.canWriteTaraDeposits',
+      // C3: money is seen by the switch, on by default for these roles (backend farm-permission.defaults.ts:149-164).
+      'finance.seesMoney',
       'materials.seesMoney',
       'parties.canWrite',
       'parties.canDelete',
@@ -157,6 +161,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'finance.canPayWages',
       // C2 (owner Q757 a): a tara deposit, backend `finance:tara-deposits` (rbac-matrix.ts:112, 171, 218).
       'finance.canWriteTaraDeposits',
+      // C3: money is seen by the switch, on by default for these roles (backend farm-permission.defaults.ts:149-164).
+      'finance.seesMoney',
       'land.canWrite',
       'land.canDelete',
       'materials.canWrite',
@@ -203,7 +209,13 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'audit',
     ],
     landing: 'dashboard',
-    rights: ['fieldWork.readsStaff', 'fieldWork.seesMoney', 'materials.seesMoney'],
+    rights: [
+      'fieldWork.readsStaff',
+      'fieldWork.seesMoney',
+      // C3: money is seen by the switch, on by default for these roles (backend farm-permission.defaults.ts:149-164).
+      'finance.seesMoney',
+      'materials.seesMoney',
+    ],
   },
 };
 
