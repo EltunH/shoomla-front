@@ -2097,6 +2097,7 @@
       "done": "Season closed",
       "endBeforeStart": "The end date cannot be before the season start ({{start}}).",
       "endInFuture": "A season cannot be closed with a future date.",
+      "endAfterFarmDay": "The end date cannot be after the orchard’s today ({{today}}).",
       "endEmpty": "Pick the end date.",
       "checksLoading": "Checking…",
       "warningsTitle": "The save found these items — write a reason:",
@@ -2130,7 +2131,8 @@
       "cancel": "Cancel",
       "submit": "Reopen",
       "done": "Season reopened",
-      "blocked": "The season cannot be reopened — the next season has sales or the list is out of date. Refresh the list."
+      "notLast": "Only the last closed season can be reopened — the list is out of date, refresh it.",
+      "hasSales": "The next season already has sales — the season cannot be reopened."
     },
     "sortDialog": {
       "title": "{{product}} · {{variety}}",
@@ -2315,7 +2317,10 @@
         "section": "This {{Term}} has no such {{Term3}} — pick the {{Term3}} again.",
         "lossRows": "Rows {{rows}}: this planting has losses on these rows — they cannot leave the planting.",
         "lossQty": "This planting has {{lost}} lost trees and the new rows hold {{trees}} trees — the losses cannot exceed the trees.",
-        "rangeOverrides": "A different variety / date per range is not in the backend yet — turn «different variety/date» off and record each variety on its own."
+        "varietyOff": "This variety is inactive or belongs to another product — pick one from the list.",
+        "movedSplit": "This planting came from a move — it cannot be split into several varieties, dates or ages.",
+        "replantSplit": "This planting fills a loss’s place — it cannot be split into several varieties, dates or ages.",
+        "lossDate": "The planting date cannot be after a loss of this planting ({{date}})."
       },
       "calcTitle": "Live calculation",
       "calcSuffix": "— from the {{Term}} geometry",
@@ -2365,7 +2370,8 @@
         "overLine": "existing {{live}} + new {{added}} = {{sum}} — over the nominal capacity ~{{capacity}}",
         "overTail": "Not blocked — pollinator/trial trees are planted BETWEEN the existing trees. If wrong, fix the count; if trees were removed, record the loss first.",
         "carve": "Row {{rows}} is currently in a whole-row record. On save it is split automatically: the chosen {{Term3}} moves to the new variety, the other {{Term3}} parts keep the old one (goes to history).",
-        "clip": "Row {{rows}} does not reach the chosen {{Term3}} (short row) — a planting cannot be written to a {{Term3}} that does not exist. Remove these rows from the range."
+        "clip": "Row {{rows}} does not reach the chosen {{Term3}} (short row) — a planting cannot be written to a {{Term3}} that does not exist. Remove these rows from the range.",
+        "capped": "The list is long — only the first 1000 rows are shown."
       }
     },
     "lossDialog": {
@@ -2412,7 +2418,8 @@
       "moveInfo": "A move is not a loss — it does not go to the Damage log. The old {{Term}} keeps its cost; cost after the move goes to the new {{Term}}.",
       "section": "{{Term3}} {{n}}",
       "reasonOff": "This reason is switched off — switch it on in the Registry or pick one from the list.",
-      "rangeUnknown": "Rows {{rows}}: this planting has — trees there now (the count is not in the backend yet; it is checked on save).",
+      "targetOff": "This {{Term}} is archived or grows another product — pick another one from the list.",
+      "moveBeforeLoss": "The trees go into a loss’s place — the date cannot be before that loss ({{date}}).",
       "moveSame": "This variety already stands on the target rows — trees can go there only into an open loss’s place of it.",
       "moveRoom": "The target rows have room for {{free}} trees."
     },
@@ -2434,6 +2441,7 @@
       "parcel": "{{product}} orchard · {{label}}",
       "seasons": "{{count}} season records belong to this planting — they leave the list with its history.",
       "blocked": "This {{Term}} has {{count}} work entries after this planting ({{docs}}) — the planting is not deleted: cost, harvest and work history would lose it. Archive the {{Term}} record instead (Orchards & Land → {{Term}} → Delete → «Send to archive») — it stays in the reports.",
+      "blockedCount": "This {{Term}} has {{count}} work entries after this planting — the planting is not deleted: cost, harvest and work history would lose it. Archive the {{Term}} record instead (Orchards & Land → {{Term}} → Delete → «Send to archive») — it stays in the reports.",
       "audit": "The delete is written to the audit log.",
       "confirm": "Delete",
       "done": "Saved",

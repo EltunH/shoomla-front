@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { recordRequests } from './requests';
 import { BASE_TERMS, PARSEL_TERMS } from './terms';
 
 // A3-PD slice D4 behaviour table (docs/inventory/plantings-drawer-checks.md, map wiki/prototype/Planting Drawer
@@ -250,10 +251,14 @@ test('banner order: needCnt, mix, add, overCap (P:5062-5119)', async () => {
   expect(over).toContain(c('rowLabel', { rows: '4–8' }));
 });
 
-test('no kvartal: a typed range is out of 1–0 (P:16926)', async () => {
+test('no kvartal and no product: the preview is not asked, so a typed range has no banner (B2 F-6)', async () => {
+  const previews = recordRequests('POST', /\/plantings\/preview$/);
   const { user, drawer } = await openHeader('yeni@shoomla.az');
   await range(user, drawer, 0, '1', '5');
-  await waitFor(() => expect(banners(drawer)).toEqual([`danger: ${c('rangeBad', { count: 0 })}`]));
+  // Past the preview's debounce.
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  expect(previews).toHaveLength(0);
+  expect(banners(drawer)).toEqual([]);
 });
 
 test('a kvartal change shows no banner of the old kvartal while its answer loads (P:13348-13417)', async () => {

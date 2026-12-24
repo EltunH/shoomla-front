@@ -269,7 +269,7 @@ describe('F3-1 .. F3-11 the loss', () => {
     await saveLoss(user, dialog);
     expect(await screen.findByText(l('done'))).toBeInTheDocument();
     expect(
-      await within(panel).findByText(t('plantings.card.lossBadge', { count: 165 })),
+      await within(panel).findByText(t('plantings.card.treesBadge', { count: 165 })),
     ).toBeInTheDocument();
   });
 
@@ -312,24 +312,35 @@ describe('F3-1 .. F3-11 the loss', () => {
     expect(queryOf(reads.at(-1)!.url)).toEqual({ farmId: 'f1', fromRow: '60', toRow: '68' });
   });
 
-  test('F3-8 row-trees 404: the live count «—», the save goes with qty ≥ 1; 422 3.5.5-loss-qty room → the qty error names the room', async () => {
+  test('F3-8 a failed row-trees shows its error and holds the save; 422 3.5.5-loss-qty room → the qty error names the room', async () => {
     server.use(
-      http.get(`${v1}/plantings/:id/row-trees`, () => refusal(404, 'NOT_FOUND', 'no route')),
+      http.get(`${v1}/plantings/:id/row-trees`, () => refusal(404, 'NOT_FOUND', 'gone'), {
+        once: true,
+      }),
     );
     refuseOnce('post', '/plantings/:id/losses', () =>
       refusal(422, 'VALIDATION', '3.5.5-loss-qty', { room: 40 }),
     );
-    const posts = sent('POST', /\/plantings\/e2\/losses$/);
     const { user, dialog } = await openLoss();
-    await user.type(rowsInput(dialog), '60-68');
+    fireEvent.change(rowsInput(dialog), { target: { value: '60-68' } });
     await user.type(qtyInput(dialog), '50');
-    expect(
-      await within(dialog).findByText(l('rangeUnknown', { rows: '60–68' })),
-    ).toBeInTheDocument();
+    const retry = await within(dialog).findByRole('button', { name: t('common.actions.retry') });
+    expect(lossSubmit(dialog)).toBeDisabled();
+    await user.click(retry);
     await saveLoss(user, dialog);
     expect(await within(dialog).findByText(l('qtyRangeRows', { live: '40' }))).toBeInTheDocument();
-    await waitFor(() => expect(posts[0]?.body).not.toBeNull());
-    expect(posts[0]!.body).toMatchObject({ qty: 50, fromRow: 60, toRow: 68 });
+  });
+
+  test('B2 F-8 a typed reason over 200 characters says so and holds the save', async () => {
+    const { user, dialog } = await openLoss();
+    await user.type(qtyInput(dialog), '5');
+    await typeReason(user, dialog, 'abc');
+    await waitFor(() => expect(lossSubmit(dialog)).toBeEnabled());
+    fireEvent.change(within(dialog).getByLabelText(l('otherReason')), {
+      target: { value: 'a'.repeat(201) },
+    });
+    expect(await within(dialog).findByText(t('validation.textTooLong'))).toBeInTheDocument();
+    expect(lossSubmit(dialog)).toBeDisabled();
   });
 
   test('F3-9 qty above the live trees: the mock answers 3.5.5-loss-qty liveCount; the dialog shows the qty error by rule', async () => {
@@ -459,6 +470,31 @@ describe('F3-12, F3-13 the move', () => {
     expect(direct.data.planting).toMatchObject({ parcelId: 'f1k2', varietyId: 'var-f1-fuji' });
   });
 
+  test('B2 F-7 only kvartals of the sort’s product are offered; a refused target and a date before the filled loss are named on their fields', async () => {
+    const { user, dialog } = await openMove();
+    const select = within(dialog).getByLabelText<HTMLSelectElement>(new RegExp(`^${l('target')}`));
+    const names = [...select.options].slice(1).map((option) => option.text);
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) expect(name).toMatch(/^Alma · /);
+    await target(user, dialog, '2-ci kvartal', '1-2');
+    await waitFor(() => expect(moveSubmit(dialog)).toBeEnabled());
+    refuseOnce('post', '/plantings/:id/moves', () =>
+      refusal(422, 'VALIDATION', '3.5.5-move', { field: 'targetParcelId' }),
+    );
+    await user.click(moveSubmit(dialog));
+    expect(await within(dialog).findByText(l('targetOff'))).toBeInTheDocument();
+    refuseOnce('post', '/plantings/:id/moves', () =>
+      refusal(422, 'VALIDATION', '3.5.5-replant-date', {
+        field: 'moveDate',
+        lossDate: '2026-07-22',
+      }),
+    );
+    await user.click(moveSubmit(dialog));
+    expect(
+      await within(dialog).findByText(l('moveBeforeLoss', { date: '22.07.2026' })),
+    ).toBeInTheDocument();
+  });
+
   test('F3-13 onto rows where Fuji stands with no open place: 409 3.5.5-move → toast; target rows past the parcel: 422 3.5.5-move → the target rows error', async () => {
     const { user, dialog } = await openMove();
     await target(user, dialog, '3-cü kvartal', '30-31');
@@ -500,19 +536,19 @@ describe('F3-14 .. F3-16 replant and «yeri doldurulub»', () => {
     expect(posts[0]!.body).toMatchObject({ farmId: 'f1', qty: 140, plantDate: today() });
   });
 
-  test('F3-15 replant-check 404: no block, «maksimum —», the save with qty ≥ 1; 422 3.5.5-replant free / lossQty → the qty error names the maximum', async () => {
+  test('F3-15 a failed replant-check shows its error with a retry; 422 3.5.5-replant free / lossQty → the qty error names the maximum', async () => {
     server.use(
-      http.get(`${v1}/plantings/:id/losses/:lossId/replant-check`, () =>
-        refusal(404, 'NOT_FOUND', 'no route'),
+      http.get(
+        `${v1}/plantings/:id/losses/:lossId/replant-check`,
+        () => refusal(404, 'NOT_FOUND', 'gone'),
+        { once: true },
       ),
     );
     const { user, dialog } = await openReplant(0, 'Fuji');
-    expect(await within(dialog).findByText(r('max', { max: '—' }))).toBeInTheDocument();
-    expect(within(dialog).queryByRole('alert')).toBeNull();
-    expect(within(dialog).queryByText(r('blocked'))).toBeNull();
+    const retry = await within(dialog).findByRole('button', { name: t('common.actions.retry') });
     expect(replantSave(dialog)).toBeDisabled();
-    fireEvent.change(replantQty(dialog), { target: { value: '145' } });
-    await waitFor(() => expect(replantSave(dialog)).toBeEnabled());
+    await user.click(retry);
+    await within(dialog).findByText(r('maxFree', { max: '140' }));
 
     refuseOnce('post', '/plantings/:id/losses/:lossId/replant', () =>
       refusal(422, 'VALIDATION', '3.5.5-replant', { free: 30 }),
@@ -523,7 +559,7 @@ describe('F3-14 .. F3-16 replant and «yeri doldurulub»', () => {
     refuseOnce('post', '/plantings/:id/losses/:lossId/replant', () =>
       refusal(422, 'VALIDATION', '3.5.5-replant', { lossQty: 150 }),
     );
-    fireEvent.change(replantQty(dialog), { target: { value: '155' } });
+    fireEvent.change(replantQty(dialog), { target: { value: '135' } });
     // Past the dialog's 400 ms double-click window.
     await new Promise((resolve) => setTimeout(resolve, 450));
     await user.click(replantSave(dialog));

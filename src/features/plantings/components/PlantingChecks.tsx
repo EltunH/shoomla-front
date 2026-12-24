@@ -165,6 +165,7 @@ export function PlantingChecks({
           <p>{c('clip', { rows: formatRowList(checks.clip) })}</p>
         </Banner>
       )}
+      {checks.capped && <p className="text-badge font-semibold text-muted">{c('capped')}</p>}
     </>
   );
 }

@@ -139,10 +139,16 @@ export function useReplantCheckQuery(farmId: string, plantingId: string, lossId:
 }
 
 /** The close dialog's checks (AN-140); the last answer stays while another end date is asked. */
-export function useCloseChecksQuery(farmId: string, seasonId: string, endOn: string | null) {
+export function useCloseChecksQuery(
+  farmId: string,
+  seasonId: string,
+  endOn: string | null,
+  enabled = true,
+) {
   return useQuery({
     queryKey: plantingKeys.closeChecks(farmId, seasonId, endOn),
     queryFn: ({ signal }) => plantingsApi.closeChecks(farmId, seasonId, endOn, signal),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }
@@ -155,7 +161,7 @@ export function useSeasonParcelsQuery(farmId: string, seasonId: string) {
   });
 }
 
-/** Windows, «hazır N / M» and the young cost of an open season (pending, BR-39, AN-141). */
+/** Windows, «hazır N / M» and the young cost of an open season (AN-141). */
 export function useSeasonStatusQuery(farmId: string, seasonId: string) {
   return useQuery({
     queryKey: plantingKeys.seasonStatus(farmId, seasonId),

@@ -76,14 +76,15 @@ export function SeasonSortDialog({
 
   // A full date keeps its MM-DD, anything else clears that side; the same value again saves nothing (P:7296-7300).
   // «The same» is the last value sent, not the last status read, so retyping a date back before the read returns still
-  // saves it (gate G-16); the other side is read from its field for the same reason.
+  // saves it (gate G-16); the other side goes with its own last value, not its field: a stored 02-29 shows empty in a
+  // common year, and would be erased.
   const sent = useRef({ from: mark.windowFrom, to: mark.windowTo });
   const monthDayOf = (value: string) => (isIsoDate(value) ? value.slice(5) : null);
   const change = (side: 'from' | 'to', value: string) => {
     const monthDay = monthDayOf(value);
     if (monthDay === sent.current[side]) return;
     sent.current[side] = monthDay;
-    const other = monthDayOf(inputs.current[side === 'from' ? 'to' : 'from']?.value ?? '');
+    const other = sent.current[side === 'from' ? 'to' : 'from'];
     // The promise, not mutate's callbacks: a later change would drop an earlier one's callbacks.
     setWindow
       .mutateAsync({

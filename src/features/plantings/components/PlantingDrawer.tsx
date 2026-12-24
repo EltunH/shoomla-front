@@ -10,7 +10,7 @@ import { isUniqueClash, varietyName } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { formatDate, formatMetres, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import {
@@ -18,6 +18,7 @@ import {
   Callout,
   DialogClose,
   Drawer,
+  ErrorState,
   Field,
   FormSearchSelect,
   Input,
@@ -36,7 +37,7 @@ import {
 } from '../api/usePlantingQueries';
 import { useActiveParcels } from '../hooks/useActiveParcels';
 import { formatRowList, formatRowRanges } from '../format';
-import { CUSTOM_VARIETY, plantingFormSchema } from '../schemas';
+import { CUSTOM_VARIETY, plantingFormSchema, VARIETY_NAME_MAX, YEARS_MAX } from '../schemas';
 import { usePlantingDraftStore } from '../store/usePlantingDraftStore';
 import type {
   Planting,
@@ -47,7 +48,7 @@ import type {
 } from '../types';
 import { PlantingCalc } from './PlantingCalc';
 import { PlantingChecks } from './PlantingChecks';
-import { EMPTY_RANGE, isBadWhole, isWholeText } from '../rangeForm';
+import { EMPTY_RANGE, isBadWhole, isOver, isWholeText } from '../rangeForm';
 import { PlantingRanges } from './PlantingRanges';
 import { PlantingStrip } from './PlantingStrip';
 
@@ -214,8 +215,13 @@ function toRanges(values: PlantingFormValues, rangeVarietyIds: (string | null)[]
   });
 }
 
-const hasOverride = (range: RowRangeInput) =>
-  range.varietyId !== undefined || range.plantDate !== undefined || range.treeAge !== undefined;
+/** «rowRanges[2].varietyId» of a refusal: the place of the sent range; null for any other field. */
+const refusedRangeIndex = (field: unknown) => {
+  const match = /^rowRanges(?:\[|\.)(\d+)\]?\.varietyId$/.exec(
+    typeof field === 'string' ? field : '',
+  );
+  return match ? Number(match[1]) : null;
+};
 
 // Backend `details.field` -> drawer field, for 422s that are not one of the named rules below.
 const FORM_FIELDS = new Set<string>([
@@ -395,7 +401,10 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     treeAge: treeAge.trim() === '' ? 0 : wholeOrNull(treeAge),
     rowRanges: watchedRanges.map(previewRange),
   };
-  const { debounced: previewBody, isCurrent: previewIsCurrent } = useDebouncedBody(previewRequest);
+  // Not asked before the product is known (a «Bağ» change clears it until that orchard is read): the backend wants one.
+  const { debounced: previewBody, isCurrent: previewIsCurrent } = useDebouncedBody(
+    productId === '' ? null : previewRequest,
+  );
   const preview = usePlantingPreviewQuery(previewBody);
   const previewIsFresh = isFreshAnswer(preview, previewIsCurrent);
 
@@ -457,11 +466,9 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
 
   const errors = form.formState.errors;
 
-  /** `overrides`: the body carried a range's own sort / date / age (AN-137), which the real backend refuses. */
-  const handleError = (error: unknown, overrides = false) => {
+  const handleError = (error: unknown) => {
     if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
-      // The backend sends `requestedMilli` / `availableMilli`; the missing count only as the mock's AN-294 extra, never
-      // a frontend subtraction (owner Q455 note).
+      // The missing count is the backend's `shortage`, never a frontend subtraction (owner Q455 note).
       const { shortage } = (error.details ?? {}) as { shortage?: unknown };
       setFormError(
         typeof shortage === 'number'
@@ -490,11 +497,13 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         return;
       }
       if (error.rule === 'R-15-mix') {
-        // The mock's AN-137 extra: two ranges claim one row with another sort / date / age or count.
-        const { rows } = details;
+        // Two ranges claim one row with another sort / date / age or count (AN-137); a long list is cut (`rowsCapped`).
+        const { rows, rowsCapped } = details;
         setFormError(
           t('plantings.drawer.errors.mix', {
-            rows: Array.isArray(rows) ? formatRowList(rows.map(Number)) : '',
+            rows:
+              (Array.isArray(rows) ? formatRowList(rows.map(Number)) : '') +
+              (rowsCapped === true ? ' …' : ''),
           }),
         );
         return;
@@ -504,6 +513,22 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         return;
       }
       if (error.rule === '3.10.5-fk') {
+        // A sort switched off meanwhile is marked where it was picked; the ranges were sent without the empty lines.
+        const message = t('plantings.drawer.errors.varietyOff');
+        const sent = refusedRangeIndex(details.field);
+        const place = form
+          .getValues('ranges')
+          .flatMap((range, index) => (range.fromRow.trim() || range.toRow.trim() ? [index] : []))[
+          sent ?? -1
+        ];
+        if (place !== undefined) {
+          form.setError(`ranges.${place}.varietyId`, { message });
+          return;
+        }
+        if (details.field === 'varietyId') {
+          form.setError('varietyId', { message });
+          return;
+        }
         setFormError(t('plantings.drawer.errors.archived', termVars(landTerms)));
         return;
       }
@@ -534,11 +559,27 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         );
         return;
       }
-      // A nested DTO refusal names only the outer field (BW8e3): with a range override it is the AN-137 key the
-      // backend does not take yet (AN-296, owner Q529 c).
+      // The trees of a move or a replant fill one loss's place: an edit cannot split them into several plantings.
+      if (error.rule === '3.5.5-move' || error.rule === '3.5.5-replant') {
+        setFormError(
+          t(
+            error.rule === '3.5.5-move'
+              ? 'plantings.drawer.errors.movedSplit'
+              : 'plantings.drawer.errors.replantSplit',
+          ),
+        );
+        return;
+      }
+      // An edit cannot put the plant date after a loss of the planting.
+      if (error.rule === '3.5.5-loss-date' && typeof details.lossDate === 'string') {
+        form.setError('plantDate', {
+          message: t('plantings.drawer.errors.lossDate', { date: formatDate(details.lossDate) }),
+        });
+        return;
+      }
+      // A nested DTO refusal names only the outer field (BW8e3).
       if (error.field === 'rowRanges') {
-        if (overrides) toast.error(t('plantings.drawer.errors.rangeOverrides'));
-        else setFormError(t('plantings.drawer.errors.rows', termVars(landTerms)));
+        setFormError(t('plantings.drawer.errors.rows', termVars(landTerms)));
         return;
       }
       if (isFormField(error.field)) {
@@ -625,8 +666,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     const resolved = await resolveVarieties(values);
     if (!resolved) return;
     const rowRanges = toRanges(values, resolved.perRange);
-    const overrides = rowRanges.some(hasOverride);
-    const onError = (error: unknown) => handleError(error, overrides);
+    const onError = (error: unknown) => handleError(error);
     const sectionIndex = values.sectionIndex === '' ? null : Number(values.sectionIndex);
     // An empty lifespan: the product's standard on a create, the planting's own on an edit (P:13481); left out.
     const lifespan =
@@ -715,25 +755,30 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     products.data?.find((product) => product.id === productId)?.lifespanYears ??
     (isEdit ? target.planting.lifespanDefault : null);
   const ageBad = isBadWhole(treeAge);
+  const customNameError =
+    fieldError(errors.customVarietyName) ??
+    (customVarietyName.trim().length > VARIETY_NAME_MAX
+      ? t(VALIDATION_KEYS.textTooLong)
+      : undefined);
   const lifespanBad =
     lifespanYears.trim() !== '' && !(isWholeText(lifespanYears) && Number(lifespanYears) >= 1);
 
   // The save is grey until the form can be saved (P:13427, P:16662): the typed values hold, and the backend answer for
   // the form as typed has rows and trees, no blocking check (same, needCnt, rangeBad, mix, clip) and, NEW, enough
-  // saplings. A failed preview read leaves the checks to the save (D2 I-19).
+  // saplings. A failed preview is no check: it shows its error with a retry and the save waits.
   const answer = previewIsFresh ? preview.data : undefined;
   const checks = answer?.checks;
   const previewAllows =
-    (preview.isError && previewIsCurrent) ||
-    (answer !== undefined &&
-      answer.selectedRows > 0 &&
-      answer.treeCount > 0 &&
-      !checks?.rangeBad &&
-      !checks?.same.length &&
-      !checks?.needCount.length &&
-      !checks?.mix.length &&
-      !checks?.clip.length &&
-      (isEdit || mode !== 'NEW' || answer.sapling?.shortage === 0));
+    !preview.isError &&
+    answer !== undefined &&
+    answer.selectedRows > 0 &&
+    answer.treeCount > 0 &&
+    !checks?.rangeBad &&
+    !checks?.same.length &&
+    !checks?.needCount.length &&
+    !checks?.mix.length &&
+    !checks?.clip.length &&
+    (isEdit || mode !== 'NEW' || answer.sapling?.shortage === 0);
   const canSave = plantingFormSchema.safeParse(watchedValues).success && previewAllows;
   const lockedUntil = useRef(0);
   // «Alma bağı · 1-ci kvartal», sorted by label with numbers in order (kvOptsSorted, P:7765-7766).
@@ -966,11 +1011,11 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
               controlSize="compact"
               aria-label={t('plantings.drawer.customVarietyLabel')}
               placeholder={t('plantings.drawer.customVarietyPlaceholder')}
-              aria-invalid={Boolean(errors.customVarietyName)}
+              aria-invalid={Boolean(customNameError)}
             />
-            {errors.customVarietyName && (
+            {customNameError && (
               <p role="alert" className="mt-1.5 text-label text-danger-strong">
-                {fieldError(errors.customVarietyName)}
+                {customNameError}
               </p>
             )}
           </div>
@@ -1003,6 +1048,9 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           hasSections={Boolean(parcel?.sectionLengthsCm)}
           terms={terms}
         />
+        {preview.isError && previewIsCurrent && (
+          <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
+        )}
 
         {formError && (
           <div role="alert">
@@ -1033,7 +1081,8 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
             size="compact"
             error={
               fieldError(errors.treeAge) ??
-              (ageBad ? t(VALIDATION_KEYS.nonNegativeWhole) : undefined)
+              (ageBad ? t(VALIDATION_KEYS.nonNegativeWhole) : undefined) ??
+              (isOver(treeAge, YEARS_MAX) ? t(VALIDATION_KEYS.overLimit) : undefined)
             }
           >
             {(control) => (
@@ -1051,7 +1100,8 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
             size="compact"
             error={
               fieldError(errors.lifespanYears) ??
-              (lifespanBad ? t(VALIDATION_KEYS.positiveWhole) : undefined)
+              (lifespanBad ? t(VALIDATION_KEYS.positiveWhole) : undefined) ??
+              (isOver(lifespanYears, YEARS_MAX) ? t(VALIDATION_KEYS.overLimit) : undefined)
             }
           >
             {(control) => (

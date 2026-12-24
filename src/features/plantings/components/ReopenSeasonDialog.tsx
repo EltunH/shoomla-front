@@ -2,12 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
 import { useReopenSeasonMutation } from '../api/usePlantingMutations';
-import { reopenSeasonFormSchema } from '../schemas';
+import { REASON_MAX, reopenSeasonFormSchema } from '../schemas';
 import type { ReopenSeasonFormValues, Season } from '../types';
 
 /** The card's 44px buttons, 13.5px (P:1059-1060). */
@@ -41,7 +42,8 @@ export function ReopenSeasonDialog({
     defaultValues: { reason: '' },
   });
   const reason = useWatch({ control: form.control, name: 'reason' });
-  const canSave = reason.trim().length >= 3 && !reopen.isPending;
+  const isTooLong = reason.trim().length > REASON_MAX;
+  const canSave = reason.trim().length >= 3 && !isTooLong && !reopen.isPending;
 
   const submit = form.handleSubmit((values) => {
     if (!canSave) return;
@@ -53,8 +55,17 @@ export function ReopenSeasonDialog({
         onClose();
       },
       (error: unknown) => {
-        const isBlocked = isApiError(error) && (error.status === 409 || error.status === 423);
-        toast.error(isBlocked ? t('plantings.reopenDialog.blocked') : t(errorMessageKey(error)));
+        const status = isApiError(error) ? error.status : undefined;
+        const isBlocked = status === 409 || status === 423;
+        toast.error(
+          isBlocked
+            ? t(
+                status === 423
+                  ? 'plantings.reopenDialog.hasSales'
+                  : 'plantings.reopenDialog.notLast',
+              )
+            : t(errorMessageKey(error)),
+        );
         if (isBlocked) onClose();
       },
     );
@@ -112,9 +123,15 @@ export function ReopenSeasonDialog({
           <Textarea
             {...form.register('reason')}
             rows={2}
+            aria-invalid={isTooLong}
             className="rounded-control px-[11px] py-[10px] text-[13px]"
           />
         </label>
+        {isTooLong && (
+          <p role="alert" className="text-compact font-semibold text-danger-strong">
+            {t(VALIDATION_KEYS.textTooLong)}
+          </p>
+        )}
       </form>
     </Modal>
   );

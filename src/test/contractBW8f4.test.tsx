@@ -208,9 +208,8 @@ describe('F4-1 .. F4-4 the season rows', () => {
     expect(within(panel).queryByText(t('plantings.season.suspect'))).toBeNull();
   });
 
-  test('F4-4 a mark of the season row shows, also when the status read fails', async () => {
+  test('F4-4 a mark of the season row shows', async () => {
     answerSeasons([dto({ harvestDone: [{ varietyId: 'var-f1-fuji', doneOn: '2026-10-05' }] })]);
-    server.use(http.get(`${v1}/seasons/:id/status`, notFound));
     const { panel } = await openPanel();
     await waitFor(async () =>
       expect((await sortRow(panel, 'Fuji')).textContent).toContain(
@@ -294,22 +293,15 @@ describe('F4-5 .. F4-9 marks, windows, the status read', () => {
     expect(puts).toHaveLength(1);
   });
 
-  test('F4-9 the status read answers 404: no window, no warning, no «N/M bitdi», the strip says «açıq»', async () => {
+  test('F4-9 a failed status read shows the block error with a retry; the strip says «açıq»', async () => {
     server.use(http.get(`${v1}/seasons/:id/status`, notFound));
     const opened = await openPanel();
-    const fuji = await sortRow(opened.panel, 'Fuji');
-    expect(fuji.textContent).toContain(t('plantings.season.windowUnset'));
-    expect(fuji.textContent).toContain(t('plantings.season.state.ongoing'));
-    expect((await sortRow(opened.panel, 'Golden')).textContent).toContain(
-      t('plantings.season.state.done', { date: '25.09.2026' }),
-    );
-    expect(within(opened.panel).queryByText(/sort bitdi|bağlamağa hazır/)).toBeNull();
     expect(
-      within(opened.panel).queryByRole('button', { name: t('common.actions.retry') }),
-    ).toBeNull();
+      (await within(opened.panel).findAllByRole('button', { name: t('common.actions.retry') }))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(opened.panel.querySelector('[data-season-sort-row]')).toBeNull();
     expect(screen.getAllByText(t('plantings.season.statusOpen')).length).toBeGreaterThan(0);
-    const dialog = await openSort(opened, 'Fuji');
-    expect(within(dialog).queryByText(/pəncərə bitib|pəncərədən kənar/)).toBeNull();
   });
 });
 
@@ -496,14 +488,12 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     expect(within(dialog).getByText(c('checks.carry', { cost: '—' }))).toBeInTheDocument();
   });
 
-  test('F4-14 the checks read answers 404: the reason box shows, the save after 3 letters posts `{endOn, farmId, reason}`', async () => {
+  test('F4-14 a failed checks read: the alert and the reason box; the save after 3 letters posts `{endOn, farmId, reason}`', async () => {
     server.use(http.get(`${v1}/seasons/:id/close-checks`, notFound));
     const closes = sent('POST', /\/v1\/seasons\/sz-f1-alma\/close$/);
     const { user, dialog } = await openClose();
     const reason = await within(dialog).findByLabelText(c('reason'));
-    // No route is «—», not the «Qeyd tapılmadı.» alert (Q494 a, BW8f1; gate BG3 G-25).
-    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
-    expect(within(dialog).getByText('—')).toBeInTheDocument();
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(t('common.errors.notFound'));
     await user.type(reason, 'ab');
     expect(save(dialog)).toBeDisabled();
     await user.type(reason, 'c');
@@ -595,7 +585,8 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     const { user, dialog } = await openClose();
     await waitFor(() => expect(save(dialog)).toBeEnabled());
     await user.click(save(dialog));
-    expect(await within(dialog).findByText(c('endInFuture'))).toBeInTheDocument();
+    const farmDay = c('endAfterFarmDay', { today: formatDate(yesterday) });
+    expect(await within(dialog).findByText(farmDay)).toBeInTheDocument();
     expect(
       screen.getByRole('dialog', { name: c('title', { name: 'Quba Bağı · Alma' }) }),
     ).toBeVisible();
@@ -603,7 +594,7 @@ describe('F4-13 .. F4-17 close and reopen', () => {
       http.post(`${v1}/seasons/:id/close`, () => refusal(409, 'STALE_UPDATE'), { once: true }),
     );
     fireEvent.change(within(dialog).getByLabelText(c('endOn')), { target: { value: yesterday } });
-    await waitFor(() => expect(within(dialog).queryByText(c('endInFuture'))).toBeNull());
+    await waitFor(() => expect(within(dialog).queryByText(farmDay)).toBeNull());
     await waitFor(() => expect(save(dialog)).toBeEnabled());
     await user.click(save(dialog));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
@@ -654,7 +645,7 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     );
     let reads = sent('GET', /\/v1\/seasons$/);
     await submit(await openReopen());
-    expect(await screen.findByText(t('plantings.reopenDialog.blocked'))).toBeInTheDocument();
+    expect(await screen.findByText(t('plantings.reopenDialog.hasSales'))).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(reads).toHaveLength(0);
@@ -665,6 +656,7 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     );
     reads = sent('GET', /\/v1\/seasons$/);
     await submit(await openReopen());
+    expect(await screen.findByText(t('plantings.reopenDialog.notLast'))).toBeInTheDocument();
     await waitFor(() => expect(reads.length).toBeGreaterThan(0));
     expect(keysOf(reopens[0]!.body)).toEqual(['farmId', 'reason']);
     expect(reopens[0]!.body).toEqual({ farmId: 'f1', reason: 'səhv bağlanıb' });

@@ -44,6 +44,8 @@ import {
   guard,
   guardFinanceRead,
   heldFarmsOf,
+  seesModule,
+  seesMoney,
   userFromRequest,
 } from '../session';
 import { isLocked, locked } from './finance';
@@ -66,7 +68,7 @@ const SEASON_ADMINS: readonly Role[] = ['OWNER'];
 const rangeBody = z.object({
   fromRow: z.number().int().min(1),
   toRow: z.number().int().min(1),
-  treesPerRow: z.number().int().min(1).nullable().optional(),
+  treesPerRow: z.number().int().min(1).max(100_000).nullable().optional(),
   // «sort/tarix fərqləndir» overrides (AN-137): one planting per variety, date and age.
   varietyId: z.string().optional(),
   plantDate: z.string().optional(),
@@ -94,7 +96,8 @@ const previewBody = z.object({
   parcelId: z.string().nullable(),
   plantingId: z.string().nullable(),
   sectionIndex: z.number().int().min(1).nullable(),
-  productId: z.string(),
+  // A uuid on the backend: an empty product is refused.
+  productId: z.string().min(1),
   mode: z.enum(['RETROSPECTIVE', 'NEW']),
   varietyId: z.string().nullable(),
   varietyName: z.string().nullable(),
@@ -178,8 +181,11 @@ const replantBody = z.object({
   treeAge: z.number().int().min(0).max(1000).default(1),
 });
 const farmBody = z.object({ farmId: z.string() });
-const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
-const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
+const closeBody = farmBody.extend({
+  endOn: z.string(),
+  reason: z.string().trim().max(200).optional(),
+});
+const reopenBody = farmBody.extend({ reason: z.string().trim().min(3).max(200) });
 // The void reason (AN-38, BR-42, owner Q531 a): required, trimmed 5 .. 200 (FINAL BR-42; FF-c-4).
 const voidLossBody = z.object({ reason: z.string().trim().min(5).max(200) });
 const monthDay = z
@@ -198,6 +204,7 @@ const EMPTY_CHECKS = {
   overCap: [],
   carve: [],
   clip: [],
+  capped: false,
 };
 
 const farmIdOf = askedFarmId;
@@ -414,6 +421,17 @@ const blockingEntries = (record: { parcelId: string; plantDate: string; varietyI
     // Newest first, as the prototype's stored order (P:13561-13563, gate A3-PR D G-4).
     .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate));
 
+/** The count always, the entries only to a caller who reads field work (null without it). */
+const blockingWork = (request: Request, record: Parameters<typeof blockingEntries>[0]) => {
+  const entries = blockingEntries(record);
+  return {
+    workEntryCount: entries.length,
+    workEntries: seesModule(request, 'fieldWork')
+      ? entries.map((entry) => ({ id: entry.id, docNo: entry.docNo }))
+      : null,
+  };
+};
+
 const varietyOfFarm = (varietyId: string, farmId: string) =>
   VARIETIES.find((item) => item.id === varietyId && item.farmId === farmId && item.active);
 
@@ -471,7 +489,13 @@ const NO_HARVEST_COST: Record<string, number> = { 'sz-f1-alma': 216_800 };
  * season_close_checks (PM:239, AN-140, P:14490-14503): the six checks with their figures. Sales never take from a lot
  * in the mock yet, so every sale counts as lot-free.
  */
-function closeChecks(season: SeasonRecord, farmId: string, endOn: string | null) {
+function closeChecks(
+  season: SeasonRecord,
+  farmId: string,
+  endOn: string | null,
+  /** Without «Pul məbləğlərini görür» the money keys are left out (`carry: {}` still says something moves). */
+  money = true,
+) {
   const maya = SEASON_MAYA[season.id];
   const harvestGram = maya?.totals.harvestGram ?? 0;
   const seasonCostQepik = maya?.totals.costQepik ?? 0;
@@ -485,7 +509,9 @@ function closeChecks(season: SeasonRecord, farmId: string, endOn: string | null)
     db.seasonMarks,
     db.workEntries,
   );
-  const open = status.varieties.filter((row) => row.doneOn === null);
+  const open = status.varieties.filter(
+    (row) => harvestDoneOn(db.seasonMarks, season.id, row.varietyId) === null,
+  );
   const unfinished = open.map(
     (row) => VARIETIES.find((item) => item.id === row.varietyId)?.name ?? row.varietyId,
   );
@@ -517,8 +543,7 @@ function closeChecks(season: SeasonRecord, farmId: string, endOn: string | null)
     harvest: {
       ok: harvestGram > 0,
       harvestGram,
-      noHarvestCostQepik: NO_HARVEST_COST[season.id] ?? 0,
-      seasonCostQepik,
+      ...(money ? { noHarvestCostQepik: NO_HARVEST_COST[season.id] ?? 0, seasonCostQepik } : {}),
     },
     varieties: { ok: unfinished.length === 0, unfinished },
     openWork: {
@@ -541,11 +566,18 @@ function closeChecks(season: SeasonRecord, farmId: string, endOn: string | null)
         businessDate: event.businessDate,
       })),
     },
-    carry: carry > 0 ? { costQepik: carry } : null,
+    carry: carry > 0 ? (money ? { costQepik: carry } : {}) : null,
     denominator: { ok: saleGram <= harvestGram, harvestGram, saleGram },
   };
   return { checks, unfinishedIds: open.map((row) => row.varietyId) };
 }
+
+/** An end date outside the season's start … today, on the checks and on the close. */
+const closeRangeRefusal = (season: SeasonRecord) =>
+  apiError(422, 'VALIDATION', 'End date out of range', {
+    rule: 'R-07a',
+    details: { field: 'endOn', startOn: season.startOn, today: today() },
+  });
 
 /**
  * The backend's four amber checks on submit (`season.service.ts:103-105`, `:465-470`): `warnings[{check, varietyIds?,
@@ -636,7 +668,13 @@ export const plantingsHandlers = [
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const card = cardOf(String(params.id), farmIdOf(request));
-    return card ? ok(plantingSeasons(card)) : apiError(404, 'NOT_FOUND', 'Planting not found');
+    if (!card) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    const money = seesMoney(request);
+    return ok(
+      plantingSeasons(card).map(({ incomeQepik, marginQepik, ...row }) =>
+        money ? { ...row, incomeQepik, marginQepik } : row,
+      ),
+    );
   }),
 
   http.get(`${v1}/plantings/:id/row-trees`, async ({ request, params }) => {
@@ -668,10 +706,7 @@ export const plantingsHandlers = [
     const found = findPlanting(params.id, farmIdOf(request));
     if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
     return ok({
-      workEntries: blockingEntries(found.record).map((entry) => ({
-        id: entry.id,
-        docNo: entry.docNo,
-      })),
+      ...blockingWork(request, found.record),
       seasonCount: seasonCountOf(found.record.id),
     });
   }),
@@ -689,12 +724,15 @@ export const plantingsHandlers = [
     if (found.record.mode === 'NEW' && farmId && isLocked(farmId, today())) {
       return locked([farmId], today());
     }
-    // Owner 2026-10-18 (P:13560): a planting with work entries after its plant date is never deleted (the mock's
-    // AN-39 extra; the backend has no such guard yet, BR-36).
-    if (blockingEntries(found.record).length) {
+    // Owner 2026-10-18 (P:13560): a planting with work entries after its plant date is never deleted.
+    const work = blockingWork(request, found.record);
+    if (work.workEntryCount) {
       return apiError(422, 'VALIDATION', 'Planting has work entries', {
-        rule: 'AN-39',
-        details: { field: 'workEntries' },
+        rule: '3.5.5-work',
+        details: {
+          workEntryCount: work.workEntryCount,
+          ...(work.workEntries ? { workEntries: work.workEntries } : {}),
+        },
       });
     }
     const answer = withCounts(found.record, found.parcel, db.losses);
@@ -1295,9 +1333,10 @@ export const plantingsHandlers = [
     const season = seasonOf(params.id, farmId);
     if (!season || !farmId) return apiError(404, 'NOT_FOUND', 'Season not found');
     const endOn = new URL(request.url).searchParams.get('endOn');
-    return ok(
-      closeChecks(season, farmId, endOn && /^\d{4}-\d{2}-\d{2}$/.test(endOn) ? endOn : null).checks,
-    );
+    if (endOn !== null && (endOn < season.startOn || endOn > today())) {
+      return closeRangeRefusal(season);
+    }
+    return ok(closeChecks(season, farmId, endOn, seesMoney(request)).checks);
   }),
 
   http.post(`${v1}/seasons/:id/close`, async ({ request, params }) => {
@@ -1310,10 +1349,7 @@ export const plantingsHandlers = [
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
     if (season.status !== 'OPEN') return apiError(409, 'STALE_UPDATE', 'Season is not open');
     if (endOn < season.startOn || endOn > today()) {
-      return apiError(422, 'VALIDATION', 'End date out of range', {
-        rule: 'R-07a',
-        details: { field: 'endOn', startOn: season.startOn, today: today() },
-      });
+      return closeRangeRefusal(season);
     }
     const warnings = closeWarnings(closeChecks(season, farmId, endOn));
     if (warnings.length && (body.data.reason?.trim().length ?? 0) < 3) {
@@ -1390,18 +1426,24 @@ export const plantingsHandlers = [
     const farmId = farmIdOf(request);
     const season = seasonOf(params.id, farmId);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
-    return ok(
-      seasonStatus(
-        season,
-        db.parcels,
-        db.plantings,
-        VARIETIES,
-        db.maturityOverrides,
-        today(),
-        db.seasonMarks,
-        db.workEntries,
-      ),
+    const { youngCostQepik, parcels, ...status } = seasonStatus(
+      season,
+      db.parcels,
+      db.plantings,
+      VARIETIES,
+      db.maturityOverrides,
+      today(),
+      db.seasonMarks,
+      db.workEntries,
     );
+    const money = seesMoney(request);
+    return ok({
+      ...status,
+      parcels: parcels.map(({ youngCostQepik: cost, ...row }) =>
+        money ? { ...row, youngCostQepik: cost } : row,
+      ),
+      ...(money ? { youngCostQepik } : {}),
+    });
   }),
 
   // AN-141 (inferred): the yearly harvest window of a variety on a farm, Sahib only (P:7296).
