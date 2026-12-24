@@ -8,6 +8,7 @@ import { formatKg, formatManat } from '@/shared/lib/format';
 import type { MayaOverview } from '../types';
 
 const NAMES_SHOWN = 4;
+const manat = (value: number | null) => (value === null ? '—' : formatManat(value));
 
 /**
  * «Maya hesabında diqqət tələb edən N məqam» (FINANCE_SPEC 2.4, P:1539-1555, items P:16691-16698): a suspect denominator
@@ -49,17 +50,17 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
       title: t('finance.maya.attention.youngTitle', {
         ...terms,
         count: young.parcels.length,
-        amount: formatManat(young.cost),
+        amount: manat(young.cost),
       }),
       detail: [
         t('finance.maya.attention.youngDetail', {
           ...terms,
-          amount: formatManat(young.cost),
+          amount: manat(young.cost),
           list: young.parcels
             .map((row) =>
               t('finance.maya.attention.youngItem', {
                 name: row.name,
-                amount: formatManat(row.cost),
+                amount: manat(row.cost),
                 year: row.productiveYear,
               }),
             )
@@ -84,11 +85,11 @@ export function MayaAttention({ attention }: { attention: MayaOverview['attentio
       title: t('finance.maya.attention.noHarvestTitle', {
         ...terms,
         count: noHarvest.parcels.length,
-        amount: formatManat(noHarvest.amount),
+        amount: manat(noHarvest.amount),
       }),
       detail: t('finance.maya.attention.noHarvestDetail', {
         ...terms,
-        amount: formatManat(noHarvest.amount),
+        amount: manat(noHarvest.amount),
         list:
           noHarvest.parcels.slice(0, NAMES_SHOWN).join(', ') +
           (noHarvest.parcels.length > NAMES_SHOWN ? ' …' : ''),

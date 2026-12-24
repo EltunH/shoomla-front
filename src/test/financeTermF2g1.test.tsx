@@ -79,6 +79,8 @@ const overview = (parcels: ReturnType<typeof parcel>[], attention: Over = {}) =>
   forecastSales: [],
   fruits: [],
   parcels,
+  fruitsMore: false,
+  parcelsMore: false,
   unallocated: [],
 });
 const answerWith = (body: ReturnType<typeof overview>) => server.use(...mayaHandlers(body));

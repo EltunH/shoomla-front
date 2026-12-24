@@ -171,8 +171,8 @@ export type WriteOffRow = {
   businessDate: string;
   /** «HH:MM» of the writing, for the rows written by hand or by a tara move. */
   time: string | null;
-  /** The row's orchard when known (its kvartal's), for the texts with its term (owner Q147 b; AN-192). */
-  farmId: string | null;
+  /** The row's orchard: the texts with its term (owner Q147 b; AN-192) and the write of its value. */
+  farmId: string;
   /** What was lost and where («Qızıl əhmədi — Alma bağı · 4-cü kvartal · cərgə 60–62»). */
   object: string;
   /** The typed description, when it is not already the object. */
@@ -183,6 +183,8 @@ export type WriteOffRow = {
   unit: string | null;
   /** Qəpik; null = not known. */
   value: number | null;
+  /** The reader has no money right: `value` is neither known nor «not written». */
+  isValueHidden: boolean;
   /** Part of the value has no price yet. */
   unpriced: boolean;
   createdByName: string | null;
@@ -230,6 +232,7 @@ export type WriteOffRequest =
       };
     };
 export type DamageCancel = ApiBody<'/v1/finance/damage-entries/{id}/cancel', 'post'>;
+export type DamageValueBody = ApiBody<'/v1/finance/write-offs/{id}/value', 'put'>;
 export type WriteOffFilters = {
   category: WriteOffCategory | null;
   q: string;
@@ -473,7 +476,7 @@ export type SaleRow = ExpenseRow & {
 export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
 /**
  * A farm × fruit row: one season's `fruit` and `varieties` (owner Q565 re-decided a); the sale price and margin are the
- * pending overview's (BR-64), null with `saleKnown` false when it did not answer.
+ * overview's (BR-64), null with `saleKnown` false when it did not answer or the money is hidden.
  */
 export type MayaFruit = {
   key: string;
@@ -504,17 +507,23 @@ export type MayaFruit = {
  * A kvartal row: the season's cells of that kvartal (`lines`); its totals and range are the pending overview's
  * (BR-64), null when it did not answer; the forecast is `GET /v1/finance/maya/forecast`'s.
  */
-export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram' | 'cost'> & {
+export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram'> & {
   /** The row's orchard: its texts name that orchard's term (owner Q147 b). */
   farmId: string;
   seasonId: string;
   productName: string;
   varietiesText: string;
   harvestGram: number | null;
-  cost: number | null;
   forecast:
-    | (z.infer<typeof mayaForecastFiguresSchema> & { expectedGram: number; price: number | null })
+    | (z.infer<typeof mayaForecastFiguresSchema> & {
+        expectedGram: number;
+        price: number | null;
+        /** The money is hidden: the stored price is unknown here, not empty. */
+        isPriceHidden: boolean;
+      })
     | null;
+  /** The stored forecast is read and the season is open: a closed season takes none (422 `3.8.5-forecast`). */
+  canForecast: boolean;
   varieties: {
     id: string;
     name: string;
@@ -564,6 +573,8 @@ export type MayaLine = {
   type: MayaLineType;
   sharePercent: number | null;
   amount: number | null;
+  /** Its batch has no price yet: the amount is too low, not final. */
+  unpriced: boolean;
   crew: string[];
   materialText: string | null;
 };
@@ -588,9 +599,11 @@ export type MayaRecord = {
   lines: MayaLine[];
 };
 export type MayaCategory = {
-  id: string;
+  key: string;
+  /** Null: a bar by its source alone (material, tara, a carry), which the backend cannot filter by. */
+  categoryId: string | null;
   name: string;
-  amount: number;
+  amount: number | null;
   sharePercent: number | null;
 };
 /** Xərc-izahat filters; an empty string is «all» (P:12441). */

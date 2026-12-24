@@ -55,7 +55,7 @@ import {
 import { FARM_SETTINGS, FARMS, PRODUCTS, settingOf, STAMP, USERS } from '../fixtures';
 import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
-import { lineValue, materialOf } from '../materials';
+import { lineValue, materialOf, MATERIALS } from '../materials';
 import { harvestDoneOn, SEASON_MAYA, VARIETIES, withCounts } from '../plantings';
 import { apiError, noCashGrant, noContent, ok, page, paged } from '../respond';
 import {
@@ -80,6 +80,8 @@ const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 /** Payments and their voids (AC-4, AC-7): Sahib, Mühasib; Menecer only wage debts (owner Q3). */
 export const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
 const WAGE_PAYERS: readonly Role[] = [...WRITERS, 'MANAGER'];
+/** A store material written off is a Materials write (BE `disposal.controller.ts`). */
+const STOCK_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 const params = (request: Request) => new URL(request.url).searchParams;
 const farmName = (farmId: string | null) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
@@ -1203,8 +1205,7 @@ function interFarmPairs() {
   }
   return pairs.sort((x, y) => y.amount - x.amount);
 }
-/** openapi `DamageSource` and the pending BR-59 `LOT_REMAINDER` (FF-g-5). */
-type DamageSource = ApiSchemas['DamageSource'] | 'LOT_REMAINDER';
+type DamageSource = ApiSchemas['DamageSource'];
 type DamageCategory = ApiSchemas['DamageJournalCategory'];
 /**
  * (mock) One Ziyan row with the texts the export file writes (AN-115) and the ids `GET /v1/finance/damage-journal`
@@ -1359,10 +1360,7 @@ function writeOffRows(farmIds: string[]): DamageRow[] {
             ? `${item.fieldMaterial} — ${blockText(item.parcelId)}`
             : `${named ?? item.description}${item.parcelId ? ` — ${blockText(item.parcelId)}` : ''}`,
         description: named && item.description !== named ? item.description : null,
-        wireDescription:
-          source === 'MANUAL' || source === 'LOT_REMAINDER'
-            ? item.description
-            : (item.fieldMaterial ?? null),
+        wireDescription: source === 'MANUAL' ? item.description : (item.fieldMaterial ?? null),
         reason: item.reason,
         wireReason: item.reason,
         createdByName: item.createdByName,
@@ -1374,7 +1372,16 @@ function writeOffRows(farmIds: string[]): DamageRow[] {
         // Every manual row with a kvartal opens it from the detail (P:6631, P:13733, gate G-2).
         parcelId: item.parcelId,
         fromParcelName: item.fieldMaterial && item.parcelId ? blockText(item.parcelId) : null,
-        materialId: item.category === 'MATERIAL' ? (item.materialId ?? null) : null,
+        // A loss from the field names the farm's material too, beside its kvartal (BE `DamageJournalRowResponseDTO`).
+        materialId:
+          item.category !== 'MATERIAL'
+            ? null
+            : (item.materialId ??
+              MATERIALS.find(
+                (material) =>
+                  material.farmId === item.farmId && material.name === item.fieldMaterial,
+              )?.id ??
+              null),
         machineId: item.machineId,
         taraTypeId: item.taraTypeId ?? null,
       };
@@ -1390,9 +1397,7 @@ function writeOffRows(farmIds: string[]): DamageRow[] {
 }
 
 /** openapi `DamageJournalRowResponseDTO`: ids only, no names (AN-192). */
-const damageRowDto = (
-  row: DamageRow,
-): Omit<ApiSchemas['DamageJournalRowResponseDTO'], 'source'> & { source: DamageSource } => ({
+const damageRowDto = (row: DamageRow): ApiSchemas['DamageJournalRowResponseDTO'] => ({
   source: row.source,
   category: row.category,
   id: row.id,
@@ -1441,7 +1446,11 @@ export function filterWriteOffs(
       (!to || row.businessDate <= to),
   );
 }
-export { outOfScope, params, writeOffRows };
+export { mayaOverview, mayaViews, outOfScope, params, writeOffRows };
+
+/** openapi `q` minLength 2. */
+const shortSearch = (request: Request) =>
+  params(request).get('q')?.trim().length === 1 ? fieldError('q') : null;
 
 /** openapi `FieldMaterialUnit`: the code or the Azerbaijani word; any other text is refused (422). */
 const fieldUnit = z
@@ -3969,9 +3978,6 @@ const parcelHarvest = (parcelId: string, views: MayaViews) => {
   return byVariety;
 };
 
-/** The whole mock answer (the app parses only the keys it reads, FF-f-1); tests read the mock's model through it. */
-export type MockMayaOverview = ReturnType<typeof mayaOverview>;
-
 /**
  * AN-123 (inferred): the cost model of `CreateMayaFunctions` (S8:206) in small: a line on a variety is direct cost, a
  * kvartal line is shared over its varieties by harvest weight, a whole-farm record over the kvartals by area.
@@ -4539,9 +4545,10 @@ function seasonLines(season: MockSeason, query: URLSearchParams, withCategory: b
 
 /**
  * openapi `GET /v1/finance/maya/explain` (`MayaShareResponseDTO` page, BW8j5): one row per share, records newest
- * first; the mock's words are data alone (no English of their own). `meta.recordCount` is the mock's.
+ * first; the mock's words are data alone (no English of their own). The head's figures are in `meta.sum`.
  */
-function seasonShares(season: MockSeason, query: URLSearchParams) {
+function seasonShares(request: Request, season: MockSeason) {
+  const query = params(request);
   const records = mayaRecords(seasonLines(season, query, true));
   const shares = records.flatMap((record) =>
     record.lines.map((line) => ({
@@ -4584,23 +4591,26 @@ function seasonShares(season: MockSeason, query: URLSearchParams) {
     varietyId && !query.get('parcelId') ? seasonMaya(season, null, varietyId).lines : [];
   const harvested = cells.some((cell) => cell.harvestGram > 0);
   return HttpResponse.json({
-    data: shares.slice(start, start + limit),
+    data: masked(request, shares.slice(start, start + limit)),
     meta: {
+      requestId: 'mock',
       page: pageNumber,
       limit,
       total: shares.length,
       totalCapped: false,
-      recordCount: records.length,
-      noHarvestCost: harvested
-        ? cells
-            .filter((cell) => cell.harvestGram === 0)
-            .reduce((sum, cell) => sum + cell.totalAmount, 0)
-        : 0,
+      sum: masked(request, {
+        recordCount: records.length,
+        noHarvestCost: harvested
+          ? cells
+              .filter((cell) => cell.harvestGram === 0)
+              .reduce((sum, cell) => sum + cell.totalAmount, 0)
+          : 0,
+      }),
     },
   });
 }
 
-/** openapi `GET /v1/finance/maya/categories` (BW8j5); `sharePercent` beside it is pending AN-304. */
+/** openapi `GET /v1/finance/maya/categories` (BW8j5). */
 function seasonCategories(season: MockSeason, query: URLSearchParams) {
   const lines = seasonLines(season, query, false);
   const total = lines.reduce((sum, row) => sum + row.exact, 0);
@@ -6555,16 +6565,45 @@ export const financeHandlers = [
     const maya = seasonMaya(season, query.get('parcelId'), query.get('varietyId'));
     return ok(seesMoney(request) ? maya : withoutMayaMoney(maya));
   }),
-  // Pending BR-64 (AN-123, owner Q565 re-decided a): the overview the season blocks cannot give.
+  // openapi `MayaOverviewResponseDTO` (BR-64): the overview the season blocks cannot give.
   http.get(`${v1}/finance/maya/overview`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const farmIds = scoped.map((farm) => farm.id);
-    return ok(mayaOverview(farmIds, mayaViews(farmIds, new URL(request.url).searchParams)));
+    const { fruits, parcels, attention, unpriced, unallocated } = mayaOverview(
+      farmIds,
+      mayaViews(farmIds, new URL(request.url).searchParams),
+    );
+    return moneyOk(request, {
+      fruits: fruits.map(({ key, salePrice, marginE4, varieties }) => ({
+        key,
+        salePrice,
+        marginE4,
+        varieties: varieties.map((row) => ({
+          id: row.id,
+          salePrice: row.salePrice,
+          marginE4: row.marginE4,
+        })),
+      })),
+      fruitsMore: false,
+      parcels: parcels.map((row) => ({
+        parcelId: row.parcelId,
+        name: row.name,
+        harvestGram: row.harvestGram,
+        cost: row.cost,
+        costMinE4: row.costMinE4,
+        costMaxE4: row.costMaxE4,
+        unassignedHarvestGram: row.unassignedHarvestGram,
+      })),
+      parcelsMore: false,
+      attention,
+      unpriced,
+      unallocated,
+    });
   }),
-  // Pending BR-08 (AN-125): the figures of unsaved tons and price.
+  // openapi `ForecastPreviewResponseDTO` (AN-125): the figures of unsaved tons and price.
   http.post(`${v1}/finance/maya/forecast/preview`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -6577,7 +6616,7 @@ export const financeHandlers = [
       (item) => item.parcelId === parcelId,
     );
     if (!row) return apiError(404, 'NOT_FOUND', 'No such kvartal');
-    return ok(forecastFigures(row.cost, row.harvestGram, expectedGram ?? 0, price));
+    return moneyOk(request, forecastFigures(row.cost, row.harvestGram, expectedGram ?? 0, price));
   }),
   // openapi `GET /v1/finance/maya/forecast` (BW8j5).
   http.get(`${v1}/finance/maya/forecast`, async ({ request }) => {
@@ -6585,7 +6624,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const season = seasonOfRead(request);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
-    return ok(seasonForecast(season));
+    return moneyOk(request, seasonForecast(season));
   }),
   // openapi `PUT /v1/finance/maya/forecast` (BW8j5): an omitted figure keeps the stored one; null tons clear both.
   http.put(`${v1}/finance/maya/forecast`, async ({ request }) => {
@@ -6609,20 +6648,20 @@ export const financeHandlers = [
       gram === null ? null : expectedPrice === undefined ? (stored?.price ?? null) : expectedPrice;
     if (gram) db.mayaForecasts.set(parcelId, { expectedGram: gram, price });
     else db.mayaForecasts.delete(parcelId);
-    return ok({
+    return moneyOk(request, {
       seasonId,
       parcelId,
       expectedGram: gram || null,
       expectedPrice: gram ? price : null,
     });
   }),
-  // openapi `GET /v1/finance/maya/explain` (BW8j5); the type / search / category filters pending BR-64.
+  // openapi `GET /v1/finance/maya/explain` (BW8j5) with the type / search / category filters.
   http.get(`${v1}/finance/maya/explain`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const season = seasonOfRead(request);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
-    return seasonShares(season, params(request));
+    return shortSearch(request) ?? seasonShares(request, season);
   }),
   // openapi `GET /v1/finance/maya/categories` (BW8j5), «PUL HARA GEDİB».
   http.get(`${v1}/finance/maya/categories`, async ({ request }) => {
@@ -6630,7 +6669,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const season = seasonOfRead(request);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
-    return ok(seasonCategories(season, params(request)));
+    return shortSearch(request) ?? moneyOk(request, seasonCategories(season, params(request)));
   }),
   // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
   http.get(`${v1}/finance/income-summary`, async ({ request }) => {
@@ -7713,7 +7752,7 @@ export const financeHandlers = [
       block: isIn ? voidShortfall(payment.farmId, payment.amount, payment.businessDate) : null,
     });
   }),
-  // openapi: the Ziyan journal, newest first, a page of rows with ids (the chip, the window and the pending `q`, BR-66).
+  // openapi: the Ziyan journal, newest first, a page of rows with ids (the chip, the window and the search).
   http.get(`${v1}/finance/damage-journal`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -7724,7 +7763,45 @@ export const financeHandlers = [
     const to = query.get('to') ?? '';
     if (from && to && from > to) return fieldError('to', '3.8.5-damage-window');
     const rows = filterWriteOffs(writeOffRows(scoped.map((farm) => farm.id)), query);
-    return paged(rows.map(damageRowDto), request);
+    return (
+      shortSearch(request) ??
+      paged(
+        rows.map((row) => masked(request, damageRowDto(row))),
+        request,
+      )
+    );
+  }),
+  // openapi: the stat cards and the month headers under the list's filters.
+  http.get(`${v1}/finance/damage-journal/totals`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return outOfScope();
+    const rows = filterWriteOffs(writeOffRows(scoped.map((farm) => farm.id)), params(request)).map(
+      damageRowDto,
+    );
+    const sumOf = (items: typeof rows) => ({
+      count: items.length,
+      valuedCount: items.filter((row) => row.value !== null).length,
+      valueTotal: items.reduce((sum, row) => sum + (row.value ?? 0), 0),
+      trees: items.reduce((sum, row) => sum + (row.trees ?? 0), 0),
+    });
+    // BE `damage.repo.ts:127`: tree losses and count shortfalls are the automatic ones, a write-off is by hand.
+    const autoCount = rows.filter(
+      (row) => row.category === 'TREE_LOSS' || row.category === 'STOCKTAKE',
+    ).length;
+    return (
+      shortSearch(request) ??
+      moneyOk(request, {
+        ...sumOf(rows),
+        manualCount: rows.length - autoCount,
+        autoCount,
+        months: [...new Set(rows.map((row) => row.businessDate.slice(0, 7)))].map((month) => ({
+          month,
+          ...sumOf(rows.filter((row) => row.businessDate.startsWith(month))),
+        })),
+      })
+    );
   }),
 
   // openapi: per category × source, the count, the valued rows, the values and the trees (the chips add these up).
@@ -7742,10 +7819,7 @@ export const financeHandlers = [
     const rows = filterWriteOffs(writeOffRows(scoped.map((farm) => farm.id)), window).map(
       damageRowDto,
     );
-    const groups = new Map<
-      string,
-      Omit<ApiSchemas['DamageJournalSummaryResponseDTO'], 'source'> & { source: DamageSource }
-    >();
+    const groups = new Map<string, ApiSchemas['DamageJournalSummaryResponseDTO']>();
     for (const row of rows) {
       const key = `${row.category}|${row.source}`;
       const group = groups.get(key) ?? {
@@ -7764,7 +7838,8 @@ export const financeHandlers = [
       group.trees += row.trees ?? 0;
       groups.set(key, group);
     }
-    return ok(
+    return moneyOk(
+      request,
       [...groups.values()].sort(
         (a, b) =>
           writeOffCategorySchema.options.indexOf(a.category) -
@@ -8077,8 +8152,6 @@ export const financeHandlers = [
           reason: 'Lot yekunlaşdı — satılmamış qalıq',
           materialId: null,
           machineId: null,
-          // Pending BR-59 (FF-g-5): its own journal source; cancelled like a record by hand (gate G-1).
-          source: 'LOT_REMAINDER',
           lotId: lot.id,
           createdByName: user?.name ?? null,
           createdAt: now,
@@ -8213,8 +8286,8 @@ export const financeHandlers = [
     return moneyOk(request, loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
-  // AN-110 (inferred path): the record modal's figures - the material's stock and FIFO value, the kvartal's works
-  // of the last 14 days with their responsible (N4b, P:13637-13640). Nothing is written.
+  // openapi `WriteOffPreviewResponseDTO`: the material's stock and FIFO value (a field material has none), the kvartal's
+  // works of the last 14 days with their responsible (N4b, P:13637-13640). Nothing is written.
   http.post(`${v1}/finance/write-offs/preview`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -8248,13 +8321,18 @@ export const financeHandlers = [
             isPending: entry.status === 'PENDING',
           }))
       : null;
-    return ok({
-      material:
-        parcelId && fieldMaterial
-          ? fieldTake(parcelId, fieldMaterial, quantityMilli ?? 0, unit)
-          : materialId
-            ? stockTake(farmId, materialId, quantityMilli ?? 0)
-            : null,
+    const take =
+      parcelId && fieldMaterial
+        ? { ...fieldTake(parcelId, fieldMaterial, quantityMilli ?? 0, unit), value: null }
+        : materialId
+          ? stockTake(farmId, materialId, quantityMilli ?? 0)
+          : null;
+    return moneyOk(request, {
+      material: take && {
+        availableMilli: take.availableMilli,
+        value: take.value,
+        isOver: take.isOver,
+      },
       recentWorks,
     });
   }),
@@ -8280,8 +8358,8 @@ export const financeHandlers = [
     return ok([...byName.values()]);
   }),
 
-  // Pending BR-41 (AN-87): a Ziyan «Material» loss from a kvartal's field material (FIFO, nothing moves in the store);
-  // its value from the field batches when none is typed; no money moves. R-52 on the day.
+  // openapi `CreateFieldWriteOffRequestDTO` (AN-87): a Ziyan «Material» loss from a kvartal's field material (nothing moves
+  // in the store); no value until one is typed; no money moves. R-52 on the day.
   http.post(`${v1}/finance/write-offs`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -8317,7 +8395,7 @@ export const financeHandlers = [
         description: data.description.trim(),
         quantityMilli: data.quantityMilli,
         unit: take.unit ? FIELD_UNITS[take.unit] : null,
-        value: data.value ?? take.value,
+        value: data.value ?? null,
         reason: data.reason.trim(),
         materialId: null,
         fieldMaterial: data.fieldMaterial,
@@ -8419,7 +8497,7 @@ export const financeHandlers = [
 
   // openapi: a store material made unusable, FIFO, with a reason; more than the store holds is 409. No money moves.
   http.post(`${v1}/stock-disposals`, async ({ request }) => {
-    const denied = await guard(request, WRITERS);
+    const denied = await guard(request, STOCK_WRITERS, { module: 'materials' });
     if (denied) return denied;
     const body = disposalBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -8476,37 +8554,37 @@ export const financeHandlers = [
     return ok(disposalDto(disposal), 201);
   }),
 
-  // Pending BR-66 (AN-110): a value written later on any Ziyan row; null clears it (P:13708).
+  // openapi `SetDamageValueRequestDTO`: a value written later on any Ziyan row; null clears it (P:13708). Without the farm
+  // or the money right it is 403 (BE `farm-scope.guard.ts:103`, `damage.service.ts:269`).
   http.put(`${v1}/finance/write-offs/:id/value`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const scoped = heldFarmsOf(request);
-    if (!scoped) return outOfScope();
+    const sent: unknown = await request.json();
+    const farm = z.object({ farmId: z.string() }).safeParse(sent);
+    if (!farm.success || !holdsFarm(request, farm.data.farmId) || !seesMoney(request))
+      return outOfScope();
     const body = z
       .object({
         value: z.number().int().min(1).max(100_000_000_000).nullable(),
-        // BR-66 proposal (FF-f-2): when sent, the row is matched by (`source`, `id`).
-        source: z.string().optional(),
+        source: z.string(),
       })
-      .safeParse(await request.json());
+      .safeParse(sent);
     if (!body.success) return fieldError('value');
     const id = String(path.id);
-    const { source } = body.data;
-    if (
-      !writeOffRows(scoped.map((farm) => farm.id)).some(
-        (row) => row.id === id && (source === undefined || row.source === source),
-      )
-    ) {
-      return apiError(404, 'NOT_FOUND', 'No such Ziyan row');
-    }
+    const { farmId } = farm.data;
+    const row = writeOffRows([farmId]).find(
+      (item) => item.id === id && item.source === body.data.source,
+    );
+    if (!row) return apiError(404, 'NOT_FOUND', 'No such Ziyan row');
+    if (isLocked(farmId, row.businessDate)) return locked([farmId], row.businessDate);
     if (body.data.value === null) db.writeOffValues.delete(id);
     else db.writeOffValues.set(id, body.data.value);
     return noContent();
   }),
 
-  // AN-102 (inferred path): NET inter-farm debts of the scope, biggest first.
+  // openapi `InterFarmResponseDTO`: NET inter-farm debts of the scope, biggest first; refused whole without the money.
   http.get(`${v1}/inter-farm`, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    const denied = await guard(request, READERS, { money: true });
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();

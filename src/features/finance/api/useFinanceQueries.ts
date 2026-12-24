@@ -182,6 +182,15 @@ export function useWriteOffsQuery(farmId: string | null, filters: WriteOffFilter
   });
 }
 
+/** Ziyan stat cards and month headers, under the list's filters. */
+export function useWriteOffTotalsQuery(farmId: string | null, filters: WriteOffFilters) {
+  return useQuery({
+    queryKey: financeKeys.writeOffTotals(farmId, filters),
+    queryFn: ({ signal }) => financeApi.writeOffTotals(farmId, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** Ziyan chips: the farm's summary rows, before the filters (owner Q569 a). */
 export function useWriteOffSummaryQuery(farmId: string | null) {
   return useQuery({
@@ -323,11 +332,12 @@ export function useStorageLotQuery(lot: Pick<StorageLotRow, 'id' | 'farmId' | 'i
   return { ...purchase, data: purchase.data && named(purchase.data) };
 }
 
-/** Inter-farm NET debts (AN-102). */
-export function useInterFarmQuery(farmId: string | null) {
+/** Inter-farm NET debts (AN-102); not asked without the money right (the backend refuses the whole read). */
+export function useInterFarmQuery(farmId: string | null, seesMoney: boolean) {
   return useQuery({
     queryKey: financeKeys.interFarm(farmId),
     queryFn: ({ signal }) => financeApi.interFarm(farmId, signal),
+    enabled: seesMoney,
   });
 }
 

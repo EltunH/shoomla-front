@@ -110,10 +110,9 @@ export function useWriteOffRows(farmId: string | null, rows: readonly DamageJour
     const unit =
       unitText(row.unitId) ??
       (row.materialId ? (material(row.materialId)?.unit ?? null) : (tara?.unit ?? null));
-    // A disposal with no store material is a loss from a kvartal's field (the pending BR-41 route).
-    const isField = row.source === 'DISPOSAL' && row.materialId === null && where !== null;
-    // A lot remainder is a record by hand in the prototype (`userZiyan`, P:12448): its time and × (P:13734, P:13760).
-    const byHand = row.source === 'MANUAL' || row.source === 'LOT_REMAINDER';
+    // A disposal names a kvartal only when it took the material from that kvartal's field.
+    const isField = row.source === 'DISPOSAL' && where !== null;
+    const byHand = row.source === 'MANUAL';
     return {
       id: row.id,
       source: row.source,
@@ -133,7 +132,8 @@ export function useWriteOffRows(farmId: string | null, rows: readonly DamageJour
       quantityMilli: row.quantityMilli,
       unit,
       value: row.value,
-      unpriced: row.unpriced,
+      isValueHidden: row.unpriced === null,
+      unpriced: row.unpriced === true,
       createdByName: row.writtenBy,
       canDelete: byHand,
       parcelId: row.parcelId,

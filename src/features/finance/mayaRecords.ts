@@ -71,6 +71,7 @@ export function recordsOf(
           type: lineTypeOf(share),
           sharePercent: share.sharePercent ?? null,
           amount: share.amount ?? null,
+          unpriced: share.unpriced,
           crew: isEnglish ? share.crewEn : share.crew,
           materialText: share.materialText,
         })),

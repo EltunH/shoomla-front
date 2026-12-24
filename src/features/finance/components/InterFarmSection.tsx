@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useInterFarmQuery } from '../api/useFinanceQueries';
-import { isMissingRoute } from '../records';
+import { useFinancePermissions } from '../permissions';
 import type { InterFarmPair } from '../types';
 import { SECTION_CARD } from './BalanceBits';
 
@@ -13,7 +13,7 @@ type Side = 'receivable' | 'payable';
 
 /**
  * «Alacaq / Verəcək — bağlararası» (FINANCE_SPEC 2.3 item 5, P:2120-2153, logic P:12569-12580): what farms owe each
- * other, NET per pair from kassa and material transfers (AN-102, mocked). «Qaytar» opens the reverse transfer, filled.
+ * other, NET per pair from kassa and material transfers (AN-102). «Qaytar» opens the reverse transfer, filled.
  */
 export function InterFarmSection({
   farmId,
@@ -30,7 +30,8 @@ export function InterFarmSection({
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
   const inScope = (id: string) => farms.some((farm) => farm.id === id);
-  const list = useInterFarmQuery(farmId);
+  const { seesMoney } = useFinancePermissions();
+  const list = useInterFarmQuery(farmId, seesMoney);
   const rows = list.data?.[side];
   const isReceivable = side === 'receivable';
 
@@ -61,14 +62,9 @@ export function InterFarmSection({
           {total === null ? '' : formatMoney(total)}
         </span>
       </header>
-      {/* The read is pending (BR-62): its 404 is «—», another failure offers a retry. */}
-      {list.isError &&
-        (isMissingRoute(list.error) ? (
-          <p className="px-[18px] py-4 text-compact text-muted">—</p>
-        ) : (
-          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-        ))}
-      {list.isPending && <ListSkeleton rows={2} />}
+      {!seesMoney && <p className="px-[18px] py-4 text-compact text-muted">—</p>}
+      {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
+      {list.isLoading && <ListSkeleton rows={2} />}
       {rows?.length === 0 && (
         <p className="px-[18px] py-4 text-compact text-muted">
           {t(`finance.interFarm.${side}.empty`)}

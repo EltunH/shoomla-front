@@ -61,7 +61,7 @@ describe('FF-f-2 the Ziyan value write names its row by source and id', () => {
     await user.type(dialog.getByRole('textbox'), '45,5');
     await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.save') }));
     expect(await screen.findByText(t('finance.writeOffs.valueSaved'))).toBeVisible();
-    expect(await bodies()).toEqual([{ value: 4_550, source: 'TREE_LOSS' }]);
+    expect(await bodies()).toEqual([{ farmId: 'f1', value: 4_550, source: 'TREE_LOSS' }]);
   });
 });
 
@@ -88,8 +88,8 @@ describe('FF-f-4 «Bu gün» party dues are registry parties only (owner Q596 b)
   });
 });
 
-describe('FF-g-5 a lot remainder Ziyan row has its own journal source', () => {
-  test('closing LT-001 writes a `LOT_REMAINDER` row: listed by its text with its time and the × (gate G-1)', async () => {
+describe('FF-g-5 a lot remainder is a Ziyan row by hand', () => {
+  test('closing LT-001 writes a `MANUAL` row (BE storage-lot.service.ts:272): listed by its text with its time and the × (gate G-1)', async () => {
     const journals = answersOf(/\/v1\/finance\/damage-journal$/);
     const cancels = bodiesOf('POST', /\/v1\/finance\/damage-entries\/[^/]+\/cancel$/);
     signInAs('sahib@shoomla.az');
@@ -113,7 +113,7 @@ describe('FF-g-5 a lot remainder Ziyan row has its own journal source', () => {
     const rows = (await journals.at(-1)) as { data: { source: string; reason: string | null }[] };
     expect(
       rows.data.filter((row) => row.reason === 'Lot yekunlaşdı — satılmamış qalıq'),
-    ).toMatchObject([{ source: 'LOT_REMAINDER' }]);
+    ).toMatchObject([{ source: 'MANUAL' }]);
     // P:12448 `when`, P:13734 `timeStr`: the row's «HH:MM» under its date.
     const row = within(object.parentElement?.parentElement as HTMLElement);
     expect(row.getByText(/^\d{2}:\d{2}$/)).toBeVisible();
@@ -193,6 +193,8 @@ describe('FF-f-1 the Maya overview needs only the keys the screen reads', () => 
                 unassignedHarvestGram: 0,
               },
             ],
+            fruitsMore: false,
+            parcelsMore: false,
             unallocated: [{ farmName: 'Quba Bağı', amount: 432_100 }],
           },
         }),

@@ -7,7 +7,7 @@ import type {
   PurchaseLotRequest,
   StorageLotRequest,
   DamageCancel,
-  DamageSource,
+  DamageValueBody,
   WriteOffRequest,
   CashCountRequest,
   CashOperationRequest,
@@ -107,15 +107,8 @@ export function useCreateWriteOffMutation() {
 export function useSetWriteOffValueMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: ({
-      id,
-      source,
-      value,
-    }: {
-      id: string;
-      source: DamageSource;
-      value: number | null;
-    }) => financeApi.setWriteOffValue(id, source, value),
+    mutationFn: ({ id, ...body }: DamageValueBody & { id: string }) =>
+      financeApi.setWriteOffValue(id, body),
     onSettled: (_data, error) => refresh(error),
   });
 }

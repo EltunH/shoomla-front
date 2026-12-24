@@ -4,14 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { farmScopeQuery } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
 import { allowsToggle, useCurrentUser } from '@/features/auth';
 import { useAccess } from '@/features/farm-scope';
 import { ExportDrawer } from '@/features/exports';
 import { ErrorState, InfoTip, Input, ListSkeleton } from '@/shared/ui';
-import { useWriteOffSummaryQuery, useWriteOffsQuery } from '../api/useFinanceQueries';
+import { CASHBOOK_SEARCH_MIN } from '../api/financeApi';
+import {
+  useWriteOffSummaryQuery,
+  useWriteOffsQuery,
+  useWriteOffTotalsQuery,
+} from '../api/useFinanceQueries';
 import { useWriteOffRows } from '../damageRows';
-import { FILTER_CONTROL } from '../records';
+import { FILTER_CONTROL, moneyText } from '../records';
 import { writeOffCategorySchema } from '../schemas';
 import type { WriteOffCategory, WriteOffFilters, WriteOffRow } from '../types';
 import { writeOffQuantity } from '../records';
@@ -30,10 +35,10 @@ const CHIP: Record<WriteOffCategory, string> = {
 
 /**
  * V8 «Ziyan jurnalı» (FINANCE_SPEC 2.8, P:1940-2012, logic P:13548-13633): losses are not expenses - out of maya and
- * profit. The rows are `GET /v1/finance/damage-journal` (every page; chip, dates and the pending search `q`, owner Q569
- * re-decided, BR-66) grouped by month here; the chips count from the summary, one row each (Q569 a). The stat cards and
- * the month sums are «—»: adding the rows up is the backend's (Q455 a, AN-306). A row opens its detail; writers set a
- * value (pending BR-66) and cancel a record by hand (a settlement, also on an archived farm); CSV is the export (AN-115).
+ * profit. The rows are `GET /v1/finance/damage-journal` (every page; chip, dates and search) grouped by month here; the
+ * chips count from the summary, the stat cards and month headers are its `/totals` under the same filters. A row opens its
+ * detail; writers set a value and cancel a record by hand (a settlement, also on an archived farm); CSV is the export
+ * (AN-115).
  */
 export function WriteOffsView({
   farmId,
@@ -67,7 +72,9 @@ export function WriteOffsView({
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   // A year typed digit by digit is many date values: the dates wait like the search.
-  const q = useDebouncedValue(search.trim(), 300);
+  const typed = useDebouncedValue(search.trim(), 300);
+  // One letter searches nothing (openapi `q` minLength 2).
+  const q = typed.length >= CASHBOOK_SEARCH_MIN ? typed : '';
   const dateFrom = useDebouncedValue(from, 300);
   const dateTo = useDebouncedValue(to, 300);
   // A reversed range is flagged and ignored, like the prototype (P:13583).
@@ -80,9 +87,10 @@ export function WriteOffsView({
   };
   const journal = useWriteOffsQuery(farmId, filters);
   const summary = useWriteOffSummaryQuery(farmId);
+  const totals = useWriteOffTotalsQuery(farmId, filters);
   const toRow = useWriteOffRows(farmId, journal.data ?? []);
   const data = journal.data;
-  // Rows by the month of their day, newest first as sent (no sums: AN-306).
+  // Rows by the month of their day, newest first as sent.
   const months = data
     ? [...new Set(data.map((row) => row.businessDate.slice(0, 7)))].map((month) => ({
         month,
@@ -105,20 +113,55 @@ export function WriteOffsView({
   const isFiltered = category !== null || search.trim() !== '' || from !== '' || to !== '';
   const picked = isShownFiltered ? t('finance.writeOffs.picked') : '';
 
-  // The figures are the backend's sums (Q455 a): «—» until the summary carries them (owner Q569 a, AN-306).
+  // P:13784-13786, the backend's sums (Q455 a): «—» while they are not read, and for hidden money.
+  const sums = totals.data;
+  const treesText = (trees: number) =>
+    t('finance.writeOffs.treeCount', { count: trees, n: formatNumber(trees) });
   const stats = data
-    ? (['value', 'trees', 'records'] as const).map((key) => ({
-        label: t(`finance.writeOffs.${key}`) + picked,
-        value: '—',
-        valueClass: key === 'trees' ? 'text-danger' : 'text-ink',
-      }))
+    ? [
+        {
+          label: t('finance.writeOffs.value') + picked,
+          value: moneyText(sums?.valueTotal),
+          sub:
+            sums && sums.valuedCount !== null
+              ? t('finance.writeOffs.valuedOf', { valued: sums.valuedCount, count: sums.count })
+              : null,
+          valueClass: 'text-ink',
+        },
+        {
+          label: t('finance.writeOffs.trees') + picked,
+          value: sums && sums.trees > 0 ? treesText(sums.trees) : '—',
+          sub: null,
+          valueClass: 'text-danger',
+        },
+        {
+          label: t('finance.writeOffs.records') + picked,
+          value: sums ? String(sums.count) : '—',
+          sub: sums
+            ? t('finance.writeOffs.byHand', { manual: sums.manualCount, auto: sums.autoCount })
+            : null,
+          valueClass: 'text-ink',
+        },
+      ]
     : [];
-
-  // A chip counts its own summary row; a category with rows from several sources would need a sum: no count (Q569 a).
-  const countOf = (chip: WriteOffCategory) => {
-    const own = (summary.data ?? []).filter((item) => item.category === chip);
-    return own.length === 1 ? (own[0]?.count ?? 0) : 0;
+  // «{n} qeyd · {n} ağac · {₼}» (P:13773).
+  const monthText = (month: string) => {
+    const sum = sums?.months.find((item) => item.month === month);
+    if (!sum) return '—';
+    return [
+      t('finance.writeOffs.recordCount', { count: sum.count }),
+      sum.trees > 0 ? treesText(sum.trees) : null,
+      sum.valueTotal ? formatMoney(sum.valueTotal) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   };
+
+  // The summary has a row per category × source: the screen adds a category's sources up (its DTO says so).
+  const countOf = (chip: WriteOffCategory) =>
+    (summary.data ?? [])
+      .filter((item) => item.category === chip)
+      .reduce((sum, item) => sum + item.count, 0);
   const shown = writeOffCategorySchema.options.filter((item) =>
     (summary.data ?? []).some((row) => row.category === item && row.count > 0),
   );
@@ -136,6 +179,9 @@ export function WriteOffsView({
       {journal.isError && (
         <ErrorState error={journal.error} onRetry={() => void journal.refetch()} />
       )}
+      {totals.isError && !journal.isError && (
+        <ErrorState error={totals.error} onRetry={() => void totals.refetch()} />
+      )}
       {journal.isPending && <ListSkeleton rows={3} />}
       {data && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(185px,1fr))] gap-3">
@@ -150,6 +196,9 @@ export function WriteOffsView({
               <div className={cn('mt-1 text-[20px] font-bold tnum', card.valueClass)}>
                 {card.value}
               </div>
+              {card.sub && (
+                <div className="mt-1 text-[11px] leading-[1.45] text-subtle">{card.sub}</div>
+              )}
             </div>
           ))}
         </div>
@@ -255,8 +304,9 @@ export function WriteOffsView({
                 year: month.month.slice(0, 4),
               })}
             </h3>
-            {/* The month's count, trees and value are the backend's sums (AN-306): «—». */}
-            <span className="text-badge font-semibold text-muted tnum">—</span>
+            <span className="text-badge font-semibold text-muted tnum">
+              {monthText(month.month)}
+            </span>
           </div>
           {month.rows.map((row) => (
             <WriteOffLine
@@ -381,7 +431,7 @@ function WriteOffLine({
             {formatMoney(row.value)}
           </span>
         )
-      ) : canWrite ? (
+      ) : canWrite && !row.isValueHidden ? (
         <button
           type="button"
           onClick={() => onOpen('value')}

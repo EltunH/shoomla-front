@@ -134,7 +134,7 @@ const scheduleSchema = z
 
 /**
  * `GET /v1/inter-farm?farmId` (AN-102, inferred): NET debts per farm pair from kassa transfers with `debt` and material
- * transfers `TR-` (P:8142-8150). NOT IN BACKEND YET, mocked in MSW.
+ * transfers `TR-` (P:8142-8150). Refused whole (403) to a reader without the money.
  */
 const interFarmPairSchema = z.object({
   creditorFarmId: z.string(),
@@ -175,11 +175,7 @@ export const manualWriteOffCategorySchema = writeOffCategorySchema.exclude([
   'STOCKTAKE',
 ]);
 
-/**
- * Where a Ziyan row lives (openapi `DamageSource`); with `id` the row's key. Pending BR-59 (FF-g-5): `LOT_REMAINDER`, the
- * row a lot's closing writes for its unsold remainder (R-42).
- */
-type PendingDamageSource = ApiSchemas['DamageSource'] | 'LOT_REMAINDER';
+/** Where a Ziyan row lives (openapi `DamageSource`); with `id` the row's key. A closed lot's remainder is `MANUAL`. */
 export const damageSourceSchema = z.enum([
   'TREE_LOSS',
   'DISPOSAL',
@@ -188,11 +184,12 @@ export const damageSourceSchema = z.enum([
   'SEASON_NO_HARVEST',
   'TARA_LOSS',
   'TARA_COUNT',
-  'LOT_REMAINDER',
-]) satisfies z.ZodType<PendingDamageSource>;
-type WithPendingSource<T> = Omit<T, 'source'> & { source: PendingDamageSource };
+]) satisfies z.ZodType<ApiSchemas['DamageSource']>;
 
-/** `GET /v1/finance/damage-journal` row: ids only, no names (AN-192); the screen names them (D-j3). */
+/**
+ * `GET /v1/finance/damage-journal` row: ids only, no names (AN-192); the screen names them (D-j3). `value` and `unpriced`
+ * are left out for a reader without the money: a null `unpriced` says hidden, a null `value` beside a flag not written.
+ */
 export const damageJournalRowSchema = z.object({
   farmId: z.string(),
   source: damageSourceSchema,
@@ -213,24 +210,37 @@ export const damageJournalRowSchema = z.object({
   machineId: z.string().nullable(),
   seasonId: z.string().nullable(),
   productId: z.string().nullable(),
-  value: z.number().int().nullable(),
-  unpriced: z.boolean(),
+  value: hiddenMoneySchema,
+  unpriced: z.boolean().nullable().default(null),
   description: z.string().nullable(),
   reason: z.string().nullable(),
   lossReasonId: z.string().nullable(),
   lossReasonSystemKey: z.string().nullable(),
   taraTypeId: z.string().nullable(),
-}) satisfies z.ZodType<WithPendingSource<ApiSchemas['DamageJournalRowResponseDTO']>>;
+}) satisfies z.ZodType<Masked<ApiSchemas['DamageJournalRowResponseDTO']>>;
 
 /** `GET /v1/finance/damage-journal/summary`: one row per category × source (the chips, owner Q569 a). */
 export const damageSummarySchema = z.object({
   category: writeOffCategorySchema,
   source: damageSourceSchema,
   count: z.number().int(),
-  valuedCount: z.number().int(),
-  valueTotal: z.number().int(),
+  valuedCount: hiddenMoneySchema,
+  valueTotal: hiddenMoneySchema,
   trees: z.number().int(),
-}) satisfies z.ZodType<WithPendingSource<ApiSchemas['DamageJournalSummaryResponseDTO']>>;
+}) satisfies z.ZodType<Masked<ApiSchemas['DamageJournalSummaryResponseDTO']>>;
+
+const damageSumSchema = z.object({
+  count: z.number().int(),
+  valuedCount: hiddenMoneySchema,
+  valueTotal: hiddenMoneySchema,
+  trees: z.number().int(),
+});
+/** `GET /v1/finance/damage-journal/totals`: the stat cards and the month headers, under the list's own filters. */
+export const damageTotalsSchema = damageSumSchema.extend({
+  manualCount: z.number().int(),
+  autoCount: z.number().int(),
+  months: z.array(damageSumSchema.extend({ month: z.string() })),
+}) satisfies z.ZodType<Masked<ApiSchemas['DamageJournalTotalsResponseDTO']>>;
 
 /**
  * `GET /v1/parcels/{id}/field-materials` (AN-87 field state read, inferred): the kvartal's material «sahədə», one row per
@@ -243,15 +253,15 @@ export const fieldMaterialSchema = z.object({
 });
 
 /**
- * `POST /v1/finance/write-offs/preview` (AN-110, inferred): the record modal's figures - the picked material's stock
- * and FIFO value of the typed quantity, and the kvartal's works of the last 14 days (N4b). NOT IN BACKEND YET, mocked.
+ * `POST /v1/finance/write-offs/preview` (AN-110): the record modal's figures - the picked material's stock and FIFO value
+ * of the typed quantity, and the kvartal's works of the last 14 days (N4b).
  */
 export const writeOffPreviewSchema = z.object({
   material: z
     .object({
       availableMilli: z.number().int(),
-      /** FIFO value of the quantity; null when unpriced or no quantity yet. */
-      value: z.number().int().nullable(),
+      /** FIFO value of the quantity; null when unpriced (a field material always) or no quantity yet, left out = hidden. */
+      value: z.number().int().nullable().optional(),
       isOver: z.boolean(),
     })
     .nullable(),
@@ -846,6 +856,9 @@ export function isMoney(value: string) {
 
 /** The most a record or the initial investment may be, in qepik (openapi: 1 000 000 000 ₼). */
 export const MAX_RECORD_AMOUNT = 100_000_000_000;
+/** A typed loss value the backend takes (openapi `value` ≤ 100 000 000 000 qəpik). */
+export const isDamageValue = (value: string) =>
+  isMoney(value) && Number(value.trim().replace(',', '.')) * 100 <= MAX_RECORD_AMOUNT;
 
 /** Payment modal fields: typed decimals and ids; the backend decides the rest. */
 export const paymentFormSchema = z.object({
@@ -1370,33 +1383,33 @@ export const seasonMayaSchema = z.object({
   incomplete: z.boolean().default(false),
 }) satisfies z.ZodType<Masked<ApiSchemas['MayaResponseDTO']>>;
 
-/** openapi `GET /v1/finance/maya/forecast?farmId&seasonId` (BW8j5). */
+/** openapi `GET /v1/finance/maya/forecast?farmId&seasonId` (BW8j5); a null `seasonCost` says the money is hidden. */
 export const seasonForecastSchema = z.object({
   parcels: z.array(
     z.object({
       parcelId: z.string(),
       expectedGram: z.number().int(),
-      expectedPrice: z.number().int().nullable(),
-      expectedRevenue: z.number().int().nullable(),
-      seasonCost: z.number().int(),
-      margin: z.number().int().nullable(),
+      expectedPrice: hiddenMoneySchema,
+      expectedRevenue: hiddenMoneySchema,
+      seasonCost: hiddenMoneySchema,
+      margin: hiddenMoneySchema,
       harvestedGram: z.number().int(),
       harvestedBp: z.number().int(),
-      forecastCostPerKgE4: z.number().int(),
+      forecastCostPerKgE4: hiddenMoneySchema,
     }),
   ),
-  expectedRevenue: z.number().int(),
-  actualRevenue: z.number().int(),
-  actualBp: z.number().int().nullable(),
-}) satisfies z.ZodType<ApiSchemas['SeasonForecastResponseDTO']>;
+  expectedRevenue: hiddenMoneySchema,
+  actualRevenue: hiddenMoneySchema,
+  actualBp: hiddenMoneySchema,
+}) satisfies z.ZodType<Masked<ApiSchemas['SeasonForecastResponseDTO']>>;
 
 /** What openapi `PUT /v1/finance/maya/forecast` answers (`ForecastResponseDTO`). */
 export const mayaForecastSavedSchema = z.object({
   seasonId: z.string(),
   parcelId: z.string(),
   expectedGram: z.number().int().nullable(),
-  expectedPrice: z.number().int().nullable(),
-}) satisfies z.ZodType<ApiSchemas['ForecastResponseDTO']>;
+  expectedPrice: hiddenMoneySchema,
+}) satisfies z.ZodType<Masked<ApiSchemas['ForecastResponseDTO']>>;
 
 /**
  * openapi `GET /v1/finance/maya/explain` (BW8j5): one share of a record in the figure, the record key and its amount in
@@ -1413,7 +1426,7 @@ export const mayaShareSchema = z.object({
   categoryId: z.string().nullable(),
   basis: z.enum(['VARIETY', 'PARCEL', 'FARM']),
   overNorm: z.boolean(),
-  unpriced: z.boolean(),
+  unpriced: z.boolean().default(false),
   amount: z.number().int().optional(),
   itemAmount: z.number().int().optional(),
   recordKey: z.string(),
@@ -1458,12 +1471,11 @@ export const voidCheckSchema = z.object({
     .nullable(),
 });
 /**
- * The page `meta` with what the head reads when present (pending BR-64, AN-124): the record count, and with a variety
- * and no kvartal its cost on kvartals without its harvest (P:12518).
+ * The page `meta` and, in `sum`, what the head reads: the record count, and with a variety and no kvartal its cost on
+ * kvartals without its harvest (P:12518; left out for a reader without the money).
  */
 export const mayaShareMetaSchema = pageMetaSchema.extend({
-  recordCount: z.number().int().optional(),
-  noHarvestCost: z.number().int().optional(),
+  sum: z.object({ recordCount: z.number().int(), noHarvestCost: hiddenMoneySchema }),
 });
 
 /** openapi `GET /v1/finance/maya/categories` (BW8j5); `sharePercent` null when the shares add up to 0. */
@@ -1471,23 +1483,22 @@ export const mayaCategoriesSchema = z.array(
   z.object({
     source: z.enum(['EVENT', 'MATERIAL', 'FUEL', 'CARRY_IN', 'CARRY_OUT', 'TARA']),
     categoryId: z.string().nullable(),
-    amount: z.number().int(),
-    sharePercent: z.number().nullable(),
-  }) satisfies z.ZodType<ApiSchemas['MayaCategoryResponseDTO']>,
+    amount: hiddenMoneySchema,
+    sharePercent: z.number().nullable().default(null),
+  }) satisfies z.ZodType<Masked<ApiSchemas['MayaCategoryResponseDTO']>>,
 );
 
 /** Forecast of one kvartal (P:12049-12053), by the backend: null `margin` until a price is typed. AN-125, (inferred). */
 export const mayaForecastFiguresSchema = z.object({
-  costPerKgE4: z.number().int().nullable(),
-  revenue: z.number().int().nullable(),
-  margin: z.number().int().nullable(),
+  costPerKgE4: hiddenMoneySchema,
+  revenue: hiddenMoneySchema,
+  margin: hiddenMoneySchema,
   harvestPercent: z.number().int().nullable(),
 });
 
 /**
- * `GET /v1/finance/maya/overview?farmId`: the Maya tab of the farm scope, current seasons. NOT IN BACKEND YET in this
- * shape (AN-123, built on `/finance/maya`, S8:208), (inferred). Margin and the maya range are ₼/kq × 10⁴, `salePrice` qəpik
- * per kq.
+ * `GET /v1/finance/maya/overview?farmId&season`: the Maya tab of the farm scope. Margin and the maya range are ₼/kq × 10⁴,
+ * `salePrice` qəpik per kq. Every money key is left out for a reader without the money; `unpriced` too.
  */
 export const mayaOverviewSchema = z.object({
   /** The block over the tables (P:1539-1555), AN-125. `denominator` is the one of the income summary (P:14231). */
@@ -1497,21 +1508,24 @@ export const mayaOverviewSchema = z.object({
       .nullable(),
     young: z
       .object({
-        cost: z.number().int(),
+        cost: hiddenMoneySchema,
         parcels: z.array(
           z.object({
             name: z.string(),
-            cost: z.number().int(),
+            cost: hiddenMoneySchema,
             productiveYear: z.number().int(),
             harvestGram: z.number().int(),
           }),
         ),
       })
       .nullable(),
-    noHarvest: z.object({ amount: z.number().int(), parcels: z.array(z.string()) }).nullable(),
+    noHarvest: z.object({ amount: hiddenMoneySchema, parcels: z.array(z.string()) }).nullable(),
   }),
   /** Material uses with no purchase price: the maya is incomplete (P:11995). */
-  unpriced: z.object({ count: z.number().int(), samples: z.array(z.string()) }).nullable(),
+  unpriced: z
+    .object({ count: z.number().int(), samples: z.array(z.string()) })
+    .nullable()
+    .default(null),
   /**
    * Only the keys the screen reads (FF-f-1): the fruit and kvartal rows themselves come from `GET /v1/finance/maya`
    * (`CostPriceView.tsx`); the overview adds the sale price and margin of a farm × product (`key` = `{farmId}|{productId}`)
@@ -1520,32 +1534,35 @@ export const mayaOverviewSchema = z.object({
   fruits: z.array(
     z.object({
       key: z.string(),
-      salePrice: z.number().int().nullable(),
-      marginE4: z.number().int().nullable(),
+      salePrice: hiddenMoneySchema,
+      marginE4: hiddenMoneySchema,
       varieties: z.array(
         z.object({
           id: z.string(),
-          salePrice: z.number().int().nullable(),
-          marginE4: z.number().int().nullable(),
+          salePrice: hiddenMoneySchema,
+          marginE4: hiddenMoneySchema,
         }),
       ),
     }),
   ),
+  /** The list stops at 100 rows: the rest show «—». */
+  fruitsMore: z.boolean(),
   /** A kvartal's name, net totals and maya range (net of `deferred`, P:12179, P:12207, P:12276). */
   parcels: z.array(
     z.object({
       parcelId: z.string(),
       name: z.string(),
       harvestGram: z.number().int(),
-      cost: z.number().int(),
-      costMinE4: z.number().int().nullable(),
-      costMaxE4: z.number().int().nullable(),
+      cost: hiddenMoneySchema,
+      costMinE4: hiddenMoneySchema,
+      costMaxE4: hiddenMoneySchema,
       unassignedHarvestGram: z.number().int(),
     }),
   ),
-  /** Whole-farm cost with no harvest to share it over yet (P:12522). */
-  unallocated: z.array(z.object({ farmName: z.string(), amount: z.number().int() })),
-});
+  parcelsMore: z.boolean(),
+  /** Records without a kvartal, written on a day no product with area had a season. */
+  unallocated: z.array(z.object({ farmName: z.string(), amount: hiddenMoneySchema })),
+}) satisfies z.ZodType<Masked<ApiSchemas['MayaOverviewResponseDTO']>>;
 
 export const mayaLineTypeSchema = z.enum([
   'TARGETED',

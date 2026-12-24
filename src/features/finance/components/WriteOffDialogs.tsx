@@ -22,15 +22,15 @@ import {
 import { useCancelWriteOffMutation, useSetWriteOffValueMutation } from '../api/useFinanceMutations';
 import { FORM_INPUT } from '../formInput';
 import { writeOffQuantity } from '../records';
-import { isMoney } from '../schemas';
+import { isDamageValue } from '../schemas';
 import type { WriteOffRow } from '../types';
 
 /** The cancel reason's minimum (openapi `VoidFinanceRequestDTO.reason` 3 .. 200). */
 const MIN_REASON = 3;
 
 /**
- * «İtkinin ₼ dəyəri» (P:6703-6713, logic P:13708): a value written later on any Ziyan row; empty clears it. Out of maya
- * and profit, it only joins the journal's known value.
+ * «İtkinin ₼ dəyəri» (P:6703-6713, logic P:13708): a value written later on any Ziyan row; empty clears it (the record's
+ * own value stays). Out of maya and profit, it only joins the journal's known value.
  */
 export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClose: () => void }) {
   const { t } = useTranslation();
@@ -40,7 +40,7 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
     row.value === null ? '' : fromScaled(row.value, QEPIK_PER_MANAT),
   );
   const typed = value.trim();
-  const isValid = typed === '' || isMoney(typed);
+  const isValid = typed === '' || isDamageValue(typed);
   const amount = typed === '' || !isValid ? null : toScaled(typed, QEPIK_PER_MANAT);
   // Nothing to save on an empty first value; an empty field clears a written one.
   const next = amount !== null && amount > 0 ? amount : null;
@@ -53,7 +53,7 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
   const submit = () => {
     if (!canSave) return;
     return save.mutateAsync(
-      { id: row.id, source: row.source, value: next },
+      { id: row.id, farmId: row.farmId, source: row.source, value: next },
       {
         onSuccess: () => {
           toast.success(
@@ -120,7 +120,7 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
   const { t } = useTranslation();
   const navigate = useNavigate();
   // The row's own orchard term, also under «Bütün bağlar» (owner Q147 b, AN-192).
-  const terms = termVars(useTerm(row.farmId ?? undefined));
+  const terms = termVars(useTerm(row.farmId));
   const quantity = writeOffQuantity(t, row);
   const lines: [string, string][] = [
     [
@@ -149,7 +149,9 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
       t('finance.writeOffs.detail.value'),
       row.value !== null && row.value > 0
         ? formatMoney(row.value)
-        : t('finance.writeOffs.detail.notWritten'),
+        : row.isValueHidden
+          ? '—'
+          : t('finance.writeOffs.detail.notWritten'),
     ],
     [t('finance.writeOffs.detail.reason'), row.reason ?? t('finance.writeOffs.detail.notWritten')],
     [t('finance.writeOffs.detail.who'), row.createdByName ?? '—'],
@@ -157,8 +159,7 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
       t('finance.writeOffs.detail.source'),
       row.fromParcelName
         ? t('finance.writeOffs.sources.FIELD', { parcel: row.fromParcelName })
-        : // A lot remainder reads as the prototype's «Əl qeydi» line (P:13797: no tree, count or stock move).
-          t(`finance.writeOffs.sources.${row.source === 'LOT_REMAINDER' ? 'MANUAL' : row.source}`),
+        : t(`finance.writeOffs.sources.${row.source}`),
     ],
   ];
   return (

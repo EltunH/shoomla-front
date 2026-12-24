@@ -20,6 +20,7 @@ import {
   SearchSelect,
   Select,
 } from '@/shared/ui';
+import { CASHBOOK_SEARCH_MIN } from '../api/financeApi';
 import {
   useMayaCategoriesQuery,
   useMayaExplainQuery,
@@ -65,6 +66,7 @@ const RULE_KEY = {
 } as const satisfies Record<MayaLineType, string>;
 const uniqueCount = (values: (string | null)[]) => new Set(values).size;
 const shareText = (value: number | null) => (value === null ? '—' : percentText(value));
+const percentOf = (value: number | null) => (value === null ? '—' : `${percentText(value)}%`);
 
 /** The figure the card explains (J5-8): its amount, harvest and ₼/kq from the season read; null is «—». */
 export type MayaFigure = {
@@ -88,7 +90,7 @@ function useLineChip() {
 /**
  * «Xərc-izahat — qeyd-qeyd» (FINANCE_SPEC 2.4, P:1641-1702, logic P:12441-12518): the shares of one season's figure
  * from `GET /v1/finance/maya/explain`, grouped by record, and the bars from `/maya/categories` (owner Q566 re-decided
- * b: the type, search and category filters stay and are sent, pending BR-64). The head is the figure explained (J5-8).
+ * b: the type, search and category filters are sent). The head is the figure explained (J5-8).
  */
 export function MayaExplain({
   id,
@@ -117,8 +119,8 @@ export function MayaExplain({
 }) {
   const { t, i18n } = useTranslation();
   const typed = useDebouncedValue(filters.q.trim(), 300);
-  // Only typing waits: a cleared search must not ride along with the next filter.
-  const q = filters.q.trim() ? typed : '';
+  // Only typing waits: a cleared search must not ride along with the next filter. One letter searches nothing (openapi).
+  const q = filters.q.trim() && typed.length >= CASHBOOK_SEARCH_MIN ? typed : '';
   const { categoryId, ...rest } = { ...filters, q };
   const farmId = season?.farmId ?? null;
   const seasonId = season?.seasonId ?? null;
@@ -188,10 +190,12 @@ export function MayaExplain({
   };
   const records = data ? recordsOf(data.shares, nameOf, t, i18n.language === 'en') : [];
   const bars: MayaCategory[] = (categories.data ?? []).map((row) => ({
-    id: row.categoryId ?? row.source,
+    // One category may come from two sources (a record and the fuel moves).
+    key: `${row.source}|${row.categoryId ?? ''}`,
+    categoryId: row.categoryId,
     name: row.categoryId ? nameOf.category(row.categoryId) : t(`finance.maya.source.${row.source}`),
     amount: row.amount,
-    sharePercent: row.sharePercent ?? null,
+    sharePercent: row.sharePercent,
   }));
   const money = (value: number | null) => (value === null ? '—' : formatMoney(value));
 
@@ -342,7 +346,7 @@ export function MayaExplain({
                     ? '—'
                     : t('finance.maya.explain.pickVariety')}
               </div>
-              {data.noHarvestCost > 0 && (
+              {data.noHarvestCost !== null && data.noHarvestCost > 0 && (
                 <div className="mt-[3px] text-[11px] leading-[1.4] text-pretty text-warning">
                   {t('finance.maya.explain.noHarvestCost', {
                     ...stripTerms,
@@ -448,7 +452,7 @@ function CategoryBars({
   onPick: (id: string) => void;
 }) {
   const { t } = useTranslation();
-  const largest = Math.max(1, ...rows.map((row) => row.amount));
+  const largest = Math.max(1, ...rows.map((row) => row.amount ?? 0));
   return (
     <div className="mb-[14px]">
       <div className="mb-[7px] flex items-center gap-1">
@@ -457,30 +461,35 @@ function CategoryBars({
       </div>
       {rows.map((row) => (
         <button
-          key={row.id}
+          key={row.key}
           type="button"
-          aria-pressed={selected === row.id}
-          title={t('finance.maya.explain.barTitle')}
-          onClick={() => onPick(row.id)}
+          // A bar without a category has no filter in the backend (`categoryId` is a uuid).
+          disabled={row.categoryId === null}
+          aria-pressed={row.categoryId === null ? undefined : selected === row.categoryId}
+          title={row.categoryId === null ? undefined : t('finance.maya.explain.barTitle')}
+          onClick={() => row.categoryId !== null && onPick(row.categoryId)}
           className={cn(
-            '-mx-2 flex w-[calc(100%+16px)] items-center gap-[10px] rounded-lg px-2 py-[5px] text-start hover:bg-canvas',
-            selected === row.id && 'bg-brand-50 shadow-[inset_0_0_0_1px_var(--color-brand-300)]',
+            '-mx-2 flex w-[calc(100%+16px)] items-center gap-[10px] rounded-lg px-2 py-[5px] text-start enabled:hover:bg-canvas',
+            selected === row.categoryId &&
+              'bg-brand-50 shadow-[inset_0_0_0_1px_var(--color-brand-300)]',
           )}
         >
           <span className="w-[170px] flex-none truncate text-label font-semibold text-ink-2">
             {row.name}
           </span>
           <span className="h-[7px] flex-1 overflow-hidden rounded-md bg-divider">
-            <span
-              className="block h-[7px] rounded-md bg-brand-600"
-              style={{ width: `${Math.max(2, Math.round((row.amount / largest) * 100))}%` }}
-            />
+            {row.amount !== null && (
+              <span
+                className="block h-[7px] rounded-md bg-brand-600"
+                style={{ width: `${Math.max(2, Math.round((row.amount / largest) * 100))}%` }}
+              />
+            )}
           </span>
           <span className="flex-none text-label font-bold text-ink tnum">
-            {formatMoney(row.amount)}
+            {moneyText(row.amount)}
           </span>
           <span className="w-[52px] flex-none text-end text-[11px] font-semibold text-subtle tnum">
-            {shareText(row.sharePercent)}%
+            {percentOf(row.sharePercent)}
           </span>
         </button>
       ))}
@@ -565,6 +574,7 @@ function RecordRow({
           <span className="block text-[13.5px] font-bold text-ink tnum">
             {moneyText(record.fullAmount)}
           </span>
+          {lines.some((line) => line.unpriced) && <Unpriced />}
           <span className="mt-0.5 block text-[10.5px] text-muted tnum">
             {record.amount === null
               ? ''
@@ -594,8 +604,9 @@ function RecordRow({
                   {t(`finance.maya.explain.typeChip.${line.type}`)}
                 </span>
               </span>
+              {line.unpriced && <Unpriced />}
               <span className="flex-none text-[11px] font-semibold text-subtle tnum">
-                {shareText(line.sharePercent)}%
+                {percentOf(line.sharePercent)}
               </span>
               <span className="min-w-[78px] flex-none text-end text-compact font-bold text-ink tnum">
                 {moneyText(line.amount)}
@@ -605,6 +616,16 @@ function RecordRow({
         </div>
       )}
     </div>
+  );
+}
+
+/** A share of a batch with no price yet: its amount is too low, not final. */
+function Unpriced() {
+  const { t } = useTranslation();
+  return (
+    <span className="block flex-none text-caption font-semibold text-warning">
+      {t('finance.writeOffs.unpriced')}
+    </span>
   );
 }
 

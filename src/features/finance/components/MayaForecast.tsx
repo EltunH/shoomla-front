@@ -25,9 +25,9 @@ const NO_DRAFT: ForecastDraft = { tons: null, price: null };
 
 /**
  * Forecast columns of a kvartal row (D-12, P:1601-1610, logic P:12044-12069): expected tons × price, typed by hand. The
- * figures are the backend's: saved ones from `GET /v1/finance/maya/forecast`, unsaved ones from the preview (pending
- * BR-08, AN-125). Facts stay untouched.
- * Emptying a saved forecast deletes it, so it asks first (owner rule 2026-10-29).
+ * figures are the backend's: saved ones from `GET /v1/finance/maya/forecast`, unsaved ones from the preview (AN-125).
+ * Facts stay untouched. Only the figure that was changed is sent: the backend keeps one left out, so a price this reader
+ * may not see is never overwritten. Emptying a saved forecast deletes it, so it asks first (owner rule 2026-10-29).
  */
 export function ForecastCells({
   parcel,
@@ -50,10 +50,13 @@ export function ForecastCells({
   const price = (draft.price ?? savedPrice).trim();
   const isTonsBad = tons !== '' && !TONS.test(tons);
   const isPriceBad = price !== '' && !isMoney(price);
-  const isDirty = tons !== savedTons || price !== savedPrice;
   const expectedGram = tons && !isTonsBad ? toScaled(tons, GRAM_PER_TON) : 0;
   // A zero price is no price (P:12052): the tons still save and the cell asks for one.
   const priceQepik = (price && !isPriceBad && toScaled(price, QEPIK_PER_MANAT)) || null;
+  const isPriceHidden = saved?.isPriceHidden === true;
+  // An empty or zero field over a hidden price is «not touched», not «no price».
+  const isPriceChanged = price !== savedPrice && !(isPriceHidden && priceQepik === null);
+  const isDirty = tons !== savedTons || isPriceChanged;
 
   const { debounced, isCurrent } = useDebouncedBody({
     farmId: parcel.farmId,
@@ -72,12 +75,16 @@ export function ForecastCells({
   // One save at a time (owner rule 2026-11-09); the clear runs through ConfirmDialog's own guard.
   const inFlight = useInFlight();
   const busy = inFlight.pending || save.isPending;
-  // openapi `PutForecastRequestDTO`: the season's kvartal; null tons clear the forecast with its price.
+  // openapi `PutForecastRequestDTO`: a figure left out stays as stored; null tons clear the forecast with its price.
   const target = { farmId: parcel.farmId, seasonId: parcel.seasonId, parcelId: parcel.parcelId };
   const write = () =>
     save.mutateAsync(
       expectedGram > 0
-        ? { ...target, expectedGram, expectedPrice: priceQepik }
+        ? {
+            ...target,
+            ...(tons !== savedTons ? { expectedGram } : {}),
+            ...(isPriceChanged ? { expectedPrice: priceQepik } : {}),
+          }
         : { ...target, expectedGram: null },
       {
         onSuccess: () => {
@@ -117,7 +124,7 @@ export function ForecastCells({
           disabled={!canWrite || busy}
           aria-invalid={isPriceBad}
           aria-label={t('finance.maya.fc.price', { parcel: parcel.name })}
-          title={t('finance.maya.fc.priceHint')}
+          title={t(isPriceHidden ? 'finance.maya.fc.priceHidden' : 'finance.maya.fc.priceHint')}
           placeholder="—"
           onChange={(event) => onDraft({ ...draft, price: event.target.value })}
           className={cn(INPUT, 'w-[62px] px-2')}
@@ -172,7 +179,7 @@ export function ForecastCells({
                   sign: margin >= 0 ? '+' : '−',
                   amount: formatMoney(Math.abs(margin)),
                 })
-              : expectedGram > 0 && priceQepik === null
+              : expectedGram > 0 && priceQepik === null && !isPriceHidden
                 ? t('finance.maya.fc.needPrice')
                 : ''}
         </span>
@@ -186,6 +193,7 @@ export function ForecastCells({
         isPending={save.isPending}
       >
         {t('finance.maya.fc.clearText', { parcel: parcel.name })}
+        {isPriceHidden && ` ${t('finance.maya.fc.clearHidden')}`}
       </ConfirmDialog>
     </>
   );
