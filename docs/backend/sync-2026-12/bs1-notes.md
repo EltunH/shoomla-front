@@ -231,6 +231,10 @@ Range `c502dd91..08ca05c4`. Fixes go to `bs/a` after the parts A and B are commi
 | 5   | nit  | `FuelMoveDetail.tsx:101-109` asks for the work entry without the field-work right                                                                           |
 | 6   | nit  | Caches of other modules left old for up to 30 s: party edit, sale, lock date, catalogue import, material writes, search                                     |
 
+State on `bs/a` (tests `src/test/bs4DeReview.test.tsx`, live `scripts/parity/backend/live-bs4de.mjs`): 1, 2, 3 fixed; 4 fixed on the
+dashboard; 5 fixed; 6 fixed for a party edit, the lock date, a catalogue import and the field return / write-off. In the
+finance commit: the rest of 4, the sale of 6. The search of 6 is left as it is.
+
 Left open by this reviewer and given to part E: rights line by line, units and shared types, error codes of the journal import,
 `IncomeView`, `IncomeLotBlock`, `LotLinks`, `ShipmentLinks`, the rest of `SeasonsPanel` and `MayaExplain`.
 
@@ -250,6 +254,15 @@ date shift, no unknown enum value found. Fixes go to `bs/a` together with part D
 | 7   | nit  | Delete and void of machines and fuel hidden from a role with Machinery «Tam» (`FuelTab.tsx:45`, `MachineCard.tsx:102`, `ExpenseTable.tsx:190`)                                                          |
 | 8   | nit  | `irrigation.VOID_LAKES` with field work «Görmür»: the app hides it, the backend reads the stored level                                                                                                  |
 | 9   | nit  | The backend's mark 9999 («more than the whole solution») is shown as «+9999%» (`AgronomyCard.tsx:160`, `CompleteDialog.tsx:748`)                                                                        |
+
+State on `bs/a`: 2, 5, 9 fixed; 7 fixed for machines and fuel. 1, 3, 4 and `ExpenseTable.tsx:190` of 7 wait for the finance commit;
+6 is a request to the backend. 8 is left: without field work the irrigation page itself is closed (`router.tsx:26`, owner
+decision 7a), so the button cannot be reached.
+
+Found by the reviewers of B and C and settled with it: the planting and the tara type edit keep the lock of the moment the
+form opened (a second save after a 409 used to overwrite the other person's edit); a tara type whose answer was lost is saved
+again under the same key. Not a finding: `MachineFormDialog.tsx:219` is the key of a new machine type, the machine itself has
+the content key of `useRetryKey`.
 
 Open question for the fixer: the void of a transfer between two farms needs the right on both (`cash-operation.service.ts:278-283`),
 the button looks at the chosen farm only (`CashbookCard.tsx:50-55`). Not compared: `everyDays`, `overdueDays`, `phiDays`,

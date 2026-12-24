@@ -1,5 +1,6 @@
 {
   "common": {
+    "doseOverSolution": "more than the solution",
     "appName": "Shoomla",
     "explain": "Explanation",
     "actions": {
@@ -2773,6 +2774,8 @@
       "stockBlockedLine": "{{name}} — lines TOTAL {{requested}}, but {{available}} is in stock. Lower the total to the stock left.",
       "stockShortServer": "Not enough material in stock — the stock was refreshed, check the use.",
       "noStock": "This farm has no material in stock — no use can be entered; use «Complete without material».",
+      "materialNoRight": "You have no access to «Materials», so the store list is not shown. If material was used, someone with that access (e.g. the Owner or a Manager) must complete this work; if none was used, choose «Complete without material».",
+      "fertSysNoRight": "You have no access to «Materials», so you cannot enter the fertilizer / pesticide. Someone with access to both «Field work» and «Materials» (e.g. the Owner or a Manager) must complete this work.",
       "materialsNote": "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the cost of this {{Term}}.",
       "locked": "This work's date ({{date}}) is in a locked period — the Owner must unlock it to complete the work (use / harvest would change that period's cost).",
       "fertSysGate": "Fertigation — the fertilizer / pesticide added to the water must be recorded (required). Only fertilizers and pesticides are listed.",
@@ -3654,6 +3657,7 @@
       "saved": "Prices given to {{count}} records",
       "lockedError": "The period is closed — {{list}} were used in a closed period; a price would change that period's cost. Unlock it, enter the price, then close it again. Nothing was saved.",
       "lockedNow": "The period is locked — one of the batches was received or used in a locked period; nothing was written. The list was refreshed.",
+      "priceInvalid": "This price cannot be read - no spaces, at least 0.01 (e.g. 1200 or 2.50)",
       "priceTooBig": "This price is larger than the system can store",
       "lateReason": "Reason for the late price",
       "lateReasonHint": "One of the batches was used in a closed season — the price changes that season's cost; say why (at least 3 characters). Nothing was saved.",
@@ -5952,7 +5956,7 @@
       "fact": "Fact: {{items}}",
       "factEntry": "{{no}}: {{materials}}",
       "factNone": "no material use written",
-      "factDose": "{{used}} → {{dose}} ({{pct}}%)",
+      "factDose": "{{used}} → {{dose}} ({{pct}})",
       "diffReason": "difference reason: {{reason}}",
       "doseReason": "dose reason: {{reason}}",
       "result": "Result: {{result}} — {{name}} · {{when}}",

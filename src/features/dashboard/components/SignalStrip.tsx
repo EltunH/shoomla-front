@@ -1,12 +1,12 @@
 import { AlarmClock, HandCoins, TrendingDown, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useBelowNormWindow } from '@/features/alerts';
-import { MODULE_PATHS } from '@/shared/config/routes';
+import { MODULE_PATHS, type ModuleId } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { useDashboardSignalsQuery } from '../api/dashboardApi';
+import { ModuleLink } from './ModuleLink';
 
 /** Row (P:302): flex gap 10 wrap, stretch, pb 16, border-bottom, margin 4px 0 20px. */
 const ROW = 'mt-1 mb-5 flex flex-wrap items-stretch gap-[10px] border-b border-border pb-4';
@@ -21,6 +21,7 @@ type Signal = {
   on: boolean;
   /** S5 with days (P:14377, P:14385): green icon, dark value; never amber. */
   info?: boolean;
+  module: ModuleId;
   to: string;
   state?: unknown;
 };
@@ -72,6 +73,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
         count: formatNumber(todayWages.groupCount),
       }),
       on: true,
+      module: 'finance',
       to: cash,
     });
   // S1 only for a reader who sees money (the backend leaves the field out otherwise).
@@ -85,6 +87,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       on: employeeDebt.on,
       // Kassa › «Verəcək — kənar» on the rows behind `employeeDebt` (`kbSec apK`, `apType`, P:14373): the salaried
       // «İşçi» and the day-wage «İşçi / briqada», the prototype's one type (P:8325), so the list adds up to the figure.
+      module: 'finance',
       to: `${cash}&section=payable&type=EMPLOYEE,WORKER`,
     });
   list.push(
@@ -103,6 +106,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
         : '',
       on: overdueReceivables.on,
       // `kbSec today` (P:14374).
+      module: 'finance',
       to: cash,
     },
     {
@@ -120,6 +124,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
         : '',
       on: belowNorm.on,
       // The journal with the «Norma altı» status (`fwStatusFilter '__norm'`, P:14375).
+      module: 'fieldWork',
       to: MODULE_PATHS.fieldWork,
       state: { journalStatus: 'BELOW_NORM' },
     },
@@ -132,6 +137,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
         : '',
       on: serviceDue.on,
       // Opens Texnika (group TX), as the alerts' machine_service_due.
+      module: 'machinery',
       to: MODULE_PATHS.machinery,
     },
   );
@@ -152,6 +158,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       on: false,
       info: hasDays,
       // «Davamiyyət tabeli» on the backend's month (`davAy`, P:14377).
+      module: 'fieldWork',
       to: MODULE_PATHS.fieldWork,
       state: { attendanceMonth: attendanceMonth.month },
     });
@@ -167,8 +174,9 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       {ordered.map((item) => {
         const Icon = item.icon;
         return item.on ? (
-          <Link
+          <ModuleLink
             key={item.id}
+            module={item.module}
             to={item.to}
             state={item.state}
             data-signal="card"
@@ -183,10 +191,11 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
                 {item.value}
               </span>
             </span>
-          </Link>
+          </ModuleLink>
         ) : (
-          <Link
+          <ModuleLink
             key={item.id}
+            module={item.module}
             to={item.to}
             state={item.state}
             data-signal="chip"
@@ -206,7 +215,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
             >
               {item.value}
             </span>
-          </Link>
+          </ModuleLink>
         );
       })}
       {allClear && (

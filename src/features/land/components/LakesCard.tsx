@@ -59,12 +59,15 @@ export function LakesCard({
       <div className="flex items-center gap-[9px] border-b border-divider px-5 py-[15px]">
         <Waves aria-hidden className="size-[18px] shrink-0 text-info-accent" />
         <h2 className="text-card-title font-semibold text-ink">{t('land.lakes.title')}</h2>
-        <Link
-          to={MODULE_PATHS.irrigation}
-          className="ms-auto flex min-h-9 items-center rounded-lg border border-info-border bg-info-tint px-3 text-label font-bold text-info hover:bg-info-soft"
-        >
-          {t('land.lakes.link')}
-        </Link>
+        {/* Only for a role with the irrigation module, as «Bu sezon su» (owner Q115 b). */}
+        {lakeWater && (
+          <Link
+            to={MODULE_PATHS.irrigation}
+            className="ms-auto flex min-h-9 items-center rounded-lg border border-info-border bg-info-tint px-3 text-label font-bold text-info hover:bg-info-soft"
+          >
+            {t('land.lakes.link')}
+          </Link>
+        )}
       </div>
       <div className="px-5 py-4 text-compact text-ink-3">
         {failed[0] ? (

@@ -31,11 +31,7 @@ import {
   useCreateVarietyMutation,
   useUpdatePlantingMutation,
 } from '../api/usePlantingMutations';
-import {
-  usePlantingPreviewQuery,
-  usePlantingsQuery,
-  useVarietiesQuery,
-} from '../api/usePlantingQueries';
+import { usePlantingPreviewQuery, useVarietiesQuery } from '../api/usePlantingQueries';
 import { useActiveParcels } from '../hooks/useActiveParcels';
 import { formatRowList, formatRowRanges } from '../format';
 import { CUSTOM_VARIETY, plantingFormSchema, VARIETY_NAME_MAX, YEARS_MAX } from '../schemas';
@@ -323,7 +319,6 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   // read the form's click handler as render code (react(purity) on its Date.now).
   const landTerms = useTerm(activeFarmId);
   const terms = termVars(landTerms);
-  const plantings = usePlantingsQuery(activeFarmId);
   const products = useProductsQuery(activeFarmId);
   const varieties = useVarietiesQuery(activeFarmId);
   const create = useCreatePlantingMutation(activeFarmId);
@@ -343,10 +338,9 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     return known;
   };
 
-  // Edit saves against the newest copy in the cache, so a retry after 409 STALE_UPDATE sends the fresh lock.
-  const current = isEdit
-    ? (plantings.data?.find((item) => item.id === target.planting.id) ?? target.planting)
-    : null;
+  // Edit saves against the planting as the form opened on it: another person's edit is refused (409 STALE_UPDATE) until
+  // the form is opened again on the fresh values.
+  const current = isEdit ? target.planting : null;
 
   const form = useForm<PlantingFormValues>({
     resolver: zodResolver(plantingFormSchema),

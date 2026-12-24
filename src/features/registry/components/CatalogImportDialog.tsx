@@ -1,6 +1,6 @@
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { isApiError } from '@/shared/api';
+import { isApiError, queryRoots } from '@/shared/api';
 import { checkImportCaps, importCapKey } from '@/shared/lib/importCaps';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
 import {
@@ -211,7 +211,9 @@ export function CatalogImportDialog<F extends string>({
         importCatalog({ farmId, csv: toCsv(filled(rows)), dryRun: false }).then((result) => {
           // The lists refresh on their own; the toast and the close do not wait for them (a 6 018-row list is ~61
           // pages, gate FX5 G-12).
-          for (const queryKey of invalidates) void queryClient.invalidateQueries({ queryKey });
+          // Not a mutation, so the alerts and the audit journal are refreshed here (`queryClient.ts`).
+          for (const queryKey of [...invalidates, queryRoots.alerts, queryRoots.audit])
+            void queryClient.invalidateQueries({ queryKey });
           toast.success(
             t('registry.importDone', { created: result.created, skipped: result.skipped.length }),
           );

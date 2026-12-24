@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Fuel } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTerm } from '@/features/farm-scope';
+import { canSee } from '@/features/auth';
+import { useAccess, useTerm } from '@/features/farm-scope';
 import { workEntrySchema } from '@/features/field-work';
 import { apiRequest, signalOption } from '@/shared/api';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
@@ -96,6 +97,7 @@ function Rows({
   farmName: string;
 }) {
   const { t } = useTranslation();
+  const access = useAccess();
   const names = useMoveNames(move);
   const level2 = useTerm(move.farmId).level2;
   const entry = useQuery({
@@ -105,7 +107,8 @@ function Rows({
         query: { farmId: move.farmId },
         ...signalOption(signal),
       }),
-    enabled: move.workEntryId !== null,
+    // The work entry is a field-work read.
+    enabled: move.workEntryId !== null && canSee(access, 'fieldWork'),
   });
   const key = (name: DetailKey) => t(`machinery.fuel.detail.${name}`);
   const qty = `${litres(move.litresMilli ?? 0)} L`;

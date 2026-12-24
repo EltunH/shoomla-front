@@ -574,7 +574,7 @@ describe('H4-9 .. H4-12: the edit and the toggle', () => {
     expect(refused.error).toMatchObject({ rule: '3.7.5-unit', details: { field: 'unitId' } });
   });
 
-  test('H4-11: an edit after another tab changed the type → 409 toast, the list re-reads, the next save goes', async () => {
+  test('H4-11: an edit after another tab changed the type → 409 toast, the list re-reads; a second save is refused too, a fresh form saves', async () => {
     const reads = recordRequests('GET', /\/v1\/tara-types$/);
     const { user } = await openTara();
     const form = await openEdit(user, 'Taxta palet');
@@ -592,10 +592,25 @@ describe('H4-9 .. H4-12: the edit and the toggle', () => {
     await user.click(save(form));
     expect(await screen.findByText(t('common.errors.stale'))).toBeVisible();
     await waitFor(() => expect(reads.length).toBeGreaterThan(before));
+    // The form keeps the lock it opened with: a second press never overwrites the other tab's life of 6 years (BS4).
+    const patches = bodiesOf('PATCH', /\/v1\/tara-types\/tt-f1-pallet$/);
     await waitFor(() => expect(save(form)).toBeEnabled());
     await user.click(save(form));
+    await waitFor(() => expect(patches.count()).toBe(1));
+    expect((await patches.all())[0]).toMatchObject({ updatedAt: pallet.updatedAt });
+    await waitFor(() => expect(save(form)).toBeEnabled());
+    expect(db.taraTypes.find((type) => type.id === 'tt-f1-pallet')!.price).not.toBe(1600);
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'Bəli, bağla' }));
+    const fresh = await openEdit(user, 'Taxta palet');
+    await retype(user, price(fresh), '16');
+    await waitFor(() => expect(save(fresh)).toBeEnabled());
+    await user.click(save(fresh));
     expect(await screen.findByText('Taxta palet yeniləndi')).toBeVisible();
-    expect(db.taraTypes.find((type) => type.id === 'tt-f1-pallet')).toMatchObject({ price: 1600 });
+    expect(db.taraTypes.find((type) => type.id === 'tt-f1-pallet')).toMatchObject({
+      price: 1600,
+      lifeYears: 6,
+    });
   });
 
   test('H4-12: «Aktiv» sends PATCH {farmId, updatedAt, active: false}; a stale toggle toasts 409', async () => {

@@ -1,12 +1,12 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { useDashboardSummaryQuery } from '../api/dashboardApi';
 import type { DashboardSummary } from '../schemas';
+import { ModuleLink } from './ModuleLink';
 
 /** `R.blocksRow` (P:8554): `minmax(0,2fr) minmax(0,3fr)` gap 22, stretch; phone one column gap 16. */
 const ROW = 'grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-[22px]';
@@ -127,7 +127,7 @@ function DebtCards({ summary: { receivable, payable } }: { summary: DashboardSum
           const share = (part: number) => `${Math.round((part / (p1 + p2 || 1)) * 100)}%`;
           return (
             <div key={card.label} className="relative">
-              <Link to={card.to} className={CARD}>
+              <ModuleLink module="finance" to={card.to} className={CARD}>
                 <span className={LABEL}>{card.label}</span>
                 <span
                   data-value
@@ -139,7 +139,7 @@ function DebtCards({ summary: { receivable, payable } }: { summary: DashboardSum
                   <span data-seg className={card.seg1} style={{ width: share(p1) }} />
                   <span data-seg className="bg-disabled" style={{ width: share(p2) }} />
                 </span>
-              </Link>
+              </ModuleLink>
               {/* The kənar / bağlararası lines (the bar's legend) live in the «i» (LT2-12). */}
               <InfoTip className={TIP}>
                 <span className="flex flex-col gap-[5px]">
@@ -237,7 +237,7 @@ function YearCards({ summary }: { summary: DashboardSummary }) {
       <div className="grid flex-1 grid-cols-2 gap-3 md:gap-[14px] xl:grid-cols-4">
         {cards.map((card) => (
           <div key={card.label} className="relative">
-            <Link to={card.to} className={CARD}>
+            <ModuleLink module="finance" to={card.to} className={CARD}>
               <span className={LABEL}>{card.label}</span>
               <span
                 data-value
@@ -245,7 +245,7 @@ function YearCards({ summary }: { summary: DashboardSummary }) {
               >
                 {card.value}
               </span>
-            </Link>
+            </ModuleLink>
             <InfoTip className={TIP}>{card.sub}</InfoTip>
           </div>
         ))}

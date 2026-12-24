@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { accessOf, useCurrentUser } from '@/features/auth';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { termVars, useFarmSettingsQuery, useTerm } from '@/features/farm-scope';
 import { financePermissions, useCashPayerOptions } from '@/features/finance';
 import { useNewStaff } from '@/features/registry';
@@ -25,6 +25,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
+import { dosePctText } from '@/shared/lib/dosePct';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -51,7 +52,6 @@ import {
   GRAM_PER_KG,
   MILLI,
   parseRowList,
-  signedPct,
   toScaled,
 } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -205,7 +205,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const isLegacyFert = taskType?.systemKey === 'LEGACY_FERTIGATION';
   const isFert = isIrrigation && (isFertSys || isLegacyFert || entry.fertigation);
   const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || isFert);
-  const stock = useStockBatchesQuery(farmId, needsMaterial);
+  // The batches are a Materials read (BE stock.controller.ts:59): without it the lines cannot be written, said below.
+  const readsStock = canSee(accessOf(user, farmId), 'materials');
+  const stock = useStockBatchesQuery(farmId, needsMaterial && readsStock);
   // Batches with stock (the read lists spent ones too, BW8h1 D-h5); the system fertigation lists only «gübrə-dərman»
   // batches (P:14901).
   const spendable = useMemo(
@@ -725,7 +727,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                 row.areaScope === 'ROWS'
                   ? t('fieldWork.dose.scopeRows', { rows: formatRows(entry.rowRanges) })
                   : t('fieldWork.dose.scopeParcel', term),
-              pct: signedPct(row.deviationPct ?? 0),
+              pct: dosePctText(row.deviationPct ?? 0, t),
               need: rowQuantity(row, row.neededMilli ?? 0),
               used: rowQuantity(row, row.usedMilli),
               perTank,
@@ -734,7 +736,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
               name,
               actual: formatQuantity(row.actualMilli ?? 0, null),
               norm,
-              pct: signedPct(row.deviationPct ?? 0),
+              pct: dosePctText(row.deviationPct ?? 0, t),
               perTank,
             });
     }
@@ -745,7 +747,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       (row) =>
         [
           batchOfRow(row)?.materialName ?? '—',
-          row.deviationPct !== null ? signedPct(row.deviationPct) : '',
+          row.deviationPct !== null ? dosePctText(row.deviationPct, t) : '',
         ]
           .filter(Boolean)
           .join(' ') +
@@ -875,7 +877,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     }
     // The system fertigation is refused right after the hours (P:15219-15220, step 4), before the other fields.
     if (isFertSys && isMaterialGateOpen && !issues.length) {
-      toast.error(t('fieldWork.complete.fertSysRefuse'));
+      toast.error(t(`fieldWork.complete.${readsStock ? 'fertSysRefuse' : 'fertSysNoRight'}`));
       return;
     }
     if (hasWage && canSetWage) {
@@ -888,12 +890,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       for (const [name, message] of issues) form.setError(name, { message });
       return;
     }
-    // Lines over the stock stay blocked until they fit (P:4729); the backend answers 409 anyway.
-    if (isCurrent && stockShort.length) return;
+    // Lines over the stock and fuel over the tank stay blocked by the backend's own 409 (P:4729; F-43, Q29, R-47), not
+    // by the preview: its answer may be older than a purchase made since.
     // Work done for 0 ₼ stays blocked (P:15031); the box above says why.
     if (isCurrent && piece?.zeroPay) return;
-    // Fuel over the tank balance stays blocked (F-43, Q29); the backend answers 409 R-47 anyway.
-    if (isCurrent && fuelAnswer?.short) return;
     // The lake is part of the fact: while the options load, or after their read failed, the submit waits (owner Q587 a;
     // the block shows the error and a retry).
     if (isIrrigation && !lakeChoice.isReady) return;
@@ -1434,7 +1434,12 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                 )}
               </div>
             )}
-            {stock.isSuccess && spendable.length === 0 && (
+            {!readsStock && (
+              <p className="mb-1.5 text-[11.5px] leading-normal text-caution-ink">
+                {t(`fieldWork.complete.${isFertSys ? 'fertSysNoRight' : 'materialNoRight'}`)}
+              </p>
+            )}
+            {readsStock && stock.isSuccess && spendable.length === 0 && (
               <p className="mb-1.5 text-[11.5px] leading-normal text-caution-ink">
                 {t(isFertSys ? 'fieldWork.complete.fertSysNoStock' : 'fieldWork.complete.noStock')}
               </p>

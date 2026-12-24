@@ -12,6 +12,7 @@ import {
   formatQuantity,
   formatUpTo,
 } from '@/shared/lib/format';
+import { dosePctText } from '@/shared/lib/dosePct';
 import type { Alert } from './schemas';
 
 // The words of a row (map `Alerts Logic.md` §3.1): display only. Every figure, date difference and amount is the
@@ -237,7 +238,7 @@ function fieldWords(row: Alert, { t, parcel }: Context): AlertWords | null {
           // «{material} ±{pct}%» (P:14678).
           lines:
             row.doseLines
-              ?.map((line) => `${line.materialName} ${line.pct > 0 ? '+' : ''}${String(line.pct)}%`)
+              ?.map((line) => `${line.materialName} ${dosePctText(line.pct, t)}`)
               .join(', ') || DASH,
           reason: row.reason || DASH,
         }),

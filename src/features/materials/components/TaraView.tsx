@@ -504,8 +504,8 @@ export function TaraView({
         <TaraTypeForm
           farmId={farmId}
           farmName={farmName}
-          // The row as last read: a save after a 409 STALE_UPDATE re-read sends the new `updatedAt`.
-          type={types.data?.find((row) => row.id === editing.id) ?? editing}
+          // The row the form opened on: another person's edit is refused (409 STALE_UPDATE), never overwritten.
+          type={editing}
           onClose={() => setEditing(null)}
         />
       )}

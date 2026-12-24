@@ -1,13 +1,14 @@
 import { AlertTriangle, ClipboardCheck, Fuel, History, Pencil, Plus, Users, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { allowsToggle, isOwner } from '@/features/auth';
+import { allowsToggle } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { ErrorState, InfoTip, ListSkeleton, toast } from '@/shared/ui';
 import { useFuelDebts, useFuelMoves, useFuelTanks } from '../api/fuelApi';
 import type { FuelDebt, FuelMove, FuelTank } from '../fuelSchemas';
+import { voidsMachinery } from '../permissions';
 import { FuelCountDialog } from './FuelCountDialog';
 import { FuelIssueDialog } from './FuelIssueDialog';
 import { FuelMoveDetail } from './FuelMoveDetail';
@@ -42,7 +43,7 @@ const ACTION =
 export function FuelTab({ farmIds, farms, canWrite }: Props) {
   const { t } = useTranslation();
   const access = useAccess();
-  const canDelete = canWrite && isOwner(access);
+  const canDelete = canWrite && voidsMachinery(access);
   const seesMoney = allowsToggle(access, 'finance.SEE_MONEY');
   // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a, gate TX G-1).
   const terms = termVars(useTerm());
