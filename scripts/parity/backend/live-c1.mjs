@@ -470,11 +470,6 @@ await run('a writer without money', async () => {
   await level('NONE');
   try {
     await money(false);
-    // Not this slice: the dashboard the login lands on asks two money reads the role may not make (named in c1.md).
-    expected = [
-      [403, '/finance/payroll-today'],
-      [403, '/balances/summary'],
-    ];
     const W = await session('menecer.c@shoomla.az', F.id);
     await openPurchase(W);
     same('only credit and «Köhnə qeyd»', await W.dialog.getByLabel(rx(p.pay)).locator('option').allInnerTexts(), [p.pays.CREDIT, p.pays.RETRO]);
