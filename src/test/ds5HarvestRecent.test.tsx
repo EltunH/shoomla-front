@@ -306,6 +306,18 @@ describe('DS5 «Son əməliyyatlar»', () => {
     );
   });
 
+  test('BS2-A4: a parcel that is not listed is named by the row’s own product and number', async () => {
+    serveRecent({
+      items: [
+        { ...op('f1', 'tt-f1-prune', 'parcel-gone'), parcelNo: 7, productName: 'Alma' },
+        { ...op('f1', 'tt-f1-prune', 'parcel-gone'), parcelNo: null, productName: 'Alma' },
+      ],
+    });
+    open();
+    expect(await screen.findByText('Alma bağı · 7-ci kvartal')).toBeInTheDocument();
+    expect(screen.getByText(/^Alma bağı · kvartal$/i)).toBeInTheDocument();
+  });
+
   test('DS5-24 (gate G-7): an archived kvartal is named from the archived list, as the «Kvartallar» list reads it', async () => {
     const archived = db.parcels.find((row) => row.farmId === 'f5' && row.status === 'ARCHIVED')!;
     const product = PRODUCTS.find((row) => row.id === archived.productId)!.name;

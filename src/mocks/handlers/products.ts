@@ -277,7 +277,7 @@ export const productsHandlers = [
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
-    return ok({ linkedCount: linkedToProduct(current), blocked: false });
+    return ok({ linkedCount: linkedToProduct(current) });
   }),
 
   // Kvartals of that product in every held orchard (P:9906; the product's own record name, as the seed parcels store it).
@@ -384,6 +384,6 @@ export const productsHandlers = [
     if (!current || !holdsFarm(request, current.farmId)) {
       return apiError(404, 'NOT_FOUND', 'Category not found');
     }
-    return ok({ linkedCount: productsOfCategory(current.id), blocked: false });
+    return ok({ linkedCount: productsOfCategory(current.id) });
   }),
 ];

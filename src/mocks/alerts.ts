@@ -119,6 +119,22 @@ const BLANK = {
   lockDateNew: null,
   noticeAt: null,
   planId: null,
+  ageDays: null,
+  balance: null,
+  diffMilli: null,
+  doseLines: null,
+  everyDays: null,
+  harvestedGram: null,
+  isPurchase: null,
+  leftGram: null,
+  lotId: null,
+  lphMilli: null,
+  pctE1: null,
+  place: null,
+  reason: null,
+  soldGram: null,
+  thresholdDays: null,
+  tolPct: null,
 } as Record<string, unknown>;
 
 type Fields = Record<string, unknown>;

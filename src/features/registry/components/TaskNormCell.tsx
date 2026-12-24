@@ -6,7 +6,7 @@ import { formatUpTo } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { toast } from '@/shared/ui';
-import { normFailure, useSetTaskNorm } from '../api/tasksApi';
+import { isNormInvalid, useSetTaskNorm } from '../api/tasksApi';
 import { taskTypeName } from '../systemLabels';
 import { normMilliOf, normTextOf, taskUnitText } from '../taskText';
 import type { StatusMode, TaskTypeRow } from '../types';
@@ -45,7 +45,7 @@ export function TaskNormCell({ row, mode }: { row: TaskTypeRow; mode: StatusMode
  * The norm input (P:9952; live L-4: `tnum` text input, 12.5px, border #e2e8f0, radius 8, padding 8px 10px, max 240):
  * the own value, else the placeholder «digər bağdan: {norm}» or «yoxdur — median işləyir». It saves on leaving the field or on Enter, one
  * request (owner Q237 a; the prototype saves every keystroke); the same text or no typing sends nothing; Escape drops
- * the typing; a text Q236 a refuses is the inline error and is not sent; the backend's refusal shows by name (BR-29).
+ * the typing; a text Q236 a refuses is the inline error and is not sent; the backend's refusal of the figure is the same error (BR-29).
  */
 function NormInput({ row }: { row: TaskTypeRow }) {
   const { t } = useTranslation();
@@ -73,19 +73,12 @@ function NormInput({ row }: { row: TaskTypeRow }) {
       setNorm.mutateAsync({ id: row.id, farmId: row.farmId, normMilli }).then(
         () => toast.success(t('registry.catalog.saved')),
         (failure: unknown) => {
-          const kind = normFailure(failure);
-          if (!kind) {
+          if (!isNormInvalid(failure)) {
             toast.error(t(errorMessageKey(failure)));
             return;
           }
           setRefused(typed);
-          setError(
-            t(
-              kind === 'refused'
-                ? 'registry.catalog.tasks.norm.refused'
-                : 'registry.catalog.tasks.norm.invalid',
-            ),
-          );
+          setError(t('registry.catalog.tasks.norm.invalid'));
         },
       ),
     );

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { hiddenMoneySchema } from '@/shared/api';
 
-// AN-25 / BR-89 (inferred, mocked in src/mocks/handlers/search.ts): `GET /v1/search?q=` answers at most 8 hits over
+// BR-89 (backend `search-hit-response.dto.ts`): `GET /v1/search?q=` answers at most 8 hits over
 // every farm of the caller's scope, whatever the header farm (owner Q433 c), in the prototype's source order (kvartals,
 // plantings, materials, work entries, finance records, parties; P:14330-14342). The backend matches, ranks, cuts and drops
 // what the caller may not read; each hit carries the record's own fields and its farm's name, and the app words the row.
@@ -58,7 +58,8 @@ export const searchHitSchema = z.discriminatedUnion('kind', [
     farmId: z.string(),
     farmName: z.string(),
     docNo: z.string().nullable(),
-    partyName: z.string().nullable(),
+    /** Left out on a monthly salary for a reader without salaries (backend `fin-event.service.ts:121-124`). */
+    partyName: z.string().nullable().default(null),
     /**
      * The category; null on a product sale. The row reads `r.party || r.cat` (P:14340), so a sale without a party shows
      * its number alone; the backend still matches the sale's product (`r.cat || r.product`).

@@ -6,7 +6,6 @@ import { allowsToggle } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
-import { env } from '@/shared/config/env';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
@@ -22,7 +21,7 @@ import {
   type AuditSort,
   type AuditSortKey,
 } from '../api/auditApi';
-import { AUDIT_SOURCES, backendOperation, moduleLabel, OPERATION_KEYS } from '../labels';
+import { AUDIT_SOURCES, moduleLabel, OPERATION_KEYS } from '../labels';
 import type { AuditEntry } from '../schemas';
 import { defaultWindow, instantOf } from '../window';
 import { AuditDetail } from './AuditDetail';
@@ -168,17 +167,11 @@ export function AuditView() {
               className={cn(BAR_CONTROL, FILTER_SELECT)}
             >
               <option value="">{t('audit.filters.operationAll')}</option>
-              {choicesOf(OPERATION_KEYS, (key) => t(`audit.operations.${key}`))
-                // Owner Q718 b: the real backend filters one exact code until BR-156.
-                .filter(
-                  (choice) =>
-                    env.isApiMocking || backendOperation(choice.value.split(',')) !== null,
-                )
-                .map((choice) => (
-                  <option key={choice.value} value={choice.value}>
-                    {choice.label}
-                  </option>
-                ))}
+              {choicesOf(OPERATION_KEYS, (key) => t(`audit.operations.${key}`)).map((choice) => (
+                <option key={choice.value} value={choice.value}>
+                  {choice.label}
+                </option>
+              ))}
             </Select>
             {/* PATTERNS §5 filter chip: on brand green, off white. */}
             <button
@@ -347,7 +340,7 @@ export function AuditView() {
             audit: {
               from: instantOf(range.from, 'start'),
               to: instantOf(range.to, 'end'),
-              // `q` and, on the mock, the codes its words name (BR-123, LGF1-6).
+              // `q` and the codes its words name (BR-123, LGF1-6).
               ...searchQuery(q),
               ...filterQuery(filter),
             },

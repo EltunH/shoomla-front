@@ -177,8 +177,9 @@ export function formatHectares(areaM2: number, { digits = 1 }: { digits?: 1 | 2 
 }
 
 /** A number with its own decimals up to `digits`, no trailing zeros, e.g. 120.5 -> «120,5», 4 -> «4», 1200 -> «1 200». */
-export function formatUpTo(value: number, digits: 1 | 2): string {
-  return toPrototypeStyle(digits === 1 ? upToOneDecimalFormat : upToTwoDecimalsFormat, value);
+export function formatUpTo(value: number, digits: 1 | 2 | 3): string {
+  const formats = { 1: upToOneDecimalFormat, 2: upToTwoDecimalsFormat, 3: upToThreeDecimalsFormat };
+  return toPrototypeStyle(formats[digits], value);
 }
 
 /** Length from the API (integer cm) as metres, e.g. 21000 -> "210", 220 -> "2,2". */

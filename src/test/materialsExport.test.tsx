@@ -228,7 +228,10 @@ test('Q131 b: the Aqronom reads Bağlar & Torpaq, so the kvartal file is not ref
   signInAs('aqronom@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   // Built in S3 B20c (AN-156): the four Quba kvartals.
-  await expect(exportsApi.preview('kvartal', { farmId: 'f1' })).resolves.toEqual({ rowCount: 4 });
+  await expect(exportsApi.preview('kvartal', { farmId: 'f1' })).resolves.toEqual({
+    rowCount: 4,
+    rowCountCapped: false,
+  });
   await expect(exportsApi.preview('anbar', { farmId: 'f1' })).rejects.toMatchObject({
     status: 403,
   });

@@ -255,6 +255,8 @@ export function GlobalSearch() {
           aria-activedescendant={isOpen && hits[active] ? `${listId}-${String(active)}` : undefined}
           aria-busy={query.isFetching || undefined}
           autoComplete="off"
+          // The backend takes 100 characters at most (422 over it).
+          maxLength={100}
           value={text}
           placeholder={t('shell.globalSearch', terms)}
           aria-label={t('shell.globalSearch', terms)}

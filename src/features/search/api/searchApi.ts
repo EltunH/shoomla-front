@@ -10,7 +10,7 @@ export const searchKeys = {
 };
 
 /**
- * AN-25 / BR-89 (inferred, mocked): the header search over every module the caller reads, on every farm of the caller's
+ * BR-89: the header search over every module the caller reads, on every farm of the caller's
  * scope; no `farmId`, the header farm does not narrow it (owner Q433 c).
  */
 export const searchApi = {

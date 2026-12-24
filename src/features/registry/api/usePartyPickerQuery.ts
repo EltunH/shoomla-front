@@ -15,8 +15,7 @@ export function usePartyPickerQuery(farmId: string, type: PartyType) {
 
 /**
  * Every party of a farm, switched-off ones too, for records that name a party by id only (the opening balance rows,
- * owner Q514 a, AN-288) and the import's «another type» rule (owner Q542 b); under the lists key, so a party write
- * refreshes it.
+ * owner Q514 a, AN-288); under the lists key, so a party write refreshes it.
  */
 export const partyNamesQuery = (farmId: string) =>
   queryOptions({

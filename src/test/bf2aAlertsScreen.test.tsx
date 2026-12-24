@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { apiError } from '@/mocks/respond';
@@ -135,6 +135,33 @@ describe('Xəbərdarlıqlar screen (BF2a)', () => {
       Math.min(20, counts.total),
     );
     await waitFor(() => expect(plain(bell()?.textContent ?? '')).toBe(String(counts.total)));
+  });
+
+  test('BS2-A4: a row whose page the role cannot open is text, not a link; «Görüldü» stays', async () => {
+    // The Mühasib sees no Əkmələr / Sahə işləri page at the default levels but opens Maliyyə.
+    const { data } = (await list(SAHIB, 'farmId=f1&limit=100')).json;
+    const field = data.find((row) => row.code === 'norma_below' || row.category === 'FIELD')!;
+    const finance = data.find(
+      (row) => row.category === 'FINANCE' && row.code !== 'salary_pending',
+    )!;
+    server.use(
+      http.get(`${v1}/alerts`, () =>
+        HttpResponse.json({
+          data: [field, finance],
+          meta: { requestId: 'r', page: 1, limit: 20, total: 2, totalCapped: false },
+        }),
+      ),
+    );
+    const { user, router } = open(MUHASIB);
+    const [text, link] = within(await listBox()).getAllByRole('listitem');
+    const names = (item: HTMLElement) =>
+      within(item)
+        .queryAllByRole('button')
+        .map((button) => button.textContent);
+    expect(names(text!)).toEqual(['Görüldü']);
+    expect(names(link!)).toHaveLength(2);
+    await user.click(within(link!).getAllByRole('button')[0]!);
+    await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.finance));
   });
 
   test('B-2: an orchard with no alert shows the green card and the bell no badge', async () => {

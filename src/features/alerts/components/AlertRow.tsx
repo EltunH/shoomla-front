@@ -84,6 +84,8 @@ type AlertRowProps = {
   /** «Bütün bağlar»: the row names its farm. */
   showFarm: boolean;
   isSeenView: boolean;
+  /** The caller's role opens the row's page; else the row is text. */
+  canOpen: boolean;
   onOpen: (row: Alert) => void;
   onSeen: (row: Alert) => Promise<unknown>;
 };
@@ -92,7 +94,15 @@ type AlertRowProps = {
  * One signal (P:2345-2355, P:14777-14782): icon box, title and sub, the category chip, «Görüldü» / «Geri qaytar»
  * (stops the row click, P:14778) and the chevron; a seen row is dimmed. The row is one button stretched over it.
  */
-export function AlertRow({ row, farmName, showFarm, isSeenView, onOpen, onSeen }: AlertRowProps) {
+export function AlertRow({
+  row,
+  farmName,
+  showFarm,
+  isSeenView,
+  canOpen,
+  onOpen,
+  onSeen,
+}: AlertRowProps) {
   const { t } = useTranslation();
   const words = useAlertWords(row, farmName, showFarm);
   const seen = useInFlight();
@@ -102,11 +112,18 @@ export function AlertRow({ row, farmName, showFarm, isSeenView, onOpen, onSeen }
     showFarm && !NAMES_FARM.has(row.code)
       ? t('alerts.farmSub', { farm: farmName, sub: words.sub || DASH })
       : words.sub;
+  const text = (
+    <>
+      <span className="block text-control font-semibold text-ink">{words.title}</span>
+      {sub && <span className="mt-0.5 block text-label leading-[1.45] text-muted">{sub}</span>}
+    </>
+  );
 
   return (
     <li
       className={cn(
-        'relative flex min-h-12 items-center gap-[13px] border-t border-divider px-4 py-[13px] hover:bg-canvas',
+        'relative flex min-h-12 items-center gap-[13px] border-t border-divider px-4 py-[13px]',
+        canOpen && 'hover:bg-canvas',
         isSeenView && 'opacity-55',
       )}
     >
@@ -119,14 +136,17 @@ export function AlertRow({ row, farmName, showFarm, isSeenView, onOpen, onSeen }
       >
         <Icon className="size-[17px]" />
       </span>
-      <button
-        type="button"
-        onClick={() => onOpen(row)}
-        className="min-w-0 flex-1 cursor-pointer text-start after:absolute after:inset-0"
-      >
-        <span className="block text-control font-semibold text-ink">{words.title}</span>
-        {sub && <span className="mt-0.5 block text-label leading-[1.45] text-muted">{sub}</span>}
-      </button>
+      {canOpen ? (
+        <button
+          type="button"
+          onClick={() => onOpen(row)}
+          className="min-w-0 flex-1 cursor-pointer text-start after:absolute after:inset-0"
+        >
+          {text}
+        </button>
+      ) : (
+        <div className="min-w-0 flex-1">{text}</div>
+      )}
       <span className="shrink-0 rounded-[6px] border border-border bg-canvas px-2 py-[3px] text-caption font-bold tracking-[.04em] text-subtle uppercase">
         {t(`alerts.categories.${row.category}`)}
       </span>
@@ -143,7 +163,9 @@ export function AlertRow({ row, farmName, showFarm, isSeenView, onOpen, onSeen }
           </LoadingLabel>
         </button>
       )}
-      <ChevronRight aria-hidden className="size-[15px] shrink-0 text-disabled rtl:-scale-x-100" />
+      {canOpen && (
+        <ChevronRight aria-hidden className="size-[15px] shrink-0 text-disabled rtl:-scale-x-100" />
+      )}
     </li>
   );
 }

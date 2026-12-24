@@ -9,9 +9,9 @@ import { db } from '../db';
 import { varietyNameOf } from '../plantings';
 import { apiError, ok } from '../respond';
 import { roleOn } from '../roles';
-import { accountFromRequest, guard, heldFarmsOf } from '../session';
+import { accountFromRequest, guard, heldFarmsOf, toggleOnRequest } from '../session';
 import { inJournalOrder } from './fieldWork';
-import { employeeBalanceRows, financeHandlers, wageRows, writeOffRows } from './finance';
+import { employeeBalanceRows, financeHandlers, wageDue, wageRows, writeOffRows } from './finance';
 
 // The İdarə paneli reads of the mock backend (group DS) : each answer is
 // derived from the mock's own data through the helpers the alerts and finance reads use, in the real DTO's shape
@@ -49,12 +49,17 @@ async function financeRead<T>(request: Request, path: string) {
 type Summary = ApiSchemas['DashboardSummaryResponseDTO'];
 type FinanceSummary = Omit<Summary, 'receivable' | 'payable' | 'lossYear'> & {
   cash: number;
+  capexAllYears: number;
   receivable: Omit<
     ApiSchemas['DashboardReceivableDTO'],
     'crewAdvances' | 'interFarm' | 'grandTotal'
   >;
   payable: Omit<ApiSchemas['DashboardPayableDTO'], 'interFarm' | 'grandTotal'>;
 };
+
+/** W17b: money only with «Pul məbləğlərini görür» on every covered farm; else its keys are left out. */
+const seesMoneyOn = (request: Request, farmIds: readonly string[]) =>
+  farmIds.length === 0 || toggleOnRequest(request, 'finance.SEE_MONEY', farmIds);
 
 export const dashboardHandlers = [
   // openapi `GET /v1/dashboard/summary` (DTO `dashboard-summary-response.dto.ts`): the finance mock's sums, with the
@@ -65,6 +70,19 @@ export const dashboardHandlers = [
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    const farmIds = scoped.map((farm) => farm.id);
+    const year = Number(todayIso().slice(0, 4));
+    const losses = writeOffRows(farmIds).filter((row) => row.businessDate.startsWith(String(year)));
+    const lossYear = {
+      count: losses.length,
+      trees: losses.reduce((sum, row) => sum + (row.treeCount ?? 0), 0),
+    };
+    if (!seesMoneyOn(request, farmIds))
+      return ok({
+        cashByFarm: farmIds.map((farmId) => ({ farmId })),
+        year,
+        lossYear,
+      } satisfies Summary);
     const base = await financeRead<FinanceSummary>(request, '/dashboard/summary');
     const debts = await financeRead<{ receivableInterFarm: number; payableInterFarm: number }>(
       request,
@@ -82,19 +100,18 @@ export const dashboardHandlers = [
       interFarm: debts.payableInterFarm,
       grandTotal: base.payable.total + debts.payableInterFarm,
     };
-    const losses = writeOffRows(scoped.map((farm) => farm.id)).filter((row) =>
-      row.businessDate.startsWith(String(base.year)),
+    const initialInvestment = farmIds.reduce(
+      (sum, farmId) => sum + (db.initialCapital.get(farmId) ?? 0),
+      0,
     );
     return ok({
       ...base,
       receivable,
       payable,
       expected: base.cash + receivable.grandTotal - payable.grandTotal,
-      lossYear: {
-        count: losses.length,
-        value: losses.reduce((sum, row) => sum + (row.value ?? 0), 0),
-        trees: losses.reduce((sum, row) => sum + (row.treeCount ?? 0), 0),
-      },
+      initialInvestment,
+      capexTotal: base.capexAllYears + initialInvestment,
+      lossYear: { ...lossYear, value: losses.reduce((sum, row) => sum + (row.value ?? 0), 0) },
     } satisfies Summary);
   }),
 
@@ -109,6 +126,8 @@ export const dashboardHandlers = [
     if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
     if (scoped.length === 0) return ok({ year: null, months: [], crossMonth: null });
     const farmIds = scoped.map((farm) => farm.id);
+    if (!seesMoneyOn(request, farmIds))
+      return apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action');
     const today = todayIso();
     const year = today.slice(0, 4);
     const currentMonth = Number(today.slice(5, 7));
@@ -279,7 +298,19 @@ export const dashboardHandlers = [
     const owed =
       -owedStaff.reduce((sum, row) => sum + row.amount, 0) -
       openWages.reduce((sum, item) => sum + item.remaining, 0);
-    const month = todayIso().slice(0, 7);
+    const money = seesMoneyOn(request, farmIds);
+    // BR-108: the crews with a wage due on the day itself, by what is due by then, at most the crew's balance.
+    const today = todayIso();
+    const payDay = wageRows(farmIds, today)
+      .flatMap((crew) => {
+        const due = wageDue(crew, today);
+        const sum = due.reduce((total, item) => total + item.open, 0);
+        return due.some((item) => item.dueOn === today)
+          ? [{ name: crew.partyName, amount: Math.min(sum, Math.abs(crew.amount)) }]
+          : [];
+      })
+      .toSorted((a, b) => b.amount - a.amount);
+    const month = today.slice(0, 7);
     const sheet = attendanceReport(farmIds, month, db.workEntries, db.attendanceDays, false);
     const staffDays = sheet.staff.reduce((sum, row) => sum + row.days, 0);
     const crewHeadDays = sheet.dayWage.reduce((sum, row) => sum + row.headDays, 0);
@@ -287,24 +318,33 @@ export const dashboardHandlers = [
       overdueReceivables: {
         on: overdue.length > 0,
         partyCount: new Set(overdue.map((row) => row.partyId)).size,
-        amountOpen: overdue.reduce((sum, row) => sum + Number(row.amountOpen ?? 0), 0),
+        ...(money && {
+          amountOpen: overdue.reduce((sum, row) => sum + Number(row.amountOpen ?? 0), 0),
+        }),
       },
       belowNorm: { on: belowNorm.length > 0, count: belowNorm.length, days },
       serviceDue: {
         on: serviceDue.length > 0,
         machineCount: new Set(serviceDue.map((row) => row.machineId)).size,
       },
-      employeeDebt: {
-        on: owed > 0,
-        amount: owed,
-        employeeCount: owedStaff.length,
-        wageRowCount: openWages.length,
-        partyCount:
-          owedStaff.length +
-          wageRows(farmIds, todayIso()).filter((row) =>
-            row.items.some((item) => item.kind === 'WAGE' && item.remaining < 0),
-          ).length,
-      },
+      ...(money && {
+        employeeDebt: {
+          on: owed > 0,
+          amount: owed,
+          employeeCount: owedStaff.length,
+          wageRowCount: openWages.length,
+          partyCount:
+            owedStaff.length +
+            wageRows(farmIds, today).filter((row) =>
+              row.items.some((item) => item.kind === 'WAGE' && item.remaining < 0),
+            ).length,
+        },
+        todayWages: {
+          total: payDay.reduce((sum, crew) => sum + crew.amount, 0),
+          groupCount: payDay.length,
+          names: payDay.map((crew) => crew.name),
+        },
+      }),
       attendanceMonth: {
         month: farmIds.length > 0 ? month : null,
         workerDays: staffDays + crewHeadDays,

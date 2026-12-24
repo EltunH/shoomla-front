@@ -5,10 +5,8 @@
 // refuses), Q165 b (landowner import), Q167 a (customers «Növ» Fiziki / Hüquqi), Q168 a (the form's name rule, 120),
 // Q169 a (one leading «'» dropped). The mock (MSW) is the backend: every status, error and count comes from it.
 // BW8c2 (owner Q511 a, Q442 b «the mock follows the backend contract»): the rules are the backend's
-// (BE:src/modules/imports/services/party-import.service.ts): a name, each text at most 200, the customer «Növ» Fiziki /
-// Hüquqi (BR-28 mock extra); a name the orchard holds, of any type, or an earlier line holds, is skipped (OQ2 §49
-// Z-17). OA13 (owner Q542 re-decided b, BR-76): the app keeps the prototype's name 2..120, phone and «another type =
-// XƏTA» rules on top of the backend's answer (oa13PartyImportRules.test.tsx).
+// (BE:src/modules/imports/services/party-import.service.ts, BR-76): name 2 .. 120, an earlier line's name, a name of
+// another party type, the customer «Növ», the phone, each text at most 200 are XƏTA by the backend's code (sync A3 F7).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { db } from '@/mocks/db';
@@ -23,7 +21,7 @@ import { server } from './server';
 
 const URL_IMPORT = `${env.apiBaseUrl}/v1/imports/parties`;
 const INFO =
-  'Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.';
+  'Sətirlər «Quba Bağı» bağına yazılır; faylın «Bağ» sütununda başqa bağ göstərilən sətir ötürülür. Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.';
 const HEAD = 'Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd';
 
 async function openImport(tab: PartyTabSegment = 'customers', email = 'sahib@shoomla.az') {
@@ -63,21 +61,20 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
     ].join('\n'),
   );
   // All or nothing: the 422 lists the broken rows only; the rest show YENİ.
-  // OA13 (Q542 b): 1 character, over 120 and the 26-character phone are the app's XƏTA rows too.
   await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 7 xəta');
   expect(within(dialog).getByText('ÖNİZLƏMƏ')).toBeInTheDocument();
   expect(rows(dialog)).toEqual([
-    `2 XƏTA ${'A'.repeat(90)} — ad 120 simvoldan uzundur; «Ad»: At most 200 characters`,
+    `2 XƏTA ${'A'.repeat(90)} — ad 120 simvoldan uzundur`,
     `3 XƏTA ${'B'.repeat(90)} — ad 120 simvoldan uzundur`,
     '4 XƏTA C — ad boş və ya çox qısadır',
-    '5 XƏTA Fiziki — «Ad»: A party has a name',
+    '5 XƏTA Fiziki — ad boşdur',
     // The cells as typed (the backend answers no stored values).
     '6 YENİ Kiçik növ · hüquqi',
     '7 YENİ FİZİKİ böyük · FİZİKİ',
     // The app's words, the backend's English reason not repeated (P:9491; gate BG1b G-50).
     '8 XƏTA Cüt Ad · Şirkət — «Növ» yalnız Fiziki və ya Hüquqi ola bilər: Şirkət',
     '9 XƏTA Uzun tel · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11',
-    `10 XƏTA ${`Uzun qeyd · ${'q'.repeat(201)}`.slice(0, 90)} — «Qeyd»: At most 200 characters`,
+    `10 XƏTA ${`Uzun qeyd · ${'q'.repeat(201)}`.slice(0, 90)} — «Qeyd» 200 simvoldan uzundur`,
   ]);
   const badge = within(dialog).getAllByText('YENİ')[0] as HTMLElement;
   expect(badge).toHaveClass('bg-brand-50', 'text-brand-700', 'text-[10px]', 'font-extrabold');
@@ -194,10 +191,7 @@ test('B-12, I-6: every XƏTA row or one of the first 40, at most 60', async () =
   await counts(dialog, '60 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
   const listed = rows(dialog);
   expect(listed).toHaveLength(42);
-  expect(listed.slice(40)).toEqual([
-    '52 XƏTA x — «Ad»: A party has a name',
-    '63 XƏTA x — «Ad»: A party has a name',
-  ]);
+  expect(listed.slice(40)).toEqual(['52 XƏTA x — ad boşdur', '63 XƏTA x — ad boşdur']);
 });
 
 test('B-13, I-14: only XƏTA rows: «Yaz — 0 qeyd» off; header line only: no preview, no info', async () => {

@@ -19,10 +19,6 @@ const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const SAHIB = 'sahib@shoomla.az';
 const TESKILAT = 'teskilat@shoomla.az';
-const mutableEnv = env as { isApiMocking: boolean };
-afterEach(() => {
-  mutableEnv.isApiMocking = false;
-});
 
 function open(email = SAHIB, selection = 'f1') {
   useFarmScopeStore.setState({ selection });
@@ -181,8 +177,7 @@ describe('OA1 filters (Q677 b)', () => {
     expect(box).toHaveValue('');
   });
 
-  test('T5 B1-14 .. B1-16: «Əməliyyat» offers each action word once (no «rədd edildi»); the mock gets every code word, the real backend the first', async () => {
-    mutableEnv.isApiMocking = true;
+  test('T5 B1-14 .. B1-16: «Əməliyyat» offers each action word once (no «rədd edildi») and sends every code word of it (BR-156)', async () => {
     const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await countChip();
@@ -198,29 +193,25 @@ describe('OA1 filters (Q677 b)', () => {
     );
     choose(box, 'giriş etdi');
     await waitFor(() => expect(params(reads.at(-1)!).getAll('operation')).toEqual(['login']));
+    // BS2 A4: words of codes the app had none for (backend `audit-words.constant.ts`).
+    for (const word of ['qiymətləndirildi', 'görüldü işarəsi götürüldü', 'kopyalandı'])
+      expect(texts).toContain(word);
   });
 
-  test('T5c owner Q718 b: on the real backend only the words of exactly one backend code are offered, sent as that code', async () => {
+  test('BS2-A4: «Hesabat» sends the export rows’ own modules too (the filter is an exact match)', async () => {
     const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
     await countChip();
-    const box = operationBox();
-    const texts = optionTexts(box);
-    // Many codes each (`*_created`, `*_voided` + `*_cancelled`, agro_task_done + work_entry_completed): hidden until BR-156.
-    expect(texts).not.toContain('yaradıldı');
-    expect(texts).not.toContain('ləğv edildi');
-    expect(texts).not.toContain('tamamlandı');
-    expect(texts).toContain('giriş etdi');
-    choose(box, 'baxım');
+    choose(moduleBox(), 'Hesabat');
     await waitFor(() =>
-      expect(params(reads.at(-1)!).getAll('operation')).toEqual(['machine_serviced']),
+      expect(params(reads.at(-1)!).getAll('module')).toEqual([
+        'report',
+        'report:finance',
+        'report:field-work',
+        'report:materials',
+        'report:audit',
+      ]),
     );
-    choose(box, 'təsdiqləndi');
-    await waitFor(() =>
-      expect(params(reads.at(-1)!).getAll('operation')).toEqual(['attendance_day_approved']),
-    );
-    choose(box, 'giriş etdi');
-    await waitFor(() => expect(params(reads.at(-1)!).getAll('operation')).toEqual(['login']));
   });
 
   test('T5b mock: an action word matches the codes ending with it (BR-156)', async () => {
@@ -254,8 +245,6 @@ describe('OA1 filters (Q677 b)', () => {
   });
 
   test('T7 B1-19 .. B1-21: the filters go together with the search; a new filter asks 50 rows again; «× Təmizlə» clears them', async () => {
-    // The mock takes every action word (Q718 b hides «yazıldı» on the real backend).
-    mutableEnv.isApiMocking = true;
     serveMany();
     const reads = recordRequests('GET', /\/v1\/audit$/);
     const { user } = open();

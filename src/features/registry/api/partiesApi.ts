@@ -8,21 +8,13 @@ import {
   type ApiQuery,
 } from '@/shared/api';
 import {
+  importResultSchema,
   partyDeleteImpactSchema,
   partyExportFileSchema,
-  partyImportResultSchema,
   partySchema,
   partySummarySchema,
 } from '../schemas';
 import type { CreatePartyRequest, PartyType, UpdatePartyRequest } from '../types';
-
-/**
- * openapi `PartyImportRequestDTO` (`POST /v1/imports/parties`): the template CSV of one tab. `partyType` LANDOWNER is a
- * mock extra until BR-27 (owner Q165 b); the backend takes SUPPLIER / CUSTOMER only.
- */
-export type PartyImportRequest = Omit<ApiBody<'/v1/imports/parties', 'post'>, 'partyType'> & {
-  partyType: PartyType;
-};
 
 export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / max 100)
 
@@ -88,10 +80,10 @@ export const partiesApi = {
     }),
   /**
    * `dryRun` checks every row and writes nothing; a write is all or nothing (owner Q160 b): a broken row refuses the
-   * file with 422 `IM-rows`, a name the farm holds is skipped.
+   * file with 422 `IM-rows`, a name a party of the type holds is skipped.
    */
-  importParties: (body: PartyImportRequest, signal?: AbortSignal) =>
-    apiRequest('/imports/parties', partyImportResultSchema, {
+  importParties: (body: ApiBody<'/v1/imports/parties', 'post'>, signal?: AbortSignal) =>
+    apiRequest('/imports/parties', importResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),
