@@ -2,6 +2,7 @@ import { ShieldAlert } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { useFieldError } from '@/shared/i18n';
 import { Input } from '@/shared/ui';
+import { REASON_MAX } from '../schemas';
 import type { CompleteFormValues } from '../types';
 
 type CompleteSprayGateProps = {
@@ -36,6 +37,7 @@ export function CompleteSprayGate({
       </p>
       <Input
         {...register(name)}
+        maxLength={REASON_MAX}
         aria-label={label}
         aria-invalid={Boolean(error)}
         placeholder={placeholder}

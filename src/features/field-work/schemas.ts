@@ -797,7 +797,8 @@ export const stockCategorySchema = z.object({
 /** One material line of the dose check (R-36, PF F-k); the backend picks the check and every figure. */
 export const doseRowSchema = z.object({
   materialId: z.string(),
-  batchId: z.string(),
+  /** Null when the line named no batch and the stock ran out before one was found. */
+  batchId: z.string().nullable(),
   check: z.enum([
     'OK',
     'DEVIATION',
@@ -836,7 +837,8 @@ export const completePreviewSchema = z.object({
   /** Batches whose lines together ask for more than is in stock (PF F-i: the sum per batch is checked). */
   stockShort: z.array(
     z.object({
-      batchId: z.string(),
+      materialId: z.string(),
+      batchId: z.string().nullable(),
       requestedMilli: z.number().int(),
       availableMilli: z.number().int(),
     }),
@@ -900,7 +902,8 @@ export const completePreviewSchema = z.object({
     .object({
       mode: driverPayModeSchema,
       rate: hiddenMoneySchema,
-      hoursMilli: z.number().int().nullable(),
+      /** Sent for an hourly driver only. */
+      hoursMilli: z.number().int().nullable().default(null),
       amount: hiddenMoneySchema,
       dayAlreadyCharged: z.boolean(),
     })
@@ -929,7 +932,8 @@ export const completePreviewSchema = z.object({
       materialName: z.string(),
       sprayedOn: z.string(),
       days: z.number().int(),
-      hours: z.number().int().nullable(),
+      /** Sent for a wash only. */
+      hours: z.number().int().nullable().default(null),
       safeFrom: z.string(),
     })
     .nullable(),
@@ -1348,7 +1352,7 @@ export const journalImportErrorCodeSchema = z.enum([
 ]);
 
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-201): the dry run of `POST /v1/imports/work-entries`, the AN-197 shape: per
+ * openapi `WorkImportCheckResponseDTO` (AN-201): the dry run of `POST /v1/imports/work-entries`: per
  * mapped row its status, the error and the values as they would be stored (the catalogue task, the kvartal's full
  * name, normalised numbers); the counts and `writable` (0 with any error row: all or nothing, owner Q160 b).
  */
@@ -1369,7 +1373,12 @@ export const journalImportDryRunSchema = z.object({
   }),
 });
 
-/** NOT IN BACKEND YET (AN-201): the write: completed entries created, rows stored before skipped (Q160 b). */
+/** The refused write's `details` (422 `IM-rows`): every broken line at once. */
+export const journalImportRefusalSchema = z.object({
+  errors: z.array(z.object({ code: journalImportErrorCodeSchema, value: z.string() })),
+});
+
+/** openapi `WorkImportResultResponseDTO`: the write: completed entries created, rows stored before skipped (Q160 b). */
 export const journalImportResultSchema = z.object({
   created: z.number().int(),
   skipped: z.number().int(),

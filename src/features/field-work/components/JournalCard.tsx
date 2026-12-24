@@ -659,7 +659,6 @@ function WaterLine({ entry, taskType }: { entry: WorkEntry; taskType: TaskType |
 /** Wage lines of the BRİQADA cell (P:10896-10901): every figure is the backend's; masked roles see none. */
 function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | null }) {
   const { t } = useTranslation();
-  const terms = termVars(useTerm(entry.farmId));
   const staff = entry.staffIds.length;
   if (entry.payMode === 'PIECE') {
     // «İşə görə» until completed, then the paid amount (P:10899-10901): the backend's `pieceWage`, left out for a role
@@ -710,7 +709,8 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
     );
   }
   if (entry.wageTotal === null) return null;
-  const isSplit = (entry.planLineCount ?? 1) > 1;
+  // The row's own share and the whole plan's total are both the backend's: shown apart when they differ.
+  const isSplit = entry.wageShare !== null && entry.wageShare !== entry.wageTotal;
   const rates = entry.crew
     .map((line) =>
       line.rate === null ? null : `${String(line.headcount)}×${formatRate(line.rate)}`,
@@ -720,19 +720,14 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
   const sub = [
     rates && `${rates} ₼`,
     staff > 0 && t('fieldWork.monthlyCount', { count: staff }),
-    isSplit &&
-      t('fieldWork.splitNote', {
-        total: formatMoney(entry.wageTotal),
-        count: entry.planLineCount ?? 1,
-        ...terms,
-      }),
+    isSplit && t('fieldWork.splitNote', { total: formatMoney(entry.wageTotal) }),
   ]
     .filter(Boolean)
     .join(' · ');
   return (
     <>
       <div className="mt-[3px] text-[13.5px] font-bold text-brand-700 tnum">
-        {formatMoney(isSplit ? (entry.wageShare ?? 0) : entry.wageTotal)}
+        {formatMoney(entry.wageShare ?? entry.wageTotal)}
       </div>
       <div className="mt-px text-[11px] text-subtle tnum">{sub}</div>
     </>

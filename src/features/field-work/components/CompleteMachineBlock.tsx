@@ -11,6 +11,8 @@ import type { CompleteFormValues, CompletePreview, FuelTankOption, WorkEntry } f
 
 type CompleteMachineBlockProps = {
   entry: WorkEntry;
+  /** The driver's name: as the line keeps it, else from the staff list. */
+  driverName: string;
   /** The record orchard's term variables (owner Q128). */
   term: TermVars;
   register: UseFormRegister<CompleteFormValues>;
@@ -40,6 +42,7 @@ const control = 'min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11'
  */
 export function CompleteMachineBlock({
   entry,
+  driverName,
   term,
   register,
   errors,
@@ -53,7 +56,6 @@ export function CompleteMachineBlock({
 }: CompleteMachineBlockProps) {
   const { t } = useTranslation();
   const machineName = useMachineName(entry);
-  const driverName = entry.driverName ?? '—';
   // Shown only with an amount above 0 (P:4920, P:15183): a monthly driver or no hours get no box. A role without
   // money read gets the amount without the rate (owner Q27 b, 2026-11-08).
   const payBox =
@@ -84,7 +86,13 @@ export function CompleteMachineBlock({
       <div>
         <label htmlFor="work-complete-hours" className={label}>
           {t('fieldWork.machine.hours', { machine: machineName })}{' '}
-          <span className="font-medium text-subtle">{t('fieldWork.machine.hoursHint')}</span>
+          <span className="font-medium text-subtle">
+            {t(
+              driverPay?.mode === 'HOURLY'
+                ? 'fieldWork.machine.hoursHintHourly'
+                : 'fieldWork.machine.hoursHint',
+            )}
+          </span>
         </label>
         <Input
           id="work-complete-hours"

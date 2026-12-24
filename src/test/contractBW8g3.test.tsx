@@ -165,7 +165,7 @@ async function wageStep(
     await pick(
       user,
       within(dialog).getByLabelText(t('fieldWork.complete.paidBy'), { exact: false }),
-      t('fieldWork.me', { name: 'Elçin Şəfa' }),
+      'Elçin Şəfa',
     );
   }
 }
@@ -201,6 +201,13 @@ async function readyPrune(paid = false) {
   const app = await openJournal();
   const dialog = await openComplete(app.user, 'Sİ-011');
   await app.user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  // Its driver is paid by the hour: the motor-hours are asked for (422 3.12.5-hours).
+  await app.user.type(
+    within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+      exact: false,
+    }),
+    '2',
+  );
   await wageStep(app.user, dialog, paid);
   return { ...app, dialog };
 }
@@ -815,6 +822,13 @@ test('G3-16: the Operator sends no wage keys and gets PAYABLE; a day / hour driv
   const { user } = await openJournal('operator@shoomla.az');
   const dialog = await openComplete(user, 'Sİ-011');
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  // Its driver is paid by the hour: the motor-hours are asked for (422 3.12.5-hours).
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+      exact: false,
+    }),
+    '2',
+  );
   await submit(user, dialog);
   await waitFor(() =>
     expect(within(rowOf('Sİ-011')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
@@ -839,6 +853,13 @@ test('G3-16: a `3.6.5-crew` refusal on an attendee names the person under the at
   const { user } = await openJournal();
   const dialog = await openComplete(user, 'Sİ-011');
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+  // Its driver is paid by the hour: the motor-hours are asked for (422 3.12.5-hours).
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+      exact: false,
+    }),
+    '2',
+  );
   await user.click(within(dialog).getByRole('button', { name: 'Elşən Quliyev' }));
   await wageStep(user, dialog);
   await submit(user, dialog);

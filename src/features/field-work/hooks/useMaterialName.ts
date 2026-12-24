@@ -9,7 +9,7 @@ export function useMaterialName(
   lines: readonly { materialId: string | null; materialName?: string | null | undefined }[],
 ) {
   const isMissing = lines.some((line) => line.materialId !== null && !line.materialName);
-  const catalog = useCatalogQuery(farmId, isMissing && farmId !== '');
+  const catalog = useCatalogQuery(farmId, isMissing && farmId !== '', true);
   return (id: string | null, stored?: string | null) =>
     stored || (catalog.data?.find((row) => row.id === id)?.name ?? '—');
 }

@@ -2479,7 +2479,9 @@
       },
       "done": "Import: {{created}} new, {{skipped}} skipped",
       "info": "Each row is written as a «completed» journal entry — money, stock and attendance do not change. An entry on this orchard with the same date, task type, {{term}} and quantity is skipped (cancelled entries do not count). All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
-      "oldRecord": "old record (import)"
+      "oldRecord": "old record (import)",
+      "cellTooLong": "Line {{line}}, «{{field}}»: the text is too long (at most {{max}} characters).",
+      "refused": "Nothing was written — lines with an error: {{count}}. The first: {{error}}."
     },
     "export": "Export",
     "exportTitle": "Export this tab's report as CSV",
@@ -2493,7 +2495,7 @@
     "withFertigation": "{{task}} · fertigation",
     "monthlyPaid": "Monthly salaried",
     "monthlyCount": "{{count}} monthly",
-    "splitNote": "total {{total}} ÷ {{count}} {{Term}}",
+    "splitNote": "plan total {{total}}",
     "people": "{{count}} people",
     "crewOne_one": "{{name}} {{count}} person",
     "crewOne_other": "{{name}} {{count}} people",
@@ -2763,7 +2765,14 @@
       "fertSysRefuse": "Fertigation — the fertilizer / pesticide use is required. Irrigation without fertilizer is recorded in «Irrigation & Ponds».",
       "wageStatusMissing": "Choose «Paid» or «Payable».",
       "hardCapRetro": "This payment takes a day’s cash balance below zero between the work date ({{date}}) and today — choose «Payable» or record a cash-in first.",
-      "attendeeNotMonthly": "{{name}} is not a monthly employee (paid by the day / hour) — remove them from the attendees."
+      "attendeeNotMonthly": "{{name}} is not a monthly employee (paid by the day / hour) — remove them from the attendees.",
+      "attendeeGone": "{{name}} is no longer an active employee — remove them from the attendees.",
+      "personGone": "The chosen person is no longer an active employee — choose another.",
+      "parcelGone": "The {{term}} of this work has been deleted — it cannot be completed, cancel it.",
+      "driverRefused": "The driver’s card has been deleted, or was paid another way on that day — cancel the work and plan it again.",
+      "harvestVariety": "The chosen variety is not on the target rows of this work — choose another.",
+      "materialRefused": "This material cannot be used on this work — choose another.",
+      "noWage": "The wage of this work is 0 ₼ — no payment is written. Close the form and open it again."
     },
     "machine": {
       "machine": "Machine (self-propelled)",
@@ -2804,7 +2813,9 @@
       "driverPayAmount": "<b>Driver pay: {{amount}}</b> — {{name}}. Recorded as a debt to the employee (payable), paid on the period-end payment schedule.",
       "driverRateHourly": "{{rate}} ₼/motor-hour",
       "driverRateDaily": "{{rate}} ₼/day (day wage)",
-      "driverDayDone": "{{name}} — today’s day wage is already recorded on another work; it is not recorded twice."
+      "driverDayDone": "{{name}} — today’s day wage is already recorded on another work; it is not recorded twice.",
+      "hoursHintHourly": "required: the driver is paid by the hour",
+      "hoursHourly": "The driver is paid by the hour — enter the motor-hours."
     },
     "season": {
       "doneMsg": "Variety marked «harvest done»: {{sorts}} — a harvest is still being recorded. Write a reason (it does not block the record).",
@@ -2875,7 +2886,8 @@
       "warnRefusal": "PHI WARNING: {{names}} — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
       "noFlag": "This work record has no PHI warning — refresh the list.",
       "detailMany": "Harvest inside the PHI — {{count}} preparations, safe from {{safe}}; reason: {{reason}}",
-      "item": "«{{name}}» sprayed on {{sprayed}} · waiting time {{days}} days · safe harvest from {{safe}}"
+      "item": "«{{name}}» sprayed on {{sprayed}} · waiting time {{days}} days · safe harvest from {{safe}}",
+      "warnLateSpray": "PHI WARNING: the waiting time of this preparation covers a harvest already completed — {{docs}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sale/export."
     },
     "water": {
       "title": "Water — how much was given in this irrigation",
@@ -2967,7 +2979,11 @@
         "pieceRate": "Piece pay needs a rate (₼/unit) for every task.",
         "pieceObservation": "Observation work cannot be paid by the piece — it has no quantity. Choose day wage.",
         "pieceMonthly": "Piece pay is for day workers only — remove the monthly staff lines or choose day wage.",
-        "responsible": "The chosen responsible person is no longer active — pick another."
+        "responsible": "The chosen responsible person is no longer active — pick another.",
+        "irrigation": "Irrigation is not planned here — record it in «Irrigation & Ponds».",
+        "wageTooBig": "The crew’s day wage total is over the allowed limit — check the head count or the rate.",
+        "driverRefused": "This driver cannot be set for that day: the card is not active, or the pay mode changed later. Choose another or leave it empty.",
+        "recommendation": "This recommendation has been closed or deleted — plan the work without it, with «+ New operation»."
       },
       "workersHintPiece": "— pay by the work done (actual × rate)",
       "pieceOwnerOnly": "The piece rate is set by the Owner / Manager",

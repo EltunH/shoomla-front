@@ -13,7 +13,7 @@ import { useSaveWaterMutation } from '../api/useFieldWorkMutations';
 import { fromScaled, MILLI, toScaled } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { NO_LAKE, useLakeChoice, useLakeName } from '../hooks/useLakeChoice';
-import { isDecimal, waterFormSchema } from '../schemas';
+import { isDecimal, REASON_MAX, waterFormSchema } from '../schemas';
 import type { WaterFormValues, WorkEntry } from '../types';
 import { isDone, needsWaterFact, WATER_HOURS_MAX_MILLI, waterLine } from '../water';
 
@@ -240,6 +240,7 @@ export function EntryWaterBlock({ entry, lookups, canWrite, onDirtyChange }: Ent
               </p>
               <Input
                 {...form.register('reason')}
+                maxLength={REASON_MAX}
                 aria-label={t('fieldWork.water.reason')}
                 aria-invalid={Boolean(reasonError)}
                 placeholder={t('fieldWork.water.reasonPlaceholder')}
