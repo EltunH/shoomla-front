@@ -39,7 +39,7 @@ export function issueSession(userId: string) {
   const accessToken = `mock-access-${crypto.randomUUID()}`;
   db.tokens.set(accessToken, userId);
   refreshCookie.set(userId);
-  return { accessToken };
+  return { accessToken, expiresIn: 3600 };
 }
 
 /** Live Super Admin org-entry session behind the request's bearer token, or null (BR-162). */

@@ -48,6 +48,8 @@ export const TOGGLES: readonly { module: ModuleId; key: string; requiresFull: bo
   { module: 'finance', key: 'DELETE', requiresFull: true },
   { module: 'registry', key: 'SET_SALARY', requiresFull: false },
   { module: 'registry', key: 'DELETE', requiresFull: false },
+  // Lake archive / restore / delete: read from `/me`, never a switch of the role editor (farm-permission.defaults.ts:14).
+  { module: 'irrigation', key: 'VOID_LAKES', requiresFull: false },
 ];
 
 export type ToggleId = `${ModuleId}.${string}`;
@@ -68,10 +70,11 @@ export const DEFAULT_TOGGLES: Record<Role, readonly ToggleId[]> = {
     'fieldWork.RESOLVE_PHI',
     'materials.DELETE',
     'finance.SEE_MONEY',
+    'irrigation.VOID_LAKES',
   ],
   ACCOUNTANT: ['finance.SEE_MONEY', 'finance.DELETE', 'registry.SET_SALARY', 'registry.DELETE'],
   AGRONOMIST: [],
-  OPERATOR: ['fieldWork.CANCEL_PLAN'],
+  OPERATOR: ['fieldWork.CANCEL_PLAN', 'irrigation.VOID_LAKES'],
   VIEWER: ['finance.SEE_MONEY'],
 };
 
@@ -229,24 +232,17 @@ export const allows = (access: Access, rule: Rule) =>
     : access.some((entry) => allowsOn(entry, rule)));
 
 /**
- * Whether a role sees money (owner rule Q611, 2026-12-06: «Maliyyə haqq-hesab üçündür»). Finance «Baxır» or «Tam» sees
- * it: the role editor shows no «Pul məbləğlərini görür» switch there and a stored «off» reads as on. Below that the
- * switch alone decides (Q488 a); a role that does not see money cannot have Finance opened (the editor's toast, BR-159).
- */
-export const seesMoneyWith = (moneySwitch: boolean, financeOpen: boolean) =>
-  moneySwitch || financeOpen;
-
-/**
- * A toggle on one farm: the Sahib always; else on, with its module visible (the money toggle needs no module, Q488 a,
- * and Finance «Baxır» turns it on, Q611; the Tam rule is the backend's, it turns a `requiresFull` toggle off below Tam).
+ * A toggle on one farm: the Sahib always; else on, with its module visible (the money toggle needs no module, Q488 a;
+ * the Tam rule is the backend's, it turns a `requiresFull` toggle off below Tam). The money toggle is `/me`'s alone,
+ * whatever the Finance level: the backend leaves the amounts out by it (money-visibility.helper.ts:20-25), so a level
+ * cannot stand in for it. The owner's rule Q611 (no Finance without money) lives in the role editor (`financeNeedsMoney`).
  */
 export const toggleOn = (entry: FarmAccess, toggle: ToggleId) =>
   // On an archived farm only the money read stays (owner decision 6a); a settlement toggle reads `settling`.
   (!entry.archived || toggle === 'finance.SEE_MONEY') &&
   (entry.role === 'OWNER' ||
-    (toggle === 'finance.SEE_MONEY'
-      ? seesMoneyWith(entry.toggles.includes(toggle), entry.modules.finance !== N)
-      : entry.toggles.includes(toggle) && entry.modules[toggle.split('.')[0] as ModuleId] !== N));
+    (entry.toggles.includes(toggle) &&
+      (toggle === 'finance.SEE_MONEY' || entry.modules[toggle.split('.')[0] as ModuleId] !== N)));
 
 /** A toggle on every covered farm. */
 export const allowsToggle = (access: Access, toggle: ToggleId) =>

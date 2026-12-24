@@ -73,7 +73,8 @@ export function WriteOffRecordDialog({
   const { farms } = useCurrentUser();
   const writeErrorText = useWriteErrorText();
   const save = useCreateWriteOffMutation();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // Retry key per body: a lost answer sent again writes one record, an edited form is a new one.
+  const [idempotencyKeys] = useState(() => new Map<string, string>());
   const [date, setDate] = useState(todayIso());
   const [category, setCategory] = useState<ManualWriteOffCategory>('PRODUCT');
   const [farmId, setFarmId] = useState(activeFarmId);
@@ -119,7 +120,7 @@ export function WriteOffRecordDialog({
         })
       : '';
   };
-  // A kvartal picked: the loss is taken from its field material, keyed by name (P:13824-13830).
+  // A kvartal picked: the loss is taken from its field material, keyed by name and unit (P:13824-13830).
   const isField = isMaterial && parcelId !== '';
   const stock = useStockQuery(farmId, isMaterial && !isField);
   const field = useFieldMaterialsQuery(parcelId, isField);
@@ -137,10 +138,11 @@ export function WriteOffRecordDialog({
     ? (field.data ?? []).map((row) => {
         const unit = t(`land.wizard.units.${row.unit}`);
         return {
-          key: row.name,
+          key: `${row.name}|${row.unit}`,
           name: row.name,
           unit,
           storedUnit: unit,
+          unitCode: row.unit,
           quantityMilli: row.quantityMilli,
         };
       })
@@ -150,6 +152,7 @@ export function WriteOffRecordDialog({
         name: row.materialName,
         unit: row.unit,
         storedUnit: row.storedUnit,
+        unitCode: undefined,
         quantityMilli: row.inStockMilli,
       }));
   const isSourceLoaded = isField ? field.data !== undefined : stock.data !== undefined;
@@ -177,7 +180,11 @@ export function WriteOffRecordDialog({
     farmId,
     businessDate: date,
     ...(parcelId ? { parcelId } : {}),
-    ...(isMaterial && materialId ? (isField ? { fieldMaterial: materialId } : { materialId }) : {}),
+    ...(isMaterial && picked
+      ? isField
+        ? { fieldMaterial: picked.name, ...(picked.unitCode ? { unit: picked.unitCode } : {}) }
+        : { materialId }
+      : {}),
     ...(isMaterial && quantityMilli !== undefined ? { quantityMilli } : {}),
   });
   const preview = useWriteOffPreviewQuery(debounced);
@@ -203,9 +210,8 @@ export function WriteOffRecordDialog({
     (!isMachinery || machine !== undefined) &&
     !save.isPending;
 
-  const request = (): WriteOffRequest => {
+  const draft = () => {
     const shared = {
-      clientUuid,
       farmId,
       businessDate: date,
       reason: reason.trim(),
@@ -214,22 +220,23 @@ export function WriteOffRecordDialog({
     const quantity = quantityMilli !== undefined && quantityMilli > 0 ? quantityMilli : undefined;
     if (category === 'MATERIAL' && isField) {
       return {
-        kind: 'field',
+        kind: 'field' as const,
         body: {
           ...shared,
-          category: 'MATERIAL',
+          category: 'MATERIAL' as const,
           parcelId,
-          fieldMaterial: materialId,
+          fieldMaterial: picked?.name ?? '',
           description: description.trim(),
           quantityMilli: quantity ?? 0,
-          ...(unit.trim() ? { unit: unit.trim() } : {}),
+          // The code, not the shown word: the backend knows the code and the Azerbaijani word only.
+          ...(picked?.unitCode ? { unit: picked.unitCode } : {}),
           ...(amount !== undefined ? { value: amount } : {}),
         },
       };
     }
     if (category === 'MATERIAL') {
       return {
-        kind: 'disposal',
+        kind: 'disposal' as const,
         body: {
           ...shared,
           materialId,
@@ -239,7 +246,7 @@ export function WriteOffRecordDialog({
       };
     }
     return {
-      kind: 'entry',
+      kind: 'entry' as const,
       body: {
         ...shared,
         category,
@@ -252,6 +259,14 @@ export function WriteOffRecordDialog({
     };
   };
 
+  const request = (): WriteOffRequest => {
+    const { kind, body } = draft();
+    const json = JSON.stringify({ kind, body });
+    const clientUuid = idempotencyKeys.get(json) ?? crypto.randomUUID();
+    idempotencyKeys.set(json, clientUuid);
+    return { kind, body: { ...body, clientUuid } } as WriteOffRequest;
+  };
+
   const handleError = (error: Error) => {
     if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
       toast.error(
@@ -261,7 +276,8 @@ export function WriteOffRecordDialog({
     }
     // A refusal that names a field shows under it (3.0.9-3 a future day, 3.8.5-damage the machine or the unit).
     if (isFieldRefusal(error)) {
-      if (error.field === 'businessDate') {
+      // A disposal's future day comes without a field, only with its rule.
+      if (error.field === 'businessDate' || error.rule === '3.0.9-3') {
         setErrors({
           date:
             error.rule === '3.0.9-3'

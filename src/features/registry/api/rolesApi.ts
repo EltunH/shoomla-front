@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { isSystemRole, seesMoneyWith, type Role } from '@/features/auth';
+import { isSystemRole, roleSchema, type Role } from '@/features/auth';
 import {
   apiRequest,
   errorMessageKey,
@@ -56,7 +56,7 @@ export type RoleToggleRow = RoleRow['toggles'][number];
  * created role it is (`customRole`, `role` = its base role). Its `permissions` are always empty (W16 T-16.8b), not read.
  */
 const roleRefSchema = z.object({
-  role: z.string(),
+  role: roleSchema,
   customRole: z.object({ id: z.string(), name: z.string() }).nullable(),
 });
 
@@ -82,8 +82,8 @@ const rolesKey = (farmId: string) => ['roles', farmId] as const;
 // The organisation's rows (no farm): the created roles' names for every screen.
 const roleListKey = ['roles', 'organisation'] as const;
 
-/** A role the Sahib created: its id and name. */
-export type CustomRole = { id: string; name: string };
+/** A role the Sahib created: its id, its name and the system role it is based on (sent beside its id, `roleFields`). */
+export type CustomRole = { id: string; name: string; baseRole: Role };
 
 /**
  * The roles the Sahib created (group RE3, owner Q482 a), the organisation's, by name: the rows of `GET /v1/roles` without
@@ -93,7 +93,10 @@ export function useCustomRolesQuery() {
   return useQuery({
     queryKey: roleListKey,
     queryFn: ({ signal }) => apiRequest('/roles', z.array(roleRefSchema), { signal }),
-    select: (rows): CustomRole[] => rows.flatMap((row) => row.customRole ?? []),
+    select: (rows): CustomRole[] =>
+      rows.flatMap(({ role, customRole }) =>
+        customRole ? [{ id: customRole.id, name: customRole.name, baseRole: role }] : [],
+      ),
   });
 }
 
@@ -205,19 +208,31 @@ const isMoneySwitch = (toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
   toggle.module === 'finance' && toggle.key === 'SEE_MONEY';
 
 /**
- * Owner rule Q611 (`seesMoneyWith`): the money switch shows only while Finance is «Görmür», and Finance cannot be opened
- * for a role that does not see money (the editor's toast; the 422 `4.3-money-finance` is asked as BR-159).
+ * Owner rule Q611: Finance cannot be opened for a role that does not see money (the editor's toast; the 422
+ * `4.3-money-finance` is asked as BR-159), and money goes off only with Finance at «Görmür», so the switch hides above
+ * it. A role stored with Finance open and money off (the backend takes it) shows the switch: the Sahib turns it on there.
  */
 export const showsSwitch = (row: RowCells, toggle: Pick<RoleToggleRow, 'module' | 'key'>) =>
-  !isMoneySwitch(toggle) || row.modules.finance === 'NONE';
+  !isMoneySwitch(toggle) ||
+  row.modules.finance === 'NONE' ||
+  row.toggles.find(isMoneySwitch)?.on === false;
 export const financeNeedsMoney = (row: RowCells, module: ModuleId, level: RoleLevel) => {
   const money = row.toggles.find(isMoneySwitch);
   return (
     module === 'finance' &&
     level !== 'NONE' &&
-    money !== undefined &&
-    !seesMoneyWith(money.on, row.modules.finance !== 'NONE')
+    row.modules.finance === 'NONE' &&
+    money?.on === false
   );
+};
+
+/**
+ * Why a toggle cannot be switched on at its module's level (BE `toggleAllowedAt`, farm-permission.defaults.ts:74-82): a
+ * write toggle below «Tam» (owner Q484 a), a Reyestr one at «Görmür»; null: it can.
+ */
+export const toggleLock = (toggle: RoleToggleRow, level: RoleLevel) => {
+  if (toggle.requiresFull) return level === 'FULL' ? null : 'needsFull';
+  return toggle.module === 'registry' && level === 'NONE' ? 'needsView' : null;
 };
 
 /** One cell of a role: its level in a module, or one of the module's toggles. */

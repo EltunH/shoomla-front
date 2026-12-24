@@ -598,7 +598,9 @@
         "activated": "{{name}} activated",
         "unlocked": "{{name}} — unlocked",
         "resetSent": "A password reset link was sent to {{email}}",
-        "inviteSent": "The invite link was sent again to {{email}}"
+        "inviteSent": "The invite link was sent again to {{email}}",
+        "createdNoMail": "{{name}} was added, but the invitation e-mail was not sent. Open the user and press “Send the invite again”.",
+        "inviteNotSent": "The invitation e-mail to {{email}} was not sent. Try again a little later."
       },
       "form": {
         "newTitle": "New user",
@@ -614,7 +616,6 @@
         "notePlaceholder": "free note",
         "employee": "Staff person",
         "employeeNone": "— not linked",
-        "noteRefused": "The server does not accept a user note yet — leave the note empty for now.",
         "emailError": "The e-mail is not valid — it is the sign-in key, e.g. name@agroshefa.az",
         "emailTaken": "An account cannot be created with this e-mail — enter another e-mail.",
         "nameTaken": "A user with this name already exists — make the name distinct.",
@@ -622,7 +623,8 @@
         "reset": "Send a reset link",
         "unlock": "Unlock",
         "resend": "Send the invite again",
-        "farmRole": "{{farm}} — role"
+        "farmRole": "{{farm}} — role",
+        "employeeRefused": "This person cannot be linked: they are inactive or already linked to another account."
       }
     },
     "userPermissions": {
@@ -643,7 +645,8 @@
       "resetText": "The personal permissions on {{farm}} are removed and the user works with the «{{role}}» role's permissions again.",
       "resetCancel": "Cancel",
       "saved": "Personal permissions saved",
-      "resetDone": "Reset to the role's permissions"
+      "resetDone": "Reset to the role's permissions",
+      "notAvailable": "Individual permissions are not on the server yet. For now the user works with the permissions of their role."
     },
     "roles": {
       "card": "Role – permission matrix",
@@ -675,6 +678,7 @@
         "DELETE": "Can delete"
       },
       "needsFull": "Opens at the Full level",
+      "needsView": "Opens at the View or Full level",
       "nameLabel": "Role name",
       "namePlaceholder": "e.g. Storekeeper",
       "duplicate": "A role named «{{name}}» already exists.",
@@ -3514,7 +3518,14 @@
         "lossNote": "No money moves — the purchase was booked at the time; this record documents the loss (journal + audit). If the material is fine, use «return to stock» instead.",
         "lossConfirm": "Write off",
         "lossSaved": "Written off — {{qty}} moved to the «Unusable» group.",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "valueHidden": "The value of the loss is hidden from you.",
+        "errors": {
+          "unknown": "No answer from the server — the operation may have been recorded. The list was refreshed: check the result there, and only then repeat it.",
+          "changed": "This record changed meanwhile — nothing was written. The list was refreshed.",
+          "noMaterial": "The farm catalogue has no active material of this name and unit — add it in Registry → Materials first.",
+          "quantity": "The quantity is more than what is left in the field — the list was refreshed, correct the quantity."
+        }
       }
     },
     "purchaseForm": {
@@ -3550,7 +3561,7 @@
       "cost": "Cost (quantity × price)",
       "kassa": "{{farm}} cash desk · balance {{balance}} — a priced purchase goes to the chosen class (Capital/Expense); credit → payable to the supplier",
       "overdraft": "{{farm}} cash desk balance is {{balance}} — a cash or transfer purchase cannot exceed it. Choose credit or move money between farms first.",
-      "overdraftPastDate": "The lowest {{farm}} cash balance after {{date}} was {{balance}} — a {{amount}} cash purchase on that date takes the cash desk below zero (R-01). If it is an old purchase choose «Old record», or fix the date.",
+      "overdraftPastDate": "The {{farm}} cash box closed a day after {{date}} at {{balance}} — a cash purchase of {{amount}} on this date takes that day below zero (R-01). For an old purchase choose the “Old record” payment, or correct the date.",
       "created": "Purchase recorded — {{docNo}}",
       "errors": {
         "supplier": "A credit purchase needs a supplier — the debt is written to them.",
@@ -3562,9 +3573,11 @@
         "advanceOverBalance": "{{farm}} cash box holds {{balance}} — the advance cannot be more.",
         "advanceInvalid": "The advance must be above 0 and below the purchase amount.",
         "noCashPermission": "This person may not pay out of the cash box — choose a permitted person.",
-        "advanceOverPastDate": "{{farm}} cash box was at most {{balance}} after {{date}} — the advance cannot be more (R-01).",
+        "advanceOverPastDate": "The {{farm}} cash box closed a day after {{date}} at {{balance}} — the advance takes that day below zero (R-01).",
         "overdraftAdvance": "The cash box no longer holds the advance (R-01) — it changed; lower the advance.",
-        "hardCapRetro": "A day from this date to today would take the cash box below zero (R-01) — choose «On credit» or «Old record», or correct the date."
+        "hardCapRetro": "A day from this date to today would take the cash box below zero (R-01) — choose «On credit» or «Old record», or correct the date.",
+        "amountZero": "The purchase amount is below 1 qepik — correct the quantity or the price.",
+        "amountTooBig": "The purchase amount is larger than the system can store — correct the quantity or the price."
       },
       "noMaterial": "No matching material.",
       "noPerson": "Not found.",
@@ -3587,10 +3600,12 @@
       "save": "Save prices",
       "saved": "Prices given to {{count}} records",
       "lockedError": "The period is closed — {{list}} were used in a closed period; a price would change that period's cost. Unlock it, enter the price, then close it again. Nothing was saved.",
-      "lockedNow": "The period is closed — one of the batches was used in a closed period; nothing was saved. The list was refreshed.",
+      "lockedNow": "The period is locked — one of the batches was received or used in a locked period; nothing was written. The list was refreshed.",
       "priceTooBig": "This price is larger than the system can store",
       "lateReason": "Reason for the late price",
-      "lateReasonHint": "One of the batches was used in a closed season — the price changes that season's cost; say why (at least 3 characters). Nothing was saved."
+      "lateReasonHint": "One of the batches was used in a closed season — the price changes that season's cost; say why (at least 3 characters). Nothing was saved.",
+      "priceTooSmall": "At this price the batch is worth less than 1 qepik — raise the price. Nothing was written.",
+      "pricedMeanwhile": "One of the batches was priced or its purchase voided meanwhile — nothing was written. The list was refreshed."
     },
     "stocktake": {
       "title": "{{name}} — stocktake",
@@ -3936,9 +3951,9 @@
       "savedDebt": "Transferred — {{amount}} debt written",
       "errors": {
         "quantity": "The quantity must be above 0 and not more than the stock available.",
-        "noMaterial": "The receiving orchard’s catalogue does not have this material — add it in the Registry first.",
-        "notOnBackend": "Stock transfer between orchards is not on the backend yet"
-      }
+        "noMaterial": "The receiving orchard’s catalogue does not have this material — add it in the Registry first."
+      },
+      "debtHidden": "The value and the inter-farm debt are hidden from you — the debt for priced batches is still recorded."
     },
     "parcelField": {
       "head": "Materials in the field · {{n}} records",
@@ -3962,7 +3977,8 @@
       "pick": "Choose",
       "pickMode": "Choose: loss or cost.",
       "mayaConfirm": "Write to cost",
-      "mayaSaved": "Written off as unusable: the value went to the cost of {{place}}."
+      "mayaSaved": "Written off as unusable: the value went to the cost of {{place}}.",
+      "mayaSavedNoValue": "Written off as normal wear (no amount was added to the production cost)."
     },
     "rowShare": {
       "caption": "Materials",
@@ -3971,7 +3987,8 @@
       "range": "rows {{from}}–{{to}}: {{qty}}",
       "info": "The share is approximate (≈): a {{Term}} record is split over the rows by length, Anker/Gripler by row count. No separate per-row material record is kept — the fertiliser/spray history is in the",
       "link": "Field work journal"
-    }
+    },
+    "moneyHidden": "hidden"
   },
   "finance": {
     "export": "Export",
@@ -5423,7 +5440,8 @@
         "ok": "Understood",
         "count": "Go to the count",
         "text": "Money record {{docNo}} was tied to tara receipt {{receiptId}}. The void took back only the MONEY — the count balance did not change (two separate documents). If the purchase itself was wrong, correct the balance with a count too."
-      }
+      },
+      "partyDeleted": "The supplier of this purchase was deleted — a credit purchase cannot be voided."
     },
     "shipments": {
       "title": "Shipments — load cost",

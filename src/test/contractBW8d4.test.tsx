@@ -472,34 +472,13 @@ describe('D4-5 .. D4-11 create', () => {
     ).toBeTruthy();
   });
 
-  test('D4-11 a name another user has: the mock’s AN-263 extra under «Ad» (Q332 a); a backend that saves it closes the form', async () => {
+  test('D4-11 a name another user has: refused under «Ad» before sending (Q332 a; the backend has no name rule)', async () => {
+    const posts = bodiesOf('POST', /\/v1\/users$/);
     const opened = await openCreate();
     await fillCreate(opened, { name: 'Zaur Əliyev' });
     await opened.user.click(opened.save);
     expect(await within(opened.dialog).findByText(t('registry.users.form.nameTaken'))).toBeTruthy();
-    server.use(
-      http.post(`${v1}/users`, () =>
-        HttpResponse.json(
-          {
-            data: dto({
-              id: 'u-dup',
-              name: 'Zaur Əliyev',
-              email: 'leyla.eliyeva@shoomla.az',
-              role: 'ACCOUNTANT',
-              status: 'INVITE_PENDING',
-              farmIds: ['f1'],
-            }),
-          },
-          { status: 201 },
-        ),
-      ),
-    );
-    await opened.user.click(opened.save);
-    expect(
-      await screen.findByText(
-        'Zaur Əliyev əlavə edildi — dəvət linki leyla.eliyeva@shoomla.az ünvanına göndərildi',
-      ),
-    ).toBeTruthy();
+    expect(posts).toEqual([]);
   });
 });
 
@@ -630,8 +609,8 @@ describe('D4-15 .. D4-19 account actions', () => {
   });
 
   test('D4-18 reset link: an active account 200 → toast; a deactivated one 422 3.2.5-inactive → its toast', async () => {
-    const active = await send('sahib@shoomla.az', 'POST', '/users/u-man/reset-password');
-    expect([active.status, (active.data as { id: string }).id]).toEqual([200, 'u-man']);
+    const active = await send('sahib@shoomla.az', 'POST', '/users/u-acc/reset-password');
+    expect([active.status, (active.data as { id: string }).id]).toEqual([200, 'u-acc']);
     const inactive = await send('sahib@shoomla.az', 'POST', '/users/u-sebuhi/reset-password');
     expect([inactive.status, inactive.error?.rule]).toEqual([422, '3.2.5-inactive']);
     const { dialog, user } = await openEdit('Tural Quliyev');

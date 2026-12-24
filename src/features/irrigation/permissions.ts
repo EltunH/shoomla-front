@@ -11,9 +11,9 @@ export function irrigationPermissions(access: Access, farmId: string | null) {
     /** «Suvarma yaz», «Ləğv» (P:10312 `_irCanW`); «Bütün bağlar» is view only (owner OQ-2 c, Q407 b). */
     canWrite: writes && farmId !== null,
     /**
-     * A lake's «Sil / Arxiv» and «Geri qaytar» (P:10460 `lkIsSahib`): the LAKES VOID right, the owner's by default (owner
-     * Q590 IQ-13: by the right, not the role name; backend lake.service.ts `refuseCell`): `/me`'s `registry:lakes` VOID
-     * cell (auth `TOGGLE_CELLS`; gate BG4 G-2).
+     * A lake's «Sil / Arxiv» and «Geri qaytar» (P:10460 `lkIsSahib`): `/me`'s `irrigation.VOID_LAKES` toggle, by the
+     * backend's defaults on for the Sahib, the Menecer and the Operator (owner Q590 IQ-13: by the right, not the role name;
+     * gate BG4 G-2).
      */
     canVoidLakes: allowsToggle(access, 'irrigation.VOID_LAKES') && farmId !== null,
     /**

@@ -16,6 +16,7 @@ import type {
   planFormSchema,
   planPreviewSchema,
   stockBatchSchema,
+  stockCategorySchema,
   taskTypeSchema,
   waterFormSchema,
   workEntrySchema,
@@ -45,7 +46,9 @@ export type CompletePreviewDto = z.input<typeof completePreviewSchema>;
 export type PlanFormValues = z.infer<typeof planFormSchema>;
 export type CompleteFormValues = z.infer<typeof completeFormSchema>;
 export type CancelFormValues = z.infer<typeof cancelFormSchema>;
-export type StockBatch = z.infer<typeof stockBatchSchema>;
+export type StockBatch = z.infer<typeof stockBatchSchema> & {
+  category: z.infer<typeof stockCategorySchema>['category'] | null;
+};
 export type DoseRow = z.infer<typeof doseRowSchema>;
 export type DoseUnit = z.infer<typeof doseUnitSchema>;
 export type AttendanceDay = z.infer<typeof attendanceDaySchema>;

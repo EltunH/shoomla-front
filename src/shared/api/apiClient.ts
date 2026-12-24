@@ -35,7 +35,7 @@ type AuthHooks = {
   getAccessToken: () => string | null;
   /** Changes on login and logout only (not on token refresh): a request belongs to the session it was sent in. */
   getSessionId: () => number;
-  /** Returns true when a new access token was obtained. */
+  /** True: a new access token; false: the session is over. Throws when the refresh itself failed (network, 429, 5xx). */
   refresh: () => Promise<boolean>;
   onSessionExpired: () => void;
 };
@@ -100,6 +100,12 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+/** `Retry-After` in whole seconds (the backend sends no date form). */
+function retryAfterOf(response: Response) {
+  const header = response.headers.get('Retry-After') ?? '';
+  return /^\d+$/.test(header) ? Number(header) : undefined;
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   const parsed = errorEnvelopeSchema.safeParse(await readJson(response));
   if (!parsed.success) {
@@ -117,6 +123,7 @@ async function toApiError(response: Response): Promise<ApiError> {
     details,
     requestId,
     rule,
+    retryAfter: retryAfterOf(response),
   });
 }
 

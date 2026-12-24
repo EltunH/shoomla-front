@@ -598,7 +598,9 @@
         "activated": "{{name}} aktivləşdirildi",
         "unlocked": "{{name}} — kilid açıldı",
         "resetSent": "Parol yeniləmə linki {{email}} ünvanına göndərildi",
-        "inviteSent": "Dəvət linki yenidən {{email}} ünvanına göndərildi"
+        "inviteSent": "Dəvət linki yenidən {{email}} ünvanına göndərildi",
+        "createdNoMail": "{{name}} əlavə edildi, amma dəvət məktubu göndərilmədi. İstifadəçini açıb «Dəvəti yenidən göndər» düyməsini basın.",
+        "inviteNotSent": "Dəvət məktubu {{email}} ünvanına göndərilmədi. Bir az sonra yenidən cəhd edin."
       },
       "form": {
         "newTitle": "Yeni istifadəçi",
@@ -614,7 +616,6 @@
         "notePlaceholder": "sərbəst qeyd",
         "employee": "İşçi",
         "employeeNone": "— bağlı deyil",
-        "noteRefused": "Server hələ istifadəçi qeydini qəbul etmir — hələlik qeydi boş saxlayın.",
         "emailError": "E-poçt düzgün deyil — giriş açarıdır, məs. ad@agroshefa.az",
         "emailTaken": "Bu e-poçtla hesab yaratmaq olmur — başqa e-poçt yazın.",
         "nameTaken": "Bu adda istifadəçi artıq var — adı fərqləndirin.",
@@ -622,7 +623,8 @@
         "reset": "Reset linki göndər",
         "unlock": "Kilidi aç",
         "resend": "Dəvəti yenidən göndər",
-        "farmRole": "{{farm}} — rol"
+        "farmRole": "{{farm}} — rol",
+        "employeeRefused": "Bu işçini bağlamaq olmur: işçi deaktivdir və ya başqa hesaba bağlıdır."
       }
     },
     "userPermissions": {
@@ -643,7 +645,8 @@
       "resetText": "{{farm}} bağında fərdi icazələr silinir və istifadəçi yenidən «{{role}}» rolunun icazələri ilə işləyir.",
       "resetCancel": "İmtina",
       "saved": "Fərdi icazələr yadda saxlandı",
-      "resetDone": "Rolun icazələrinə qaytarıldı"
+      "resetDone": "Rolun icazələrinə qaytarıldı",
+      "notAvailable": "Fərdi icazələr serverdə hələ yoxdur. Hazırda istifadəçi rolunun icazələri ilə işləyir."
     },
     "roles": {
       "card": "Rol – icazə matrisi",
@@ -675,6 +678,7 @@
         "DELETE": "Silə bilər"
       },
       "needsFull": "Tam səviyyəsində açılır",
+      "needsView": "Baxır və ya Tam səviyyəsində açılır",
       "nameLabel": "Rol adı",
       "namePlaceholder": "məs. Anbardar",
       "duplicate": "«{{name}}» adlı rol artıq var.",
@@ -3514,7 +3518,14 @@
         "lossNote": "Pul hərəkəti yoxdur — alış xərci vaxtında yazılıb; bu qeyd itkini sənədləşdirir (jurnal + audit). Material salamatdırsa bunun əvəzinə «anbara qaytar» istifadə edin.",
         "lossConfirm": "Ziyan yaz",
         "lossSaved": "Ziyan yazıldı — {{qty}} «Yararsız» qrupuna köçdü.",
-        "cancel": "İmtina"
+        "cancel": "İmtina",
+        "valueHidden": "Ziyanın dəyəri sizə gizlidir.",
+        "errors": {
+          "unknown": "Serverdən cavab alınmadı — əməliyyat yazılmış ola bilər. Siyahı yeniləndi: nəticəni orada yoxlayın, yalnız sonra təkrar edin.",
+          "changed": "Bu qeyd bu arada dəyişib — heç nə yazılmadı. Siyahı yeniləndi.",
+          "noMaterial": "Bağın kataloqunda bu adda və vahiddə aktiv material yoxdur — əvvəl Reyestr → Materiallar-da əlavə edin.",
+          "quantity": "Miqdar sahədə qalandan çoxdur — siyahı yeniləndi, miqdarı düzəldin."
+        }
       }
     },
     "purchaseForm": {
@@ -3550,7 +3561,7 @@
       "cost": "Xərc (miqdar × qiymət)",
       "kassa": "{{farm}} kassası · qalıq {{balance}} — qiymətli alış seçilmiş təsnifata (Sərmayə/Məsrəf) düşür; nisyə → təchizatçı verəcəyi",
       "overdraft": "{{farm}} kassasında qalıq {{balance}} — bundan artıq nağd/köçürmə alış olmaz. Nisyə seçin və ya əvvəlcə bağlararası köçürmə edin.",
-      "overdraftPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — bu tarixlə {{amount}} nağd alış kassanı mənfiyə salır (R-01). Köhnə alışdırsa ödənişi «Köhnə qeyd» seçin, və ya tarixi düzəldin.",
+      "overdraftPastDate": "{{farm}} kassası {{date}} tarixindən sonrakı bir günü {{balance}} qalıqla bağlayıb — bu tarixlə {{amount}} nağd alış həmin günün qalığını mənfiyə salır (R-01). Köhnə alışdırsa ödənişi «Köhnə qeyd» seçin, və ya tarixi düzəldin.",
       "created": "Alış yazıldı — {{docNo}}",
       "errors": {
         "supplier": "Nisyə alışda təchizatçı adı məcburidir — borc onun adına yazılır.",
@@ -3562,9 +3573,11 @@
         "advanceOverBalance": "{{farm}} kassasında qalıq {{balance}} — beh bundan çox ola bilməz.",
         "advanceInvalid": "Beh 0-dan böyük və alış məbləğindən az olmalıdır.",
         "noCashPermission": "Bu şəxsin kassadan ödəmə icazəsi yoxdur — icazəli şəxsi seçin.",
-        "advanceOverPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — beh bundan çox ola bilməz (R-01).",
+        "advanceOverPastDate": "{{farm}} kassası {{date}} tarixindən sonrakı bir günü {{balance}} qalıqla bağlayıb — beh həmin günün qalığını mənfiyə salır (R-01).",
         "overdraftAdvance": "Kassada beh üçün kifayət qədər qalıq yoxdur (R-01) — kassa dəyişib; behi azaldın.",
-        "hardCapRetro": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — «Nisyə» və ya «Köhnə qeyd» seçin, ya da tarixi düzəldin."
+        "hardCapRetro": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — «Nisyə» və ya «Köhnə qeyd» seçin, ya da tarixi düzəldin.",
+        "amountZero": "Alışın məbləği 1 qəpikdən azdır — miqdarı və ya qiyməti düzəldin.",
+        "amountTooBig": "Alışın məbləği sistemin saxlaya biləcəyindən böyükdür — miqdarı və ya qiyməti düzəldin."
       },
       "noMaterial": "Uyğun material tapılmadı.",
       "noPerson": "Tapılmadı.",
@@ -3587,10 +3600,12 @@
       "save": "Qiymətləri yadda saxla",
       "saved": "{{count}} qeydə qiymət verildi",
       "lockedError": "Dövr bağlıdır — {{list}} bağlı dövrdə sərf olunub; qiymət o dövrün mayasını dəyişərdi. Əvvəl kilidi açın, qiyməti yazın, sonra yenidən bağlayın. Heç nə yazılmadı.",
-      "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
+      "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə alınıb və ya sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
       "priceTooBig": "Bu qiymət sistemin saxlaya biləcəyindən böyükdür",
       "lateReason": "Gecikmə səbəbi",
-      "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı."
+      "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı.",
+      "priceTooSmall": "Bu qiymətlə partiyanın dəyəri 1 qəpikdən azdır — qiyməti artırın. Heç nə yazılmadı.",
+      "pricedMeanwhile": "Partiyalardan birinə bu arada qiymət verilib və ya alışı ləğv olunub — heç nə yazılmadı. Siyahı yeniləndi."
     },
     "stocktake": {
       "title": "{{name}} — sayım",
@@ -3936,9 +3951,9 @@
       "savedDebt": "Transfer edildi — {{amount}} borc yazıldı",
       "errors": {
         "quantity": "Miqdar 0-dan böyük olmalı və mövcud qalıqdan çox olmamalıdır.",
-        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin.",
-        "notOnBackend": "Anbarlararası köçürmə hələ backend-də yoxdur"
-      }
+        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin."
+      },
+      "debtHidden": "Dəyər və bağlararası borc sizə gizlidir — qiymətli partiyalar üzrə borc yenə yazılır."
     },
     "parcelField": {
       "head": "Sahədəki materiallar · {{n}} qeyd",
@@ -3962,7 +3977,8 @@
       "pick": "Seçin",
       "pickMode": "Seçin: ziyan, yoxsa maya.",
       "mayaConfirm": "Mayaya yaz",
-      "mayaSaved": "Yararsız yazıldı — dəyər {{place}} mayasına düşdü."
+      "mayaSaved": "Yararsız yazıldı — dəyər {{place}} mayasına düşdü.",
+      "mayaSavedNoValue": "Yararsız yazıldı — normal köhnəlmə kimi (mayaya məbləğ yazılmadı)."
     },
     "rowShare": {
       "caption": "Materiallar",
@@ -3971,7 +3987,8 @@
       "range": "cərgə {{from}}–{{to}}: {{qty}}",
       "info": "Pay təxminidir (≈): {{term}} qeydi cərgələrə uzunluğa görə bölünür, Anker/Gripler cərgə sayına. Cərgə-cərgə ayrıca material qeydi aparılmır — gübrə/dərman sərfinin tarixi",
       "link": "Sahə işləri jurnalındadır"
-    }
+    },
+    "moneyHidden": "gizlidir"
   },
   "finance": {
     "export": "İxrac",
@@ -5423,7 +5440,8 @@
         "ok": "Aydındır",
         "count": "Sayıma keç",
         "text": "{{docNo}} pul qeydi {{receiptId}} tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin."
-      }
+      },
+      "partyDeleted": "Bu alışın təchizatçısı silinib — nisyə alış ləğv oluna bilməz."
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",

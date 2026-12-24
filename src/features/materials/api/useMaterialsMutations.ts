@@ -10,13 +10,13 @@ import type {
 import { materialKeys, materialsApi, type FieldMoveExtra } from './materialsApi';
 
 /**
- * Re-reads the farm's materials and the «Bütün bağlar» total after a write that succeeded, or failed with `status`
- * (the state it was refused for has changed).
+ * Re-reads the farm's materials and the «Bütün bağlar» total after a write that succeeded, or failed with one of
+ * `statuses` (the state it was refused for has changed).
  */
 function useFarmRefresh(farmId: string) {
   const queryClient = useQueryClient();
-  return (error: Error | null, status: number) =>
-    !error || (isApiError(error) && error.status === status)
+  return (error: Error | null, ...statuses: number[]) =>
+    !error || (isApiError(error) && statuses.includes(error.status))
       ? Promise.all([
           queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
           queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
@@ -45,28 +45,41 @@ export function useCreatePurchaseMutation(farmId: string) {
 
 /**
  * Late prices change the stock value, the unpriced counts and the batch prices of the farm and of the «Bütün bağlar»
- * total; also after a 423 (a batch turned out locked, the lock flags may have changed).
+ * total, and the finance reads (a used batch's price enters maya); also after a 409, 422 or 423 (a batch was priced,
+ * voided or locked meanwhile).
  */
 export function usePriceOverridesMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
     mutationFn: (body: PriceOverrideRequest) => materialsApi.overridePrices(body),
-    onSettled: (_data, error) => refreshAfter(error, 423),
+    onSettled: (_data, error) =>
+      Promise.all([
+        refreshAfter(error, 409, 422, 423),
+        !error && queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+      ]),
   });
 }
 
 /**
  * A stocktake moves stock (FIFO shortage, surplus to the oldest batch): the farm's reads and the «Bütün bağlar» total
  * change. Also after a 409 `STALE_UPDATE`: the stock moved since it was read, the modal needs the live figure; and after
- * a lost answer (5xx or none): the count may have been written, so «Sistemdə» is read again (gate BG5 G-10).
+ * a lost answer (5xx or none): the count may have been written, so «Sistemdə» is read again (gate BG5 G-10). A shortage
+ * is a row of the Ziyan journal: the finance reads change too.
  */
 export function useStocktakeMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
     mutationFn: (body: Omit<StocktakeRequest, 'farmId'>) =>
       materialsApi.createStocktake({ ...body, farmId }),
-    onSettled: (_data, error) =>
-      refreshAfter(error && (!isApiError(error) || error.status >= 500) ? null : error, 409),
+    onSettled: (_data, error) => {
+      const settled = error && (!isApiError(error) || error.status >= 500) ? null : error;
+      return Promise.all([
+        refreshAfter(settled, 409),
+        !settled && queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+      ]);
+    },
   });
 }
 

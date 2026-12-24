@@ -358,6 +358,7 @@ describe('RE2 mock rules (AN-309; BR-10)', () => {
       'finance.DELETE': false,
       'registry.SET_SALARY': false,
       'registry.DELETE': false,
+      'irrigation.VOID_LAKES': true,
     });
     const accountant = flags(await rowOf('ACCOUNTANT'));
     expect(accountant['finance.SEE_MONEY']).toBe(true);
@@ -488,7 +489,12 @@ describe('Q575 c: the Reyestr salary and delete toggles leave the Tam rule (Q268
     const free = accountant.toggles
       .filter((item) => !item.requiresFull)
       .map((item) => `${item.module}.${item.key}`);
-    expect(free).toEqual(['finance.SEE_MONEY', 'registry.SET_SALARY', 'registry.DELETE']);
+    expect(free).toEqual([
+      'finance.SEE_MONEY',
+      'registry.SET_SALARY',
+      'registry.DELETE',
+      'irrigation.VOID_LAKES',
+    ]);
     // The Menecer's salary and Reyestr delete stay off (W8-26; today's delete lists, registry/permissions.ts:7).
     expect(flags(await rowOf('MANAGER'))['registry.SET_SALARY']).toBe(false);
     expect(flags(await rowOf('MANAGER'))['registry.DELETE']).toBe(false);
@@ -507,7 +513,7 @@ describe('Q575 c: the Reyestr salary and delete toggles leave the Tam rule (Q268
     expect(toggle(dialog, 'Materiallar & Anbar', DELETE).disabled).toBe(true);
   });
 
-  test('Q575-3: Reyestr down to Görmür keeps both on; no toggle audit', async () => {
+  test('Q575-3: Reyestr down to Görmür switches both off, each audited (role.service.ts:197)', async () => {
     const before = await rowOf('ACCOUNTANT');
     const answer = await send('sahib@shoomla.az', 'PUT', '/roles/ACCOUNTANT/modules/registry', {
       farmId: 'f1',
@@ -515,14 +521,25 @@ describe('Q575 c: the Reyestr salary and delete toggles leave the Tam rule (Q268
       updatedAt: before.updatedAt,
     });
     expect(answer.status).toBe(200);
-    expect(flags(answer.data as Row)['registry.SET_SALARY']).toBe(true);
-    expect(flags(answer.data as Row)['registry.DELETE']).toBe(true);
-    expect(roleToggleAudit).toEqual([]);
+    expect(flags(answer.data as Row)['registry.SET_SALARY']).toBe(false);
+    expect(flags(answer.data as Row)['registry.DELETE']).toBe(false);
+    expect(roleToggleAudit.map((item) => [item.key, item.on])).toEqual([
+      ['SET_SALARY', false],
+      ['DELETE', false],
+    ]);
   });
 
-  test('Q575-4: both can be switched on with Reyestr below Tam (200, audited); a Tam-bound one still 422', async () => {
-    const before = await rowOf('OPERATOR');
-    expect(before.modules.registry).toBe('NONE');
+  test('Q575-4: both can be switched on with Reyestr at Baxır (200, audited), not at Görmür; a Tam-bound one still 422', async () => {
+    const none = await rowOf('OPERATOR');
+    expect(none.modules.registry).toBe('NONE');
+    const put = (path: string, body: object) =>
+      send('sahib@shoomla.az', 'PUT', `/roles/OPERATOR/modules/registry${path}`, {
+        farmId: 'f1',
+        ...body,
+      });
+    const early = await put('/toggles/SET_SALARY', { on: true, updatedAt: none.updatedAt });
+    expect(early.status).toBe(422);
+    const before = (await put('', { level: 'VIEW', updatedAt: none.updatedAt })).data as Row;
     const salary = await send(
       'sahib@shoomla.az',
       'PUT',

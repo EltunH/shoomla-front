@@ -641,9 +641,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         name: batch.materialName,
         quantity: formatQuantity(batch.inStockMilli, batch.unit),
       }),
-      batch.effectivePrice !== null
+      batch.unitPrice !== null
         ? t('fieldWork.complete.batchPrice', {
-            price: formatMoney(batch.effectivePrice),
+            price: formatMoney(batch.unitPrice),
             unit: batch.unit,
           })
         : batch.unpriced

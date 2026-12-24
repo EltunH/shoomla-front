@@ -22,6 +22,7 @@ export function DashboardView() {
   const { t } = useTranslation();
   const access = useAccess();
   const { farm, farmId } = useSelectedFarm();
+  const seesMoney = allowsToggle(access, 'finance.SEE_MONEY');
   const [isExportOpen, setIsExportOpen] = useState(false);
 
   return (
@@ -37,11 +38,11 @@ export function DashboardView() {
         }
       />
       <HeroCards farmId={farmId} />
-      <SignalStrip farmId={farmId} />
-      <DebtsYearRow farmId={farmId} />
+      <SignalStrip farmId={farmId} seesMoney={seesMoney} />
+      <DebtsYearRow farmId={farmId} seesMoney={seesMoney} />
       {/* `R.dashRow` (P:8557): margin-top 18, `1.55fr 1fr` gap 18, phone one column. */}
       <div className="mt-[18px] grid grid-cols-1 gap-[18px] md:grid-cols-[1.55fr_1fr]">
-        <IncomeExpenseChart farmId={farmId} seesMoney={allowsToggle(access, 'finance.SEE_MONEY')} />
+        <IncomeExpenseChart farmId={farmId} seesMoney={seesMoney} />
         <SeasonYieldCard farmId={farmId} />
       </div>
       <RecentOperations farmId={farmId} />
@@ -52,7 +53,7 @@ export function DashboardView() {
           farmName={farm?.name ?? null}
           query={farmScopeQuery(farmId)}
           // Q131 b: the money files only with «Pul məbləğlərini görür» (P:14231), as on Maliyyə.
-          seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}
+          seesMoney={seesMoney}
           onClose={() => setIsExportOpen(false)}
         />
       )}

@@ -57,7 +57,7 @@ the UI or the API.
 
 ### BS0 - Environment
 
-Status: in_progress
+Status: complete (`c502dd91`)
 
 - Backend pulled, migrated, built, running; `openapi.json` vendored, `api:gen` run.
 - `seed-users.mjs` sends `Origin`; one organisation per track, so parallel agents never share data.
@@ -68,7 +68,8 @@ Status: in_progress
 
 ### BS1 - Compile on the new contract
 
-Status: pending
+Status: complete (`c502dd91`; first full vitest 83 failed of 5620, then the 58 touched files 1227 / 1227; the next full run is at the
+first BS3 merge)
 
 Three agents in the main tree, disjoint files, no commits by agents. Fix the 118 type errors from facts, not casts.
 
@@ -79,7 +80,7 @@ Three agents in the main tree, disjoint files, no commits by agents. Fix the 118
 
 ### BS2 - Module by module, against the running backend
 
-Status: pending
+Status: in_progress (wave 1: A1 committed `74a3929a`, B1 and C1 before commit; wave 2: A2, B2, C2 tables done)
 
 Three worktrees with their own `node_modules`, one branch and one organisation each. Slices of a track run one after
 another, tracks in parallel.

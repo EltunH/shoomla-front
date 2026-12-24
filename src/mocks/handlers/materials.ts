@@ -24,6 +24,7 @@ import {
 import { apiError, noCashGrant, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
 import { FARMS, PRODUCTS } from '../fixtures';
+import { accessOn } from '../roles';
 import { parcelFigures, parcelRows } from '../land';
 import { VARIETIES, withCounts } from '../plantings';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
@@ -120,8 +121,8 @@ const params = (request: Request) => new URL(request.url).searchParams;
 const unitIdOf = (text: string) =>
   db.units.find((unit) => unitTexts(unit).includes(text))?.id ?? '';
 
-/** The batch as `BatchResponseDTO` plus the BR-56 extras the stock lines and the field-work picker read (D-h5). */
-function batchView(item: BatchRow, money: boolean, place: string) {
+/** The batch as `BatchResponseDTO`. */
+function batchView(item: BatchRow, money: boolean) {
   const isDocument = item.source === 'PURCHASE' || item.source === 'TRANSFER';
   return {
     id: item.id,
@@ -138,18 +139,15 @@ function batchView(item: BatchRow, money: boolean, place: string) {
     ...(money
       ? {
           unpriced: item.unpriced,
-          unitPrice: item.unitPrice,
+          // The price in force, a late one included (stock.repo.ts:117-119).
+          unitPrice: item.effectivePrice,
           valueInStock:
             item.effectivePrice === null ? null : lineValue(item.inStockMilli, item.effectivePrice),
         }
       : {}),
     materialName: item.materialName,
     unit: item.unit,
-    effectivePrice: money ? item.effectivePrice : null,
     isSeedling: item.isSeedling,
-    // The store category (AN-79) rides with each batch: the fertigation list and its default line read it.
-    category: materialOf(item.materialId)?.category ?? null,
-    place,
     ...(item.lockedBy === undefined ? {} : { lockedBy: item.lockedBy }),
   };
 }
@@ -208,6 +206,24 @@ const fieldError = (field: string, rule?: string) =>
     ...(rule ? { rule } : {}),
   });
 
+/** A day rule's refusal: the farm's today, no field. */
+const dayError = (rule: string) =>
+  apiError(422, 'VALIDATION', 'The day breaks a rule', { rule, details: { today: todayIso() } });
+
+/** The amount of a priced line out of its range (`3.0.9-2`): `max` only over the cap. */
+const amountError = (quantityMilli: number, unitPrice: number) => {
+  const amount = lineValue(quantityMilli, unitPrice);
+  if (amount >= 1 && amount <= SUMMED_AMOUNT_MAX) return null;
+  return apiError(422, 'VALIDATION', 'The amount is out of range', {
+    rule: '3.0.9-2',
+    details: { field: 'unitPrice', ...(amount < 1 ? {} : { max: SUMMED_AMOUNT_MAX }) },
+  });
+};
+
+/** Cash, bank and a beh show the kassa: 403 without the money. */
+const hidesCash = (request: Request, body: Partial<PurchaseBody>, hasAdvance: boolean) =>
+  (isCashOut(body) || hasAdvance) && !seesMoney(request);
+
 const isCashOut = (body: Partial<PurchaseBody>) =>
   !body.retro && (body.payMethod === 'CASH' || body.payMethod === 'BANK_TRANSFER');
 
@@ -230,7 +246,8 @@ function purchaseViolation(body: PurchaseBody) {
   const mayPayOut = (id: string) => EMPLOYEES.find((item) => item.id === id)?.canPayOut !== false;
   if (body.quantityMilli <= 0) return fieldError('quantityMilli');
   if (body.businessDate > todayIso()) {
-    return fieldError('businessDate', '3.0.9-3');
+    // The day rules name no field (purchase-shape.helper.ts:34, 49).
+    return dayError('3.0.9-3');
   }
   if (materialOf(body.materialId)?.farmId !== body.farmId) {
     return fieldError('materialId', '3.10.5-fk');
@@ -250,17 +267,18 @@ function purchaseViolation(body: PurchaseBody) {
     if (!body.assignedById) return fieldError('assignedById', 'R-26');
     if (body.payMethod === 'CREDIT') {
       if (body.paidById) return fieldError('paidById', 'R-26');
-      if (!body.partyId) return fieldError('partyId');
+      if (!body.partyId) return fieldError('partyId', '3.7.5-payment');
       // Beh (AN-83, inferred): less than the amount, paid by a permitted person of the farm.
       if (body.advance) {
         const amount = lineValue(body.quantityMilli, body.unitPrice);
-        if (body.advance.amount <= 0 || body.advance.amount >= amount) return fieldError('advance');
+        if (body.advance.amount <= 0 || body.advance.amount >= amount)
+          return fieldError('advance', '3.7.5-payment');
         if (!isEmployee(body.advance.paidById)) return fieldError('paidById', '3.10.5-fk');
         if (!mayPayOut(body.advance.paidById))
           return noCashGrant('paidById', body.advance.paidById, 'OUT');
       }
       if (body.dueDate && body.dueDate < todayIso()) {
-        return fieldError('dueDate', 'R-28');
+        return dayError('R-28');
       }
     } else if (!body.paidById) {
       return fieldError('paidById', 'R-26');
@@ -288,6 +306,16 @@ function purchaseViolation(body: PurchaseBody) {
   return null;
 }
 
+/** A transfer answer without its money keys for a caller who may not see them. */
+function transferMoney<
+  Line extends { unitPrice?: unknown; value?: unknown },
+  Answer extends { lines: Line[]; value?: unknown; debt?: unknown; unpricedMilli?: unknown },
+>(answer: Answer, money: boolean) {
+  if (money) return answer;
+  const { value: _value, debt: _debt, unpricedMilli: _unpriced, lines, ...rest } = answer;
+  return { ...rest, lines: lines.map(({ unitPrice: _price, value: _share, ...line }) => line) };
+}
+
 /** Live IN_STOCK of a material: the figure of its stock row (`material_batch_balances`, CONVENTIONS 523). */
 const liveStock = (materialId: string) => {
   const farmId = materialOf(materialId)?.farmId ?? '';
@@ -299,9 +327,11 @@ const liveStock = (materialId: string) => {
 
 /** A stocktake line against the live stock (AN-85). */
 function stocktakeOutcome(materialId: string, countedMilli: number) {
-  const difference = countedMilli - liveStock(materialId);
+  const systemMilli = liveStock(materialId);
+  const difference = countedMilli - systemMilli;
   return {
     materialId,
+    systemMilli,
     differenceMilli: Math.abs(difference),
     direction: difference === 0 ? 'EQUAL' : difference < 0 ? 'SHORTAGE' : 'SURPLUS',
   } as const;
@@ -514,7 +544,9 @@ function rowShares(parcel: (typeof db.parcels)[number], row: number, money: bool
         toRow: isWhole ? null : item.toRow,
         location: place.location,
         locationEn: toEnglish(place.location),
-        lossValue: money && price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
+        ...(money
+          ? { lossValue: price !== null ? Math.round((item.quantityMilli * price) / 1000) : null }
+          : {}),
         shareMilli: round(share, place.unit),
         approximate,
         note: item.note,
@@ -543,6 +575,7 @@ function fieldGroups(farmIds: string[]) {
         isOrphan: boolean;
         lossValue: number | null;
         location: string;
+        locationEn: string;
         unitPrice: number | null;
         quantityMilli: number;
       }[];
@@ -570,6 +603,7 @@ function fieldGroups(farmIds: string[]) {
       lossValue:
         row.unitPrice === null ? null : Math.round((row.quantityMilli * row.unitPrice) / 1000),
       location: row.location,
+      locationEn: toEnglish(row.location),
       unitPrice: row.unitPrice,
       quantityMilli: row.quantityMilli,
     });
@@ -915,7 +949,7 @@ export const materialsHandlers = [
         ...(isAllFarms ? { farmName: farms.find((farm) => farm.id === row.farmId)?.name } : {}),
         places: money
           ? row.places
-          : row.places.map((place) => ({ ...place, unitPrice: null, lossValue: null })),
+          : row.places.map(({ unitPrice: _price, lossValue: _loss, ...place }) => place),
       })),
       request,
     );
@@ -950,8 +984,12 @@ export const materialsHandlers = [
             toRow: isWhole ? null : item.toRow,
             location: place.location,
             locationEn: toEnglish(place.location),
-            lossValue:
-              money && price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
+            ...(money
+              ? {
+                  lossValue:
+                    price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
+                }
+              : {}),
           },
         ];
       }),
@@ -1006,7 +1044,7 @@ export const materialsHandlers = [
       });
     }
     const material = MATERIALS.find(
-      (item) => item.farmId === parcel.farmId && item.name === record.name,
+      (item) => item.farmId === parcel.farmId && item.name === record.name && item.active !== false,
     );
     if (!material) {
       return apiError(422, 'VALIDATION', 'No catalogue material of that name', {
@@ -1134,16 +1172,21 @@ export const materialsHandlers = [
         farmIds.includes(db.parcels.find((parcel) => parcel.id === item.parcelId)?.farmId ?? ''),
     ).length;
     summary.pricelessCount = (summary.unpricedBatchCount ?? 0) + fieldPriceless;
-    if (seesMoney(request)) return ok(summary);
+    // The machine cards need MACHINERY READ on a farm of the answer; the money keys are left out, never null, and which
+    // records lack a price is money too (stock.converter.ts:75, P:17024, gate G-4).
+    const user = userFromRequest(request);
+    const readsMachines =
+      user !== null && farmIds.some((id) => accessOn(user, id).modules.machinery !== 'none');
+    const money = seesMoney(request);
+    const machines = (summary.machines ?? []).map(({ purchaseTotal, ...item }) =>
+      money ? { ...item, purchaseTotal } : item,
+    );
+    if (money) return ok({ ...summary, machines: readsMachines ? machines : undefined });
     return ok({
-      ...summary,
-      categories: summary.categories.map((item) => ({ ...item, valueInStock: null })),
-      machines: summary.machines.map((item) => ({ ...item, purchaseTotal: null })),
-      valueInStock: null,
-      pricedBatchCount: null,
-      unpricedBatchCount: null,
-      // Which records lack a price is money too (P:17024, gate G-4).
-      pricelessCount: null,
+      farmId: summary.farmId,
+      states: summary.states,
+      categories: summary.categories.map(({ valueInStock: _value, ...item }) => item),
+      ...(readsMachines ? { machines } : {}),
     });
   }),
 
@@ -1151,11 +1194,12 @@ export const materialsHandlers = [
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
-    const farms = farmsOf(request);
-    const farmIds = farms.map((farm) => farm.id);
+    const farmIds = farmsOf(request).map((farm) => farm.id);
     const materialId = query.get('materialId');
     const isUnpricedOnly = query.get('unpriced') === 'true';
     const money = seesMoney(request);
+    // Which batches lack a price is money (stock.service.ts, 422 `3.7.5-unpriced`).
+    if (query.has('unpriced') && !money) return fieldError('unpriced', '3.7.5-unpriced');
     // No state filter (openapi): spent batches are listed too (stock.repo.ts:79-97, BW8h1 D-h5).
     return paged(
       db.stockBatches
@@ -1163,17 +1207,9 @@ export const materialsHandlers = [
           (item) =>
             farmIds.includes(item.farmId) && (!materialId || item.materialId === materialId),
         )
-        // Spent unpriced batches stay in the bulk price list (PMt:43, Q46). Which batches lack a price is money: roles
-        // without finance read get the filter ignored.
-        .filter((item) => !isUnpricedOnly || !money || item.unpriced)
-        // A batch lies in its orchard's store (AN-277); field rows are AN-172.
-        .map((item) =>
-          batchView(
-            item,
-            money,
-            `${farms.find((farm) => farm.id === item.farmId)?.name ?? ''} anbarı`,
-          ),
-        ),
+        // Spent unpriced batches stay in the bulk price list (PMt:43, Q46).
+        .filter((item) => !isUnpricedOnly || item.unpriced)
+        .map((item) => batchView(item, money)),
       request,
     );
   }),
@@ -1186,10 +1222,10 @@ export const materialsHandlers = [
     return paged(
       db.disposals
         .filter((item) => farmIds.includes(item.farmId))
-        // Oldest first, like the prototype's location rows (P:7506-7516, gate G-5).
+        // Newest first (disposal.repo.ts).
         .toSorted(
           (a, b) =>
-            a.businessDate.localeCompare(b.businessDate) || a.createdAt.localeCompare(b.createdAt),
+            b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
         )
         // `DisposalResponseDTO` (BW8h1) plus the AN-166 extras; the value keys and the unit price are money (R-63,
         // gate G-4): left out without the finance read.
@@ -1243,14 +1279,19 @@ export const materialsHandlers = [
     );
   }),
 
-  // NOT IN BACKEND YET (AN-81). The low point after a past date (`PAST_DATE`, QS-029) needs a kassa ledger the mock
-  // does not keep; it answers `BALANCE` only.
+  // The day after a past date that would go below zero (`PAST_DATE`) needs a kassa ledger the mock does not keep; it
+  // answers `BALANCE` only.
   http.post(`${v1}/purchases/preview`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { quantityMilli, unitPrice, farmId, advanceAmount } = body.data;
+    if (hidesCash(request, body.data, (advanceAmount ?? 0) > 0)) return scopeError();
+    if (quantityMilli && unitPrice) {
+      const range = amountError(quantityMilli, unitPrice);
+      if (range) return range;
+    }
     const amount =
       quantityMilli && unitPrice && quantityMilli > 0 && unitPrice > 0
         ? lineValue(quantityMilli, unitPrice)
@@ -1264,7 +1305,7 @@ export const materialsHandlers = [
     const isOver = cashOut !== null && cashOut > balance;
     return ok({
       amount,
-      cashBalance: balance,
+      ...(seesMoney(request) ? { cashBalance: balance } : {}),
       overdraft: isOver ? { kind: 'BALANCE', balance } : null,
       advanceIssue: beh !== null && amount !== null && beh >= amount ? 'OVER_AMOUNT' : null,
     });
@@ -1295,15 +1336,12 @@ export const materialsHandlers = [
       if (!batch || batch.farmId !== farmId || !holdsFarm(request, batch.farmId)) {
         return fieldError('batchId', '3.10.5-fk');
       }
-      if (!batch.unpriced || item.unitPrice <= 0) return fieldError('unitPrice');
-      // 3.0.9-2 (bx1-c:83, BE f64ca209): a retro price held to the line range. (mock) The range is not in openapi
-      // (AN-331, BR-105): the mock refuses a batch line valued over SUMMED_AMOUNT_MAX (100 000 000 000 qəpik).
-      if (lineValue(batch.inStockMilli, item.unitPrice) > SUMMED_AMOUNT_MAX) {
-        return apiError(422, 'VALIDATION', 'The price is out of the line range', {
-          rule: '3.0.9-2',
-          details: { field: 'unitPrice' },
-        });
-      }
+      if (item.unitPrice <= 0) return fieldError('unitPrice');
+      if (!batch.unpriced) return fieldError('batchId', '3.7.5-price');
+      // 3.0.9-2 (bx1-c:83, BE f64ca209): a retro price held to the line range. (mock) A spent batch has no quantity left
+      // to value here; the backend values the received one.
+      const range = batch.inStockMilli > 0 ? amountError(batch.inStockMilli, item.unitPrice) : null;
+      if (range) return range;
     }
     const named = items.map((item) => db.stockBatches.find((row) => row.id === item.batchId));
     const locked = items.filter((_item, index) => named[index]?.lockedBy);
@@ -1346,7 +1384,10 @@ export const materialsHandlers = [
     const { data } = body;
     const retry = db.purchases.find((item) => item.id === db.createdByClient.get(data.clientUuid));
     if (retry) return ok(purchaseView(retry), 201);
-    const violation = purchaseViolation(data);
+    if (hidesCash(request, data, data.advance !== undefined)) return scopeError();
+    const violation =
+      purchaseViolation(data) ??
+      (data.unitPrice === undefined ? null : amountError(data.quantityMilli, data.unitPrice));
     if (violation) return violation;
     // R-52 (S7:248): the purchase and its beh are money on that day.
     if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
@@ -1502,8 +1543,7 @@ export const materialsHandlers = [
           countedMilli: line.countedMilli,
           differenceMilli: line.countedMilli - line.systemMilli,
           reason: line.reason ?? null,
-          unpricedBatchCount,
-          ...(money ? { shortfallValue } : {}),
+          ...(money ? { unpricedBatchCount, shortfallValue } : {}),
         };
       }),
     };
@@ -1522,7 +1562,9 @@ export const materialsHandlers = [
     if (outOfScope(request, [fromFarmId])) return scopeError();
     const foreign = foreignMaterial(fromFarmId, [body.data]);
     if (foreign) return foreign;
-    return ok(transferSplit(materialId, quantityMilli, db.stockBatches));
+    return ok(
+      transferMoney(transferSplit(materialId, quantityMilli, db.stockBatches), seesMoney(request)),
+    );
   }),
 
   // NOT IN BACKEND YET (AN-86, R-34 S7:95-103): FIFO shares leave the sending farm and land as new batches of the same
@@ -1534,8 +1576,8 @@ export const materialsHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { data } = body;
     const retry = db.transfers.find((item) => item.id === db.createdByClient.get(data.clientUuid));
-    if (retry) return ok(retry, 201);
-    if (outOfScope(request, [data.fromFarmId])) return scopeError();
+    if (retry) return ok(transferMoney(retry, seesMoney(request)), 201);
+    if (outOfScope(request, [data.fromFarmId, data.toFarmId])) return scopeError();
     const isEmployeeOf = (id: string, farmId: string) =>
       EMPLOYEES.some((item) => item.id === id && item.farmId === farmId && item.active);
     const material = materialOf(data.materialId);
@@ -1616,7 +1658,7 @@ export const materialsHandlers = [
     };
     db.transfers = [...db.transfers, transfer];
     db.createdByClient.set(data.clientUuid, transfer.id);
-    return ok(transfer, 201);
+    return ok(transferMoney(transfer, seesMoney(request)), 201);
   }),
 
   // The opening stock import (openapi `POST /v1/imports/opening-stock`, BW8h3): the template CSV, checked as a whole
@@ -1636,6 +1678,8 @@ export const materialsHandlers = [
       });
     }
     if (!holdsFarm(request, farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    // It writes prices: MATERIALS CREATE and the money.
+    if (!seesMoney(request)) return scopeError();
     const plan = planOpeningStock(farmId, csv);
     if ('refusal' in plan) return plan.refusal;
     const { fresh, skipped, matched } = plan;

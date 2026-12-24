@@ -2,13 +2,23 @@ import { AlertTriangle, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MILLI } from '@/features/field-work';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useFieldMoveMutation } from '../api/useMaterialsMutations';
+import { materialPermissions } from '../permissions';
+
+/** No answer, a server failure or an answer that could not be read: the move may have been written. */
+const isOutcomeUnknown = (error: unknown) =>
+  !isApiError(error) ||
+  error.code === 'NETWORK' ||
+  error.code === 'CONTRACT' ||
+  error.status >= 500;
 
 /** One orphan place of the «Sahədə işlək» group: what the dialogs move (AN-87). */
 export type FieldOrphan = {
@@ -16,7 +26,6 @@ export type FieldOrphan = {
   name: string;
   unit: string;
   location: string;
-  locationEn?: string | undefined;
   quantityMilli: number;
   /** The full qty at the stored price; null without a price or money. */
   lossValue: number | null;
@@ -45,8 +54,9 @@ export function FieldOrphanDialog({
   kvartalName?: string;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const terms = termVars(useTerm(farmId));
+  const { seesMoney } = materialPermissions(accessOf(useCurrentUser(), farmId));
   const move = useFieldMoveMutation(farmId, action, source ? { source } : {});
   const inFlight = useInFlight();
   const isReturn = action === 'RETURN';
@@ -72,13 +82,13 @@ export function FieldOrphanDialog({
     {
       qty: max,
       name: orphan.name,
-      place: (i18n.language === 'en' && orphan.locationEn) || orphan.location,
+      place: orphan.location,
       farm: farmName,
       ...terms,
       value:
         orphan.lossValue !== null && orphan.lossValue > 0
           ? t('materials.stock.orphan.valueKnown', { amount: formatMoney(orphan.lossValue) })
-          : t('materials.stock.orphan.valueNone'),
+          : t(`materials.stock.orphan.${seesMoney ? 'valueNone' : 'valueHidden'}`),
     },
   );
   const submit = () => {
@@ -101,7 +111,10 @@ export function FieldOrphanDialog({
           const qty = formatQuantity(moved.quantityMilli, moved.unit);
           toast.success(
             mode === 'MAYA'
-              ? t('materials.parcelField.mayaSaved', { place: kvartalName })
+              ? // A record without a price moves no value into the maya: the toast claims none.
+                orphan.lossValue
+                ? t('materials.parcelField.mayaSaved', { place: kvartalName })
+                : t('materials.parcelField.mayaSavedNoValue')
               : t(
                   isReturn
                     ? 'materials.stock.orphan.returnSaved'
@@ -111,8 +124,30 @@ export function FieldOrphanDialog({
           );
           onClose();
         },
-        // A 423 R-52 names the orchard and its lock date (P:10252, the prototype's `lockToast`).
-        (error: unknown) => toast.error(writeError(error)),
+        (error: unknown) => {
+          // The request has no retry key: a second send could move a part twice. So nothing is sent again: the dialog
+          // closes, the lists are read again (the mutation) and the text asks to look there.
+          if (isOutcomeUnknown(error)) {
+            toast.error(t('materials.stock.orphan.errors.unknown'));
+            onClose();
+            return;
+          }
+          if (!isApiError(error)) return;
+          // Moved, cut or back on real rows since the list was read.
+          if (error.code === 'STALE_UPDATE' || error.code === 'NOT_FOUND') {
+            toast.error(t('materials.stock.orphan.errors.changed'));
+            onClose();
+            return;
+          }
+          toast.error(
+            error.code === 'VALIDATION' && error.field === 'materialId'
+              ? t('materials.stock.orphan.errors.noMaterial')
+              : error.code === 'VALIDATION' && error.field === 'quantityMilli'
+                ? t('materials.stock.orphan.errors.quantity')
+                : // A 423 R-52 names the orchard and its lock date (P:10252, the prototype's `lockToast`).
+                  writeError(error),
+          );
+        },
       );
   };
 

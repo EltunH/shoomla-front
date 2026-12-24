@@ -298,9 +298,12 @@ export const lineValue = (quantityMilli: number, price: number) =>
 
 // The category is not stored on the batch: the batches read adds it from the material (AN-79). The store keeps its own
 // shape (D-h1); `GET /v1/materials/batches` maps it to `BatchResponseDTO` (BW8h1).
-export type BatchRow = Omit<StockBatch, 'category'> & {
+export type BatchRow = Omit<StockBatch, 'category' | 'unpriced'> & {
   farmId: string;
+  unpriced: boolean;
+  /** The price as received; `effectivePrice` is the one in force, a late price included. */
   unitPrice: number | null;
+  effectivePrice: number | null;
   /** The source document (`MA-`, `TR-`), else the record's own text (a stocktake id, the store or field place). */
   docNo: string;
   /** `IMPORT` is the backend's OPENING; `TRANSFER` (BR-57) and `FIELD` (BR-41) are the mock's pending sources. */

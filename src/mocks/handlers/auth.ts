@@ -4,7 +4,7 @@ import { env } from '@/shared/config/env';
 import { logAudit } from '../audit';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
-import { apiError, noContent, ok } from '../respond';
+import { apiError, ok } from '../respond';
 import {
   baseRoleOf,
   customRoleName,
@@ -13,7 +13,13 @@ import {
   roleOn,
   seesAModule,
 } from '../roles';
-import { addPlatformAudit, extensionDiff, platformDb, sessionMinutes } from '../platform';
+import {
+  addPlatformAudit,
+  extensionDiff,
+  platformDb,
+  sessionMinutes,
+  type MockPlatformSession,
+} from '../platform';
 import {
   accountFromRequest,
   entrySessionFromRequest,
@@ -35,6 +41,17 @@ const policyFailures = (password: string) => [
   ...(password.length < 8 ? ['at least 8 characters'] : []),
   ...(new TextEncoder().encode(password).length > 72 ? ['at most 72 bytes'] : []),
 ];
+
+/** openapi `PlatformSessionStateResponseDTO`. */
+const sessionState = (live: MockPlatformSession) => ({
+  sessionId: live.sessionId,
+  orgId: live.orgId,
+  mode: live.mode,
+  startedAt: live.startedAt,
+  expiresAt: live.expiresAt,
+  maxExpiresAt: live.maxExpiresAt,
+  endedAt: live.endedAt,
+});
 
 export const authHandlers = [
   http.post(`${base}/login`, async ({ request }) => {
@@ -116,10 +133,10 @@ export const authHandlers = [
 
   http.post(`${base}/logout`, () => {
     refreshCookie.clear();
-    return noContent();
+    return ok({ loggedOut: true });
   }),
 
-  http.post(`${base}/forgot-password`, () => noContent()),
+  http.post(`${base}/forgot-password`, () => ok({ sent: true })),
 
   // Invite and reset link alike (BW6). The policy is checked before the token, so a refused password does not spend the
   // link (password.service.ts:45-68); any bad token is one 401 (password-reset.service.ts:150-155). Success accepts the
@@ -216,12 +233,7 @@ export const authHandlers = [
       // BR-184: the same minutes as the platform route (P:768); BR-162: `via` marks the customer-panel route (FMS P:7567).
       diff: [...extensionDiff(live.startedAt, currentExp, nextExp), VIA_CUSTOMER_PANEL],
     });
-    return ok({
-      sessionId: live.sessionId,
-      mode: live.mode,
-      expiresAt: live.expiresAt,
-      maxExpiresAt: live.maxExpiresAt,
-    });
+    return ok(sessionState(live));
   }),
 
   http.post(`${base}/platform-session/end`, ({ request }) => {
@@ -242,12 +254,6 @@ export const authHandlers = [
         VIA_CUSTOMER_PANEL, // FMS P:7570
       ],
     });
-    return ok({
-      sessionId: live.sessionId,
-      mode: live.mode,
-      expiresAt: live.expiresAt,
-      maxExpiresAt: live.maxExpiresAt,
-      endedAt: live.endedAt,
-    });
+    return ok(sessionState(live));
   }),
 ];

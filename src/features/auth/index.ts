@@ -23,7 +23,6 @@ export {
   levelIn,
   roleIn,
   roleLabelOf,
-  seesMoneyWith,
   toggleOn,
   allowsOn,
   TOGGLES,

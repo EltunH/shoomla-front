@@ -57,6 +57,19 @@ Cavab:
 
 Cavab:
 
+### Q757 - Menecer tara depozitini yaza bilsinmi
+
+Fakt: bizdə depozit sahəsi yalnız maliyyə yazan rollara görünür. Bu, Q467 b-nin standart seçimi idi, sənin cavabın olmayıb.
+Hazır backend Menecerə standart icazə ilə depozit yazmağa icazə verir (`auth/models/rbac/permission-subject.ts:119-123`,
+test `test/materials/tara-deposits.spec.ts:239`). Bu gün Menecer aldığı depoziti proqramda qeyd edə bilmir.
+
+- a) Backend kimi: Menecer depoziti yazır, tara alışının pulu ondan gizli qalır.
+- b) Əvvəlki kimi: sahə Menecerdən gizli qalır.
+- Tövsiyəm: a. Səbəb: depoziti yerində alan adam onu yaza bilməsə, kassa düz çıxmır.
+- Default: a. Geri qaytarmaq: `TaraReceiptForm.tsx`-də depozit şərtini maliyyə yazma icazəsinə bağlamaq.
+
+Cavab:
+
 ## İş zamanı verilən qərarlar
 
 Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.
@@ -67,3 +80,7 @@ Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçü
 
 - 2026-12-24, dizayn (AI slop təmizliyi): ayrıca orkestrator, `design/no-slop` branch-i. 2026-12-20 «stil dondurulub» qaydası yalnız bu
   branch-də qaldırılır. Köhnə versiya: `working-2026-12-24` tag-ı. Sənin baxışın olmadan birləşdirilmir.
+
+- 2026-12-24, göl arxivi (A1): «Sil / Arxiv» və «Geri qaytar» Menecer və Operatorda da görünür. Prototipdə yalnız Sahibdədir.
+  Səbəb: backend `VOID_LAKES` açarını bu iki rola standart olaraq açıq verir (`farm-permission.defaults.ts`). Geri qaytarmaq:
+  Sahib rol redaktorunda açarı söndürür, kod dəyişmir.

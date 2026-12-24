@@ -71,11 +71,12 @@ export function useDashboardChartQuery(farmId: string | null, enabled = true) {
 }
 
 /**
- * The inter-farm debts for the «bağlararası» lines (owner Q665 c) from the pending `GET /v1/balances/summary` (BR-62).
- * Any refusal (the real backend's 404 today) is no figure: the lines show «—», the cards stay; no retry of a 404.
+ * The inter-farm debts for the «bağlararası» lines (owner Q665 c) from `GET /v1/balances/summary` (BR-62).
+ * Any refusal is no figure: the lines show «—», the cards stay. Not asked without the money right (403 there).
  */
-export function useInterFarmDebtsQuery(farmId: string | null) {
+export function useInterFarmDebtsQuery(farmId: string | null, enabled: boolean) {
   return useQuery({
+    enabled,
     queryKey: dashboardKeys.interFarm(farmId),
     queryFn: ({ signal }) =>
       apiRequest('/balances/summary', balanceInterFarmSchema, {
@@ -111,9 +112,13 @@ export function useDashboardSignalsQuery(
   });
 }
 
-/** `GET /v1/finance/payroll-today` for S0: is a wage due on the farm's today (P:9264-9265, map §3 S0). */
-export function usePayrollTodayFlagsQuery(farmId: string | null) {
+/**
+ * `GET /v1/finance/payroll-today` for S0: is a wage due on the farm's today (P:9264-9265, map §3 S0). Not asked without
+ * the money right (403 there).
+ */
+export function usePayrollTodayFlagsQuery(farmId: string | null, enabled: boolean) {
   return useQuery({
+    enabled,
     queryKey: dashboardKeys.payrollToday(farmId),
     queryFn: ({ signal }) =>
       apiRequest('/finance/payroll-today', payrollTodayFlagsSchema, {
