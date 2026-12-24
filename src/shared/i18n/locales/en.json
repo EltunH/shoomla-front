@@ -5008,7 +5008,11 @@
         "category": "This category is not for income.",
         "party": "The customer was deleted or is inactive.",
         "noCashPermission": "This person may not take money into the cash box — choose a permitted person.",
-        "dueReason": "The payment date has passed — enter the reason (at least 5 characters)."
+        "dueReason": "The payment date has passed — enter the reason (at least 5 characters).",
+        "zeroSum": "The amount comes to 0 — raise the quantity or the price.",
+        "lotBackdate": "The lot was bought on {{date}} — a sale of an earlier day cannot take from it.",
+        "lotTakes": "The lot lines were refused — the lot remainders are refreshed, check the lines.",
+        "taraMove": "The tara receipt was refused, so the income was not saved either. Open the receipt again and check it."
       },
       "advanceInvalid": "The advance amount is not valid.",
       "lots": {
@@ -5033,14 +5037,14 @@
         "short": "This sort does not grow on the orchard: the whole quantity must come from lots: {{sum}} in lots, sale {{qty}}. Add another lot line for the missing part or lower the quantity.",
         "split": "Split: {{sum}} from lots + {{rest}} from the stock (straight from the orchard): one record with a mixed sale; the stock part is costed at the sort cost.",
         "help": "A sale can take from several lots, one lot per line; the sum CANNOT be more than the sale quantity, a smaller sum leaves the rest to the stock (straight from the orchard). Each lot is costed at its own ₼/kg and shows as a «From a lot» line on the load card.",
-        "removeTitle": "Remove the line"
+        "removeTitle": "Remove the line",
+        "more": "Only the first {{count}} open lots are shown."
       },
       "stockOverNonLot": "The part outside the lots, {{quantity}}, is {{over}} MORE than this season's rest: check the harvest records. It does not block the record.",
       "stockOverWithLots": "With the lots, this sale takes the season's sales {{over}} past the harvest (harvest rest {{left}}): check the lot source and the harvest records. It does not block the record.",
       "productLotOnly": "{{variety}} — {{product}} · purchase lot (not grown here)",
       "taraSaved": "Income + tara receipt written together",
-      "taraDropped": "Tara receipt NOT written — the income form was cancelled.",
-      "otherIncomeMissing": "«Service / other income» is not written by the backend yet — the record was not saved."
+      "taraDropped": "Tara receipt NOT written — the income form was cancelled."
     },
     "salary": {
       "title": "{{month}} {{year}} salaries",
@@ -5417,7 +5421,12 @@
       "stateCollect": "to collect (on credit)",
       "stateCollected": "collected — closed by payments",
       "statePartialIn": "partly collected",
-      "statePaidIn": "paid — cash sale, entered the kassa"
+      "statePaidIn": "paid — cash sale, entered the kassa",
+      "editShipmentClosed": "The shipment is closed, so its date stays. The Owner has to reopen it first.",
+      "editBeforeLot": "The sale took from a lot bought on {{date}} — it cannot be dated before that.",
+      "editAfterDue": "The new date cannot be after the due date ({{date}}).",
+      "editTara": "This record was written with tara, so its date cannot be moved. Void it and record it again.",
+      "editBeforeSeason": "The season began on {{date}} — its crop cannot be sold before that."
     },
     "voidExpense": {
       "purchase": "Stock purchase",
@@ -5441,7 +5450,10 @@
         "count": "Go to the count",
         "text": "Money record {{docNo}} was tied to tara receipt {{receiptId}}. The void took back only the MONEY — the count balance did not change (two separate documents). If the purchase itself was wrong, correct the balance with a count too."
       },
-      "partyDeleted": "The supplier of this purchase was deleted — a credit purchase cannot be voided."
+      "partyDeleted": "The supplier of this purchase was deleted — a credit purchase cannot be voided.",
+      "lot": "Lot purchase",
+      "lotSold": "A sale took from this lot, so the purchase cannot be voided. Void that sale first.",
+      "lotClosed": "The lot is closed, so the purchase cannot be voided. The Owner has to reopen it on the lot card first."
     },
     "shipments": {
       "title": "Shipments — load cost",
@@ -5507,7 +5519,7 @@
         "reminderText": "days open, then an amber warning",
         "age_one": "{{count}} day since the sale",
         "age_other": "{{count}} days since the sale",
-        "reminderMin": "Days must be 1 or more.",
+        "reminderMin": "Enter 1 to 3650 days.",
         "reminderSaved_one": "Reminder: {{count}} day",
         "reminderSaved_other": "Reminder: {{count}} days",
         "close": "Close the shipment",
@@ -5623,7 +5635,8 @@
       "closedDone": "{{docNo}} finalised",
       "reopened": "{{docNo}} reopened — the automatic loss was removed",
       "reopenedPlain": "{{docNo}} reopened",
-      "stale": "The lot changed meanwhile — the card was reloaded."
+      "stale": "The lot changed meanwhile — the card was reloaded.",
+      "void": "VOID"
     },
     "lotForm": {
       "title": "New storage lot",
@@ -5685,7 +5698,15 @@
       "info": "A lot does NOT TOUCH MONEY — no income, no cost is booked. Costs are gathered later with «Link to lot» in the expense form; the sale form's «Take from lot» moves the cost to the sale. Crate shipments go on their own TA receipt (Warehouse → Crates). Mixed truck (e.g. apple + pear): create a SEPARATE lot per product — link the transport cost to BOTH lots in the expense form, it is split by weight (R-41); goods never mix in a lot (traceability practice).",
       "cancel": "Cancel",
       "save": "Create lot",
-      "saved": "{{docNo}} created"
+      "saved": "{{docNo}} created",
+      "warnRange": "Enter a whole number from 1 to 366.",
+      "errors": {
+        "over": "The lot is over the free remainder — give a reason (at least 5 letters).",
+        "varietyOff": "The variety is not active in this orchard — pick another.",
+        "varietyNotGrown": "The variety is not grown in this orchard — own harvest can only be of a grown variety.",
+        "zeroSum": "The line comes to 0 — raise the weight or the price.",
+        "dueDate": "The due date cannot be before the purchase date."
+      }
     },
     "nisye": {
       "title": "{{docNo}} · open credit sale",

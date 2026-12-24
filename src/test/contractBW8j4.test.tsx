@@ -67,6 +67,8 @@ function answersOf(method: string, path: RegExp) {
 const refuse = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ error: { code, message: code, requestId: 'r', ...extra } }, { status });
 const missing = () => refuse(404, 'NOT_FOUND');
+/** No answer from the preview: only then the save goes without its figures (a 4xx shuts it). */
+const down = () => refuse(503, 'INTERNAL');
 
 /** openapi `FinEventResponseDTO` (every key required). */
 const EVENT_DTO = [
@@ -708,12 +710,12 @@ describe('BW8j4 sales', () => {
 
   test('J4-15', async () => {
     const answers = answersOf('POST', /\/v1\/finance\/sales$/);
-    server.use(http.post(`${v1}/finance/sales/preview`, missing));
+    server.use(http.post(`${v1}/finance/sales/preview`, down));
     const view = await incomeDrawer();
     const { drawer } = view;
     await fillSale(view, drawer);
     await receiver(view, drawer);
-    // No preview: the kassa «—» once its 404 is in (debounced, late on a busy run), «Məbləğ —», the save goes (D-j1).
+    // No preview: the kassa «—» once its 503 is in (debounced, late on a busy run), «Məbləğ —», the save goes (D-j1).
     expect(
       await drawer.findByText(t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
     ).toBeVisible();
@@ -746,12 +748,12 @@ describe('BW8j4 sales', () => {
     );
     await typePick(view, drawer, /^Müştəri/, 'Bakı', /^Bakı Marketləri ASC$/);
     await receiver(view, drawer);
-    server.use(http.post(`${v1}/finance/other-income`, missing, { once: true }));
+    server.use(http.post(`${v1}/finance/other-income`, down, { once: true }));
     await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
     await view.user.click(saleSave(drawer));
-    // The real backend has no other income yet (BR-65): the toast names it, the drawer stays.
-    expect(await screen.findByText(t('finance.incomeForm.otherIncomeMissing'))).toBeVisible();
-    expect(writes).toHaveLength(1);
+    // A failed save keeps the drawer with what was typed: the second press sends it again.
+    await waitFor(() => expect(writes).toHaveLength(1));
+    await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
     await view.user.click(saleSave(drawer));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(writes).toHaveLength(2);
@@ -759,9 +761,9 @@ describe('BW8j4 sales', () => {
 });
 
 describe('Q600 a: a past due date without the preview', () => {
-  /** A credit sale of Fuji dated `saleDay`, due `dueDay`, on the real backend's missing preview (404, BR-08). */
+  /** A credit sale of Fuji dated `saleDay`, due `dueDay`, while the preview is down (503). */
   async function owedSale(saleDay: string, dueDay: string) {
-    server.use(http.post(`${v1}/finance/sales/preview`, missing));
+    server.use(http.post(`${v1}/finance/sales/preview`, down));
     const view = await incomeDrawer();
     const { drawer } = view;
     fireEvent.change(drawer.getByLabelText(startsWith(t('finance.expenseForm.date'))), {
@@ -784,7 +786,7 @@ describe('Q600 a: a past due date without the preview', () => {
     expect(
       drawer.getByText(t('finance.incomeForm.dueLate', { date: formatDate(dueDay), days: '—' })),
     ).toBeVisible();
-    // The preview's 404 is in (the kassa «—»), and the save still waits for the reason (5 letters or more).
+    // The preview's 503 is in (the kassa «—»), and the save still waits for the reason (5 letters or more).
     expect(
       await drawer.findByText(t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
     ).toBeVisible();

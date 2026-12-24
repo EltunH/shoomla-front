@@ -29,7 +29,7 @@ const TD = 'px-2 py-[11px]';
 /**
  * V7 «Saxlama lotları» (FINANCE_SPEC 2.7, P:1887-1938, logic P:12219-12235): batches kept without a sale - their
  * remainder, full cost, cost per kq and age are the backend's. Purchase lots `GET /v1/finance/lots`, own-harvest lots
- * the pending route (owner Q567 a, BR-59), one table by date; a row opens the lot card (17r-1).
+ * `GET /v1/finance/storage-lots` (owner Q567 a), one table by date; a row opens the lot card (17r-1).
  */
 export function StorageLotsView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -78,10 +78,10 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
           {data && (
             <span className="ms-auto flex items-center gap-1.5">
               <span className="text-badge font-semibold text-subtle tnum">
-                {/* The pending own-lot read's count over every lot (BR-59); «—» without it. */}
-                {data.counts
-                  ? t('finance.lots.count', { count: data.counts.all, open: data.counts.open })
-                  : '—'}
+                {t('finance.lots.count', {
+                  count: data.counts.all,
+                  open: data.counts.open ?? '—',
+                })}
               </span>
               <InfoTip>{t('finance.lots.note')}</InfoTip>
             </span>
@@ -92,11 +92,7 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
       {lots.isPending && <ListSkeleton rows={4} />}
       {data?.rows.length === 0 && (
         <p className="rounded-card-sm bg-canvas p-4 text-compact leading-[1.6] text-muted">
-          {t(
-            (data.counts ? data.counts.all > 0 : status !== null || q !== '')
-              ? 'finance.lots.emptyFiltered'
-              : 'finance.lots.empty',
-          )}
+          {t(data.counts.all > 0 ? 'finance.lots.emptyFiltered' : 'finance.lots.empty')}
         </p>
       )}
       {data && data.rows.length > 0 && (

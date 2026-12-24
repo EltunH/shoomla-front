@@ -24,6 +24,8 @@ const marginBox = async () => {
 const marginIs = (margin: number | null) =>
   server.use(
     http.get(`${env.apiBaseUrl}/v1/finance/income-summary`, async ({ request }) => {
+      // The farm totals only: a season's answer has no margin of its own.
+      if (new URL(request.url).searchParams.has('seasonId')) return undefined;
       const live = await getResponse(financeHandlers, request);
       const answer = (await live!.json()) as { data: Record<string, unknown> };
       return HttpResponse.json({

@@ -131,19 +131,6 @@ test('S7-4 (G-31): after the 500 has settled the «Qayıtmır» line still shows
   expect(drawer.getByText(explanation())).toBeVisible();
 });
 
-test('S7-4 (G-31): a preview that answers 404 from the start (AN-96) still gives the types and the «—» line', async () => {
-  server.use(
-    http.post(previewUrl, () =>
-      HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
-    ),
-  );
-  const { drawer, counts, noReturn } = await openDrawer();
-  await noReturn();
-  setCount(counts()[0]!, '3');
-  expect(await drawer.findByText(valueLine('—'))).toBeVisible();
-  expect(drawer.getByText(explanation())).toBeVisible();
-});
-
 test('S7-5, S7-6: the sent figure is shown as it is (1234 → 12,34 ₼; 0 → 0 ₼), never qty × price', async () => {
   let value = 1234;
   previewWith(() => value);

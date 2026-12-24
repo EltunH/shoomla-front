@@ -93,7 +93,10 @@ export function recordRow(event: FinEvent, names: RecordNames, farmName: string)
   };
 }
 
-/** A sale row: the sort by `varietyId` (or the typed `productName`), Yerli / İxrac by `saleType`, `price` per kq. */
+/**
+ * A row of the sales list: the sort by `varietyId` (or the typed `productName`), Yerli / İxrac by `saleType`, `price` per
+ * kq; other income has none of them.
+ */
 export function saleRow(event: FinEvent, names: RecordNames, farmName: string): SaleRow {
   return {
     ...recordRow(event, names, farmName),
@@ -103,7 +106,7 @@ export function saleRow(event: FinEvent, names: RecordNames, farmName: string): 
     covered: event.covered ?? null,
     quantityGram: event.quantityGram,
     unitPrice: event.price ?? null,
-    isExport: event.saleType === 'EXPORT',
+    saleType: event.saleType,
     payment: event.payment,
     note: event.note ?? null,
   };
@@ -114,8 +117,7 @@ const PER_KG_E4 = 100;
 
 /**
  * A purchase lot (`LotResponseDTO`, owner Q567 a) as a lot row and card: product, sorts and supplier by id (D-j3); the
- * kq of its one sort, or «—» over several (no frontend sum); a purchase lot has no close on the backend, so it is open
- * unless the pending card says otherwise. The card's other keys come when the backend sends them (BR-59), else «—».
+ * totals, place, cost, age and status as sent, else «—» (no frontend sum).
  */
 export function purchaseLotCard(
   lot: PurchaseLot,
@@ -146,7 +148,7 @@ export function purchaseLotCard(
     soldGram: one?.soldGram ?? null,
     remainingGram: one?.remainingGram ?? null,
     fullCost: null,
-    isComplete: false,
+    isComplete: null,
     costPerKgE4: null,
     ageDays: null,
     warnDays: null,
@@ -171,7 +173,7 @@ export function purchaseLotCard(
       quantityGram: line.quantityGram,
       soldGram: line.soldGram,
       remainingGram: line.remainingGram,
-      rateE4: line.price * PER_KG_E4,
+      rateE4: line.price === null ? null : line.price * PER_KG_E4,
       production: line.amount,
       amount: null,
       costPerKgE4: null,

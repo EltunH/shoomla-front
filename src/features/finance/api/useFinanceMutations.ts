@@ -121,8 +121,8 @@ export function useSetWriteOffValueMutation() {
 }
 
 /**
- * A new lot: own harvest on the pending route (BR-59), a purchase `POST /v1/finance/lots` with its expense, so the money
- * reads change. Both answer the new lot's id and number.
+ * A new lot: own harvest `POST /v1/finance/storage-lots`, a purchase `POST /v1/finance/lots` with its expense, so the
+ * money reads change. Both answer the new lot's id and number.
  */
 export function useCreateStorageLotMutation() {
   const refresh = useFinanceRefresh();
@@ -143,7 +143,7 @@ type LotAction = { id: string; farmId: string } & (
   { mode: 'close' } | { mode: 'reopen'; reason: string }
 );
 
-/** Close or reopen a lot (pending BR-59, Sahib): the remainder's Ziyan row comes or goes, so every finance read changes. */
+/** Close or reopen a lot (Sahib): the remainder's Ziyan row comes or goes, so every finance read changes. */
 export function useStorageLotCloseMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
@@ -292,10 +292,6 @@ export function useVoidCashCountMutation() {
 }
 
 /**
- * F7 from a Məsrəf row: a typed-in or salary event goes to `/finance/events/{id}/cancel`, a purchase row to the
- * purchase void (its batch leaves the stock too, so the materials reads refresh).
- */
-/**
  * «Tarixi saxla» (AN-108): the record's date moves every list, kassa, Maya and party read. A refusal refetches the
  * detail, so the lock or payment line shows the backend's current figure.
  */
@@ -348,6 +344,10 @@ export function useSetPartyMutation() {
   });
 }
 
+/**
+ * F7 from a Məsrəf row: a typed-in or salary event goes to `/finance/events/{id}/cancel`, a purchase row to the void of
+ * its own document: a material purchase (its batch leaves the stock too, so the materials reads refresh) or a lot.
+ */
 export function useVoidExpenseMutation() {
   const refresh = useFinanceRefresh();
   const queryClient = useQueryClient();
@@ -359,15 +359,19 @@ export function useVoidExpenseMutation() {
       // fin-event.service.ts:336).
       if (row.source !== 'PURCHASE' || row.sourceModule === 'tara')
         return financeApi.cancelEvent(row.id, body);
-      // The table offers no × on a purchase row without its source.
-      if (!row.sourceId) throw new Error('Purchase row without its purchase');
-      return financeApi.voidPurchase(row.sourceId, body);
+      // The document behind the row is voided; the table offers no × for another module or without the document.
+      if (row.sourceId && row.sourceModule === 'lot')
+        return financeApi.cancelPurchaseLot(row.sourceId, body);
+      if (row.sourceId && row.sourceModule === 'materials')
+        return financeApi.voidPurchase(row.sourceId, body);
+      throw new Error(`No void for a purchase of ${String(row.sourceModule)}`);
     },
     onSettled: (_data, error, { row }) =>
       Promise.all([
         refresh(error),
         !error &&
           row.source === 'PURCHASE' &&
+          row.sourceModule !== 'lot' &&
           queryClient.invalidateQueries({ queryKey: materialKeys.all }),
       ]),
   });

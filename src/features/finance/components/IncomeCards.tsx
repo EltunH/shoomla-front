@@ -27,8 +27,8 @@ const perKg = (price: number | null, t: TFunction) =>
   price === null ? '—' : t('finance.income.perKg', { price: formatMoney(price) });
 
 /**
- * «Satış xülasəsi» (FINANCE_SPEC 2.1 item 1, P:1445-1455): server totals only (Q50, AN-100); the frontend subtracts
- * nothing. The amber box is the backend's warning. LT3 (owner 2026-12-20): the Ziyan year line left (the Ziyan tab has
+ * «Satış xülasəsi» (FINANCE_SPEC 2.1 item 1, P:1445-1455): server totals only (Q50, AN-100), «—» for a reader without
+ * the money; the frontend subtracts nothing. The amber box is the backend's warning. LT3 (owner 2026-12-20): the Ziyan year line left (the Ziyan tab has
  * it); the maya rule and the uncosted sales sit in the «i» of «Maya dəyəri».
  */
 export function SalesSummaryCard({
@@ -46,8 +46,6 @@ export function SalesSummaryCard({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const money = (value: number | null | undefined) =>
-    value === null || value === undefined ? '—' : formatMoney(value);
   // The note states how «Maya dəyəri» is made (owner Q730 a, after Q616 b): the sum of the sold varieties' own maya,
   // with no per-fruit ₼/kq clause beside it; no harvest fact keeps the empty note (P:10197).
   const costNote = ({ costPerKgByFruit: fruits }: IncomeSummary) =>
@@ -66,7 +64,7 @@ export function SalesSummaryCard({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div>
             <div className={FIGURE_LABEL}>{t('finance.income.sales')}</div>
-            <div className={cn(FIGURE, 'text-brand-700')}>{money(summary?.salesTotal)}</div>
+            <div className={cn(FIGURE, 'text-brand-700')}>{moneyText(summary?.salesTotal)}</div>
           </div>
           <div>
             <div className={FIGURE_LABEL}>{t('finance.income.quantity')}</div>
@@ -101,7 +99,7 @@ export function SalesSummaryCard({
                 </InfoTip>
               )}
             </div>
-            <div className={cn(FIGURE, 'text-danger')}>{money(summary?.cost)}</div>
+            <div className={cn(FIGURE, 'text-danger')}>{moneyText(summary?.cost)}</div>
           </div>
           <span aria-hidden className="text-base font-bold text-disabled">
             =
@@ -119,7 +117,7 @@ export function SalesSummaryCard({
               {t('finance.income.margin')}
             </div>
             <div className={cn(FIGURE, isLoss ? 'text-danger' : 'text-brand-700')}>
-              {money(summary?.margin)}
+              {moneyText(summary?.margin)}
             </div>
           </div>
         </div>
@@ -185,7 +183,7 @@ export function SeasonSales({ farmId }: { farmId: string | null }) {
                 )}
               </span>
               <span>
-                {formatTons(row.soldGram)} · {formatMoney(row.revenue)}
+                {formatTons(row.soldGram)} · {moneyText(row.revenue)}
               </span>
               <span className="ms-auto">
                 {t('finance.income.season.margin')}{' '}
@@ -195,7 +193,7 @@ export function SeasonSales({ farmId }: { farmId: string | null }) {
                     row.margin !== null && row.margin < 0 ? 'text-danger' : 'text-brand-700',
                   )}
                 >
-                  {row.margin === null ? '—' : formatMoney(row.margin)}
+                  {moneyText(row.margin)}
                 </span>
               </span>
             </li>
@@ -231,20 +229,22 @@ export function ChannelsCard({ summary }: { summary: IncomeSummary | undefined }
               </span>
             </div>
             <div className="mb-1.5 h-2 overflow-hidden rounded-md bg-divider">
-              <div
-                className={cn(
-                  'h-2 rounded-md',
-                  channel.key === 'EXPORT' ? 'bg-variety' : 'bg-brand-600',
-                )}
-                // The bar's length is the backend's share; a tiny share keeps a visible sliver (P:10833).
-                style={{ width: `${Math.max(2, channel.sharePercent)}%` }}
-              />
+              {channel.sharePercent !== null && (
+                <div
+                  className={cn(
+                    'h-2 rounded-md',
+                    channel.key === 'EXPORT' ? 'bg-variety' : 'bg-brand-600',
+                  )}
+                  // The bar's length is the backend's share; a tiny share keeps a visible sliver (P:10833).
+                  style={{ width: `${Math.max(2, channel.sharePercent)}%` }}
+                />
+              )}
             </div>
             <div className="text-badge text-subtle">
               {t('finance.income.channelNote', {
                 count: channel.count,
-                amount: formatMoney(channel.amount),
-                share: channel.sharePercent,
+                amount: moneyText(channel.amount),
+                share: channel.sharePercent ?? '—',
               })}
             </div>
           </div>
@@ -281,7 +281,7 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
         <span className="ms-auto text-label text-muted tnum">
           {t('finance.income.otherSum', {
             count: other.data?.total ?? 0,
-            amount: moneyText(other.data?.groupTotal ?? null),
+            amount: moneyText(other.data?.groupTotal),
           })}
         </span>
       </div>

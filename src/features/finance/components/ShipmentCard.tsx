@@ -14,7 +14,7 @@ import {
 } from '../api/useFinanceMutations';
 import { useShipmentCardQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
-import { costLineRow, perKgText, percentText, signedMoney } from '../records';
+import { costLineRow, moneyText, perKgText, percentText, signedMoney } from '../records';
 import type { ShipmentCard as Card, ExpenseDetail, ExpenseLinkState } from '../types';
 
 /** Prototype column widths (P:3394-3399): MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ. */
@@ -27,6 +27,9 @@ const COL = {
 };
 const HEAD = 'text-caption font-extrabold tracking-[.05em] text-brand-700';
 const REOPEN_REASON = 3;
+/** openapi `VoidFinanceRequestDTO.reason` and `SetShipmentReminderRequestDTO.days`. */
+const REOPEN_REASON_MAX = 200;
+const REMINDER_MAX = 3650;
 /** The backend's load refusals (openapi `/v1/finance/sales/{id}/close|reopen|reminder`). */
 const SHIPMENT_RULE = '3.8.5-shipment';
 const UNWATCHED_RULE = '3.8.5-shipment-unwatched';
@@ -59,7 +62,7 @@ const closedWhen = (closed: NonNullable<Card['closed']>) =>
  * «PARTİYA KARTI» of a sale (FINANCE_SPEC 2.6, P:3391-3426, logic P:12313-12334, P:16000-16046): the load's full cost
  * part by part with the server's shares and per-kq figures, live until the Sahib closes it, then frozen. Open loads
  * take reminder days (writers). The card is `GET /v1/finance/sales/{id}/card?farmId`; its party, price and destination
- * are the sale record's (`detail`); the cost lines and per-kq figures are read when the backend sends them (BR-61).
+ * are the sale record's (`detail`). A reader without the money sees the parts with «—».
  */
 export function ShipmentCard({ detail }: { detail: ExpenseDetail }) {
   const { t } = useTranslation();
@@ -69,15 +72,19 @@ export function ShipmentCard({ detail }: { detail: ExpenseDetail }) {
   if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
   if (card.isPending) return <ListSkeleton rows={3} />;
   const data = card.data;
-  const isComplete = data.isComplete;
+  // Null = the money is hidden: a missing figure is then no incomplete cost.
+  const isHidden = data.isComplete === null;
+  const isComplete = data.isComplete !== false;
   const kg = formatKg(data.quantityGram);
-  const rows = data.lines.map((line) => costLineRow(line, kg, t));
+  const rows = data.lines.map((line) => costLineRow(line, kg, t, isHidden));
+  // The tara that did not come back is shown, but no total holds it.
+  const itemCount = data.lines.filter((line) => line.kind !== 'TARA').length;
   const destination = detail.destination;
   const totals = [
     {
       label: t('finance.shipments.card.full'),
       detail: isComplete
-        ? t('finance.shipments.card.items', { count: rows.length })
+        ? t('finance.shipments.card.items', { count: itemCount })
         : t('finance.shipments.card.fullIncomplete'),
       value:
         data.fullCost === null
@@ -95,18 +102,20 @@ export function ShipmentCard({ detail }: { detail: ExpenseDetail }) {
           ? '—'
           : t('finance.income.perKg', { price: formatMoney(detail.unitPrice) })
       }`,
-      value: formatMoney(data.revenue),
+      value: moneyText(data.revenue),
       perKg: perKgText(data.revenuePerKgE4),
       tone: 'text-ink',
     },
     {
       label: t('finance.shipments.card.net'),
       detail:
-        data.marginPercent === null
-          ? t('finance.shipments.card.netIncomplete')
-          : t('finance.shipments.margin', {
+        data.marginPercent !== null
+          ? t('finance.shipments.margin', {
               percent: percentText(data.marginPercent),
-            }),
+            })
+          : isHidden
+            ? '—'
+            : t('finance.shipments.card.netIncomplete'),
       value: data.net === null ? '—' : signedMoney(data.net),
       perKg: perKgText(data.netPerKgE4),
       tone: data.net === null ? 'text-subtle' : data.net >= 0 ? 'text-brand-700' : 'text-danger',
@@ -237,7 +246,7 @@ function ReminderLine({ card }: { card: Card }) {
   const [draft, setDraft] = useState(String(card.reminderDays));
   const commit = () => {
     const days = Math.round(Number(draft));
-    if (!(days >= 1)) {
+    if (!(days >= 1 && days <= REMINDER_MAX)) {
       setDraft(String(card.reminderDays));
       toast.error(t('finance.shipments.card.reminderMin'));
       return;
@@ -262,6 +271,7 @@ function ReminderLine({ card }: { card: Card }) {
       <input
         type="number"
         min={1}
+        max={REMINDER_MAX}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
@@ -304,9 +314,9 @@ export function ShipmentActions({ detail }: { detail: ExpenseDetail }) {
           size="lg"
           onClick={() =>
             // `costKnown: false` (P:16229): the backend refuses it too (422 `3.8.5-shipment`).
-            data.isComplete
-              ? setAsking('close')
-              : toast.error(t('finance.shipments.card.closeIncomplete'))
+            data.isComplete === false
+              ? toast.error(t('finance.shipments.card.closeIncomplete'))
+              : setAsking('close')
           }
           className="min-h-11 bg-ink hover:bg-ink-2"
         >
@@ -397,6 +407,7 @@ function ShipmentCloseDialog({
           <Textarea
             id="ship-reopen-reason"
             rows={2}
+            maxLength={REOPEN_REASON_MAX}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('finance.shipments.card.reasonPlaceholder')}

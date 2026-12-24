@@ -224,6 +224,11 @@ export function IncomeLotBlock({
             })}
           {state.isOn && (
             <>
+              {lots.optionsMore && (
+                <p className={cn(NOTE, 'text-warning')}>
+                  {t('finance.incomeForm.lots.more', { count: lots.options.length })}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() =>

@@ -295,13 +295,14 @@ export type ShipmentCard = {
   farmId: string;
   docNo: string;
   quantityGram: number;
-  revenue: number;
+  /** Null = the money is hidden from this reader, and with it every figure below. */
+  revenue: number | null;
   fullCost: number | null;
   net: number | null;
   /** `marginBp / 100`, a format of the backend's figure. */
   marginPercent: number | null;
-  /** `costKnown`: the cost is known, the load can be closed. */
-  isComplete: boolean;
+  /** `costKnown`: the cost is known, the load can be closed; null = the money is hidden. */
+  isComplete: boolean | null;
   lines: ShipmentLine[];
   fullPerKgE4: number | null;
   revenuePerKgE4: number | null;
@@ -464,7 +465,8 @@ export type SaleRow = ExpenseRow & {
   quantityGram: number | null;
   /** Qəpik per kq (`price`). */
   unitPrice: number | null;
-  isExport: boolean;
+  /** Null on other income: the list holds it too, and it has no goods. */
+  saleType: FinEvent['saleType'];
   payment: FinEvent['payment'];
   note: string | null;
 };

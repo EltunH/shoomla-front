@@ -14,9 +14,9 @@ import { useProductsQuery } from '@/features/land';
 import { todayIso, useVarietiesQuery } from '@/features/plantings';
 import { useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
-import { formatKg, formatMoney, formatWeight } from '@/shared/lib/format';
+import { formatKg, formatWeight } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -31,7 +31,6 @@ import {
   Textarea,
   toast,
 } from '@/shared/ui';
-import { isMissingRead } from '../api/financeApi';
 import { useCreateStorageLotMutation } from '../api/useFinanceMutations';
 import {
   useCashPayerOptions,
@@ -40,6 +39,8 @@ import {
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
+import { useFinancePermissions } from '../permissions';
+import { isRefusal, moneyText } from '../records';
 import type {
   PurchaseLotRequest,
   StorageLotPreview,
@@ -49,6 +50,10 @@ import type {
 
 /** The over-remainder reason (QS-054, P:12204). */
 const OVER_REASON = 5;
+/** openapi `CreateLotRequestDTO` / `CreateStorageLotRequestDTO`. */
+const MAX_TEXT = 500;
+const MAX_PLACE = 200;
+const MAX_WARN_DAYS = 366;
 const LINE_INPUT =
   'min-h-0 rounded-control px-[10px] py-[9px] text-compact pointer-coarse:min-h-11';
 
@@ -63,9 +68,9 @@ const priceOf = (value: string) => (isDecimal(value) ? toScaled(value, QEPIK_PER
 /**
  * «Yeni saxlama lotu» (FINANCE_SPEC 2.7, P:4180-4248, logic P:12149-12216): an own-harvest batch or bought trade goods
  * kept without a sale, one product per lot, one line per variety, all by catalogue id (owner Q567 a). The free
- * remainder, the total, the old-date note and a purchase's sum and kassa check are the backend's preview (pending BR-08:
- * without it «—» and the save still goes, D-j1). A purchase is `POST /v1/finance/lots` from the farm catalogue; an own
- * lot the pending `POST /v1/finance/storage-lots` from the sorts the farm grows (BR-59).
+ * remainder, the total, the old-date note and a purchase's sum and kassa check are the backend's preview: a refused one
+ * says why and shuts the save, one that never came does not (D-j1). A purchase is `POST /v1/finance/lots` from the farm
+ * catalogue; an own lot `POST /v1/finance/storage-lots` from the sorts the farm grows.
  */
 export function StorageLotForm({
   activeFarmId,
@@ -100,7 +105,10 @@ export function StorageLotForm({
   const [warnDays, setWarnDays] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [sellerId, setSellerId] = useState('');
-  const [payment, setPayment] = useState<'PAID' | 'OWED'>('PAID');
+  // A writer without the money buys on credit only: the backend refuses them a purchase paid from the box (403).
+  const { seesMoney } = useFinancePermissions();
+  const [pickedPayment, setPayment] = useState<'PAID' | 'OWED'>('PAID');
+  const payment = seesMoney ? pickedPayment : 'OWED';
   const [dueDate, setDueDate] = useState('');
   const [assignedById, setAssignedById] = useState('');
   // «Ödəyən» starts as the signed-in user when the farm's cash list has them (P:12322 `buyOd`, R-53): by id, else by
@@ -116,7 +124,7 @@ export function StorageLotForm({
     )?.value ??
     '';
 
-  // The own lot's products and sorts and the orchard's warning days (pending BR-59); a purchase picks from the catalogue.
+  // The own lot's products and sorts and the orchard's warning days; a purchase picks from the catalogue.
   const options = useStorageLotOptionsQuery(farmId);
   const products = useProductsQuery(farmId);
   const catalogue = useVarietiesQuery(farmId);
@@ -171,8 +179,9 @@ export function StorageLotForm({
   // Only the answer of this very form: a kept answer of another farm, product or line order would mislead.
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
-  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
-  const isPreviewMissing = isFresh && preview.isError;
+  const refusal = isFresh && isRefusal(preview.error) ? preview.error : null;
+  // No answer (a server error, no connection) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError && refusal === null;
 
   const isFuture = date > todayIso();
   const picked = lines.map((line) => line.varietyId).filter(Boolean);
@@ -181,7 +190,7 @@ export function StorageLotForm({
   const warn = Number(warnText);
   // A whole number of days (R-45); a purchase without the orchard default (its read missing) may leave it to the backend.
   const isWarnOk =
-    (Number.isInteger(warn) && warn > 0) ||
+    (Number.isInteger(warn) && warn > 0 && warn <= MAX_WARN_DAYS) ||
     (isPurchase && warnText === '' && defaultWarn === undefined);
   const linesOk = lines.every(
     (line) => line.varietyId && gramOf(line.kg) > 0 && (!isPurchase || priceOf(line.price) > 0),
@@ -214,6 +223,20 @@ export function StorageLotForm({
     setPaidById(null);
   };
 
+  /** A refusal of the preview or the save in words; the rest through the shared write-error text. */
+  const refusalText = (error: unknown) => {
+    const field = isApiError(error) ? error.field : undefined;
+    if (isApiError(error) && error.rule === '3.0.9-3')
+      return t('finance.payment.errors.futureDate');
+    if (field === 'overReason') return t('finance.lotForm.errors.over');
+    if (field?.endsWith('.varietyId'))
+      return t(
+        isPurchase ? 'finance.lotForm.errors.varietyOff' : 'finance.lotForm.errors.varietyNotGrown',
+      );
+    if (field?.endsWith('.quantityGram')) return t('finance.lotForm.errors.zeroSum');
+    if (field === 'dueDate') return t('finance.lotForm.errors.dueDate');
+    return writeErrorText(error);
+  };
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
   // The seller quick add lives here, so a close cannot drop its pick (gate G-4).
@@ -255,7 +278,6 @@ export function StorageLotForm({
             ...(payment === 'OWED' ? { dueDate } : { paidById }),
             assignedById,
             ...withNote,
-            // The keys the backend lacks, each only when set (owner rule «frontend logic first», BR-59).
             ...(isExternal ? { location: outside } : {}),
             ...(warnText !== '' && warn !== defaultWarn ? { warnDays: warn } : {}),
           } satisfies PurchaseLotRequest,
@@ -285,7 +307,11 @@ export function StorageLotForm({
           isPurchase,
         });
       },
-      onError: (error) => toast.error(writeErrorText(error)),
+      onError: (error) => {
+        // The harvest or the stock moved meanwhile: the fresh answer asks the reason.
+        if (isApiError(error) && error.field === 'overReason') void preview.refetch();
+        toast.error(refusalText(error));
+      },
     });
   };
 
@@ -325,8 +351,9 @@ export function StorageLotForm({
     >
       {/* The prototype header keeps 14px under it (P:4184): 7px more than the list header. */}
       <div className="mt-[7px] flex flex-col gap-3">
-        {preview.isError && isCurrent && !isMissingRead(preview.error) && (
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
+        {/* A day to come and a sort typed twice have their own line below. */}
+        {refusal && !isFuture && !hasDuplicate && (
+          <Callout tone="danger">{refusalText(refusal)}</Callout>
         )}
         <div>
           <span className={FORM_LABEL}>
@@ -452,6 +479,7 @@ export function StorageLotForm({
             <Textarea
               rows={2}
               value={overReason}
+              maxLength={MAX_TEXT}
               onChange={(event) => setOverReason(event.target.value)}
               aria-label={t('finance.lotForm.overTitle')}
               placeholder={t('finance.lotForm.overPlaceholder')}
@@ -466,6 +494,7 @@ export function StorageLotForm({
             onSeller={setSellerId}
             quick={quickSeller}
             payment={payment}
+            canPayCash={seesMoney}
             onPayment={setPayment}
             dueDate={dueDate}
             onDueDate={setDueDate}
@@ -500,11 +529,17 @@ export function StorageLotForm({
                   {...control}
                   type="number"
                   min={1}
+                  max={MAX_WARN_DAYS}
                   value={warnText}
                   onChange={(event) => setWarnDays(event.target.value)}
                   className={cn(FORM_INPUT, 'tnum')}
                 />
                 <p className="mt-1 text-caption text-subtle">{t('finance.lotForm.warnHint')}</p>
+                {warnText !== '' && !isWarnOk && (
+                  <p className="mt-1 text-[11px] font-semibold text-danger">
+                    {t('finance.lotForm.warnRange')}
+                  </p>
+                )}
               </div>
             )}
           </Field>
@@ -519,6 +554,7 @@ export function StorageLotForm({
             {(control) => (
               <Input
                 {...control}
+                maxLength={MAX_PLACE}
                 value={partyName}
                 onChange={(event) => setPartyName(event.target.value)}
                 placeholder={t('finance.lotForm.externalPlaceholder')}
@@ -535,6 +571,7 @@ export function StorageLotForm({
           {(control) => (
             <Input
               {...control}
+              maxLength={MAX_TEXT}
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder={t('finance.lotForm.notePlaceholder')}
@@ -674,6 +711,8 @@ function PurchaseBlock(props: {
   onSeller: (id: string) => void;
   quick: ReturnType<typeof useQuickParty>;
   payment: 'PAID' | 'OWED';
+  /** Without the money only nisyə is offered. */
+  canPayCash: boolean;
   onPayment: (payment: 'PAID' | 'OWED') => void;
   dueDate: string;
   onDueDate: (date: string) => void;
@@ -733,7 +772,7 @@ function PurchaseBlock(props: {
               onChange={(event) => props.onPayment(event.target.value === 'OWED' ? 'OWED' : 'PAID')}
               className={FORM_INPUT}
             >
-              <option value="PAID">{t('finance.lotForm.payCash')}</option>
+              {props.canPayCash && <option value="PAID">{t('finance.lotForm.payCash')}</option>}
               <option value="OWED">{t('finance.lotForm.payCredit')}</option>
             </Select>
           )}
@@ -782,13 +821,13 @@ function PurchaseBlock(props: {
           </Field>
         )}
       </div>
-      {figures && figures.amount > 0 && (
+      {figures && figures.amount !== 0 && (
         <div className="mt-[10px] text-compact font-bold text-ink tnum">
           {props.payment === 'OWED'
-            ? t('finance.lotForm.sumCredit', { amount: formatMoney(figures.amount) })
+            ? t('finance.lotForm.sumCredit', { amount: moneyText(figures.amount) })
             : t('finance.lotForm.sumCash', {
-                amount: formatMoney(figures.amount),
-                balance: formatMoney(figures.cashBalance),
+                amount: moneyText(figures.amount),
+                balance: moneyText(figures.cashBalance),
               })}
         </div>
       )}
