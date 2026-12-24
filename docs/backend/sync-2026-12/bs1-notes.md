@@ -127,3 +127,12 @@ discriminator mapping.
 - C4 is cut in two on `bs/c`, after C3: C4a (rows 1-29: expense, capital, cash, lock), C4b (rows 30-53: debts, payments, wages,
   salaries). Both `worker-deep`. C4a order: the fuel void, then answers that save but show an error (double entry risk), then the
   rest. C4b order: `categoryId` of a split wage, the salary preview (a failed preview never sends the full amount), then the rest.
+- C5 after C4b. Fixes 1 and 2 first, each live: a loss value written and read back; a forecast tonnage changed by a reader who cannot
+  see the price, the Owner reads the price back.
+- B5 is cut in two on `bs/b` after B4: B5a (agronomy and machines), B5b (fuel, money; `worker-deep`). B5a needs B3's
+  `recommendationId`. B5b: an operation that was saved must never look like an error.
+- A5 on `bs/a` after A4: fixes 1-5 first (the panel does not open on the real backend); the export is saved in the format the
+  backend really sends. The support session choice «Mən» touches B files: A5 does it after the wave merge.
+- Pattern for the BS4 review, found in A2, C2, C5: a hidden or unread value that a form sends back as null or 0. Search every PATCH / PUT
+  body for it.
+- BS5, field work: PHI refusal of a late spraying, a deleted kvartal or driver, a wage of 0 ₼, the task type of a job deleted (R-9).
