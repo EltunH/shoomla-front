@@ -481,7 +481,7 @@ describe('BW8b2 product categories', () => {
     expect(posts).toHaveLength(0);
   });
 
-  test('B2-11 (Q494 a): a rename the backend lacks (404) toasts the error and changes nothing; the delete asks the plain confirm', async () => {
+  test('B2-11 (Q494 a): a rename the backend lacks (404) toasts the error and changes nothing; an impact 404 keeps «Sil» off (sync A2 F8)', async () => {
     server.use(
       http.patch(`${v1}/product-categories/:id`, notFound),
       http.get(`${v1}/product-categories/:id/delete-impact`, notFound),
@@ -512,8 +512,10 @@ describe('BW8b2 product categories', () => {
     );
     const dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     const confirm = within(dialog).getByRole('button', { name: t('common.actions.delete') });
-    await waitFor(() => expect(confirm).toBeEnabled());
-    expect(within(dialog).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    expect(
+      await within(dialog).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
+    expect(confirm).toBeDisabled();
   });
 
   // FINAL-2026-12 FF-b-1 (docs/inventory/drafts/ff-frontend-fixes.md FF-b1): a category rename's name clash is the

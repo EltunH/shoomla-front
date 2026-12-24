@@ -292,7 +292,7 @@ describe('RS1b edit form', () => {
     expect(EMPLOYEES.find((item) => item.id === 'emp-f1-2')?.name).toBe('Rauf');
   });
 
-  test('E-14, E-20 (Q306 b): a switched-off person: the leave day is editable, not before the hire day', async () => {
+  test('E-14, E-20 (Q306 b): a switched-off person: the leave day not before the hire day; another day is refused on the field (sync A2 F4)', async () => {
     const { user, dialog, leftOn, hiredOn, save } = await openEdit('Nərmin Testova', 'f2');
     expect(leftOn()?.value).toBe('2026-10-17');
     await type(user, hiredOn(), '2026-10-20');
@@ -301,10 +301,14 @@ describe('RS1b edit form', () => {
     await type(user, hiredOn(), '2026-09-01');
     await type(user, leftOn(), '2026-10-31');
     await user.click(save());
+    // The backend moves the day of a person already out only through a new switch-off (request R1 in sync a2.md).
+    expect(await within(dialog).findByText(t('registry.catalog.staff.leave.fixed'))).toBeTruthy();
+    await type(user, leftOn(), '2026-10-17');
+    await user.click(save());
     expect(await screen.findByText('Nərmin Testova yeniləndi')).toBeTruthy();
     expect(EMPLOYEES.find((item) => item.id === 'emp-f2-3')).toMatchObject({
       active: false,
-      leftOn: '2026-10-31',
+      leftOn: '2026-10-17',
       hiredOn: '2026-09-01',
     });
   });

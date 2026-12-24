@@ -1,7 +1,7 @@
 // Group BW8c, sub-slice BW8c3 (docs/inventory/drafts/bw8c-parties-employees.md «BW8c3», rows C3-1 .. C3-17): the
 // employees list, form, switch, detail and delete move to the backend contract (api/openapi.json at 82533ed, openapi
 // `EmployeeResponseDTO`, `CreateEmployeeRequestDTO`, `UpdateEmployeeRequestDTO`). A delete
-// impact 404 asks the plain confirm (BR-25, owner Q494 a). BR-14: the Agronomist reads no employees.
+// impact 404 is an error (sync A2 F8). BR-14: the Agronomist reads no employees.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -483,7 +483,7 @@ describe('BW8c3 detail and delete', () => {
     expect(within(dialog).getByText('İş qeydləri').parentElement?.textContent).toBe('İş qeydləri—');
   });
 
-  test('C3-11: the impact read answers 404: the plain confirm, «Sil» on', async () => {
+  test('C3-11 (sync A2 F8): the impact read answers 404: the error, «Sil» off', async () => {
     server.use(
       http.get(`${v1}/employees/:id/delete-impact`, () =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'No route' } }, { status: 404 }),
@@ -496,10 +496,10 @@ describe('BW8c3 detail and delete', () => {
     const detail = await screen.findByRole('dialog', { name: 'Elnur Məmmədov' });
     await user.click(within(detail).getByRole('button', { name: 'Sil' }));
     const dialog = await screen.findByRole('dialog', { name: 'Silinsin?' });
-    await waitFor(() =>
-      expect(within(dialog).getByRole('button', { name: 'Sil' })).toHaveProperty('disabled', false),
-    );
-    expect(within(dialog).queryByText(/iş qeydi var/)).toBeNull();
+    expect(
+      await within(dialog).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Sil' })).toHaveProperty('disabled', true);
   });
 
   test('C3-12: the delete sends the row’s `farmId`, not the header’s; 200 with the row', async () => {
@@ -547,7 +547,7 @@ describe('BW8c3 detail and delete', () => {
   test('C3-13: a 422 `3.10.5-balance` on confirm shows the blocked text with the amount, «Sil» off', async () => {
     server.use(
       http.get(`${v1}/employees/:id/delete-impact`, () =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'No route' } }, { status: 404 }),
+        HttpResponse.json({ data: { linkedCount: 0, balance: null } }),
       ),
       http.delete(`${v1}/employees/:id`, () =>
         HttpResponse.json(
