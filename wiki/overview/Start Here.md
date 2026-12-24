@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-10-28
+updated: 2026-12-24
 tags: [overview, onboarding, bootstrap]
 ---
 # Start Here
@@ -28,10 +28,9 @@ Sources: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\Product Overvie
   SEO, no SSR. Claude acts as the Senior Frontend Team Lead: the code is the reference example the team copies.
 - The UI follows the prototype exactly ([[Visual Parity]]); the data layer follows the backend contract. The backend
   calculates everything, the frontend only formats ([[ADR Index]] 0002).
-- `openapi.json` is not available yet, so each feature's `schemas.ts` (Zod) plus MSW mock handlers form the contract
-  ([[ADR Index]] 0003). Every value the backend does not return yet is an API need ([[API Needs]]).
-- Modules built so far: Auth and shell, Registry (template module), Orchards and Land, Plantings and Seasons, Field
-  Work (iteration 2 in progress). Status per module: [[Module Status]].
+- The contract is the backend's `api/openapi.json` (vendored); each feature's `schemas.ts` (Zod) follows it and the MSW mock
+  serves the automated tests and the demo ([[ADR Index]] 0003, [[Real Backend]]). Every value the backend does not return yet is an API need ([[API Needs]]).
+- Every module is built and runs on the real backend (2026-12-24). Status per module: [[Module Status]].
 - Demo logins (mock only): `sahib@`, `muhasib@`, `menecer@`, `aqronom@`, `operator@`, `baxis@` + `shoomla.az`,
   password `demo1234`.
 
@@ -43,7 +42,9 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CLAUDE.md`; `docs\adr\0001-vite-sp
 | Task | Command | Notes |
 |---|---|---|
 | Install | `npm install` | Node >= 22.12 |
-| Dev server | `npm run dev` | http://localhost:5173, MSW mock backend on (`.env.development`: `VITE_API_MOCKING=true`); opens the browser (`vite --open`, owner choice 2026-10-28) |
+| Dev server | `npm run dev` | http://localhost:5180 on the real local backend (Q753 a); start the API and the database first: [[Real Backend]]; opens the browser |
+| Dev server, demo data | `npm run dev:mock` | http://localhost:5173, MSW mock backend (`.env.development`); opens the browser |
+| E2E, real backend | `npm run e2e:backend` | scenario chains on the API of :5000 |
 | Typecheck | `npm run typecheck` | tsrs, app + node tsconfigs (ADR 0007) |
 | Lint | `npm run lint` | Oxlint + tsrs-lint, zero warnings, import boundaries |
 | Tests | `npm run test` | Vitest + RTL + MSW (node) |

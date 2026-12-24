@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-24
 tags: [module, irrigation, lakes]
 ---
 # Irrigation («Suvarma & Göllər»)
@@ -12,6 +12,19 @@ decision 7a, 2026-11-30). «Bütün bağlar» is view only (OQ-2 c).
 Sources: prototype map [[Irrigation Logic]] (67 elements), inventory `docs/inventory/drafts/irrigation-ir.md` (136 rows:
 113 built, 16 api-need, 7 n-a), backend `main` `cdf4568` `/v1/irrigation/*` and `/v1/lakes`, owner question Q590
 (defaults built), backend request BR-81, API needs AN-315 .. AN-323.
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/b4.md`. Wins over older lines of this page where they differ.
+
+- Adding or editing a lake follows the **Registry** level (`registry:lakes`), not Irrigation: by default Sahib, Menecer,
+  Operator. Archive, restore and delete need `irrigation.VOID_LAKES` and that right; Menecer and Operator have both by default.
+- A lake edit sends `parcelIds` only when a chip was changed. Before this fix every edit on the real backend could rewrite
+  the served kvartals; an archived served kvartal is still lost when the chips change (request).
+- `q`, lake `sources`, `parcelIds` and the names on journal rows are live (AN-315, AN-320, AN-321, AN-325). Search from 2 characters.
+- Hours only, no m³ on a log and no lake level; a watering takes nothing from the lake. No period lock here.
+- «Today» is the browser's day, the backend's is the orchard's time zone: a refusal near midnight has its text.
+- Open requests: AN-316 .. AN-319, AN-322 .. AN-324 and who cancelled, wrote or archived ([[API Needs]]).
 
 ## Built (2026-12-01)
 
@@ -25,7 +38,7 @@ Sources: prototype map [[Irrigation Logic]] (67 elements), inventory `docs/inven
   «Sonlandır» with a reason, «Qrafiki sil» (finished only), «Təkrarla». Order and counts are the backend's (AN-316);
   the day preview shows «—» until AN-317. Tests `irrigationIr2` 22.
 - IR3 `925ba2f`: **Göllər**: cards (volume or dimensions, sources, served kvartals, year hours), new / edit dialog
-  (`sources`, `parcelIds` sent `pending` AN-320 / AN-321), archive with reason and restore (owner only), delete:
+  (`sources`, `parcelIds`, live since 2026-12-24), archive with reason and restore (by `VOID_LAKES`), delete:
   interim for IQ-8 — `DELETE` first, on 422 R-33 the archive choice with the backend's `factCount` / `parcelCount`
   (AN-322); «Bütün bağlar» reads one `GET /v1/lakes` per farm (AN-323). Tests `irrigationIr3` 22.
 

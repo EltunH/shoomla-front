@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-20
+updated: 2026-12-24
 tags: [module, dashboard, idare-paneli]
 ---
 # Dashboard («İdarə paneli», route `/`)
@@ -19,6 +19,17 @@ questions `docs/questions/ds.md` (Q659 .. Q673); API needs AN-334 .. AN-345 (`do
 requests BR-107 .. BR-117 (`docs/backend/w9/BACKEND_REQUESTS.md:1165-1294`); plan `task_plan.md` «Phase DS».
 Neighbours: [[Finance]] (every money card opens a Kassa / Maliyyə tab), [[Field Work]] (S3, S5, recent rows),
 [[Alerts]] (the S3 period window), [[Auth and Shell]] (landing, view guard), [[Real Backend]] (the second live target).
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/a4.md`, `a1.md` F11. Wins over older lines of this page where they differ.
+
+- Everything comes from `/v1/dashboard/*`; `/finance/payroll-today` and `/balances/summary` are no longer read here.
+- Debt cards show `grandTotal` (outside debts + `interFarm`), Sərmayə `capexTotal`, Ziyan `lossYear.value` (count and
+  trees in the «i»), the pay day `todayWages` (sum, count, names).
+- Without the money right only `cashByFarm[{farmId}]`, `year` and `lossYear {count, trees}` come; the rest is «—».
+- The yield is one row per variety name over all orchards. A recent row falls back to its own `productName` and `parcelNo`.
+- For the backend: `employeeDebt.amount` also goes to a reader without the salaries right (BI-10).
 
 ## Less text (Phase LT2, 2026-12-20, `6805a7dd`)
 
@@ -87,8 +98,8 @@ build plus the G-6 / G-7 / G-8 tests). Each slice's tests were seen red before t
 |---|---|---|---|
 | Hero, Borclar, year cards | `GET /v1/dashboard/summary?farmId=<uuid>\|all` | `cash`, `cashByFarm[]`, `receivable{}`, `payable{}`, `expected`, `year`, `income`, `expense`, `profit`, `capexAllYears` (qəpik) | `ds1-shell-hero.md:15-19`; backend `dashboard-summary-response.dto.ts:51-85` |
 | Signal strip | `GET /v1/dashboard/signals?farmId=&belowNormDays=0\|1\|7\|30` | `overdueReceivables`, `belowNorm`, `serviceDue`, `employeeDebt`, `attendanceMonth?` | `ds2-signals.md:15-23` |
-| S0 pay day | `GET /v1/finance/payroll-today` | `wages[].today`, `open` per group (no total, no names) | `ds2-signals.md:21-23` |
-| Bağlararası lines | `GET /v1/balances/summary` `receivableInterFarm` / `payableInterFarm` (pending BR-62 / AN-104) | the two inter-farm figures | `ds3-debts-year-cards.md` header |
+| S0 pay day | `GET /v1/dashboard/signals` (since 2026-12-24) | `todayWages {total, groupCount, names}` | `ds2-signals.md:21-23` |
+| Bağlararası lines | `GET /v1/dashboard/summary` `receivable.interFarm` / `payable.interFarm` (since 2026-12-24) | the two inter-farm figures | `ds3-debts-year-cards.md` header |
 | Chart | `GET /v1/dashboard/monthly-chart?farmId=` | `year`, `months[12]` {`income`, `expense`, `cumulativeIncome`, `cumulativeExpense`}, null after the current month | `ds4-income-expense-chart.md` header |
 | Yield | `GET /v1/dashboard/season-yield?farmId=` | `items[]` {`varietyId`, `harvestGram`}, most grams first | `ds5-harvest-recent.md` header |
 | Recent | `GET /v1/dashboard/recent-operations?farmId=&limit=5` | `items[]` {`businessDate`, `taskTypeId`, `parcelId`, `status`}; 403 without field-work READ | `ds5-harvest-recent.md` header |
@@ -104,7 +115,9 @@ new routes (signals, monthly-chart, season-yield, recent-operations) are in `src
 figure is derived from the mock's own records: the gate raised one confirmed income in the live MSW `db` and H1, H2, H3
 and I1 moved by that amount; a second run moved the chart's July and its legend (`ds-group.md:30-34`, `:163-164`).
 
-## Gaps shown as «—» (api-need)
+## Gaps shown as «—» until 2026-12-24 (api-need, history)
+
+The contract now has the fields of AN-334 .. AN-345 ([[API Needs]]); «—» stays for a reader without the money right.
 
 | AN / BR | Where | What the app shows today |
 |---|---|---|
@@ -147,7 +160,7 @@ Q667 has nothing to build until Q611 is answered (a 403 today shows the card err
 `ds1-backend-seed.mjs`, `ds2-backend-probe.mjs`, `ds3-backend-seed.mjs`, `ds4-backend-seed.mjs`, `ds5-backend-seed.mjs`.
 Outputs in `scripts/parity/ds/out/`; gate scripts and outputs in `scripts/parity/gates/ds/`.
 
-## On the real backend (2026-12-03, backend `cdf45683`)
+## On the real backend on 2026-12-03 (history, `cdf45683`; replaced by «Backend sync» above)
 
 Every dashboard read answers 200 and parses with no contract error for Owner and Viewer at 1280 and 390; the only
 refused calls on load are `POST /v1/auth/refresh` 422 and `GET /v1/balances/summary` 422 (the bağlararası lines show «—»). With

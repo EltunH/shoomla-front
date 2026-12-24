@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-12-06
+updated: 2026-12-24
 tags: [questions]
 ---
 # Open Questions
@@ -462,3 +462,13 @@ Owner file `docs/questions/oa.md`; «Cavab:» empty, built on Default.
 | Q717 | One close rule for every dialog (Q710 a follow-up) | c: today's two rules (simple / read-only / Drawer close on outside click, forms with text do not); a: all close, an unsaved-changes guard asks «Yazdıqlarınız yadda saxlanmayıb. Bağlansın?»; b: none close on outside click. Tövsiyəm a = a big change (34 Modal files + 9 Drawer files) | c | [[Modal]], [[ConfirmDialog]] |
 | Q718 | Audit «Əməliyyat» filter on the real backend until BR-156 | a: leave it (most words give 0 rows); b: offer only words with an exact code; c: send nothing. Tövsiyəm b | a (OA1) | [[Audit]] |
 | Q719 | «bütün bağ» on the card of a whole-orchard recommendation | a: keep it; b: only the orchard name as the prototype (P:11834). Tövsiyəm a | a (OA3) | [[Agronomy]] |
+
+### Q752 .. Q762 - Phase BS (backend sync), 2026-12-24
+
+Owner file repo `docs/questions/bs.md`; every «Cavab:» empty, the recommended option is in force except Q762. Table with reasons:
+[[Decision Log]] section 13.
+
+- **Q762 waits for the owner**: tara receipt or count, another orchard's place picked, no type of the same name there. a (recommended): the type
+  stays empty and is picked by hand; b (in force, Q89 a): the first type of the list, with the typed count kept. See [[Materials and Stock]].
+- Built or in force on the default: Q752 .. Q757 (a). Not built on the default: Q758 .. Q761 (a).
+- Three design answers for `design/unslop` also wait; their text was not found in the repo (not verified).

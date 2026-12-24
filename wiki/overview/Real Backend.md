@@ -1,67 +1,71 @@
 ---
 type: overview
-updated: 2026-12-03
+updated: 2026-12-24
 tags: [overview, backend, real-backend, live-check]
 ---
 # Running against the real local backend
 
-Owner rule 2026-12-03: live checks, the builder's own live runs, parity gates and e2e send and receive data through the
-real backend too, not only the MSW mock (repo `docs/process/REAL_BACKEND.md:3-4`; `task_plan.md` «Phase DS» line «Owner
-rule 2026-12-03 … Status: complete»). Set up in commit `1c7a7267` (`.env.backend`, `vite.config.ts` `/v1` proxy,
-`scripts/parity/backend/seed-users.mjs`, `smoke.mjs`, `out/smoke.txt`). The full recipe stays in the repo file; this
-page keeps what a new session must know. Back to [[index]]; first used by [[Dashboard]].
+Owner rule 2026-12-03: live checks, own live runs, gates and e2e send and receive data through the real backend, not only
+the MSW mock. Since 2026-12-24 (Phase BS) every module works on it and `npm run dev` opens it (Q753 a). The full recipe is
+repo `docs/process/REAL_BACKEND.md`; this page keeps what a new session must know. Back to [[index]]; per module the
+section or note «Backend sync» of its page, states in [[Module Status]].
 
-## Setup in short (`docs/process/REAL_BACKEND.md`)
+## Setup in short
 
 | What | Where |
 |---|---|
-| Backend repo | `C:\Users\user\Desktop\Shoomla Backend` (NestJS, yarn), measured at `main` `cdf45683` |
-| Database | Docker container `shoomla-postgres` on `127.0.0.1:5433` (5432 is taken by another project): `DATABASE_PORT=5433` on every backend command |
-| API | `http://localhost:5000`, started with `node dist/main` and `APP_PUBLIC_URL=http://localhost:5180`, `BREVO_SMTP_HOST=127.0.0.1 BREVO_SMTP_PORT=9` (no real e-mail) |
-| Frontend on the real backend | `npx vite --mode backend --port 5180 --strictPort` (`VITE_API_MOCKING=false`, calls its own origin, the `/v1` proxy forwards to :5000) |
-| Frontend on the mock | `npx vite` on 5173, unchanged |
-| Users | `node scripts/parity/backend/seed-users.mjs`: org «Shoomla Demo», orchard «Demo Bağı», `sahib@` OWNER, `muhasib@` ACCOUNTANT, `menecer@` MANAGER, `aqronom@` AGRONOMIST, `operator@` OPERATOR, `baxis@` VIEWER, `@shoomla.az`, password `demo1234` |
+| Backend | `C:\Users\user\Desktop\Shoomla Backend` (NestJS, yarn), `main` `509b7def`; read-only for the frontend (Q754 a) |
+| Database | Docker container `shoomla-postgres`, `127.0.0.1:5433`: `DATABASE_PORT=5433` on every backend command |
+| API | `http://localhost:5000`, `node dist/main` with the variables of `REAL_BACKEND.md` «Start» (no real e-mail leaves) |
+| Frontend, real backend | `npm run dev` (http://localhost:5180, opens Chrome); Claude: `npx vite --mode backend --port 5180 --strictPort` |
+| Frontend, demo data | `npm run dev:mock` (http://localhost:5173); Claude: `npx vite` |
+| Users | `node scripts/parity/backend/seed-users.mjs`: «Shoomla Demo», «Demo Bağı», the six roles `@shoomla.az`, password `demo1234` |
+| Parallel runs | `SHOOMLA_TRACK=a node scripts/parity/backend/seed-users.mjs`: own organisation, two orchards, `sahib.a@shoomla.az` ... |
 
-- Why the proxy: login / refresh / logout go with `credentials: 'include'`; the backend's CORS sends no
-  `Access-Control-Allow-Credentials`, so the browser refused the cross-origin login; same origin needs no CORS
-  (`REAL_BACKEND.md:47-53`).
-- Start the backend from Git Bash (its scripts call `rm`); stop the API and vite by PID, never by name
-  (`REAL_BACKEND.md:22`, `:78-83`).
-- The database starts empty: the mock-only states (`yeni@`, `sezon@`, `teskilat@`, `bos@`, «Bütün bağlar» over two
-  farms, filled data) do not exist; a second farm needs the platform farm limit raised (`REAL_BACKEND.md:74-76`). Slice
-  data is created through the real API by per-slice seed scripts (DS: `scripts/parity/ds/ds*-backend-seed.mjs`).
-- Windows pitfall: CRLF in the backend's `docker/postgres/init/*.sh` breaks the container init; fix and reset recipe in
-  `REAL_BACKEND.md:96-107`.
+- After every backend pull: `yarn migration:run`, `yarn build`, copy `openapi.json` to `api/`, `npm run api:gen`.
+- The `/v1` proxy of Vite sends the origin the API expects; login, refresh and logout are refused from another one
+  (403 `3.1-origin`). Same origin, so no CORS.
+- Stop the API and Vite by PID, never by name. Start the backend from Git Bash.
+- CRLF in `docker/postgres/init/*.sh` breaks the first start of the container: fix in `REAL_BACKEND.md`.
 
-## Smoke 2026-12-03 (`scripts/parity/backend/out/smoke.txt`)
+## Two traps of the local data
 
-`smoke.mjs` logs in as the Owner, opens each built screen by client-side navigation and lists every answer ≥ 400 and
-every contract (Zod) error. «Works» means no refused call and no contract error **on an empty database**; filled list
-rows are not tested yet (`REAL_BACKEND.md:111-113`).
+- **`ANALYZE` after a reset, a seed or many live runs.** Without planner statistics `GET /v1/alerts/summary?farmId=all` runs
+  into the 30 s limit and answers 503 (BI-2); after it 0.12 s. It changes no data:
+  `docker exec shoomla-postgres psql -U postgres -d shoomla -c "analyze"`. A new customer's database is probably in the same
+  state (inferred by the slice, not measured there).
+- **Attendance.** Once an orchard has one attendance day, every work of a day needs that day's attendance record first
+  (`3.6.5-N2`; today and the 3 days before, pending counts). `live-bs7.mjs` writes the record itself on «Demo Bağı»; the
+  attendance steps of `live-b4.mjs` stay on «Demo Bağı 2».
 
-Works: `/` (dashboard), `/field-work`, `/finance?tab=write-offs`, `/irrigation`, and all 14 registry tabs (customers,
-suppliers, landowners, products, varieties, tasks, materials, units, losses, categories, staff, workers, users, config).
+## Checks that run on it
 
-Fails, and why:
+| Check | Command | What |
+|---|---|---|
+| Smoke | `node scripts/parity/backend/smoke.mjs` | every built screen as the Owner: answers >= 400 and contract errors; an empty orchard proves little |
+| Live run per slice | `node scripts/parity/backend/live-<slice>.mjs [appUrl]` | `a1` .. `a5`, `b1` .. `b4`, `b5a`, `b5b`, `c1` .. `c3`, `c4a`, `c4b`, `c5`, reviews `bs4c`, `bs4de`, `cr-a`, `cr-b`, last backend `bs7`; every write is read back |
+| Scenarios | `npm run e2e:backend` (`-- season` for one) | `e2e-backend/`: season, money, people, tara, lots, machine, agronomy, roles, session, platform; not part of `verify` or `e2e` |
+| Security | `node scripts/security/<name>.mjs` | `tenancy`, `roles`, `session`, `input`, `browser`, `headers`; this machine only |
+| Mock against the contract | `VITE_CONTRACT_ANSWERS=record`, `scripts/parity/backend/answers-report.mjs` | mock answers against the response schemas |
 
-- **Session does not survive a reload**: the app refreshes with the httpOnly cookie and an empty body (ADR 0004); the
-  backend wants `{ refreshToken }` in the body, `POST /v1/auth/refresh` → 422; after a reload the app is on `/login`.
-- **Routes missing in the backend** (404, or 422 «uuid is expected» where `/:id` caught the segment), 13:
-  `/v1/parcels/groups` (`/orchards`), `/v1/plantings/kpis` (`/plantings`), `/v1/materials/stock-summary`,
-  `/v1/materials/field` (`/materials`), `/v1/finance/other-income`, `/v1/finance/summary`,
-  `/v1/balances/wages/categories`, `/v1/balances/summary`, `/v1/balances/today`, `/v1/finance/maya/overview`,
-  `/v1/finance/capex-summary`, `/v1/finance/shipments`, `/v1/finance/storage-lots` (Maliyyə tabs).
-- **Parameters refused** (422 «property X should not exist» or a required one missing), 4:
-  `/v1/plantings/parcel-summary` (`page`, `limit`), `/v1/finance/events` (`group`), `/v1/alerts/summary` (`seen`),
-  `/v1/finance/income-summary` (requires `seasonId`, the app sends only `farmId`).
+- Settings of the scenarios: `SHOOMLA_APP`, `SHOOMLA_API`, `SHOOMLA_TRACK`. Orchards made by a run are archived at its end; a
+  platform customer cannot be deleted and stays suspended.
+- Never press «Çıxış» in the platform panel during a run: it ends the administrator's sessions of every track.
+- Heavy commands of parallel agents go through `bash scripts/backend-sync/heavy.sh <command>` (one lock for the machine).
 
-Every one of these is already requested in `docs/backend/FINAL-2026-12.md` (repo `progress.md` «RESUME HERE», not
-re-checked line by line here), which the owner had not yet sent on 2026-12-03. Those screens stay on MSW until the
-backend builds them; re-run the smoke after each backend pull. Backend document 1 (phase BD1) adds this smoke as its
-section BD1b ([[Decision Log]] §12, option C).
+## Security review (repo `docs/backend/sync-2026-12/bs6-security.md`)
 
-## What the dashboard showed there
+No way was found to read or change another organisation's or orchard's data, or to act above the role. Six frontend findings
+(F-1 .. F-6), all fixed, F-6 (development tools) in `cd169d7f`. An image built before 2026-12-24 keeps the old headers until
+it is built again. Not checked: the production server, the tunnel, TLS, Firefox and Safari. `tenancy.mjs` reports 3 failures: that is BI-17.
 
-See [[Dashboard]] «On the real backend»: every dashboard read 200 and Zod-clean for Owner and Viewer at 1280 / 390; the
-bağlararası lines «—» because `/balances/summary` 422; S1 «40 ₼» opens an empty Kassa list because
-`/balances/wages/categories` is 404 (gate DS R2-2, BR-78).
+## Backend issues
+
+`docs/backend/BACKEND_ISSUES-2026-12.md` (BI-1 .. BI-20 and the requests). First for the backend team: BI-16 (live secrets in
+the backend repository), BI-2 (503 on a young database), BI-4 (a tara purchase valued 0), BI-5 (field moves without a retry
+key), BI-20 (dose of a job for one sort).
+
+## History
+
+On 2026-12-03 (`cdf45683`) a reload lost the session and 13 routes were missing; all of it answers now
+(`REAL_BACKEND.md` «Smoke», output of that day in `scripts/parity/backend/out/smoke.txt`).

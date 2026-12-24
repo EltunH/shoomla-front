@@ -1,12 +1,33 @@
 ---
 type: overview
-updated: 2026-12-11
+updated: 2026-12-24
 tags: [status]
 ---
 # Module Status
 
 Product module pages: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\modules\`. Back to [[index]]; overview in
 [[Frontend Overview]]. Question ids refer to [[Open Questions]].
+
+**Phase BS, 2026-12-24: every module runs on the finished backend** (`main` `509b7def`), code complete on `feat/backend-sync`, not
+pushed at ingest time. Commit and source per module (repo `docs/backend/sync-2026-12/`), then what is still limited:
+
+| Module | Commit | Table | Still limited by the backend |
+|---|---|---|---|
+| [[Auth and Shell]], users and roles | `74a3929a` | `a1.md` | per-user rights BR-185, BR-159 |
+| [[Registry]] | `ff4886d6`, `697ab74b` | `a2.md`, `a3.md` | «Bağ» in the party export |
+| [[Dashboard]], [[Alerts]], [[Audit]], search | `4785f3e4`, `6e030011` | `a4.md` | BR-119, BR-121, BI-2 |
+| [[Super Admin]] | `16e122f4` | `a5.md` | BR-178 (reload = new sign-in) |
+| [[Orchards and Land]] | `a97b67cc` | `b1.md` | «Bütün bağlar» KPIs, density |
+| [[Plantings and Seasons]] | `006578c4` | `b2.md` | age, life stage, losses without moves |
+| [[Field Work]] | `31dae4f0`, `9f0314b7` | `b3.md`, `b4.md` | BI-20, norm totals, `machineName` |
+| [[Irrigation]] | `9f0314b7` | `b4.md` | AN-316 .. AN-319, AN-322 .. AN-324 |
+| [[Agronomy]], [[Machinery]] | `9ff8cf52`, `62a69dc6` | `b5.md` | fuel count preview BR-147 |
+| [[Materials and Stock]] | `436ba5d3`, `56da7d31` | `c1.md`, `c2.md` | BI-4, BI-5, BI-7 |
+| [[Finance]] | `b10f8d7a`, `f03c168a`, `496ac0c3`, `27dac5c4` | `c3.md` .. `c5.md` | BI-3, BI-8, BI-9, `cilame` |
+
+After the slices: code review `40f3faa1`, `bacfc8ba`, `2057bb83`, `3797397e`, `f7da203a`; scenarios `2b916c29`, `a976d426`,
+`85322a8b`; security `98b01a73`; backend `509b7def` followed in `c534e66a`. «Real backend» remarks with an earlier date in the
+table below are history. How to run: [[Real Backend]].
 
 | Module | Status | Feature folder | Frontend page | Open questions |
 |---|---|---|---|---|

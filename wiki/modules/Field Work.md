@@ -1,9 +1,21 @@
 ---
 type: module
-updated: 2026-12-05
+updated: 2026-12-24
 tags: [module, field-work, attendance]
 ---
 # Field Work
+
+> **Backend sync (Phase BS, 2026-12-24).** Source: repo `docs/backend/sync-2026-12/b3.md` (journal, plan, completion), `b4.md` (attendance), `bs1-notes.md` part E. Wins over older lines of this page where they differ.
+> - Plan preview, `complete-preview`, the journal import and `recommendationId` on a plan line are live, mock and backend alike.
+> - «Verildi», «Ödəyən» and capital need `finance:wage-payments` CREATE: Sahib, Menecer, Mühasib by default, a created role
+>   only at Finance «Tam». Without the money right no wage key is sent and the wage is saved as a debt.
+> - Every spraying without a recommendation needs `agronomyReason`; with «Materialsız» one typed reason serves both keys.
+> - A changed plan body gets a new `clientUuid`. There is no `updatedAt` on a work row; `PENDING` guards (409).
+> - **Once an orchard has one attendance day, a plan of today or the 3 days before needs that day's record** with enough heads
+>   (`3.6.5-N2`). The approval sends the record's `updatedAt`. A person who left must be unticked before a day is rewritten (BI-12).
+> - An edit or copy of a saved plan and the void of a finished work do not exist on either side (Q760, default: not added).
+> - Known limits: the dose of a job for one sort is judged on the whole kvartal (BI-20); `belowNorm` totals are «—»; the
+>   Aqronom sees «—» for the machine (`machineName` requested).
 
 > **S3 group B19 + B20 (2026-11-15): detail authors, norm / dose figures, journal and attendance exports.** Audit FW-05,
 > FW-06, FW-14 (export part). Owner answers (repo `docs/questions/fieldwork-b19-b20.md`): Q129 a, Q130 a, Q131 b, Q136
@@ -809,8 +821,8 @@ existing detail text).
   aparılır. Səbəb yazın (məs. təcili sirayət, aqronom şifahi dedi) — qeydə mane olmur.» and a reason input (P:14917):
   save refused until the trimmed reason has ≥ 3 characters (`CompleteDialog.tsx`), the reason goes as `agronomyReason`
   and the detail names it. The mock `agronomyOf` (`src/mocks/agronomy.ts`) answers `NO_RECOMMENDATION` for such an entry
-  (seed Sİ-014; Sİ-031 linked to AQ-001 has no box). «Materialsız tamamla» removes the box (Q38 b). Real backend: no
-  complete preview and no `NO_RECOMMENDATION` yet (AN-382, BR-153). `fieldWork.test.tsx` and
+  (seed Sİ-014; Sİ-031 linked to AQ-001 has no box). «Materialsız tamamla» removes the box (Q38 b). Real backend:
+  live since 2026-12-24 (AN-382, BR-153). `fieldWork.test.tsx` and
   `fieldWorkNormDose.test.tsx` and `e2e/fieldWork.spec.ts` now give the reason when they complete Sİ-014.
 - Not verified: «hədd ±35%» from a changed farm `dosePct` live (test only, gate «Not verified»); the dose header on the
   real backend (no pending spray there).

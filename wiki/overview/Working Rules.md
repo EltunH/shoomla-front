@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-11-03
+updated: 2026-12-24
 tags: [overview, rules, workflow, owner]
 ---
 # Working Rules
@@ -159,7 +159,7 @@ Sources: memory `prototype-visual-parity.md` (incl. 2026-10-29 control rule), `p
    `python -I -m http.server 8090 --bind 127.0.0.1 --directory "C:/Users/user/Desktop/Layihə analizi və hesabat"`.
    (On this machine the interpreter is `python`; `python3` is a Microsoft Store stub.)
 2. Open `http://127.0.0.1:8090/agri%20FMS.dc.html` in Playwright; the login button is prefilled.
-3. Run the app (`npm run dev`, port 5173) and compare side by side at **1280px and 390px**. Read sizes with
+3. Run the app (`npx vite`, port 5173, demo data) and compare side by side at **1280px and 390px**. Read sizes with
    `browser_evaluate` computed styles and grep the prototype's own markup / CSS.
 4. Measure text-node rects with `Range.getBoundingClientRect` in both tabs.
 5. **Reload the app tab before measuring**: MSW's service worker dies in a background Playwright tab, and requests
@@ -342,7 +342,7 @@ Sources: `C:\Users\user\Desktop\Shoomla Front\CONTRIBUTING.md`; `SHOOMLA_FRONTEN
 - The owner dislikes console windows popping up: prefer the dedicated Read / Write / Edit / Glob / Grep tools over
   shell for file work, batch shell steps into one call, run long-lived processes (dev server, watchers) in the
   background.
-- `npm run dev` opens Chrome (`vite --open`, owner choice 2026-10-28); Playwright starts `npx vite`, so tests open
+- `npm run dev` (real backend, 5180) and `npm run dev:mock` (demo, 5173) open Chrome (`vite --open`, owner choice 2026-10-28); Playwright starts `npx vite`, so tests open
   nothing.
 - Remote since 2026-10-29: one private repo `EltunH/shoomla-front` holds code, `wiki/` and `sources/` (Q5 superseded).
 - **Cloud sessions (claude.ai/code, owner works from home with the PC off):** the owner's `~/.claude/CLAUDE.md` and

@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-06
+updated: 2026-12-24
 tags: [module, agronomy, aqronomluq]
 ---
 # Agronomy («Aqronomluq», route `/agronomy`)
@@ -23,6 +23,20 @@ BR-138 (`docs/backend/w9/BACKEND_REQUESTS.md:1400` BR-126 .. `:1535` BR-138, ind
 Neighbours: [[Field Work]] («İş qeydinə çevir» opens its plan drawer; the completion's agronomy gate, AN-75), [[Audit]]
 (the agronomy journal rows), [[Materials and Stock]] (the preparation catalogue), [[Auth and Shell]] (nav, `RequireModule`
 toast), [[Real Backend]].
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/b5.md`. Wins over older lines of this page where they differ.
+
+- One save for the mock and the backend: `target`, `materials[] {materialId, doseMilli, doseUnit}`, `method`, `dueDate`,
+  `varietyIds`, `repeatOfId`, the note as typed. The Q701 fold into `text` and `env.isApiMocking` are gone. Records saved
+  before keep their parts inside the note.
+- `doseMilli` is thousandths; the unit must fit the preparation (422 `materials.N.doseUnit`). At most 20 preparations.
+- State, number, fact, late flag, evaluation and `GET /v1/agro-targets` are live. `links` and `fact` are left out for a
+  reader without the field-work right.
+- «Bağ» is fixed on a repeat; the repeat keeps its chosen sorts. The observation feed is one read an orchard.
+- 9999 % from the backend means «more than the whole solution» and is not shown as a percent.
+- `repeatOfId` has no type in `openapi.json`, so it is typed by hand. BI-20: the dose of a job for one sort ([[Field Work]]).
 
 ## Built (2026-12-04)
 
@@ -85,7 +99,7 @@ Round 1 found every write offered under «Bütün bağlar» (G-1 bug): AG1 had r
 every role at 1280 and 390. The list there is one read per orchard, merged and sorted by the app (Q693 a, AN-358 /
 BR-130).
 
-## Real backend vs mock
+## Real backend vs mock before 2026-12-24 (history, `cdf45683`; replaced by «Backend sync» above)
 
 Backend `cdf45683` (`src/modules/agronomy/`): list (`farmId` required), create (`clientUuid`, `farmId`, `parcelId?`,
 `text` trimmed 5..200, `priority?`; any other key 422), close «Görülüb» (409 `STALE_UPDATE` rule `3.0.4-2` when not
@@ -120,7 +134,7 @@ mock, text on the real backend). The file's rule (`ag.md:9`): a blank «Cavab:»
 - **Q688** (kvartal required): owner answered **b** on 2026-12-06; built in OA3 (see «Changes 2026-12-06» below).
   Was Default a / Built a, gate G-9 (q).
 - **Q701** (`MORNING_QUESTIONS.md:4689`, from gate G-2): where the structured fields go on the real backend. Default a
-  (fold into `text`), built a in `60755611`; «Cavab:» empty.
+  (fold into `text`), built a in `60755611`; removed on 2026-12-24, the backend takes the structured keys.
 
 Table in [[Open Questions]].
 

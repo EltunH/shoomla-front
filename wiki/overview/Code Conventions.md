@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-12-04
+updated: 2026-12-24
 tags: [overview, conventions, architecture, code]
 ---
 # Code Conventions
@@ -15,7 +15,8 @@ Follow this page and new code will fit. Neighbours: [[Frontend Overview]] (stack
 | Task | Command | Notes |
 |---|---|---|
 | Install | `npm install` | Node >= 22.12 (`engines`) |
-| Dev server | `npm run dev` | `vite --open`, http://localhost:5173, MSW mock backend on (`.env.development`: `VITE_API_MOCKING=true`, `VITE_API_BASE_URL=http://localhost:3000`) |
+| Dev server | `npm run dev` | real local backend, http://localhost:5180 ([[Real Backend]]) |
+| Dev server, demo data | `npm run dev:mock` | `vite --open`, http://localhost:5173, MSW mock backend on (`.env.development`: `VITE_API_MOCKING=true`, `VITE_API_BASE_URL=http://localhost:3000`) |
 | Typecheck | `npm run typecheck` | tsrs `--noEmit` on `tsconfig.json` and `tsconfig.node.json` (ADR 0007); `typecheck:tsc` = TypeScript 6 cross-check |
 | Lint | `npm run lint` | Oxlint, type-aware rules on tsrs-lint, `--deny-warnings` (import boundaries included, ADR 0007); `lint:eslint` = shadow |
 | Format | `npm run format` / `format:check` | Prettier: single quotes, semicolons, trailing commas, `printWidth: 100` |

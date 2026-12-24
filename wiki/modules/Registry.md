@@ -1,9 +1,21 @@
 ---
 type: module
-updated: 2026-12-10
+updated: 2026-12-24
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
+
+> **Backend sync (Phase BS, 2026-12-24).** Source: repo `docs/backend/sync-2026-12/a1.md` (users, roles), `a2.md` (parties, staff, settings), `a3.md` (catalogues, files). Wins over older lines of this page where they differ.
+> - A form that cannot see an amount locks the field and does not send its key; it used to be able to wipe a stored rate.
+> - `seesMoneyWith` is removed. The role editor keeps the owner's Q611 rule, but a stored row with Finance open and money off
+>   now reads as money off, because the backend sends no amounts then (BR-159 still open, its text needs a correction).
+> - Every catalogue, crew and employee has `delete-impact`; catalogue and party imports and exports exist. The party import
+>   runs on `CatalogImportDialog` and takes «Bağ»; the party export has no «Bağ» column under «Bütün bağlar» (request).
+> - Units are organisation-wide, every other catalogue is per orchard. A variety's colour is written for the whole
+>   organisation, so only a user of all orchards may change it.
+> - Search from one character (Q508's default undone); blank settings mean «default» again for row spacing, tara and lot.
+> - «Fərdi icazələr» (BR-185) is still ours alone: 404 on the real backend, with its own text.
+> - Not added by default: import of employees and opening balances (Q758), `lifespanYears` and `machineCostClass` (Q759).
 
 > **A3-rest R1 (2026-11-08): party sort, balance link, card line (audit AR-04, AR-05, AR-06).** Inventory
 > `docs/inventory/registry-party-r1.md` (2 rounds + closeout, `0d79f15`): every labelled header sorts asc / desc / off
@@ -635,7 +647,7 @@ rule. Group gate `docs/inventory/gates/oa-group.md` round 1 **pass**.
   «Görmür» keeps money on. A stored row with Maliyyə ≥ «Baxır» and money off reads as money on. Q488 a stays for
   Maliyyə «Görmür» (money with Finance closed, e.g. the Operator's driver pay). Close to the prototype `canSeeMoney` =
   Finance ≥ view (P:7871).
-- **One helper `seesMoneyWith`** (`src/features/auth/permissions.ts`), read by `toggleOn` (every app money reader through
+- **One helper `seesMoneyWith`** (removed 2026-12-24: money is the `/me` toggle alone; `src/features/auth/permissions.ts`), read by `toggleOn` (every app money reader through
   `allowsToggle`: audit, dashboard, field work, finance, write-offs, land, parcel attributes, materials), by the editor
   (`rolesApi.ts` `showsSwitch`, `financeNeedsMoney`; `RolePermissionsDialog.tsx` hides the switch and refuses the raise;
   `roleErrorText` maps 422 `4.3-money-finance` to the same text) and by the mock (`src/mocks/roles.ts` `rowSeesMoney`,

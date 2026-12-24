@@ -1,8 +1,19 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-24
 tags: [module, plantings, seasons]
 ---
+> **Backend sync (Phase BS, 2026-12-24).** Source: repo `docs/backend/sync-2026-12/b2.md`; `carveRefused` from commit `c534e66a`. Wins over older lines of this page where they differ.
+> - KPIs, parcel summary, preview, delete check, row trees, replant check, season status and close checks are live; the «no route»
+>   fallbacks are gone, a failure shows the error state.
+> - «Sil» works: blocked by `workEntryCount` (the `workEntries` numbers may be null), 422 `3.5.5-work` on the save.
+> - `lostCount` holds losses and moves together. `lossOnlyCount`, `currentAge`, `lifeStage`, `lifePercent` are not sent: the
+>   badge stays neutral, age and stage stay hidden, no formula in the app.
+> - Hidden money is «—», never 0 or «pending»; without Finance read the maya is not asked for.
+> - `GET /seasons/{id}/parcels` lists archived kvartals too: the rows shown are the ones the status read names.
+> - A date field cannot show a stored 02-29 in a common year; the stored value is kept on save.
+> - `carveRefused` of the preview shuts the planting save. Open work in the close checks has English system names (request).
+
 > **A3-PR V (2026-11-07): loss void (PL-25).** Inventory `docs/inventory/plantings-loss-void.md` (gate 2 rounds +
 > closeout), from [[Plantings Loss Replant Logic]] §3: trash icon on an open loss line in Tarixçə, the dialog with the
 > reason rule (trimmed ≥ 5 or an error toast), 3.05 `DELETE …/losses/{lossId}` + reason (AN-38). Move lines wait on

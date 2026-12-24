@@ -1,9 +1,20 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-24
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
+
+> **Backend sync (Phase BS, 2026-12-24).** Source: repo `docs/backend/sync-2026-12/b1.md`. Wins over older lines of this page where they differ.
+> - Preview, groups, timeline (needs `group`), links, rows and row list are live; a failed preview stops the wizard after step 1.
+> - A writer without the money right sends no `leaseFee` and no `leasePay` (even null is a 403); the stored fee stays.
+> - The tenure split percent is made on screen from `ownedAreaM2` / `leasedAreaM2` (recorded exception, repo
+>   `docs/questions/bs.md`); no split when the area is 0.
+> - Trellis lines are sent only for kept row groups and stay with their own group. Rows typed by hand in the material step count
+>   over the whole kvartal and do not move when a group is removed (known limit). At most 10 000 rows.
+> - Parcel and tenure have separate `updatedAt` tokens; the first tenure edit sends `null`.
+> - Still «—»: «Bütün bağlar» KPIs (`GET /v1/farms/rollup` missing, no longer called), `densityPerHa`, `isBelowCapacity`,
+>   `rowLengthCm`. System task names in the timeline come in English. The backend takes a used orchard name (BI-11).
 
 > **S3 group B19 + B20 (2026-11-15): kvartal export B20c and term texts B17r.** Owner answers (repo
 > `docs/questions/fieldwork-b19-b20.md`): Q128 (texts that carry the term are phrased with no case ending and use the
@@ -726,7 +737,7 @@ Inventory `docs/inventory/drafts/nt-gate-nits.md`, gate `docs/inventory/gates/nt
   `form.getValues('hasSections')`). Real backend not run (needs a refused save).
 - FX5 G-9 = NT-8 (NT2 `0cdcf0de`): the mock `POST /v1/parcels/preview` refuses a non-safe-integer answer with 422
   VALIDATION (`src/mocks/handlers/land.ts`); the wizard shows «—» and lets the user go on, as for any failed read
-  (`ParcelWizard.tsx:72`, BR-08). Real backend: route 404 (BR-08 pending).
+  (`ParcelWizard.tsx:72`, BR-08). Real backend: the route is live since 2026-12-24.
 - Refusal / close timing (NT-36, NTF `79039938`, gate NT G-3): `useUpdateParcelMutation` (`useParcelMutations.ts`)
   awaits only the parcel's own detail; the other refreshes (farm land, org, materials, `['plantings', farmId]` with the
   full `GET /v1/varieties`) start without being awaited. Live with the varieties read held 4 s: refusal text 143 / 179

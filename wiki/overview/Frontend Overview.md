@@ -1,6 +1,6 @@
 ---
 type: overview
-updated: 2026-10-26
+updated: 2026-12-24
 tags: [overview, stack]
 ---
 # Frontend Overview
@@ -20,7 +20,7 @@ calculates; the frontend formats. Until `openapi.json` exists the contract is Zo
 ([[API Needs]] AN-0).
 
 ## How to run
-`npm install`, `npm run dev` (mock backend on, http://localhost:5173), `npm run verify` (full gate), `npm run e2e`.
+`npm install`, `npm run dev` (real local backend, http://localhost:5180, [[Real Backend]]), `npm run dev:mock` (demo data, http://localhost:5173), `npm run verify` (full gate), `npm run e2e`.
 Demo login `sahib@shoomla.az` / `demo1234`. The session survives a reload via the mock httpOnly refresh cookie (Q1 in [[Open Questions]]).
 
 ## Repo docs (full text lives there)

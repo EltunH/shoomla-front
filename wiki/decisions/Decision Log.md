@@ -1,6 +1,6 @@
 ---
 type: decision
-updated: 2026-12-06
+updated: 2026-12-24
 tags: [decision, log, owner]
 ---
 # Decision Log
@@ -184,3 +184,33 @@ Deferred land items and reasons (per-row sorts, impact-gate modal, hard delete, 
 | 2026-12-06 (Q703) | Claude merges `feat/finance-17i` into `main` itself: a fast-forward after each verified push (pre-push vitest + e2e green); `main` = the branch. Replaces Default b «stay on the branch until Super Admin and the backend document» | owner: «sen özün birləşdir» (the owner has never merged or pulled; every push was Claude's) | `docs/questions/owner-open-2026-12-05.md` Q703 «Cavab:»; repo `progress.md` «RESUME HERE» |
 | 2026-12-06 (Q611) | Money and Finance are one rule: Finance «Baxır» / «Tam» ⇒ money on, no «Pul məbləğlərini görür» switch; money off ⇒ Finance «Görmür», a raise refused with a toast; one helper `seesMoneyWith` | owner: Finance is about money, a role that sees Finance must see the amounts | `MORNING_QUESTIONS.md:3770` «Cavab:»; OA4 `0b38ff60`; [[Registry]] |
 | 2026-12-06 | The owner answered all 29 open questions at once (Q611, Q674 .. Q685, Q688, Q701 .. Q715); what is missing on the backend is asked of the backend and kept in the backend document (Q685 note) | owner answers | `docs/questions/owner-open-2026-12-05.md`; [[Open Questions]] «Owner answers 2026-12-06» |
+
+## 13. Phase BS: the frontend on the finished backend (2026-12-24)
+
+The owner asked that the work does not wait for answers: in every question the recommended option is taken. Every «Cavab:» line of
+repo `docs/questions/bs.md` is still empty, so all rows are defaults in force that the owner may change.
+
+| Id | Decision in force | Reason | State |
+|---|---|---|---|
+| Q752 | a: backend `main` is the base, checked again at the end of each phase | same contract as the unmerged branch, which could still change | done, `509b7def` taken |
+| Q753 | a: mock only for automated tests and checked against `openapi.json`; `npm run dev` = real backend, `npm run dev:mock` = demo | without the mock every commit would need Docker and the API | built, `c1291303` |
+| Q754 | a: backend code is not touched; faults go to `docs/backend/BACKEND_ISSUES-2026-12.md` | someone else works there in parallel | in force |
+| Q755 | a: a frontend feature the backend lacks stays, with a request | owner rule 2026-11-30 | in force |
+| Q756 | a: only `feat/backend-sync` is pushed; `main` after the owner's look | - | push open |
+| Q757 | a: the Menecer writes a tara deposit; the money of a tara purchase stays hidden | the backend allows it by default; whoever takes the deposit must be able to record it, else the kassa is wrong | built |
+| Q758 | a: no import button for employees and opening balances | a new screen, not a sync fix | not built |
+| Q759 | a: no form field for `lifespanYears` and `machineCostClass` | as Q758 | not built |
+| Q760 | a: no edit or copy of a saved plan, no void of a finished work | missing on both sides | not built |
+| Q761 | a: no bank transfer and due day in the fuel purchase; b if the owner pays fuel by bank | as Q758 | not built |
+| Q762 | b stays (Q89 a: the first tara type of the new orchard); recommended a: leave the type empty | the owner's own older decision is not changed without an answer | **waits for the owner** |
+
+Taken while working (`docs/questions/bs.md` «İş zamanı verilən qərarlar» and the slice tables, each with its way back):
+
+- Tenure share computed on screen from two backend areas: a recorded exception to «the frontend does not calculate» ([[Orchards and Land]]).
+- Lake «Sil / Arxiv» and «Geri qaytar» also for Menecer and Operator, by the backend's default toggle ([[Irrigation]]).
+- Design: `design/no-slop` was seen and rejected by the owner and deleted. The present design stays, lightly corrected on `design/unslop`
+  (pilot `42771370`, repo file `docs/design/UNSLOP.md` on that branch); not merged without the owner's look. **Three design answers
+  wait for the owner**; their text was not found in the repo at this ingest (not verified).
+- Bundle limits raised for the phase (now app 870, chunk 253 KB); `BACKEND_SYNC_PLAN.md` BS7 sets them back to measured + 0.1 KB.
+- Older defaults replaced: Q701 (fold into the note), Q665 c, Q718, Q508, Q516, Q568 a. See [[Agronomy]], [[Dashboard]], [[Audit]],
+  [[Registry]], [[Finance]].

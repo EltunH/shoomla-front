@@ -1,15 +1,22 @@
 ---
 type: index
-updated: 2026-12-11
+updated: 2026-12-24
 tags: [index]
 ---
 # Shoomla Frontend wiki
 
-Status 2026-10-28: first deliverable done; Orchards & Land iterations 1-2 (tenure) done; httpOnly-cookie session;
-visual parity pass done (Inter + normal line height, all built screens re-measured); Plantings iterations 1-2 done
-(seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
+Status 2026-12-24: every module is built and runs on the finished backend (Phase BS, code complete on `feat/backend-sync`).
+Contract: repo `api/openapi.json`. How to run: [[Real Backend]]. State per module: [[Module Status]]. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-24): Phase BS, the frontend on the finished backend: CODE COMPLETE on `feat/backend-sync`** (backend `main`
+`509b7def`). Plan and state: repo `docs/process/BACKEND_SYNC_PLAN.md`; decisions: [[Decision Log]] section 13. The final full check
+(`verify`, `e2e`, `e2e:backend`) was running at this ingest; the push of the branch and the report to the owner are open.
+`npm run dev` now opens the real backend, `npm run dev:mock` the demo ([[Real Backend]]).
+NEXT: (1) read the result of the final check, set the bundle limits back (BS7), push the branch, report; `main` only after the owner's
+look (Q756 a); (2) owner: the three design answers (`design/unslop`) and Q762 (tara type when the orchard changes); (3) backend team: BI-16
+(live secrets in the repository, first), BI-2, BI-4, BI-5, BI-20 (`docs/backend/BACKEND_ISSUES-2026-12.md`).
+
 **Latest (2026-12-21, later): LT5 dialogs / drawers DONE, pushed `e4ec65f7`** (vitest 5647 / 5647, e2e 48 / 48).
 Inside every dialog: restating intros and audit sentences removed, rules into «i», warnings / field hints kept (tables
 `docs/inventory/drafts/lt5-*-dialogs.md`). InfoTip panel z-70 (it opened under Modal / Drawer). Platform KPI sub lines
@@ -573,7 +580,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Frontend Overview]] - stack, architecture, how to run, repo docs.
 - [[Code Conventions]] - folder layout, feature anatomy, apiClient and errors, preview pattern, forms, i18n, MSW, tests, styling, commits.
 - [[Module Status]] - one row per product module.
-- [[Real Backend]] - running the app against the real local backend (owner rule 2026-12-03), demo users, smoke result per screen.
+- [[Real Backend]] - running the app on the real local backend (`npm run dev`), demo users, traps of the data, live / scenario / security checks.
 
 ## Domain
 - [[Product Map]] - every Shoomla module (built or not), backend spec, frontend status, what feeds what.
@@ -598,7 +605,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Alerts]] - «Xəbərdarlıqlar» `/alerts` and the header bell: chips, period row, «Görüldü» per user, paging, 36 kinds worded from `GET /v1/alerts`; built 2026-12-02 (BF2a .. BF2d), gate closed.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
 - [[Audit]] - «Audit jurnalı» `/audit`: readers, search / dates / paging, table and head sort, change line, detail modal, «Audit jurnalı» export, writer-true mock journal; built 2026-12-03 (LG1 .. LG4), gate passed 2026-12-04; follow-ups LGF (search codes, catalogue, counts, money mask) closed 2026-12-04.
-- [[Agronomy]] - «Aqronomluq» `/agronomy`: recommendation cards, search, observation feed, «Yeni tövsiyə», «Görülüb», «İş qeydinə çevir», evaluation; «Bütün bağlar» view only; real backend text-only create (picks folded into `text`, Q701); built 2026-12-04 (AG1 .. AG6), gate closed 2026-12-04.
+- [[Agronomy]] - «Aqronomluq» `/agronomy`: recommendation cards, search, observation feed, «Yeni tövsiyə», «Görülüb», «İş qeydinə çevir», evaluation; «Bütün bağlar» view only; structured create on the real backend since 2026-12-24; built 2026-12-04 (AG1 .. AG6), gate closed 2026-12-04.
 - [[Machinery]] - «Texnika» `/machinery`: machine list (Özügedən / Aqreqat), opened card (KPIs, İş tarixçəsi, Xərclər, Dəyər, Baxım), add / edit, service, delete; «Yanacaq» tab (tanks, FIFO, kənar debts, YN journal, purchase / issue / count / return); «Bütün bağlar» view only; built 2026-12-04 (TX1 .. TX8, TXF), gate passed round 2.
 
 ## Prototype logic maps
@@ -672,7 +679,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[ADR Index]] - repo ADRs 0001-0006 in full.
 
 ## API
-- [[API Needs]] - everything the frontend needs from agri-api (AN-0..AN-61), status and what is mocked.
+- [[API Needs]] - everything the frontend needs from agri-api; first section = what the finished backend answers (2026-12-24).
 
 ## Questions
 - [[Open Questions]] - open questions with applied defaults, answered ones, source contradictions.

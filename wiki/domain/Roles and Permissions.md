@@ -1,6 +1,6 @@
 ---
 type: domain
-updated: 2026-10-29
+updated: 2026-12-24
 tags: [domain, roles, rbac, permissions]
 ---
 # Roles and Permissions
@@ -13,6 +13,18 @@ permission and answers 403. Related: [[Glossary]], [[Business Rules]], [[Product
 
 Source keys: REPO = `C:\Users\user\Desktop\Shoomla Front\`; PW = `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\`;
 BV = `C:\Users\user\Desktop\Layihə analizi və hesabat\uploads\agri\`; BM = `BV\texniki-hesabat\03-modullar\`.
+
+## 0. As measured on the finished backend (2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/a1.md` (levels, toggles), `b4.md` (lakes), `c2.md` (deposit), `bs1-notes.md` part E. Wins over the lines below.
+
+- Levels per module and toggles come from `/v1/auth/me` per orchard; roles can be edited and created (`/v1/custom-roles`). The
+  copied matrix is only the default the role lists were written for.
+- Money = the toggle `finance.SEE_MONEY` alone: by default on for Sahib, Menecer, Mühasib, Baxış, off for Aqronom and Operator.
+- Paying wages: Sahib, Menecer, Mühasib by default; a created or changed role only at Finance «Tam».
+- A level raised to «Baxır» gives no write. Seven catalogue deletes and the fuel purchase void are the Sahib's always.
+- The Mühasib reads plantings in the backend only for the pickers of other forms; the menu level is «none» on both sides.
+- The role run (`scripts/security/roles.mjs`: 193 writes, 6 roles and 2 created ones) found no write above a role's level.
 
 ## 1. Model: role = what, scope = which orchard
 
@@ -141,7 +153,7 @@ Menecer (Q15, backend RBAC; prototype said Sahib only). Creating an orchard: onl
 
 **Əkmələr & Mövsümlər** (`features/plantings/permissions.ts`): write plantings and losses = Sahib, Menecer.
 Season close / reopen / date edit, sort window, maturity year = **Sahib only** (R-07a, Q13 a; Menecer gets 403).
-Delete planting stays off («tezliklə») until the backend guard AN-39 exists (Q18). Money columns (XƏRC, MAYA,
+Delete planting is on since the backend has its check (2026-12-24, [[Plantings and Seasons]]). Money columns (XƏRC, MAYA,
 «qoyuluş») need finance read: maya endpoints are Sahib, Mühasib, Menecer, Baxış; Aqronom and Operator 403.
 
 **Sahə işləri** (`features/field-work/permissions.ts`):

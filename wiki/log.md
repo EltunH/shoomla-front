@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-20
+updated: 2026-12-24
 tags: [log]
 ---
 # Log
@@ -2261,3 +2261,14 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Land fix `ac4652bd`: no area = tenure split «—» (mock, BR-186); 5th KPI card col-span-2 at phone width.
 - Pushed `e4ec65f7`, pre-push vitest 5647 / 5647, e2e 48 / 48. Open: Q751.
 
+## [2026-12-24] ingest | Phase BS: the frontend on the finished backend
+- Code complete on `feat/backend-sync` (`c502dd91` .. `e1b8ff5c`), backend `main` `509b7def`: 17 slices (tables in repo `docs/backend/sync-2026-12/`),
+  five code reviews, ten scenario specs (`npm run e2e:backend`), security review, `npm run dev` on the real backend (Q753 a).
+- Verify: last recorded full vitest 5892 / 5892 in 419 files at the wave 4 merge `0dc15c24` (repo `BACKEND_SYNC_PLAN.md` BS3), before the
+  last slices and fixes. The full check of the final code was running at this ingest, its result is not known here. Not pushed.
+- Pages: every module page («Backend sync»), [[Real Backend]] rewritten, [[Module Status]], [[API Needs]] (status section),
+  [[Decision Log]] section 13 (Q752 .. Q762), [[Open Questions]], [[Roles and Permissions]] section 0, run commands in
+  [[Start Here]], [[Frontend Overview]], [[Code Conventions]], [[Working Rules]].
+- Corrected: money = the `/me` toggle alone (`seesMoneyWith` is gone), no fold of recommendations into the note, no platform refresh
+  call, planting delete works, audit search / sort / export and dashboard fields are live, lake rights follow the Registry level.
+- Open: Q762 and three design answers (owner); BI-16, BI-2, BI-4, BI-5, BI-20 (backend team).
