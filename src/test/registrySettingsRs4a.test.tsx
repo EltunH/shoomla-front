@@ -175,9 +175,8 @@ describe('RS4a number rows (S-6 .. S-11, Q337 a, Q338 a)', () => {
     expect(bodies[1]).toMatchObject({ taraWarnDays: 45 });
   });
 
-  // BW8d3 (owner Q516 a, «Tövsiyəm», no «Cavab:»): the backend has no reset to the default, so an emptied field is a
-  // field error and nothing is sent (was: null sent, the default shown; AN-290 asks the reset).
-  test('empty is a field error, nothing sent (no reset to the default on the backend)', async () => {
+  // BW8d3 (owner Q516 a): the backend has no reset for the lease days, so an emptied field is a field error.
+  test('empty lease days: a field error, nothing sent (no reset to the default on the backend)', async () => {
     FARM_SETTINGS.f1!.leaseWarnDays = 90;
     const bodies = countPatches();
     await openSettings();
@@ -198,8 +197,12 @@ describe('RS4a number rows (S-6 .. S-11, Q337 a, Q338 a)', () => {
     [DOSE, '1001', '1–1000 arası tam ədəd yazın.'],
     [NORM, '100', '1–99 arası tam ədəd yazın.'],
     [NORM, '0', '1–99 arası tam ədəd yazın.'],
-    [ROW, '0', '0-dan böyük rəqəm yazın (ən çox 2 onluq).'],
-    [ROW, '2,255', '0-dan böyük rəqəm yazın (ən çox 2 onluq).'],
+    [ROW, '0', '0,01–100 arası rəqəm yazın (ən çox 2 onluq).'],
+    [ROW, '2,255', '0,01–100 arası rəqəm yazın (ən çox 2 onluq).'],
+    // Sync A2 F7: the backend's maximums.
+    [ROW, '100,01', '0,01–100 arası rəqəm yazın (ən çox 2 onluq).'],
+    ['Kənar tara xəbərdarlığı (gün)', '367', '1–366 arası tam ədəd yazın.'],
+    ['Saxlama lotu xəbərdarlığı (gün) — DEFAULT', '367', '1–366 arası tam ədəd yazın.'],
   ])('%s «%s» is an inline error, nothing sent', async (label, value, error) => {
     const bodies = countPatches();
     await openSettings();
@@ -208,6 +211,29 @@ describe('RS4a number rows (S-6 .. S-11, Q337 a, Q338 a)', () => {
     expect(await screen.findByText(error)).toBeTruthy();
     expect(field(label).getAttribute('aria-invalid')).toBe('true');
     expect(bodies).toHaveLength(0);
+  });
+
+  test.each([
+    [ROW, 'defaultRowSpacingCm', 300, '2,2'],
+    ['Kənar tara xəbərdarlığı (gün)', 'taraWarnDays', 45, '30'],
+    ['Saxlama lotu xəbərdarlığı (gün) — DEFAULT', 'lotWarnDays', 45, '90'],
+  ] as const)(
+    'sync A2 F7: «%s» emptied sends null and shows the default',
+    async (label, key, stored, shown) => {
+      Object.assign(FARM_SETTINGS.f1!, { [key]: stored });
+      const bodies = countPatches();
+      await openSettings();
+      fireEvent.change(field(label), { target: { value: '' } });
+      fireEvent.blur(field(label));
+      await waitFor(() => expect(field(label)).toHaveProperty('value', shown));
+      expect(bodies).toEqual([expect.objectContaining({ [key]: null })]);
+    },
+  );
+
+  test('sync A2 F7: the start point takes 200 characters, a level name 60', async () => {
+    await openSettings();
+    expect(field('Kvartal başlanğıc nöqtəsi')).toHaveProperty('maxLength', 200);
+    expect(field('2-ci səviyyənin adı')).toHaveProperty('maxLength', 60);
   });
 
   test('row spacing in metres with a comma or a dot; stored as cm', async () => {
@@ -299,7 +325,7 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
       fuelTolPct: 2,
       lotWarnDays: 90,
       belowNormWindowDays: 7,
-      defaults: { defaultRowSpacingCm: 220, defaultStartPoint: 'Kənd tərəfi', dosePct: 20 },
+      defaults: { defaultRowSpacingCm: 220, dosePct: 20 },
     });
   });
 

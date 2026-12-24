@@ -14,15 +14,19 @@ type DeletePartyDialogProps = {
   onDeleted: () => void;
 };
 
-/** The backend's 422 `3.10.5-balance` names one of three debts (BE party.service.ts:178-196, cmp-registry #11). */
+/**
+ * The backend's 422 `3.10.5-balance` names one of four debts (BE party.service.ts:255-285); none = a tara deposit whose
+ * amount the caller does not see.
+ */
 const refusalDetails = z.object({
   balance: z.number().optional(),
   fuelMilli: z.number().optional(),
   taraMilli: z.number().optional(),
+  openDeposit: z.number().optional(),
 });
 type Refusal = z.infer<typeof refusalDetails>;
 
-/** The debt of a 422 `3.10.5-balance` refusal (a payment between the impact read and the confirm, or no impact read). */
+/** The debt of a 422 `3.10.5-balance` refusal (the impact read names the balance only). */
 const refusalOf = (error: unknown): Refusal | null =>
   isApiError(error) && error.rule === '3.10.5-balance'
     ? (refusalDetails.safeParse(error.details).data ?? {})
@@ -31,9 +35,8 @@ const refusalOf = (error: unknown): Refusal | null =>
 /**
  * Delete confirmation (REGISTRY_SPEC.md 2.8, P:4106-4143). The backend's delete impact (AN-4), read when the dialog
  * opens, picks one of three states (P:17107-17111): blocked by an open balance (amount shown, «Sil» off), a warning with
- * the count of linked records, or free. The backend has no impact route yet (BR-25): its 404 asks the plain confirm
- * (owner Q494 a). The backend still refuses on confirm (422 3.10.5-balance): an open balance with its amount, a fuel
- * debt in litres or the orchard's tara the party holds, each with its own text.
+ * the count of linked records, or free. The backend still refuses on confirm (422 3.10.5-balance): an open balance with
+ * its amount, a fuel debt in litres, the orchard's tara the party holds or its open tara deposit, each with its own text.
  */
 export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePartyDialogProps) {
   if (!party) return null;
@@ -52,7 +55,6 @@ function DeleteParty({
     queryFn: ({ signal }) => partiesApi.deleteImpact(party.id, party.farmId, signal),
     staleTime: 0,
   });
-  const noImpact = isApiError(impact.error) && impact.error.status === 404;
 
   const refused = refusalOf(remove.error);
   const balance = refused ? (refused.balance ?? 0) : (impact.data?.balance ?? 0);
@@ -83,6 +85,14 @@ function DeleteParty({
         values={{ qty: formatNumber(refused.taraMilli / 1000) }}
         components={{ strong: <strong /> }}
       />
+    ) : refused?.openDeposit !== undefined ? (
+      <Trans
+        i18nKey="registry.delete.blockedDeposit"
+        values={{ amount: formatMoney(refused.openDeposit) }}
+        components={{ strong: <strong /> }}
+      />
+    ) : refused && refused.balance === undefined ? (
+      t('registry.delete.blockedDepositHidden')
     ) : (
       <Trans
         i18nKey="registry.delete.blocked"
@@ -101,8 +111,8 @@ function DeleteParty({
       isPending={remove.isPending}
       // Five children in the prototype card (P:4106-4143): 880 from 960px up.
       grows
-      // Unknown impact (loading, failed) or a debt: nothing to confirm yet (P:9677); no impact route: the plain confirm.
-      isBlocked={isBlocked || (!noImpact && !impact.data)}
+      // Unknown impact (loading, failed) or a debt: nothing to confirm yet (P:9677).
+      isBlocked={isBlocked || !impact.data}
     >
       <p>
         <Trans
@@ -115,7 +125,7 @@ function DeleteParty({
         <Callout tone="danger" iconClassName="text-danger" className="leading-[1.55]">
           <p>{blockedText}</p>
         </Callout>
-      ) : noImpact ? null : impact.isError ? (
+      ) : impact.isError ? (
         <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
       ) : !impact.data ? (
         <Skeleton className="h-5" />

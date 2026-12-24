@@ -512,7 +512,7 @@ describe('BW8b1 units: rules and gaps', () => {
     expect(db.units.some((unit) => unit.name === 'Qutu')).toBe(false);
   });
 
-  test('B1-19 (Q494 a): usage and impact the backend lacks: detail «—», the delete asks the plain confirm', async () => {
+  test('B1-19 (Q494 a; sync A2 F8): a usage 404: detail «—»; an impact 404: the error, «Sil» off', async () => {
     server.use(
       http.get(`${v1}/units/:id/usage`, () =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
@@ -530,12 +530,9 @@ describe('BW8b1 units: rules and gaps', () => {
     await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
     const dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     const confirm = within(dialog).getByRole('button', { name: t('common.actions.delete') });
-    await waitFor(() => expect(confirm).toBeEnabled());
-    expect(within(dialog).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expect(within(dialog).queryByText(/tarixçə köhnə adla qalır/)).toBeNull();
-    await user.click(confirm);
     expect(
-      await screen.findByText(t('registry.toast.deleted', { name: 'test' })),
+      await within(dialog).findByRole('button', { name: t('common.actions.retry') }),
     ).toBeInTheDocument();
+    expect(confirm).toBeDisabled();
   });
 });

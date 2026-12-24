@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Input, toast } from '@/shared/ui';
 
-/** A parse result of a typed setting: the value to send (null = the default, a pending setting only) or the error. */
+/** A parse result of a typed setting: the value to send (null = the default) or the error. */
 export type Parsed<V> = { value: V | null } | { error: string };
 
 /**
@@ -79,8 +79,8 @@ function SaveCheck({
 
 /**
  * A typed setting (P:2792-2797): saves on blur, Enter or ✓, only when the text changed (owner Q338 a); an invalid
- * value is an inline error and nothing is sent; empty is what `parse` says (a field error for a backend setting, owner
- * Q516 a; the default for a pending one, Q337 a). The backend validates again.
+ * value is an inline error and nothing is sent; empty is what `parse` says (the default where the backend takes null,
+ * Q337 a; else a field error, Q516 a). The backend validates again.
  */
 export function TypedSetting<V>({
   label,
@@ -88,6 +88,7 @@ export function TypedSetting<V>({
   placeholder,
   isNumeric = true,
   width = 'max-w-[240px]',
+  maxLength,
   parse,
   isUnchanged,
   onSave,
@@ -99,6 +100,7 @@ export function TypedSetting<V>({
   placeholder?: string | undefined;
   isNumeric?: boolean;
   width?: string;
+  maxLength?: number | undefined;
   parse: (typed: string) => Parsed<V>;
   /** The parsed value is what is stored already («180» over «180»): nothing is sent (Q338 a). */
   isUnchanged: (value: V | null) => boolean;
@@ -149,6 +151,7 @@ export function TypedSetting<V>({
           aria-describedby={error ? errorId : undefined}
           value={draft ?? text}
           placeholder={placeholder}
+          maxLength={maxLength}
           onChange={(event) => {
             setDraft(event.target.value);
             setError(null);
@@ -262,6 +265,9 @@ export function OptionSetting<V extends string | number>({
   );
 }
 
+/** The backend's cap on a level name (openapi `terminologyL2` / `terminologyL3` maxLength). */
+const TERM_MAX = 60;
+
 /**
  * Level name (P:9987-9992, P:2804-2814): the base and the alternative as chips (a pick saves at once, the current one
  * again sends nothing, Q338 a) and a free input 150 wide (blur / Enter / ✓, trimmed, blank = the base name).
@@ -305,6 +311,7 @@ export function TermSetting({
           placeholder={t('registry.settings.customName')}
           isNumeric={false}
           width="max-w-[150px]"
+          maxLength={TERM_MAX}
           parse={(typed) => ({ value: typed.trim() || null })}
           isUnchanged={(value) => (value ?? base) === name}
           onSave={onSave}

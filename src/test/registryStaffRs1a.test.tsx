@@ -215,7 +215,7 @@ describe('RS1a status switch (Q306 b: off = leaving, with its day)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Deaktiv et' }));
     expect(
       await within(dialog).findByText(
-        'İşdən çıxma tarixi bu gündən sonra və ya işə girişdən əvvəl ola bilməz.',
+        'İşdən çıxma tarixi bu gündən sonra, son qayıdış günündən və ya maaşı yazılmış aydan əvvəl ola bilməz.',
       ),
     ).toBeTruthy();
     await user.clear(date);

@@ -14,7 +14,7 @@ const lockBodySchema = z.object({
   farmId: z.string(),
   lockDate: z.string().nullable(),
   updatedAt: z.string(),
-  reason: z.string().optional(),
+  reason: z.string().max(200).optional(),
   alsoFarms: z.array(z.object({ farmId: z.string(), updatedAt: z.string() })).optional(),
 });
 
@@ -29,7 +29,15 @@ const forwardBodySchema = z.object({
 /** `SeeLockNoticeRequestDTO`. */
 const seeNoticeSchema = z.object({ farmId: z.string(), at: z.string() });
 
-const previewBodySchema = z.object({ farmIds: z.array(z.string()), lockDate: z.string() });
+/** `LockDatePreviewRequestDTO`: 1 .. 101 farms, each once. */
+const previewBodySchema = z.object({
+  farmIds: z
+    .array(z.string())
+    .min(1)
+    .max(101)
+    .refine((ids) => new Set(ids).size === ids.length),
+  lockDate: z.string(),
+});
 
 /** `SetInitialInvestmentRequestDTO`: qəpik 0 .. 100000000000. */
 const initialInvestmentSchema = z.object({
@@ -47,12 +55,11 @@ const salaryStartSchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
 });
 
-const whole = (min: number, max = Number.MAX_SAFE_INTEGER) => z.number().int().min(min).max(max);
+const whole = (min: number, max: number) => z.number().int().min(min).max(max);
 /**
- * `PATCH /v1/farm-settings`: one or more fields. The backend's (`UpdateFarmSettingsRequestDTO`) are never null, in
- * its ranges (dose 1-1000, norm 1-99, fuel 0-100 whole, lease 1-366, weekday 0-6; owner Q516 a, Q517 a). The settings
- * the backend does not store (BR-06, BR-07, AN-269; drift `pending`, owner Q515 a) keep the mock's rules: null = back
- * to the default (Q337 a), the day fields whole ≥ 1, the start point and the names free text, blank = default / base.
+ * `PATCH /v1/farm-settings` (`UpdateFarmSettingsRequestDTO`): one or more fields in the backend's ranges. The dose, norm,
+ * fuel, lease and wage fields are never null (owner Q516 a, Q517 a); null = back to the default / base for the others
+ * (Q337 a, BR-06, BR-07).
  */
 const patchFields = {
   normPct: whole(1, 99),
@@ -61,12 +68,12 @@ const patchFields = {
   leaseWarnDays: whole(1, 366),
   wagePayPeriod: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']),
   wagePayWeekday: whole(0, 6),
-  terminologyL2: z.string().nullable(),
-  terminologyL3: z.string().nullable(),
-  defaultStartPoint: z.string().nullable(),
-  defaultRowSpacingCm: whole(1).nullable(),
-  taraWarnDays: whole(1).nullable(),
-  lotWarnDays: whole(1).nullable(),
+  terminologyL2: z.string().max(60).nullable(),
+  terminologyL3: z.string().max(60).nullable(),
+  defaultStartPoint: z.string().max(200).nullable(),
+  defaultRowSpacingCm: whole(1, 10_000).nullable(),
+  taraWarnDays: whole(1, 366).nullable(),
+  lotWarnDays: whole(1, 366).nullable(),
   belowNormWindowDays: z
     .union([z.literal(0), z.literal(1), z.literal(7), z.literal(30)])
     .nullable(),
@@ -78,17 +85,14 @@ const STORED_AS: Partial<Record<PatchKey, string>> = {
   wagePayWeekday: 'payDay',
 };
 
-/** The defaults under the backend's names (the wage schedule is `wagePayPeriod` / `wagePayWeekday`). */
+/** openapi `FarmSettingsDefaultsDTO`: the five defaults the placeholders read. */
 function defaultsAnswer() {
-  const { payPeriod, payDay, ...rest } = SETTING_DEFAULTS;
-  return { ...rest, wagePayPeriod: payPeriod, wagePayWeekday: payDay };
+  const { defaultRowSpacingCm, dosePct, normPct, leaseWarnDays, taraWarnDays } = SETTING_DEFAULTS;
+  return { defaultRowSpacingCm, dosePct, normPct, leaseWarnDays, taraWarnDays };
 }
 
 /**
- * GET answer: `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1), every value as the backend reads it
- * (stored, else the default), plus the extras the backend does not store yet (owner Q494 a): the level names (BR-06),
- * the wizard defaults (BR-07), the tara / lot / below-norm days and `defaults` (AN-269), the salary start's who / when
- * (AN-273). The mock keeps its own field names inside (`payPeriod`, `payDay`, `salaryStart`). The lock notice of a
+ * GET answer: `FarmSettingsResponseDTO`, every value as the backend reads it (stored, else the default). The mock keeps its own field names inside (`payPeriod`, `payDay`, `salaryStart`). The lock notice of a
  * delegate's forward move goes to the owner only (Z-20, BE farm-settings.service.ts:497-507; null to every other role).
  */
 export function settingsResponse(farmId: string, role?: string) {
@@ -369,14 +373,20 @@ export const farmSettingsHandlers = [
     });
   }),
 
-  // AN-107: the open items before the save (the backend gives them only after it, R52-Q4).
-  // BR-08 (drift entry `pending`): the answer has the backend's `OpenItemsDTO` shape, summed over the farms.
+  // AN-107, BR-08: the open items before the save, summed over the farms; for who may move the lock.
   http.post(`${env.apiBaseUrl}/v1/farm-settings/lock-date/preview`, async ({ request }) => {
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const body = previewBodySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
     const { farmIds, lockDate } = body.data;
+    if (
+      farmIds.some((farmId) => !inScope(request, farmId)) ||
+      (user.role !== 'OWNER' && !mayForward(request, user.id, farmIds))
+    ) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action');
+    }
+    if (lockDate >= todayIso()) return validation('R-52-date', 'lockDate');
     const items = farmIds.map((farmId) => openItems(farmId, lockDate, user.role));
     const sum = (key: keyof ReturnType<typeof openItems>) =>
       items.some((item) => item[key] === null)
@@ -415,13 +425,8 @@ export const farmSettingsHandlers = [
     const body = forwardBodySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
     if (user.role === 'OWNER') return setLock(request, user.role, body.data);
-    const meta = ACCOUNTS[user.id];
-    // The person grant (Z-20 b) or the role's «Dövrü bağlaya bilər» on every farm the move names (owner Q489 a, group
-    // RE5; pending BR-10).
     const named = [body.data.farmId, ...(body.data.alsoFarms ?? []).map((farm) => farm.farmId)];
-    const granted =
-      meta?.periodLockDelegate === true || toggleOnRequest(request, 'finance.LOCK_PERIOD', named);
-    if (!granted || !meta?.active)
+    if (!mayForward(request, user.id, named))
       return apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action');
     const { lockDate } = body.data;
     const targets = targetsOf(request, body.data);
@@ -492,6 +497,16 @@ export const farmSettingsHandlers = [
     return ok(settingsResponse(farmId, user.role));
   }),
 ];
+
+/**
+ * Who but the Sahib moves the lock: the person grant (Z-20 b) or the role's «Dövrü bağlaya bilər» on every farm named
+ * (owner Q489 a, group RE5), not when deactivated.
+ */
+function mayForward(request: Request, userId: string, farmIds: string[]) {
+  const meta = ACCOUNTS[userId];
+  if (!meta?.active) return false;
+  return meta.periodLockDelegate || toggleOnRequest(request, 'finance.LOCK_PERIOD', farmIds);
+}
 
 type LockTarget = { farmId: string; updatedAt: string };
 

@@ -8,7 +8,7 @@ import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { workersSource } from '../api/workersApi';
-import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
+import { NAME_MAX, PAY_MAX, catalogDuplicateSchema } from '../schemas';
 import type { WorkerCategoryFields, WorkerCategoryRow } from '../types';
 import { isUniqueClash } from '../uniqueClash';
 import { WEEKDAYS, type Weekday } from '../workerText';
@@ -29,9 +29,7 @@ const isNumber = (value: string) => /^(\d+[.,]?\d*|[.,]\d+)$/.test(value);
 const amountOf = (value: string) => Number(value.replace(',', '.'));
 const isAmount = (value: string) => isNumber(value) && amountOf(value) > 0;
 const toQepik = (value: string) => Math.round(amountOf(value) * QEPIK);
-/** The contract's rate cap, qəpik (openapi `rate` / `rateFemale` maximum 100 000 000 = 1 000 000 ₼, owner Q655 a). */
-const RATE_MAX = 100_000_000;
-const isOverCap = (value: string) => isAmount(value) && toQepik(value) > RATE_MAX;
+const isOverCap = (value: string) => isAmount(value) && toQepik(value) > PAY_MAX;
 const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
 /** The device's day, `YYYY-MM-DD`: the first pay day's prefill (resolved Q315 a); the backend judges by the orchard's day. */
 const today = () => {
@@ -63,7 +61,8 @@ type WorkerCategoryFormDialogProps = {
  * `3.10.5-pay-schedule`), a first day out of its window its 422: both field errors. The name is unique per orchard
  * among categories and persons: the backend's 422 `3.10.5-unique` is a field error naming the existing one (Q318 a,
  * :93; the typed name without `details`, BR-26); from the plan drawer an existing category goes into the line instead
- * (P:16555, Q319 a).
+ * (P:16555, Q319 a). Rates the backend hides from the caller (their keys left out) are locked, not required and never
+ * sent: the stored ones stay.
  */
 export function WorkerCategoryFormDialog({
   row,
@@ -81,6 +80,7 @@ export function WorkerCategoryFormDialog({
   const create = useCreateCatalogRow(workersSource);
   const update = useUpdateCatalogRow(workersSource);
   const schedule = row?.paySchedule ?? null;
+  const ratesHidden = row !== null && row.rate === undefined;
   const [name, setName] = useState(row?.name ?? '');
   const similar = useSimilarNames('/worker-categories', targetFarm, name, row?.id);
   const [rate, setRate] = useState(fromQepik(row?.rate ?? null));
@@ -113,7 +113,7 @@ export function WorkerCategoryFormDialog({
   const canSave =
     name.trim().length >= NAME_MIN &&
     targetFarm !== null &&
-    isAmount(rate) &&
+    (ratesHidden || isAmount(rate)) &&
     // The women's rate is optional and never blocks the save (P:16428): «0» or «.» saves the category without one
     // (P:16553 `rtF>0`; BG1b G-59). Neither rate passes the contract's cap (owner Q655 a).
     !isOverCap(rate) &&
@@ -123,8 +123,12 @@ export function WorkerCategoryFormDialog({
 
   const fields = () => ({
     name: name.trim(),
-    rate: toQepik(rate),
-    rateFemale: isAmount(rateFemale) ? toQepik(rateFemale) : null,
+    ...(ratesHidden
+      ? {}
+      : {
+          rate: toQepik(rate),
+          rateFemale: isAmount(rateFemale) ? toQepik(rateFemale) : null,
+        }),
     paySchedule:
       mode === 'EVERY_N'
         ? { everyDays: Number(everyDays), startOn: startDate }
@@ -198,17 +202,19 @@ export function WorkerCategoryFormDialog({
   ) => (
     <Field
       label={label}
-      required={required}
-      showOptional={!required}
+      required={required && !ratesHidden}
+      showOptional={!required && !ratesHidden}
       error={isOverCap(value) ? f('rateMax') : undefined}
+      {...(ratesHidden ? { hint: t('registry.catalog.staff.form.amountHidden') } : {})}
     >
       {(control) => (
         <Input
           {...control}
           inputMode="decimal"
+          disabled={ratesHidden}
           value={value}
           onChange={(event) => onChange(amountFilter(event.target.value))}
-          placeholder={placeholder}
+          placeholder={ratesHidden ? '—' : placeholder}
         />
       )}
     </Field>

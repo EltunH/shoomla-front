@@ -804,10 +804,10 @@ describe('BW8b5 material catalogue', () => {
     ).toBeInTheDocument();
   });
 
-  test('B5-14 (Q494 a): Topaz (stock left), no impact route: the plain confirm, DELETE ?farmId=f1 → 422 3.7.5-stock → error toast', async () => {
+  test('B5-14: Topaz (stock left since the impact read): DELETE ?farmId=f1 → 422 3.7.5-stock → error toast', async () => {
     server.use(
       http.get(`${v1}/materials/catalog/:id/delete-impact`, () =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
+        HttpResponse.json({ data: { linkedCount: 0 } }),
       ),
     );
     const answers = recordAnswers('DELETE', ONE);

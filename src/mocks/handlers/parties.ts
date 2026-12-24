@@ -9,7 +9,15 @@ import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { nameKey, similarTo } from '../names';
 import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, guardFinanceRead, heldFarmsOf, holdsFarm } from '../session';
+import {
+  askedFarmId,
+  guard,
+  guardFinanceRead,
+  heldFarmsOf,
+  holdsFarm,
+  seesMoney,
+  userFromRequest,
+} from '../session';
 import { taraCalc } from '../tara';
 import { csvText, formulaSafe } from './exports';
 
@@ -432,14 +440,17 @@ function taraHeldMilli(party: Party) {
   );
 }
 
-/** The backend's `q` minimum (openapi `GET /v1/parties` q minLength 2). */
-const Q_MIN = 2;
+/** The backend's `q` maximum (openapi `GET /v1/parties` q 1 .. 100). */
+const Q_MAX = 100;
 
-/**
- * The list row: `PartyResponseDTO` plus the mock's BR-30 extras, the balance from the ledger (AN-2, owner Q510 a) and
- * `source` (AN-3); the real backend sends neither («—»).
- */
-const served = (party: Party): Party => ({ ...party, balance: ledgerOf(party).balance });
+/** The row of every answer but the list: no `balance` (openapi: on the list rows only). */
+function card(party: Party): Party {
+  const { balance: _balance, ...row } = party;
+  return row;
+}
+/** The list row: the balance from the ledger (AN-2, owner Q510 a), left out for a caller who sees no money. */
+const served = (party: Party, money: boolean): Party =>
+  money ? { ...party, balance: ledgerOf(party).balance } : card(party);
 
 export const partiesHandlers = [
   // AN-199: the party list file of one tab; no `farmId` = «Bütün bağlar», every orchard the user holds. A read: every
@@ -483,7 +494,7 @@ export const partiesHandlers = [
     if (denied) return denied;
     const farmId = askedFarmId(request);
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
-    return party ? ok(served(party)) : apiError(404, 'NOT_FOUND', 'Party not found');
+    return party ? ok(card(party)) : apiError(404, 'NOT_FOUND', 'Party not found');
   }),
 
   http.get(base, async ({ request }) => {
@@ -504,8 +515,8 @@ export const partiesHandlers = [
 
     const type = params.get('type');
     const q = params.get('q') ?? '';
-    if (params.has('q') && q.length < Q_MIN) {
-      return apiError(422, 'VALIDATION', 'q must be longer than or equal to 2 characters');
+    if (params.has('q') && (q.length < 1 || q.length > Q_MAX)) {
+      return apiError(422, 'VALIDATION', 'q must have 1 to 100 characters');
     }
     const activeOnly = params.get('active') === 'true';
     const rows = db.parties
@@ -522,7 +533,11 @@ export const partiesHandlers = [
       .toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
     const typed = params.get('similarTo');
     const listed = typed === null ? rows : similarTo(rows, typed, (party) => party.name);
-    return paged(listed.map(served), request);
+    const money = seesMoney(request);
+    return paged(
+      listed.map((party) => served(party, money)),
+      request,
+    );
   }),
 
   http.post(base, async ({ request }) => {
@@ -533,7 +548,7 @@ export const partiesHandlers = [
 
     const existingId = db.createdByClient.get(body.data.clientUuid);
     const existing = db.parties.find((party) => party.id === existingId);
-    if (existing) return ok(existing, 201); // idempotent retry (3.0.5)
+    if (existing) return ok(card(existing), 201); // idempotent retry (3.0.5)
     const holder = duplicateOf(body.data);
     if (holder) return duplicateError(holder);
 
@@ -556,7 +571,7 @@ export const partiesHandlers = [
     };
     db.createdByClient.set(clientUuid, created.id);
     db.parties = [...db.parties, created];
-    return ok(created, 201);
+    return ok(card(created), 201);
   }),
 
   http.patch(`${base}/:id`, async ({ request, params }) => {
@@ -568,18 +583,19 @@ export const partiesHandlers = [
       (party) => party.id === params.id && party.farmId === body.data.farmId,
     );
     if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
-    if (current.updatedAt !== body.data.updatedAt) {
-      return apiError(409, 'STALE_UPDATE', 'Party was changed by someone else');
-    }
 
     const { farmId, updatedAt, ...changes } = body.data;
     const next: Party = { ...current, ...changes, farmId, updatedAt: new Date().toISOString() };
     if (updatedAt === next.updatedAt) next.updatedAt = new Date(Date.now() + 1).toISOString();
     const holder = changes.name === undefined ? undefined : duplicateOf(next, current.id);
     if (holder) return duplicateError(holder);
+    // The name clash answers before the token (BE party.service.ts `update`).
+    if (current.updatedAt !== updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'Party was changed by someone else');
+    }
     if (next.name !== current.name) keepWrittenName(current.id, current.name);
     replaceParty(next);
-    return ok(served(next));
+    return ok(card(next));
   }),
 
   http.delete(`${base}/:id`, async ({ request, params }) => {
@@ -588,7 +604,8 @@ export const partiesHandlers = [
     const farmId = askedFarmId(request);
     const current = db.parties.find((party) => party.id === params.id && party.farmId === farmId);
     if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
-    // BE party.service.ts:178-196: an open balance, then a fuel debt (no party fuel in the mock), then held tara.
+    // BE party.service.ts:255-285: an open balance, then a fuel debt (no party fuel in the mock), then held tara, then
+    // its open tara deposit over every farm (named only to a caller who sees money).
     const { balance } = ledgerOf(current);
     if (balance) {
       return apiError(422, 'VALIDATION', 'Open balance', {
@@ -603,10 +620,20 @@ export const partiesHandlers = [
         details: { taraMilli },
       });
     }
+    const openDeposit = taraCalc(db.taraMoves, db.taraTypes).depositAt(
+      `p:${current.name}`,
+      (userFromRequest(request)?.farms ?? []).map((farm) => farm.id),
+    );
+    if (openDeposit !== 0) {
+      return apiError(422, 'VALIDATION', 'The farm still holds this party’s tara deposit', {
+        rule: '3.10.5-balance',
+        details: seesMoney(request) ? { openDeposit } : {},
+      });
+    }
     db.parties = db.parties.filter((party) => party.id !== current.id);
     db.deletedPartyNames.set(current.id, current.name);
     // The backend answers 200 with the row as deleted (openapi `DELETE /v1/parties/{id}`).
-    return ok(current);
+    return ok(card(current));
   }),
 
   // openapi `POST /v1/imports/parties`: a dry run reports, a write is all or nothing (owner Q160 b).

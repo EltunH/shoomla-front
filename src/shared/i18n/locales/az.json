@@ -814,6 +814,9 @@
       "blocked": "Açıq balans var: <strong>{{amount}}</strong> — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "blockedFuel": "Yanacaq borcu var: <strong>{{litres}}</strong> — yanacaq qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "blockedTara": "Bağın tarası bu tərəfdədir: <strong>{{qty}}</strong> — tara geri qəbul edilməyincə qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedDeposit": "Bu tərəfin açıq tara depoziti var: <strong>{{amount}}</strong> — depozit qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedDepositHidden": "Bu tərəfin açıq tara depoziti var — depozit qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedNoAmount": "Açıq balans var — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "advice": "Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.",
       "warn": "Bu qeydlə bağlı {{n}} {{what}} var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).",
       "what": {
@@ -1346,7 +1349,8 @@
         "leave": {
           "label": "İşdən çıxma tarixi — boş = bu gün",
           "text": "İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir.",
-          "error": "İşdən çıxma tarixi bu gündən sonra və ya işə girişdən əvvəl ola bilməz."
+          "error": "İşdən çıxma tarixi bu gündən sonra, son qayıdış günündən və ya maaşı yazılmış aydan əvvəl ola bilməz.",
+          "fixed": "Artıq işdən çıxmış işçinin tarixi burada dəyişmir — status açarı ilə yenidən aktiv edin, sonra düzgün tarixlə deaktiv edin."
         },
         "detail": {
           "gender": "Cinsiyyət",
@@ -1400,6 +1404,10 @@
           "leftOn": "İşdən çıxma tarixi (çıxdığı ay maaş siyahısında qalır; ertəsi gündən seçimlərdə görünmür)",
           "leftBeforeHire": "İşdən çıxma tarixi işə girişdən əvvəl ola bilməz.",
           "salaryLocked": "Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.",
+          "amountHidden": "Məbləğ sizə göstərilmir — yazılmış məbləğ olduğu kimi qalır.",
+          "hiredRefused": "İşə giriş tarixi bu gündən, işdən çıxma günündən və ya maaşı yazılmış ilk aydan sonra ola bilməz.",
+          "payModeUnbooked": "Ödəniş rejimi dəyişmir — {{month}} ayının maaşı hələ yazılmayıb. Əvvəl həmin ayın maaşını hesablayın.",
+          "payModeHeld": "Ödəniş rejimi hələ dəyişmir — bu rejimlə gözləyən və ya bu günə yazılmış iş qeydi, yaxud hesabı bağlanmamış maaş ayı var. Əvvəl onları bağlayın.",
           "duplicate": "«{{name}}» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."
         },
         "addFull": "+ Yeni işçi əlavə et… (tam forma)"
@@ -1493,9 +1501,8 @@
       "defaultHint": "default: {{name}}",
       "customName": "öz adını yaz…",
       "errors": {
-        "atLeastOne": "1 və ya daha böyük tam ədəd yazın.",
         "range": "{{min}}–{{max}} arası tam ədəd yazın.",
-        "metres": "0-dan böyük rəqəm yazın (ən çox 2 onluq)."
+        "metres": "0,01–100 arası rəqəm yazın (ən çox 2 onluq)."
       },
       "rows": {
         "startPoint": {
@@ -4003,6 +4010,7 @@
       "open": "Bağlanan dövrdə açıq işlər: {{list}}. Kilid qoyulsa, bunlar o dövrdə dəyişdirilə bilməyəcək.",
       "openPlans": "{{n}} gözləyən plan (Tamamla və ya ləğv et)",
       "openBatches": "{{n}} qiymətsiz material partiyası (Toplu qiymət ver)",
+      "openUnread": "Bağlanan dövrdəki açıq işlər oxunmadı — açıq iş ola bilər.",
       "notOwner": "Dövr kilidini yalnız Sahib və ona həvalə edilən şəxs dəyişə bilər — sizin yalnız baxış hüququnuz var.",
       "delegate": "Sizə həvalə edilib: kilidi yalnız irəli çəkə bilərsiniz (yeni dövrü bağlamaq). Dəyişiklik Sahibə bildirilir.",
       "pickFarm": "Bütün bağlar seçilib — burada hər bağın kilidi yalnız göstərilir. Kilidi dəyişmək üçün yuxarıdan bir bağ seçin; orada «Bütün bağlara eyni» hamısına birdən qoyur.",

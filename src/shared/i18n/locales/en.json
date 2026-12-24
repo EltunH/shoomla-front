@@ -814,6 +814,9 @@
       "blocked": "Open balance: <strong>{{amount}}</strong> — a record with an unsettled debt cannot be deleted. Settle the account in Cash & Balances first, then delete. For now you can only deactivate it with the status switch.",
       "blockedFuel": "Fuel owed: <strong>{{litres}}</strong> — the record cannot be deleted until the fuel is taken back. For now you can only deactivate it with the status switch.",
       "blockedTara": "This party holds the orchard's tara: <strong>{{qty}}</strong> — the record cannot be deleted until the tara is taken back. For now you can only deactivate it with the status switch.",
+      "blockedDeposit": "This party has an open tara deposit: <strong>{{amount}}</strong> — the record cannot be deleted until the deposit is paid back. For now you can only deactivate it with the status switch.",
+      "blockedDepositHidden": "This party has an open tara deposit — the record cannot be deleted until the deposit is paid back. For now you can only deactivate it with the status switch.",
+      "blockedNoAmount": "Open balance — a record with an unsettled debt cannot be deleted. Settle the account in Cash & Balances first, then delete. For now you can only deactivate it with the status switch.",
       "advice": "To keep the record but remove it from pickers, deactivate it with the status switch instead of deleting.",
       "warn": "Linked {{what}}: {{n}} — if this record is deleted, history keeps the old name (paper ledger principle).",
       "what": {
@@ -1346,7 +1349,8 @@
         "leave": {
           "label": "Leaving date — empty = today",
           "text": "The person stays in the salary list of the month they leave and drops out of the pickers the next day; history and balance stay. Activating them again clears the date.",
-          "error": "The leaving date cannot be after today or before the hire date."
+          "error": "The leaving date cannot be after today, or before the last return day or a month with a booked salary.",
+          "fixed": "The date of a person who has already left does not change here — activate them again with the status switch, then deactivate with the right date."
         },
         "detail": {
           "gender": "Gender",
@@ -1400,6 +1404,10 @@
           "leftOn": "Leaving date (stays in the salary list of the month they leave; not in the pickers from the next day)",
           "leftBeforeHire": "The leaving date cannot be before the hire date.",
           "salaryLocked": "The Owner or the Accountant changes the salary and the pay day.",
+          "amountHidden": "The amount is hidden from you — the stored one stays as it is.",
+          "hiredRefused": "The hire date cannot be after today, the leaving date or the first month with a booked salary.",
+          "payModeUnbooked": "The pay mode cannot change — the salary of {{month}} is not booked yet. Book that month first.",
+          "payModeHeld": "The pay mode cannot change yet — a work entry pending or written for today uses it, or a salary month is not settled. Close them first.",
           "duplicate": "«{{name}}» already exists in this orchard (an employee or a day-labour category)."
         },
         "addFull": "+ Add a new employee… (full form)"
@@ -1493,9 +1501,8 @@
       "defaultHint": "default: {{name}}",
       "customName": "type your own name…",
       "errors": {
-        "atLeastOne": "Enter a whole number of 1 or more.",
         "range": "Enter a whole number from {{min}} to {{max}}.",
-        "metres": "Enter a number above 0 (at most 2 decimals)."
+        "metres": "Enter a number from 0.01 to 100 (at most 2 decimals)."
       },
       "rows": {
         "startPoint": {
@@ -4003,6 +4010,7 @@
       "open": "Open work in the period being locked: {{list}}. Once locked, these cannot be changed in that period.",
       "openPlans": "pending plans: {{n}} (complete or cancel)",
       "openBatches": "unpriced material batches: {{n}} (set a bulk price)",
+      "openUnread": "The open work of the period being locked could not be read — there may be some.",
       "notOwner": "Only the Owner and the person they delegate can change the period lock — you can only view it.",
       "delegate": "Delegated to you: you can only move the lock forward (lock a new period). The Owner is told of every change.",
       "pickFarm": "All orchards are selected — each farm's lock is only shown here. To change it, choose one orchard at the top; there «Same for all farms» sets every one at once.",

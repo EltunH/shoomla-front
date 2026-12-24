@@ -6,7 +6,7 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Field, Input, Switch, toast } from '@/shared/ui';
 import { useUpdateCatalogRow } from '../api/catalogApi';
 import { staffSource } from '../api/staffApi';
-import { staffLeftText } from '../staffText';
+import { staffLeftText, staffRefusal } from '../staffText';
 import type { StaffRow } from '../types';
 
 /** The local calendar day, the latest leave day the date field offers (the backend checks it, 3.10-registry.md:158). */
@@ -19,7 +19,7 @@ const today = () => {
  * «İşçilər» status (P:9617-9622, P:10048): the switch with the prototype titles and, for a leaver, «İşdən çıxıb ·
  * {day}». Switching off is leaving (backend 3.10-registry.md:50, :158; owner Q306 b): the confirm (owner rule
  * 2026-10-29) asks the leave day, empty = the orchard's today, a later day or one before the hire day is refused on
- * the field (422 `3.10.5-left`), and so is a back-dated day the backend refuses the Manager (403
+ * the field (422 `3.10.5-left`, `3.10.5-hired`), and so is a back-dated day the backend refuses the Manager (403
  * `3.10.5-pending-salary`, BW4 Q470 a). Switching on is one click and clears the day. One request at a time (2026-11-09).
  */
 export function StaffStatusCell({ row }: { row: StaffRow }) {
@@ -47,8 +47,9 @@ export function StaffStatusCell({ row }: { row: StaffRow }) {
           setAsking(false);
         },
         onError: (error) => {
-          if (isApiError(error) && error.rule === '3.10.5-left') {
-            setLeftError(t('registry.catalog.staff.leave.error'));
+          const refusal = active ? null : staffRefusal(error, t);
+          if (refusal?.field === 'leftOn') {
+            setLeftError(refusal.text);
             return;
           }
           // Owner Q657 a: its own text.
