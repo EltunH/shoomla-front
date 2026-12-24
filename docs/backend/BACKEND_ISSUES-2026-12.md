@@ -10,6 +10,18 @@ Backend `main` at `e6c1b287`. The frontend side does not change the backend (own
 
 ## Entries
 
+- **BI-16 - live secrets are in the repository** | kind: secret in git | severity: critical if any server uses these values
+- Where: `.env` and `.env.develop` are tracked on `main` (`e6c1b287`) and on `origin/main` of 2026-12-24. `8154771b` (2026-08-17,
+  «Stop tracking .env ... rotate the leaked credentials») took them out, `15faf633` (2026-11-19, «addd env files») put them back.
+- Evidence: names of the filled keys only, no value was printed or tried: `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`,
+  `AUTH_JWT_SECRET`, `AUTH_REFRESH_SECRET`, `AUTH_PLATFORM_ACCESS_SECRET`, `SUPER_ADMIN_PASSWORD`, `DATABASE_PASSWORD`,
+  `DATABASE_MIGRATION_PASSWORD`, `DATABASE_SUPERUSER_PASSWORD`.
+- Why it matters: whoever can read the repository can send mail as Shoomla. Where a server runs with the same values, the
+  same person can also sign access tokens for any user and for the platform. Not known here: which values the server uses.
+- Expected: new values for all of them on every server, the old Brevo key deleted (`docs/runbook.md:536`), both files
+  untracked and ignored again. Removing them from the files alone does not help: they stay in the history.
+- Found by BS6 (B-1 in `sync-2026-12/bs6-security.md`), widened by the orchestrator's own check.
+
 - **BI-1 - the audit export's filters are not declared in openapi.json** | kind: contract differs from code | severity: low
 - Where: `src/modules/exports/controllers/exports.controller.ts:18-34` (`exportQueryKeys`); `GET /v1/exports` and
   `GET /v1/exports/preview` with `type=audit`.
@@ -67,6 +79,9 @@ said where a request was sent; everything else was found by reading the backend 
 | BI-13 | low      | Refusals that do not say which field or cause: `employeeId` of a user (no `rule`, `user.service:847-857, 1135`); `3.0.9-3` and `R-28` of the material and tara purchase; `3.0.9-3` of the disposal, sale, other income and the kassa forms; `3.9.5-target` for two causes                                                                               | a1 B3, c1 2, c2 3, c3 2, c4 4, c4 6 |
 | BI-14 | low      | `openapi.json` marks money keys as required that are left out for a caller without the money: lots, shipments, load card, both summaries, `/accounts/cash`, `/finance/capex-summary`, `/cash-operations`, `/finance/opening-balances`, `/balances/{partyId}`, `/finance/salaries`, `/payments`, `/payments/preview` (IN), `/finance/salaries/calculate` | c3 4, c4 3, c4 5                    |
 | BI-15 | low      | Texts that no longer match the code: `me-response.dto.ts:44` (money cut of the levels), `party.controller.ts:41` («No balances»), `update-employee-request.dto.ts:123, 167` (the code asks `registry.SET_SALARY`)                                                                                                                                       | a1 B2, a2 B1, a2 B2                 |
+| BI-17 | low      | Three routes answer 500 instead of 404 for a farm id the caller cannot name: `GET /parcels/{id}/tenure`, `POST /agro-tasks/{id}/done`, `POST /agro-tasks/{id}/evaluation` (`farm-settings.service.ts:638-641`). No leak: a foreign and a random id answer alike                                                                                         | bs6 B-2                             |
+| BI-18 | low      | The time of the sign-in tells whether an address exists (16.1 ms against 6.4 ms, local)                                                                                                                                                                                                                                                                 | bs6 B-3                             |
+| BI-19 | low      | No `Cache-Control: no-store` on the answers; `note` without a length limit on four routes                                                                                                                                                                                                                                                               | bs6 B-4                             |
 
 ### Requests
 
