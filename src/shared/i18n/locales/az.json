@@ -4432,6 +4432,10 @@
       "picked": " — SEÇİM",
       "treeCount_one": "{{n}} ağac",
       "treeCount_other": "{{n}} ağac",
+      "recordCount_one": "{{count}} qeyd",
+      "recordCount_other": "{{count}} qeyd",
+      "valuedOf": "dəyəri yazılmış {{valued}}/{{count}} qeyd — maya/mənfəətə GİRMİR",
+      "byHand": "{{manual}} əl · {{auto}} avto",
       "rowSpan": "cərgə {{rows}}",
       "taraObject": {
         "TARA_LOSS": "Tara itkisi — {{type}}",
@@ -4466,11 +4470,11 @@
       "openDetailOf": "{{object}} — ətraflı",
       "addValueTitle": "Ziyan dəyərini yazın (opsional)",
       "valueTitle": "İtkinin ₼ dəyəri",
-      "valueText": "Ting/bərpa və ya itirilmiş dəyər — «Bilinən ziyan dəyəri» cəminə girir. Boş saxlasanız dəyər silinir.",
+      "valueText": "Ting/bərpa və ya itirilmiş dəyər — «Bilinən ziyan dəyəri» cəminə girir. Boş saxlasanız sonradan yazılan dəyər silinir, qeydin öz dəyəri qalır.",
       "valuePlaceholder": "məs. 45.50",
       "valueInvalid": "Məbləğ düzgün deyil.",
       "valueSaved": "Dəyər yazıldı",
-      "valueCleared": "Dəyər silindi",
+      "valueCleared": "Sonradan yazılan dəyər silindi — qeydin öz dəyəri varsa, qalır",
       "dismiss": "İmtina",
       "save": "Saxla",
       "deleteHint": "Qeydi sil (surəti auditdə qalır)",
@@ -4572,7 +4576,9 @@
       "fieldFlow": "Yadda saxlayanda yazdığınız miqdar SEÇİLƏN {{TERM}} ÜZRƏ sahə materialından çıxır və «Yararsız» sətrinə köçür — sahə qalığı real azalır. Pul hərəkəti yaranmır: alış xərci onsuz da yazılıb.",
       "stockSource": "anbardan",
       "fieldSource": "sahədən — {{parcel}}",
-      "fieldShort": "Bu {{term}} üzrə sahə materialı bu qədər deyil — siyahı yeniləndi, miqdarı yoxlayın."
+      "fieldShort": "Bu {{term}} üzrə sahə materialı bu qədər deyil — siyahı yeniləndi, miqdarı yoxlayın.",
+      "fieldNoMaterial": "«{{name}}» bu bağın material siyahısında yoxdur — əvvəl Materiallarda yaradın.",
+      "stockNoRight": "Anbardan material silmək üçün Materiallar bölməsində yazma hüququ lazımdır. {{Term}} seçsəniz, sahə materialını yaza bilərsiniz."
     },
     "partyBalance": {
       "loading": "Yüklənir…",
@@ -5186,9 +5192,6 @@
         "CARRY_IN": "Əvvəlki sezondan keçən",
         "CARRY_OUT": "Növbəti sezona keçən"
       },
-      "seasonIncomplete": "{{season}}: mayanın bir hissəsi qiyməti olmayan partiyadandır — maya NATAMAMDIR.",
-      "seasonUnassigned": "{{season}}: məhsul yığılmayan sahələrdəki {{amount}} xərc heç bir sortun mayasına girmir.",
-      "seasonYoung": "{{season}}: cavan bağ qoyuluşu {{amount}} — kapitaldır, mayaya girmir.",
       "archiveBadge": "ARXİV",
       "backToCurrent": "Cari sezona qayıt",
       "manageSeasons": "Sezonları idarə et",
@@ -5230,7 +5233,8 @@
       "unassignedNote": "Diqqət: {{amount}} sortsuz yığım (köhnə qeyd) — sort mayasına düşmür.",
       "moreParcels_one": "Daha {{count}} {{term}} göstər ({{left}} qalıb)",
       "moreParcels_other": "Daha {{count}} {{term}} göstər ({{left}} qalıb)",
-      "unallocated": "{{farm}}: ümumi bağ xərci {{amount}} — yığım olmadığı üçün hələ bölünməyib",
+      "unallocated": "{{farm}}: ümumi bağ xərci {{amount}} — yazıldığı gün sahəsi olan heç bir məhsulun sezonu yox idi, mayaya bölünməyib",
+      "overviewMore": "Satış qiyməti və {{term}} cəmləri ilk 100 sətir üçün gəlir — qalan sətirlərdə «—» görünür.",
       "unpriced_one": "Sezonda {{count}} material sərfinin mənbəyində alış qiyməti yoxdur — maya NATAMAMDIR: {{list}}. Həll: Materiallar & Anbar → «Toplu qiymət ver» (retro, pul hərəkətsiz).",
       "unpriced_other": "Sezonda {{count}} material sərfinin mənbəyində alış qiyməti yoxdur — maya NATAMAMDIR: {{list}}. Həll: Materiallar & Anbar → «Toplu qiymət ver» (retro, pul hərəkətsiz).",
       "attention": {
@@ -5275,7 +5279,9 @@
         "sales": "{{product}}: gözlənilən gəlir {{expected}} · faktiki satış {{actual}} · gözlənilənin {{percent}}%-i",
         "clearTitle": "Proqnoz silinsin?",
         "clearConfirm": "Sil",
-        "clearText": "{{parcel}} üçün yazılmış proqnoz silinəcək."
+        "clearText": "{{parcel}} üçün yazılmış proqnoz silinəcək.",
+        "clearHidden": "Sizə gizli olan gözlənilən qiymət də silinir.",
+        "priceHidden": "Yazılmış qiymət sizə gizlidir — boş qalsa dəyişmir"
       },
       "explainVariety": "Xərc-izahat — bu sorta düşən xərclər",
       "explainRow": "Xərc-izahat — bu maya hansı qeydlərdən yığılıb",

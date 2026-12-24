@@ -139,9 +139,6 @@ export const moneyText = (value: number | null | undefined) =>
 export const kassaMoney = (sign: '+' | '−', value: number | undefined) =>
   value === undefined ? '—' : `${sign}${formatMoney(value)}`;
 
-/** A pending route's 404 (owner Q494 a): its figure or section shows «—», not an error. */
-export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
-
 const RATE_LIMITED = 429;
 /**
  * A preview the backend refused (4xx): the reason shows and the save stays shut. A server error, a lost connection or the

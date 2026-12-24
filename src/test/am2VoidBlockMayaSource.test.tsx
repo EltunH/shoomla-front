@@ -291,7 +291,13 @@ async function openLine(key: string, shares: ReturnType<typeof share>[]) {
     http.get(`${v1}/finance/maya/explain`, () =>
       HttpResponse.json({
         data: shares,
-        meta: { page: 1, limit: 100, total: shares.length, totalCapped: false },
+        meta: {
+          page: 1,
+          limit: 100,
+          total: shares.length,
+          totalCapped: false,
+          sum: { recordCount: shares.length, noHarvestCost: 0 },
+        },
       }),
     ),
     http.get(`${v1}/finance/maya/categories`, () => ok([])),

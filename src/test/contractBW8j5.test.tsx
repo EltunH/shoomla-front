@@ -204,7 +204,8 @@ describe('BW8j5 Maya', () => {
     expect(text).toContain(plain(formatPerKg(1825)));
     // The sale price and the margin are the overview's (BR-64): «—».
     expect(text).toContain('—');
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    // The figures stay and the failure is said (C5).
+    expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
   });
 
   test('J5-3 the variety rows: names by id, the deviation from `deviationBp` when it `deviates`', async () => {
@@ -214,26 +215,6 @@ describe('BW8j5 Maya', () => {
     expect(screen.getByText(t('finance.maya.deviation', { sign: '+', percent: 26 }))).toBeVisible();
     expect(screen.queryByText(t('finance.maya.deviation', { sign: '−', percent: 15 }))).toBeNull();
     expect(screen.getAllByText('Fuji').length).toBeGreaterThan(0);
-  });
-
-  test('J5-4 incomplete, unassigned and young capital as sent', async () => {
-    // The overview words these per kvartal; without it (the real backend) the season says them.
-    server.use(http.get(`${v1}/finance/maya/overview`, missing));
-    almaAnswers(ALMA);
-    await openMaya();
-    expect(
-      await screen.findByText(
-        plain(t('finance.maya.seasonUnassigned', { season: 'Alma', amount: formatMoney(12_300) })),
-        { normalizer: plain },
-      ),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        plain(t('finance.maya.seasonYoung', { season: 'Alma', amount: formatMoney(50_000) })),
-        { normalizer: plain },
-      ),
-    ).toBeVisible();
-    expect(screen.getByText(t('finance.maya.seasonIncomplete', { season: 'Alma' }))).toBeVisible();
   });
 
   test('J5-17 no harvest: the maya «—»', async () => {

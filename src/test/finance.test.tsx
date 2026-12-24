@@ -6,6 +6,7 @@ import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { fieldWorkApi } from '@/features/field-work/api/fieldWorkApi';
+import { mayaOverviewSchema } from '@/features/finance/schemas';
 import { expenseEventQuery, financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { db } from '@/mocks/db';
@@ -2745,6 +2746,8 @@ const mayaAnswer = {
       varieties: [],
     },
   ],
+  fruitsMore: false,
+  parcelsMore: false,
   unallocated: [{ farmName: 'Şamaxı Bağı', amount: 12_000 }],
 };
 
@@ -3302,20 +3305,22 @@ test('Xərc-izahat: an old answer keeps its own labels, a failed bars read says 
 test('Maya attention: closed until asked, each point opens its detail, the backend list decides what shows', async () => {
   server.use(
     http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () =>
-      ok({
-        ...mayaAnswer,
-        attention: {
-          denominator: { harvestedGram: 100_000, soldGram: 250_000, ratio: 2.5 },
-          young: {
-            cost: 30_000,
-            parcels: [
-              { name: 'Kvartal 9', cost: 30_000, productiveYear: 2029, harvestGram: 5_000 },
-            ],
+      ok(
+        mayaOverviewSchema.parse({
+          ...mayaAnswer,
+          attention: {
+            denominator: { harvestedGram: 100_000, soldGram: 250_000, ratio: 2.5 },
+            young: {
+              cost: 30_000,
+              parcels: [
+                { name: 'Kvartal 9', cost: 30_000, productiveYear: 2029, harvestGram: 5_000 },
+              ],
+            },
+            noHarvest: { amount: 5_000, parcels: ['Alma bağı · Kvartal 2'] },
           },
-          noHarvest: { amount: 5_000, parcels: ['Alma bağı · Kvartal 2'] },
-        },
-        unpriced: { count: 2, samples: ['Topaz'] },
-      }),
+          unpriced: { count: 2, samples: ['Topaz'] },
+        }),
+      ),
     ),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, () => sharePage(explainAnswer(null))),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () => ok([])),
@@ -3597,7 +3602,7 @@ test('F10 mock: an employee advance lowers what may leave the kassa, readers get
 });
 
 // V8 Ziyan journal (FINANCE_SPEC 2.8, 17p-1, AN-110 mocked).
-test('Ziyan: the rows come from the backend, the cards «—» (Q569 a); chips, search and a reversed range filter', async () => {
+test('Ziyan: the rows come from the backend, the cards from its totals (C5); chips, search and a reversed range filter', async () => {
   const requests: URL[] = [];
   const onRequest = ({ request }: { request: Request }) => {
     const url = new URL(request.url);
@@ -3615,14 +3620,21 @@ test('Ziyan: the rows come from the backend, the cards «—» (Q569 a); chips, 
       ),
     );
     expect(fruitLosses.length).toBeGreaterThan(0);
-    // The card sums are the backend's (Q455 a, AN-306): «—» until it sends them (BW8j8).
+    // The card sums are the backend's (Q455 a): `/damage-journal/totals`.
     const tile = (await screen.findByText(t('finance.writeOffs.trees'))).parentElement!;
-    expect(within(tile).getByText('—')).toBeVisible();
+    const trees = fruitLosses.reduce((sum, item) => sum + item.qty, 0);
+    expect(
+      await within(tile).findByText(
+        t('finance.writeOffs.treeCount', { count: trees, n: formatNumber(trees) }),
+      ),
+    ).toBeVisible();
     const loss = fruitLosses[0]!;
     expect(
-      await screen.findByText(
-        t('finance.writeOffs.treeCount', { count: loss.qty, n: formatNumber(loss.qty) }),
-      ),
+      (
+        await screen.findAllByText(
+          t('finance.writeOffs.treeCount', { count: loss.qty, n: formatNumber(loss.qty) }),
+        )
+      )[0],
     ).toBeVisible();
     expect(screen.getByText(t('finance.writeOffs.note'))).toBeVisible();
     expect(screen.getAllByText('Quruma').length).toBeGreaterThan(0);

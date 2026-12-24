@@ -4432,6 +4432,10 @@
       "picked": " — FILTERED",
       "treeCount_one": "{{n}} tree",
       "treeCount_other": "{{n}} trees",
+      "recordCount_one": "{{count}} record",
+      "recordCount_other": "{{count}} records",
+      "valuedOf": "{{valued}} of {{count}} records have a value — NOT in the cost price or profit",
+      "byHand": "{{manual}} by hand · {{auto}} auto",
       "rowSpan": "row {{rows}}",
       "taraObject": {
         "TARA_LOSS": "Tara loss — {{type}}",
@@ -4466,11 +4470,11 @@
       "openDetailOf": "{{object}} — detail",
       "addValueTitle": "Write the loss value (optional)",
       "valueTitle": "Loss value in ₼",
-      "valueText": "Seedling / repair or lost value — it joins the «known loss value» total. Leave it empty to clear the value.",
+      "valueText": "Seedling / repair or lost value — it joins the «known loss value» total. Leave it empty to clear the value written later; the record’s own value stays.",
       "valuePlaceholder": "e.g. 45.50",
       "valueInvalid": "The amount is not valid.",
       "valueSaved": "Value written",
-      "valueCleared": "Value cleared",
+      "valueCleared": "The value written later is cleared — the record’s own value, if any, stays",
       "dismiss": "Cancel",
       "save": "Save",
       "deleteHint": "Delete the record (its copy stays in the audit)",
@@ -4572,7 +4576,9 @@
       "fieldFlow": "On save the quantity you enter leaves the field material of the CHOSEN {{TERM}} and moves to «Unusable» — the field balance really drops. No money moves: the purchase cost is already booked.",
       "stockSource": "from stock",
       "fieldSource": "from the field — {{parcel}}",
-      "fieldShort": "The {{Term}} has less field material than that — the list was refreshed, check the quantity."
+      "fieldShort": "The {{Term}} has less field material than that — the list was refreshed, check the quantity.",
+      "fieldNoMaterial": "«{{name}}» is not in this farm’s material list — add it in Materials first.",
+      "stockNoRight": "Writing off a store material needs the write right in Materials. Pick a {{Term}} to write off its field material."
     },
     "partyBalance": {
       "loading": "Loading…",
@@ -5186,9 +5192,6 @@
         "CARRY_IN": "Carried in from the last season",
         "CARRY_OUT": "Carried to the next season"
       },
-      "seasonIncomplete": "{{season}}: part of the cost comes from an unpriced batch — the cost price is INCOMPLETE.",
-      "seasonUnassigned": "{{season}}: {{amount}} of cost on areas with no harvest enters no variety’s cost price.",
-      "seasonYoung": "{{season}}: young orchard investment {{amount}} — capital, not in the cost price.",
       "archiveBadge": "ARCHIVE",
       "backToCurrent": "Back to the current season",
       "manageSeasons": "Manage seasons",
@@ -5230,7 +5233,8 @@
       "unassignedNote": "Note: {{amount}} of harvest without a variety (old record) — not in the variety cost.",
       "moreParcels_one": "{{Term}}: show {{count}} more ({{left}} left)",
       "moreParcels_other": "{{Term}}: show {{count}} more ({{left}} left)",
-      "unallocated": "{{farm}}: whole-farm cost {{amount}} — not shared yet, there is no harvest",
+      "unallocated": "{{farm}}: whole-farm cost {{amount}} — no product with area had a season on its day, so it is in no cost price",
+      "overviewMore": "Sale prices and {{Term}} totals come for the first 100 rows — the rest show «—».",
       "unpriced_one": "{{count}} material use this season has no purchase price at its source, so the cost price is INCOMPLETE: {{list}}. Fix: Materials & Stock → «Bulk price» (retroactive, no money moves).",
       "unpriced_other": "{{count}} material uses this season have no purchase price at their source, so the cost price is INCOMPLETE: {{list}}. Fix: Materials & Stock → «Bulk price» (retroactive, no money moves).",
       "attention": {
@@ -5275,7 +5279,9 @@
         "sales": "{{product}}: expected revenue {{expected}} · actual sales {{actual}} · {{percent}}% of expected",
         "clearTitle": "Delete the forecast?",
         "clearConfirm": "Delete",
-        "clearText": "The forecast for {{parcel}} will be deleted."
+        "clearText": "The forecast for {{parcel}} will be deleted.",
+        "clearHidden": "The expected price, hidden from you, is deleted with it.",
+        "priceHidden": "The written price is hidden from you — left empty it does not change"
       },
       "explainVariety": "Cost breakdown: costs charged to this variety",
       "explainRow": "Cost breakdown: which records make up this cost price",

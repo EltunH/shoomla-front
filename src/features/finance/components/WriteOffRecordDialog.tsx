@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import {
   isDecimal,
@@ -14,7 +14,7 @@ import {
 import type { MachineOption } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
 import { useMachineRegister } from '@/features/machinery';
-import { useStockQuery } from '@/features/materials';
+import { materialPermissions, useStockQuery } from '@/features/materials';
 import { todayIso, useActiveParcels } from '@/features/plantings';
 import { catalogKeys, machineTypeName, readUnits, unitOption } from '@/features/registry';
 import { isApiError, isFieldRefusal } from '@/shared/api';
@@ -38,15 +38,17 @@ import {
 import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
 import { useFieldMaterialsQuery, useWriteOffPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
-import { isMoney, manualWriteOffCategorySchema } from '../schemas';
+import { isRefusal } from '../records';
+import { isDamageValue, manualWriteOffCategorySchema } from '../schemas';
 import type { ManualWriteOffCategory, WriteOffRequest } from '../types';
 
 const CATEGORIES = manualWriteOffCategorySchema.options;
 const MIN_DESCRIPTION = 3;
 /** A loss always names its reason (owner 2026-11-30); the backend's minimum (openapi `reason` 3 .. 200). */
 const MIN_REASON = 3;
-/** The backend's cap of a damage value (`SUMMED_AMOUNT_MAX`, openapi `value` ≤ 100 000 000 000 qəpik). */
-const MAX_VALUE = 100_000_000_000;
+/** The backend's caps (openapi `description` ≤ 500, `reason` ≤ 200). */
+const MAX_DESCRIPTION = 500;
+const MAX_REASON = 200;
 
 type Errors = Partial<Record<'date' | 'machine' | 'unit', string>>;
 // The card's controls are 14px (P:6634-6690), one step over the drawers' FORM_INPUT.
@@ -57,9 +59,10 @@ const NOTE = 'mb-3 rounded-[8px] border px-[11px] py-2 text-badge leading-normal
  * «Ziyan qeydi» (F12, P:6627-6700, logic P:13633-13690): a loss written by hand. Material takes the stock to unusable
  * (`POST /v1/stock-disposals`, FIFO, its value from the batch price unless typed), machinery names a machine of the
  * registry, the rest only goes into the journal (`POST /v1/finance/damage-entries`, a quantity with a unit of the
- * Reyestr); no money moves. Stock, FIFO value and the kvartal's recent works come from the pending preview (BR-08): a
- * failed one shows none and the save goes (D-j1). With a kvartal picked the material comes from that kvartal's field
- * material instead (audit F2-02, P:13821-13858, AN-87; pending BR-41). A loss always names its reason (owner 2026-11-30).
+ * Reyestr); no money moves. Stock, FIFO value and the kvartal's recent works come from the preview: a refusal (4xx) says
+ * why and shuts the save, a server failure shows no figure and the save goes (D-j1). With a kvartal picked the material
+ * comes from that kvartal's field material instead (audit F2-02, P:13821-13858, AN-87); the store's needs the Materials
+ * write right. A loss always names its reason (owner 2026-11-30).
  */
 export function WriteOffRecordDialog({
   activeFarmId,
@@ -70,7 +73,8 @@ export function WriteOffRecordDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { farms } = useCurrentUser();
+  const user = useCurrentUser();
+  const { farms } = user;
   const writeErrorText = useWriteErrorText();
   const save = useCreateWriteOffMutation();
   // Retry key per body: a lost answer sent again writes one record, an edited form is a new one.
@@ -122,7 +126,9 @@ export function WriteOffRecordDialog({
   };
   // A kvartal picked: the loss is taken from its field material, keyed by name and unit (P:13824-13830).
   const isField = isMaterial && parcelId !== '';
-  const stock = useStockQuery(farmId, isMaterial && !isField);
+  const canTakeStock = materialPermissions(accessOf(user, farmId)).canWrite;
+  const needsStockRight = isMaterial && !isField && !canTakeStock;
+  const stock = useStockQuery(farmId, isMaterial && !isField && canTakeStock);
   const field = useFieldMaterialsQuery(parcelId, isField);
   const machines = useMachineOptionsQuery(farmId);
   // The model and the purchase price come from the register read (`/machines`); the options read has no money.
@@ -168,8 +174,7 @@ export function WriteOffRecordDialog({
   const quantityMilli =
     quantityText !== '' && isQuantityValid ? toScaled(quantityText, MILLI) : undefined;
   const valueText = value.trim();
-  const isValueValid =
-    valueText === '' || (isMoney(valueText) && toScaled(valueText, QEPIK_PER_MANAT) <= MAX_VALUE);
+  const isValueValid = valueText === '' || isDamageValue(valueText);
   const typedValue =
     valueText !== '' && isValueValid ? toScaled(valueText, QEPIK_PER_MANAT) : undefined;
   // A record by hand names the unit of its quantity from the Reyestr (openapi: both or neither, 3.8.5-damage).
@@ -189,8 +194,10 @@ export function WriteOffRecordDialog({
   });
   const preview = useWriteOffPreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
-  // No preview (pending BR-08: a 404 or any failure) is no figure, and the save goes; the backend decides (D-j1).
-  const isPreviewMissing = isFresh && preview.isError;
+  // A server failure or a lost connection is no figure, and the save goes; the backend decides (D-j1).
+  const refusal =
+    isMaterial && materialId && isFresh && isRefusal(preview.error) ? preview.error : null;
+  const isPreviewMissing = isFresh && preview.isError && !refusal;
   const figures = preview.isError ? undefined : preview.data;
   const material = isMaterial && materialId ? figures?.material : null;
   const recent = parcelId ? figures?.recentWorks : null;
@@ -206,7 +213,7 @@ export function WriteOffRecordDialog({
     (!isMaterial ||
       (materialId !== '' &&
         (quantityMilli ?? 0) > 0 &&
-        (isPreviewMissing || (isFresh && !isOver)))) &&
+        (isPreviewMissing || (isFresh && !refusal && !isOver)))) &&
     (!isMachinery || machine !== undefined) &&
     !save.isPending;
 
@@ -288,6 +295,10 @@ export function WriteOffRecordDialog({
       }
       if (error.field === 'machineId') {
         setErrors({ machine: t('finance.writeOffForm.machineNeeded') });
+        return;
+      }
+      if (isField && error.field === 'materialId') {
+        toast.error(t('finance.writeOffForm.fieldNoMaterial', { name: picked?.name ?? '' }));
         return;
       }
       if (error.field === 'unitId' || error.field === 'quantityMilli') {
@@ -521,6 +532,13 @@ export function WriteOffRecordDialog({
             // Gate G-4: a failed field read says so and offers a retry.
             <ErrorState error={field.error} onRetry={() => void field.refetch()} />
           )}
+          {needsStockRight && (
+            <p
+              className={cn(NOTE, 'mt-2 border-warning-border bg-warning-tint text-warning-strong')}
+            >
+              {t('finance.writeOffForm.stockNoRight', terms)}
+            </p>
+          )}
           {isSourceLoaded && sourceRows.length === 0 && (
             <p
               className={cn(NOTE, 'mt-2 border-warning-border bg-warning-tint text-warning-strong')}
@@ -608,6 +626,7 @@ export function WriteOffRecordDialog({
             {...control}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
+            maxLength={MAX_DESCRIPTION}
             placeholder={t('finance.writeOffForm.descriptionPlaceholder')}
             className={cn(CONTROL, 'mb-3')}
           />
@@ -678,9 +697,11 @@ export function WriteOffRecordDialog({
       </div>
       {materialId && (quantityMilli ?? 0) > 0 && material && (
         <p className="mb-2 text-badge font-semibold text-machinery tnum">
-          {material.value !== null
-            ? t('finance.writeOffForm.fifoValue', { amount: formatMoney(material.value) })
-            : t('finance.writeOffForm.unpriced')}
+          {material.value === undefined
+            ? t('materials.stock.orphan.valueHidden')
+            : material.value !== null
+              ? t('finance.writeOffForm.fifoValue', { amount: formatMoney(material.value) })
+              : t('finance.writeOffForm.unpriced')}
         </p>
       )}
       {isOver && picked && (
@@ -690,6 +711,11 @@ export function WriteOffRecordDialog({
             source: sourceLabel,
           })}
         </p>
+      )}
+      {refusal && (
+        <Callout tone="danger" className="mb-2 text-label">
+          {writeErrorText(refusal)}
+        </Callout>
       )}
       {(!isQuantityValid || !isValueValid) && (
         <Callout tone="danger" className="mb-2 text-label">
@@ -702,6 +728,7 @@ export function WriteOffRecordDialog({
             {...control}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
+            maxLength={MAX_REASON}
             placeholder={t('finance.writeOffForm.reasonPlaceholder')}
             className={cn(CONTROL, 'mb-[10px]')}
           />

@@ -764,8 +764,10 @@ describe('BW8j1 count, inter-farm, rights', () => {
         name: startsWith(t('finance.interFarm.receivable.title')),
       })
     ).closest('section')!;
-    expect(await within(section).findByText('—')).toBeVisible();
-    expect(within(section).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    // The route is built (C5): its failure is said, with a retry.
+    expect(
+      await within(section).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeVisible();
   });
 
   test.each(['baxis@shoomla.az', 'menecer@shoomla.az'])('J1-20 %s', async (email) => {

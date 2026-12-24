@@ -78,14 +78,15 @@ test('I-1 .. I-10: a kvartal with field material: label, options, flow, over, FI
   await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
   expect(
     await dialog.findByText((_, node) =>
-      plain(node?.textContent).startsWith('Dəyər partiya qiymətindən (FIFO): ≈ 10 ₼'),
+      // The backend prices no field material (`WriteOffMaterialPreviewResponseDTO.value` null).
+      plain(node?.textContent).startsWith('Partiya qiymətsizdir'),
     ),
   ).toBeVisible();
   await waitFor(() => expect(save).toBeEnabled());
   await user.click(save);
   expect(await screen.findByText('Ziyan yazıldı — anbar qalığı azaldı (yararsız)')).toBeVisible();
   expect(fieldTros()).toBe(1_195_000);
-  expect(db.writeOffs.at(-1)).toMatchObject({ value: 1_000, quantityMilli: 5_000 });
+  expect(db.writeOffs.at(-1)).toMatchObject({ value: null, quantityMilli: 5_000 });
   const tail = await screen.findByText('sahədən (Alma bağı · 1-ci kvartal) yararsıza köçürülüb', {
     exact: false,
   });

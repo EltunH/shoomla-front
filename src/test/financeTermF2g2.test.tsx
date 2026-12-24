@@ -61,6 +61,8 @@ const overview = (parcels: ReturnType<typeof parcel>[]) => ({
   forecastSales: [],
   fruits: [],
   parcels,
+  fruitsMore: false,
+  parcelsMore: false,
   unallocated: [],
 });
 

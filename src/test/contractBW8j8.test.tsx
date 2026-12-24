@@ -281,15 +281,11 @@ describe('BW8j8 Ziyan journal', () => {
         `${t('finance.writeOffs.categories.TREE_LOSS')} · 2`,
       ),
     );
-    // Two summary rows: adding them is a frontend sum (Q455 a), so the chip has no count; «Hamısı» neither.
-    expect(chip(t('finance.writeOffs.categories.OTHER'))?.textContent).toBe(
-      t('finance.writeOffs.categories.OTHER'),
+    // Two summary rows: the screen adds them up (`DamageJournalSummaryResponseDTO` says so); «Hamısı» has no count.
+    expect(plain(chip(t('finance.writeOffs.categories.OTHER'))?.textContent)).toBe(
+      `${t('finance.writeOffs.categories.OTHER')} · 4`,
     );
     expect(chip(t('finance.writeOffs.all'))?.textContent).toBe(t('finance.writeOffs.all'));
-    for (const label of ['value', 'trees', 'records'] as const) {
-      const tile = screen.getByText(t(`finance.writeOffs.${label}`)).parentElement!;
-      expect(within(tile).getByText('—')).toBeVisible();
-    }
   });
 
   test('J8-4', async () => {
@@ -518,7 +514,7 @@ describe('BW8j8 Ziyan writes', () => {
   });
 
   test('J8-10', async () => {
-    server.use(http.post(`${v1}/finance/write-offs/preview`, () => refuse(404, 'NOT_FOUND')));
+    server.use(http.post(`${v1}/finance/write-offs/preview`, () => refuse(500, 'INTERNAL')));
     const batch = db.stockBatches.find(
       (item) => item.farmId === 'f1' && item.inStockMilli > 1_000 && !item.isSeedling,
     )!;
@@ -533,7 +529,7 @@ describe('BW8j8 Ziyan writes', () => {
     await user.type(dialog.getByRole('textbox', { name: /^Miqdar/ }), '1');
     await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
     const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
-    // The preview is still asked (BR-08); its 404 shows no figure and no error, and the save goes (D-j1).
+    // The preview is still asked (BR-08); a server failure shows no figure and no error, and the save goes (D-j1).
     await waitFor(() =>
       expect(previews.some((call) => call.url.pathname.endsWith('/preview'))).toBe(true),
     );

@@ -1,27 +1,20 @@
 import { http, HttpResponse } from 'msw';
-import { z } from 'zod';
+import { mayaOverviewSchema } from '@/features/finance/schemas';
 import { db } from '@/mocks/db';
 import { FARMS, PRODUCTS } from '@/mocks/fixtures';
-import type { MockMayaOverview } from '@/mocks/handlers/finance';
+import { mayaOverview, mayaViews } from '@/mocks/handlers/finance';
 import { VARIETIES } from '@/mocks/plantings';
-import { apiRequest, farmScopeQuery } from '@/shared/api';
 import { env } from '@/shared/config/env';
 
 /**
- * The mock's whole Maya overview answer, as the signed-in user, unparsed: the app reads only some keys of it (FF-f-1),
- * the tests check the mock's model on all of them.
+ * The mock's own Maya model behind `GET /v1/finance/maya/overview` (the answer has the backend's keys alone), over the
+ * Sahib's two orchards for null: the tests check it on all of its figures.
  */
-export const mockMayaOverview = (farmId: string | null, seasons: readonly string[] = []) =>
-  apiRequest(
-    '/finance/maya/overview',
-    z.custom<MockMayaOverview>(() => true),
-    {
-      query: {
-        ...farmScopeQuery(farmId),
-        ...(seasons.length ? { season: seasons.join(',') } : {}),
-      },
-    },
-  );
+export const mockMayaOverview = (farmId: string | null, seasons: readonly string[] = []) => {
+  const farmIds = farmId ? [farmId] : ['f1', 'f2'];
+  const query = new URLSearchParams(seasons.length ? { season: seasons.join(',') } : {});
+  return Promise.resolve(mayaOverview(farmIds, mayaViews(farmIds, query)));
+};
 
 // BW8j5 test adapter: the Maya fixtures written for the overview (`/finance/maya/overview`, now pending BR-64) and the
 // grouped Xərc-izahat are also served as the openapi reads the screen builds its blocks from (owner Q565 / Q566
@@ -218,7 +211,10 @@ export function mayaHandlers(body: OverviewFixture | (() => OverviewFixture)) {
     for (const item of row.varieties) varietyIdOf(farmIdOf(row.farmName), item);
   const seasonOf = (request: Request) => new URL(request.url).searchParams.get('seasonId') ?? '';
   return [
-    http.get(`${v1}/finance/maya/overview`, () => HttpResponse.json({ data: read() })),
+    http.get(`${v1}/finance/maya/overview`, () =>
+      // The backend's keys alone.
+      HttpResponse.json({ data: mayaOverviewSchema.parse(read()) }),
+    ),
     http.get(`${v1}/finance/maya`, ({ request }) =>
       HttpResponse.json({ data: seasonBody(read(), seasonOf(request)) }),
     ),
@@ -301,8 +297,10 @@ export function sharePage(body: ExplainFixture) {
       limit: 100,
       total: data.length,
       totalCapped: false,
-      recordCount: body.summary.recordCount,
-      noHarvestCost: body.summary.noHarvestCost ?? 0,
+      sum: {
+        recordCount: body.summary.recordCount,
+        noHarvestCost: body.summary.noHarvestCost ?? 0,
+      },
     },
   });
 }

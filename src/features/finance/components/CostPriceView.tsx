@@ -20,7 +20,7 @@ import {
   useSeasonMayaQueries,
 } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
-import { EMPTY_MAYA_FILTERS } from '../records';
+import { EMPTY_MAYA_FILTERS, moneyText } from '../records';
 import { useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import type { MayaFilters, MayaFruit, MayaParcel, MayaScopeSeason, SeasonMaya } from '../types';
 import { MayaAttention } from './MayaAttention';
@@ -71,8 +71,8 @@ const seasonName = (season: MayaScopeSeason, farmName: string, isAllFarms: boole
  * product `Decisions.md:26`: the fruit average is the main figure, a variety ±20% off is amber) and the kvartal table.
  * One `GET /v1/finance/maya` per season shown (owner Q565 re-decided a): the fruit, its varieties and the kvartal cells;
  * the forecast `GET /v1/finance/maya/forecast` per season. The sale price and margin, the kvartal totals, the attention
- * block and the farm notes are the pending overview's (BR-64): «—» or left out while it does not answer. A variety row
- * opens Xərc-izahat on that variety, as in the prototype without scrolling to it (P:12178, P:12264).
+ * block and the farm notes are the overview's (BR-64): «—» or left out while it does not answer. A variety row opens
+ * Xərc-izahat on that variety, as in the prototype without scrolling to it (P:12178, P:12264).
  */
 export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -143,8 +143,9 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
   }
   if (scope.isPending || reads.some((read) => read.isPending)) return <ListSkeleton rows={6} />;
 
-  // The pending overview (BR-64): its parts show while it answers; a 404 / 422 leaves them «—» or out.
   const extra = overview.data;
+  // Their figures are «—» while they fail, and the failure is said with a retry.
+  const failedExtra = [overview, ...forecasts].filter((read) => read.isError);
   const blocks = scope.seasons.flatMap((season, index) => {
     const data = reads[index]?.data;
     return data ? [{ season, data, forecast: forecasts[index]?.data }] : [];
@@ -164,7 +165,8 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         costPerKgE4: data.fruit.costPerKgE4,
         salePrice: sale?.salePrice ?? null,
         marginE4: sale?.marginE4 ?? null,
-        saleKnown: sale !== undefined,
+        // Hidden money is not «no sale»: the season's own cost says whether it is hidden.
+        saleKnown: sale !== undefined && data.fruit.totalAmount !== null,
         varieties: data.varieties.map((row) => {
           const sold = sale?.varieties.find((item) => item.id === row.varietyId);
           return {
@@ -221,19 +223,22 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
           ? {
               expectedGram: saved.expectedGram,
               price: saved.expectedPrice,
-              costPerKgE4: saved.forecastCostPerKgE4,
+              isPriceHidden: saved.seasonCost === null,
+              // No cost yet is no figure, as the preview says it; the read sends 0.
+              costPerKgE4: saved.seasonCost === 0 ? null : saved.forecastCostPerKgE4,
               revenue: saved.expectedRevenue,
               margin: saved.margin,
               // basis points → a whole percent, formatting only.
               harvestPercent: Math.round(saved.harvestedBp / 100),
             }
           : null,
+        canForecast: season.status === 'OPEN' && forecast !== undefined,
         varieties,
       };
     }),
   );
   const sales = blocks.flatMap(({ season, forecast }) =>
-    forecast && forecast.expectedRevenue > 0
+    forecast?.expectedRevenue
       ? [
           {
             name: seasonName(season, farmName(season.farmId), isAllFarms),
@@ -311,6 +316,14 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
           </div>
         </div>
 
+        {failedExtra.length > 0 && (
+          <ErrorState
+            error={failedExtra[0]?.error ?? null}
+            onRetry={() => {
+              for (const read of failedExtra) void read.refetch();
+            }}
+          />
+        )}
         {extra && <MayaAttention attention={extra.attention} />}
         {isEmpty && (
           <div className="mt-3">
@@ -327,18 +340,12 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         {parcels.length > 0 && (
           <ParcelTable parcels={parcels} sales={sales} terms={terms} onExplain={explain} />
         )}
-        {/* The season's own notes while the overview, which words them per kvartal, does not answer (BR-64). */}
-        {!extra &&
-          blocks.map(({ season, data }) => (
-            <SeasonNotes
-              key={season.seasonId}
-              name={seasonName(season, farmName(season.farmId), isAllFarms)}
-              data={data}
-            />
-          ))}
+        {(extra?.fruitsMore || extra?.parcelsMore) && (
+          <p className={NOTE}>{t('finance.maya.overviewMore', terms)}</p>
+        )}
         {extra?.unallocated.map((row) => (
           <p key={row.farmName} className={NOTE}>
-            {t('finance.maya.unallocated', { farm: row.farmName, amount: formatMoney(row.amount) })}
+            {t('finance.maya.unallocated', { farm: row.farmName, amount: moneyText(row.amount) })}
           </p>
         ))}
         {extra?.unpriced && (
@@ -402,34 +409,6 @@ function figureOf(
     };
   }
   return { amount: data.fruit.totalAmount, harvestGram: data.fruit.harvestGram, costPerKgE4: null };
-}
-
-/** A season's own amber notes (J5-4): an unpriced batch, cost with no harvest, young capital. */
-function SeasonNotes({ name, data }: { name: string; data: SeasonMaya }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      {data.incomplete && (
-        <p className={NOTE}>{t('finance.maya.seasonIncomplete', { season: name })}</p>
-      )}
-      {data.unassignedAmount !== null && data.unassignedAmount > 0 && (
-        <p className={NOTE}>
-          {t('finance.maya.seasonUnassigned', {
-            season: name,
-            amount: formatMoney(data.unassignedAmount),
-          })}
-        </p>
-      )}
-      {data.youngCapitalAmount !== null && data.youngCapitalAmount > 0 && (
-        <p className={NOTE}>
-          {t('finance.maya.seasonYoung', {
-            season: name,
-            amount: formatMoney(data.youngCapitalAmount),
-          })}
-        </p>
-      )}
-    </>
-  );
 }
 
 function FruitTable({
@@ -607,7 +586,7 @@ function ParcelTable({
 }: {
   parcels: MayaParcel[];
   /** Expected against real sales per season (`GET /v1/finance/maya/forecast`, P:12081). */
-  sales: { name: string; expected: number; actual: number; percent: number | null }[];
+  sales: { name: string; expected: number; actual: number | null; percent: number | null }[];
   terms: TermVars;
   onExplain: (seasonId: string, parcelId: string, varietyId: string) => void;
 }) {
@@ -756,7 +735,7 @@ function ParcelTable({
                   {t('finance.maya.fc.sales', {
                     product: row.name,
                     expected: formatMoney(row.expected),
-                    actual: formatMoney(row.actual),
+                    actual: moneyText(row.actual),
                     percent: row.percent ?? '—',
                   })}
                 </div>
@@ -867,7 +846,12 @@ function ParcelRow({
           {range}
         </span>
         {isForecast && (
-          <ForecastCells parcel={parcel} canWrite={canWrite} draft={draft} onDraft={onDraft} />
+          <ForecastCells
+            parcel={parcel}
+            canWrite={canWrite && parcel.canForecast}
+            draft={draft}
+            onDraft={onDraft}
+          />
         )}
         <span className="flex items-center justify-end gap-[7px] px-[15px] py-[10px]">
           {(hasNoHarvest || unassigned) && (

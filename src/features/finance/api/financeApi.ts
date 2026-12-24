@@ -37,6 +37,7 @@ import {
   shipmentListSchema,
   damageJournalRowSchema,
   damageSummarySchema,
+  damageTotalsSchema,
   writeOffPreviewSchema,
   capexSummarySchema,
   incomePreviewSchema,
@@ -89,6 +90,7 @@ import type {
   StorageLotPreviewRequest,
   StorageLotRequest,
   DamageCancel,
+  DamageValueBody,
   WriteOffFilters,
   WriteOffPreviewRequest,
   WriteOffRequest,
@@ -111,7 +113,6 @@ import type {
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
-  DamageSource,
   OpeningBalanceCancel,
   OpeningBalanceRequest,
   ExpenseFilters,
@@ -178,6 +179,8 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'write-off-preview', body] as const,
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
     [...financeKeys.farm(farmId), 'write-offs', filters] as const,
+  writeOffTotals: (farmId: FarmScope, filters: WriteOffFilters) =>
+    [...financeKeys.farm(farmId), 'write-off-totals', filters] as const,
   writeOffSummary: (farmId: FarmScope) =>
     [...financeKeys.farm(farmId), 'write-off-summary'] as const,
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number) =>
@@ -381,7 +384,7 @@ export function pickBalances(rows: BalanceRow[], filters: BalanceFilters): Balan
 }
 
 /** Only the filters that are set: an empty one is «all». */
-// `season`: the closed seasons the Maya rows show instead of the open ones (AN-173, inferred, comma separated).
+// `season`: the closed seasons the Maya rows show instead of the open ones (AN-173, comma separated).
 const mayaQuery = (
   farmId: FarmScope,
   filters: Record<string, string>,
@@ -390,6 +393,14 @@ const mayaQuery = (
   ...farmScopeQuery(farmId),
   ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
   ...(seasons.length ? { season: seasons.join(',') } : {}),
+});
+
+const damageQuery = (farmId: FarmScope, filters: WriteOffFilters) => ({
+  ...farmScopeQuery(farmId),
+  ...(filters.category ? { category: filters.category } : {}),
+  ...(filters.q ? { q: filters.q } : {}),
+  ...(filters.from ? { from: filters.from } : {}),
+  ...(filters.to ? { to: filters.to } : {}),
 });
 
 /** Xərc-izahat shares per page: the backend maximum (openapi `limit` ≤ 100). */
@@ -460,26 +471,23 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
-  /**
-   * openapi `GET /v1/finance/damage-journal` every page, newest first; empty filters are left out. `q` is the pending
-   * search (owner Q569 re-decided, BR-66): the real backend refuses the key until then.
-   */
+  /** openapi `GET /v1/finance/damage-journal` every page, newest first; empty filters are left out. */
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters, signal?: AbortSignal) =>
     apiAllPages(
       '/finance/damage-journal',
       damageJournalRowSchema,
-      {
-        ...(farmScopeQuery(farmId) satisfies Pick<
-          ApiQuery<'/v1/finance/damage-journal', 'get'>,
-          'farmId'
-        >),
-        ...(filters.category ? { category: filters.category } : {}),
-        ...(filters.q ? { q: filters.q } : {}),
-        ...(filters.from ? { from: filters.from } : {}),
-        ...(filters.to ? { to: filters.to } : {}),
-      },
+      damageQuery(farmId, filters) satisfies ApiQuery<'/v1/finance/damage-journal', 'get'>,
       signal,
     ),
+  /** openapi `GET /v1/finance/damage-journal/totals`: the stat cards and month headers, the list's filters. */
+  writeOffTotals: (farmId: FarmScope, filters: WriteOffFilters, signal?: AbortSignal) =>
+    apiRequest('/finance/damage-journal/totals', damageTotalsSchema, {
+      query: damageQuery(farmId, filters) satisfies ApiQuery<
+        '/v1/finance/damage-journal/totals',
+        'get'
+      >,
+      ...signalOption(signal),
+    }),
   /** openapi `GET /v1/finance/damage-journal/summary`: the farm's rows per category × source (the chips). */
   writeOffSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/damage-journal/summary', z.array(damageSummarySchema), {
@@ -622,14 +630,11 @@ export const financeApi = {
       { method: 'POST', body: request.body },
     ),
   /**
-   * Pending BR-66 (AN-110): a value written later on any journal row; null clears it. The row is named by its key
-   * (`source`, `id`), as the journal sends it (FF-f-2).
+   * openapi `PUT /v1/finance/write-offs/{id}/value`: a value written later on any journal row; null clears that value
+   * alone. The row is named by its key (`source`, `id`) and its farm: without `farmId` the backend answers 403.
    */
-  setWriteOffValue: (id: string, source: DamageSource, value: number | null) =>
-    apiCommand(`/finance/write-offs/${encodeURIComponent(id)}/value`, {
-      method: 'PUT',
-      body: { value, source },
-    }),
+  setWriteOffValue: (id: string, body: DamageValueBody) =>
+    apiCommand(`/finance/write-offs/${encodeURIComponent(id)}/value`, { method: 'PUT', body }),
   /**
    * Pending BR-149 (owner Q707 a, AN-378): a crew's own pay period over the farm's general one; the backend drops it
    * when it equals the general one. A category's own schedule (AN-254) still dates its wages.
@@ -645,7 +650,7 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
-  /** Inter-farm NET debts (AN-102, inferred path). */
+  /** Inter-farm NET debts (AN-102). */
   interFarm: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/inter-farm', interFarmSchema, {
       query: farmScopeQuery(farmId),
@@ -1000,7 +1005,7 @@ export const financeApi = {
       query: { ...farmScopeQuery(farmId), kind: 'EXPENSE', year },
       ...signalOption(signal),
     }),
-  /** The Maya overview (pending BR-64, AN-123; owner Q565 re-decided a); `seasons` AN-173. */
+  /** The Maya overview (BR-64, AN-123; owner Q565 re-decided a); `seasons` AN-173. */
   mayaOverview: (farmId: FarmScope, seasons: readonly string[] = [], signal?: AbortSignal) =>
     apiRequest('/finance/maya/overview', mayaOverviewSchema, {
       query: mayaQuery(farmId, {}, seasons),
@@ -1013,8 +1018,8 @@ export const financeApi = {
       ...signalOption(signal),
     }),
   /**
-   * openapi `GET /v1/finance/maya/explain`, `pages` pages of 100 shares of one season's figure; the type, search and
-   * category filters ride on pending keys (owner Q566 re-decided b, BR-64).
+   * openapi `GET /v1/finance/maya/explain`, `pages` pages of 100 shares of one season's figure with the type, search and
+   * category filters (owner Q566 re-decided b).
    */
   mayaExplain: async (
     farmId: string,
@@ -1036,7 +1041,7 @@ export const financeApi = {
             seasonId,
             page,
             limit: MAYA_SHARE_PAGE,
-          } satisfies ApiQuery<'/v1/finance/maya/explain', 'get'> & Partial<MayaFilters>,
+          } satisfies ApiQuery<'/v1/finance/maya/explain', 'get'>,
           ...signalOption(signal),
         },
       );
@@ -1047,8 +1052,8 @@ export const financeApi = {
     return {
       shares,
       total: meta?.total ?? 0,
-      recordCount: meta?.recordCount ?? null,
-      noHarvestCost: meta?.noHarvestCost ?? 0,
+      recordCount: meta?.sum.recordCount ?? null,
+      noHarvestCost: meta?.sum.noHarvestCost ?? null,
     };
   },
   /** openapi `GET /v1/finance/maya/forecast`: the season's kvartals with a forecast. */
@@ -1070,7 +1075,7 @@ export const financeApi = {
       method: 'PUT',
       body,
     }),
-  /** openapi `GET /v1/finance/maya/categories`; the type and search filters pending (owner Q566 re-decided b). */
+  /** openapi `GET /v1/finance/maya/categories` with the type and search filters (owner Q566 re-decided b). */
   mayaCategories: (
     farmId: string,
     seasonId: string,
@@ -1081,7 +1086,7 @@ export const financeApi = {
       query: {
         ...mayaQuery(farmId, filters, []),
         seasonId,
-      } satisfies ApiQuery<'/v1/finance/maya/categories', 'get'> & Partial<MayaFilters>,
+      } satisfies ApiQuery<'/v1/finance/maya/categories', 'get'>,
       ...signalOption(signal),
     }),
   /** AN-96 (inferred path). */
