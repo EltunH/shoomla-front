@@ -179,6 +179,18 @@ describe('2: a fuel purchase is voided from its expense row', () => {
     expect(await posts[0]!.body).toEqual({ farmId: 'f1', reason: 'səhv çən' });
   });
 
+  // BE farm-cells.ts:197: the void of fuel follows «Texnika», not the Sahib alone (code review BS4, E7).
+  test.each([
+    ['FULL', 1],
+    ['VIEW', 0],
+  ] as const)('the Mühasib with «Texnika» at %s: %i void button', async (level, count) => {
+    fuelPurchase();
+    roleMatrixOf('f1').find((item) => item.role === 'ACCOUNTANT')!.modules.machinery = level;
+    open('opex', MUHASIB);
+    expect(await screen.findAllByText(/YN-C4A/)).not.toHaveLength(0);
+    await waitFor(() => expect(screen.queryAllByRole('button', VOID)).toHaveLength(count));
+  });
+
   test('fuel already used stays, and the dialog says why', async () => {
     const move = fuelPurchase();
     refuse(`/fuel-moves/${move.id}/void`, 423, { code: 'LOCKED', rule: 'R-13' });

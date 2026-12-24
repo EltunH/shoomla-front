@@ -4067,6 +4067,7 @@
       "infoOn": "Hazırkı kilid: {{date}} və ondan əvvəlki bütün tarixlər bağlıdır.",
       "infoOff": "Hazırda kilid yoxdur — bütün tarixlər açıqdır.",
       "scopeOne": "Yalnız {{farm}}",
+      "leftOut": "Bu bağlarda dövrü bağlamaq hüququnuz yoxdur, onların tarixi dəyişmir: {{list}}",
       "scopeAll": "Bütün bağlara eyni ({{n}})",
       "scopeToast": "bütün bağlar ({{n}})",
       "date": "Kilid tarixi",
@@ -5366,7 +5367,8 @@
           "noTarget": {
             "carry": "Sezon keçidinin sezonu backend-dən hələ gəlmir",
             "material": "Bu material sərfinin iş qeydi göndərilməyib",
-            "event": "Bu sətirin qeydi göndərilməyib"
+            "event": "Bu sətirin qeydi göndərilməyib",
+            "closed": "Bu qeydin bölməsi sizə bağlıdır"
           }
         },
         "rule": {

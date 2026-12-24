@@ -16,6 +16,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
+import { isMoney } from '@/shared/lib/isMoney';
 import { similarKey } from '@/shared/lib/nameKeys';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -257,6 +258,7 @@ export function MachineFormDialog({
       const life = draft.lifeYears.trim();
       if (life !== '' && life !== '0' && !(/^\d+$/.test(life) && +life <= LIFE_MAX))
         found.lifeYears = t('machinery.form.errors.lifeYears');
+      if (!isMoney(price)) found.buyPrice = t('validation.moneyDecimals');
     }
     setErrors(found);
     return Object.keys(found).length === 0;

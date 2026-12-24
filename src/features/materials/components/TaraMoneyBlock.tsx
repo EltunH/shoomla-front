@@ -57,12 +57,14 @@ export function AlisMoneyBlock({
   farmId,
   value,
   money,
+  amountError,
   onChange,
 }: {
   farmId: string;
   /** The receipt value (qty × price) in qepik; null without one. */
   value: number | null;
   money: TaraMoneyState;
+  amountError: string | undefined;
   onChange: (patch: Partial<TaraMoneyState>) => void;
 }) {
   const { t } = useTranslation();
@@ -106,7 +108,7 @@ export function AlisMoneyBlock({
     <>
       <div className="mb-1 grid grid-cols-2 gap-3">
         <div>
-          <Field label={t('materials.tara.money.amount')} size="compact">
+          <Field label={t('materials.tara.money.amount')} size="compact" error={amountError}>
             {(control) => (
               <Input
                 {...control}

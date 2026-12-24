@@ -17,6 +17,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
+import { isMoney } from '@/shared/lib/isMoney';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -125,6 +126,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const initMilli = showsInit && init.trim() !== '' ? toScaled(init, MILLI) || 0 : 0;
   const priceQepik = price.trim() === '' ? null : toScaled(price, QEPIK) || 0;
   const hasPrice = priceQepik !== null && priceQepik > 0;
+  const isPriceBad = price.trim() !== '' && !isMoney(price);
   // A hidden price may be there: the backend decides.
   const needsPrice = initMilli > 0 && !hasPrice && !isPriceHidden;
   const isTaken = !!data?.duplicate && fold(name) !== lostName;
@@ -138,6 +140,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
     !duplicate &&
     (!isNewUnit || newUnit.trim().length >= 2) &&
     !needsPrice &&
+    !isPriceBad &&
     initMilli >= 0;
   const save = useSaveTaraType();
   const inFlight = useInFlight();
@@ -381,7 +384,11 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                 </>
               )}
             </div>
-            <Field label={t('materials.tara.typeForm.price')} size="compact">
+            <Field
+              label={t('materials.tara.typeForm.price')}
+              size="compact"
+              error={isPriceBad ? t('validation.moneyDecimals') : undefined}
+            >
               {(control) => (
                 <Input
                   {...control}

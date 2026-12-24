@@ -5,6 +5,6 @@ export const loadMachineryView = async () =>
 /** The machine add form, loaded on first open (the finance expense drawer's «+ Yeni texnika əlavə et…»). */
 export const loadMachineFormDialog = async () =>
   (await import('./components/MachineFormDialog')).MachineFormDialog;
-export { machineryPermissions } from './permissions';
+export { machineryPermissions, voidsMachinery } from './permissions';
 export { useMachineRegister, useMachineTypeLabel } from './api/useMachineryQueries';
 export type { MachineClass, MachineRegisterRow } from './schemas';

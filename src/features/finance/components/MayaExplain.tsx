@@ -3,6 +3,7 @@ import { ChevronsDown, ListTree } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { FieldWorkEntryDetail } from '@/features/field-work';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -132,10 +133,12 @@ export function MayaExplain({
   const [full, setFull] = useState<MayaRecord | null>(null);
   const [entryOf, setEntryOf] = useState<{ farmId: string; entryId: string } | null>(null);
   const navigate = useNavigate();
+  const access = accessOf(useCurrentUser(), farmId);
   const viewSeason = useMayaSeasonViewStore((state) => state.view);
   /**
    * «Tam qeydə bax» opens the line's source (audit Y-8, map §5 :112): the record, the work entry over this page,
-   * Texnika › Yanacaq, Materiallar › Tara, or a carry's season in this view (Q708 a); null when no target was sent.
+   * Texnika › Yanacaq, Materiallar › Tara, or a carry's season in this view (Q708 a); null when no target was sent or
+   * its section is closed to the reader.
    */
   const openerOf = (record: MayaRecord, line: MayaLine): (() => void) | null => {
     const entryFarm = line.farmId ?? farmId;
@@ -144,13 +147,17 @@ export function MayaExplain({
       case 'EVENT':
         return record.eventId ? () => setFull(record) : null;
       case 'MATERIAL':
-        return workEntryId && entryFarm
+        return workEntryId && entryFarm && canSee(access, 'fieldWork')
           ? () => setEntryOf({ farmId: entryFarm, entryId: workEntryId })
           : null;
       case 'FUEL':
-        return () => void navigate(`${MODULE_PATHS.machinery}?tab=fuel`);
+        return canSee(access, 'machinery')
+          ? () => void navigate(`${MODULE_PATHS.machinery}?tab=fuel`)
+          : null;
       case 'TARA':
-        return () => void navigate(MODULE_PATHS.materials, { state: { materialsTab: 'tara' } });
+        return canSee(access, 'materials')
+          ? () => void navigate(MODULE_PATHS.materials, { state: { materialsTab: 'tara' } })
+          : null;
       default:
         return carrySeasonId && season
           ? () => {
@@ -658,9 +665,18 @@ function LineDialog({
   const percent = shareText(line.sharePercent);
   const people = peopleOf(record, t);
   // Why the button is off, as a title (the app's pattern for a disabled button, `finance.salary.pickFarm`; gate AM G-8):
-  // a carry without its season (AN-380, BR-151), a material share without its work entry, a record without its id.
+  // a carry without its season (AN-380, BR-151), a material share without its work entry, a record without its id; a
+  // source that was sent is off only when its section is closed to the reader.
   const isCarry = record.source === 'CARRY_IN' || record.source === 'CARRY_OUT';
-  const noTarget = isCarry ? 'carry' : record.source === 'MATERIAL' ? 'material' : 'event';
+  const isClosed =
+    record.source === 'FUEL' || record.source === 'TARA' || record.workEntryId !== null;
+  const noTarget = isCarry
+    ? 'carry'
+    : isClosed
+      ? 'closed'
+      : record.source === 'MATERIAL'
+        ? 'material'
+        : 'event';
   const rows: [string, string][] = [
     [t('finance.maya.explain.line.date'), formatDate(record.businessDate)],
     [t('finance.maya.explain.line.parcel', terms), line.parcelName],

@@ -7,6 +7,7 @@ export const VALIDATION_KEYS = {
   email: 'validation.email',
   phone: 'validation.phone',
   positiveNumber: 'validation.positiveNumber',
+  moneyDecimals: 'validation.moneyDecimals',
   nonNegativeNumber: 'validation.nonNegativeNumber',
   positiveWhole: 'validation.positiveWhole',
   startPoint: 'validation.startPoint',

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { hiddenMoneySchema, pageMetaSchema, type ApiSchemas } from '@/shared/api';
+import { isMoney } from '@/shared/lib/isMoney';
 
 // Contract for the finance reads (backend 3.08 / 3.09, PLAN-finance FN-8, M0.4b; FINANCE_SPEC section 4). Names marked
 // (inferred) must be confirmed against openapi.json (docs/API_NEEDS.md AN-0). Every figure is computed by the backend.
@@ -853,11 +854,7 @@ export const paymentSchema = z.object({
   ),
 });
 
-/** A typed manat amount: digits with up to two decimals, comma or point. */
-const MONEY = /^\d+([.,]\d{1,2})?$/;
-export function isMoney(value: string) {
-  return MONEY.test(value.trim());
-}
+export { isMoney };
 
 /** The most a record or the initial investment may be, in qepik (openapi: 1 000 000 000 ₼). */
 export const MAX_RECORD_AMOUNT = 100_000_000_000;

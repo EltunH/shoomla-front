@@ -1,6 +1,7 @@
 // Live run of the backend sync's code review, parts D and E (docs/backend/sync-2026-12/bs1-notes.md), against the local
 // real backend: a fuel shortage bought away (D1), an unreadable bulk price (D2), a created role without «Materiallar» at
-// the water fact and the completion (E2, E5), a planting edited by two users. Every record is the run's own (tag); the
+// the water fact and the completion (E2, E5), a planting edited by two users,
+// an accountant at Maliyyə «Baxır» (E1) and one without the money (E3). Every record is the run's own (tag); the
 // role and its user are removed at the end.
 // Usage: node scripts/parity/backend/live-bs4de.mjs [appUrl]
 import { randomUUID as uuid } from 'node:crypto';
@@ -76,8 +77,28 @@ const backendEnv = (key) =>
   readFileSync(`${BACKEND_DIR}/.env`, 'utf8').split(/\r?\n/).find((line) => line.startsWith(`${key}=`)).slice(key.length + 1);
 const platform = (await mustAs(null, 'POST', '/platform/auth/login', { email: backendEnv('SUPER_ADMIN_EMAIL'), password: backendEnv('SUPER_ADMIN_PASSWORD') })).accessToken;
 const email = `de.${TAG}@shoomla.az`;
+const bookEmail = `de.m.${TAG}@shoomla.az`;
+/** The new user's password, through the platform's invite link. */
+const invite = async (id) => {
+  const orgId = (await must('GET', '/auth/me')).orgId;
+  const link = (await mustAs(platform, 'POST', `/platform/organizations/${orgId}/users/${id}/invite-link`)).url;
+  await mustAs(null, 'POST', '/auth/reset-password', { token: new URL(link).searchParams.get('token'), password: PASSWORD });
+};
 let role;
 let user;
+let accountant;
+/** The Mühasib's row on the run's farm: Maliyyə and its money toggle, put back at the end. */
+const bookRow = async () => (await must('GET', `/roles?${F}`)).find((x) => x.role === 'ACCOUNTANT');
+const togglesOf = (row) => row.toggles.filter((x) => x.module === 'finance').map(({ key, on }) => [key, on]);
+const bookBefore = await bookRow();
+/** The level, then every toggle: «Baxır» puts «Silə bilər» out too, and going back to «Tam» does not light it again. */
+const rights = async (level, toggles) => {
+  const put = async (path, body) =>
+    must('PUT', `/roles/ACCOUNTANT/modules/finance${path}`, { farmId, ...body, updatedAt: (await bookRow()).updatedAt });
+  if ((await bookRow()).modules.finance !== level) await put('', { level });
+  for (const [key, on] of toggles)
+    if (new Map(togglesOf(await bookRow())).get(key) !== on) await put(`/toggles/${key}`, { on });
+};
 const browser = await chromium.launch();
 const cleanUp = async () => {
   await browser.close();
@@ -86,6 +107,11 @@ const cleanUp = async () => {
     await must('PATCH', `/users/${user.id}`, { role: 'VIEWER', customRoleId: null, updatedAt: now.updatedAt });
     await must('POST', `/users/${user.id}/deactivate`);
   }
+  await rights(bookBefore.modules.finance, togglesOf(bookBefore));
+  const { updatedAt: _now, ...after } = await bookRow();
+  const { updatedAt: _then, ...before } = bookBefore;
+  same('9.3 the Mühasib row is as it was', after, before);
+  if (accountant) await must('POST', `/users/${accountant.id}/deactivate`);
   if (role?.id) await must('DELETE', `/custom-roles/${role.id}`);
   same('9.2 the role is gone', (await must('GET', '/roles')).some((x) => x.customRole?.id === role?.id), false);
 };
@@ -243,9 +269,7 @@ try {
     await setLevel('fieldWork', 'FULL');
     await setLevel('materials', 'NONE');
     user = await must('POST', '/users', { clientUuid: uuid(), name: `DE İstifadəçi ${TAG}`, email, role: 'VIEWER', customRoleId: role.id, scope: { allFarms: false, farmIds: [farmId] } });
-    const orgId = (await must('GET', '/auth/me')).orgId;
-    const link = (await mustAs(platform, 'POST', `/platform/organizations/${orgId}/users/${user.id}/invite-link`)).url;
-    await mustAs(null, 'POST', '/auth/reset-password', { token: new URL(link).searchParams.get('token'), password: PASSWORD });
+    await invite(user.id);
     const own = await signIn(email);
 
     const C = await session(email);
@@ -292,6 +316,50 @@ try {
     same('4.2 pressed again: refused again, the lock is the opened form`s', sent.map((x) => [x.status, x.body.updatedAt]), [[409, first.updatedAt], [409, first.updatedAt]]);
     same('4.3 the Menecer`s age stands', (await plantingNow()).treeAge, 5);
     O.problems.splice(0, O.problems.length, ...O.problems.filter((x) => x !== 'PATCH /plantings/:id 409'));
+  });
+  await step('5', async () => {
+    const n = az.finance;
+    const persons = (direction) => must('GET', `/users/cash-persons?${F}&direction=${direction}`);
+    const receiver = (await persons('IN'))[0];
+    const payer = (await persons('OUT'))[0];
+    const spend = (await must('GET', `/fin-categories?${F}&limit=100`)).find((x) => x.type === 'EXPENSE' && x.active);
+    const cashIn = await post('/cash-operations', { op: 'CASH_IN', businessDate: TODAY, amount: 50_000, receivedById: receiver.id, note: `DE ${TAG}` });
+    const paid = await post('/finance/events', { kind: 'EXPENSE', businessDate: TODAY, categoryId: spend.id, amount: 1_200, payment: 'PAID', assignedById: boss.id, paidById: payer.id });
+
+    accountant = await must('POST', '/users', { clientUuid: uuid(), name: `DE Mühasib ${TAG}`, email: bookEmail, role: 'ACCOUNTANT', scope: { allFarms: false, farmIds: [farmId] } });
+    await invite(accountant.id);
+    await rights('VIEW', []);
+    const own = await signIn(bookEmail);
+    const pending = await call(own, 'GET', `/finance/salaries/pending?${F}`);
+    same('5.1 E1: at «Baxır» the backend refuses the salaries', [pending.status, pending.error?.code], [403, 'FORBIDDEN_SCOPE']);
+    const B = await session(bookEmail);
+    const cash = async (who) => {
+      await who.page.goto(`${APP}/finance?tab=cash`);
+      await who.page.getByText(n.cashbook.title, { exact: true }).first().waitFor();
+      await who.page.waitForLoadState('networkidle');
+    };
+    await cash(B);
+    same('5.2 E1: «Bu gün» does not ask for them', B.calls.filter((x) => x.path.startsWith('/finance/salaries')).length, 0);
+    same('5.3 E1: nothing failed on the page', [B.problems, await B.page.getByRole('button', { name: az.common.actions.retry }).count()], [[], 0]);
+
+    await rights('FULL', [...togglesOf(bookBefore).filter(([key]) => key !== 'SEE_MONEY'), ['SEE_MONEY', false]]);
+    const M = await session(bookEmail);
+    const buttons = async (who, docNo) =>
+      (await who.page.locator('main button[aria-label]').evaluateAll((all) => all.map((x) => x.getAttribute('aria-label')))).filter((x) => x.includes(docNo) && /ləğv/i.test(x)).length;
+    await cash(O);
+    same('5.4 E3: the Sahib may void the money that came in', await buttons(O, cashIn.docNo), 1);
+    await cash(M);
+    same('5.5 E3: without the money: not the money in', await buttons(M, cashIn.docNo), 0);
+    const cancel = (path) => call(own2, 'POST', path, { farmId, reason: `DE ${TAG}` });
+    const own2 = await signIn(bookEmail);
+    const refused = await cancel(`/cash-operations/${cashIn.id}/cancel`);
+    same('5.6 the backend would refuse it', [refused.status, refused.error?.code], [403, 'FORBIDDEN_SCOPE']);
+    await M.page.goto(`${APP}/finance?tab=opex`);
+    await M.page.getByText(paid.docNo).first().waitFor();
+    same('5.7 E3: a plain paid expense stays voidable', await buttons(M, paid.docNo), 1);
+    same('5.8 the backend takes that void', (await cancel(`/finance/events/${paid.id}/cancel`)).status < 300, true);
+    same('5.9 the accountant met no refusal, contract gap or page error', M.problems, []);
+    await must('POST', `/cash-operations/${cashIn.id}/cancel`, { farmId, reason: `DE ${TAG}` });
   });
   same('9.1 the Sahib met no other refusal, contract gap or page error', O.problems, []);
 } finally {

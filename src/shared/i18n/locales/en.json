@@ -4067,6 +4067,7 @@
       "infoOn": "Current lock: {{date}} and every earlier date are locked.",
       "infoOff": "No lock at the moment — every date is open.",
       "scopeOne": "Only {{farm}}",
+      "leftOut": "You may not close the period of these farms, their date stays: {{list}}",
       "scopeAll": "Same for all farms ({{n}})",
       "scopeToast": "all farms ({{n}})",
       "date": "Lock date",
@@ -5366,7 +5367,8 @@
           "noTarget": {
             "carry": "The backend does not send this carry's season yet",
             "material": "No work entry was sent for this material use",
-            "event": "No record was sent for this line"
+            "event": "No record was sent for this line",
+            "closed": "The section of this record is closed to you"
           }
         },
         "rule": {
