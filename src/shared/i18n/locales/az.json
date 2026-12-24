@@ -1,7 +1,6 @@
 {
   "common": {
     "doseOverSolution": "məhluldan çoxdur",
-    "appName": "Shoomla",
     "explain": "İzah",
     "actions": {
       "save": "Yadda saxla",
@@ -14,15 +13,12 @@
       "retry": "Yenidən cəhd et",
       "clear": "Təmizlə",
       "loadMore": "Daha çox göstər",
-      "newRecord": "Yeni qeyd",
       "reload": "Səhifəni yenilə",
       "open": "Aç"
     },
     "states": {
       "loading": "Yüklənir…",
-      "errorTitle": "Məlumat yüklənmədi",
-      "errorText": "Bağlantını yoxlayıb yenidən cəhd edin.",
-      "noResults": "Nəticə tapılmadı."
+      "errorTitle": "Məlumat yüklənmədi"
     },
     "status": {
       "active": "Aktiv",
@@ -61,7 +57,6 @@
       "title": "Səhifə tapılmadı",
       "back": "Ana səhifəyə qayıt"
     },
-    "comingSoon": "Bu modul növbəti mərhələdə qurulacaq.",
     "soon": "Tezliklə"
   },
   "validation": {
@@ -163,7 +158,6 @@
     },
     "moduleDenied": "Bu modul rolunuza açıq deyil.",
     "openMenu": "Menyunu aç",
-    "closeMenu": "Menyunu bağla",
     "allFarms": "Bütün bağlar",
     "allFarmsKind": "Təşkilat",
     "farmKind": "Bağ",
@@ -360,7 +354,6 @@
         "farm": "{{farm}}: {{text}}"
       }
     },
-    "title": "Reyestr",
     "subtitle": "Reyestr · {{count}} qeyd",
     "sectionSelect": "Bölmə",
     "groups": {
@@ -747,8 +740,6 @@
     },
     "balance": {
       "none": "— hərəkət yoxdur",
-      "receivable": "Alacaq",
-      "payable": "Verəcək",
       "linkReceivable": "Kassa & Balanslara keç — Alacaq",
       "linkPayable": "Kassa & Balanslara keç — Verəcək",
       "link": "Kassa & Balanslara keç"
@@ -1282,8 +1273,7 @@
           "on": "tələb olunur",
           "off": "tələb olunmur",
           "toggleOn": "Tələb olunur",
-          "toggleOff": "Tələb olunmur",
-          "label": "Material tələbi: {{name}}"
+          "toggleOff": "Tələb olunmur"
         },
         "norm": {
           "label": "Norma — adambaşı/gün: {{name}}",
@@ -1667,7 +1657,6 @@
       "size": "Ölçü",
       "sizeValue": "{{area}} ha · {{trees}} ağac · {{rows}} cərgə",
       "sizeValueCapacity": "{{area}} ha · {{trees}} ağac · tutum ≈{{capacity}} · {{rows}} cərgə",
-      "division": "Bölgü",
       "noSections": "{{Term3}} bölgüsü yoxdur",
       "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
       "gapValue": " · ara boşluq {{gap}} m",
@@ -2039,7 +2028,6 @@
     },
     "season": {
       "open": "{{farm}} · {{product}} · {{start}} → açıq",
-      "closed": "{{farm}} · {{product}} · {{start}} → {{end}}",
       "statusOpen": "açıq",
       "statusClosed": "bağlı",
       "manage": "İdarə et ›",
@@ -3018,7 +3006,6 @@
       "atCompletion": "Tamamlamada",
       "n2": {
         "over": "«{{category}}» — bu işdə {{need}} nəfər yazılıb, amma {{day}} davamiyyətində {{came}} nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli).",
-        "dayOver": "«{{category}}» — {{day}} günü cəmi {{sum}} adam-gün olur, davamiyyətdə {{came}} nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın.",
         "staff": "{{name}} — {{day}} davamiyyətində yoxdur; gəlməyən işə təyin olunmur. Əvvəl davamiyyət qeydini düzəlt.",
         "noRecord": "{{day}} üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır).",
         "dayOverItem": "«{{category}}» — {{day}} günü artıq {{used}} adam-gün yazılıb, bu iş {{need}}, davamiyyətdə {{came}} nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın."
@@ -4285,11 +4272,8 @@
       "scheduleHint": "İşçi ödəniş qrafiki: Reyestr → Günəmuzd kateqoriyaları → kateqoriyanı redaktə et → «Ödəniş qrafiki».",
       "late": "gecikib {{count}} gün",
       "dueToday": "bu gün",
-      "dueOn": "ödəniş günü {{date}}",
       "records": "{{count}} qeyd",
-      "nisyeRecords": "{{count}} nisyə qeydi",
       "partyOwes": "cəmi borc {{amount}}",
-      "partyDue": "cəmi alacaq {{amount}}",
       "scheduleOf": "qrafik: {{schedule}}",
       "generalSchedule": "Ümumi ödəniş qrafiki",
       "periods": {
@@ -4589,7 +4573,6 @@
       "stockNoRight": "Anbardan material silmək üçün Materiallar bölməsində yazma hüququ lazımdır. {{Term}} seçsəniz, sahə materialını yaza bilərsiniz."
     },
     "partyBalance": {
-      "loading": "Yüklənir…",
       "sub": "Alacaq — bizə borclu tərəf · açıq qalığın tərkibi",
       "amount": "{{amount}} cari borc",
       "customer": "Müştəri",
@@ -7864,7 +7847,6 @@
         "action": "Əməliyyat",
         "customer": "Müştəri",
         "mode": "Rejim",
-        "reason": "Səbəb",
         "detail": "Detal"
       },
       "detail": {
