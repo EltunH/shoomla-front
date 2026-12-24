@@ -8,6 +8,7 @@ import { cashbookVoidOf } from '@/features/finance/cashbook';
 import { taraApi } from '@/features/materials/api/taraApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { roleMatrixOf } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -84,7 +85,10 @@ test('T-19: gonder with a deposit of 20 ₼: «Qəbul edən» from the kassa-in 
   // No deposit typed: no person field.
   expect(form.queryByRole('combobox', { name: /^Qəbul edən/ })).toBeNull();
   await user.type(deposit(form), '20');
-  expect(await options(user, form, /^Qəbul edən/)).toEqual(['Elşən Quliyev']);
+  // The employees with the grant and the system users (`cash-persons`), as every kassa list.
+  const receivers = await options(user, form, /^Qəbul edən/);
+  expect(receivers).toEqual(expect.arrayContaining(['Elşən Quliyev', 'Elçin Şəfa']));
+  expect(receivers).not.toContain('Rauf Hüseynov');
   await waitFor(() => expect(errorText(form)).toBe('Depoziti qəbul edəni seçin (kassaya mədaxil)'));
   expect(save(form)).toBeDisabled();
   await pick(user, form, /^Qəbul edən/, 'Elşən Quliyev');
@@ -202,7 +206,9 @@ test('T-20: qayıt with 10 ₼ paid back: «Ödəyən» from the kassa-out perso
     'Depozit qaytarıldı (₼) — bu tərəfdə açıq: 90 ₼',
   );
   await user.type(deposit(form), '10');
-  expect(await options(user, form, /^Ödəyən/)).toEqual(['Elşən Quliyev', 'Rauf Hüseynov']);
+  expect(await options(user, form, /^Ödəyən/)).toEqual(
+    expect.arrayContaining(['Elşən Quliyev', 'Rauf Hüseynov', 'Elçin Şəfa']),
+  );
   await waitFor(() => expect(errorText(form)).toBe('Depoziti ödəyəni seçin (kassadan məxaric)'));
   await pick(user, form, /^Ödəyən/, 'Rauf Hüseynov');
   await waitFor(() => expect(save(form)).toBeEnabled());
@@ -289,7 +295,7 @@ async function returnWithDeposit(user: UserEvent, form: Form) {
   await user.click(save(form));
 }
 
-test('G-27: 422 3.7.5-tara-deposit (over the open deposit) names the open figure under the field, not «depozitsiz yazın»', async () => {
+test('G-27: 422 3.7.5-tara-deposit (over the open deposit) names the open figure under the field', async () => {
   refuseReturn(422, {
     code: 'VALIDATION',
     rule: '3.7.5-tara-deposit',
@@ -303,7 +309,6 @@ test('G-27: 422 3.7.5-tara-deposit (over the open deposit) names the open figure
     ),
   );
   expect(deposit(form)).toHaveAttribute('aria-invalid', 'true');
-  expect(screen.queryByText(t('materials.tara.move.refused.deposit'))).toBeNull();
   expect(save(form)).toBeDisabled();
 });
 
@@ -352,29 +357,21 @@ test('G-27: the mock refuses a return over the open deposit with 422 3.7.5-tara-
   expect(body.error.details).toMatchObject({ field: 'depositQepik', openDeposit: 9000 });
 });
 
-test('T-23: menecer@ writes the receipt without the deposit field (no finance write)', async () => {
+test('T-23 (owner Q757 a): menecer@ pays an open deposit back on a return', async () => {
   const { user, form } = await openForm('menecer@shoomla.az');
-  const before = db.cashOperations.length;
-  await fillShip(user, form);
-  expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
-  expect(form.queryByText(HINT)).toBeNull();
+  const before = await kassa();
+  await fillReturn(user, form);
+  await user.type(deposit(form), '10');
+  await pick(user, form, /^Ödəyən/, 'Rauf Hüseynov');
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
-  expect(db.taraMoves.find((move) => move.id === 'TA-035')?.depozit).toBeNull();
-  expect(db.cashOperations).toHaveLength(before);
+  expect(await kassa()).toBe(before - 1000);
 });
 
-test('T-23 edge: menecer@ on a return from a party with an open deposit sees no deposit field', async () => {
-  const { user, form } = await openForm('menecer@shoomla.az');
-  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
-  await user.type(form.getByRole('spinbutton', { name: /^Say/ }), '1');
-  await pick(user, form, /^Haradan/, PARTY);
-  await waitFor(() => expect(save(form)).toBeEnabled());
-  expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
-});
-
-test('T-23 backend: a deposit from a role without finance write is refused 403; a person without the kassa permission 403 R-53 (BW8c4)', async () => {
+test('T-23 backend: a deposit from a Menecer at Finance «Baxır» is refused 403; a person without the kassa permission 403 R-53 (BW8c4)', async () => {
+  // Owner Q757 a: the Menecer writes a deposit at Finance «Tam» only.
+  roleMatrixOf('f1').find((row) => row.role === 'MANAGER')!.modules.finance = 'VIEW';
   signInAs('menecer@shoomla.az');
   renderApp(MODULE_PATHS.materials);
   const body = {

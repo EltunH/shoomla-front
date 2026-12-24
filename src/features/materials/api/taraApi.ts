@@ -5,19 +5,17 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { useCurrentUser } from '@/features/auth';
 import { financeKeys } from '@/features/finance';
-import { partyNamesQuery, readUnits, unitShort, type Unit } from '@/features/registry';
+import { catalogKeys, readUnits, unitShort, type Unit } from '@/features/registry';
 import {
   apiAllPages,
   apiPage,
   apiRequest,
   farmScopeQuery,
   hiddenMoneySchema,
-  isApiError,
   type ApiBody,
   type ApiQuery,
   type ApiSchemas,
@@ -28,8 +26,8 @@ type FarmScope = string | null;
 
 /**
  * `GET /v1/tara-types?farmId` (openapi `TaraTypeResponseDTO`, BW8h4): the farm's types, active and inactive, the unit
- * by `unitId`. The figures «bağda / kənarda» and their total are BR-55 extras («—» without them, no app sum, Q455 note);
- * `farmName` is the BR-05 extra of a `farmId=all` answer (else the session's farms name it, D-h4).
+ * by `unitId`. A list row also has the figures «bağda / kənarda», their total and the farm's name; a write answers the row
+ * without them.
  */
 const taraTypeDtoSchema = z.object({
   id: z.string(),
@@ -43,20 +41,21 @@ const taraTypeDtoSchema = z.object({
   lifeYears: z.number().int(),
   note: z.string().nullable(),
   active: z.boolean(),
-  inFarmMilli: z.number().int().optional(),
-  outMilli: z.number().int().optional(),
-  totalMilli: z.number().int().optional(),
-  /** A receipt names it: it cannot be deleted (P:11493); without it the delete asks and the backend decides. */
-  hasReceipts: z.boolean().optional(),
-  farmName: z.string().optional(),
 }) satisfies z.ZodType<ApiSchemas['TaraTypeResponseDTO']>;
-type TaraTypeDto = z.infer<typeof taraTypeDtoSchema>;
+const taraTypeRowSchema = taraTypeDtoSchema.extend({
+  inFarmMilli: z.number().int(),
+  outMilli: z.number().int(),
+  totalMilli: z.number().int(),
+  /** A receipt names it: it cannot be deleted (P:11493). */
+  hasReceipts: z.boolean(),
+  farmName: z.string(),
+});
+type TaraTypeDto = z.infer<typeof taraTypeRowSchema>;
 /** A type row with its unit row before the labels (`useTaraTypesQuery` names it in the UI language). */
 type JoinedTaraType = TaraTypeDto & { unitRow: Unit | null };
-export type TaraTypeRow = Omit<TaraTypeDto, 'farmName'> & {
+export type TaraTypeRow = TaraTypeDto & {
   /** The unit's short (a system unit by its label, owner Q449 a); empty when the unit is not readable. */
   unit: string;
-  farmName: string;
 };
 export type CreateTaraTypeRequest = Omit<ApiBody<'/v1/tara-types', 'post'>, 'lifeYears'> & {
   /** openapi `default: 5` (generated as required): left out when the form's life is empty or ≤ 0 (P:11720). */
@@ -66,7 +65,7 @@ export type UpdateTaraTypeRequest = ApiBody<'/v1/tara-types/{id}', 'patch'>;
 type DeleteTaraTypeQuery = ApiQuery<'/v1/tara-types/{id}', 'delete'>;
 
 /**
- * `GET /v1/tara/summary?farmId` (pending BR-55): balance locations with a non-zero figure (P:11513) for the empty card,
+ * `GET /v1/tara/summary?farmId`: balance locations with a non-zero figure (P:11513) for the empty card,
  * and the totals of the balance block (P:11513-11516) the app shows but never adds up itself (Q455 note).
  */
 const taraSummarySchema = z.object({
@@ -199,7 +198,7 @@ export const byPlaceQty = (rows: TaraBalanceRow[]) =>
   );
 
 /**
- * `GET /v1/tara/transfers?farmId` (pending BR-55): «Bağlararası köçürmə» (P:11469-11479) — the net per farm pair and
+ * `GET /v1/tara/transfers?farmId`: «Bağlararası köçürmə» (P:11469-11479) — the net per farm pair and
  * type; `inRows` held by the scope's farms (holder's type, owner's type), `outRows` of the active farm held elsewhere
  * (none in «Bütün bağlar»). `returnMilli` is qR = min(net, the holder's balance), null when there is no «Qaytar». The
  * unit is the row type's unit short (the types read).
@@ -213,7 +212,8 @@ const transfersSchema = z.object({
       name: z.string(),
       qtyMilli: z.number().int(),
       ownerFarmId: z.string(),
-      ownerLabel: z.string(),
+      /** null: the farm is out of the reader's scope. */
+      ownerLabel: z.string().nullable(),
       holderFarmId: z.string(),
       returnMilli: z.number().int().nullable(),
     }),
@@ -224,7 +224,7 @@ const transfersSchema = z.object({
       typeId: z.string(),
       name: z.string(),
       qtyMilli: z.number().int(),
-      holderLabel: z.string(),
+      holderLabel: z.string().nullable(),
     }),
   ),
 });
@@ -249,8 +249,8 @@ export type TaraKind = (typeof TARA_KINDS)[number];
 export const JOURNAL_KINDS = TARA_KINDS;
 export type JournalKind = TaraKind;
 /**
- * The backend kind of each journal kind (D-h6); «qaldı» has none yet: `LEFT` is the pending kind of BR-51. The «Sayım»
- * filter sends COUNT and lists the opening stock too (pending BR-86).
+ * The backend kind of each journal kind (D-h6); «qaldı» is `LEFT` (BR-51). The «Sayım»
+ * filter sends COUNT and lists the opening stock too (BR-86).
  */
 const WIRE_KIND = {
   alis: 'PURCHASE',
@@ -326,14 +326,7 @@ export type TaraMoveRow = z.infer<typeof moveRowSchema>;
 /** The journal kind of a row (its chip and the form's kind keys). */
 export const journalKindOf = (row: TaraMoveRow) => KIND_OF_WIRE[row.kind];
 /**
- * The counted figure of a count row; an opening stock counts its own quantity (the type starts at nothing: P:11732
- * `total: init`, «5 (+5)»), unless the backend sends `countedMilli` (pending BR-86). null reads «—».
- */
-export const countedOf = (row: TaraMoveRow) =>
-  row.countedMilli ?? (row.kind === 'OPENING' ? row.quantityMilli : null);
-
-/**
- * `GET /v1/tara/receipts/{id}` (pending BR-55): «Tara qəbzi — {docNo}» (P:11590-11609), by the move id: the row plus
+ * `GET /v1/tara/receipts/{id}`: «Tara qəbzi — {docNo}» (P:11590-11609), by the move id: the row plus
  * who wrote it, the value at the type price and the «qaldı» income link.
  */
 export const receiptDetailSchema = moveRowSchema.extend({
@@ -345,7 +338,7 @@ export const receiptDetailSchema = moveRowSchema.extend({
 });
 export type TaraReceiptDetail = z.infer<typeof receiptDetailSchema>;
 
-/** `GET /v1/tara-moves` takes `kind`, `typeId`, `from`, `to`; `q` and the kind `LEFT` are pending (BR-55, BR-51). */
+/** `GET /v1/tara-moves` takes `kind`, `typeId`, `from`, `to`; `q` (2 .. 100 letters) and the kind `LEFT` are typed here. */
 type TaraMovesQuery = Omit<ApiQuery<'/v1/tara-moves', 'get'>, 'kind'> & {
   kind?: WireKind;
   q?: string;
@@ -384,8 +377,8 @@ const moveTypeSchema = z.object({
   id: z.string(),
   name: z.string(),
   unit: z.string(),
-  /** Qepik; null without a price. */
-  price: z.number().int().nullable(),
+  /** Qepik; null without a price or when the money is hidden (the backend leaves the key out). */
+  price: hiddenMoneySchema,
 });
 
 /**
@@ -418,14 +411,14 @@ const movePreviewSchema = z.object({
       }),
     ])
     .nullable(),
-  /** Quantity × price in qepik; null at 0 or without a price. */
-  value: z.number().int().nullable(),
-  /** The open deposit of the «Haradan» party (qepik); null when «Haradan» is no party. */
-  openDeposit: z.number().int().nullable(),
+  /** Quantity × price in qepik; null at 0, without a price or when hidden. */
+  value: hiddenMoneySchema,
+  /** The open deposit of the «Haradan» party (qepik); null when «Haradan» is no party or when hidden. */
+  openDeposit: hiddenMoneySchema,
   depositOver: z.boolean(),
   /**
    * qaldı with a value (S3 B11d2): what the Gəlir drawer is prefilled with (P:11667) — the number the next receipt gets
-   * (the pending note names it) and the «Haradan» party as a registry party (null when none matches).
+   * (the income's note names it) and the «Haradan» party as a registry party (null when none matches).
    */
   moneyLink: z
     .object({
@@ -458,7 +451,7 @@ export type CreateTaraMoveRequest = TaraMoveDraft & {
   /** With a deposit only (BR-50, owner Q460 a, Q467 a): who takes it into / pays it out of the kassa. */
   depositPersonId?: string;
 } & Partial<TaraReturnLink>;
-/** «Onlarda qaldı» on the pending `POST /v1/tara/receipts` (BR-51): the `TA-NNN` number and the Ziyan flag. */
+/** «Onlarda qaldı» on `POST /v1/tara/receipts` (BR-51): the `TA-NNN` number and the Ziyan flag. */
 const createdMoveSchema = z.object({
   id: z.string(),
   lossRecorded: z.boolean(),
@@ -466,15 +459,8 @@ const createdMoveSchema = z.object({
 /** A written receipt: its number and whether it is a loss (the toast «ziyan jurnalına düşdü», cmp M13). */
 export type TaraMoveSaved = { docNo: string; isLoss: boolean };
 
-/**
- * `CreateTaraPartyMoveRequestDTO` (ships, sales, returns) plus the pending keys: BR-50 the deposit (owner Q543 a), BR-83
- * a return into another farm's store (owner Q549 a).
- */
-type PartyMoveBody = ApiBody<'/v1/tara-moves/ships', 'post'> & {
-  depositQepik?: number;
-  depositPersonId?: string;
-  toFarmId?: string;
-};
+/** ships, sales and returns; `toFarmId`: a return into another farm's store (owner Q549 a). */
+type PartyMoveBody = ApiBody<'/v1/tara-moves/ships', 'post'> & { toFarmId?: string };
 /**
  * `CreateTaraPurchaseRequestDTO` as the form writes it (owner Q544 b): `unitPrice` only when the type has a price,
  * `retro` never, `noMoneyRecord` (openapi `default: false`, generated as required) only without a Sərmayə event (BR-77).
@@ -496,7 +482,7 @@ const partyOfPlace = (place: string | null) => (place?.startsWith('p:') ? place.
 
 /**
  * The backend body of a receipt (cmp M2, D-h6): the farm whose store or type moves (`f:` side, else the active farm; a
- * return is the active farm's, owner Q91 a), the party by id, `note` as `reason`; null for «qaldı» (pending BR-51).
+ * return is the active farm's, owner Q91 a), the party by id, `note` as `reason`; null for «qaldı» (BR-51).
  */
 function moveWire(body: CreateTaraMoveRequest, clientUuid: string): MoveWire | null {
   const home = body.farmId;
@@ -595,7 +581,7 @@ function moveWire(body: CreateTaraMoveRequest, clientUuid: string): MoveWire | n
 }
 
 /**
- * «Onlarda qaldı» on the pending `POST /v1/tara/receipts` (BR-51), also the other-income `taraMove` (BR-65): its own keys
+ * «Onlarda qaldı» on `POST /v1/tara/receipts` (BR-51), also the other-income `taraMove` (BR-65): its own keys
  * only, so a kept «Qaytar» link (P:11620 keeps it over a kind change) or a purchase key never goes with it.
  */
 export const leftBody = (body: CreateTaraMoveRequest, clientUuid: string) => ({
@@ -638,7 +624,7 @@ export type TaraCountSave = TaraCountDraft & { totalMilli: number; reason: strin
 export type TaraCountSaved = { docNo: string; diffMilli: number; isLoss: boolean };
 
 /**
- * `POST /v1/tara/types/preview` (AN-90, pending BR-08): the type form checks (P:11712-11721) — a folded duplicate in the
+ * `POST /v1/tara/types/preview` (AN-90): the type form checks (P:11712-11721) — a folded duplicate in the
  * farm's list and the first similar catalogue material of a new type (a warning only, owner Q252 a). The units come
  * from «Reyestr › Vahidlər» (BW8h4).
  */
@@ -676,7 +662,7 @@ export const taraApi = {
   /** The types with their unit rows (the organisation's units; a role that may not read them joins none). */
   types: async (farmId: FarmScope, signal?: AbortSignal): Promise<JoinedTaraType[]> => {
     const [rows, units] = await Promise.all([
-      apiAllPages('/tara-types', taraTypeDtoSchema, farmScopeQuery(farmId), signal),
+      apiAllPages('/tara-types', taraTypeRowSchema, farmScopeQuery(farmId), signal),
       readUnits(signal).catch(emptyOn403),
     ]);
     return rows.map((row) => ({
@@ -735,7 +721,7 @@ export const taraApi = {
       ...(signal ? { signal } : {}),
     }),
   /**
-   * A receipt on its kind's `POST /v1/tara-moves/*` (BW8h6); «qaldı» on the pending `POST /v1/tara/receipts` with its
+   * A receipt on its kind's `POST /v1/tara-moves/*` (BW8h6); «qaldı» on `POST /v1/tara/receipts` with its
    * own body (BR-51). One `clientUuid` per open form: sent again it returns the move it wrote.
    */
   createMove: async (
@@ -804,19 +790,17 @@ export const taraApi = {
 
 /**
  * `enabled` false: the materials header reads the list only on the Tara tab. The unit by its short in the UI language
- * (through `select`); under «Bütün bağlar» each row names its farm (the BR-05 extra, else the session's farms).
+ * (through `select`); under «Bütün bağlar» each row names its farm.
  */
 export function useTaraTypesQuery(farmId: FarmScope, enabled = true) {
   const { t } = useTranslation();
-  const { farms } = useCurrentUser();
   const select = useCallback(
     (rows: JoinedTaraType[]): TaraTypeRow[] =>
-      rows.map(({ unitRow, farmName, ...row }) => ({
+      rows.map(({ unitRow, ...row }) => ({
         ...row,
         unit: unitRow ? unitShort(unitRow, t) : '',
-        farmName: farmName ?? farms.find((farm) => farm.id === row.farmId)?.name ?? '',
       })),
-    [t, farms],
+    [t],
   );
   return useQuery({
     queryKey: taraKeys.types(farmId),
@@ -894,213 +878,50 @@ export function useTaraReceiptQuery(id: string, farmId: string) {
   });
 }
 
-/**
- * The form figures for a draft (AN-90, pending BR-08); the last answer stays while the next one loads. `enabled` false
- * once the preview answered 404: the form reads the backend lists instead (owner Q545 a).
- */
-export function useTaraMovePreviewQuery(body: TaraMoveDraft, enabled = true) {
+/** The form figures for a draft (AN-90); the last answer stays while the next one loads. */
+export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
   return useQuery({
     queryKey: [...materialKeys.farm(body.farmId), 'tara', 'move-preview', body],
     queryFn: ({ signal }) => taraApi.previewMove(body, signal),
     placeholderData: keepPreviousData,
-    enabled,
   });
 }
 
-/** A pending read or preview the backend does not serve yet (owner Q494 a, Q545 a). */
-export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
-
-const typeShape = (type: TaraTypeRow) => ({
-  id: type.id,
-  name: type.name,
-  unit: type.unit,
-  price: type.price ?? null,
-});
-
 /**
- * «Tara qəbzi» without its preview (owner Q545 a, BR-08): the active types of the draft's farm from `GET /v1/tara-types`,
- * the farms of the session and the farm's active customers and suppliers, the holders of the type from
- * `GET /v1/tara/balances?typeId` with «var» = that row (a place without a row holds 0: zero balances are left out,
- * openapi); the value, «sonra», the over checks and the open deposit's check are left to the backend («—»).
- */
-export function useTaraMoveFallback(
-  draft: TaraMoveDraft,
-  enabled: boolean,
-): TaraMovePreview | undefined {
-  const { farms } = useCurrentUser();
-  const home = draft.farmId;
-  // `_locFarm` (P:11448): a side's farm, else the active one; qayıt keeps the active farm's types (owner Q91 a).
-  const typeFarm =
-    draft.kind === 'qayit' ? home : (farmOfPlace(draft.from) ?? farmOfPlace(draft.to) ?? home);
-  const types = useTaraTypesQuery(typeFarm, enabled);
-  const parties = useQuery({ ...partyNamesQuery(home), enabled: enabled && !!home });
-  const holders = useTaraPlacesQuery(typeFarm, draft.typeId, enabled && !!draft.typeId);
-  return useMemo(() => {
-    if (!enabled || !types.data || !parties.data || (!!draft.typeId && !holders.data)) {
-      return undefined;
-    }
-    const rows = holders.data ?? [];
-    const farmName = (id: string) => farms.find((farm) => farm.id === id)?.name ?? '';
-    const farmOptions = farms.map((farm) => ({ value: `f:${farm.id}`, label: farm.name }));
-    const partyOptions = parties.data
-      .filter((party) => party.active && (party.type === 'CUSTOMER' || party.type === 'SUPPLIER'))
-      .map((party) => ({ value: `p:${party.id}`, label: party.name }));
-    const holderOptions = rows
-      .filter((row) => row.partyId !== null && row.balanceMilli > 0)
-      .map((row) => ({ value: `p:${row.partyId ?? ''}`, label: row.partyName ?? '' }));
-    const store = rows.find((row) => row.partyId === null);
-    const rowAt = (place: string) => {
-      const party = partyOfPlace(place);
-      return party ? rows.find((row) => row.partyId === party) : store;
-    };
-    const labelAt = (place: string) => {
-      const party = partyOfPlace(place);
-      if (!party) return farmName(farmOfPlace(place) ?? '');
-      return rowAt(place)?.partyName ?? parties.data.find((item) => item.id === party)?.name ?? '';
-    };
-    const found = types.data.find((type) => type.id === draft.typeId);
-    const kind = draft.kind;
-    const fromOptions =
-      kind === 'alis'
-        ? []
-        : kind === 'qayit' || kind === 'qaldi'
-          ? holderOptions
-          : kind === 'itki'
-            ? [
-                ...(store && store.balanceMilli > 0
-                  ? [{ value: `f:${typeFarm}`, label: farmName(typeFarm) }]
-                  : []),
-                ...holderOptions,
-              ]
-            : farmOptions;
-    const toOptions =
-      kind === 'alis' || kind === 'qayit' || kind === 'kocur'
-        ? farmOptions
-        : kind === 'gonder' || kind === 'satis'
-          ? partyOptions
-          : [];
-    const balance: TaraMovePreview['balance'] = !found
-      ? null
-      : kind === 'alis'
-        ? {
-            mode: 'ALIS',
-            label: farmName(farmOfPlace(draft.to) ?? home),
-            haveMilli: store?.balanceMilli ?? 0,
-            afterMilli: null,
-          }
-        : !draft.from
-          ? { mode: 'NO_FROM' }
-          : {
-              mode: 'FROM',
-              label: labelAt(draft.from),
-              side: partyOfPlace(draft.from) ? 'PARTY' : 'FARM',
-              haveMilli: rowAt(draft.from)?.balanceMilli ?? 0,
-              isOver: false,
-            };
-    return {
-      types: types.data.filter((type) => type.active).map(typeShape),
-      type: found ? typeShape(found) : null,
-      fromOptions,
-      toOptions,
-      balance,
-      value: null,
-      openDeposit:
-        draft.from && partyOfPlace(draft.from) ? (rowAt(draft.from)?.deposit ?? null) : null,
-      depositOver: false,
-      moneyLink: null,
-    };
-  }, [
-    enabled,
-    types.data,
-    parties.data,
-    holders.data,
-    farms,
-    home,
-    typeFarm,
-    draft.kind,
-    draft.typeId,
-    draft.from,
-    draft.to,
-  ]);
-}
-
-/**
- * «Qəbzi yaz» (P:11665-11692): every tara list re-reads; an itki also writes a Ziyan row, an alış a Sərmayə record, a
- * deposit a kassa entry (finance lists).
+ * «Qəbzi yaz» (P:11665-11692): every tara list re-reads, and finance: a loss is a Ziyan row, an alış a Sərmayə record, a
+ * deposit a kassa entry, and every kind that moves a value batch (satış, köçürmə) moves the maya.
  */
 export function useCreateTaraMove() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ body, clientUuid }: { body: CreateTaraMoveRequest; clientUuid: string }) =>
       taraApi.createMove(body, clientUuid),
-    onSuccess: (saved, { body }) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      if (saved.isLoss || body.money || body.depositPersonId)
-        void queryClient.invalidateQueries({ queryKey: financeKeys.all });
+      void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }
 
-/** The count figures for a draft (AN-90, pending BR-08); `enabled` false after a 404 (owner Q545 a). */
-export function useTaraCountPreviewQuery(body: TaraCountDraft, enabled = true) {
+/** The count figures for a draft (AN-90); not asked without a type (the backend needs one of the place's farm). */
+export function useTaraCountPreviewQuery(body: TaraCountDraft) {
   return useQuery({
     queryKey: [...materialKeys.farm(body.farmId), 'tara', 'count-preview', body],
     queryFn: ({ signal }) => taraApi.previewCount(body, signal),
     placeholderData: keepPreviousData,
-    enabled,
+    enabled: body.typeId !== '',
   });
 }
 
-/**
- * «Tara sayımı» without its preview (owner Q545 a, BR-08): the session's farms and the active farm's active customers
- * and suppliers, the active types of the place's farm, the system figure from the balances row of that place and type
- * (0 without a row: zero balances are left out, openapi); the difference is the backend's («—»).
- */
-export function useTaraCountFallback(
-  draft: TaraCountDraft,
-  enabled: boolean,
-): TaraCountPreview | undefined {
-  const { farms } = useCurrentUser();
-  const home = draft.farmId;
-  const typeFarm = farmOfPlace(draft.location) ?? home;
-  const types = useTaraTypesQuery(typeFarm, enabled);
-  const parties = useQuery({ ...partyNamesQuery(home), enabled: enabled && !!home });
-  const rows = useTaraPlacesQuery(typeFarm, draft.typeId, enabled && !!draft.typeId);
-  return useMemo(() => {
-    if (!enabled || !types.data || !parties.data || (!!draft.typeId && !rows.data)) {
-      return undefined;
-    }
-    const party = partyOfPlace(draft.location);
-    const row = (rows.data ?? []).find((item) => item.partyId === party);
-    const found = types.data.find((type) => type.id === draft.typeId);
-    return {
-      places: [
-        ...farms.map((farm) => ({
-          value: `f:${farm.id}`,
-          label: farm.name,
-          kind: 'FARM' as const,
-        })),
-        ...parties.data
-          .filter((item) => item.active && (item.type === 'CUSTOMER' || item.type === 'SUPPLIER'))
-          .map((item) => ({ value: `p:${item.id}`, label: item.name, kind: 'PARTY' as const })),
-      ],
-      types: types.data.filter((type) => type.active).map(typeShape),
-      type: found ? typeShape(found) : null,
-      systemMilli: row?.balanceMilli ?? 0,
-      diffMilli: null,
-    };
-  }, [enabled, types.data, parties.data, rows.data, farms, draft.location, draft.typeId]);
-}
-
-/** «Tara sayımı» save (P:11701-11708): every tara list re-reads; a shortfall also writes a Ziyan row (finance). */
+/** «Tara sayımı» save (P:11701-11708): every tara list re-reads, and finance (a shortfall is a Ziyan row, a surplus a batch). */
 export function useCreateTaraCount() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ body, clientUuid }: { body: TaraCountSave; clientUuid: string }) =>
       taraApi.createCount(body, clientUuid),
-    onSuccess: (saved) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      if (saved.isLoss) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
+      void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }
@@ -1116,7 +937,7 @@ export function useTaraTypePreviewQuery(body: TaraTypeDraft) {
 
 /**
  * «Yadda saxla» of the type form (P:11724-11738): a new type (no id) or an edit; every tara list re-reads, also after a
- * failure (a 409 STALE_UPDATE means the list is out of date).
+ * failure (a 409 STALE_UPDATE means the list is out of date). A `newUnit` is written with it, so the units re-read too.
  */
 export function useSaveTaraType() {
   const queryClient = useQueryClient();
@@ -1125,7 +946,13 @@ export function useSaveTaraType() {
       save: { id: null; body: CreateTaraTypeRequest } | { id: string; body: UpdateTaraTypeRequest },
     ) =>
       save.id === null ? taraApi.createType(save.body) : taraApi.updateType(save.id, save.body),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+    onSettled: (_row, _error, { id, body }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+        ...(id === null && 'newUnit' in body
+          ? [queryClient.invalidateQueries({ queryKey: catalogKeys.tab('units') })]
+          : []),
+      ]),
   });
 }
 

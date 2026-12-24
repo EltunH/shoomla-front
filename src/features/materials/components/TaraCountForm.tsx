@@ -20,10 +20,9 @@ import {
   toast,
 } from '@/shared/ui';
 import {
-  isMissingRoute,
   useCreateTaraCount,
-  useTaraCountFallback,
   useTaraCountPreviewQuery,
+  useTaraTypesQuery,
   type TaraCountPreview,
 } from '../api/taraApi';
 import { taraRaw } from '../format';
@@ -33,6 +32,9 @@ const SELECT = 'px-[11px] py-[9px] text-[13.5px]';
 const CONTROL = 'px-3 py-[10px] text-[13.5px]';
 const fold = (name: string) => name.trim().toLocaleLowerCase('az');
 const WAIT = '…';
+/** The farm whose types a place counts: its own, a party's is the active one. */
+const farmOf = (location: string, homeLoc: string) =>
+  (location.startsWith('f:') ? location : homeLoc).slice(2);
 
 type Props = {
   farmId: string;
@@ -60,31 +62,33 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   const typed = useDebouncedBody({ totalMilli });
   // One retry key per open form (openapi: the same `clientUuid` returns the count it wrote).
   const [clientUuid] = useState(() => crypto.randomUUID());
-  // A preview the backend does not serve (404, BR-08) is not asked again: the places, types and the system figure come
-  // from the backend lists, the difference is the backend's on save (owner Q545 a).
-  const [noPreview, setNoPreview] = useState(false);
-  const draft = { farmId, location, typeId, ...typed.debounced };
-  const preview = useTaraCountPreviewQuery(draft, !noPreview);
-  if (!noPreview && preview.isError && isMissingRoute(preview.error)) setNoPreview(true);
-  const fallback = useTaraCountFallback(draft, noPreview);
-  const data = noPreview ? fallback : preview.data;
-  const isFresh = noPreview ? !!fallback : isFreshAnswer(preview, typed.isCurrent);
+  const preview = useTaraCountPreviewQuery({ farmId, location, typeId, ...typed.debounced });
+  const [lastAnswer, setLastAnswer] = useState<TaraCountPreview | undefined>();
+  // A draft the backend refuses (422) keeps the form with its last answer and says why; any other failure is an error.
+  const refusal =
+    preview.isError && isApiError(preview.error) && preview.error.status === 422
+      ? preview.error
+      : null;
+  const data = preview.data ?? (refusal || typeId === '' ? lastAnswer : undefined);
+  const isFresh = typeId !== '' && isFreshAnswer(preview, typed.isCurrent) && !preview.isError;
   // The backend's R-12 refusal stays under the reason until it changes.
   const [reasonRefused, setReasonRefused] = useState<string | null>(null);
-  // A place in another farm takes its same-name type, else its first (owner Q89 a, as the receipt form).
-  const [lastAnswer, setLastAnswer] = useState<TaraCountPreview | undefined>();
+  // The backend counts only a type of the place's farm: a place in another farm drops the type, then that farm's same-name
+  // type takes its place, else its first (owner Q89 a, as the receipt form).
+  const placeFarm = farmOf(location, homeLoc);
+  const farmTypes = useTaraTypesQuery(placeFarm, typeId === '').data?.filter((type) => type.active);
+  const hasNoType = typeId === '' && farmTypes?.length === 0;
+  if (typeId === '' && farmTypes?.length) {
+    const name = lastAnswer?.type ? fold(lastAnswer.type.name) : null;
+    setTypeId((farmTypes.find((type) => fold(type.name) === name) ?? farmTypes[0])?.id ?? '');
+  }
   // The last difference of this place and type, held while a new figure waits for its answer (the prototype works it
   // out at once, P:11697-11699; gate G-3).
   const key = `${location}|${typeId}`;
   const [heldDiff, setHeldDiff] = useState<{ key: string; diff: number | null } | null>(null);
-  if (data && !preview.isPlaceholderData && lastAnswer !== data) {
-    setLastAnswer(data);
-    setHeldDiff({ key, diff: data.diffMilli });
-    if (data.types.length && !data.types.some((type) => type.id === typeId)) {
-      const name = data.type ? fold(data.type.name) : null;
-      const next = data.types.find((type) => fold(type.name) === name) ?? data.types[0];
-      if (next) setTypeId(next.id);
-    }
+  if (preview.data && !preview.isPlaceholderData && lastAnswer !== preview.data) {
+    setLastAnswer(preview.data);
+    setHeldDiff({ key, diff: preview.data.diffMilli });
   }
   const save = useCreateTaraCount();
   const inFlight = useInFlight();
@@ -100,14 +104,14 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   const hasDiff = diff !== null && diff !== 0;
   // A new place or type waits for its own answer: no stale figure, and the card keeps its reason field (gate R2-2).
   const isOtherPlace = heldDiff !== null && heldDiff.key !== key;
-  const isWaiting = !noPreview && isOtherPlace && totalMilli !== null;
-  // Without the preview the difference is unknown until the save: the reason field stays open.
-  const showsReason = noPreview || hasDiff || (isWaiting && !!heldDiff.diff);
+  const isWaiting = isOtherPlace && totalMilli !== null;
+  const showsReason = hasDiff || (isWaiting && !!heldDiff.diff);
   const canSave =
     !!data &&
     isFresh &&
     data.types.some((type) => type.id === typeId) &&
-    (noPreview ? totalMilli !== null : diff !== null && (!hasDiff || reason.trim().length >= 3));
+    diff !== null &&
+    (!hasDiff || reason.trim().length >= 3);
 
   /** No difference: nothing is written (P:11701); the prototype's «!» toast is its error kind (P:7538, gate G-1). */
   const noDifference = () => {
@@ -116,7 +120,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   };
   const submit = () => {
     if (!canSave || totalMilli === null) return;
-    if (!noPreview && !hasDiff) {
+    if (!hasDiff) {
       noDifference();
       return;
     }
@@ -141,28 +145,31 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
           setReasonRefused(t('materials.tara.count.reasonRefused'));
           return;
         }
-        toast.error(writeErrorText(failure));
+        // The type moved on a later day: no field of this form carries a date.
+        toast.error(
+          isApiError(failure) && failure.rule === '3.7.5-tara-backdate'
+            ? t('materials.tara.count.backdate')
+            : writeErrorText(failure),
+        );
       },
     );
   };
 
   const diffBox = isWaiting
     ? { text: WAIT, tone: 'bg-canvas text-muted' }
-    : noPreview && totalMilli !== null
-      ? { text: '—', tone: 'bg-canvas text-muted' }
-      : diff === null
-        ? { text: t('materials.tara.count.diffNone'), tone: 'bg-canvas text-muted' }
-        : diff === 0
-          ? { text: t('materials.tara.count.diffZero'), tone: 'bg-brand-50 text-brand-700' }
-          : diff < 0
-            ? {
-                text: t('materials.tara.count.diffShort', { diff: taraRaw(diff), unit }),
-                tone: 'bg-danger-tint text-danger',
-              }
-            : {
-                text: t('materials.tara.count.diffOver', { diff: taraRaw(diff), unit }),
-                tone: 'bg-warning-tint text-warning',
-              };
+    : diff === null
+      ? { text: t('materials.tara.count.diffNone'), tone: 'bg-canvas text-muted' }
+      : diff === 0
+        ? { text: t('materials.tara.count.diffZero'), tone: 'bg-brand-50 text-brand-700' }
+        : diff < 0
+          ? {
+              text: t('materials.tara.count.diffShort', { diff: taraRaw(diff), unit }),
+              tone: 'bg-danger-tint text-danger',
+            }
+          : {
+              text: t('materials.tara.count.diffOver', { diff: taraRaw(diff), unit }),
+              tone: 'bg-warning-tint text-warning',
+            };
 
   return (
     <Modal
@@ -201,7 +208,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
         </>
       }
     >
-      {!noPreview && preview.isError ? (
+      {preview.isError && !data ? (
         <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
       ) : !data ? (
         <ListSkeleton rows={4} />
@@ -218,7 +225,11 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                   {...control}
                   className={SELECT}
                   value={location}
-                  onChange={(event) => setLocation(event.target.value)}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setLocation(next);
+                    if (farmOf(next, homeLoc) !== placeFarm) setTypeId('');
+                  }}
                 >
                   {/* The farms, then the parties, no separator (`_locAllOpts`, P:11465-11467; gate G-2). */}
                   {[
@@ -232,7 +243,19 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                 </Select>
               )}
             </Field>
-            <Field label={t('materials.tara.count.type')} size="compact">
+            <Field
+              label={t('materials.tara.count.type')}
+              size="compact"
+              error={
+                hasNoType
+                  ? t('materials.tara.move.noType')
+                  : refusal
+                    ? refusal.rule === '3.7.5-tara-inactive'
+                      ? t('materials.tara.move.errors.inactive')
+                      : writeErrorText(refusal)
+                    : undefined
+              }
+            >
               {(control) => (
                 <Select
                   {...control}
@@ -240,7 +263,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                   value={typeId}
                   onChange={(event) => setTypeId(event.target.value)}
                 >
-                  {data.types.map((type) => (
+                  {(typeId === '' ? [] : data.types).map((type) => (
                     <option key={type.id} value={type.id}>
                       {type.name}
                     </option>
@@ -258,7 +281,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                 data-testid="tara-count-system"
                 className="rounded-control border border-border bg-canvas px-3 py-[10px] text-[14px] font-bold text-ink tnum"
               >
-                {isOtherPlace ? WAIT : `${taraRaw(data.systemMilli)} ${unit}`}
+                {hasNoType ? '—' : isOtherPlace ? WAIT : `${taraRaw(data.systemMilli)} ${unit}`}
               </div>
             </div>
             <Field label={t('materials.tara.count.total')} required size="compact">

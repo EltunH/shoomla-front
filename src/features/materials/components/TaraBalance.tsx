@@ -212,9 +212,9 @@ function LocationDialog({
                     </span>
                   </span>
                 ))}
-                {item.batches.length > 4 && (
+                {item.batchCount > 4 && (
                   <span className="block text-caption font-semibold text-subtle">
-                    {t('materials.tara.balance.moreBatches', { count: item.batches.length - 4 })}
+                    {t('materials.tara.balance.moreBatches', { count: item.batchCount - 4 })}
                   </span>
                 )}
               </span>
@@ -228,7 +228,7 @@ function LocationDialog({
 
 /**
  * «Balans — kimdə nə var» (P:3048-3072, map §8): the backend's rows grouped by place as sent, a type filter and a place
- * search; the sums from the pending summary (BR-55), «—» without them.
+ * search; the sums from the summary (BR-55), «—» without them.
  */
 export function TaraBalanceBlock({
   farmId,
@@ -236,7 +236,7 @@ export function TaraBalanceBlock({
   onReturn,
 }: {
   farmId: string | null;
-  /** The pending summary's totals (the view reads it); undefined without an answer. */
+  /** The summary's totals (the view reads it); undefined without an answer. */
   sums: TaraSummary | undefined;
   /** Writers: the location detail «Qaytar» (P:11561). */
   onReturn: ((location: string, typeId: string, qtyMilli: number) => void) | undefined;
@@ -477,7 +477,7 @@ export function TaraTypePlacesDialog({
       {rows && (
         <p className="-mt-2 text-label text-muted tnum">
           {t('materials.tara.places.sum', {
-            total: type.totalMilli === undefined ? '—' : taraQty(type.totalMilli, type.unit),
+            total: taraQty(type.totalMilli, type.unit),
             count: rows.length,
             scope: farmName
               ? t('materials.tara.places.farmScope', { farm: farmName })

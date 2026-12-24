@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEmployeesQuery } from '@/features/field-work';
+import { useCashPayerOptions } from '@/features/finance';
 import { PartyFormDialog, useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
@@ -49,8 +50,8 @@ export function MoneyToggleRow({
 
 /**
  * «Cəm məbləğ», «Təchizatçı», «Nağd / Nisyə», the due date and the persons of an alış money record (P:6249-6275,
- * P:11784-11800). The lists are the receipt farm's: registry customers and suppliers by name, the active persons, the
- * payer only with the kassa permission (R-53, AN-91).
+ * P:11784-11800). The lists are the receipt farm's: the suppliers by name (the backend takes no other party), the active
+ * persons, the payer from the kassa's cash list (R-53).
  */
 export function AlisMoneyBlock({
   farmId,
@@ -69,18 +70,14 @@ export function AlisMoneyBlock({
   const [isFocused, setIsFocused] = useState(false);
   const [isAddingParty, setIsAddingParty] = useState(false);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
-  const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
   const employees = useEmployeesQuery(farmId);
-  // `_taraParties` (P:11457-11461): customers and suppliers, one per name, by name.
-  const byName = new Map(
-    [...(customers.data ?? []), ...(suppliers.data ?? [])].map((party) => [party.name, party.id]),
-  );
-  const partyOptions = [...byName]
-    .toSorted(([a], [b]) => a.localeCompare(b, 'az'))
-    .map(([name, id]) => ({ value: id, label: name }));
-  const active = (employees.data ?? []).filter((person) => person.active);
-  const toOptions = (people: typeof active) =>
-    people.map((person) => ({ value: person.id, label: person.name }));
+  const partyOptions = (suppliers.data ?? [])
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'az'))
+    .map((party) => ({ value: party.id, label: party.name }));
+  const activeOptions = (employees.data ?? [])
+    .filter((person) => person.active)
+    .map((person) => ({ value: person.id, label: person.name }));
+  const payerOptions = useCashPayerOptions(farmId);
   const auto = value ? String(value / 100) : '';
   // The field shows the receipt value until a figure is typed; a cleared field falls back to it on leaving (P:11632).
   const shown = isFocused ? money.amount : money.amount || auto;
@@ -196,11 +193,11 @@ export function AlisMoneyBlock({
       )}
       <div className="mb-3 grid grid-cols-2 gap-3">
         <Field label={t('materials.tara.money.assignedBy')} required size="compact">
-          {person('assignedById', toOptions(active))}
+          {person('assignedById', activeOptions)}
         </Field>
         {money.payment === 'PAID' && (
           <Field label={t('materials.tara.money.paidBy')} required size="compact">
-            {person('paidById', toOptions(active.filter((item) => item.canPayOut)), false)}
+            {person('paidById', payerOptions, false)}
           </Field>
         )}
       </div>

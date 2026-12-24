@@ -74,12 +74,9 @@ function CardHead({
 const SUBHEAD = 'px-[18px] pt-[10px] pb-1 text-[10.5px] font-bold tracking-[.06em] text-muted';
 const ROW = 'flex items-center gap-[10px] border-t border-canvas px-[18px] py-[10px]';
 
-/** A pending read (BR-55) the backend does not serve yet: its 404 reads «—» or hides the block (owner Q494 a). */
-const isMissing = (error: unknown) => isApiError(error) && error.status === 404;
-
 /**
- * «Bağlararası köçürmə» (P:3021-3047, map `Materials Tara Logic.md` §7, pending BR-55): the nets per farm pair from the
- * backend, shown only with a row (a 404 hides it); «Qaytar» (writers, one farm, qR from the backend) opens the kocur
+ * «Bağlararası köçürmə» (P:3021-3047, map `Materials Tara Logic.md` §7): the nets per farm pair from the
+ * backend, shown only with a row; «Qaytar» (writers, one farm, qR from the backend) opens the kocur
  * return receipt (P:11478). The unit is the type's short (the types read).
  */
 function TransferBlock({
@@ -94,8 +91,7 @@ function TransferBlock({
   const transfers = useTaraTransfersQuery(farmId);
   const { isReady, unitOf } = useTaraUnitOf(farmId);
   const data = isReady ? transfers.data : undefined;
-  const failed = transfers.isError && !isMissing(transfers.error);
-  if (!failed && !data?.inRows.length && !data?.outRows.length) return null;
+  if (!transfers.isError && !data?.inRows.length && !data?.outRows.length) return null;
   return (
     <section
       aria-labelledby={id}
@@ -107,7 +103,7 @@ function TransferBlock({
         title={t('materials.tara.blocks.transfer.title')}
         tip={t('materials.tara.blocks.transfer.subtitle')}
       />
-      {failed && (
+      {transfers.isError && (
         <div className="p-4">
           <ErrorState error={transfers.error} onRetry={() => void transfers.refetch()} />
         </div>
@@ -121,13 +117,14 @@ function TransferBlock({
                 <span className="min-w-0 flex-[1_1_200px]">
                   <span className="block text-[13px] font-semibold text-ink">{row.name}</span>
                   <span className="block text-[11.5px] text-muted">
-                    {t('materials.tara.transfer.from', { farm: row.ownerLabel })}
+                    {t('materials.tara.transfer.from', { farm: row.ownerLabel ?? '—' })}
                   </span>
                 </span>
                 <span className="flex-none text-[13px] font-bold text-info tnum">
                   {taraQty(row.qtyMilli, unitOf(row.typeId))}
                 </span>
-                {onReturn && returnMilli !== null && (
+                {/* A farm out of the scope has no name and takes no return. */}
+                {onReturn && returnMilli !== null && row.ownerLabel !== null && (
                   <button
                     type="button"
                     onClick={() =>
@@ -161,7 +158,7 @@ function TransferBlock({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-semibold text-ink">{row.name}</span>
                   <span className="block text-[11.5px] text-muted">
-                    {t('materials.tara.transfer.to', { farm: row.holderLabel })}
+                    {t('materials.tara.transfer.to', { farm: row.holderLabel ?? '—' })}
                   </span>
                 </span>
                 <span className="flex-none text-[13px] font-bold text-warning tnum">
@@ -328,6 +325,7 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
             controlSize="compact"
             className="px-3 py-[10px] text-[13.5px]"
             placeholder={t('materials.tara.types.deleteReasonPlaceholder')}
+            maxLength={200}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           />
@@ -363,7 +361,7 @@ export function TaraView({
 
   return (
     <>
-      {summary.isError && !isMissing(summary.error) && (
+      {summary.isError && (
         <div className="mb-4">
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         </div>
@@ -379,8 +377,7 @@ export function TaraView({
       {/* «Bağlararası köçürmə» (P:3021-3047) under the empty card (P:3015, gate G-2): «Bütün bağlar» is view only (owner OQ-2 c). */}
       <TransferBlock farmId={farmId} onReturn={canWrite && farmId ? onTransferReturn : undefined} />
       {/* «Balans — kimdə nə var» (P:3048-3072, map §8). */}
-      {/* Without the pending summary (a 404) the block shows the balance rows it reads itself. */}
-      {((summary.data?.locationCount ?? 0) > 0 || isMissing(summary.error)) && (
+      {(summary.data?.locationCount ?? 0) > 0 && (
         <TaraBalanceBlock
           farmId={farmId}
           sums={summary.data}
@@ -457,15 +454,15 @@ export function TaraView({
                   <span className="min-w-[140px] flex-1 truncate text-control font-semibold text-ink">
                     {farmId ? type.name : `${type.name} · ${type.farmName}`}
                   </span>
-                  {/* The backend's figures (BR-55 extras); a missing one reads «—» (Q455 note: no app sum). */}
+                  {/* The backend's figures (Q455 note: no app sum). */}
                   <span className="w-[120px] text-end">
                     <span className="block text-body font-bold text-ink tnum">
-                      {type.totalMilli === undefined ? '—' : taraQty(type.totalMilli, type.unit)}
+                      {taraQty(type.totalMilli, type.unit)}
                     </span>
                     <span className="mt-px block whitespace-nowrap text-caption font-semibold text-muted">
                       {t('materials.tara.types.split', {
-                        inFarm: type.inFarmMilli === undefined ? '—' : taraRaw(type.inFarmMilli),
-                        out: type.outMilli === undefined ? '—' : taraRaw(type.outMilli),
+                        inFarm: taraRaw(type.inFarmMilli),
+                        out: taraRaw(type.outMilli),
                       })}
                     </span>
                   </span>
