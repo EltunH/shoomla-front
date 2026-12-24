@@ -130,6 +130,41 @@ bağın yeri seçilir: forma 50 ədədi həmin bağın birinci növünə yazmağ
 
 Cavab:
 
+### Q763 - Dizayn: menyuda seçilmiş sətrin yaşıl yan zolağı
+
+Fakt: indiki dizaynda açıq modulun sətri üç dəfə işarələnir: fon, rəng və yan zolaq. Pilotda (`design/unslop`,
+http://localhost:5186) zolaq silinib, fon və rəng qalıb (`docs/design/UNSLOP.md`, `SidebarNav.tsx`).
+
+- a) Zolaq silinmiş qalır.
+- b) Zolaq geri qaytarılır.
+- Tövsiyəm: a. Fon və rəng seçimi onsuz da göstərir.
+- Default: pilot sənin sözün olmadan birləşdirilmir.
+
+Cavab:
+
+### Q764 - Dizayn: Alacaq / Verəcək kartındakı bölünmüş zolaq
+
+Fakt: pilotda kənar və bağlararası payı göstərən zolaq kartın üzündən «i» pəncərəsinə keçib. Bu, 20 dekabrdakı LT2 qərarına toxunur.
+
+- a) «i» pəncərəsində qalır.
+- b) Kartın üzünə qaytarılır.
+- Tövsiyəm: a. Əsas rəqəm daha tez oxunur, bölgü isə bir klik məsafədədir.
+- Default: pilot sənin sözün olmadan birləşdirilmir.
+
+Cavab:
+
+### Q765 - Dizayn: qalan ekranlar
+
+Fakt: pilot ortaq hissələri və bir neçə ekranı düzəldir, eyni qaydalara görə düzəliş gözləyən 109 fayl qalır (`docs/design/UNSLOP.md`).
+
+- a) Pilot bəyənilsə, qalan fayllar da eyni qayda ilə düzəldilir, sonra hamısı birləşdirilir.
+- b) Yalnız pilot birləşdirilir.
+- c) Heç biri birləşdirilmir, indiki dizayn qalır.
+- Tövsiyəm: a. Əks halda ekranlar bir-birindən fərqli görünəcək.
+- Default: c (cavabsız heç nə birləşdirilmir)
+
+Cavab:
+
 ## İş zamanı verilən qərarlar
 
 Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.

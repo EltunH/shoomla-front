@@ -7,7 +7,7 @@ with a new backend copy, then run `npm run api:gen` and commit both together.
 | ------- | ------------------------------------------------------------------ |
 | repo    | `https://github.com/Bekaring-Development/Zami.git` (private)       |
 | branch  | `main`                                                             |
-| commit  | `e6c1b287` (2026-12-23 21:43 +0400)                                |
-| sha256  | `d958aebd61a381192f7d54693a4cc0ff71c76940986b203ecdb2cb60ce052da2` |
-| copied  | 2026-12-24 (BS0)                                                   |
-| content | OpenAPI 3.1.0, 334 paths, 402 operations, 863 component schemas    |
+| commit  | `509b7def` (2026-12-24 05:35 +0400)                                |
+| sha256  | `0ab0f282ff7e2292bafb56959603e031256e806caed801db3050e675b5fcde5c` |
+| copied  | 2026-12-24 (BS7)                                                   |
+| content | OpenAPI 3.1.0, 334 paths, 402 operations, 864 component schemas    |

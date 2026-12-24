@@ -167,6 +167,12 @@ Status: in_progress. Backend taken to `509b7def` (58 commits, 4 migrations, back
 `2026-12-24-before-509b7def.sql`); adaptation on `bs/c`. `npm run dev` opens the real backend, `npm run dev:mock` the demo
 (Q753). Unused locale keys removed (`a7e0ff86`): 0.3 KB only.
 
+Final check on `e1b8ff5c`: vitest 6043 / 6044, `e2e:backend` 22 / 22, mock e2e 46 / 48, live scripts 17 / 22. The
+failures were the checks themselves (`59219093`), no app fault: T-10 lost a race with the preview's 403 (now 6 / 6), the e2e line
+expected a rate the backend does not serve (now 12 / 12), a4 looked for a link on a card without one, b1 / b2 read only the first 20
+farms, c3 gave no reason below the norm (all four pass now); a1 7.6 read a cached screen (passes after the 30 s staleTime; its
+reset-mail rows 7.1, 7.2, 10.2 passed before organisation a reached its limit of 100 mails a day).
+
 - Fetch the backend again; if `main` moved: pull, migrate, vendor the contract, repeat the live runs.
 - Bundle: look at splitting the finance chunk, remove unused locale keys, then set `bundle-budget.json` back to measured + 0.1 KB
   (865 / 253 KB is headroom for the parallel slices only).
