@@ -212,7 +212,8 @@ test('B-28: a double click on the confirm sends one return', async () => {
   expect(writes).toHaveLength(1);
 });
 
-test('B-29: a failed return keeps the dialog with an error toast and the button enabled again', async () => {
+// C1 (2026-12): the move has no retry key, so a lost answer closes the dialog instead of offering a second send.
+test('B-29: a return without an answer closes the dialog and asks to check the list', async () => {
   server.use(
     http.post(`${v1}/materials/field/:id/return`, () =>
       HttpResponse.json({ code: 'INTERNAL', message: 'down' }, { status: 503 }),
@@ -222,11 +223,9 @@ test('B-29: a failed return keeps the dialog with an error toast and the button 
   await user.click(await head(4));
   await user.click(rowOf('Məftil').getByRole('button', { name: 'Anbara qaytar' }));
   const dialog = within(await screen.findByRole('dialog', { name: o('returnTitle') }));
-  const confirm = dialog.getByRole('button', { name: o('returnConfirm') });
-  await user.click(confirm);
-  expect(await screen.findByText(t('common.errors.generic'))).toBeVisible();
-  await waitFor(() => expect(confirm).toBeEnabled());
-  expect(screen.getByRole('dialog', { name: o('returnTitle') })).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: o('returnConfirm') }));
+  expect(await screen.findByText(o('errors.unknown'))).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 test('B-30: a failed read shows the retry inside the block; the rest of the card stays', async () => {
@@ -370,8 +369,9 @@ test('B-38: Maya with an empty qty moves the whole record; no Ziyan row', async 
   await user.click(dialog.getByRole('button', { name: /^Maya/ }));
   await user.clear(dialog.getByRole('textbox'));
   await user.click(confirmOf(dialog));
+  // «Məftil» has no price: the toast claims no value.
   expect(
-    await screen.findByText('Yararsız yazıldı — dəyər Alma bağı · 1-ci kvartal mayasına düşdü.'),
+    await screen.findByText('Yararsız yazıldı — normal köhnəlmə kimi (mayaya məbləğ yazılmadı).'),
   ).toBeVisible();
   expect(await head(3)).toBeVisible();
   expect(db.writeOffs).toHaveLength(before);

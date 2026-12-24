@@ -27,6 +27,7 @@ import {
 import { useTransferMutation } from '../api/useMaterialsMutations';
 import { useTransferPreviewQuery } from '../api/useMaterialsQueries';
 import { rawQuantity } from '../format';
+import { transferTargets } from '../permissions';
 import { isQuantity, transferFormSchema } from '../schemas';
 import type {
   StockRow,
@@ -60,13 +61,14 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   const fieldError = useFieldError();
-  const { farms } = useCurrentUser();
+  const currentUser = useCurrentUser();
+  const { farms } = currentUser;
   const save = useTransferMutation(farmId);
   // Idempotency key per request body: a retried POST after a lost response does not move the stock twice, and an
   // edited form after such a failure is a new transfer, not a replay of the first.
   const [idempotencyKeys] = useState(() => new Map<string, string>());
   const today = todayIso();
-  const targets = farms.filter((farm) => farm.id !== farmId);
+  const targets = transferTargets(currentUser, farmId);
   const farmName = (id: string) => farms.find((farm) => farm.id === id)?.name ?? '';
 
   const form = useForm<TransferFormValues>({
@@ -107,11 +109,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   // Fresh = the answer to this quantity against the stock as now read (not while a 409 re-read refetches it).
   const isFresh = isFreshAnswer(preview, request.isCurrent);
   const figures = hasQuantity && isFresh ? preview.data : undefined;
-  // The preview route is not on the backend yet (BR-08 / BR-57): its 404 leaves the figures «—», not an error text.
-  const isPreviewMissing =
-    hasQuantity && isFresh && isApiError(preview.error) && preview.error.status === 404;
-  const previewError =
-    hasQuantity && isFresh && preview.isError && !isPreviewMissing ? preview.error : null;
+  const previewError = hasQuantity && isFresh && preview.isError ? preview.error : null;
   // «Miqdar 0-dan böyük …» (P:6432): a typed quantity that is not a positive number, or the backend's «over the stock».
   const isQuantityBad = values.quantity.trim() !== '' && (!hasQuantity || figures?.insufficient);
   // Save grey until complete (`mtOk`, P:15275) and when the backend said the quantity does not fit; it never waits for
@@ -150,11 +148,6 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
           // 409: the stock moved since the preview; the mutation re-reads it, «mövcud» shows the new figure.
           if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
             toast.error(t('materials.transfer.errors.quantity'));
-            return;
-          }
-          // The transfer route is not on the backend yet (BR-57): nothing moved.
-          if (isApiError(error) && error.status === 404) {
-            toast.error(t('materials.transfer.errors.notOnBackend'));
             return;
           }
           const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
@@ -359,19 +352,21 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
               <Input
                 {...control}
                 {...form.register('note')}
+                maxLength={200}
                 className="px-3 py-[10px]"
                 placeholder={t('materials.transfer.notePlaceholder')}
               />
             )}
           </Field>
         </div>
-        {((figures && figures.lines.length > 0) || isPreviewMissing) && (
+        {figures && figures.lines.length > 0 && (
           <SplitBox
-            figures={figures ?? null}
+            figures={figures}
             unit={material.unit}
             debtText={
-              !figures
-                ? '—'
+              // The keys are left out, never null, for a caller without the money: nothing is claimed about the debt.
+              figures.value === undefined
+                ? t('materials.transfer.debtHidden')
                 : figures.debt
                   ? t('materials.transfer.debt', {
                       to: farmName(values.toFarmId),
@@ -382,7 +377,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
             }
           />
         )}
-        {figures && figures.unpricedMilli > 0 && (
+        {figures?.unpricedMilli !== undefined && figures.unpricedMilli > 0 && (
           <div className="mb-3 flex items-start gap-2 rounded-[9px] border border-warning-border bg-warning-tint px-3 py-[9px] text-badge leading-normal text-warning-strong">
             <Tag aria-hidden className="mt-px size-[13px] shrink-0" />
             <span>
@@ -403,15 +398,15 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
 }
 
 /**
- * «PARTİYA BÖLGÜSÜ — FIFO» box (P:6442-6455): the backend's shares, value and debt, formatted; without a preview
- * answer (null) no share and the value «—».
+ * «PARTİYA BÖLGÜSÜ — FIFO» box (P:6442-6455): the backend's shares, value and debt, formatted; a money key left out is
+ * named hidden, null is a batch without a price.
  */
 function SplitBox({
   figures,
   unit,
   debtText,
 }: {
-  figures: TransferPreview | null;
+  figures: TransferPreview;
   unit: string;
   debtText: string;
 }) {
@@ -421,21 +416,30 @@ function SplitBox({
       <div className="mb-[7px] text-[11px] font-bold tracking-[.03em] text-subtle">
         {t('materials.transfer.splitTitle')}
       </div>
-      {figures?.lines.map((line) => (
+      {figures.lines.map((line) => (
         <div key={line.batchId} className="flex items-center gap-[10px] py-[3px]">
           <span className="min-w-0 flex-1 text-label text-ink-3">
-            {line.unitPrice === null || line.unitPrice === undefined
-              ? t('materials.transfer.shareUnpriced', { docNo: line.docNo })
-              : t('materials.transfer.share', {
-                  docNo: line.docNo,
-                  price: t('materials.stock.perUnit', { price: formatMoney(line.unitPrice), unit }),
-                })}
+            {line.unitPrice === undefined
+              ? line.docNo
+              : line.unitPrice === null
+                ? t('materials.transfer.shareUnpriced', { docNo: line.docNo })
+                : t('materials.transfer.share', {
+                    docNo: line.docNo,
+                    price: t('materials.stock.perUnit', {
+                      price: formatMoney(line.unitPrice),
+                      unit,
+                    }),
+                  })}
           </span>
           <span className="flex-none text-label font-semibold text-ink tnum">
             {rawQuantity(line.quantityMilli, unit)}
           </span>
           <span className="w-20 flex-none text-end text-label text-muted tnum">
-            {line.value === null || line.value === undefined ? '—' : formatMoney(line.value)}
+            {line.value === undefined
+              ? t('materials.moneyHidden')
+              : line.value === null
+                ? '—'
+                : formatMoney(line.value)}
           </span>
         </div>
       ))}
@@ -444,7 +448,9 @@ function SplitBox({
           {t('materials.transfer.value')}
         </span>
         <span className="text-input font-bold text-ink tnum">
-          {figures ? formatMoney(figures.value ?? 0) : '—'}
+          {figures.value === undefined
+            ? t('materials.moneyHidden')
+            : formatMoney(figures.value ?? 0)}
         </span>
       </div>
       <div className="mt-[5px] text-badge leading-normal font-semibold text-info">{debtText}</div>

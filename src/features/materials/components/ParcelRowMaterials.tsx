@@ -3,13 +3,15 @@ import { Dot, StickyNote } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { canSee } from '@/features/auth';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOneDecimal, formatQuantity } from '@/shared/lib/format';
 import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { materialKeys, materialsApi } from '../api/materialsApi';
+import { placeText } from '../format';
+import { materialPermissions } from '../permissions';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 
 // The kvartal card's buttons (P:745-746 = P:593-594): 36 high, 8px radius, 6px 12px, 12px / 600.
@@ -41,13 +43,15 @@ export function ParcelRowMaterials({
   kvartalName: string;
   canWrite: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The move is a materials write (MATERIALS CREATE), beside the land rule of the card.
+  const canMove = materialPermissions(accessOf(useCurrentUser(), farmId)).canWrite && canWrite;
   const access = useAccess();
   // The parcel's own orchard term, also under «Bütün bağlar» (owner Q128).
   const terms = termVars(useTerm(farmId));
   const [moving, setMoving] = useState<{
     action: 'RETURN' | 'WRITE_OFF';
-    record: FieldOrphan;
+    record: FieldOrphan & { locationEn: string };
   } | null>(null);
   const query = useQuery({
     queryKey: materialKeys.parcelRow(farmId, parcelId, row),
@@ -132,7 +136,7 @@ export function ParcelRowMaterials({
                   </span>
                 </div>
               )}{' '}
-              {canWrite && (
+              {canMove && (
                 <div className="mt-1.5 flex flex-wrap gap-2 ps-[26px]">
                   <button
                     type="button"
@@ -164,7 +168,7 @@ export function ParcelRowMaterials({
           kvartalName={kvartalName}
           action={moving.action}
           source="PARCEL"
-          orphan={moving.record}
+          orphan={{ ...moving.record, location: placeText(moving.record, i18n.language) }}
           onClose={() => setMoving(null)}
         />
       )}

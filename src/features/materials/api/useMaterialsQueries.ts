@@ -93,7 +93,8 @@ export function usePurchasePreviewQuery(body: PurchasePreviewRequest | null) {
     queryKey: [...materialKeys.farm(body?.farmId ?? ''), 'purchase-preview', body],
     queryFn: body ? ({ signal }) => materialsApi.previewPurchase(body, signal) : skipToken,
     placeholderData: keepPreviousData,
-    // No staleTime: the kassa balance also moves outside this module (wages, transfers), so a reopened drawer asks again.
+    // Always stale: the kassa balance also moves outside this module (wages, transfers), so a reopened drawer asks again.
+    staleTime: 0,
   });
 }
 
@@ -103,6 +104,7 @@ export function useStocktakePreviewQuery(body: StocktakePreviewRequest | null) {
     queryKey: [...materialKeys.farm(body?.farmId ?? ''), 'stocktake-preview', body],
     queryFn: body ? ({ signal }) => materialsApi.previewStocktake(body, signal) : skipToken,
     placeholderData: keepPreviousData,
+    staleTime: 0,
   });
 }
 
@@ -112,5 +114,6 @@ export function useTransferPreviewQuery(body: TransferPreviewRequest | null) {
     queryKey: [...materialKeys.farm(body?.fromFarmId ?? ''), 'transfer-preview', body],
     queryFn: body ? ({ signal }) => materialsApi.previewTransfer(body, signal) : skipToken,
     placeholderData: keepPreviousData,
+    staleTime: 0,
   });
 }

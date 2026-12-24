@@ -23,6 +23,9 @@ const MAX_REASON = 200;
 /** The backend's rule of a closed shipment (`BEf:finance.constant.ts:63`): its sale is not voided until reopened. */
 const SHIPMENT_CLOSED = '3.8.5-shipment';
 
+/** A purchase on credit whose supplier was deleted since: its debt cannot be moved back. */
+const PARTY_DELETED = '3.8.5-party';
+
 /** Blocks the backend answers with 423 (S8:199, PMt:41): payments on the debt, or a touched purchase batch. */
 type Block = 'PAID' | 'BATCH';
 
@@ -109,7 +112,9 @@ export function VoidExpenseDialog({
           isApiError(error) &&
           (error.rule === SHIPMENT_CLOSED
             ? 'shipmentClosed'
-            : error.field === 'taraLines' && 'taraMoved');
+            : error.rule === PARTY_DELETED
+              ? 'partyDeleted'
+              : error.field === 'taraLines' && 'taraMoved');
         toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
         // A second void (409 STALE_UPDATE) has nothing left to do here.
         if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();

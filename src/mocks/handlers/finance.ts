@@ -1430,12 +1430,21 @@ export function filterWriteOffs(
 }
 export { outOfScope, params, writeOffRows };
 
+/** openapi `FieldMaterialUnit`: the code or the Azerbaijani word; any other text is refused (422). */
+const fieldUnit = z
+  .enum(['PIECE', 'METRE', 'KG', 'LITRE', 'SET', 'ədəd', 'metr', 'kq', 'litr', 'dəst'])
+  .transform(
+    (text) =>
+      (({ ədəd: 'PIECE', metr: 'METRE', kq: 'KG', litr: 'LITRE', dəst: 'SET' })[text as string] ??
+        text) as FieldMaterial['unit'],
+  );
 const writeOffPreviewBody = z.object({
   farmId: z.string(),
   businessDate: z.string(),
   parcelId: z.string().optional(),
   materialId: z.string().optional(),
   fieldMaterial: z.string().optional(),
+  unit: fieldUnit.optional(),
   quantityMilli: z.number().int().optional(),
 });
 /** Pending BR-41: a Ziyan «Material» loss from a kvartal's field material (the body as before BW8j8). */
@@ -1446,7 +1455,7 @@ const fieldWriteOffBody = z.object({
   parcelId: z.string(),
   description: z.string(),
   quantityMilli: z.number().int().min(1),
-  unit: z.string().optional(),
+  unit: fieldUnit.optional(),
   value: z.number().int().min(1).optional(),
   reason: z.string(),
   fieldMaterial: z.string(),
@@ -1496,9 +1505,18 @@ const damageEntryDto = (item: (typeof db.writeOffs)[number]) => ({
 });
 
 /** A kvartal's field material of one name and the FIFO take of `quantityMilli` with its value (P:13855-13857). */
-function fieldTake(parcelId: string, name: string, quantityMilli: number) {
+function fieldTake(
+  parcelId: string,
+  name: string,
+  quantityMilli: number,
+  unit?: FieldMaterial['unit'],
+) {
   const batches = db.fieldMaterials.filter(
-    (item) => item.parcelId === parcelId && item.name === name && item.quantityMilli > 0,
+    (item) =>
+      item.parcelId === parcelId &&
+      item.name === name &&
+      (!unit || item.unit === unit) &&
+      item.quantityMilli > 0,
   );
   const availableMilli = batches.reduce((sum, item) => sum + item.quantityMilli, 0);
   const takes: { id: string; quantityMilli: number }[] = [];
@@ -1531,6 +1549,8 @@ const disposalDto = (item: (typeof db.disposals)[number]) => ({
   materialId: item.materialId,
   quantityMilli: item.quantityMilli,
   reason: item.reason,
+  origin: item.origin,
+  parcelName: item.parcelName,
   unpricedBatchCount: item.value === null ? 1 : 0,
   ...(item.value === null ? {} : { derivedValue: item.value }),
   valueOverride: null,
@@ -6252,7 +6272,7 @@ export const financeHandlers = [
       updatedAt: voided.voidedAt,
       retro: isRetro,
       paidByUser: false,
-      ...(advance ? { advance } : {}),
+      advance: advance ?? null,
     });
   }),
 
@@ -7955,7 +7975,8 @@ export const financeHandlers = [
     if (denied) return denied;
     const body = writeOffPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, businessDate, parcelId, materialId, fieldMaterial, quantityMilli } = body.data;
+    const { farmId, businessDate, parcelId, materialId, fieldMaterial, unit, quantityMilli } =
+      body.data;
     if (!holdsFarm(request, farmId)) return outOfScope();
     const from = new Date(`${businessDate}T12:00:00Z`);
     from.setUTCDate(from.getUTCDate() - 14);
@@ -7985,7 +8006,7 @@ export const financeHandlers = [
     return ok({
       material:
         parcelId && fieldMaterial
-          ? fieldTake(parcelId, fieldMaterial, quantityMilli ?? 0)
+          ? fieldTake(parcelId, fieldMaterial, quantityMilli ?? 0, unit)
           : materialId
             ? stockTake(farmId, materialId, quantityMilli ?? 0)
             : null,
@@ -7993,7 +8014,7 @@ export const financeHandlers = [
     });
   }),
 
-  // AN-87 (inferred path): the kvartal's field material «sahədə», one row per name (P:13824-13828).
+  // The kvartal's field material «sahədə», one row per name and unit (P:13824-13828).
   http.get(`${v1}/parcels/:id/field-materials`, async ({ request, params: path }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -8006,9 +8027,10 @@ export const financeHandlers = [
     >();
     for (const item of db.fieldMaterials) {
       if (item.parcelId !== parcel.id || item.quantityMilli <= 0) continue;
-      const row = byName.get(item.name) ?? { name: item.name, unit: item.unit, quantityMilli: 0 };
+      const key = `${item.name}|${item.unit}`;
+      const row = byName.get(key) ?? { name: item.name, unit: item.unit, quantityMilli: 0 };
       row.quantityMilli += item.quantityMilli;
-      byName.set(item.name, row);
+      byName.set(key, row);
     }
     return ok([...byName.values()]);
   }),
@@ -8022,12 +8044,12 @@ export const financeHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { data } = body;
     const retry = db.writeOffs.find((item) => item.id === db.createdByClient.get(data.clientUuid));
-    if (retry) return ok({ id: retry.id }, 201);
+    if (retry) return ok({ id: retry.id, quantityMilli: retry.quantityMilli }, 201);
     if (!holdsFarm(request, data.farmId)) return outOfScope();
     if (data.reason.trim().length < 3) return fieldError('reason');
     if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
     if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
-    const take = fieldTake(data.parcelId, data.fieldMaterial, data.quantityMilli);
+    const take = fieldTake(data.parcelId, data.fieldMaterial, data.quantityMilli, data.unit);
     if (take.isOver) {
       return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in the field', {
         details: { availableMilli: take.availableMilli },
@@ -8049,7 +8071,7 @@ export const financeHandlers = [
         parcelId: data.parcelId,
         description: data.description.trim(),
         quantityMilli: data.quantityMilli,
-        unit: take.unit ? FIELD_UNITS[take.unit] : (data.unit?.trim() ?? null),
+        unit: take.unit ? FIELD_UNITS[take.unit] : null,
         value: data.value ?? take.value,
         reason: data.reason.trim(),
         materialId: null,
@@ -8060,7 +8082,7 @@ export const financeHandlers = [
       },
     ];
     db.createdByClient.set(data.clientUuid, id);
-    return ok({ id }, 201);
+    return ok({ id, quantityMilli: data.quantityMilli }, 201);
   }),
 
   // openapi: a record by hand (Məhsul, Texnika, İnfrastruktur, Digər); a material is a disposal. No money moves.
@@ -8163,7 +8185,13 @@ export const financeHandlers = [
     const material = materialOf(data.materialId);
     if (!material || material.farmId !== data.farmId) return fieldError('materialId');
     if (data.reason.trim().length < 3) return fieldError('reason');
-    if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+    // The disposal's day rule names no field (disposal.service.ts:84-88).
+    if (data.businessDate > todayIso()) {
+      return apiError(422, 'VALIDATION', 'A future day', {
+        rule: '3.0.9-3',
+        details: { today: todayIso() },
+      });
+    }
     if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
     const take = stockTake(data.farmId, data.materialId, data.quantityMilli);
     if (take.isOver) {

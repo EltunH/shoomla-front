@@ -129,10 +129,10 @@ test('field work still reads the batches it spends from', async () => {
     unit: 'L',
     receivedOn: '2026-09-02',
     inStockMilli: 2_500,
-    effectivePrice: 4_800,
+    unitPrice: 4_800,
     unpriced: false,
     isSeedling: false,
-    // The store category rides with the batch (AN-79): fertigation lists and defaults by it (FW-07).
+    // The store category is joined from the stock rows (AN-79): fertigation lists and defaults by it (FW-07).
     category: 'AGROCHEMICAL',
   });
 });
@@ -190,11 +190,11 @@ test('Operator answers carry no money and no purchases', async () => {
   const summary = await materialsApi.summary('f1');
   expect(summary.valueInStock ?? null).toBeNull();
   expect(summary.categories.every((item) => (item.valueInStock ?? null) === null)).toBe(true);
-  expect(summary.machines.every((item) => (item.purchaseTotal ?? null) === null)).toBe(true);
+  // The Operator has no machinery read: the machine cards are left out.
+  expect(summary.machines).toBeUndefined();
   const batches = await materialsApi.batches('f1', {});
   expect(batches.length).toBeGreaterThan(0);
   for (const batch of batches) {
-    expect(batch.effectivePrice ?? null).toBeNull();
     expect(batch.unitPrice ?? null).toBeNull();
   }
   const disposals = await materialsApi.disposals('f1');
@@ -227,25 +227,25 @@ const findStock = () => screen.findByText(t('materials.stock.footNote', BASE_TER
 // can show them as sent only if it computes nothing itself.
 const SUMMARY: StockSummary = {
   farmId: 'f1',
-  states: { IN_FIELD: null, IN_STOCK: 41, UNUSABLE: 3 },
+  states: { IN_FIELD: 17, IN_STOCK: 41, UNUSABLE: 3 },
   categories: [
     {
       category: 'INVENTORY',
       count: 11,
       valueInStock: 0,
-      states: { IN_FIELD: null, IN_STOCK: 9, UNUSABLE: 2 },
+      states: { IN_FIELD: 6, IN_STOCK: 9, UNUSABLE: 2 },
     },
     {
       category: 'AGROCHEMICAL',
       count: 12,
       valueInStock: 123_450,
-      states: { IN_FIELD: null, IN_STOCK: 30, UNUSABLE: 1 },
+      states: { IN_FIELD: 5, IN_STOCK: 30, UNUSABLE: 1 },
     },
     {
       category: 'SEEDLING',
       count: 13,
       valueInStock: 50_000,
-      states: { IN_FIELD: null, IN_STOCK: 2, UNUSABLE: 0 },
+      states: { IN_FIELD: 0, IN_STOCK: 2, UNUSABLE: 0 },
     },
   ],
   machines: [
@@ -288,7 +288,7 @@ test('cards, value strip, state cards and banner show the summary as the backend
 
   // «Sahədə işlək» (S3 B9a, AN-87): a filter card; this backend answer has no field count, so «—».
   expect(stateCard('IN_FIELD')).toBeEnabled();
-  expect(within(stateCard('IN_FIELD')).getByText('—')).toBeVisible();
+  expect(within(stateCard('IN_FIELD')).getByText('17')).toBeVisible();
   expect(within(stateCard('IN_STOCK')).getByText('41')).toBeVisible();
   expect(within(stateCard('UNUSABLE')).getByText('3')).toBeVisible();
   expect(groupOf('IN_STOCK').getByText(t('materials.stock.records', { count: 41 }))).toBeVisible();
@@ -689,13 +689,11 @@ test('bulk price: a spent batch shows 0 and a locked one blocks the save with no
         materialName: 'Karbamid',
         unit: 'kq',
         receivedOn: '2026-09-10',
-        effectivePrice: null,
         unpriced: true,
         isSeedling: false,
         unitPrice: null,
         source: 'PURCHASE',
         purchaseId: null,
-        place: 'Quba Bağı anbarı',
         unusableMilli: 0,
       };
       return page(
@@ -1024,9 +1022,9 @@ test('transfer: the FIFO split, value and debt come from the preview; save moves
   expect((await topaz('f1'))?.inStockMilli).toBe(4_500);
   expect((await topaz('f2'))?.inStockMilli).toBe(4_000);
   const arrived = await materialsApi.batches('f2', { materialId: 'mat-f2-topaz' });
-  expect(
-    arrived.filter((batch) => batch.source === 'TRANSFER').map((b) => b.effectivePrice),
-  ).toEqual([4_800, 5_200]);
+  expect(arrived.filter((batch) => batch.source === 'TRANSFER').map((b) => b.unitPrice)).toEqual([
+    4_800, 5_200,
+  ]);
 });
 
 test('transfer: more than the stock shows the backend answer as the quantity error and keeps the save grey', async () => {
@@ -1199,7 +1197,7 @@ test('beh: a real ÖD receipt leaves the kassa and lowers the supplier debt, the
   });
   expect(purchase.advance?.docNo).toMatch(/^ÖD-/);
   await expect(materialsApi.previewPurchase({ farmId: 'f1' })).resolves.toMatchObject({
-    cashBalance: kassaBefore - 10_000,
+    cashBalance: kassaBefore! - 10_000,
   });
   const balance = await financeApi.partyBalance('f1', 'pty-s-02');
   expect(JSON.stringify(balance)).toContain(purchase.docNo);

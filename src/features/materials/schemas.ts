@@ -108,6 +108,8 @@ export const fieldRowSchema = z.object({
       location: z.string(),
       unitPrice: money,
       quantityMilli: z.number().int(),
+      /** The place in English, for the English UI. */
+      locationEn: z.string(),
     }),
   ),
 });
@@ -124,6 +126,7 @@ export const parcelFieldRecordSchema = z.object({
   fromRow: z.number().int().nullable(),
   toRow: z.number().int().nullable(),
   location: z.string(),
+  locationEn: z.string(),
   /** The full qty × the stored price; null without a price or money. */
   lossValue: money.default(null),
 });
@@ -144,9 +147,8 @@ export const parcelRowMaterialSchema = parcelFieldRecordSchema.extend({
 export const fieldMoveSchema = z.object({ quantityMilli: z.number().int(), unit: z.string() });
 
 /**
- * Figures of the cards and the value strip (V1, V3, V4). NOT IN BACKEND YET (docs/API_NEEDS.md AN-78): path
- * `GET /v1/materials/stock-summary?farmId` and names (inferred). Without `farmId` it is the org total of the user's
- * farms (owner Q47 b, AN-92), `farmId` null.
+ * `GET /v1/materials/stock-summary`: figures of the cards and the value strip (V1, V3, V4). «Bütün bağlar» is the org
+ * total of the user's farms (owner Q47 b, AN-92), `farmId` null.
  */
 export const stockSummarySchema = z.object({
   farmId: z.string().nullable(),
@@ -160,14 +162,19 @@ export const stockSummarySchema = z.object({
       states: stateCountsSchema,
     }),
   ),
-  /** Texnika / Aqreqat mirror cards: machines of the machinery module and their purchase price sum (C13). */
-  machines: z.array(
-    z.object({
-      class: machineClassSchema,
-      count: z.number().int(),
-      purchaseTotal: money,
-    }),
-  ),
+  /**
+   * Texnika / Aqreqat mirror cards: machines of the machinery module and their purchase price sum (C13); left out when no
+   * farm of the answer grants the caller the machinery read.
+   */
+  machines: z
+    .array(
+      z.object({
+        class: machineClassSchema,
+        count: z.number().int(),
+        purchaseTotal: money,
+      }),
+    )
+    .optional(),
   valueInStock: money,
   pricedBatchCount: z.number().int().nullish(),
   /** The strip: unpriced batches in stock (P:10206-10212). */
@@ -196,7 +203,7 @@ const batchDtoShape = {
   unusableMilli: z.number().int(),
   /** Left out with the price: whether a batch has one is money. */
   unpriced: z.boolean().optional(),
-  /** Qepik per whole unit; null when unpriced, left out without the finance read. */
+  /** Qepik per whole unit, a late price included; null when unpriced, left out without the finance read. */
   unitPrice: money,
   valueInStock: money,
   /**
@@ -211,11 +218,7 @@ const batchDtoShape = {
  * too (the readers keep the lines with stock, D-h5); the field-work complete modal reads the same endpoint with its own
  * subset (`stockBatchSchema` in features/field-work).
  */
-export const materialBatchSchema = z.object({
-  ...batchDtoShape,
-  /** The mock's extra: the price per whole unit in qepik after a late price (M-l); without it the batch's `unitPrice`. */
-  effectivePrice: money,
-});
+export const materialBatchSchema = z.object(batchDtoShape);
 
 /**
  * `POST /v1/price-overrides` answer (openapi `PriceOverrideResponseDTO[]`, PMt:43): one row per batch priced; the
@@ -304,22 +307,23 @@ const purchaseDtoShape = {
 export const purchaseSchema = z.object(purchaseDtoShape);
 
 /**
- * `POST /v1/purchases/preview`: «Xərc», the kassa line and the overdraft box of the purchase drawer (C6, C7). NOT IN
- * BACKEND YET (docs/API_NEEDS.md AN-81), names (inferred).
+ * `POST /v1/purchases/preview`: «Xərc», the kassa line and the overdraft box of the purchase drawer (C6, C7). The kassa
+ * figures are left out for a caller without the money.
  */
 export const purchasePreviewSchema = z.object({
   /** Quantity × price, half up (PMt:36); null while either is missing. */
   amount: z.number().int().nullable(),
   /** Farm kassa balance now. */
-  cashBalance: z.number().int(),
+  cashBalance: z.number().int().optional(),
   /**
-   * R-01 for the cash this purchase takes out (the amount, or the beh on credit): `BALANCE` = over the balance now; `PAST_DATE` = over the lowest balance after the business
-   * date (QS-029), `balance` is then that low point. Null for retro, a credit without a beh, or a covered amount.
+   * R-01 for the cash this purchase takes out (the amount, or the beh on credit): `BALANCE` = over the balance now;
+   * `PAST_DATE` = a day after the business date would close below zero, `balance` is that first day's closing before this
+   * purchase. Null for retro, a credit without a beh, or a covered amount.
    */
   overdraft: z
     .object({
       kind: z.enum(['BALANCE', 'PAST_DATE']),
-      balance: z.number().int(),
+      balance: z.number().int().optional(),
     })
     .nullable(),
   /**
@@ -333,14 +337,14 @@ export const purchasePreviewSchema = z.object({
 export const stocktakeDirectionSchema = z.enum(['EQUAL', 'SHORTAGE', 'SURPLUS']);
 
 /**
- * `POST /v1/stocktakes/preview`: the difference text of the F2 modal (C9). NOT IN BACKEND YET (docs/API_NEEDS.md
- * AN-85), names (inferred). `differenceMilli` is the size of the difference (≥ 0), `direction` its side; measured
- * against the live stock, like the write.
+ * `POST /v1/stocktakes/preview`: the difference text of the F2 modal (C9). `differenceMilli` is the size of the
+ * difference (≥ 0), `direction` its side; measured against the live stock (`systemMilli`), like the write.
  */
 export const stocktakePreviewSchema = z.object({
   lines: z.array(
     z.object({
       materialId: z.string(),
+      systemMilli: z.number().int(),
       differenceMilli: z.number().int(),
       direction: stocktakeDirectionSchema,
     }),
@@ -369,7 +373,10 @@ export const stocktakeSchema: z.ZodType<ApiSchemas['StocktakeResponseDTO']> = z.
   ),
 });
 
-/** One FIFO share of a transfer: the source batch, its price (null = unpriced) and the share's value. */
+/**
+ * One FIFO share of a transfer: the source batch, its price (null = unpriced) and the share's value. The money keys of a
+ * transfer are left out, never null, for a caller without the money.
+ */
 const transferShareSchema = z.object({
   batchId: z.string(),
   docNo: z.string(),
@@ -380,7 +387,7 @@ const transferShareSchema = z.object({
 
 /**
  * `POST /v1/stock-transfers/preview`: availability, FIFO split, value, unpriced quantity and inter-farm debt of the
- * transfer modal (C10). NOT IN BACKEND YET (docs/API_NEEDS.md AN-86), names (inferred).
+ * transfer modal (C10).
  */
 export const transferPreviewSchema = z.object({
   /** Live `IN_STOCK` of the material at the sending farm. */
@@ -389,12 +396,12 @@ export const transferPreviewSchema = z.object({
   insufficient: z.boolean(),
   lines: z.array(transferShareSchema),
   value: money,
-  unpricedMilli: z.number().int(),
+  unpricedMilli: z.number().int().optional(),
   /** Debt of the receiving farm to the sender; null when the shares are unpriced (value 0, R-34). */
   debt: money,
 });
 
-/** `POST /v1/stock-transfers` answer (R-34, `TR-`). NOT IN BACKEND YET (AN-86), names (inferred). */
+/** `POST /v1/stock-transfers` answer (R-34, `TR-`). */
 export const transferSchema = z.object({
   id: z.string(),
   docNo: z.string(),
