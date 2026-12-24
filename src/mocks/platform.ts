@@ -22,7 +22,7 @@ export type MockPlatformCropFigure = {
 export type MockPlatformFarm = {
   id: string;
   name: string;
-  location: string;
+  location: string | null;
   status: 'ACTIVE' | 'ARCHIVED';
   crops: string[];
   parcelCount: number;
@@ -82,7 +82,7 @@ export type MockPlatformOrg = {
   statusReason: string | null;
   statusChangedAt: string | null;
   createdAt: string;
-  owner: { id: string; name: string; email: string };
+  owner: { id: string; name: string; email: string } | null;
   phone: string | null;
   region: string | null;
   /** BR-170: the bank transfers recorded by the panel, voided ones kept; `orgLicence` derives the licence from them. */
@@ -148,20 +148,6 @@ export const PLATFORM_ADMIN: MockPlatformAdmin = {
   name: 'Elçin Rəhimov',
   email: 'admin@shoomla.az',
   password: MOCK_PASSWORD,
-};
-
-const PLATFORM_COOKIE_KEY = 'shoomla.mock.platform-refresh';
-
-export const platformRefreshCookie = {
-  read(): string | null {
-    return sessionStorage.getItem(PLATFORM_COOKIE_KEY);
-  },
-  set(adminId: string) {
-    sessionStorage.setItem(PLATFORM_COOKIE_KEY, adminId);
-  },
-  clear() {
-    sessionStorage.removeItem(PLATFORM_COOKIE_KEY);
-  },
 };
 
 const dayOffsetIso = (daysOffset: number): string => {
@@ -255,11 +241,14 @@ function seedMonthlyPayments(): MockPayment[] {
   });
 }
 
-/**
- * Crop codes are the backend's (BR-173: a product's system key, `OTHER` for the orchard's own). `WALNUT` stands for a
- * code the app does not know (a later system product), sent with the backend's name (BR-181).
- */
-export const MOCK_CROP_NAMES: Record<string, string> = { WALNUT: 'Qoz' };
+/** The backend's Azerbaijani name of each crop code but OTHER, which the app names itself (BR-181). */
+export const MOCK_CROP_NAMES: Record<string, string> = {
+  APPLE: 'Alma',
+  GRAPE: 'Üzüm',
+  PEAR: 'Armud',
+  PEACH: 'Şaftalı',
+  POMEGRANATE: 'Nar',
+};
 
 export function cropNamesOf(codes: readonly string[]): Record<string, string> {
   return Object.fromEntries(
@@ -305,7 +294,7 @@ export type ComputedPlatformAlert = {
   tone: 'RED' | 'AMBER' | 'BLUE';
   days?: number;
   date?: string;
-  reason?: string | null;
+  reason?: string;
   activeFarms?: number;
   farmLimit?: number;
 };
@@ -316,7 +305,7 @@ export function computeOrgAlerts(org: MockPlatformOrg): ComputedPlatformAlert[] 
     alerts.push({
       kind: 'SUSPENDED',
       tone: 'RED',
-      reason: org.statusReason,
+      ...(org.statusReason === null ? {} : { reason: org.statusReason }),
       date: org.statusChangedAt?.slice(0, 10),
     });
   }
@@ -629,7 +618,7 @@ function seedOrgs(): MockPlatformOrg[] {
           name: 'Zaqatala Şimal',
           location: 'Zaqatala',
           status: 'ACTIVE',
-          crops: ['OTHER', 'WALNUT'],
+          crops: ['OTHER', 'GRAPE'],
           parcelCount: 4,
           areaM2: 260_000,
         },
@@ -645,7 +634,7 @@ function seedOrgs(): MockPlatformOrg[] {
           avgPricePerKgE4: 48_000,
         },
         {
-          crop: 'WALNUT',
+          crop: 'GRAPE',
           areaM2: 100_000,
           plantedM2: 95_000,
           harvestGram: 18_000_000,
@@ -857,7 +846,6 @@ export function resetPlatform() {
   platformDb.createdClientUuids = fresh.createdClientUuids;
   platformDb.createdNoteUuids = fresh.createdNoteUuids;
   platformDb.createdPaymentUuids = fresh.createdPaymentUuids;
-  platformRefreshCookie.clear();
 }
 
 /**

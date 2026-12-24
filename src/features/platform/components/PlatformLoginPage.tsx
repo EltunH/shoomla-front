@@ -6,7 +6,6 @@ import { PLATFORM_ROUTES } from '@/shared/config/routes';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input } from '@/shared/ui';
 import { platformApi } from '../api/platformApi';
-import { platformSignedOutMarker } from '../api/platformClient';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
 
 export function PlatformLoginPage() {
@@ -38,12 +37,13 @@ export function PlatformLoginPage() {
     submit.run(async () => {
       try {
         const res = await platformApi.login({ email: trimmedEmail, password });
-        platformSignedOutMarker.clear();
         startSession(res.accessToken);
         void navigate(from, { replace: true });
       } catch (err) {
         if (isApiError(err) && err.status === 401) {
           setError(t('platform.login.invalid'));
+        } else if (isApiError(err) && err.status === 429) {
+          setError(t('common.errors.rateLimited'));
         } else {
           setError(t('platform.login.failed'));
         }

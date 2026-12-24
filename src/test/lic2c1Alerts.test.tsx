@@ -83,7 +83,7 @@ describe('LIC2c1 mock alerts (C-9, BR-172)', () => {
   });
 
   test('c5 a new ACTIVE customer without a record: NO_PAYMENT amber, no days / date', async () => {
-    const made = await platformApi.createOrganization({
+    const { organization: made } = await platformApi.createOrganization({
       clientUuid: `lic2c1-${Date.now()}`,
       name: 'Təzə Bağ MMC',
       owner: { name: 'Təzə Sahib', email: 'teze2c1@bag.az' },
@@ -96,7 +96,7 @@ describe('LIC2c1 mock alerts (C-9, BR-172)', () => {
   });
 
   test('c6 the same customer in TRIAL or SUSPENDED: no NO_PAYMENT', async () => {
-    const made = await platformApi.createOrganization({
+    const { organization: made } = await platformApi.createOrganization({
       clientUuid: `lic2c1-b-${Date.now()}`,
       name: 'Sınaq Bağ MMC',
       owner: { name: 'Sınaq Sahib', email: 'sinaq2c1@bag.az' },

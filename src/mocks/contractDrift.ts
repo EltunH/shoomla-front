@@ -149,11 +149,4 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'type=audit: accepted by the backend, not declared as a parameter in openapi.json: BI-1',
   },
   // BW8j: finance
-  // Phase SA — Super Admin (DOC3-2026-12.md, BR-164 / BR-168 / BR-171 / BR-176)
-  {
-    op: 'POST /v1/platform/auth/refresh',
-    kind: 'route',
-    slice: 'pending',
-    note: 'platform sign-in that survives a reload, by the httpOnly cookie: BR-178',
-  },
 ];

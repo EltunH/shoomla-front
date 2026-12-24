@@ -90,7 +90,7 @@ export function PlatformCustomersView() {
           crop: crop || undefined,
           sort,
         });
-        saveText(file.fileName ?? 'shoomla-musteriler.csv', file.content);
+        saveText(file.fileName, file.content);
         await queryClient.invalidateQueries({ queryKey: platformKeys.audit() });
         toast.success(t('platform.customers.exported'));
       } catch (error) {

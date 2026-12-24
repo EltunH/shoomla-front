@@ -13,7 +13,6 @@ const ymd = (offset: number) =>
     .slice(0, 10);
 const dmy = (value: string) => value.split('-').reverse().join('.');
 /** TextDecoder drops the UTF-8 BOM by default. */
-const textOf = (content: ArrayBuffer) => new TextDecoder().decode(content);
 
 let seq = 0;
 const uuid = () => `lic3-${++seq}-${Date.now()}`;
@@ -145,9 +144,9 @@ describe('L-15 (d) BR-165 exports', () => {
   test('organizations: file name, columns, TRIAL writes «Sınaq: DD.MM.YYYY»', async () => {
     const file = await platformApi.exportCsv('organizations', { sort: 'name' });
     expect(file.fileName).toBe('shoomla-musteriler.csv');
-    const lines = textOf(file.content).split('\r\n');
+    const lines = file.content.replace('\uFEFF', '').split('\r\n');
     expect(lines[0]).toBe(
-      'Ad,Status,Sahib,E-poçt,Rayon,Məhsullar,Sahə ha,Əkilmiş ha,Yığım t,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit,Son aktivlik',
+      '"Ad";"Status";"Sahib";"E-poçt";"Rayon";"Məhsullar";"Sahə ha";"Əkilmiş ha";"Yığım t";"Satış AZN";"Ödənilib (tarixə qədər)";"Bağ";"Limit";"Son aktivlik"',
     );
     const trial = lines.find((l) => l.startsWith(`"${orgOf('org-3').name}"`));
     expect(trial).toContain(`"Sınaq: ${dmy(ymd(-2))}"`);
@@ -159,8 +158,8 @@ describe('L-15 (d) BR-165 exports', () => {
   test('platform-audit: file name, Tarix DD.MM.YYYY HH:mm, Əməliyyat in words', async () => {
     const file = await platformApi.exportCsv('platform-audit', { action: 'login' });
     expect(file.fileName).toBe('shoomla-platforma-auditi.csv');
-    const lines = textOf(file.content).split('\r\n');
-    expect(lines[0]).toBe('Tarix,Admin,Əməliyyat,Müştəri,Rejim,Detal,Səbəb');
-    expect(lines[1]).toMatch(/^"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}","[^"]+","Panelə giriş",/);
+    const lines = file.content.replace('\uFEFF', '').split('\r\n');
+    expect(lines[0]).toBe('"Tarix";"Admin";"Əməliyyat";"Müştəri";"Rejim";"Detal";"Səbəb"');
+    expect(lines[1]).toMatch(/^"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}";"[^"]+";"Panelə giriş";/);
   });
 });

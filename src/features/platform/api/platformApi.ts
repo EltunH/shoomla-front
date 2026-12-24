@@ -4,6 +4,7 @@ import {
   platformAlertsResponseSchema,
   platformAuditRowSchema,
   platformCreateOrgResponseSchema,
+  platformExportFileSchema,
   platformFarmLimitResponseSchema,
   platformPaymentSchema,
   platformInviteLinkSchema,
@@ -23,13 +24,7 @@ import {
   type OrgStatus,
   type PlatformSessionMode,
 } from '../schemas';
-import {
-  platformCommand,
-  platformFile,
-  platformPage,
-  platformPageWith,
-  platformRequest,
-} from './platformClient';
+import { platformCommand, platformPage, platformPageWith, platformRequest } from './platformClient';
 
 export const platformKeys = {
   all: ['platform'] as const,
@@ -72,13 +67,11 @@ export const platformApi = {
       method: 'POST',
       body,
       skipAuth: true,
-      withCredentials: true,
     }),
 
   logout: () =>
     platformCommand('/platform/auth/logout', {
       method: 'POST',
-      withCredentials: true,
     }),
 
   me: (signal?: AbortSignal) => platformRequest('/platform/me', platformAdminSchema, { signal }),
@@ -165,7 +158,7 @@ export const platformApi = {
     kind: 'organizations' | 'platform-audit',
     query: Record<string, string | number | boolean | undefined> = {},
   ) =>
-    platformFile('/platform/exports', {
+    platformRequest('/platform/exports', platformExportFileSchema, {
       query: { kind, ...query },
     }),
 

@@ -59,7 +59,7 @@ describe('LIC2a1 licence on the organisation (A-1, A-2, A-26, A-27)', () => {
       name: 'Təzə Bağ MMC',
       owner: { name: 'Təzə Sahib', email: 'teze@bag.az' },
     });
-    const org = await platformApi.organization(made.id);
+    const org = await platformApi.organization(made.organization.id);
     expect(org.licence).toMatchObject({ paidUntil: null, daysLeft: null, lastPaidOn: null });
     expect(org.trialUntil).toBeNull();
   });

@@ -7574,7 +7574,10 @@
         "copyLink": "Linki kopyala",
         "copied": "Dəvət linki kopyalandı",
         "emailInvalid": "Sahibin e-poçtu düzgün deyil",
-        "copyFailed": "Kopyalamaq alınmadı — linki seçib əl ilə kopyalayın"
+        "copyFailed": "Kopyalamaq alınmadı — linki seçib əl ilə kopyalayın",
+        "emailTaken": "Bu e-poçt artıq başqa hesabda istifadə olunur.",
+        "inviteUntil": "Link {{date}} tarixinə qədər etibarlıdır.",
+        "alreadyCreated": "Müştəri artıq yaradılıb, ilk dəvət linki ikinci dəfə göstərilmir. Yeni linki müştərinin «İstifadəçilər» bölməsində «Linki yenilə» ilə alın."
       },
       "countLine": "{{total}} müştəri · süzgəcdən sonra {{filtered}}"
     },
@@ -7637,7 +7640,10 @@
         "actions": "Əməliyyat",
         "resendInvite": "Linki yenilə",
         "inviteGenerated": "Yeni dəvət linki yaradıldı",
-        "inviteFailed": "Dəvət linki yaratmaq mümkün olmadı"
+        "inviteFailed": "Dəvət linki yaratmaq mümkün olmadı",
+        "inviteAccepted": "Bu istifadəçi dəvəti artıq qəbul edib.",
+        "inviteInactive": "Bu istifadəçi deaktivdir — dəvət linki verilmir.",
+        "locked": "Kilidlənib"
       },
       "activity": {
         "empty": "Aktivlik qeydi yoxdur",
@@ -7654,6 +7660,7 @@
         "placeholder": "Məsələn: 12.11-də zəng — 2 bağ əlavə etmək istəyir",
         "addBtn": "Qeyd əlavə et",
         "tooShort": "Qeyd çox qısadır",
+        "tooLong": "Qeyd ən çox 2000 simvol ola bilər.",
         "added": "Qeyd əlavə edildi",
         "failed": "Qeyd əlavə etmək mümkün olmadı",
         "empty": "Hələ qeyd yoxdur."
@@ -7722,7 +7729,7 @@
         "info": {
           "ACTIVE": "Hesab yenidən aktiv olur.",
           "TRIAL": "Hesab sınaq rejiminə keçir: istifadəçilər aktiv hesab kimi daxil olur; sınaq bitəndə yalnız xəbərdarlıq görünür.",
-          "SUSPENDED": "Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı görünür, içəridə olanlar növbəti sorğuda rədd edilir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir."
+          "SUSPENDED": "Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı və yazdığınız səbəb görünür, içəridə olanlar növbəti sorğuda rədd edilir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir."
         },
         "ok": {
           "ACTIVE": "Aktivləşdir",
@@ -7746,7 +7753,7 @@
       "editModal": {
         "title": "Müştəri məlumatını redaktə et",
         "nameRequired": "Təsərrüfat adı boş ola bilməz",
-        "phoneInvalid": "Telefon yalnız rəqəm, «+» və boşluqdan ibarət ola bilər.",
+        "phoneInvalid": "Telefon yalnız rəqəm, «+» və boşluqdan ibarət ola bilər, ən azı bir rəqəm olmalıdır.",
         "saved": "Məlumatlar yeniləndi",
         "failed": "Məlumatları yeniləmək mümkün olmadı"
       }

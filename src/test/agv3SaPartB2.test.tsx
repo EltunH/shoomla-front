@@ -168,7 +168,7 @@ describe('AGV3-SA B2 — status (SA-12, SI-B11, SI-B13, SI-B16)', () => {
     expect(dialog).toHaveAccessibleDescription('Şəfa Bağları MMC');
     expect(
       within(dialog).getByText(
-        'Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı görünür, içəridə olanlar növbəti sorğuda rədd edilir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir.',
+        'Müştərinin bütün istifadəçiləri panelə daxil ola bilməyəcək — giriş ekranında «lisenziya tələb olunur» mesajı və yazdığınız səbəb görünür, içəridə olanlar növbəti sorğuda rədd edilir. Data silinmir. Dəstək girişi (A/B) işləməyə davam edir.',
       ),
     ).toBeInTheDocument();
     const target = within(dialog).getByLabelText(/Yeni status/);
@@ -234,7 +234,7 @@ describe('AGV3-SA B2 — edit (SI-B17)', () => {
     await ctx.user.type(phone, '+994 50 abc');
     await ctx.user.click(okButton(dialog, 'Yadda saxla'));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'Telefon yalnız rəqəm, «+» və boşluqdan ibarət ola bilər.',
+      'Telefon yalnız rəqəm, «+» və boşluqdan ibarət ola bilər, ən azı bir rəqəm olmalıdır.',
     );
     expect(patches).toHaveLength(0);
   });

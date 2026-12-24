@@ -64,7 +64,7 @@ describe('SA1 — Platform auth, shell, nav and live session banner', () => {
       },
       body: JSON.stringify({ mode: 'A', reason: 'Müştəri ilə birlikdə yığım yoxlaması' }),
     });
-    expect(startRes.status).toBe(201);
+    expect(startRes.status).toBe(200);
 
     await queryClient.invalidateQueries({ queryKey: platformKeys.session });
 

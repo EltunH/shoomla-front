@@ -7574,7 +7574,10 @@
         "copyLink": "Copy link",
         "copied": "Invite link copied",
         "emailInvalid": "The owner's e-mail is not valid",
-        "copyFailed": "Copy failed — select the link and copy it by hand"
+        "copyFailed": "Copy failed — select the link and copy it by hand",
+        "emailTaken": "This e-mail is already used by another account.",
+        "inviteUntil": "The link is valid until {{date}}.",
+        "alreadyCreated": "The customer already exists; its first invite link is not shown twice. Get a new one with «Regenerate link» in the customer's «Users» section."
       },
       "countLine": "{{total}} customers · after filters {{filtered}}"
     },
@@ -7637,7 +7640,10 @@
         "actions": "Actions",
         "resendInvite": "Regenerate link",
         "inviteGenerated": "New invite link generated",
-        "inviteFailed": "Could not generate invite link"
+        "inviteFailed": "Could not generate invite link",
+        "inviteAccepted": "This user has already accepted the invitation.",
+        "inviteInactive": "This user is deactivated — no invite link is given.",
+        "locked": "Locked"
       },
       "activity": {
         "empty": "No activity records",
@@ -7654,6 +7660,7 @@
         "placeholder": "E.g.: call on 12.11 — wants to add 2 farms",
         "addBtn": "Add note",
         "tooShort": "The note is too short",
+        "tooLong": "A note may have at most 2000 characters.",
         "added": "Note added",
         "failed": "Could not add note",
         "empty": "No notes yet."
@@ -7722,7 +7729,7 @@
         "info": {
           "ACTIVE": "The account becomes active again.",
           "TRIAL": "The account moves to trial: users sign in as on an active account; when the trial ends only a warning is shown.",
-          "SUSPENDED": "None of the customer's users can sign in to the panel — the sign-in screen shows «a licence is required»; users already inside are refused on their next request. Data is not deleted. Support entry (A/B) keeps working."
+          "SUSPENDED": "None of the customer's users can sign in to the panel — the sign-in screen shows «a licence is required» and the reason you write; users already inside are refused on their next request. Data is not deleted. Support entry (A/B) keeps working."
         },
         "ok": {
           "ACTIVE": "Activate",
@@ -7746,7 +7753,7 @@
       "editModal": {
         "title": "Edit customer details",
         "nameRequired": "Organisation name cannot be empty",
-        "phoneInvalid": "The phone may contain only digits, «+» and spaces.",
+        "phoneInvalid": "The phone may contain only digits, «+» and spaces, with at least one digit.",
         "saved": "Details updated",
         "failed": "Could not update details"
       }

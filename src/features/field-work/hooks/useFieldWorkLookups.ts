@@ -57,8 +57,11 @@ export function useFieldWorkLookups(farmId: string) {
   };
   const employeeList = (employees.data ?? []).filter((item) => item.active);
   /** «Məsul şəxs», «Tapşırıq verən», «Ödəyən»: the signed-in user first, then the farm's staff (P:13813). */
+  // In a support session «me» is the platform administrator: no user of the customer, so the backend refuses the id as a
+  // responsible person (3.6.5-responsible); one of the staff is picked.
+  const isSupport = me.platformSession != null;
   const people = [
-    { id: me.id, name: me.name, isMe: true },
+    ...(isSupport ? [] : [{ id: me.id, name: me.name, isMe: true }]),
     ...employeeList.map((item) => ({ id: item.id, name: item.name, isMe: false })),
   ];
   // A record names its rows itself (R-25, owner Q450 a, AN-280): a deleted row is no longer listed. A record without
@@ -103,6 +106,8 @@ export function useFieldWorkLookups(farmId: string) {
     servingLakeId: (parcelId: string | null) =>
       parcels.parcels.find((item) => item.id === parcelId)?.lakeId ?? null,
     people,
+    /** The plan form's first «Məsul şəxs»; '' in a support session: a person must be picked. */
+    defaultPersonId: isSupport ? '' : me.id,
     taskType,
     taskName,
     taskUnit,

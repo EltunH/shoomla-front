@@ -42,7 +42,10 @@ export function LogDialog({
   const [day, setDay] = useState(today);
   const [hours, setHours] = useState(fixed?.hours ?? '');
   const [lakeId, setLakeId] = useState('');
-  const [personId, setPersonId] = useState(lookups.me.id);
+  // In a support session «me» is the platform administrator, whom the backend cannot name as the writer: one of the
+  // staff is picked.
+  const isSupport = lookups.me.platformSession != null;
+  const [personId, setPersonId] = useState(isSupport ? '' : lookups.me.id);
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
   const dirty = useChanged(parcelId, day, hours.trim(), lakeId, personId, note.trim());
@@ -115,7 +118,10 @@ export function LogDialog({
     );
   };
 
-  const people = [{ id: lookups.me.id, name: lookups.me.name }, ...lookups.employees];
+  const people = [
+    isSupport ? { id: '', name: '—' } : { id: lookups.me.id, name: lookups.me.name },
+    ...lookups.employees,
+  ];
   return (
     <Modal
       open

@@ -72,6 +72,7 @@ function statistics(over: Record<string, number>) {
         organizations: { total: 0, active: 0, trial: 0, suspended: 0 },
         activeFarmCount: 0,
         farmLimitTotal: 0,
+        cropNames: {},
         farmUseBp: 0,
         atLimitCount: 0,
         dueSoonCount: 0,
@@ -242,13 +243,15 @@ describe('LIC2b CSV (B-23, BR-165)', () => {
     const res = await fetch(`${base}/exports?kind=organizations`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
-    const [header, ...lines] = (await res.text()).replace('﻿', '').split('\r\n');
+    const [header, ...lines] = ((await res.json()) as { data: { content: string } }).data.content
+      .replace('﻿', '')
+      .split('\r\n');
     expect(header).toBe(
       // LIC3 (DOC3 BR-165, review L-15 d): the full column set.
-      'Ad,Status,Sahib,E-poçt,Rayon,Məhsullar,Sahə ha,Əkilmiş ha,Yığım t,Satış AZN,Ödənilib (tarixə qədər),Bağ,Limit,Son aktivlik',
+      '"Ad";"Status";"Sahib";"E-poçt";"Rayon";"Məhsullar";"Sahə ha";"Əkilmiş ha";"Yığım t";"Satış AZN";"Ödənilib (tarixə qədər)";"Bağ";"Limit";"Son aktivlik"',
     );
     const org2 = lines.find((l) => l.startsWith(`"${nameOf('org-2')}"`))!;
-    expect(org2).toContain(`"${dmy(ymd(5))}","2","2"`);
+    expect(org2).toContain(`"${dmy(ymd(5))}";"2";"2"`);
     // LIC3 (review L-9): a TRIAL row writes the screen's «Sınaq: DD.MM.YYYY».
     const org3 = lines.find((l) => l.startsWith(`"${nameOf('org-3')}"`))!;
     expect(org3).toContain(`"Sınaq: ${dmy(ymd(-2))}"`);
