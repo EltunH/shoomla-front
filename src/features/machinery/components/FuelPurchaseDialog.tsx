@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
-import { useCashAccountsQuery, useCashPayerOptions, useQuickParty } from '@/features/finance';
+import { useCashPayerOptions, useQuickParty } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { PartyFormDialog, useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import {
   Button,
   Callout,
@@ -23,10 +24,13 @@ import {
   Select,
   toast,
 } from '@/shared/ui';
+import { moneyText } from './fuelNames';
 import { useFuelPurchaseMutation, useFuelPurchasePreviewQuery } from '../api/useFuelMutations';
 import type { CreateFuelPurchaseBody, FuelPurchasePreviewBody, FuelTank } from '../fuelSchemas';
 
 const PAYS = ['CASH', 'CREDIT'] as const;
+/** Without «Pul görmək» the backend refuses a purchase that moves the cash box (403). */
+const PAYS_WITHOUT_MONEY = ['CREDIT'] as const;
 const DECIMAL = /^\d+([.,]\d+)?$/;
 
 type Values = {
@@ -53,6 +57,7 @@ type Props = {
   farmName: string;
   /** The orchard's live tanks, by name (TX7-5). */
   tanks: readonly FuelTank[];
+  seesMoney: boolean;
   onClose: () => void;
 };
 
@@ -60,10 +65,10 @@ type Props = {
  * «Yanacaq alışı — çənə mədaxil» (P:3798-3826, P:11333-11355, map Machinery Fuel Logic §8): the YN- purchase into a
  * tank; the backend writes its expense under the same number (F-3). The supplier is the registry SUPPLIER picker with
  * the quick add (owner Q436 a, TX-Q8); «Tapşırıq verən» the orchard's staff, «Ödəyən» the farm's cash list (R-53),
- * the caller first. «CƏM» and the over block come from the preview (AN-375, mock only): on the real backend they stay
- * «—» and the save's 409 shows the block. Escape and an outside click keep it (owner Q691 a).
+ * the caller first. «CƏM», the cash box and the over block come from the preview; the save's 409 shows the block too.
+ * Without «Pul görmək» only «Nisyə» is offered. Escape and an outside click keep it (owner Q691 a).
  */
-export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) {
+export function FuelPurchaseDialog({ farmId, farmName, tanks, seesMoney, onClose }: Props) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
@@ -71,10 +76,9 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
   const employees = useEmployeesQuery(farmId);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const payerOptions = useCashPayerOptions(farmId);
-  const kassa = useCashAccountsQuery().data?.find((box) => box.farmId === farmId);
   const staff = useNewStaff();
   const today = todayIso();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [isAddingSupplier, setIsAddingSupplier] = useState(false);
   // The 409 text belongs to the form it answered: a change that reaches the preview hides it.
   const [overError, setOverError] = useState<string | null>(null);
@@ -86,7 +90,7 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
       litres: '',
       price: '',
       partyId: '',
-      pay: 'CASH',
+      pay: seesMoney ? 'CASH' : 'CREDIT',
       assignedById: '',
       paidById: '',
     },
@@ -137,6 +141,10 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
       setOverError(previewJson);
       return;
     }
+    if (isApiError(error) && error.rule === 'R-53') {
+      form.setError('paidById', { message: t('machinery.fuel.purchase.errors.noCashGrant') });
+      return;
+    }
     const field = isApiError(error) && error.status === 422 ? error.field : undefined;
     if (isApiError(error) && field === 'businessDate') {
       const lastOn = (error.details as { lastOn?: unknown } | undefined)?.lastOn;
@@ -164,8 +172,7 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
   const save = () => {
     if (litresMilli === null || unitPrice === null) return Promise.resolve();
     setOverError(null);
-    const body: CreateFuelPurchaseBody = {
-      clientUuid,
+    const body: Omit<CreateFuelPurchaseBody, 'clientUuid'> = {
       farmId,
       tankId: values.tankId,
       businessDate: values.date,
@@ -176,7 +183,7 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
       assignedById: values.assignedById,
       ...(isCredit ? {} : { paidById: values.paidById }),
     };
-    return purchase.mutateAsync(body).then(() => {
+    return purchase.mutateAsync({ clientUuid: retryKey(body), ...body }).then(() => {
       toast.success(t('machinery.fuel.purchase.created'));
       onClose();
     }, onError);
@@ -307,7 +314,7 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
           <Field label={t('machinery.fuel.purchase.pay')} size="compact">
             {(control) => (
               <Select {...control} {...form.register('pay')}>
-                {PAYS.map((pay) => (
+                {(seesMoney ? PAYS : PAYS_WITHOUT_MONEY).map((pay) => (
                   <option key={pay} value={pay}>
                     {t(`machinery.fuel.purchase.pays.${pay}`)}
                   </option>
@@ -363,7 +370,7 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
             {t('machinery.fuel.purchase.total')}
           </span>
           <span className="tnum text-[12.5px] font-bold text-[#0f172a]">
-            {/* The preview's amount (AN-375); without an answer «—», without litres and price «0 ₼» (P:3814). */}
+            {/* The preview's amount; without an answer «—», without litres and price «0 ₼» (P:3814). */}
             {figures ? formatMoney(figures.amount ?? 0) : '—'}
           </span>
         </div>
@@ -371,7 +378,8 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
           <p className="tnum text-[12.5px] font-semibold text-[#334155]">
             {t('machinery.fuel.purchase.kassa', {
               farm: farmName,
-              balance: kassa ? formatMoney(kassa.balance) : '—',
+              // The box does not follow the typing: the last answer stands while the next one is on its way.
+              balance: moneyText(preview.data?.cashBalance),
             })}
           </p>
         )}

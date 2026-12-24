@@ -284,6 +284,9 @@ const stateQuery = (state: ExpenseState | null): EventQuery =>
         ? { state }
         : {};
 
+/** The search of the record and shipment lists starts at 2 letters (openapi minLength 2): one letter is a 422. */
+const RECORD_SEARCH_MIN = 2;
+
 export function expenseEventQuery(
   kind: FinanceKind,
   group: ExpenseGroup,
@@ -292,16 +295,13 @@ export function expenseEventQuery(
   return {
     kind,
     ...(group === 'ALL' ? {} : { group }),
-    ...(filters.q ? { q: filters.q } : {}),
+    ...(filters.q.length >= RECORD_SEARCH_MIN ? { q: filters.q } : {}),
     ...stateQuery(filters.state),
     ...(filters.categoryIds ? { categoryId: filters.categoryIds } : {}),
     ...(filters.from ? { from: filters.from } : {}),
     ...(filters.to ? { to: filters.to } : {}),
   };
 }
-
-/** The sales and shipments search starts at 2 letters (openapi minLength 2): one letter is a 422. */
-const RECORD_SEARCH_MIN = 2;
 
 export function saleEventQuery(filters: SaleFilters, sort: SaleSort): EventQuery {
   return {
@@ -328,7 +328,7 @@ const oldestAge = (aging: Aging | null) =>
   aging ? (OLDEST_FIRST.find((bucket) => aging[AGING_KEYS[bucket]] > 0) ?? null) : null;
 
 /** A pending read (D-j6): the backend lacks the route (404) or matches it as another one (422). */
-export const isMissingRead = (error: unknown) =>
+const isMissingRead = (error: unknown) =>
   isApiError(error) && (error.status === 404 || error.status === 422);
 
 /**
@@ -906,7 +906,6 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** AN-101 (inferred path). */
   cashCountPreview: (body: { farmId: string; countedAmount?: number }, signal?: AbortSignal) =>
     apiRequest('/cash-counts/preview', cashCountPreviewSchema, {
       method: 'POST',
@@ -915,7 +914,7 @@ export const financeApi = {
     }),
   createCashCount: (body: CashCountRequest) =>
     apiRequest('/cash-counts', cashCountSchema, { method: 'POST', body }),
-  /** The void of a count (owner Q552 re-decided b): pending BR-68, the backend answers 404 until it has the route. */
+  /** The void of a count (owner Q552 re-decided b). */
   voidCashCount: (id: string, body: VoidRequest) =>
     apiCommand(`/cash-counts/${encodeURIComponent(id)}/void`, { method: 'POST', body }),
   /** «+ İlkin qalıq» of one farm, every page, newest first (openapi); write; void with a reason. */
@@ -1210,10 +1209,10 @@ export const financeApi = {
    * AN-108 (inferred): 423 R-52 on the old or new date, 422 rule `date-after-payment`; answers the detail. The record's
    * farm goes with it, as every finance write (D-j2, FF-g-6).
    */
-  setBusinessDate: (id: string, farmId: string, businessDate: string) =>
+  setBusinessDate: (id: string, body: ApiBody<'/v1/finance/events/{id}/business-date', 'patch'>) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}/business-date`, expenseDetailSchema, {
       method: 'PATCH',
-      body: { farmId, businessDate },
+      body,
     }),
   /**
    * BR-98 (owner Q631 a, Q639 a): the party of a credit record written without one, once; 409 `STALE_UPDATE`, 422
@@ -1250,6 +1249,12 @@ export const financeApi = {
   /** MS §4.1 purchase void, offered from the Məsrəf rows (Q45 a); the purchase's farm (D-j2). */
   voidPurchase: (id: string, body: ApiBody<'/v1/purchases/{id}/void', 'post'>) =>
     apiRequest(`/purchases/${encodeURIComponent(id)}/void`, voidedRecordSchema, {
+      method: 'POST',
+      body,
+    }),
+  /** A fuel purchase (Owner only): its expense goes with it; 423 R-13 once fuel from it was used. */
+  voidFuelPurchase: (id: string, body: ApiBody<'/v1/fuel-moves/{id}/void', 'post'>) =>
+    apiRequest(`/fuel-moves/${encodeURIComponent(id)}/void`, voidedRecordSchema, {
       method: 'POST',
       body,
     }),

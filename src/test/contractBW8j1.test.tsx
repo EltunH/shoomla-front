@@ -297,16 +297,6 @@ describe('BW8j1 cashbook', () => {
     ])
       expect(await screen.findByRole('button', { name: text })).toBeVisible();
   });
-
-  test('J1-8', async () => {
-    const sums = recordRequests('GET', /\/v1\/accounts\/cashbook\/summary$/);
-    missing('get', '/accounts/cashbook/summary');
-    const { user } = await openCash();
-    await user.click(screen.getByRole('button', { name: t('finance.cashbook.kinds.PAYMENT_IN') }));
-    expect(await screen.findByText(t('finance.cashbook.sumInUnknown'))).toBeVisible();
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expect(sums.length).toBeGreaterThan(0);
-  });
 });
 
 describe('BW8j1 voids', () => {
@@ -635,7 +625,14 @@ describe('BW8j1 cash operations', () => {
   });
 
   test('J1-16', async () => {
-    missing('post', '/cash-operations/preview');
+    server.use(
+      http.post(`${v1}/cash-operations/preview`, () =>
+        HttpResponse.json(
+          { error: { code: 'INTERNAL', message: 'down', requestId: 'r' } },
+          { status: 500 },
+        ),
+      ),
+    );
     server.use(
       http.post(`${v1}/cash-operations`, () =>
         HttpResponse.json(
@@ -716,7 +713,14 @@ describe('BW8j1 cash operations', () => {
 
 describe('BW8j1 count, inter-farm, rights', () => {
   test('J1-17', async () => {
-    missing('post', '/cash-counts/preview');
+    server.use(
+      http.post(`${v1}/cash-counts/preview`, () =>
+        HttpResponse.json(
+          { error: { code: 'INTERNAL', message: 'down', requestId: 'r' } },
+          { status: 500 },
+        ),
+      ),
+    );
     const writes = bodiesOf('POST', /\/v1\/cash-counts$/);
     const { user } = await openCash();
     await user.click(screen.getByRole('button', { name: t('finance.cash.count') }));

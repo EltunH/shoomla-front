@@ -124,8 +124,8 @@ export function LotLinks({
                 split: shares
                   .map((share) =>
                     [
-                      `${share.docNo} — ${percentText(share.sharePercent)}%`,
-                      share.amount > 0 ? ` (${formatMoney(share.amount)})` : '',
+                      `${share.docNo} — ${share.sharePercent === null ? '—' : `${percentText(share.sharePercent)}%`}`,
+                      share.amount ? ` (${formatMoney(share.amount)})` : '',
                     ].join(''),
                   )
                   .join(' · '),

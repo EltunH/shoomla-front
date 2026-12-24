@@ -101,7 +101,7 @@ export function VoidMovementDialog({
             setAnswered(kassa);
             return;
           }
-          if (isOperation && isApiError(error) && error.code === 'FORBIDDEN_SCOPE') {
+          if (row.what === 'TRANSFER' && isApiError(error) && error.code === 'FORBIDDEN_SCOPE') {
             setIsOutOfScope(true);
             return;
           }

@@ -121,6 +121,16 @@ export function spentKassa(error: unknown): SpentKassa | null {
   };
 }
 
+/** 409 HARD_CAP_RETRO of a write: the day the kassa would close below zero, with its closing when it is sent. */
+export function retroText(t: TFunction, error: unknown): string | null {
+  const kassa = spentKassa(error);
+  if (kassa?.code !== 'HARD_CAP_RETRO' || kassa.day === null) return null;
+  const day = formatDate(kassa.day);
+  return kassa.closing === null
+    ? t('finance.payment.errors.retroDayNoFigure', { day })
+    : t('finance.payment.errors.retroDay', { day, closing: formatMoney(kassa.closing) });
+}
+
 /** A backend figure, or «—» when the backend does not send it (owner Q455 note). */
 export const moneyText = (value: number | null | undefined) =>
   value === null || value === undefined ? '—' : formatMoney(value);

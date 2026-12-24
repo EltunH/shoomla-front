@@ -12,6 +12,7 @@ import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import { useCreateCashCountMutation } from '../api/useFinanceMutations';
 import { useCashCountPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_LABEL } from '../formInput';
+import { isRefusal } from '../records';
 import { isMoney } from '../schemas';
 
 /** The reason of a difference: 5 .. 200 letters (P:12554; openapi `CreateCashCountRequestDTO.reason`). */
@@ -54,18 +55,23 @@ export function CashCountDialog({
   const { debounced, isCurrent } = useDebouncedBody({ farmId, countedAmount: counted });
   const preview = useCashCountPreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
-  // No preview (pending BR-08: 404, or any failure): no figure, the backend checks the reason on save (D-j1).
+  // Refused (4xx): the reason shows and the save stays shut.
+  const refusal = isFresh && isRefusal(preview.error) ? preview.error : null;
+  // No answer (a server error, no connection): no figure, the backend checks the reason on save (D-j1).
   const noPreview = preview.isError;
   const difference = isFresh && hasAmount ? (preview.data?.difference ?? null) : null;
   // The last answer keeps the reason field while a corrected sum reloads; saving waits for the fresh one.
   const shownDifference = hasAmount && !noPreview ? (preview.data?.difference ?? null) : null;
   const needsReason =
-    hasAmount && (noPreview || (shownDifference !== null && shownDifference !== 0));
+    hasAmount &&
+    refusal === null &&
+    (noPreview || (shownDifference !== null && shownDifference !== 0));
   const trimmed = reason.trim();
   const reasonFits =
     trimmed.length <= MAX_REASON && (trimmed.length === 0 || trimmed.length >= MIN_REASON);
   const canSave =
     !save.isPending &&
+    refusal === null &&
     (noPreview
       ? hasAmount && reasonFits
       : difference !== null && (difference === 0 || (trimmed.length >= MIN_REASON && reasonFits)));
@@ -194,6 +200,11 @@ export function CashCountDialog({
       >
         {diffText}
       </p>
+      {refusal && (
+        <p role="alert" className="mt-1 text-label text-danger">
+          {writeErrorText(refusal)}
+        </p>
+      )}
       {needsReason && (
         <>
           <label htmlFor="count-reason" className={cn(FORM_LABEL, 'mt-[14px]')}>

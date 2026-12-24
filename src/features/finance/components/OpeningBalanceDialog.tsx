@@ -6,7 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, ErrorState, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import {
@@ -15,6 +15,7 @@ import {
 } from '../api/useFinanceMutations';
 import { useOpeningBalancesQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
+import { moneyText } from '../records';
 import type { OpeningBalance } from '../types';
 
 type Direction = OpeningBalance['direction'];
@@ -130,7 +131,7 @@ export function OpeningBalanceDialog({
             : date > todayIso()
               ? t('finance.opening.errors.dateFuture')
               : twin
-                ? t('finance.opening.errors.duplicate', { amount: formatMoney(twin.amount) })
+                ? t('finance.opening.errors.duplicate', { amount: moneyText(twin.amount) })
                 : taken?.partyId === partyId && taken.direction === direction
                   ? t('finance.opening.errors.taken')
                   : lockDate !== null && date <= lockDate
@@ -226,7 +227,7 @@ export function OpeningBalanceDialog({
             <p className="text-[13px] font-semibold text-ink">
               {t('finance.opening.cancelTitle', {
                 party: cancelling.partyName,
-                amount: formatMoney(cancelling.amount),
+                amount: moneyText(cancelling.amount),
               })}
             </p>
             <p className="rounded-control border border-warning-border bg-warning-tint px-[11px] py-2 text-[12px] leading-[18px] text-warning">
@@ -430,7 +431,7 @@ export function OpeningBalanceDialog({
                     </p>
                   </div>
                   <span className="text-[13px] font-bold whitespace-nowrap text-ink tnum">
-                    {formatMoney(row.amount)}
+                    {moneyText(row.amount)}
                   </span>
                   {row.status === 'CONFIRMED' && canDelete && (
                     <button

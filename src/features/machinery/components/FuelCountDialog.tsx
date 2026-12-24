@@ -10,10 +10,11 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { Button, Callout, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useFuelCountMutation, useFuelCountPreviewQuery } from '../api/useFuelMutations';
 import type { CreateFuelCountBody, FuelCountPreviewBody, FuelTank } from '../fuelSchemas';
-import { litres } from './fuelNames';
+import { REASON_MAX, litres } from './fuelNames';
 
 const DECIMAL = /^\d+([.,]\d+)?$/;
 
@@ -37,7 +38,7 @@ export function FuelCountDialog({ farmId, farmName, tanks, onClose }: Props) {
   const writeErrorText = useWriteErrorText();
   const count = useFuelCountMutation();
   const today = todayIso();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [isStale, setIsStale] = useState(false);
   const form = useForm<Values>({
     defaultValues: { tankId: tanks[0]?.id ?? '', date: today, fact: '', reason: '' },
@@ -90,8 +91,7 @@ export function FuelCountDialog({ farmId, farmName, tanks, onClose }: Props) {
     if (countedMilli === null || !tank) return Promise.resolve();
     setIsStale(false);
     const reason = values.reason.trim();
-    const body: CreateFuelCountBody = {
-      clientUuid,
+    const body: Omit<CreateFuelCountBody, 'clientUuid'> = {
       farmId,
       tankId: tank.id,
       businessDate: values.date,
@@ -99,7 +99,7 @@ export function FuelCountDialog({ farmId, farmName, tanks, onClose }: Props) {
       countedMilli,
       ...(reason ? { reason } : {}),
     };
-    return count.mutateAsync(body).then(() => {
+    return count.mutateAsync({ clientUuid: retryKey(body), ...body }).then(() => {
       toast.success(t('machinery.fuel.count.created'));
       onClose();
     }, onError);
@@ -216,6 +216,7 @@ export function FuelCountDialog({ farmId, farmName, tanks, onClose }: Props) {
             <Input
               {...control}
               {...form.register('reason')}
+              maxLength={REASON_MAX}
               placeholder={t('machinery.fuel.count.reasonPlaceholder')}
             />
           )}

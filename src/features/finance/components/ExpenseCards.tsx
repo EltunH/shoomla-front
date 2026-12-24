@@ -6,8 +6,8 @@ import { useNewStaff } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, InfoTip, Select } from '@/shared/ui';
-import { isMissingRead } from '../api/financeApi';
 import { useExpenseSummaryQuery, useSalaryMonthQuery } from '../api/useFinanceQueries';
+import { useFinancePermissions } from '../permissions';
 import type { PaymentPayee } from '../types';
 import { PaymentDialog } from './PaymentDialog';
 import { SalaryDialog } from './SalaryDialog';
@@ -19,7 +19,9 @@ import { SalaryDialog } from './SalaryDialog';
 export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const [year, setYear] = useState(() => todayIso().slice(0, 4));
-  const summary = useExpenseSummaryQuery(farmId, year);
+  // The backend refuses the total to a reader without the money: not asked, «—».
+  const { seesMoney } = useFinancePermissions();
+  const summary = useExpenseSummaryQuery(farmId, year, seesMoney);
   const years = summary.data?.years ?? [year];
 
   return (
@@ -29,8 +31,7 @@ export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
           <h2 className="text-compact font-medium text-muted">{t('finance.expenses.total')}</h2>
           <InfoTip>{t('finance.expenses.totalTip')}</InfoTip>
         </div>
-        {/* The summary route is pending (BR-62): its 404 / 422 is «—», another failure offers a retry. */}
-        {summary.isError && !isMissingRead(summary.error) ? (
+        {summary.isError ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         ) : (
           <div

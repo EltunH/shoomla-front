@@ -70,7 +70,7 @@ async function fillReturn(user: UserEvent, form: Form) {
   await pick(user, form, /^Haradan/, PARTY);
   await form.findByRole('textbox', { name: /^Depozit qaytarıldı/ });
 }
-const kassa = async () => (await financeApi.cash()).find((box) => box.farmId === 'f1')!.balance;
+const kassa = async () => (await financeApi.cash()).find((box) => box.farmId === 'f1')!.balance!;
 const depositRows = async () =>
   (await financeApi.cashbook('f1', { q: 'Tara depoziti', kind: null })).items;
 const openDeposit = async () =>

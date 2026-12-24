@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { workEntrySchema } from '@/features/field-work';
 import { apiRequest, signalOption } from '@/shared/api';
-import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { useFuelMove } from '../api/fuelApi';
 import type { FuelMove } from '../fuelSchemas';
-import { countDiff, litres, useMoveNames } from './fuelNames';
+import { countDiff, hasTakenValue, litres, moneyText, useMoveNames } from './fuelNames';
 
 type Props = {
   move: FuelMove;
@@ -60,6 +60,9 @@ type DetailKey =
   | 'quantity'
   | 'supplier'
   | 'payDoc'
+  | 'dueDate'
+  | 'voidReason'
+  | 'lateReason'
   | 'assignedBy'
   | 'paidBy'
   | 'maya'
@@ -107,7 +110,13 @@ function Rows({
   const key = (name: DetailKey) => t(`machinery.fuel.detail.${name}`);
   const qty = `${litres(move.litresMilli ?? 0)} L`;
   const who = [move.createdByName, formatDateTime(move.createdAt)].filter(Boolean).join(' · ');
-  const paid = move.payMethod !== 'CREDIT';
+  const paid = move.payMethod === 'CASH' || move.payMethod === 'BANK_TRANSFER';
+  const payDoc =
+    move.status === 'VOID'
+      ? 'voided'
+      : move.isRetro
+        ? 'retro'
+        : move.payMethod && (paid ? 'paid' : 'credit');
   return (
     <dl>
       <Row label={key('operation')}>
@@ -124,16 +133,19 @@ function Rows({
           <Row label={key('quantity')}>
             {t('machinery.fuel.text.purchase', {
               litres: litres(move.litresMilli ?? 0),
-              price: formatMoney(move.unitPrice ?? 0),
-              amount: formatMoney(move.amount ?? 0),
+              price: moneyText(move.unitPrice),
+              amount: moneyText(move.amount),
             })}
           </Row>
           {names.party && <Row label={key('supplier')}>{names.party}</Row>}
           <Row label={key('payDoc')}>
-            {t(`machinery.fuel.detail.${paid ? 'paid' : 'credit'}`, { docNo: move.docNo })}
+            {payDoc ? t(`machinery.fuel.detail.${payDoc}`, { docNo: move.docNo }) : '—'}
           </Row>
-          {move.assignedById && (
-            <Row label={key('assignedBy')}>{names.employee(move.assignedById) ?? '—'}</Row>
+          {move.voidReason && <Row label={key('voidReason')}>{move.voidReason}</Row>}
+          {move.dueDate && <Row label={key('dueDate')}>{formatDate(move.dueDate)}</Row>}
+          {/* Left out (undefined) without «Pul görmək»: «—»; null on an old record: no row. */}
+          {move.assignedById !== null && (
+            <Row label={key('assignedBy')}>{names.employee(move.assignedById ?? null) ?? '—'}</Row>
           )}
           {paid && move.paidById && (
             <Row label={key('paidBy')}>{names.employee(move.paidById) ?? '—'}</Row>
@@ -164,9 +176,10 @@ function Rows({
           {move.parcelId && <Row label={level2}>{names.parcel ?? '—'}</Row>}
           <Row label={key('fifoValue')}>
             {t(`machinery.fuel.detail.${move.target === 'EXTERNAL' ? 'fifoDebt' : 'fifoCost'}`, {
-              value: formatMoney(move.takenValue),
+              value: moneyText(move.takenValue),
             })}
           </Row>
+          {move.lateReason && <Row label={key('lateReason')}>{move.lateReason}</Row>}
         </>
       )}
       {move.kind === 'COUNT' && (
@@ -174,10 +187,10 @@ function Rows({
           <Row label={key('expected')}>{`${litres(move.expectedMilli ?? 0)} L`}</Row>
           <Row label={key('counted')}>{`${litres(move.countedMilli ?? 0)} L`}</Row>
           <Row label={key('diff')}>
-            {move.takenValue > 0
+            {hasTakenValue(move)
               ? t('machinery.fuel.detail.diffLoss', {
                   diff: countDiff(move),
-                  value: formatMoney(move.takenValue),
+                  value: moneyText(move.takenValue),
                 })
               : `${countDiff(move)} L`}
           </Row>

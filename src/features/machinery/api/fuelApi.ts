@@ -34,7 +34,7 @@ export const fuelApi = {
     apiAllPages('/fuel/external-debts', fuelDebtSchema, { farmId }, signal),
   /**
    * The issue's «İş qeydinə bağla» (TX8-10, P:11363): the machine's newest 25 work rows, CANCELLED left out, from the
-   * TX3 history route (AN-372 / BR-143: mock only, 404 on the backend, then the link does not show).
+   * TX3 history route; a reader without the field-work right gets a 403, then the link does not show.
    */
   machineEntries: async (farmId: string, machineId: string, signal?: AbortSignal) =>
     (

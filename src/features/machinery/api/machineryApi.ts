@@ -1,6 +1,13 @@
 import { addDaysIso } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
-import { apiAllPages, apiPage, apiPageWith, apiRequest, signalOption } from '@/shared/api';
+import {
+  apiAllPages,
+  apiPage,
+  apiPageWith,
+  apiRequest,
+  queryRoots,
+  signalOption,
+} from '@/shared/api';
 import {
   machineCardSchema,
   machineDetailSchema,
@@ -19,7 +26,7 @@ import {
 } from '../schemas';
 
 export const machineryKeys = {
-  all: ['machinery'] as const,
+  all: queryRoots.machinery,
   farm: (farmId: string) => [...machineryKeys.all, farmId] as const,
   list: (farmId: string, machineClass: MachineClass) =>
     [...machineryKeys.farm(farmId), 'list', machineClass] as const,

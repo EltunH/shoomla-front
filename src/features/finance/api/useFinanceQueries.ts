@@ -9,7 +9,6 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { finCategoryName, productName } from '@/features/registry';
-import { isApiError } from '@/shared/api';
 import {
   purchaseLotCard,
   recordDetail,
@@ -503,13 +502,10 @@ function shownList<R>(answer: EventsAnswer, shown: number, row: (event: FinEvent
     ...answer.meta.sum,
   };
 }
-/** The real backend refuses a request with a pending key (422, `BE:src/app.module.ts:119-124`). */
-const isRefused = (error: unknown) => isApiError(error) && error.status === 422;
 
 /**
  * One group of Məsrəf (or, with `kind`, Sərmayə) rows, `shown` of them; `enabled` false for «Ödəniləsilər» when the role
- * cannot pay (the rows go to the one list). The groups ride on the pending `group` (owner Q558 re-decided b, BR-63):
- * when the backend refuses it, «Ödəniləsilər» is null (left out) and the rest reads as the one list.
+ * cannot pay (the rows go to the one list).
  */
 export function useExpensesQuery(
   farmId: string | null,
@@ -521,38 +517,27 @@ export function useExpensesQuery(
   const { names, farmName } = useRecordNames(farmId);
   const pages = pagesFor(shown);
   const select = useCallback(
-    (answer: EventsAnswer | null): ExpenseList | null =>
-      answer &&
+    (answer: EventsAnswer): ExpenseList =>
       shownList(answer, shown, (event) => recordRow(event, names, farmName(event.farmId))),
     [names, farmName, shown],
   );
   return useQuery({
     queryKey: financeKeys.expenses(farmId, kind, group, filters, pages),
-    queryFn: async ({ signal }) => {
-      try {
-        return await financeApi.events(
-          farmId,
-          expenseEventQuery(kind, group, filters),
-          pages,
-          signal,
-        );
-      } catch (error) {
-        if (group === 'ALL' || !isRefused(error)) throw error;
-        if (group === 'PAYABLE') return null;
-        return financeApi.events(farmId, expenseEventQuery(kind, 'ALL', filters), pages, signal);
-      }
-    },
+    queryFn: ({ signal }) =>
+      financeApi.events(farmId, expenseEventQuery(kind, group, filters), pages, signal),
     select,
     placeholderData: keepPreviousData,
     enabled,
   });
 }
 
-export function useExpenseSummaryQuery(farmId: string | null, year: string) {
+/** `enabled` false for a reader without the money: the backend refuses them the total. */
+export function useExpenseSummaryQuery(farmId: string | null, year: string, enabled: boolean) {
   return useQuery({
     queryKey: financeKeys.expenseSummary(farmId, year),
     queryFn: ({ signal }) => financeApi.expenseSummary(farmId, year, signal),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
@@ -843,10 +828,7 @@ export function useSalaryPreviewQuery(body: SalaryPreviewRequest, enabled: boole
 export function useExpenseDetailQuery(id: string, farmId: string | null) {
   const { names, farmName } = useRecordNames(farmId);
   const select = useCallback(
-    (raw: ExpenseDetailRaw) => ({
-      ...recordDetail(raw, names, farmName(raw.farmId)),
-      fuelStock: raw.fuelStock === true,
-    }),
+    (raw: ExpenseDetailRaw) => recordDetail(raw, names, farmName(raw.farmId)),
     [names, farmName],
   );
   return useQuery({

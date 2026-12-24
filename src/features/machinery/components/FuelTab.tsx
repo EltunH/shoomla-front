@@ -1,10 +1,10 @@
 import { AlertTriangle, ClipboardCheck, Fuel, History, Pencil, Plus, Users, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isOwner } from '@/features/auth';
+import { allowsToggle, isOwner } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { ErrorState, InfoTip, ListSkeleton, toast } from '@/shared/ui';
 import { useFuelDebts, useFuelMoves, useFuelTanks } from '../api/fuelApi';
 import type { FuelDebt, FuelMove, FuelTank } from '../fuelSchemas';
@@ -15,7 +15,7 @@ import { FuelReturnDialog } from './FuelReturnDialog';
 import { FuelPurchaseDialog } from './FuelPurchaseDialog';
 import { FuelTankDeleteDialog } from './FuelTankDeleteDialog';
 import { FuelTankDialog } from './FuelTankDialog';
-import { litres, moveText, useMoveNames } from './fuelNames';
+import { litres, moneyText, moveText, useMoveNames } from './fuelNames';
 
 type Farm = { id: string; name: string };
 type Props = { farmIds: readonly string[]; farms: readonly Farm[]; canWrite: boolean };
@@ -43,6 +43,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
   const { t } = useTranslation();
   const access = useAccess();
   const canDelete = canWrite && isOwner(access);
+  const seesMoney = allowsToggle(access, 'finance.SEE_MONEY');
   // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a, gate TX G-1).
   const terms = termVars(useTerm());
   const tanks = useFuelTanks(farmIds);
@@ -81,6 +82,7 @@ export function FuelTab({ farmIds, farms, canWrite }: Props) {
         <FuelPurchaseDialog
           farmId={writeFarmId}
           farmName={farmName(writeFarmId)}
+          seesMoney={seesMoney}
           tanks={farmTanks}
           onClose={closeDialog}
         />
@@ -283,8 +285,8 @@ function TankCard({
       ? t('machinery.fuel.tank.subNoCapacity', { farm: farmName })
       : t('machinery.fuel.tank.sub', { farm: farmName, capacity: litres(tank.capacityMilli) })) +
     (tank.minMilli ? t('machinery.fuel.tank.subMin', { min: litres(tank.minMilli) }) : '');
-  const batches = tank.batches ?? [];
-  const more = (tank.batchCount ?? batches.length) - batches.length;
+  const { batches } = tank;
+  const more = tank.batchCount - batches.length;
   return (
     <article className="flex flex-col gap-2 rounded-[14px] border border-[#e2e8f0] bg-surface px-[18px] py-4">
       <div className="flex items-center gap-2.5">
@@ -323,7 +325,7 @@ function TankCard({
           {t('machinery.fuel.tank.litres', { litres: litres(tank.leftMilli) })}
         </span>
         <span className="text-[12.5px] font-semibold text-[#475569]">
-          {t('machinery.fuel.tank.value', { value: formatMoney(tank.leftValue) })}
+          {t('machinery.fuel.tank.value', { value: moneyText(tank.leftValue) })}
         </span>
       </p>
       {tank.fillPct !== null && (
@@ -345,6 +347,12 @@ function TankCard({
           })}
         </p>
       )}
+      {tank.recountDue && (
+        <p className="flex items-center gap-1.5 rounded-[8px] border border-[#fde68a] bg-[#fffbeb] px-2.5 py-1.5 text-[11px] font-bold text-[#92400e]">
+          <ClipboardCheck aria-hidden className="size-[13px] flex-none text-[#b45309]" />
+          {t('machinery.fuel.tank.recount')}
+        </p>
+      )}
       {batches.length > 0 && (
         <div className="rounded-[10px] bg-[#f8fafc] px-3 py-[9px]">
           <p className="text-[10.5px] font-bold text-[#94a3b8]">
@@ -354,7 +362,7 @@ function TankCard({
             <p key={batch.docNo} className="text-[11.5px] text-[#475569]">
               {t('machinery.fuel.tank.batch', {
                 litres: litres(batch.litresLeftMilli),
-                price: formatMoney(batch.unitPrice),
+                price: moneyText(batch.unitPrice),
                 date: formatDate(batch.businessDate),
               })}
             </p>
@@ -386,7 +394,7 @@ function DebtRow({
       <span className="text-[12.5px] font-bold text-[#b45309]">
         {t('machinery.fuel.tank.litres', { litres: litres(debt.openMilli) })}
       </span>
-      <span className="text-[11px] text-[#94a3b8]">{formatMoney(debt.openValue)}</span>
+      <span className="text-[11px] text-[#94a3b8]">{moneyText(debt.openValue)}</span>
       {canWrite && (
         <button
           type="button"
@@ -419,6 +427,7 @@ function JournalRow({
   const { t } = useTranslation();
   const names = useMoveNames(move);
   const short = move.kind === 'COUNT' && move.takenMilli > 0;
+  const isVoid = move.status === 'VOID';
   return (
     <button
       type="button"
@@ -432,10 +441,19 @@ function JournalRow({
       >
         {t(`machinery.fuel.kind.${move.kind}`)}
       </span>
+      {isVoid && (
+        <span className="rounded-full bg-[#fee2e2] px-[9px] py-0.5 text-[10.5px] font-bold text-[#b91c1c]">
+          {t('machinery.fuel.journal.void')}
+        </span>
+      )}
       <span className="text-[11.5px] text-[#64748b]">{formatDate(move.businessDate)}</span>
       <span className="text-[11.5px] text-[#64748b]">{tankName}</span>
       <span
-        className={cn('text-[12px]', short ? 'font-semibold text-[#b45309]' : 'text-[#475569]')}
+        className={cn(
+          'text-[12px]',
+          short ? 'font-semibold text-[#b45309]' : 'text-[#475569]',
+          isVoid && 'line-through opacity-55',
+        )}
       >
         {moveText(t, move, names)}
       </span>

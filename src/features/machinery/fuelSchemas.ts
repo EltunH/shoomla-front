@@ -4,17 +4,18 @@ import type { ApiSchemas } from '@/shared/api';
 // Contract for the «Yanacaq» reads (TX6): `GET /v1/fuel-tanks`, `/v1/fuel-moves`, `/v1/fuel-moves/{id}`,
 // `/v1/fuel/external-debts` (backend `src/modules/machinery/`, probe scripts/parity/tx/out/tx0-backend.txt). Kept apart
 // from ./schemas.ts so the fuel code stays out of the finance chunk (the ExpenseDrawer imports the machinery barrel).
-// Every figure is the backend's (fuel_tank_figures, FIFO takes); the app formats only.
+// Every figure is the backend's (fuel_tank_figures, FIFO takes); the app formats only. The money keys are left out for a
+// caller without the farm's «Pul görmək» (never null or 0): they are optional here and the screens say «—».
 
 const int = z.number().int();
 
-/** One open batch of a tank (mock-only, AN-373 / BR-144: the backend has no batches read). */
+/** `FuelTankBatchResponseDTO`: one open batch of a tank, oldest first. */
 const fuelBatchSchema = z.object({
   businessDate: z.string(),
   docNo: z.string(),
   litresLeftMilli: int,
-  unitPrice: int,
-});
+  unitPrice: int.optional(),
+}) satisfies z.ZodType<Partial<ApiSchemas['FuelTankBatchResponseDTO']>>;
 
 /** `FuelTankListItemResponseDTO`: the tank with what it holds. */
 export const fuelTankSchema = z.object({
@@ -26,12 +27,14 @@ export const fuelTankSchema = z.object({
   /** The edit's optimistic lock (3.0.4, TX7-18). */
   updatedAt: z.string(),
   leftMilli: int,
-  leftValue: int,
+  leftValue: int.optional(),
   fillPct: int.nullable(),
   low: z.boolean(),
-  /** AN-373 / BR-144 (TX6-18): absent on the real backend, the batch box then does not show. */
-  batches: z.array(fuelBatchSchema).optional(),
-  batchCount: int.optional(),
+  /** A purchase a count had counted was voided after it: the tank must be counted again. */
+  recountDue: z.boolean(),
+  /** The oldest open batches (at most 4) and how many there are (TX6-18). */
+  batches: z.array(fuelBatchSchema),
+  batchCount: int,
 }) satisfies z.ZodType<Partial<ApiSchemas['FuelTankListItemResponseDTO']>>;
 
 export const fuelMoveKindSchema = z.enum(['PURCHASE', 'ISSUE', 'COUNT', 'RETURN']);
@@ -46,13 +49,15 @@ export const fuelMoveSchema = z.object({
   tankId: z.string(),
   kind: fuelMoveKindSchema,
   litresMilli: int.nullable(),
-  unitPrice: int.nullable(),
-  amount: int.nullable(),
-  payMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']).nullable(),
+  unitPrice: int.nullable().optional(),
+  amount: int.nullable().optional(),
+  payMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']).nullable().optional(),
+  isRetro: z.boolean(),
   partyId: z.string().nullable(),
-  assignedById: z.string().nullable(),
-  paidById: z.string().nullable(),
-  paidByUser: z.boolean(),
+  dueDate: z.string().nullable().optional(),
+  assignedById: z.string().nullable().optional(),
+  paidById: z.string().nullable().optional(),
+  paidByUser: z.boolean().optional(),
   target: z.enum(['MACHINE', 'OBJECT', 'EXTERNAL']).nullable(),
   machineId: z.string().nullable(),
   driverId: z.string().nullable(),
@@ -65,9 +70,13 @@ export const fuelMoveSchema = z.object({
   reason: z.string().nullable(),
   batchMilli: int.nullable(),
   takenMilli: int,
-  takenValue: int,
-  /** AN-374 / BR-145 (TX6-43): the author; absent on the real backend, «Yazan» then shows the time only. */
-  createdByName: z.string().optional(),
+  takenValue: int.optional(),
+  lateReason: z.string().nullable(),
+  /** Only a purchase is voided (F-17); it stays in the journal. */
+  status: z.enum(['CONFIRMED', 'VOID']),
+  voidReason: z.string().nullable(),
+  /** The author (TX6-43): null with no writer stored, absent on the answer of a write. */
+  createdByName: z.string().nullable().optional(),
 }) satisfies z.ZodType<Partial<ApiSchemas['FuelMoveResponseDTO']>>;
 
 /** `FuelExternalDebtResponseDTO`: what one party of the farm owes in litres. */
@@ -75,8 +84,8 @@ export const fuelDebtSchema = z.object({
   partyId: z.string(),
   partyName: z.string(),
   openMilli: int,
-  openValue: int,
-});
+  openValue: int.optional(),
+}) satisfies z.ZodType<Partial<ApiSchemas['FuelExternalDebtResponseDTO']>>;
 
 /** `FuelTankResponseDTO`: what the tank writes answer (TX7). */
 export const fuelTankSavedSchema = z.object({
@@ -85,15 +94,14 @@ export const fuelTankSavedSchema = z.object({
   name: z.string(),
 }) satisfies z.ZodType<Partial<ApiSchemas['FuelTankResponseDTO']>>;
 
-/**
- * NOT IN BACKEND YET (AN-375 / BR-146, TX7-33, TX7-35; extends AN-81): `POST /v1/fuel-moves/purchases/preview`, the
- * purchase's amount, the farm kassa and the overdraft of a cash purchase.
- */
+/** `FuelPurchasePreviewResponseDTO`: the purchase's amount, the farm's cash box and the overdraft of a cash purchase. */
 export const fuelPurchasePreviewSchema = z.object({
   amount: int.nullable(),
-  kassaBalance: int,
-  overdraft: z.object({ kind: z.enum(['BALANCE', 'PAST_DATE']), balance: int }).nullable(),
-});
+  cashBalance: int.optional(),
+  overdraft: z
+    .object({ kind: z.enum(['BALANCE', 'PAST_DATE']), balance: int.optional() })
+    .nullable(),
+}) satisfies z.ZodType<Partial<ApiSchemas['FuelPurchasePreviewResponseDTO']>>;
 
 /**
  * NOT IN BACKEND YET (AN-376 / BR-147, TX8-29; as AN-85): `POST /v1/fuel-moves/counts/preview`, what the tank holds and

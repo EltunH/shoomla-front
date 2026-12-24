@@ -68,12 +68,6 @@ const missing = () =>
     { error: { code: 'NOT_FOUND', message: 'Cannot GET', requestId: 'r' } },
     { status: 404 },
   );
-const refused = () =>
-  HttpResponse.json(
-    { error: { code: 'VALIDATION', message: 'property group should not exist', requestId: 'r' } },
-    { status: 422 },
-  );
-
 /** A `FinEventListRowResponseDTO`; its names are null, as for a record with ids no catalogue holds. */
 const dto = (seed: Record<string, unknown>) => ({
   id: 'ev-1',
@@ -124,6 +118,23 @@ const dto = (seed: Record<string, unknown>) => ({
   formerNames: [],
   ...seed,
 });
+/** The bare record of a void or a detail: no names, state or source of the list. */
+const bare = (seed: Record<string, unknown>) => {
+  const {
+    source: _source,
+    state: _state,
+    partyType: _partyType,
+    categoryName: _categoryName,
+    description: _description,
+    descriptionEn: _descriptionEn,
+    assignedByName: _assignedByName,
+    paidByName: _paidByName,
+    product: _product,
+    formerNames: _formerNames,
+    ...rest
+  } = dto(seed);
+  return rest;
+};
 /** `GET /v1/finance/events` answered with these rows for the kind. */
 const events = (rows: Record<string, unknown>[], meta: Record<string, unknown> = {}) =>
   server.use(
@@ -235,31 +246,6 @@ describe('BW8j3 Məsrəf list', () => {
     expect(voidOf('MS-950')).toBeNull();
   });
 
-  test('J3-4', async () => {
-    const reads = recordRequests('GET', /\/v1\/finance\/events$/);
-    // The real backend refuses the `group`: «Ödəniləsilər» is left out, the rest is the one list.
-    server.use(
-      http.get(`${v1}/finance/events`, ({ request }) =>
-        params(request.url).has('group')
-          ? refused()
-          : pageOf([dto({ docNo: 'MS-960', payment: 'OWED', partyId: 'pty-s-01' })]),
-      ),
-    );
-    openTab('opex');
-    const group = await groupOf(allGroup());
-    expect(await group.findByText(/MS-960/)).toBeVisible();
-    expect(
-      screen.queryByRole('heading', {
-        name: new RegExp(`^${t('finance.expenses.payableGroup', { count: 0 }).slice(0, 10)}`),
-      }),
-    ).toBeNull();
-    expect(reads.some((url) => params(url).get('group') === 'PAYABLE')).toBe(true);
-    expect(reads.some((url) => params(url).get('group') === 'REST')).toBe(true);
-    expect(
-      reads.some((url) => params(url).get('kind') === 'EXPENSE' && !params(url).has('group')),
-    ).toBe(true);
-  });
-
   test('J3-5', async () => {
     const reads = recordRequests('GET', /\/v1\/finance\/events$/);
     const { user } = openTab('opex', 'baxis@shoomla.az');
@@ -342,19 +328,6 @@ describe('BW8j3 Məsrəf list', () => {
     for (const url of reads) expect(Number(params(url).get('limit'))).toBeLessThanOrEqual(100);
   });
 
-  test('J3-10', async () => {
-    const reads = recordRequests('GET', /\/v1\/finance\/summary$/);
-    server.use(http.get(`${v1}/finance/summary`, missing));
-    openTab('opex', 'baxis@shoomla.az');
-    // LT3-48: the heading shares a row with its «i»; the card is the section.
-    const card = (
-      await screen.findByRole('heading', { name: t('finance.expenses.total') })
-    ).closest('section')!;
-    await waitFor(() => expect(reads.length).toBeGreaterThan(0));
-    expect(await within(card).findByText('—')).toBeVisible();
-    expect(within(card).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-  });
-
   test('J3-20 Viewer', async () => {
     openTab('opex', 'baxis@shoomla.az');
     const group = await groupOf(allGroup());
@@ -367,7 +340,6 @@ describe('BW8j3 Məsrəf list', () => {
 describe('BW8j3 Sərmayə, Gəlir', () => {
   test('J3-11', async () => {
     const reads = recordRequests('GET', /\/v1\/finance\/events$/);
-    server.use(http.get(`${v1}/finance/capex-summary`, missing));
     openTab('capex', 'baxis@shoomla.az');
     await screen.findByRole('heading', { name: t('finance.capex.title') });
     const capex = reads.filter((url) => params(url).get('kind') === 'CAPEX');
@@ -513,7 +485,9 @@ describe('BW8j3 Sərmayə, Gəlir', () => {
       ),
       http.post(`${v1}/finance/events/ev-oi/cancel`, () => {
         isVoided = true;
-        return HttpResponse.json({ data: { id: 'ev-oi', docNo: 'GS-950', status: 'VOID' } });
+        return HttpResponse.json({
+          data: bare({ id: 'ev-oi', docNo: 'GS-950', kind: 'INCOME', status: 'VOID' }),
+        });
       }),
     );
     useFarmScopeStore.setState({ selection: 'f1' });
@@ -586,7 +560,26 @@ describe('BW8j3 pickers and detail', () => {
     server.use(
       http.get(`${v1}/finance/events/ev-1`, () =>
         HttpResponse.json({
-          data: dto({ id: 'ev-1', docNo: 'MS-901', payment: 'OWED', partyId: 'pty-s-01' }),
+          data: {
+            ...bare({ id: 'ev-1', docNo: 'MS-901', payment: 'OWED', partyId: 'pty-s-01' }),
+            title: 'Xidmət',
+            createdByName: null,
+            machineName: null,
+            paidVia: null,
+            overdueDays: null,
+            workSource: null,
+            dateFix: null,
+            partyFix: false,
+            isShipment: false,
+            lotTakes: [],
+            workers: [],
+            payments: [],
+            paid: 2_000,
+            targetedPaid: 2_000,
+            advancePaid: 0,
+            generalPaid: 0,
+            remaining: 10_000,
+          },
         }),
       ),
     );
@@ -598,9 +591,8 @@ describe('BW8j3 pickers and detail', () => {
     const dialog = within(await screen.findByRole('dialog'));
     const line = async (label: string) =>
       plain((await dialog.findByText(label, { selector: 'dt' })).nextElementSibling?.textContent);
-    // What payments closed and what is left are not in the DTO (AN-95): «—».
-    expect(await line(t('finance.expenseDetail.remaining'))).toBe('—');
-    expect(await line(t('finance.expenseDetail.paid'))).toBe('—');
+    expect(await line(t('finance.expenseDetail.remaining'))).toBe(plain(formatMoney(10_000)));
+    expect(await line(t('finance.expenseDetail.paid'))).toContain(plain(formatMoney(2_000)));
     expect(await line(t('finance.expenseDetail.party'))).toBe('AgroKimya MMC');
     expect(queryOf(reads.at(-1))).toEqual({ farmId: 'f1' });
   });

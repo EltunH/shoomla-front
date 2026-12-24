@@ -450,38 +450,6 @@ describe('6: the void of a purchase row goes to its own document', () => {
     await voidRow(event.docNo);
     expect(await screen.findByText(t('finance.voidExpense.lotSold'))).toBeVisible();
   });
-
-  test('a purchase of another module (fuel) has no × here', async () => {
-    const { event } = await buyLot();
-    server.use(
-      http.get(`${v1}/finance/events`, async ({ request }) => {
-        const url = new URL(request.url);
-        if (url.searchParams.get('kind') !== 'EXPENSE') return undefined;
-        const row = await financeApi.expenseDetail(event.id, 'f1');
-        return HttpResponse.json({
-          data: [{ ...row, sourceModule: 'fuel' }],
-          meta: {
-            page: 1,
-            limit: 100,
-            total: 1,
-            totalCapped: false,
-            sum: { groupTotal: row.amount, matchedTotal: 1, scopeTotal: 1 },
-          },
-        });
-      }),
-    );
-    open('opex');
-    expect(
-      (
-        await screen.findAllByRole('button', {
-          name: t('finance.expenses.viewOf', { docNo: event.docNo }),
-        })
-      )[0],
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: t('finance.expenses.voidOf', { docNo: event.docNo }) }),
-    ).toBeNull();
-  });
 });
 
 describe('7: «Tarixi saxla» says what holds the day', () => {

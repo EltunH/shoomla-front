@@ -6,6 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { Button, Callout, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useFuelReturnMutation } from '../api/useFuelMutations';
 import type { CreateFuelReturnBody, FuelDebt, FuelTank } from '../fuelSchemas';
@@ -32,7 +33,7 @@ export function FuelReturnDialog({ farmId, farmName, tanks, debt, onClose }: Pro
   const writeErrorText = useWriteErrorText();
   const giveBack = useFuelReturnMutation();
   const today = todayIso();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [isLess, setIsLess] = useState(false);
   const form = useForm<Values>({
     // P:11399: the whole debt by default (the input's plain decimal).
@@ -72,15 +73,14 @@ export function FuelReturnDialog({ farmId, farmName, tanks, debt, onClose }: Pro
   const save = () => {
     if (litresMilli === null) return Promise.resolve();
     setIsLess(false);
-    const body: CreateFuelReturnBody = {
-      clientUuid,
+    const body: Omit<CreateFuelReturnBody, 'clientUuid'> = {
       farmId,
       tankId: values.tankId,
       partyId: debt.partyId,
       businessDate: values.date,
       litresMilli,
     };
-    return giveBack.mutateAsync(body).then(() => {
+    return giveBack.mutateAsync({ clientUuid: retryKey(body), ...body }).then(() => {
       toast.success(t('machinery.fuel.return.created'));
       onClose();
     }, onError);
