@@ -596,10 +596,11 @@ export function useMayaScope(farmId: string | null, withViews: boolean) {
 }
 
 /** openapi `GET /v1/finance/maya` of one season (the Maya blocks, the plantings sort table). */
-export function useSeasonMayaQuery(farmId: string, seasonId: string) {
+export function useSeasonMayaQuery(farmId: string, seasonId: string, enabled = true) {
   return useQuery({
     queryKey: financeKeys.seasonMaya(farmId, seasonId),
     queryFn: ({ signal }) => financeApi.seasonMaya(farmId, seasonId, signal),
+    enabled,
   });
 }
 

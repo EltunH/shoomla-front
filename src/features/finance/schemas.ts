@@ -1308,9 +1308,17 @@ export const seasonIncomeSchema = z.object({
   }
 >;
 
+/** A DTO whose every key may be null: the names and types stay checked where the backend masks some keys. */
+type Masked<T> = T extends (infer Item)[]
+  ? Masked<Item>[]
+  : T extends object
+    ? { [Key in keyof T]: Masked<T[Key]> | null }
+    : T;
+
 /**
  * openapi `GET /v1/finance/maya?farmId&seasonId` (BW8j5, owner Q565 re-decided a): one season's cells, fruit and
- * varieties, with the young harvest (the plantings sort table) and the R-07g carry out / carry in of a variety.
+ * varieties, with the young harvest (the plantings sort table) and the R-07g carry out / carry in of a variety. Without
+ * «Pul məbləğlərini görür» the backend leaves the money keys and the flags read from them out: null («—») and false.
  */
 export const seasonMayaSchema = z.object({
   season: mayaSeasonSchema,
@@ -1320,39 +1328,39 @@ export const seasonMayaSchema = z.object({
       varietyId: z.string().nullable(),
       young: z.boolean(),
       harvestGram: z.number().int(),
-      directAmount: z.number().int(),
-      sharedAmount: z.number().int(),
-      carriedAmount: z.number().int(),
-      totalAmount: z.number().int(),
-      costPerKgE4: z.number().int().nullable(),
-      unpriced: z.boolean(),
+      directAmount: hiddenMoneySchema,
+      sharedAmount: hiddenMoneySchema,
+      carriedAmount: hiddenMoneySchema,
+      totalAmount: hiddenMoneySchema,
+      costPerKgE4: hiddenMoneySchema,
+      unpriced: z.boolean().default(false),
     }),
   ),
   fruit: z.object({
     harvestGram: z.number().int(),
-    totalAmount: z.number().int(),
-    costPerKgE4: z.number().int().nullable(),
-    unpriced: z.boolean(),
+    totalAmount: hiddenMoneySchema,
+    costPerKgE4: hiddenMoneySchema,
+    unpriced: z.boolean().default(false),
     youngHarvestGram: z.number().int(),
   }),
   varieties: z.array(
     z.object({
       varietyId: z.string(),
       harvestGram: z.number().int(),
-      totalAmount: z.number().int(),
-      costPerKgE4: z.number().int().nullable(),
-      unpriced: z.boolean(),
-      deviationBp: z.number().int().nullable(),
-      deviates: z.boolean(),
+      totalAmount: hiddenMoneySchema,
+      costPerKgE4: hiddenMoneySchema,
+      unpriced: z.boolean().default(false),
+      deviationBp: hiddenMoneySchema,
+      deviates: z.boolean().default(false),
       youngHarvestGram: z.number().int(),
-      deferredAmount: z.number().int(),
-      carriedInAmount: z.number().int(),
+      deferredAmount: hiddenMoneySchema,
+      carriedInAmount: hiddenMoneySchema,
     }),
   ),
-  youngCapitalAmount: z.number().int(),
-  unassignedAmount: z.number().int(),
-  incomplete: z.boolean(),
-}) satisfies z.ZodType<ApiSchemas['MayaResponseDTO']>;
+  youngCapitalAmount: hiddenMoneySchema,
+  unassignedAmount: hiddenMoneySchema,
+  incomplete: z.boolean().default(false),
+}) satisfies z.ZodType<Masked<ApiSchemas['MayaResponseDTO']>>;
 
 /** openapi `GET /v1/finance/maya/forecast?farmId&seasonId` (BW8j5). */
 export const seasonForecastSchema = z.object({

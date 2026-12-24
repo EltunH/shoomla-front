@@ -527,7 +527,6 @@ export const workerCategoriesHandlers = [
     if (!current || current.farmId !== askedFarmId(request)) {
       return apiError(404, 'NOT_FOUND', 'Worker category not found');
     }
-    // The open-balance block is the mock's while BR-25 asks the backend (BW8b B4-20).
     const balance = categoryBalance(current);
     if (balance !== 0) {
       return apiError(422, 'VALIDATION', 'Open balance', {
@@ -550,8 +549,7 @@ export const workerCategoriesHandlers = [
     const balance = categoryBalance(current);
     return ok({
       linkedCount: workEntriesOf(current.id),
-      blocked: balance !== 0,
-      balance: balance === 0 ? null : balance,
+      ...(balance === 0 ? { balance: null } : { blocked: true, balance }),
     });
   }),
 ];

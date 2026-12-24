@@ -115,3 +115,24 @@ discriminator mapping.
 - BS4 review, C2: another farm's place picked in a tara form takes the same-named type, else the first one (`TaraReceiptForm.tsx:130`,
   `TaraCountForm.tsx:231`). Judge whether a silently picked other type can be saved by mistake; an empty choice is safer.
 - BS5, tara: closed period (423), archived farm, `HARD_CAP_RETRO`, `R-28`, credit purchase.
+
+## Orchestrator decisions for wave 4 (2026-12-24)
+
+- B4 starts on `bs/b` after the B3 commit. F-5 (lake rights): two conditions stand in the backend, `farm-cells.ts:231` (the lakes cell
+  must have UPDATE, from the registry level) and `farm-cells.spec.ts:150,333` (`VOID_LAKES` gives nothing while Irrigation is NONE):
+  follow both, one test per case.
+- B4: F-6b first; live check = edit a lake twice and compare the served kvartals before and after.
+- B4: «today» comes from the browser, in the backend from the farm's time zone; note it for BS5 (a run near midnight).
+- A4 starts on `bs/a` after A3. Fix 1 (search breaks on a salary row without `partyName`) first, live with the Manager and the Viewer.
+- C4 is cut in two on `bs/c`, after C3: C4a (rows 1-29: expense, capital, cash, lock), C4b (rows 30-53: debts, payments, wages,
+  salaries). Both `worker-deep`. C4a order: the fuel void, then answers that save but show an error (double entry risk), then the
+  rest. C4b order: `categoryId` of a split wage, the salary preview (a failed preview never sends the full amount), then the rest.
+- C5 after C4b. Fixes 1 and 2 first, each live: a loss value written and read back; a forecast tonnage changed by a reader who cannot
+  see the price, the Owner reads the price back.
+- B5 is cut in two on `bs/b` after B4: B5a (agronomy and machines), B5b (fuel, money; `worker-deep`). B5a needs B3's
+  `recommendationId`. B5b: an operation that was saved must never look like an error.
+- A5 on `bs/a` after A4: fixes 1-5 first (the panel does not open on the real backend); the export is saved in the format the
+  backend really sends. The support session choice «Mən» touches B files: A5 does it after the wave merge.
+- Pattern for the BS4 review, found in A2, C2, C5: a hidden or unread value that a form sends back as null or 0. Search every PATCH / PUT
+  body for it.
+- BS5, field work: PHI refusal of a late spraying, a deleted kvartal or driver, a wage of 0 ₼, the task type of a job deleted (R-9).

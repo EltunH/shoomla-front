@@ -7,16 +7,17 @@ import { z } from 'zod';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { FieldWorkEntryDetail } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatManat, formatWeight } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Input, Modal, Textarea, toast } from '@/shared/ui';
-import { isNoRoute, plantingKeys } from '../api/plantingsApi';
+import { plantingKeys } from '../api/plantingsApi';
 import { useCloseSeasonMutation } from '../api/usePlantingMutations';
 import { useCloseChecksQuery } from '../api/usePlantingQueries';
 import { nextDayIso, todayIso } from '../format';
 import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
-import { closeSeasonFormSchema } from '../schemas';
+import { closeSeasonFormSchema, REASON_MAX } from '../schemas';
 import type { CloseChecks, CloseSeasonFormValues, Season } from '../types';
 
 const LABEL = 'flex flex-col gap-[5px] text-badge font-semibold text-ink-3';
@@ -41,11 +42,22 @@ const closeWarningsOf = (details: unknown): CloseWarning[] => {
     return warning.success ? [warning.data] : [];
   });
 };
-/** `details.startOn` of a 422 R-07a (`season.service.ts:96-101`). */
-const rangeStartOf = (details: unknown) =>
-  z.object({ startOn: z.string() }).safeParse(details).data?.startOn;
+/** The range a 422 R-07a names (`season.service.ts:96-101`): the season's start and the farm's today. */
+const closeRangeSchema = z.object({
+  startOn: z.string().optional(),
+  today: z.string().optional(),
+});
+type CloseRange = z.infer<typeof closeRangeSchema>;
+/** The range of a refused end date; null for any other error. */
+const refusedRangeOf = (error: unknown): CloseRange | null =>
+  isApiError(error) && error.rule === 'R-07a'
+    ? (closeRangeSchema.safeParse(error.details).data ?? {})
+    : null;
 
-/** The six checks in the prototype's order and words (P:14490-14503); the verdicts and figures are the backend's. */
+/**
+ * The six checks in the prototype's order and words (P:14490-14503); the verdicts and figures are the backend's.
+ * `endOn` '' = no valid end date.
+ */
 function useCheckRows(checks: CloseChecks | undefined, endOn: string, farmId: string): Check[] {
   const { t } = useTranslation();
   // The season's orchard term (owner Q128).
@@ -170,23 +182,29 @@ export function CloseSeasonDialog({
   // The backend's answers on save: the amber checks it found (422 R-07a-checks, `warnings[].check`) and the range it
   // refused the date on (422 R-07a `details {startOn, today}`, its own today), kept for that date.
   const [warnings, setWarnings] = useState<CloseWarning[] | null>(null);
-  const [refusedRange, setRefusedRange] = useState<{ endOn: string; startOn: string } | null>(null);
+  const [savedRange, setSavedRange] = useState<(CloseRange & { endOn: string }) | null>(null);
+  // The checks are asked for the end date only when it can be one: the backend refuses a date out of its range (422
+  // R-07a), and only the late sales read the date, so without one the other checks stay (map §3, P:14495).
+  const isInRange = isIsoDate(endOn) && endOn >= season.startOn && endOn <= todayIso();
+  const dated = useCloseChecksQuery(farmId, season.id, isInRange ? endOn : null);
+  // The farm's day may be behind this device's: its refusal names the range, and the checks are asked without a date.
+  const readRange = isInRange ? refusedRangeOf(dated.error) : null;
+  const undated = useCloseChecksQuery(farmId, season.id, null, readRange !== null);
+  const checks = readRange ? undated : dated;
+  const refusedRange = savedRange?.endOn === endOn ? savedRange : readRange;
   // Shown while typing, before any save, like the prototype (P:14504).
+  const startOn = refusedRange?.startOn ?? season.startOn;
   const endError = !isIsoDate(endOn)
     ? t('plantings.closeDialog.endEmpty')
-    : endOn < season.startOn
-      ? t('plantings.closeDialog.endBeforeStart', { start: formatDate(season.startOn) })
-      : endOn > todayIso()
-        ? t('plantings.closeDialog.endInFuture')
-        : refusedRange?.endOn === endOn
-          ? endOn < refusedRange.startOn
-            ? t('plantings.closeDialog.endBeforeStart', { start: formatDate(refusedRange.startOn) })
-            : t('plantings.closeDialog.endInFuture')
+    : endOn < startOn
+      ? t('plantings.closeDialog.endBeforeStart', { start: formatDate(startOn) })
+      : refusedRange?.today
+        ? t('plantings.closeDialog.endAfterFarmDay', { today: formatDate(refusedRange.today) })
+        : refusedRange || endOn > todayIso()
+          ? t('plantings.closeDialog.endInFuture')
           : undefined;
-  // The late-sales check reads any complete date, also one out of range (P:14495).
-  const checks = useCloseChecksQuery(farmId, season.id, isIsoDate(endOn) ? endOn : null);
   const fresh = checks.data !== undefined && !checks.isPlaceholderData;
-  const rows = useCheckRows(checks.data, endOn, farmId);
+  const rows = useCheckRows(checks.data, endError ? '' : endOn, farmId);
   const { varietyName } = usePlantingsByParcel(farmId);
   const warningTexts = (warnings ?? []).map((warning) =>
     warning.check === 'UNFINISHED_VARIETIES'
@@ -200,10 +218,12 @@ export function CloseSeasonDialog({
           : t('plantings.closeDialog.warnings.OVERSOLD'),
   );
   const needReason = rows.some((row) => !row.ok) || checks.isError || warnings !== null;
+  const isReasonLong = needReason && reason.trim().length > REASON_MAX;
   const canSave =
     !endError &&
     (fresh || checks.isError) &&
     (!needReason || reason.trim().length >= 3) &&
+    !isReasonLong &&
     !close.isPending;
 
   const submit = form.handleSubmit((values) => {
@@ -231,9 +251,9 @@ export function CloseSeasonDialog({
             return;
           }
           // The date is out of the backend's range (its today may differ from this device's): the date field says so.
-          if (isApiError(error) && error.rule === 'R-07a') {
-            const startOn = rangeStartOf(error.details) ?? season.startOn;
-            setRefusedRange({ endOn: values.endOn, startOn });
+          const range = refusedRangeOf(error);
+          if (range) {
+            setSavedRange({ ...range, endOn: values.endOn });
             return;
           }
           toast.error(t(errorMessageKey(error)));
@@ -286,10 +306,7 @@ export function CloseSeasonDialog({
         noValidate
         className="flex flex-col gap-[14px]"
       >
-        {checks.isError && isNoRoute(checks.error) ? (
-          // No route yet (BR-08) is «—», not an error (Q494 a, BW8f1; gate BG3 G-25); the reason box stays.
-          <p className="text-body text-muted">—</p>
-        ) : checks.isError ? (
+        {checks.isError ? (
           <p role="alert" className="text-body text-warning-strong">
             {t(errorMessageKey(checks.error))}
           </p>
@@ -368,9 +385,15 @@ export function CloseSeasonDialog({
               {...form.register('reason')}
               rows={2}
               placeholder={t('plantings.closeDialog.reasonPlaceholder')}
+              aria-invalid={isReasonLong}
               className="rounded-control border-warning-border bg-warning-tint px-[11px] py-[10px] text-[13px]"
             />
           </label>
+        )}
+        {isReasonLong && (
+          <p role="alert" className="text-compact font-semibold text-danger-strong">
+            {t(VALIDATION_KEYS.textTooLong)}
+          </p>
         )}
         <p className="text-badge leading-normal text-muted">{t('plantings.closeDialog.note')}</p>
       </form>

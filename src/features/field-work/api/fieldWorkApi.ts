@@ -205,7 +205,7 @@ export const fieldWorkApi = {
   },
   fuelTankOptions: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/fuel-tanks/options', fuelTankOptionSchema, { farmId }, signal),
-  /** Not in the backend (`pending`, BR-08): a refusal leaves the drawer's figures «—» and the save works. */
+  /** A refusal leaves the drawer's figures «—»; the save answers with its reason. */
   previewPlan: (body: PlanRequest, signal?: AbortSignal) =>
     apiRequest('/work-entries/preview', planPreviewSchema, {
       method: 'POST',

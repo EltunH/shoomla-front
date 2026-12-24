@@ -226,6 +226,13 @@ describe('FX2-1 .. FX2-9 water inside the completion (owner Q538 b, Q587 a)', ()
     const { user } = await openJournal();
     const dialog = await openComplete(user, 'Sİ-011');
     await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
+    // Its driver is paid by the hour: the motor-hours are asked for (422 3.12.5-hours).
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.machine.hours', { machine: 'Belarus MTZ-82' }), {
+        exact: false,
+      }),
+      '2',
+    );
     await wageStep(user, dialog);
     await user.click(submitOf(dialog));
     await waitFor(() => expect(completes).toHaveLength(1));

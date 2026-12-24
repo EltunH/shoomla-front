@@ -257,7 +257,7 @@ test('after a NEW save the materials stock shows the saplings gone (stock read r
   await waitFor(async () => expect((await seedlingRow()).replace(/\s/g, ' ')).toContain('198 əd'));
 });
 
-test('a failed preview read shows «—» in the figures, the form stays usable', async () => {
+test('a failed preview read shows «—» in the figures and its error; the save waits (B2 F-6)', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/plantings/preview`, () =>
       HttpResponse.json({ error: { code: 'UNAVAILABLE', message: 'down' } }, { status: 503 }),
@@ -268,7 +268,10 @@ test('a failed preview read shows «—» in the figures, the form stays usable'
   await rows(user, drawer, '1', '2');
   await waitFor(() => expect(cell(drawer, d('calcTrees'))).toBe('—'), { timeout: 8000 });
   expect(cell(drawer, d('calcRows'))).toBe('—');
-  expect(within(drawer).getByRole('button', { name: d('create') })).toBeEnabled();
+  expect(
+    within(drawer).getByRole('button', { name: i18n.t('common.actions.retry') }),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByRole('button', { name: d('create') })).toBeDisabled();
 }, 15_000);
 
 // Gate round 1 (docs/inventory/gates/plantings-drawer-calc.md) and owner OQ-33 b.
@@ -321,14 +324,14 @@ test('G-2: while the answer for a new mode or product loads, no old figure is pa
   ).toHaveTextContent('…');
 });
 
-test('G-3: NEW with no kvartal still shows the sapling stock line (P:5136)', async () => {
+test('G-3: NEW with no kvartal still shows the sapling stock line, «—» without a product to ask for (P:5136, B2 F-6)', async () => {
   signInAs('yeni@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.plantings);
   await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
   const drawer = await reopen(user);
   await user.click(mode(drawer, 'modeNew'));
   const stock = await within(calc(drawer)).findByText(d('saplingStockNoProduct'));
-  await waitFor(() => expect(stock.nextElementSibling).toHaveTextContent('0'));
+  await waitFor(() => expect(stock.nextElementSibling).toHaveTextContent(/^—$/));
 });
 
 test('OQ-33 b: a decimal row number is refused at once and the range counts nothing', async () => {

@@ -23,6 +23,8 @@ import { useSaveParcel } from '../hooks/useSaveParcel';
 import {
   NEW_TRELLIS,
   isTrellisInputValid,
+  keptGroups,
+  withoutGroup,
   toFormValues,
   toPreviewRequest,
   type TrellisInput,
@@ -144,9 +146,7 @@ export function ParcelWizard({
   const isPreviewFailed = isCurrent && previewQuery.isError && !previewQuery.isFetching;
   const canGoOn =
     isStepValid(values, step) &&
-    (isEdit ||
-      step !== LAST_STEP ||
-      isTrellisInputValid(trellis, preview?.trellis?.groups.length ?? 0)) &&
+    (isEdit || step !== LAST_STEP || isTrellisInputValid(trellis, keptGroups(values.rowGroups))) &&
     backendAllows(step, isFresh ? preview : undefined, isEdit);
 
   const takeClick = () => {
@@ -333,7 +333,13 @@ export function ParcelWizard({
             preview={preview}
           />
         )}
-        {step === 1 && <StepRows form={form} preview={preview} />}
+        {step === 1 && (
+          <StepRows
+            form={form}
+            preview={preview}
+            onRemoveGroup={(index) => setTrellis((current) => withoutGroup(current, index))}
+          />
+        )}
         {step === 2 && <StepSections form={form} preview={preview} />}
         {step === 3 && (
           <StepMaterial

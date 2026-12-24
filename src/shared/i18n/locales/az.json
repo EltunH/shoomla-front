@@ -816,6 +816,9 @@
       "blocked": "Açıq balans var: <strong>{{amount}}</strong> — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "blockedFuel": "Yanacaq borcu var: <strong>{{litres}}</strong> — yanacaq qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "blockedTara": "Bağın tarası bu tərəfdədir: <strong>{{qty}}</strong> — tara geri qəbul edilməyincə qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedDeposit": "Bu tərəfin açıq tara depoziti var: <strong>{{amount}}</strong> — depozit qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedDepositHidden": "Bu tərəfin açıq tara depoziti var — depozit qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedNoAmount": "Açıq balans var — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "advice": "Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.",
       "warn": "Bu qeydlə bağlı {{n}} {{what}} var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).",
       "what": {
@@ -1348,7 +1351,8 @@
         "leave": {
           "label": "İşdən çıxma tarixi — boş = bu gün",
           "text": "İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir.",
-          "error": "İşdən çıxma tarixi bu gündən sonra və ya işə girişdən əvvəl ola bilməz."
+          "error": "İşdən çıxma tarixi bu gündən sonra, son qayıdış günündən və ya maaşı yazılmış aydan əvvəl ola bilməz.",
+          "fixed": "Artıq işdən çıxmış işçinin tarixi burada dəyişmir — status açarı ilə yenidən aktiv edin, sonra düzgün tarixlə deaktiv edin."
         },
         "detail": {
           "gender": "Cinsiyyət",
@@ -1402,6 +1406,10 @@
           "leftOn": "İşdən çıxma tarixi (çıxdığı ay maaş siyahısında qalır; ertəsi gündən seçimlərdə görünmür)",
           "leftBeforeHire": "İşdən çıxma tarixi işə girişdən əvvəl ola bilməz.",
           "salaryLocked": "Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.",
+          "amountHidden": "Məbləğ sizə göstərilmir — yazılmış məbləğ olduğu kimi qalır.",
+          "hiredRefused": "İşə giriş tarixi bu gündən, işdən çıxma günündən və ya maaşı yazılmış ilk aydan sonra ola bilməz.",
+          "payModeUnbooked": "Ödəniş rejimi dəyişmir — {{month}} ayının maaşı hələ yazılmayıb. Əvvəl həmin ayın maaşını hesablayın.",
+          "payModeHeld": "Ödəniş rejimi hələ dəyişmir — bu rejimlə gözləyən və ya bu günə yazılmış iş qeydi, yaxud hesabı bağlanmamış maaş ayı var. Əvvəl onları bağlayın.",
           "duplicate": "«{{name}}» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."
         },
         "addFull": "+ Yeni işçi əlavə et… (tam forma)"
@@ -1495,9 +1503,8 @@
       "defaultHint": "default: {{name}}",
       "customName": "öz adını yaz…",
       "errors": {
-        "atLeastOne": "1 və ya daha böyük tam ədəd yazın.",
         "range": "{{min}}–{{max}} arası tam ədəd yazın.",
-        "metres": "0-dan böyük rəqəm yazın (ən çox 2 onluq)."
+        "metres": "0,01–100 arası rəqəm yazın (ən çox 2 onluq)."
       },
       "rows": {
         "startPoint": {
@@ -2097,6 +2104,7 @@
       "done": "Sezon bağlandı",
       "endBeforeStart": "Son tarix sezon başlanğıcından ({{start}}) əvvəl ola bilməz.",
       "endInFuture": "Gələcək tarixlə sezonu bağlamaq olmaz.",
+      "endAfterFarmDay": "Son tarix bağın bu günündən ({{today}}) sonra ola bilməz.",
       "endEmpty": "Son tarixi seçin.",
       "checksLoading": "Yoxlanılır…",
       "warningsTitle": "Yadda saxlayanda bu bəndlər tapıldı — səbəb yazın:",
@@ -2130,7 +2138,8 @@
       "cancel": "Ləğv",
       "submit": "Yenidən aç",
       "done": "Sezon yenidən açıldı",
-      "blocked": "Sezonu yenidən açmaq olmur — növbəti sezona satış yazılıb və ya siyahı köhnəlib. Siyahını yeniləyin."
+      "notLast": "Yalnız son bağlanmış sezon yenidən açılır — siyahı köhnəlib, yeniləyin.",
+      "hasSales": "Növbəti sezona satış yazılıb — sezonu yenidən açmaq olmur."
     },
     "sortDialog": {
       "title": "{{product}} · {{variety}}",
@@ -2315,7 +2324,10 @@
         "section": "Seçilmiş {{term3}} bu {{term}} üçün yoxdur — {{term3}} seçimini yeniləyin.",
         "lossRows": "Cərgə {{rows}}: bu əkmənin itkiləri bu cərgələrdədir — onları əkmədən çıxarmaq olmaz.",
         "lossQty": "Bu əkmədə {{lost}} ağac itki yazılıb, yeni cərgələrdə isə {{trees}} ağac qalır — itkilər ağaclardan çox ola bilməz.",
-        "rangeOverrides": "Aralıq üzrə fərqli sort / tarix hələ backend-də yoxdur — «sort/tarix fərqləndir» seçimini söndürüb hər sortu ayrıca yazın."
+        "varietyOff": "Bu sort aktiv deyil və ya başqa məhsul üçündür — siyahıdan seçin.",
+        "movedSplit": "Bu əkmə köçürmədən yaranıb — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
+        "replantSplit": "Bu əkmə itkinin yerinə əkilib — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
+        "lossDate": "Əkim tarixi bu əkmənin itki tarixindən ({{date}}) sonra ola bilməz."
       },
       "calcTitle": "Canlı hesablama",
       "calcSuffix": "— {{term}} həndəsəsindən",
@@ -2365,7 +2377,8 @@
         "overLine": "mövcud {{live}} + yeni {{added}} = {{sum}} — nominal tutum ~{{capacity}}-dən artıqdır",
         "overTail": "Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin.",
         "carve": "Cərgə {{rows}} hazırda bütöv-cərgə qeydindədir. Yadda saxlayanda avtomatik bölünəcək: seçdiyiniz {{term3}} hissəsi yeni sorta keçir, qalan {{term3}} hissələri köhnə sortda qalır (tarixçəyə düşür).",
-        "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın."
+        "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın.",
+        "capped": "Siyahı uzundur — yalnız ilk 1000 cərgə göstərilir."
       }
     },
     "lossDialog": {
@@ -2412,7 +2425,8 @@
       "moveInfo": "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə {{term}} üzrə xərc orada qalır; köçürmədən sonrakı xərc yeni {{term}} üzrə yazılır.",
       "section": "{{ordinal}} {{term3}}",
       "reasonOff": "Bu səbəb söndürülüb — Reyestrdə yandırın və ya siyahıdan seçin.",
-      "rangeUnknown": "Cərgə {{rows}}: bu əkmə qeydində hazırda — ağac (say backend-də hələ yoxdur; yadda saxlayanda yoxlanılır).",
+      "targetOff": "Bu {{term}} arxivdədir və ya başqa məhsul üçündür — siyahıdan başqasını seçin.",
+      "moveBeforeLoss": "Ağaclar itkinin yerinə köçür — tarix həmin itkidən ({{date}}) əvvəl ola bilməz.",
       "moveSame": "Bu sort hədəf cərgələrdə artıq var — ağaclar ora yalnız onun açıq itkisinin yerinə köçə bilər.",
       "moveRoom": "Hədəf cərgələrdə {{free}} ağaclıq boş yer var."
     },
@@ -2434,6 +2448,7 @@
       "parcel": "{{product}} bağı · {{label}}",
       "seasons": "{{count}} mövsüm qeydi bu əkməyə bağlıdır — tarixçəsi ilə birlikdə siyahıdan çıxacaq.",
       "blocked": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
+      "blockedCount": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
       "audit": "Silinmə Audit jurnalına yazılır.",
       "confirm": "Sil",
       "done": "Yadda saxlanıldı",
@@ -2471,7 +2486,9 @@
       },
       "done": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
       "info": "Hər sətir «tamamlandı» jurnal qeydi kimi yazılır — pul, anbar və davamiyyət dəyişmir. Bu bağda eyni tarix, iş növü, {{term}} və miqdarla olan qeyd ötürülür (ləğv olunmuş qeyd sayılmır). Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
-      "oldRecord": "köhnə qeyd (import)"
+      "oldRecord": "köhnə qeyd (import)",
+      "cellTooLong": "{{line}}-ci sətir, «{{field}}»: mətn çox uzundur (ən çox {{max}} simvol).",
+      "refused": "Heç nə yazılmadı — xətalı sətir: {{count}}. Birincisi: {{error}}."
     },
     "export": "İxrac",
     "exportTitle": "Bu tabın hesabatını CSV kimi çıxar",
@@ -2485,7 +2502,7 @@
     "withFertigation": "{{task}} · fertiqasiya",
     "monthlyPaid": "Aylıq maaşlı",
     "monthlyCount": "{{count}} nəfər aylıq",
-    "splitNote": "cəmi {{total}} ÷ {{count}} {{term}}",
+    "splitNote": "planın cəmi {{total}}",
     "people": "{{count}} nəfər",
     "crewOne_one": "{{name}} {{count}} nəfər",
     "crewOne_other": "{{name}} {{count}} nəfər",
@@ -2755,7 +2772,14 @@
       "fertSysRefuse": "Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır.",
       "wageStatusMissing": "«Verildi» və ya «Veriləcək» seçin.",
       "hardCapRetro": "Bu ödəniş işin tarixindən ({{date}}) bu günə qədər bir günün kassa qalığını mənfiyə salır — «Veriləcək» seçin və ya əvvəl kassaya mədaxil yazın.",
-      "attendeeNotMonthly": "{{name}} aylıq işçi deyil (gündəlik / saatlıq ödənilir) — iştirakçılardan çıxarın."
+      "attendeeNotMonthly": "{{name}} aylıq işçi deyil (gündəlik / saatlıq ödənilir) — iştirakçılardan çıxarın.",
+      "attendeeGone": "{{name}} artıq aktiv işçi deyil — iştirakçılardan çıxarın.",
+      "personGone": "Seçilmiş şəxs artıq aktiv işçi deyil — başqasını seçin.",
+      "parcelGone": "Bu işin {{term}} qeydi silinib — iş tamamlanmır, onu ləğv edin.",
+      "driverRefused": "Sürücünün kartı silinib və ya həmin gün başqa üsulla ödənilib — işi ləğv edib yenidən planlayın.",
+      "harvestVariety": "Seçilmiş sort bu işin hədəf cərgələrində yoxdur — başqa sort seçin.",
+      "materialRefused": "Bu material bu işə yazıla bilməz — başqasını seçin.",
+      "noWage": "Bu işin haqqı 0 ₼-dır — ödəniş yazılmır. Formanı bağlayıb yenidən açın."
     },
     "machine": {
       "machine": "Texnika (özügedən)",
@@ -2796,7 +2820,9 @@
       "driverPayAmount": "<b>Sürücü haqqı: {{amount}}</b> — {{name}}. İşçiyə borc (veriləcək) yazılır, dövr sonu ödəniş qrafiki ilə verilir.",
       "driverRateHourly": "{{rate}} ₼/motor-saat",
       "driverRateDaily": "{{rate}} ₼/gün (günəmuzd)",
-      "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır."
+      "driverDayDone": "{{name}} — bu günün günəmuzdu başqa işdə artıq yazılıb; ikinci dəfə yazılmır.",
+      "hoursHintHourly": "məcburi: sürücü saatla ödənilir",
+      "hoursHourly": "Sürücü saatla ödənilir — motor-saat yazın."
     },
     "season": {
       "doneMsg": "«Yığım bitdi» işarəli sort: {{sorts}} — yenə yığım yazılır. Səbəb yazın (qeydə mane olmur).",
@@ -2867,7 +2893,8 @@
       "warnRefusal": "PHI XƏBƏRDARLIĞI: {{names}} — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
       "noFlag": "Bu iş qeydində PHI xəbərdarlığı yoxdur — siyahını yeniləyin.",
       "detailMany": "PHI pozulmuş yığım — {{count}} preparat, təhlükəsiz yığım {{safe}}-dən; səbəb: {{reason}}",
-      "item": "«{{name}}» {{sprayed}}-də vurulub · gözləmə {{days}} gün · təhlükəsiz yığım {{safe}}-dən"
+      "item": "«{{name}}» {{sprayed}}-də vurulub · gözləmə {{days}} gün · təhlükəsiz yığım {{safe}}-dən",
+      "warnLateSpray": "PHI XƏBƏRDARLIĞI: bu dərmanın gözləmə müddəti artıq tamamlanmış yığımı əhatə edir — {{docs}}. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."
     },
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",
@@ -2959,7 +2986,11 @@
         "pieceRate": "İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır.",
         "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin.",
         "pieceMonthly": "İşə görə ödəniş yalnız günəmuzd işçilər üçündür — aylıq maaşlı sətirləri silin və ya Günəmuzd seçin.",
-        "responsible": "Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin."
+        "responsible": "Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin.",
+        "irrigation": "Suvarma işi burada planlanmır — «Suvarma & Göllər» bölməsində yazın.",
+        "wageTooBig": "Briqadanın günəmuzd cəmi icazə verilən həddən böyükdür — adam sayını və ya tarifi yoxlayın.",
+        "driverRefused": "Bu sürücü həmin günə yazıla bilməz: kartı aktiv deyil və ya ödəniş üsulu sonra dəyişib. Başqasını seçin və ya boş qoyun.",
+        "recommendation": "Bu tövsiyə artıq bağlanıb və ya silinib — planı tövsiyəsiz, «+ Yeni əməliyyat» ilə yazın."
       },
       "workersHintPiece": "— haqq görülən işə görə (fakt × qiymət)",
       "pieceOwnerOnly": "İşə görə qiyməti Sahib / Menecer yazır",
@@ -4017,6 +4048,7 @@
       "open": "Bağlanan dövrdə açıq işlər: {{list}}. Kilid qoyulsa, bunlar o dövrdə dəyişdirilə bilməyəcək.",
       "openPlans": "{{n}} gözləyən plan (Tamamla və ya ləğv et)",
       "openBatches": "{{n}} qiymətsiz material partiyası (Toplu qiymət ver)",
+      "openUnread": "Bağlanan dövrdəki açıq işlər oxunmadı — açıq iş ola bilər.",
       "notOwner": "Dövr kilidini yalnız Sahib və ona həvalə edilən şəxs dəyişə bilər — sizin yalnız baxış hüququnuz var.",
       "delegate": "Sizə həvalə edilib: kilidi yalnız irəli çəkə bilərsiniz (yeni dövrü bağlamaq). Dəyişiklik Sahibə bildirilir.",
       "pickFarm": "Bütün bağlar seçilib — burada hər bağın kilidi yalnız göstərilir. Kilidi dəyişmək üçün yuxarıdan bir bağ seçin; orada «Bütün bağlara eyni» hamısına birdən qoyur.",

@@ -26,7 +26,6 @@ import {
 } from '@/features/farm-scope';
 import { catalogPermissions, NewWorkerDialog, TaskTypeFormDialog } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import { env } from '@/shared/config/env';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -164,6 +163,8 @@ const RULE_ERRORS: Record<string, ParseKeys> = {
   '3.10.5-fk': 'fieldWork.plan.errors.archived',
   '3.6.5-piece-rate': 'fieldWork.plan.errors.pieceRate',
   '3.12.5-implement': 'fieldWork.machine.noTractor',
+  '3.6.5-irrigation': 'fieldWork.plan.errors.irrigation',
+  '3.0.9-2': 'fieldWork.plan.errors.wageTooBig',
 };
 /** openapi `PieceRateDTO.rateE4`: ten-thousandths of a manat per pay unit (0,035 ₼ = 350). */
 const RATE_E4 = 10_000;
@@ -302,6 +303,9 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
   // bilər» (Q456 b, 3.6.4-rate). Line totals and the day wage follow the journal: shown as the preview sends them, the
   // Operator's too (owner Q540 a, FF-X-1).
   const { canSetRate } = fieldWorkPermissions(accessOf(user, farmId));
+  const plannable = farms.filter(
+    (farm) => farm.id === farmId || fieldWorkPermissions(accessOf(user, farm.id)).canPlan,
+  );
   // «+ Yeni əməliyyat növü…» only for the roles that write task types (3.10-registry.md:54; owner Q277 b).
   const canAddTask = catalogPermissions(access).canWrite;
   // «+ Yeni işçi/kateqoriya…» only for the roles that write day-labour categories (3.10-registry.md:52; Q277 b, Q319 a).
@@ -323,8 +327,9 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
     });
     return () => cancelAnimationFrame(frame);
   }, [refusals, isSaving, saveId]);
-  // One idempotency key per drawer: a retried POST after a lost response does not plan the day twice (PF F-g).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // One idempotency key per plan body: the same plan sent again after a lost answer is not planned twice (PF F-g), a
+  // changed one is a new plan and not the first one's answer.
+  const [idempotencyKeys] = useState(() => new Map<string, string>());
   // The day-over reason (P:5237): outside the form values, so it never goes to the preview.
   const [dayOverReason, setDayOverReason] = useState('');
   // The save's 422 `3.6.5-day-over`: its categories for the body they answered (the preview that names them is BR-08),
@@ -586,6 +591,16 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
         form.setError('driverId', { message: t('fieldWork.plan.errors.driverInStaff') });
         return;
       }
+      // The driver's card is gone, or paid another way on that day (BE work-plan.service.ts:449-462).
+      if (/^entries\[\d+\]\.driverId$/.test(field)) {
+        form.setError('driverId', { message: t('fieldWork.plan.errors.driverRefused') });
+        return;
+      }
+      // The recommendation was closed or removed meanwhile.
+      if (/^entries\[\d+\]\.recommendationId$/.test(field)) {
+        setFormError(t('fieldWork.plan.errors.recommendation'));
+        return;
+      }
       // A line's task without a rate, or an observation, by the line the field names (BE :329, :337).
       const pieceLine = /^entries\[(\d+)\]\.taskTypeId$/.exec(field);
       const pieceTask = pieceLine ? body.entries[Number(pieceLine[1])]?.taskTypeId : undefined;
@@ -695,33 +710,33 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
       return;
     }
     const body = toRequest(farmId, formValues, canSetRate, lookups.taskType);
-    // Mock only (AN-75, BR-128): the lines planned from a recommendation name it; the real work plan refuses the key.
-    const recommendationId =
-      env.isApiMocking && prefill?.farmId === farmId ? prefill.recommendationId : null;
+    // The lines planned from a recommendation name it (AN-75, BR-128).
+    const recommendationId = prefill?.farmId === farmId ? prefill.recommendationId : null;
+    const plan = {
+      ...body,
+      ...(recommendationId
+        ? { entries: body.entries.map((entry) => ({ ...entry, recommendationId })) }
+        : {}),
+      // Sent only at the save: typing the reason does not refetch the preview.
+      // A typed reason always goes: the backend keeps it only with a day-over (P:14207); the box may be waiting for
+      // the answer to a brigade change (gate FW-12 R2-2).
+      ...(dayOverReason.trim() ? { dayOverReason: dayOverReason.trim() } : {}),
+    };
+    const json = JSON.stringify(plan);
+    const clientUuid = idempotencyKeys.get(json) ?? crypto.randomUUID();
+    idempotencyKeys.set(json, clientUuid);
     return create.mutateAsync(
+      { ...plan, clientUuid },
       {
-        ...body,
-        ...(recommendationId
-          ? {
-              entries: body.entries.map((entry) => Object.assign(entry, { recommendationId })),
-            }
-          : {}),
-        clientUuid,
-        // Sent only at the save: typing the reason does not refetch the preview.
-        // A typed reason always goes: the backend keeps it only with a day-over (P:14207); the box may be waiting for
-        // the answer to a brigade change (gate FW-12 R2-2).
-        ...(dayOverReason.trim() ? { dayOverReason: dayOverReason.trim() } : {}),
-      },
-      {
-        onSuccess: (plan) => {
+        onSuccess: (saved) => {
           // «İş qeydi yaradıldı — Sİ-n» for one line, «{N} iş qeydi yaradıldı» for more (P:14212).
           toast.success(
             t('fieldWork.plan.created', {
-              count: plan.entries.length,
-              docNo: plan.entries[0]?.docNo ?? '',
+              count: saved.entries.length,
+              docNo: saved.entries[0]?.docNo ?? '',
             }),
           );
-          warnReEntry(plan);
+          warnReEntry(saved);
           onClose();
         },
         onError: (error) => handleError(error, body),
@@ -751,10 +766,14 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
     label: lookups.parcelName(item.id),
   }));
   // The legacy fertigation task has no backend row (AN-143): fertigation is planned as the «Fertiqasiya» task (owner
-  // Q537 a, Z-25 b); old lines keep it. The base «Suvarma» is logged in «Suvarma & Göllər», not planned (P:13968; BE
-  // work-plan.service.ts:570-573, 422 3.6.5-irrigation); its pending lines from before still complete.
+  // Q537 a, Z-25 b); old lines keep it. Every other water task, the orchard's own too, is logged in «Suvarma & Göllər»,
+  // not planned (P:13968; BE work-plan.service.ts:528-534, 422 3.6.5-irrigation); pending lines from before complete.
   const taskOptions = lookups.taskTypes
-    .filter((item) => item.systemKey !== 'LEGACY_FERTIGATION' && item.systemKey !== 'IRRIGATION')
+    .filter(
+      (item) =>
+        item.systemKey === 'FERTIGATION' ||
+        (item.group !== 'IRRIGATION' && item.systemKey !== 'LEGACY_FERTIGATION'),
+    )
     .map((item) => ({ value: item.id, label: item.name }));
   const setDriver = (id: string) => {
     form.clearErrors('driverId');
@@ -807,13 +826,13 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('fieldWork.plan.farm')} size="compact">
             {(control) => (
-              // The orchards of the user's scope (`formFarms`, P:13961); the Operator has his one.
+              // The orchards of the user's scope (`formFarms`, P:13961) that take a plan from this user: not an archived one.
               <Select
                 {...control}
                 value={farmId}
                 onChange={(event) => pickFarm(event.target.value)}
               >
-                {farms.map((farm) => (
+                {plannable.map((farm) => (
                   <option key={farm.id} value={farm.id}>
                     {farm.name}
                   </option>

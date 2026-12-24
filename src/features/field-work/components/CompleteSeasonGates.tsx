@@ -5,6 +5,7 @@ import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { Input } from '@/shared/ui';
+import { REASON_MAX } from '../schemas';
 import type { CompleteFormValues, CompletePreview } from '../types';
 
 type CompleteSeasonGatesProps = {
@@ -51,6 +52,7 @@ export function CompleteSeasonGates({
           </p>
           <Input
             {...register('harvestDoneReason')}
+            maxLength={REASON_MAX}
             aria-label={t('fieldWork.season.doneReason')}
             aria-invalid={Boolean(errors.harvestDoneReason)}
             placeholder={t('fieldWork.season.doneReasonPlaceholder')}

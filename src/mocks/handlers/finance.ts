@@ -4468,6 +4468,27 @@ function seasonMaya(season: MockSeason, parcelId: string | null, varietyId: stri
   };
 }
 
+/** The maya without «Pul məbləğlərini görür»: the backend leaves these keys out (`finance-money-mask.interceptor.ts`). */
+const MAYA_MONEY_KEYS = new Set([
+  'directAmount',
+  'sharedAmount',
+  'carriedAmount',
+  'totalAmount',
+  'costPerKgE4',
+  'unpriced',
+  'deviationBp',
+  'deviates',
+  'deferredAmount',
+  'carriedInAmount',
+  'youngCapitalAmount',
+  'unassignedAmount',
+  'incomplete',
+]);
+const withoutMayaMoney = (maya: ReturnType<typeof seasonMaya>): unknown =>
+  JSON.parse(
+    JSON.stringify(maya, (key, value: unknown) => (MAYA_MONEY_KEYS.has(key) ? undefined : value)),
+  );
+
 /** Xərc-izahat lines of one season under the filters (the pending `type`, `q`, `categoryId` too, BR-64). */
 function seasonLines(season: MockSeason, query: URLSearchParams, withCategory: boolean) {
   const categoryId = withCategory ? query.get('categoryId') : null;
@@ -6484,7 +6505,8 @@ export const financeHandlers = [
     const season = seasonOfRead(request);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
     const query = params(request);
-    return ok(seasonMaya(season, query.get('parcelId'), query.get('varietyId')));
+    const maya = seasonMaya(season, query.get('parcelId'), query.get('varietyId'));
+    return ok(seesMoney(request) ? maya : withoutMayaMoney(maya));
   }),
   // Pending BR-64 (AN-123, owner Q565 re-decided a): the overview the season blocks cannot give.
   http.get(`${v1}/finance/maya/overview`, async ({ request }) => {

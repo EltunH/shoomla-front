@@ -22,6 +22,8 @@ import { financePermissions } from '../permissions';
 
 /** The pull-back reason minimum: the backend's 3 (`settings.constant.ts:54`; owner Q504 a over the prototype's 5, P:16118). */
 const MIN_REASON = 3;
+/** The backend's maximum (openapi `SetLockDateRequestDTO.reason` maxLength). */
+const MAX_REASON = 200;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // Notes of the card (P:3341-3345): 11.5px, 8px radius, 8px 11px padding, no icon.
@@ -55,7 +57,8 @@ type PeriodLockDialogProps = {
  * The Sahib saves (S16:166); a person the Sahib let (`periodLockDelegate`, Z-20 b) moves it forward only through
  * `PUT /v1/farm-settings/lock-date/forward` (no reason, never null); the other readers see the dates and a notice. The
  * Sahib reads each farm's notice of a delegate's move (`lockNotice`, P:3432) and clears it with «Gördüm» (owner Q502 a:
- * here only until the Alerts screen). The open items before the save come from the mocked dry run (AN-107, BR-08).
+ * here only until the Alerts screen). The open items before the save come from the dry run (AN-107, BR-08);
+ * a failed one is said, it never blocks.
  * Under «Bütün bağlar» nobody writes (OQ-2 c, owner Q479 a; the prototype sets every farm there, P:16107): each farm's
  * lock is read, the writer is sent to pick one farm, where «Bütün bağlara eyni» still sets all of them; every farm's
  * notice shows with its own «Gördüm» (an acknowledgement, not a lock write: owner Q503 a).
@@ -328,6 +331,18 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
           {t('finance.lockDialog.open', { list: openParts.join(' · ') })}
         </p>
       )}
+      {preview.isError && (
+        <p
+          role="alert"
+          className={cn(NOTE, 'border-danger-border bg-danger-tint text-danger-strong')}
+        >
+          {t(
+            isApiError(preview.error) && preview.error.rule === 'R-52-date'
+              ? 'finance.lockDialog.errors.date'
+              : 'finance.lockDialog.openUnread',
+          )}
+        </p>
+      )}
       {!canLock && (
         <p className={cn(NOTE, 'border-warning-border bg-warning-tint text-warning')}>
           {t(
@@ -360,6 +375,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
           <Input
             id="lock-reason"
             value={reason}
+            maxLength={MAX_REASON}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('finance.lockDialog.reasonPlaceholder')}
             aria-invalid={isReasonShort || undefined}

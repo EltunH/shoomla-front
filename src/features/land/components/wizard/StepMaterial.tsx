@@ -8,6 +8,7 @@ import { PARCEL_LIMIT, TEXT_MAX } from '@/features/land/schemas';
 import {
   isNumberText,
   isPerRowOverLimit,
+  keptGroups,
   lineKey,
   type IntervalInput,
   type TrellisCustomInput,
@@ -127,6 +128,8 @@ function TrellisBlock({
         ? t('validation.overLimit')
         : undefined;
   const farmId = useWatch({ control: form.control, name: 'farmId' });
+  // The backend's groups by their place in the form, which the changed lines are kept by.
+  const kept = keptGroups(useWatch({ control: form.control, name: 'rowGroups' }));
   const catalog = useCatalogQuery(farmId);
   const listId = useId();
   const figures = preview?.trellis;
@@ -140,7 +143,7 @@ function TrellisBlock({
       custom: trellis.custom.map((line, at) => (at === index ? { ...line, ...patch } : line)),
     });
   const allIds = (figures?.groups ?? []).flatMap((group, index) =>
-    group.lines.map((line) => lineKey(index, line.key)),
+    group.lines.map((line) => lineKey(kept[index] ?? index, line.key)),
   );
   const isAllOff =
     allIds.length > 0 && allIds.every((id) => lineOf(id).isOff) && trellis.custom.length === 0;
@@ -225,7 +228,7 @@ function TrellisBlock({
           </p>
           {group.lines.map((figure) => {
             const line = { ...figure, name: inLanguage(i18n.language, figure.name, figure.nameEn) };
-            const id = lineKey(groupIndex, line.key);
+            const id = lineKey(kept[groupIndex] ?? groupIndex, line.key);
             const state = lineOf(id);
             const unit = unitLabel(line.unit);
             const intervals = state.intervals;

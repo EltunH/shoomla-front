@@ -82,35 +82,13 @@ test('B-2, B-4: a paid wage record and the driver record, wage first (Sİ-007)',
 });
 
 test('B-3: a paid record without a payer reads «verildi — ödəyən: —»', async () => {
-  const items = await read<Record<string, unknown>[]>('/work-entries?farmId=f1&limit=100');
-  const patched = items.map((entry) =>
-    entry.docNo === 'Sİ-007'
-      ? {
-          ...entry,
-          financeRecords: (entry.financeRecords as Record<string, unknown>[]).map((record) => ({
-            ...record,
-            paidByName: null,
-          })),
-        }
-      : entry,
-  );
-  server.use(
-    http.get(`${v1}/work-entries`, ({ request }) => {
-      const query = new URL(request.url).searchParams;
-      const limit = Number(query.get('limit') ?? 20);
-      const pageNo = Number(query.get('page') ?? 1);
-      return HttpResponse.json({
-        data: patched.slice((pageNo - 1) * limit, pageNo * limit),
-        meta: { page: pageNo, limit, total: patched.length, totalCapped: false },
-      });
-    }),
-  );
-  // The detail is read by id (BW8g1): its answer carries the same record.
-  const one = patched.find((entry) => entry.docNo === 'Sİ-007')!;
-  const detail = await read<Record<string, unknown>>(`/work-entries/${String(one.id)}?farmId=f1`);
+  // The records come with the detail, read by id (BW8g1).
+  const { id } = db.workEntries.find((entry) => entry.docNo === 'Sİ-007')!;
+  const detail = await read<{ financeRecords: object[] }>(`/work-entries/${id}?farmId=f1`);
+  const financeRecords = detail.financeRecords.map((record) => ({ ...record, paidByName: null }));
   server.use(
     http.get(`${v1}/work-entries/:id`, () =>
-      HttpResponse.json({ data: { ...detail, financeRecords: one.financeRecords } }),
+      HttpResponse.json({ data: { ...detail, financeRecords } }),
     ),
   );
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-007');
@@ -227,7 +205,7 @@ test('B-15: «Bütün bağlar» shows the same cells', async () => {
 test('S-1: a plan names who wrote it, a completion who completed it, with the server time', async () => {
   signInAs('operator@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  // The 201 is the plan (openapi `WorkPlanResponseDTO`, BW8g2); its first row carries the mock's author extras.
+  // The 201 is the plan (openapi `WorkPlanResponseDTO`, BW8g2); the authors come with the detail.
   const plan = await fieldWorkApi.createPlan({
     clientUuid: crypto.randomUUID(),
     farmId: 'f1',
@@ -238,12 +216,12 @@ test('S-1: a plan names who wrote it, a completion who completed it, with the se
     staffIds: [],
     entries: [{ parcelId: 'f1k2', taskTypeId: 'tt-f1-scout', planText: 'Tələlər' }],
   });
-  const created = plan.entries[0];
-  expect(created!.createdBy).toMatchObject({ name: 'Rəşad Hüseynov' });
-  expect(Date.parse(created!.createdBy!.at)).not.toBeNaN();
-  expect(created!.completedBy).toBeNull();
+  const created = await fieldWorkApi.entry('f1', plan.entries[0]!.id);
+  expect(created.createdBy).toMatchObject({ name: 'Rəşad Hüseynov' });
+  expect(Date.parse(created.createdBy!.at)).not.toBeNaN();
+  expect(created.completedBy).toBeNull();
   signInAs('sahib@shoomla.az');
-  const done = await fieldWorkApi.complete(created!.id, {
+  const done = await fieldWorkApi.complete(created.id, {
     farmId: 'f1',
     attendeeIds: [],
     note: 'Tələlər boşdur',
@@ -252,7 +230,7 @@ test('S-1: a plan names who wrote it, a completion who completed it, with the se
   });
   expect(done.completedBy).toMatchObject({ name: 'Elçin Şəfa' });
   expect(Date.parse(done.completedBy!.at)).toBeGreaterThanOrEqual(
-    Date.parse(created!.createdBy!.at),
+    Date.parse(created.createdBy!.at),
   );
   expect(done.createdBy?.name).toBe('Rəşad Hüseynov');
   // The wage record the completion wrote is on the answer at once (AN-162).

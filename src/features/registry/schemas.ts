@@ -33,8 +33,8 @@ export const partySchema: z.ZodType<ApiSchemas['PartyResponseDTO']> = z.object({
 const tallySchema = z.object({ count: z.number().int(), amount: z.number().int() });
 
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-3, BR-30; its 404 shows «—», owner Q494 a): the related records of one party
- * on its own orchard (owner Q143 a), live records only, sums in qepik. Customers read `sales`, `openCredit`, `paymentsIn`; suppliers and landowners
+ * openapi `GET /v1/parties/{id}/summary` (AN-3): the related records of one party on its own orchard (owner Q143 a), live
+ * records only, sums in qepik (sent whatever «Pul görmək»). Customers read `sales`, `openCredit`, `paymentsIn`; suppliers and landowners
  * `purchases`, `expenses` (expense + capex), `paymentsOut` (P:9843-9854).
  */
 export const partySummarySchema = z.object({
@@ -47,8 +47,7 @@ export const partySummarySchema = z.object({
 });
 
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-4, BR-25; its 404 asks the plain confirm, owner Q494 a): what deleting one
- * party would touch (P:9680-9689). `balance` = its
+ * openapi `GET /v1/parties/{id}/delete-impact` (AN-4): what deleting one party would touch (P:9680-9689). `balance` = its
  * ledger balance on its orchard in qepik (null = no movement); `linkedCount` = live records naming it (customers: sales
  * + payments; suppliers and landowners: purchases + expense / capex + payments).
  */
@@ -120,7 +119,7 @@ export const partyExportFileSchema = z.object({
 });
 
 /**
- * The party that already holds the name, in the 422 `3.10.5-unique` answer (NOT IN BACKEND YET, AN-278): a same-type
+ * The party that already holds the name, in the 422 `3.10.5-unique` answer (AN-278): a same-type
  * hit is selected, another type is a clash (owner Q422 a, P:16525-16531); a switched-off same-type hit is named, not
  * selected (owner Q505 a).
  */
@@ -142,6 +141,8 @@ export const PHONE_MAX = 20;
 /** The backend's cap on every party text (openapi `CreatePartyRequestDTO` maxLength 200; owner Q509 a, AN-287 asks
  * more for the note and the address, owner rule 19.10). */
 export const PARTY_TEXT_MAX = 200;
+/** The backend's cap on a salary, a day, hour or crew rate, qepik (openapi maximum 100 000 000 = 1 000 000 ₼, Q655 a). */
+export const PAY_MAX = 100_000_000;
 const partyText = z.string().trim().max(PARTY_TEXT_MAX, { error: VALIDATION_KEYS.textTooLong });
 
 /** Party form: input shape only. Uniqueness and balance rules are the backend's (422 3.10.5-*). */
@@ -236,19 +237,19 @@ export const catalogDeleteImpactSchema = z.object({
   blocked: z.boolean().optional(),
   /** A material's stock left in its orchard, unit × 1000 (AN-236, owner Q258 a): the block names it. */
   stock: z.object({ milli: z.number().int(), unit: z.string() }).nullable().optional(),
-  /** An employee's open balance in qepik (AN-249, 3.10-registry.md:158): the block names it. */
+  /**
+   * An employee's or a crew's open balance in qepik (AN-249, 3.10-registry.md:158): the block names it. Left out beside
+   * `blocked` when it is a salary the caller does not see.
+   */
   balance: z.number().int().nullable().optional(),
 });
 
 /**
  * «Reyestr › İşçilər»: openapi `EmployeeResponseDTO` (BW8c3), the list the person pickers read too. The money keys are
- * left out for a role without the finance read (null here, «—»). The live relations (`workEntryCount`, `balance`,
- * P:9860-9862) are not in the backend yet (BR-30, BR-25): the mock keeps sending them, a row without them shows «—»
- * (owner Q494 a).
+ * left out for a caller who does not see them; the live relations (`workEntryCount`, `balance`, P:9860-9862) come on the
+ * list rows only.
  */
-const employeeDtoSchema: z.ZodType<
-  ApiSchemas['EmployeeResponseDTO'] & { workEntryCount?: number; balance?: number | null }
-> = z.object({
+const employeeDtoSchema: z.ZodType<ApiSchemas['EmployeeResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -278,7 +279,8 @@ const employeeDtoSchema: z.ZodType<
  * The staff row as the tab reads it: `name` is the first name in the API (3.10-registry.md:27), the row carries the
  * full name in `name` (every cell, toast and dialog) and the parts for the form; the kassa grants keep the readers'
  * names (`cashPay` → `canPayOut`, `cashReceive` → `canReceive`); `systemKey` null for the catalogue frame. The orchard's
- * name is not in the row: the readers join the session farms by `farmId`.
+ * name is not in the row: the readers join the session farms by `farmId`. A hidden amount reads null («—») and is told
+ * apart from an empty one by `salaryHidden` / `ratesHidden`: the form never asks for it, sends it or clears it.
  */
 export const staffRowSchema = employeeDtoSchema.transform(
   ({ salary, dayRate, hourRate, cashPay, cashReceive, ...row }) => ({
@@ -286,6 +288,8 @@ export const staffRowSchema = employeeDtoSchema.transform(
     salary: salary ?? null,
     dayRate: dayRate ?? null,
     hourRate: hourRate ?? null,
+    salaryHidden: salary === undefined,
+    ratesHidden: dayRate === undefined && hourRate === undefined,
     canPayOut: cashPay,
     canReceive: cashReceive,
     systemKey: null,

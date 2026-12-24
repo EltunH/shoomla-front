@@ -105,6 +105,18 @@ ləğv edib yenisini yazmaq lazımdır.
 
 Cavab:
 
+### Q761 - Yanacaq alışında bank köçürməsi və nisyənin son tarixi
+
+Fakt: backend yanacaq alışında köçürmə ilə ödənişi və nisyə üçün son tarixi qəbul edir, formada bu iki sahə yoxdur
+(`docs/backend/sync-2026-12/b5.md`).
+
+- a) İndi əlavə edilmir.
+- b) Formaya əlavə olunur (material alışındakı kimi).
+- Tövsiyəm: a, Q758 ilə eyni səbəb. Yanacağı bankla alırsansa, b-ni seç: onda bu, funksiya çatışmazlığıdır.
+- Default: a
+
+Cavab:
+
 ## İş zamanı verilən qərarlar
 
 Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.
@@ -119,3 +131,7 @@ Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçü
 - 2026-12-24, göl arxivi (A1): «Sil / Arxiv» və «Geri qaytar» Menecer və Operatorda da görünür. Prototipdə yalnız Sahibdədir.
   Səbəb: backend `VOID_LAKES` açarını bu iki rola standart olaraq açıq verir (`farm-permission.defaults.ts`). Geri qaytarmaq:
   Sahib rol redaktorunda açarı söndürür, kod dəyişmir.
+
+- 2026-12-24, paket həddi: app 845 -> 865 KB, ən böyük hissə (finance) 245 -> 253 KB. Səbəb: B3-də app tam 845 KB oldu, qalan modullar
+  isə hələ yeni rədd mətnləri və yoxlamalar əlavə edir; istifadəsiz tərcümə açarları cəmi 30-dur, silinməsi bir KB-a qədər qazandırır. Bu,
+  müvəqqəti ehtiyatdır: BS7-də hədd ölçülən rəqəm + 0.1 KB-a endirilir. Geri qaytarmaq: `bundle-budget.json`.

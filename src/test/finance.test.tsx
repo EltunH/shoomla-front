@@ -5199,7 +5199,7 @@ test('driver-pay record round 1: owed, its own number, the assigner, the rows, t
   expect(crew.assignedByName).toBe('Rauf Hüseynov');
 });
 
-test('driver-pay record closeout: the current user picked as «Tapşırıq verən» keeps the name (gate G-9, P:15198, P:15408-15416)', async () => {
+test('driver-pay record closeout: the current user picked as «Ödəyən» keeps the name (gate G-9, P:15198, P:15408-15416)', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const line = db.workEntries.find((item) => item.docNo === 'Sİ-011')!;
@@ -5209,13 +5209,15 @@ test('driver-pay record closeout: the current user picked as «Tapşırıq verə
     belowNormReason: 'yağış düşdü',
     attendeeIds: [],
     wageStatus: 'PAID',
-    assignedById: 'u-owner',
+    // Who ordered the work is an employee, never a system user (422 3.10.5-fk).
+    assignedById: 'emp-f1-2',
     paidById: 'u-owner',
+    machineHoursMilli: 2_000,
   } as never);
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
   const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   const crew = rows.items.find((item) => item.id === line.id)!;
-  expect(crew.assignedByName).toBe('Elçin Şəfa');
+  expect(crew.assignedByName).toBe('Rauf Hüseynov');
   expect(crew.paidByName).toBe('Elçin Şəfa');
 });
 

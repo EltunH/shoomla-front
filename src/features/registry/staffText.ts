@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next';
+import { z } from 'zod';
+import { isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { kassaSummary, type KassaFarm } from './kassaText';
 import type { StaffRow } from './types';
@@ -46,6 +48,37 @@ export const staffLeftText = (row: StaffRow, t: TFunction) =>
   !row.active && row.leftOn
     ? t('registry.catalog.staff.left', { date: formatDate(row.leftOn) })
     : null;
+
+const salaryMonthDetails = z.object({ salaryMonth: z.string() });
+
+/**
+ * A refused day or pay mode of a person, with the form field it belongs to (BE employee.service.ts `assertHiredOnFits`,
+ * `assertHiredBeforeLeft`, `leftOnOf`, `assertPayModeChange`); null = another refusal.
+ */
+export function staffRefusal(error: unknown, t: TFunction) {
+  if (!isApiError(error)) return null;
+  if (error.rule === '3.10.5-left') {
+    return { field: 'leftOn', text: t('registry.catalog.staff.leave.error') } as const;
+  }
+  if (error.rule === '3.10.5-hired') {
+    return error.field === 'leftOn'
+      ? ({ field: 'leftOn', text: t('registry.catalog.staff.form.leftBeforeHire') } as const)
+      : ({ field: 'hiredOn', text: t('registry.catalog.staff.form.hiredRefused') } as const);
+  }
+  if (error.rule === '3.10.5-pay-mode' && error.field === 'payMode') {
+    // The unbooked month is named only to a role that reads salaries.
+    const month = salaryMonthDetails.safeParse(error.details).data?.salaryMonth;
+    return {
+      field: 'payMode',
+      text: month
+        ? t('registry.catalog.staff.form.payModeUnbooked', {
+            month: `${month.slice(5, 7)}.${month.slice(0, 4)}`,
+          })
+        : t('registry.catalog.staff.form.payModeHeld'),
+    } as const;
+  }
+  return null;
+}
 
 /** A staff person's one orchard kassa (P:9595: «staff → their farm»), the flags of AN-91 / AN-116. */
 export const staffKassaFarms = (row: StaffRow, farmName: string): KassaFarm[] => [

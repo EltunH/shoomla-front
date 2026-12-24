@@ -103,14 +103,13 @@ test('AN-163: the entry read keeps the below-norm and dose figures', async () =>
   const spray = workEntrySchema.parse(
     await read<unknown>(`/work-entries/${byDoc('Sİ-019').id}?farmId=f1`),
   );
-  // openapi `DoseDeviationResponseDTO` (the name the BR-22 extra), the tanks on the row (BW8g1).
+  // openapi `DoseDeviationResponseDTO` (the name from the catalogue), the tanks on the row (BW8g1).
   expect(spray.doseDeviation).toEqual({
     reason: 'Zərərverici sıxlığına görə güclü doza',
     thresholdPct: 20,
     items: [
       {
         materialId: 'mat-f1-topaz',
-        materialName: 'Topaz 100 EC',
         doseUnit: 'ML_PER_100L',
         actualMilli: 400_000,
         normMilli: 40_000,
@@ -262,14 +261,14 @@ test('B-12: two items, no reason, the solution and the tanks', async () => {
     tankCount: 3,
     items: [
       {
-        materialName: 'Syn A',
+        materialName: 'Topaz 100 EC',
         doseUnit: 'L_PER_HA',
         actualMilli: 1_500,
         normMilli: 1_200,
         deviationPct: 25,
       },
       {
-        materialName: 'Syn B',
+        materialName: 'Mis kuporosu',
         doseUnit: 'KG_PER_HA',
         actualMilli: 500,
         normMilli: 1_000,
@@ -280,7 +279,7 @@ test('B-12: two items, no reason, the solution and the tanks', async () => {
   const user = await openJournal('sahib@shoomla.az');
   await screen.findByText('Sİ-019');
   expect(chipTitle('Sİ-019', t('fieldWork.flags.dose'))).toBe(
-    'Doza kənarı (±20%): Syn A +25%, Syn B -50% · səbəb: —',
+    'Doza kənarı (±20%): Topaz 100 EC +25%, Mis kuporosu -50% · səbəb: —',
   );
   await user.click(
     within(rowOf('Sİ-019')).getByRole('button', {
@@ -289,7 +288,7 @@ test('B-12: two items, no reason, the solution and the tanks', async () => {
   );
   const dialog = await screen.findByRole('dialog', { name: /Sİ-019/ });
   expect(doseLine(dialog)).toBe(
-    'Doza kənarı (±20% hədd): Syn A — fakt 1,5 vs norma 1,2 l/ha (+25%); Syn B — fakt 0,5 vs norma 1 kq/ha ' +
+    'Doza kənarı (±20% hədd): Topaz 100 EC — fakt 1,5 vs norma 1,2 l/ha (+25%); Mis kuporosu — fakt 0,5 vs norma 1 kq/ha ' +
       '(-50%) · səbəb: — · işçi məhlul 250 L · 3 çən',
   );
 });
@@ -303,7 +302,7 @@ test('B-13, B-14: tanks without a solution have no tank text; a 0 % item has no 
     tankCount: 3,
     items: [
       {
-        materialName: 'Syn A',
+        materialName: 'Topaz 100 EC',
         doseUnit: 'L_PER_HA',
         actualMilli: 1_200,
         normMilli: 1_200,
@@ -313,7 +312,7 @@ test('B-13, B-14: tanks without a solution have no tank text; a 0 % item has no 
   };
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-019');
   expect(doseLine(dialog)).toBe(
-    'Doza kənarı (±25% hədd): Syn A — fakt 1,2 vs norma 1,2 l/ha (0%) · səbəb: —',
+    'Doza kənarı (±25% hədd): Topaz 100 EC — fakt 1,2 vs norma 1,2 l/ha (0%) · səbəb: —',
   );
 });
 
@@ -393,7 +392,6 @@ test('B-18: a completion below the norm and off the dose stores the figures at o
     items: [
       {
         materialId: 'mat-f1-topaz',
-        materialName: 'Topaz 100 EC',
         doseUnit: 'ML_PER_100L',
         actualMilli: 50_000,
         normMilli: 40_000,

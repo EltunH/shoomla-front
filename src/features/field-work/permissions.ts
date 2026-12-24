@@ -32,8 +32,12 @@ export function fieldWorkPermissions(access: Access) {
     canWriteWater: allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }),
     /** PHI harvest lot «Partiya həll edildi» / «Geri al»: «PHI-ni bağlaya bilər» (owner Q37 b, BR-16; P:15306). */
     canResolvePhi: allowsToggle(access, 'fieldWork.RESOLVE_PHI'),
-    /** Wage step (Verildi / Veriləcək, persons, capex) at «Tamamla»; Operator's wage is always PAYABLE (R-21). */
-    canSetWage: allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }),
+    /**
+     * The wage step at «Tamamla»: whoever completes and sees money names who ordered the work. The backend ignores the
+     * choice of a role that sees none, its wage is owed (work-completion.service.ts:799-806). «Verildi» needs the wage
+     * payment right as well (`financePermissions.canPayWages`).
+     */
+    canSetWage: plans && allowsToggle(access, 'finance.SEE_MONEY'),
     /** The day workers' rate and the piece pay of a plan: «Günlük haqqı dəyişə bilər» (owner Q456 b, Z-13, BR-18). */
     canSetRate: allowsToggle(access, 'fieldWork.SET_DAY_RATE'),
     /**

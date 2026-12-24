@@ -128,8 +128,8 @@ const lockDateResultSchema: z.ZodType<{
 });
 
 /**
- * Pre-save dry run of the open items over the picked farms, totals by the server (P:16122-16127). NOT IN BACKEND YET:
- * AN-107, BR-08 (drift entry `pending`, owner Q494 a), mocked in MSW with the `OpenItemsDTO` shape.
+ * Pre-save dry run of the open items over the picked farms, totals by the server (P:16122-16127; openapi
+ * `POST /v1/farm-settings/lock-date/preview`, AN-107, BR-08).
  */
 const lockPreviewSchema = z.object({ openItems: lockOpenItemsSchema });
 

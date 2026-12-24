@@ -28,29 +28,29 @@ import {
 } from './SettingControls';
 
 /**
- * Whole number in [min, max]; blank is the `required` error: the backend has no reset to the default (owner Q516 a,
- * AN-290).
+ * Whole number in [min, max]; blank is the `required` error, or without one the default (null) of the settings the
+ * backend takes back (owner Q337 a, Q516 a; AN-290).
  */
 const wholeIn =
-  (min: number, max: number, error: string, required: string) =>
+  (min: number, max: number, error: string, required?: string) =>
   (typed: string): Parsed<number> => {
     const text = typed.trim();
-    if (!text) return { error: required };
+    if (!text) return required ? { error: required } : { value: null };
     const value = Number(text);
     return /^\d+$/.test(text) && value >= min && value <= max ? { value } : { error };
   };
-/** A decimal with a comma or a dot, at most `digits` decimals, in (min, max]; blank is the `required` error. */
-const decimalIn =
-  (digits: number, isValid: (value: number) => boolean, error: string, required: string) =>
+/** Metres with a comma or a dot, at most 2 decimals, as the backend's cm (1 to 10 000); blank is the default (null). */
+const metresAsCm =
+  (error: string) =>
   (typed: string): Parsed<number> => {
     const text = typed.trim().replace(',', '.');
-    if (!text) return { error: required };
-    const value = Number(text);
-    return new RegExp(`^\\d+(\\.\\d{1,${digits}})?$`).test(text) && isValid(value)
-      ? { value }
-      : { error };
+    if (!text) return { value: null };
+    const value = Math.round(Number(text) * 100);
+    return /^\d+(\.\d{1,2})?$/.test(text) && value >= 1 && value <= 10_000 ? { value } : { error };
   };
 
+/** The backend's cap on the default start point (openapi `defaultStartPoint` maxLength). */
+const START_POINT_MAX = 200;
 const WINDOWS = [1, 7, 30, 0] as const;
 type RowKey =
   | 'startPoint'
@@ -178,7 +178,10 @@ function SettingsSections({
     field: K,
     format: (value: NonNullable<FarmSettingsFull[K]>) => string,
     parse: (typed: string) => Parsed<NonNullable<FarmSettingsPatch[K]>>,
-    { placeholder }: { placeholder?: string | undefined } = {},
+    {
+      placeholder,
+      maxLength,
+    }: { placeholder?: string | undefined; maxLength?: number | undefined } = {},
   ) => {
     const { label, description } = row(key);
     const value = data?.[field] as NonNullable<FarmSettingsFull[K]>;
@@ -189,6 +192,7 @@ function SettingsSections({
           label={label}
           text={format(value)}
           placeholder={placeholder}
+          maxLength={maxLength}
           parse={parse}
           isUnchanged={(next) => next === value}
           onSave={(next) => save({ [field]: next })}
@@ -234,11 +238,11 @@ function SettingsSections({
   };
 
   const required = t('validation.required');
-  const whole = (min: number) =>
-    wholeIn(min, Number.MAX_SAFE_INTEGER, t('registry.settings.errors.atLeastOne'), required);
-  // The backend's ranges (openapi `UpdateFarmSettingsRequestDTO`).
+  // The backend's ranges (openapi `UpdateFarmSettingsRequestDTO`); `resettable`: null = the default.
   const range = (min: number, max: number) =>
     wholeIn(min, max, t('registry.settings.errors.range', { min, max }), required);
+  const resettable = (min: number, max: number) =>
+    wholeIn(min, max, t('registry.settings.errors.range', { min, max }));
   const windowOptions = WINDOWS.map((value) => ({
     value,
     label: t(`registry.settings.windowOptions.${value}`),
@@ -285,23 +289,14 @@ function SettingsSections({
           (text) => ({ value: text.trim() || null }),
           {
             placeholder: t('registry.settings.rows.startPoint.placeholder'),
+            maxLength: START_POINT_MAX,
           },
         )}
         {typed(
           'rowSpacing',
           'defaultRowSpacingCm',
           formatMetres,
-          (text) => {
-            const parsed = decimalIn(
-              2,
-              (value) => value > 0,
-              t('registry.settings.errors.metres'),
-              required,
-            )(text);
-            return 'value' in parsed && parsed.value !== null
-              ? { value: Math.round(parsed.value * 100) }
-              : parsed;
-          },
+          metresAsCm(t('registry.settings.errors.metres')),
           { placeholder: shown(defaults?.defaultRowSpacingCm, formatMetres) },
         )}
         {termRow('level2', 'terminologyL2', t('farm.terms.level2'))}
@@ -346,12 +341,12 @@ function SettingsSections({
         {typed('lease', 'leaseWarnDays', String, range(1, 366), {
           placeholder: shown(defaults?.leaseWarnDays),
         })}
-        {typed('tara', 'taraWarnDays', String, whole(1), {
+        {typed('tara', 'taraWarnDays', String, resettable(1, 366), {
           placeholder: shown(defaults?.taraWarnDays),
         })}
         {/* Q339 b: live since Texnika reads it (group AM, AM5: the count variance alert); a whole number 0..100 (Q517 a). */}
         {typed('fuel', 'fuelTolPct', String, range(0, 100))}
-        {typed('lot', 'lotWarnDays', String, whole(1))}
+        {typed('lot', 'lotWarnDays', String, resettable(1, 366))}
         <SettingRow label={windowRow.label} description={windowRow.description}>
           {!data ? (
             allFarms

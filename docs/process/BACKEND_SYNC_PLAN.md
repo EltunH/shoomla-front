@@ -80,17 +80,17 @@ Three agents in the main tree, disjoint files, no commits by agents. Fix the 118
 
 ### BS2 - Module by module, against the running backend
 
-Status: in_progress (wave 1 done: A1 `74a3929a`, B1 `a97b67cc` + `36d44348`, C1 `436ba5d3`; wave 2: A2, B2, C2 in code and live run;
-wave 3: A3, B3, C3 tables done)
+Status: in_progress (wave 1: A1, B1, C1 done; wave 2 and 3: A2 `ff4886d6`, B2 `006578c4`, B3 `31dae4f0`, C2 `56da7d31` done; A3, B4, C3 in
+work; every comparison table is written)
 
 Three worktrees with their own `node_modules`, one branch and one organisation each. Slices of a track run one after
 another, tracks in parallel.
 
-| Track    | Slices, in order                                                                                                                                                                        |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A `bs/a` | A1 auth + session + roles + users · A2 registry parties, staff, settings · A3 registry catalogues, imports, exports · A4 dashboard, alerts, search, audit · A5 platform (Super Admin)   |
-| B `bs/b` | B1 land + tenure · B2 plantings + seasons · B3 field work (plan, complete, preview) · B4 attendance, irrigation · B5 machinery + fuel, agronomy                                         |
-| C `bs/c` | C1 materials · C2 tara · C3 finance income + sales + lots + shipments · C4 finance expense, capex, cash, payments, balances, wages, salaries · C5 maya, write-offs, inter-farm, exports |
+| Track    | Slices, in order                                                                                                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A `bs/a` | A1 auth + session + roles + users · A2 registry parties, staff, settings · A3 registry catalogues, imports, exports · A4 dashboard, alerts, search, audit · A5 platform (Super Admin)           |
+| B `bs/b` | B1 land + tenure · B2 plantings + seasons · B3 field work (plan, complete, preview) · B4 attendance, irrigation · B5 machinery + fuel, agronomy                                                 |
+| C `bs/c` | C1 materials · C2 tara · C3 finance income + sales + lots + shipments · C4a expense, capex, cash, lock, then C4b balances, payments, wages, salaries · C5 maya, write-offs, inter-farm, exports |
 
 Each slice:
 
@@ -163,4 +163,6 @@ Status: in_progress (own orchestrator session, worktree `Desktop\shoomla-bs\desi
 Status: pending
 
 - Fetch the backend again; if `main` moved: pull, migrate, vendor the contract, repeat the live runs.
+- Bundle: look at splitting the finance chunk, remove unused locale keys, then set `bundle-budget.json` back to measured + 0.1 KB
+  (865 / 253 KB is headroom for the parallel slices only).
 - Full `verify`, mock e2e, `e2e-backend`; push the branch; docs, wiki ingest, `progress.md`, report to the owner.

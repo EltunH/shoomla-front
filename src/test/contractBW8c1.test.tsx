@@ -1,8 +1,8 @@
 // Group BW8c, sub-slice BW8c1 (docs/inventory/drafts/bw8c-parties-employees.md «BW8c1», rows C1-1 .. C1-19): the party
 // list, form, switch, detail, delete and export move to the backend contract (api/openapi.json at 82533ed). Owner
-// questions on their «Tövsiyəm»: Q507 a (= Q-BW8c-1: the mock lists by name like the backend), Q508 a (= Q-BW8c-2: no
-// `q` until 2 letters), Q509 a (= Q-BW8c-3: every party text capped at 200), Q510 a (= Q-BW8c-4: the mock's `balance`
-// stays a BR-30 extra, «—» without it), Q494 a (a route the backend lacks: «—» / the plain confirm on its 404).
+// questions on their «Tövsiyəm»: Q507 a (= Q-BW8c-1: the mock lists by name like the backend), Q508 (sync A2:
+// `q` from one letter), Q509 a (= Q-BW8c-3: every party text capped at 200), Q510 a (= Q-BW8c-4: the mock's `balance`
+// stays a BR-30 extra, «—» without it), a 404 of the summary or the impact is an error (sync A2).
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -178,9 +178,16 @@ const impactMissing = () =>
   server.use(
     http.get(`${v1}/parties/:id/delete-impact`, () =>
       HttpResponse.json(
-        { error: { code: 'NOT_FOUND', message: 'Cannot GET', requestId: 'r' } },
+        { error: { code: 'NOT_FOUND', message: 'Party not found', requestId: 'r' } },
         { status: 404 },
       ),
+    ),
+  );
+/** Nothing in the way at the impact read; the delete itself refuses. */
+const impactFree = () =>
+  server.use(
+    http.get(`${v1}/parties/:id/delete-impact`, () =>
+      HttpResponse.json({ data: { balance: null, linkedCount: 0 } }),
     ),
   );
 
@@ -253,20 +260,23 @@ describe('BW8c1 list', () => {
     expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b, 'az')));
   });
 
-  test('C1-3: one letter in the search sends no `q`; two letters send it', async () => {
+  test('C1-3 (sync A2 F9): one letter filters; at most 100 characters are asked', async () => {
     const lists = recordRequests('GET', LIST_PATH);
     const { user, table } = await openTab('customers');
     const search = screen.getByRole('searchbox', { name: t('registry.searchLabel') });
-    await user.type(search, 'A');
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    expect(lists.some((url) => new URL(url).searchParams.has('q'))).toBe(false);
     expect(rowNames(table)).toHaveLength(4);
-    await user.type(search, 'r');
+    await user.type(search, 'z');
     await waitFor(() =>
-      expect(lists.some((url) => new URL(url).searchParams.get('q') === 'Ar')).toBe(true),
+      expect(lists.some((url) => new URL(url).searchParams.get('q') === 'z')).toBe(true),
     );
-    // The guard holds the backend's minimum: one letter is refused.
-    expect((await send('sahib@shoomla.az', 'GET', '/parties?farmId=f1&q=A')).status).toBe(422);
+    await user.clear(search);
+    await user.click(search);
+    await user.paste('x'.repeat(130));
+    await waitFor(() =>
+      expect(lists.some((url) => new URL(url).searchParams.get('q') === 'x'.repeat(100))).toBe(
+        true,
+      ),
+    );
   });
 
   test('C1-4: the mock lists by name like the backend; a header click still sorts', async () => {
@@ -528,7 +538,7 @@ describe('BW8c1 balance, detail, delete', () => {
     expect(cells[balanceAt]).toHaveTextContent(/^—$/);
   });
 
-  test('C1-12: the summary answers 404: the related cells «—», no retry', async () => {
+  test('C1-12 (sync A2 F8): the summary answers 404: the error with a retry, no «—»', async () => {
     server.use(
       http.get(`${v1}/parties/:id/summary`, () =>
         HttpResponse.json(
@@ -546,26 +556,21 @@ describe('BW8c1 balance, detail, delete', () => {
       }),
     );
     const { detail } = await openDetail('customers', 'Yalnız DTO');
-    const sales = await within(detail).findByText(t('registry.related.sales'));
-    await waitFor(() => expect(sales.nextElementSibling).toHaveTextContent(/^—$/));
-    for (const key of ['openCredit', 'paymentsIn'] as const)
-      expect(
-        within(detail).getByText(t(`registry.related.${key}`)).nextElementSibling,
-      ).toHaveTextContent(/^—$/);
-    expect(within(detail).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    expect(
+      await within(detail).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
+    expect(within(detail).queryByText(t('registry.related.sales'))).toBeNull();
     expect(within(detail).getByRole('button', { name: t('common.actions.edit') })).toBeEnabled();
   });
 
-  test('C1-13: the impact read answers 404: the plain confirm, enabled', async () => {
+  test('C1-13 (sync A2 F8): the impact read answers 404: the error, «Sil» off', async () => {
     seedParty('Araz MMC');
     impactMissing();
-    const deletes = recordRequests('DELETE', /\/v1\/parties\//);
-    const { user, dialog, confirm } = await openDelete('customers', 'Araz MMC');
-    await waitFor(() => expect(confirm).toBeEnabled());
-    expect(within(dialog).queryByText(t('registry.delete.free'))).toBeNull();
-    expect(within(dialog).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    await user.click(confirm);
-    await waitFor(() => expect(deletes).toHaveLength(1));
+    const { dialog, confirm } = await openDelete('customers', 'Araz MMC');
+    expect(
+      await within(dialog).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
+    expect(confirm).toBeDisabled();
   });
 
   test('C1-14: delete sends ?farmId of the row, the mock answers 200 with the row; toast; the list drops it', async () => {
@@ -585,7 +590,7 @@ describe('BW8c1 balance, detail, delete', () => {
   });
 
   test('C1-15: confirm while the party has an open balance: the blocked text with the amount', async () => {
-    impactMissing();
+    impactFree();
     const { user, dialog, confirm } = await openDelete('customers', 'Bakı Marketləri ASC');
     await waitFor(() => expect(confirm).toBeEnabled());
     await user.click(confirm);
@@ -607,11 +612,18 @@ describe('BW8c1 balance, detail, delete', () => {
       () => t('registry.delete.blockedFuel', { litres: formatQuantity(12_500, 'L') }),
     ],
     ['taraMilli', 40_000, () => t('registry.delete.blockedTara', { qty: formatNumber(40) })],
+    // Sync A2 F1: the tara deposit, with its amount or (hidden from the caller) without.
+    [
+      'openDeposit',
+      15_000,
+      () => t('registry.delete.blockedDeposit', { amount: formatMoney(15_000) }),
+    ],
+    ['nothing', undefined, () => t('registry.delete.blockedDepositHidden')],
   ] as const)(
     'C1-16: a refusal with details.%s shows its own blocked text',
     async (key, value, text) => {
       seedParty('Araz MMC');
-      impactMissing();
+      impactFree();
       server.use(
         http.delete(`${v1}/parties/:id`, () =>
           HttpResponse.json(
