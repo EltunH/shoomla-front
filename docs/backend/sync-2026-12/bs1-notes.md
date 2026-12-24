@@ -107,3 +107,11 @@ discriminator mapping.
 - C4: the backend imports employees and opening balances, the app has no button (owner question Q758, default: not added).
 - B3: F-4 / F-5 are money (a Manager without the money right picks «Verildi» and a debt is written): `worker-deep`, live check with
   the written payment read back. The mock is corrected before F-1, F-2 and F-13.
+- C4 (C3 for the lot rows): the mock answer of `POST /finance/events/{id}/cancel` differs from the contract in 30 places (C2);
+  the backend sends no `taraReceiptId` on it, the app opens the count dialog by `sourceModule: 'tara'`: drop the mock's key.
+- BS5 scenarios, not reachable live in the slices: failed preview of a planting, refusals of a tree move and a replanting, reopening a
+  season with sales (423), deleting a party with an open tara deposit or a fuel debt, R-52 texts with a real lock date, a network
+  error and 429 during refresh.
+- BS4 review, C2: another farm's place picked in a tara form takes the same-named type, else the first one (`TaraReceiptForm.tsx:130`,
+  `TaraCountForm.tsx:231`). Judge whether a silently picked other type can be saved by mistake; an empty choice is safer.
+- BS5, tara: closed period (423), archived farm, `HARD_CAP_RETRO`, `R-28`, credit purchase.
