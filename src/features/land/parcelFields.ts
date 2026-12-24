@@ -1,4 +1,4 @@
-import { isEmptyGroup, parseDecimal } from './schemas';
+import { PARCEL_LIMIT, isEmptyGroup, parseDecimal } from './schemas';
 import type {
   CreateParcelFields,
   MaterialUnit,
@@ -34,6 +34,9 @@ function scaledOrNull(text: string, scale: number) {
   const value = parseDecimal(text);
   return Number.isFinite(value) ? Math.round(value * scale) : null;
 }
+
+/** As `scaledOrNull`, and null for what rounds to 0: the preview's minimum is 1 (`parcel-preview-request.dto.ts`). */
+const positiveOrNull = (text: string, scale: number) => scaledOrNull(text, scale) || null;
 
 const nullIfEmpty = (value: string) => (value === '' ? null : value);
 
@@ -112,10 +115,7 @@ export const NEW_TRELLIS: TrellisInput = {
 
 export const lineKey = (group: number, key: string) => `${String(group)}.${key}`;
 
-const wholeOrNull = (text: string) => {
-  const value = scaledOrNull(text, 1);
-  return value === null ? null : Math.round(value);
-};
+const wholeOrNull = (text: string) => scaledOrNull(text, 1);
 
 /** Whole part of a count, like the prototype's `parseInt` (P:7936): «2,5» wire rows = 2. */
 const truncOrNull = (text: string) => {
@@ -126,6 +126,10 @@ const truncOrNull = (text: string) => {
 /** A step 4 number input holds a decimal or nothing (owner OQ-19 a); other text shows a message. */
 export const isNumberText = (text: string | undefined) =>
   text === undefined || text.trim() === '' || !Number.isNaN(parseDecimal(text));
+
+/** Wire rows and cables per row stop at the backend's limit. */
+export const isPerRowOverLimit = (text: string) =>
+  parseDecimal(text) >= PARCEL_LIMIT.perRowCount + 1;
 
 /**
  * Every step 4 number input of the shown row groups holds a number or nothing; otherwise the create stays grey
@@ -139,6 +143,8 @@ export function isTrellisInputValid(input: TrellisInput, groupCount: number) {
   return (
     isNumberText(input.wireRows) &&
     isNumberText(input.cablesPerRow) &&
+    !isPerRowOverLimit(input.wireRows) &&
+    !isPerRowOverLimit(input.cablesPerRow) &&
     Object.entries(input.lines).every(
       ([id, line]) =>
         Number(id.split('.')[0]) >= groupCount ||
@@ -157,12 +163,25 @@ const toIntervals = (intervals: IntervalInput[] | undefined): TrellisInterval[] 
       }))
     : null;
 
-export function toTrellisRequest(input: TrellisInput): TrellisRequest {
+/**
+ * The row groups the backend keeps: a row count and a length, typed or derived from the trees (its `trellis.groups`,
+ * which a line's `group` counts in).
+ */
+export const keptGroupCount = (groups: ParcelFormValues['rowGroups']) =>
+  groups.filter(
+    (group) =>
+      positiveOrNull(group.rowCount, 1) !== null &&
+      (positiveOrNull(group.length, HUNDRED) ?? positiveOrNull(group.treesPerRow, 1)) !== null,
+  ).length;
+
+/** `groupCount`: a changed line of a group removed since is left out; the backend answers it as invalid. */
+export function toTrellisRequest(input: TrellisInput, groupCount: number): TrellisRequest {
   return {
     wireRows: truncOrNull(input.wireRows),
     cablesPerRow: truncOrNull(input.cablesPerRow),
-    lines: Object.entries(input.lines).map(([id, line]) => {
+    lines: Object.entries(input.lines).flatMap(([id, line]) => {
       const [group = '0', key = ''] = id.split('.');
+      if (Number(group) >= groupCount) return [];
       return {
         group: Number(group),
         key,
@@ -195,18 +214,18 @@ export function toPreviewRequest(
     productId: values.productId,
     parcelId,
     position: values.position === '' ? null : Number(values.position),
-    rowSpacingCm: scaledOrNull(values.rowSpacing, HUNDRED),
-    treeSpacingCm: scaledOrNull(values.treeSpacing, HUNDRED),
+    rowSpacingCm: positiveOrNull(values.rowSpacing, HUNDRED),
+    treeSpacingCm: positiveOrNull(values.treeSpacing, HUNDRED),
     rowGroups: values.rowGroups.map((group) => ({
-      rowCount: wholeOrNull(group.rowCount),
-      lengthCm: scaledOrNull(group.length, HUNDRED),
-      treesPerRow: wholeOrNull(group.treesPerRow),
+      rowCount: positiveOrNull(group.rowCount, 1),
+      lengthCm: positiveOrNull(group.length, HUNDRED),
+      treesPerRow: positiveOrNull(group.treesPerRow, 1),
     })),
     sectionLengthsCm: values.hasSections
       ? values.sections.map((section) => scaledOrNull(section.length, HUNDRED) ?? 0)
       : null,
     sectionGapCm: values.hasSections ? (scaledOrNull(values.sectionGap, HUNDRED) ?? 0) : 0,
-    trellis: trellis ? toTrellisRequest(trellis) : null,
+    trellis: trellis ? toTrellisRequest(trellis, keptGroupCount(values.rowGroups)) : null,
   };
 }
 
@@ -240,11 +259,13 @@ type TenureFormValues = Pick<
 
 /**
  * Tenure part of the wizard -> the segment the API expects; field sets follow 3.04 (S4:53), except that a share lease
- * (pai) keeps its fee and schedule (owner OQ-8 a, Q523 a; the backend refuses them there, BR-38). A pai without a fee
+ * (pai) keeps its fee and schedule (owner OQ-8 a, Q523 a, BR-38). A pai without a fee
  * sends no schedule either, so a plain pai is not refused for a pay it does not have (Q581). The contract area «0» or
- * empty is none (prototype 0 = the system area, P:10689; the backend's minimum is 1 m², D-e4).
+ * empty is none (prototype 0 = the system area, P:10689; the backend's minimum is 1 m², D-e4). A writer the backend hides
+ * the money from leaves both money keys out: sending one, even null, is a 403, left out the stored ones stay
+ * (BE tenure.service.ts).
  */
-export function toTenureFields(values: ParcelFormValues): TenureFields {
+export function toTenureFields(values: ParcelFormValues, seesMoney: boolean): TenureFields {
   const isOwned = values.tenure === 'OWNED';
   const hasFee = !isOwned && values.leaseFee !== '';
   const contractAreaM2 = isOwned ? null : scaledOrNull(values.leaseArea, M2_PER_HA);
@@ -252,9 +273,11 @@ export function toTenureFields(values: ParcelFormValues): TenureFields {
   return {
     tenure: values.tenure,
     ownerPartyId: isOwned ? null : nullIfEmpty(values.ownerPartyId),
-    leaseFee: hasFee ? toHundredths(values.leaseFee) : null,
+    ...(seesMoney && {
+      leaseFee: hasFee ? toHundredths(values.leaseFee) : null,
+      leasePay: !isOwned && !isPaiWithoutFee && values.leasePay !== '' ? values.leasePay : null,
+    }),
     contractAreaM2: contractAreaM2 === 0 ? null : contractAreaM2,
-    leasePay: !isOwned && !isPaiWithoutFee && values.leasePay !== '' ? values.leasePay : null,
     contractNo: isOwned ? null : nullIfEmpty(values.contractNo),
     leaseStart: isOwned ? null : nullIfEmpty(values.leaseStart),
     leaseEnd: isOwned ? null : nullIfEmpty(values.leaseEnd),

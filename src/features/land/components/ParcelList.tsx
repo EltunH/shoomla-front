@@ -23,7 +23,7 @@ export type OrchardSection = {
   /** Backend rollup of the orchard; undefined while loading, after a failed read, or for a role without it. */
   rollup: FarmRollup | undefined;
   groups: PagedGroup[];
-  /** Backend totals of a fruit group (AN-22); undefined while loading, null after a failed read («—», BR-39). */
+  /** Backend totals of a fruit group (AN-22); undefined while loading, null after a failed read («—»). */
   groupTotals: (productId: string) => ParcelGroupTotals | null | undefined;
 };
 
@@ -58,8 +58,8 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
   const rollups = useQueries({
     queries: farms.map((farm) => farmRollupQueryOptions(farm.id)),
   });
-  // Every role that reads the list reads its group totals (owner LND-27); a failed read (the backend has no such
-  // route yet, BR-39) shows «—» in the headers.
+  // Every role that reads the list reads its group totals (owner LND-27); a failed read shows its error above the list
+  // and «—» in the headers.
   const totals = useQueries({ queries: farms.map((farm) => groupTotalsQueryOptions(farm.id)) });
   // Fruit names load next to the lists, not after them: the sections read them from this cache.
   const products = useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
@@ -70,6 +70,7 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
   // is another read), so the ledger does (gate G-3); with one orchard the KPI row shows the rollup error.
   const guarded = isAllFarms ? [...lists, ...products, ...rollups] : lists;
   const failed = guarded.filter((query) => query.isError);
+  const failedTotals = totals.filter((query) => query.isError);
   // `kpis` is keyed in every branch below: it moves under the empty-orchard card without remounting, so an open sort
   // finder keeps its nodes and focus when the list arrives.
   if (failed[0]) {
@@ -155,6 +156,14 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
   return (
     <>
       <Fragment key="kpis">{kpis}</Fragment>
+      {failedTotals[0] && (
+        <div className="mb-[14px]">
+          <ErrorState
+            error={failedTotals[0].error}
+            onRetry={() => failedTotals.forEach((query) => void query.refetch())}
+          />
+        </div>
+      )}
       {/* The phone list has no outer panel in the prototype; only the desktop ledger is framed. */}
       <Card className="max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
         {/* Below ~1128px the grid's minimum is wider than the panel; the prototype box clips it (P:778), the app

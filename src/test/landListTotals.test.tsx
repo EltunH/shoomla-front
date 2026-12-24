@@ -64,11 +64,11 @@ test('B-3 (gate G-1): on an orchard with no parcel the empty card comes before t
   expect(empty.compareDocumentPosition(split) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
-test('B-4: an all-owned orchard prints the backend 100 / 0 as given', async () => {
+test('B-4: an all-owned orchard prints 100 / 0', async () => {
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farms/:id`, () =>
       HttpResponse.json({
-        // `FarmResponseDTO` (BW8e1) + the mock's KPI extras.
+        // `FarmResponseDTO` (BW8e1).
         data: {
           id: 'f1',
           createdAt: '2026-01-01T00:00:00.000Z',
@@ -82,9 +82,6 @@ test('B-4: an all-owned orchard prints the backend 100 / 0 as given', async () =
           liveTreeCount: 15_446,
           ownedAreaM2: 111_200,
           leasedAreaM2: 0,
-          orchardCount: 1,
-          ownedPercent: 100,
-          leasedPercent: 0,
         },
       }),
     ),

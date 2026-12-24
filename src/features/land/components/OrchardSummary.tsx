@@ -7,8 +7,8 @@ type Totals = Pick<FarmRollup, 'parcelCount' | 'areaM2' | 'liveTreeCount'>;
 
 /**
  * «4 kvartal · 11,1 ha · 15 446 ağac» from backend totals (the orchard rollup or a fruit group's totals, AN-22): the
- * planted live trees (AN-274, P:10900), never the capacity; «—» without them (BR-39). Nothing while they load; `null`
- * (the read failed: a route the backend lacks, BW8e1) «—». Group headers are uppercase and spaced; the summary resets
+ * planted live trees (AN-274, P:10900), never the capacity. Nothing while they load; `null`
+ * (the read failed) «—». Group headers are uppercase and spaced; the summary resets
  * both (P:793).
  */
 export function OrchardSummary({

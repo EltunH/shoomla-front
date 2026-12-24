@@ -3,9 +3,11 @@ import { useId, type ReactNode } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { TEXT_MAX } from '@/features/land/schemas';
+import { inLanguage } from '@/features/land/format';
+import { PARCEL_LIMIT, TEXT_MAX } from '@/features/land/schemas';
 import {
   isNumberText,
+  isPerRowOverLimit,
   lineKey,
   type IntervalInput,
   type TrellisCustomInput,
@@ -116,10 +118,14 @@ function TrellisBlock({
   onTrellisChange,
   note,
 }: StepMaterialProps & { note: ReactNode }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const vars = termVars(useTerm());
   const numberError = (text: string) =>
-    isNumberText(text) ? undefined : t('validation.nonNegativeNumber');
+    !isNumberText(text)
+      ? t('validation.nonNegativeNumber')
+      : isPerRowOverLimit(text)
+        ? t('validation.overLimit')
+        : undefined;
   const farmId = useWatch({ control: form.control, name: 'farmId' });
   const catalog = useCatalogQuery(farmId);
   const listId = useId();
@@ -181,7 +187,7 @@ function TrellisBlock({
           {(id) => (
             <Input
               id={id}
-              aria-invalid={!isNumberText(trellis.wireRows)}
+              aria-invalid={numberError(trellis.wireRows) !== undefined}
               value={trellis.wireRows}
               onChange={(event) => onTrellisChange({ ...trellis, wireRows: event.target.value })}
               inputMode="numeric"
@@ -193,7 +199,7 @@ function TrellisBlock({
           {(id) => (
             <Input
               id={id}
-              aria-invalid={!isNumberText(trellis.cablesPerRow)}
+              aria-invalid={numberError(trellis.cablesPerRow) !== undefined}
               value={trellis.cablesPerRow}
               onChange={(event) =>
                 onTrellisChange({ ...trellis, cablesPerRow: event.target.value })
@@ -217,7 +223,8 @@ function TrellisBlock({
               length: formatMetres(group.lengthCm),
             })}
           </p>
-          {group.lines.map((line) => {
+          {group.lines.map((figure) => {
+            const line = { ...figure, name: inLanguage(i18n.language, figure.name, figure.nameEn) };
             const id = lineKey(groupIndex, line.key);
             const state = lineOf(id);
             const unit = unitLabel(line.unit);
@@ -377,6 +384,7 @@ function TrellisBlock({
                     aria-label={t('land.wizard.customRows')}
                     value={line.rows}
                     onChange={(event) => setCustom(index, { rows: event.target.value })}
+                    maxLength={PARCEL_LIMIT.customRowsText}
                     placeholder={t('land.wizard.customRows')}
                     className="w-20 shrink-0 px-[9px] py-2 text-label"
                   />
@@ -477,7 +485,9 @@ function TrellisBlock({
             key={`${total.name}-${total.unit}`}
             className="flex justify-between py-[3px] text-compact"
           >
-            <span className="font-medium text-ink-2">{total.name}</span>
+            <span className="font-medium text-ink-2">
+              {inLanguage(i18n.language, total.name, total.nameEn)}
+            </span>
             <span className="font-bold text-ink tabular-nums">
               {formatQuantity(total.quantityMilli, unitLabel(total.unit))}
             </span>

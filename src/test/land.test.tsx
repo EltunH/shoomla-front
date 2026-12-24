@@ -6,6 +6,7 @@ import i18n, { type ParseKeys } from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { db } from '@/mocks/db';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 import { delayOtherReads, holdRequests, recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
@@ -375,6 +376,7 @@ test('Escape closes the untouched wizard (owner Q717 a, was OQ-18 b; the changed
 
 // The rows card lists every row since S3 B16a (src/test/landRowList.test.tsx); the section split is the row card's.
 test('the parcel detail shows attributes and one line per row', async () => {
+  serveRequestedParcelKeys();
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.parcel('f1k1'));
 
@@ -858,6 +860,7 @@ test('LND-28: several row groups: section text «Kəsiklər … · qruplar üzr�
 });
 
 test('LND-28: several row groups without sections: «Seksiya bölgüsü yoxdur · {longest} m (ən uzun)» (F1a2 I-5) (P:10671)', async () => {
+  serveRequestedParcelKeys();
   const parcel = db.parcels.find((item) => item.id === 'f1k1')!;
   Object.assign(parcel, {
     rowGroups: [

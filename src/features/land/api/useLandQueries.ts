@@ -16,17 +16,7 @@ export const farmRollupQueryOptions = (farmId: string) => ({
 });
 
 export function useFarmRollupQuery(farmId: string, enabled = true) {
-  // AGRONOMIST and OPERATOR get 403 on the farm card; they never ask for it.
   return useQuery({ ...farmRollupQueryOptions(farmId), enabled });
-}
-
-/** The same figures over every orchard of the user: the KPI row of «Bütün bağlar» (AN-22). */
-export function useOrgRollupQuery(enabled: boolean) {
-  return useQuery({
-    queryKey: landKeys.orgRollup(),
-    queryFn: ({ signal }) => landApi.orgRollup(signal),
-    enabled,
-  });
 }
 
 /** Fruit group totals of the active list (AN-22); every role that reads the list reads them (owner LND-27). */

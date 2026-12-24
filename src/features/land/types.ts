@@ -63,10 +63,13 @@ export type RowSpan = ParcelImpact['clips'][number]['cut'][number];
 export type TrellisPreview = z.infer<typeof trellisPreviewSchema>;
 
 /**
- * Tenure segment as sent (openapi `ParcelTenureFieldsDTO`, every key present: the whole segment is replaced): create puts
- * it inside POST /parcels, edit sends PATCH /parcels/{id}/tenure.
+ * Tenure segment as sent (openapi `ParcelTenureFieldsDTO`, every key present: the whole segment is replaced; the money
+ * keys only from a writer who sees money): create puts it inside POST /parcels, edit sends PATCH /parcels/{id}/tenure.
  */
-export type TenureFields = Required<ApiSchemas['ParcelTenureFieldsDTO']>;
+export type TenureFields = Required<
+  Omit<ApiSchemas['ParcelTenureFieldsDTO'], 'leaseFee' | 'leasePay'>
+> &
+  Pick<ApiSchemas['ParcelTenureFieldsDTO'], 'leaseFee' | 'leasePay'>;
 
 type CreateParcelBody = ApiBody<'/v1/parcels', 'post'>;
 type UpdateParcelBody = ApiBody<'/v1/parcels/{id}', 'patch'>;
@@ -108,8 +111,7 @@ export type CreateParcelRequest = Omit<CreateParcelBody, 'rowGroups'> & {
 };
 
 /**
- * POST /v1/parcels/{id}/trellis: wizard step 4 as its own write after the create (owner Q526 a). NOT IN BACKEND YET
- * (BR-41, AN-128): a frontend path the mock serves; the backend's create takes no step 4.
+ * POST /v1/parcels/{id}/trellis: wizard step 4 as its own write after the create (owner Q526 a, BR-41).
  */
 export type TrellisWriteRequest = TrellisRequest & { farmId: string; clientUuid: string };
 
@@ -162,7 +164,7 @@ export type UpdateTenureRequest = ApiBody<'/v1/parcels/{id}/tenure', 'patch'>;
 
 /**
  * PATCH /v1/parcels/{id} (`UpdateParcelRequestDTO`; `applyImpact: true` confirms the 423 clips, R-19). `archiveReason`
- * is NOT IN BACKEND YET (BR-37): sent only with the archive, kept by the owner's rule (Q459 a, Q523 a).
+ * goes only with the archive (BR-37).
  */
 export type UpdateParcelRequest = Omit<UpdateParcelBody, 'rowGroups'> & {
   rowGroups?: ParcelRowGroupRequest[];

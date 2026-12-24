@@ -9,6 +9,7 @@ import { formatDate, formatNumber, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ErrorState, LoadingLabel, Skeleton, toast } from '@/shared/ui';
 import { landKeys } from '../api/landApi';
+import { inLanguage } from '../format';
 import { useParcelTimelineQuery } from '../api/useLandQueries';
 import { useParcelTimelineStore } from '../store/useParcelTimelineStore';
 import type { Parcel, ParcelTimelinePage, TimelineGroup, TimelineItem } from '../types';
@@ -155,7 +156,7 @@ export function ParcelTimeline({ parcel }: { parcel: Parcel }) {
 }
 
 function TimelineRow({ item, terms }: { item: TimelineItem; terms: ReturnType<typeof termVars> }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const join = (parts: (string | null | false)[]) => parts.filter(Boolean).join(' · ');
   let dot: string;
   let title: string;
@@ -168,7 +169,7 @@ function TimelineRow({ item, terms }: { item: TimelineItem; terms: ReturnType<ty
         item.kind === 'STRUCTURE_CREATED' ? 'land.history.created' : 'land.history.updated',
         terms,
       );
-      sub = item.note ?? '';
+      sub = inLanguage(i18n.language, item.note, item.noteEn) ?? '';
       break;
     case 'PLANTING':
       dot = DOT.planting;
@@ -208,7 +209,7 @@ function TimelineRow({ item, terms }: { item: TimelineItem; terms: ReturnType<ty
                 t('land.history.noMaterial', { reason: item.noMaterialReason }),
             ]
           : [item.planText !== null && t('land.history.plan', { text: item.planText })]),
-        item.crewText,
+        inLanguage(i18n.language, item.crewText, item.crewTextEn),
         item.materials
           .map((line) => `${line.name} ${formatQuantity(line.quantityMilli, line.unit)}`)
           .join(', '),

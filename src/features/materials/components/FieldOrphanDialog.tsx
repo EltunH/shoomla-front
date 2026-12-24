@@ -16,6 +16,7 @@ export type FieldOrphan = {
   name: string;
   unit: string;
   location: string;
+  locationEn?: string | undefined;
   quantityMilli: number;
   /** The full qty at the stored price; null without a price or money. */
   lossValue: number | null;
@@ -44,7 +45,7 @@ export function FieldOrphanDialog({
   kvartalName?: string;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const terms = termVars(useTerm(farmId));
   const move = useFieldMoveMutation(farmId, action, source ? { source } : {});
   const inFlight = useInFlight();
@@ -71,7 +72,7 @@ export function FieldOrphanDialog({
     {
       qty: max,
       name: orphan.name,
-      place: orphan.location,
+      place: (i18n.language === 'en' && orphan.locationEn) || orphan.location,
       farm: farmName,
       ...terms,
       value:

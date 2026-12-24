@@ -76,7 +76,15 @@ export const tenureHandlers = [
     if (!body.success) return dtoRefusal(body.error);
     const parcel = parcelOf(params.id, body.data.farmId);
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
-    const fields = segmentOf(body.data);
+    // A writer the money is hidden from keeps the stored fee and schedule by leaving both keys out; sending one, null too,
+    // is refused (BE tenure.service.ts).
+    const seesMoney = readsFinance(request, parcel.farmId);
+    if (!seesMoney && (body.data.leaseFee !== undefined || body.data.leasePay !== undefined)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+    }
+    const sent = segmentOf(body.data);
+    const { leaseFee, leasePay } = segmentOfParcel(parcel.id);
+    const fields = seesMoney || sent.tenure === 'OWNED' ? sent : { ...sent, leaseFee, leasePay };
     const violation = tenureViolation(fields, parcel.farmId, segmentOfParcel(parcel.id));
     if (violation) return violation;
     if (tenureCard(parcel.id).updatedAt !== (body.data.updatedAt ?? null)) {

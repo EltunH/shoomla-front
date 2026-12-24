@@ -264,7 +264,7 @@ describe('E3-1 .. E3-7 the create', () => {
     expect(wizardErrorOf(refusal)).toEqual({
       kind: 'step',
       step: 1,
-      messageKey: 'land.errors.rowLengthRequired',
+      messageKey: 'land.errors.rowGroups',
     });
   });
 
@@ -317,21 +317,6 @@ describe('E3-1 .. E3-7 the create', () => {
     expect(
       await screen.findByText(t('land.wizard.trellisPartial', BASE_TERMS)),
     ).toBeInTheDocument();
-  });
-
-  test('E3-5 the preview answers 404: the figures «—», the wizard still goes on and «Kvartal yarat» saves', async () => {
-    server.use(
-      http.post(`${v1}/parcels/preview`, () =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
-      ),
-    );
-    const posts = requests('POST', '/v1/parcels');
-    const { user, drawer } = await startCreate('10', '100');
-    const rows = await within(drawer).findByText(t('land.wizard.summaryRows'));
-    await waitFor(() => expect(rows.nextElementSibling).toHaveTextContent(/^—$/));
-    await finishCreate(user, drawer);
-    await waitFor(() => expect(posts).toHaveLength(1));
-    expect(await screen.findByRole('heading', { name: /kvartal · Alma/ })).toBeInTheDocument();
   });
 
   test('E3-6 the rule refusals land on their step and field', () => {
@@ -585,32 +570,6 @@ describe('E3-14 .. E3-19 delete, archive, restore, rights', () => {
     expect(deleted[0]!.status).toBe(200);
     expect(await deleted[0]!.json).toMatchObject({ data: { id: 'f2k4', farmId: 'f2' } });
     expect(db.parcels.some((parcel) => parcel.id === 'f2k4')).toBe(false);
-  });
-
-  test('E3-15 the links read fails: the archive form opens; no hard delete without the counts', async () => {
-    server.use(
-      http.get(`${v1}/parcels/:id/links`, () =>
-        HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
-      ),
-    );
-    const deletes = requests('DELETE', '/v1/parcels/f2k4');
-    const { user } = openParcel('f2k4', 'f2');
-    await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
-    const dialog = await screen.findByRole('dialog', {
-      name: t('land.archive.title', PARSEL_TERMS),
-    });
-    expect(plain(within(dialog).getByTestId('archive-links').textContent)).toBe(
-      plain(t('land.archive.noLinks', PARSEL_TERMS)),
-    );
-    expect(
-      within(dialog).queryByRole('button', { name: t('land.delete.confirm') }),
-    ).not.toBeInTheDocument();
-    await user.type(within(dialog).getByRole('textbox'), 'ağaclar çıxarıldı');
-    await user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
-    await waitFor(() =>
-      expect(db.parcels.find((parcel) => parcel.id === 'f2k4')!.status).toBe('ARCHIVED'),
-    );
-    expect(deletes).toHaveLength(0);
   });
 
   test('E3-16 a pending fuel-issued work row: 422 3.3.5-fuel → a toast with the document numbers; the kvartal stays', async () => {

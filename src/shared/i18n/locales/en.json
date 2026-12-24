@@ -80,6 +80,8 @@
     "passwordTooShort": "Enter at least 8 characters",
     "passwordMismatch": "The passwords do not match",
     "textTooLong": "Enter at most 200 characters",
+    "overLimit": "This number is over the allowed limit — make it smaller",
+    "rowsLimit": "The rows cannot add up to more than 10,000",
     "textRefused": "The text was not accepted — check and change it"
   },
   "auth": {
@@ -1759,8 +1761,7 @@
         "workEntries": "{{n}} work entries",
         "materials": "{{n}} materials",
         "financeRecords": "{{n}} finance records"
-      },
-      "noLinks": "The linked records could not be counted, so the {{term}} is not deleted but archived: it leaves the lists and new record forms, and stays in old reports and costs. Only the Owner and the Manager can restore it."
+      }
     },
     "wizard": {
       "newTitle": "New {{term}}",
@@ -1917,12 +1918,11 @@
       "product": "This fruit is not active in this orchard — choose another one.",
       "locked": "This change affects planted rows and cannot be made yet. Change the plantings first.",
       "owner": "This landowner is no longer active — choose another one.",
-      "shareLeaseMoney": "The server does not take a fee and a pay schedule for a «Share lease» yet — leave the fee empty for now.",
       "leaseAmount": "This amount is larger than the system can hold — lower the fee or the contract area.",
       "geometryAmount": "With this size the yearly lease amount gets larger than the system can hold — lower the size or the lease fee.",
       "position": "This place no longer exists — choose the place again.",
       "lake": "This lake is no longer active — choose another one.",
-      "rowLengthRequired": "The server does not take a row group without a length yet — type a length for every group for now."
+      "rowGroups": "Check the row groups: each needs a row count and a length (or trees per row); a length can be at most 10,000 m and the rows at most 10,000 together."
     },
     "rowsCount": "{{value}} rows",
     "treesCount": "{{value}} trees",
@@ -2003,7 +2003,8 @@
       "note": "No record is linked to this {{term}}, so it is deleted for good.",
       "confirm": "Delete",
       "done": "{{name}} deleted.",
-      "fuel": "The {{Term}} was not deleted: a pending work entry has fuel issued to it ({{docs}}). Complete that work first."
+      "fuel": "The {{Term}} was not deleted: a pending work entry has fuel issued to it ({{docs}}). Complete that work first.",
+      "fuelNoDocs": "The {{Term}} was not deleted: a pending work entry has fuel issued to it. Complete that work first."
     }
   },
   "plantings": {

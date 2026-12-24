@@ -8,7 +8,11 @@ import { env } from '@/shared/config/env';
 import { formatDateTime } from '@/shared/lib/format';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 import { server } from './server';
+
+// The density is asked of the backend (request R-2 of slice B1); the cell shows it when it comes.
+beforeEach(serveRequestedParcelKeys);
 
 // S3 B15a (docs/inventory/drafts/land-detail-cells-b15a.md): the kvartal detail field grid cells «Sıxlıq · bar ili»,
 // «Su mənbəyi», «Bu sezon su», «Yaradan» and the lease basis (LND-05, LND-16; P:545-564, P:10680-10705). Every

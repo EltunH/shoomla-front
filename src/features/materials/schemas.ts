@@ -106,6 +106,7 @@ export const fieldRowSchema = z.object({
       lossValue: money,
       /** «{product} · {n}-ci kvartal[ · cərgə a–b][ · {n}-ci seksiya]». */
       location: z.string(),
+      locationEn: z.string().optional(),
       unitPrice: money,
       quantityMilli: z.number().int(),
     }),
@@ -124,6 +125,8 @@ export const parcelFieldRecordSchema = z.object({
   fromRow: z.number().int().nullable(),
   toRow: z.number().int().nullable(),
   location: z.string(),
+  /** The same place in English. */
+  locationEn: z.string().optional(),
   /** The full qty × the stored price; null without a price or money. */
   lossValue: money.default(null),
 });

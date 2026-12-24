@@ -4,12 +4,19 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { termVars, useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { accessOf, allowsToggle, useCurrentUser } from '@/features/auth';
+import {
+  termVars,
+  useFarmSettingsQuery,
+  useSelectedFarm,
+  useTerm,
+  useWriteErrorText,
+} from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, DialogClose, Drawer, toast } from '@/shared/ui';
+import { Button, Callout, DialogClose, Drawer, ErrorState, toast } from '@/shared/ui';
 import { useParcelPreviewQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useSaveParcel } from '../hooks/useSaveParcel';
@@ -62,15 +69,10 @@ const TENURE_FIELDS = [
 
 /**
  * The backend's live checks for a step (P:13060): R-29 on the rows, the section sum, the material intervals. Without a
- * preview (its read failed: NOT IN BACKEND YET, BR-08) the step goes on and the backend checks on save (owner Q455 note).
+ * preview no step after the first goes on.
  */
-function backendAllows(
-  step: number,
-  preview: ParcelPreview | undefined,
-  isEdit: boolean,
-  isPreviewFailed: boolean,
-) {
-  if (step === 0 || isPreviewFailed) return true;
+function backendAllows(step: number, preview: ParcelPreview | undefined, isEdit: boolean) {
+  if (step === 0) return true;
   if (!preview) return false;
   if (step === 1) return !preview.groups.some((group) => group.isTooShort);
   if (step === 2) return preview.sections.isValid;
@@ -113,7 +115,9 @@ export function ParcelWizard({
   });
   const values = useWatch({ control: form.control }) as ParcelFormValues;
   const formFarmId = values.farmId;
-  const saving = useSaveParcel(formFarmId, parcel, tenure);
+  const seesMoney = allowsToggle(accessOf(useCurrentUser(), formFarmId), 'finance.SEE_MONEY');
+  const saving = useSaveParcel(formFarmId, parcel, tenure, seesMoney);
+  const writeErrorText = useWriteErrorText();
   const products = useProductsQuery(formFarmId);
   const productName = products.data?.find((product) => product.id === values.productId)?.name;
 
@@ -143,7 +147,7 @@ export function ParcelWizard({
     (isEdit ||
       step !== LAST_STEP ||
       isTrellisInputValid(trellis, preview?.trellis?.groups.length ?? 0)) &&
-    backendAllows(step, isFresh ? preview : undefined, isEdit, isPreviewFailed);
+    backendAllows(step, isFresh ? preview : undefined, isEdit);
 
   const takeClick = () => {
     if (Date.now() < lockedUntil.current) return false;
@@ -159,7 +163,7 @@ export function ParcelWizard({
   const handleError = (error: unknown) => {
     const target = wizardErrorOf(error, form.getValues('hasSections'));
     if (target.kind === 'other') {
-      toast.error(t(errorMessageKey(error)));
+      toast.error(writeErrorText(error));
       return;
     }
     setStep(target.step);
@@ -312,9 +316,17 @@ export function ParcelWizard({
             <Callout tone="danger">{t(stepError, termVars(terms))}</Callout>
           </div>
         )}
+        {/* A step with a field error of its own says that one. */}
+        {isPreviewFailed && isStepValid(values, step) && (
+          <div className="mb-[14px]">
+            <ErrorState error={previewQuery.error} onRetry={() => void previewQuery.refetch()} />
+          </div>
+        )}
         {step === 0 && (
           <StepPlace
             form={form}
+            seesMoney={seesMoney}
+            tenure={tenure}
             parcel={parcel}
             placeLabel={placeLabel}
             farmName={farmName}
