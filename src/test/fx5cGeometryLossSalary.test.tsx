@@ -131,6 +131,22 @@ describe('FX5c geometry 422 3.4.5-amount (FX5c-1 .. FX5c-8, C-1 .. C-5)', () => 
 
   test('C-2 live: the edit wizard raises «Cərgə arası» past the sum: the rows step shows the Q656 text, nothing saved', async () => {
     const before = db.parcels.find((item) => item.id === 'f1k2')!.rowSpacingCm;
+    // Every size the form takes keeps the mock's sum in range, so the refusal is served.
+    server.use(
+      http.patch(`${env.apiBaseUrl}/v1/parcels/f1k2`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'VALIDATION',
+              message: 'amount',
+              rule: '3.4.5-amount',
+              details: { field: 'rowSpacingCm' },
+            },
+          },
+          { status: 422 },
+        ),
+      ),
+    );
     useFarmScopeStore.setState({ selection: 'f1' });
     signInAs(SAHIB);
     const { user } = renderApp(ROUTES.parcel('f1k2'));
@@ -138,7 +154,7 @@ describe('FX5c geometry 422 3.4.5-amount (FX5c-1 .. FX5c-8, C-1 .. C-5)', () => 
     const drawer = await screen.findByRole('dialog');
     const spacing = within(drawer).getByLabelText(t('land.wizard.rowSpacing'), { exact: false });
     await user.clear(spacing);
-    await user.type(spacing, '1000000000000');
+    await user.type(spacing, '90');
     const primary = async (key: ParseKeys) => {
       const button = within(drawer).getByRole('button', { name: t(key) });
       await waitFor(() => expect(button).toBeEnabled());

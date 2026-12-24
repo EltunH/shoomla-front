@@ -71,6 +71,7 @@ export function parcelRows(geometry: Geometry): ParcelRowGroup[] {
       fromRow,
       toRow: fromRow + group.rowCount - 1,
       lengthCm: group.lengthCm,
+      landLengthCm: figures.landLengthCm,
       treesPerRow: figures.treesPerRow,
       recorded: group.treesPerRow != null,
       sections: geometry.sectionLengthsCm

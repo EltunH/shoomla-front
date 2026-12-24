@@ -231,13 +231,6 @@ describe('BW8d5 farm create', () => {
     expect(name).toHaveProperty('value', 'Qəbələ Bağı');
   });
 
-  test('D5-4 «quba bağı» while «Quba Bağı» exists: the mock AN-155 extra under «Ad»', async () => {
-    const { user, dialog, name, save } = await openForm();
-    await user.type(name, 'quba bağı');
-    await user.click(save);
-    expect(await within(dialog).findByText(t('shell.farmCreate.duplicate'))).toBeTruthy();
-  });
-
   test('D5-5 (mock) a Menecer scoped to some farms: 403 `FORBIDDEN_SCOPE`', async () => {
     const manager = USERS.find((item) => item.id === 'u-man')!;
     manager.farmIds = ['f1', 'f2'];

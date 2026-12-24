@@ -79,6 +79,7 @@ function sectionCount(lengthCm: number, sections: number[] | null) {
 type Norm = {
   key: string;
   name: string;
+  nameEn: string;
   unit: MaterialUnit;
   perRow: (lengthCm: number, wireRows: number, cables: number, sections: number[] | null) => number;
 };
@@ -89,36 +90,42 @@ export const TRELLIS_NORMS: Norm[] = [
   {
     key: 'post',
     name: 'Parsinka (stolba)',
+    nameEn: 'Post',
     unit: 'PIECE',
     perRow: (length) => Math.round(metres(length) / 10),
   },
   {
     key: 'anchor',
     name: 'Anker',
+    nameEn: 'Anchor',
     unit: 'PIECE',
     perRow: (length, _w, _c, sections) => 2 * sectionCount(length, sections),
   },
   {
     key: 'wire',
     name: 'Məftil',
+    nameEn: 'Wire',
     unit: 'METRE',
     perRow: (length, wireRows) => Math.round(metres(length) * wireRows),
   },
   {
     key: 'cable',
     name: 'Tros',
+    nameEn: 'Cable',
     unit: 'METRE',
     perRow: (length, _w, cables) => Math.round(metres(length) * cables),
   },
   {
     key: 'hose',
     name: 'Suvarma şlanqı',
+    nameEn: 'Irrigation hose',
     unit: 'METRE',
     perRow: (length) => Math.round(metres(length)),
   },
   {
     key: 'gripple',
     name: 'Gripler',
+    nameEn: 'Gripple',
     unit: 'PIECE',
     perRow: (length, wireRows, _c, sections) => wireRows * sectionCount(length, sections),
   },
@@ -185,7 +192,11 @@ export function trellisPreview(
   const cables = trellis.cablesPerRow || 1;
   const totalRows = groups.reduce((sum, group) => sum + group.rowCount, 0);
   const records: TrellisLineRecord[] = [];
-  let isValid = true;
+  // A line of a group the kvartal does not keep, or a second one of the same (group, key) (BE trellis-norm.helper.ts).
+  let isValid =
+    trellis.lines.every((line) => line.group < groups.length) &&
+    new Set(trellis.lines.map((line) => `${String(line.group)}:${line.key}`)).size ===
+      trellis.lines.length;
   let from = 1;
   const normTotals = new Map<string, number>();
 
@@ -242,6 +253,7 @@ export function trellisPreview(
       return {
         key: norm.key,
         name: norm.name,
+        nameEn: norm.nameEn,
         unit: norm.unit,
         isOn,
         normQuantityMilli,
@@ -324,11 +336,13 @@ export function trellisPreview(
     // A norm material is counted in whole units, a typed 20,5 + 40 posts = 61 (P:13048, P:13160).
     ...TRELLIS_NORMS.map((norm) => ({
       name: norm.name,
+      nameEn: norm.nameEn,
       unit: norm.unit,
       quantityMilli: roundUnits(normTotals.get(norm.key) ?? 0),
     })),
     ...trellis.custom.map((line, index) => ({
       name: line.name.trim(),
+      nameEn: line.name.trim(),
       unit: line.unit,
       quantityMilli: custom[index]?.totalMilli ?? 0,
     })),

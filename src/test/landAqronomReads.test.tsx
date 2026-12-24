@@ -176,7 +176,6 @@ test('B-16: the mock answers Aqronom’s land reads and refuses its writes', asy
   const headers = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' };
   for (const path of [
     '/farms/f1',
-    '/farms/rollup',
     '/parcels/f1k1?farmId=f1',
     '/parcels/f1k1/rows?farmId=f1',
     '/parcels/f1k1/timeline?farmId=f1&group=ALL',

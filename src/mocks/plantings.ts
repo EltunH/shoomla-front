@@ -1239,7 +1239,11 @@ export function parcelRowDetail(
       );
       if (!record || loss.fromRow === null) return [];
       if (row < loss.fromRow || row > (loss.toRow ?? loss.fromRow)) return [];
-      return [{ ...loss, varietyName: writtenSortOf(record), who: null }];
+      const sent: Partial<LossRecord> = { ...loss };
+      delete sent.lossReasonId;
+      delete sent.movedToPlantingId;
+      delete sent.updatedAt;
+      return [{ ...sent, varietyName: writtenSortOf(record), who: null }];
     }),
   };
 }

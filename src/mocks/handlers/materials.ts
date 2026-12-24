@@ -6,6 +6,7 @@ import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { formatDate, formatOrdinalAz } from '@/shared/lib/format';
 import { db } from '../db';
+import { toEnglish } from '../english';
 import { cashBalance } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
 import {
@@ -512,6 +513,7 @@ function rowShares(parcel: (typeof db.parcels)[number], row: number, money: bool
         fromRow: isWhole ? null : item.fromRow,
         toRow: isWhole ? null : item.toRow,
         location: place.location,
+        locationEn: toEnglish(place.location),
         lossValue: money && price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
         shareMilli: round(share, place.unit),
         approximate,
@@ -947,6 +949,7 @@ export const materialsHandlers = [
             fromRow: isWhole ? null : item.fromRow,
             toRow: isWhole ? null : item.toRow,
             location: place.location,
+            locationEn: toEnglish(place.location),
             lossValue:
               money && price !== null ? Math.round((item.quantityMilli * price) / 1000) : null,
           },

@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 import { recordRequests, slowDoubleClick } from './requests';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
@@ -184,6 +185,7 @@ test('I-10: a lifespan of «0» or «2.5» is refused at once and keeps the save
 });
 
 test('I-11, I-12: the geometry box names the longest row; with no kvartal 0 m (P:5127, P:7226)', async () => {
+  serveRequestedParcelKeys();
   const { user, drawer } = await openHeader();
   expect(geometry(drawer)).toBe(
     d('geometry', { length: '210', rowSpacing: '2,2', treeSpacing: '3' }),
