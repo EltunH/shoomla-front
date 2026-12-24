@@ -13,7 +13,7 @@ Spawn one fresh agent (Agent tool, not a fork) with this file as its brief: `wor
 - the app routes of those screens;
 - nothing else: no summary of what was built, no claims about what matches.
 
-Prerequisites the builder runs first: `npm run dev` (5173), the prototype server
+Prerequisites the builder runs first: `npm run dev:mock` (5173), the prototype server
 (`python -I -m http.server 8090 --bind 127.0.0.1 --directory sources`), and `SHOOMLA_OWNER_DATA` pointing at the
 owner's latest data export (outside the repo).
 

@@ -1,18 +1,18 @@
 # Running the frontend against the real backend (local)
 
 Owner 2026-12-03: live checks, own live runs, parity gates and e2e send and receive data through the real backend, not
-only the MSW mock. This page is the measured local recipe (2026-12-24, backend `main` at `e6c1b287`). The backend's own
+only the MSW mock. This page is the measured local recipe (2026-12-24, backend `main` at `509b7def`). The backend's own
 recipe is its `README.md` «Run it locally»; the steps below follow it and add only what this machine needs.
 
 ## Ports and names
 
-| What                         | Where                                                                                  |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| Backend repo                 | `C:\Users\user\Desktop\Shoomla Backend` (NestJS, yarn 4.14.1)                          |
-| PostgreSQL + PostGIS         | container `shoomla-postgres`, `127.0.0.1:5433` (volume `shoomla_shoomla-pgdata`)       |
-| API                          | `http://localhost:5000` (`PORT` in the backend `.env`), Swagger `/docs`, `GET /health` |
-| Frontend, real backend       | `http://localhost:5180` (`npx vite --mode backend --port 5180 --strictPort`)           |
-| Frontend, MSW mock (default) | `http://localhost:5173` (`npx vite`), unchanged                                        |
+| What                      | Where                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Backend repo              | `C:\Users\user\Desktop\Shoomla Backend` (NestJS, yarn 4.14.1)                                                     |
+| PostgreSQL + PostGIS      | container `shoomla-postgres`, `127.0.0.1:5433` (volume `shoomla_shoomla-pgdata`)                                  |
+| API                       | `http://localhost:5000` (`PORT` in the backend `.env`), Swagger `/docs`, `GET /health`                            |
+| Frontend, real backend    | `http://localhost:5180` (`npm run dev`; without a browser tab `npx vite --mode backend --port 5180 --strictPort`) |
+| Frontend, MSW mock (demo) | `http://localhost:5173` (`npm run dev:mock`; `npx vite`)                                                          |
 
 Port 5432 is taken on this machine by another project's container (`aqua-postgres`), so the backend's database runs on
 5433: `DATABASE_PORT=5433` is set in the shell for every backend command (an environment variable wins over the

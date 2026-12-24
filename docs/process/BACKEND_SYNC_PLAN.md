@@ -80,8 +80,7 @@ Three agents in the main tree, disjoint files, no commits by agents. Fix the 118
 
 ### BS2 - Module by module, against the running backend
 
-Status: in_progress (wave 1: A1, B1, C1 done; wave 2 and 3: A2 `ff4886d6`, B2 `006578c4`, B3 `31dae4f0`, C2 `56da7d31` done; A3, B4, C3 in
-work; every comparison table is written)
+Status: complete (17 slices; the last ones A5 `16e122f4`, C5 `27dac5c4`, C4b `496ac0c3`)
 
 Three worktrees with their own `node_modules`, one branch and one organisation each. Slices of a track run one after
 another, tracks in parallel.
@@ -110,7 +109,8 @@ Exit of a slice: no `CONTRACT` console error, no unexpected 4xx / 5xx, every wri
 
 ### BS3 - Merge
 
-Status: in_progress. Wave 1 (`a4004556`, without `36d44348`): vitest 5665 / 5665 in 408 files, lint, i18n, guards, build and bundle
+Status: complete (last slice merge `08ca05c4`); the full check of the final code is in BS7. Wave 4 (`0dc15c24`): vitest 5892 / 5892 in
+419 files, 15 live scripts passed (c4a on its repeat). Wave 1 (`a4004556`, without `36d44348`): vitest 5665 / 5665 in 408 files, lint, i18n, guards, build and bundle
 green (app 841.9 / 845 KB, finance 241.7 / 245 KB); live-a1, live-b1, live-c1 passed on the merged code.
 
 After every wave merge the three tracks into `feat/backend-sync`: typecheck, lint, i18n, guards, full vitest, build,
@@ -118,7 +118,7 @@ smoke on the real backend. A conflict is solved by the backend fact, never by «
 
 ### BS4 - Code review
 
-Status: pending
+Status: complete (five reviews A .. E, tables in `bs1-notes.md`; fixes `40f3faa1`, `bacfc8ba`, `2057bb83`, `3797397e`, `f7da203a`)
 
 Three read-only reviewers at high effort (one per track area) over the whole diff, then one for cross-module flows
 (shared types, cache invalidation, permissions, money and quantity units). Every finding is fixed with a test, or
@@ -126,7 +126,8 @@ answered with evidence.
 
 ### BS5 - Scenario tests on the real backend
 
-Status: pending
+Status: complete (`2b916c29` season, money, people; `a976d426` tara, lots, machines, agronomy; `85322a8b` roles, sessions,
+platform)
 
 `e2e-backend/` (Playwright, UI on :5180, API on :5000, no mock), kept in the repo with its own npm script:
 
@@ -141,7 +142,7 @@ expected figures.
 
 ### BS6 - Security tests (local instance only)
 
-Status: pending
+Status: complete (`98b01a73`, `docs/backend/sync-2026-12/bs6-security.md`; development tools `cd169d7f`)
 
 `security-audit` skill, own local stack only: sign-in throttle, token storage, refresh cookie flags, Origin check,
 logout revocation; role and farm checks by direct API calls for every role; a second organisation reading the first
@@ -162,7 +163,9 @@ Status: in_progress (worktree `Desktop\shoomla-bs\unslop`, branch `design/unslop
 
 ### BS7 - Close
 
-Status: pending
+Status: in_progress. Backend taken to `509b7def` (58 commits, 4 migrations, backup
+`2026-12-24-before-509b7def.sql`); adaptation on `bs/c`. `npm run dev` opens the real backend, `npm run dev:mock` the demo
+(Q753). Unused locale keys removed (`a7e0ff86`): 0.3 KB only.
 
 - Fetch the backend again; if `main` moved: pull, migrate, vendor the contract, repeat the live runs.
 - Bundle: look at splitting the finance chunk, remove unused locale keys, then set `bundle-budget.json` back to measured + 0.1 KB
