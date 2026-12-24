@@ -35,6 +35,8 @@ export function financePermissions(access: Access) {
     canDelete: allowsToggle(settling(access), 'finance.DELETE'),
     /** Menecer pays wage and employee debts only (`finance:wage-payments`, AC-7, owner Q3); a payment settles (6a). */
     canPayWages: allows(settling(access), { module: 'finance', write: true, roles: WAGE_PAYERS }),
+    /** A tara deposit in or out of the kassa (`finance:tara-deposits`; owner Q757 a): the Menecer too, at «Tam». */
+    canWriteTaraDeposits: allows(access, { module: 'finance', write: true, roles: WAGE_PAYERS }),
     /** Period lock and its reopening: Sahib only (S16:166); an archived farm's too (6a, `PUT …/lock-date`). */
     canLock: owner,
     /** «Dövrü bağlaya bilər»: the lock moved forward only, by the role on the farm (owner Q489 a; BR-10). */

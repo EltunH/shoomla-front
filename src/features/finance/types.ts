@@ -403,6 +403,8 @@ export type ExpenseRow = {
   source: ExpenseSource;
   /** The purchase or work entry behind an auto row (`sourceId`, S8:26); its void goes there. */
   sourceId: string | null;
+  /** The backend module of that document: a tara purchase (`tara`) is voided on the record itself. */
+  sourceModule: string | null;
   businessDate: string;
   categoryName: string;
   /** A registry party, or the worker category of a labour row (`partyType` WORKER). */

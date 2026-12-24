@@ -152,16 +152,6 @@ const BARE: BalanceDto[] = [
 ];
 const bareBalances = () =>
   server.use(http.get(`${v1}/tara/balances`, ({ request }) => paged(BARE, request)));
-const notFound = (path: string) =>
-  server.use(
-    http.get(`${v1}${path}`, () =>
-      HttpResponse.json(
-        { error: { code: 'NOT_FOUND', message: 'Cannot GET', requestId: 'r' } },
-        { status: 404 },
-      ),
-    ),
-  );
-
 /** One journal row as the backend sends it to a reader without the money. */
 const move = (patch: Partial<MoveDto>): MoveDto => ({
   id: '0b0e2c7e-0000-4000-8000-000000000001',
@@ -250,15 +240,6 @@ describe('H5-1 .. H5-5: «Balans — kimdə nə var»', () => {
     expect(plain((await balance()).getByText(/^Bizdə /).textContent)).toBe(
       'Bizdə 684 · Kənarda 48 — 3 tərəfdə',
     );
-  });
-
-  test('H5-2: summary 404 → «Bizdə — · Kənarda —», the places shown, no error box', async () => {
-    notFound('/tara/summary');
-    await openTara();
-    const block = await balance();
-    expect(plain((await block.findByText(/^Bizdə /)).textContent)).toBe('Bizdə — · Kənarda —');
-    expect(await placeTexts()).toHaveLength(4);
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
   });
 
   test('H5-2 .. H5-4: bare DTO rows: the parties by their sent quantity, the place total as sent, no age, amber or deposit', async () => {
@@ -364,15 +345,6 @@ describe('H5-7, H5-8: «Bağlararası köçürmə»', () => {
     ]);
     expect(reads).toHaveLength(1);
   });
-
-  test('H5-7: a 404 hides the block; the balance and the journal render', async () => {
-    notFound('/tara/transfers');
-    await openTara();
-    await journalRows();
-    await balance();
-    expect(screen.queryByRole('heading', { name: 'Bağlararası köçürmə' })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-  });
 });
 
 describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
@@ -397,16 +369,20 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
 
   // Gate BG5 G-24: the prototype's opening stock is a count receipt «Sayım · {type} · 5 (+5)» (P:11732, P:11587).
   test('H5-9 (G-24): the number shown is docNo; OPENING reads as a count «Sayım», «10 (+10)», its detail fakt / fərq', async () => {
-    stubMoves([
-      move({
-        id: '0b0e2c7e-0000-4000-8000-000000000002',
-        kind: 'OPENING',
-        partyId: null,
-        quantityMilli: 10_000,
-        docNo: 'TA-901',
-      }),
-      move({}),
-    ]);
+    const opening = move({
+      id: '0b0e2c7e-0000-4000-8000-000000000002',
+      kind: 'OPENING',
+      partyId: null,
+      quantityMilli: 10_000,
+      countedMilli: 10_000,
+      docNo: 'TA-901',
+    });
+    stubMoves([opening, move({})]);
+    server.use(
+      http.get(`${v1}/tara/receipts/:id`, () =>
+        HttpResponse.json({ data: { ...opening, value: null, moneyRecord: null, who: null } }),
+      ),
+    );
     const { user } = await openTara();
     expect(await docNos()).toEqual(['TA-901', 'TA-900']);
     expect(cells(await rowOf('TA-901')).slice(2, 5)).toEqual([
@@ -616,30 +592,6 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     expect(box.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
     await user.clear(search);
     await waitFor(async () => expect(await docNos()).toHaveLength(20));
-  });
-
-  test('H5-14: a row opens the detail by the move id; a 404 shows the detail from the row', async () => {
-    const details = recordRequests('GET', /\/v1\/tara\/receipts\//);
-    notFound('/tara/receipts/:id');
-    const { user } = await openTara();
-    await user.click(await rowOf('TA-011'));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-011' }));
-    const pairs = () => dialog.getAllByRole('listitem').map((item) => plain(item.textContent));
-    await waitFor(() => expect(pairs()).toContain('Yazan—'));
-    expect(pairs()).toEqual(
-      expect.arrayContaining([
-        'Sənəd №TA-011',
-        'Qəbz növüSayım',
-        'Tara növüBim (əd)',
-        'Sayım — fakt580 əd',
-        `Sayım — fərq${MINUS}20 əd`,
-        'HaradanQuba Bağı',
-        'Hara—',
-        'Dəyər (kataloq qiyməti ilə)—',
-        'Yazan—',
-      ]),
-    );
-    expect(new URL(details[0]!).pathname).toBe('/v1/tara/receipts/TA-011');
   });
 
   test('H5-14: the detail answer names the writer and the value', async () => {

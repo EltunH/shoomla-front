@@ -3659,7 +3659,8 @@
         "noDiff": "No difference — no receipt written.",
         "saved": "Count written — difference {{diff}}",
         "savedLoss": "Count written — difference {{diff}} · booked as a loss",
-        "reasonRefused": "There is a difference — write its reason (3 characters at least)"
+        "reasonRefused": "There is a difference — write its reason (3 characters at least)",
+        "backdate": "This tara type has a receipt dated after today: the count was not saved."
       },
       "newType": "Tara type",
       "intro": "Every move is a receipt («New tara receipt», top right) — a correction is a reverse receipt; in a count you write the total, the system finds the difference.",
@@ -3688,7 +3689,8 @@
         "hint": "Price × count ÷ life goes into this orchard's cost every month (tara depreciation); a loss or a count shortfall goes to write-offs. The opening stock makes no money movement. One-off consumables (tape, clips, corners, cardboard) do NOT go here — they go to the Materials catalogue. A crate in circulation (going to the buyer and back) → Tara; one sold or consumed → Inventory.",
         "save": "Save",
         "created": "{{name}} added",
-        "updated": "{{name}} updated"
+        "updated": "{{name}} updated",
+        "unitTaken": "A unit with this name already exists: pick it from the list."
       },
       "needFarm": "Pick an orchard first — tara types belong to an orchard («All orchards» is view only).",
       "empty": {
@@ -3799,7 +3801,7 @@
         "clear": "Clear the filter",
         "none": "No receipts.",
         "noMatch": "No receipt matches the filter.",
-        "searchRefused": "Text search is not on the server yet — clear the search; the kind, tara and date filters work.",
+        "searchRefused": "Type 2 to 100 characters to search.",
         "return": "Return",
         "columns": {
           "doc": "DOC",
@@ -3898,12 +3900,10 @@
           "payer": "Choose who paid (cash out)",
           "overServer": "Not enough balance — {{place}}",
           "backdate": "This tara type has a move after this date — pick a later date",
-          "inactive": "This tara type is switched off — it takes no new move"
-        },
-        "refused": {
-          "deposit": "The deposit is not on the backend yet — write it without a deposit",
-          "toFarm": "A party's return into another orchard is not on the backend yet — return it to the owner orchard",
-          "purchase": "A typed total and a purchase without a money record are not on the backend yet — write it at the type price with a money record"
+          "inactive": "This tara type is switched off — it takes no new move",
+          "futureDate": "The date cannot be after today",
+          "pastDay": "The cash balance of a day between this date and today would go below zero (R-01): lower the amount or change the date.",
+          "otherUnit": "The tara type of this name in the receiving farm has another unit, or the unit is inactive: correct the unit first."
         }
       },
       "money": {

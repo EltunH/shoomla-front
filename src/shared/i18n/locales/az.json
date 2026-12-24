@@ -3659,7 +3659,8 @@
         "noDiff": "Fərq yoxdur — qəbz yazılmadı.",
         "saved": "Sayım yazıldı — fərq {{diff}}",
         "savedLoss": "Sayım yazıldı — fərq {{diff}} · ziyana düşdü",
-        "reasonRefused": "Fərq var — səbəbini yazın (ən azı 3 hərf)"
+        "reasonRefused": "Fərq var — səbəbini yazın (ən azı 3 hərf)",
+        "backdate": "Bu tara növünün bu gündən sonrakı tarixlə hərəkəti var — sayım yazılmadı."
       },
       "newType": "Tara növü",
       "intro": "Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.",
@@ -3688,7 +3689,8 @@
         "hint": "Qiymət × say ÷ ömür hər ay bu bağın mayasına düşür (tara amortizasiyası); itki/sayım əskiyi ziyana gedir. İlkin qalıq pul hərəkəti yaratmır. Birdəfəlik sərf (bant, klips, künclük, karton) bura YOX — Materiallar kataloquna yazılır. Dövriyyədə olan (alıcıya gedib-qayıdan) yeşik → Tara; satılan və ya istehlak olunan → İnventar.",
         "save": "Yadda saxla",
         "created": "{{name}} əlavə olundu",
-        "updated": "{{name}} yeniləndi"
+        "updated": "{{name}} yeniləndi",
+        "unitTaken": "Bu adda vahid artıq var — siyahıdan seçin."
       },
       "needFarm": "Əvvəl bağ seçin — tara növləri bağa məxsusdur («Bütün bağlar» yalnız baxışdır).",
       "empty": {
@@ -3799,7 +3801,7 @@
         "clear": "Filtri təmizlə",
         "none": "Qəbz yoxdur.",
         "noMatch": "Filtrə uyğun qəbz tapılmadı.",
-        "searchRefused": "Mətnlə axtarış hələ serverdə yoxdur — axtarışı təmizləyin; növ, tara və tarix süzgəcləri işləyir.",
+        "searchRefused": "Axtarış üçün ən azı 2, ən çoxu 100 hərf yazın.",
         "return": "Qaytarma",
         "columns": {
           "doc": "SƏNƏD",
@@ -3898,12 +3900,10 @@
           "payer": "Ödəyəni seçin (nağd çıxış)",
           "overServer": "Balans çatmır — {{place}}",
           "backdate": "Bu tarixdən sonra bu tara növünün hərəkəti var — daha gec tarix seçin",
-          "inactive": "Bu tara növü deaktivdir — yeni hərəkət yazılmır"
-        },
-        "refused": {
-          "deposit": "Depozit hələ backend-də yoxdur — depozitsiz yazın",
-          "toFarm": "Tərəfdən başqa bağa qaytarma hələ backend-də yoxdur — sahib bağa qaytarın",
-          "purchase": "Yazılan cəm məbləğ və pul qeydisiz alış hələ backend-də yoxdur — növün qiyməti ilə, pul qeydi ilə yazın"
+          "inactive": "Bu tara növü deaktivdir — yeni hərəkət yazılmır",
+          "futureDate": "Tarix bu gündən sonra ola bilməz",
+          "pastDay": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — məbləği azaldın və ya tarixi düzəldin.",
+          "otherUnit": "«Hara» bağındakı eyni adlı tara növünün vahidi başqadır və ya vahid deaktivdir — əvvəl vahidi düzəldin."
         }
       },
       "money": {

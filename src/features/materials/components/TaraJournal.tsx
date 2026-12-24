@@ -8,7 +8,6 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, InfoTip, ListSkeleton, Modal } from '@/shared/ui';
 import {
-  countedOf,
   JOURNAL_KINDS,
   JOURNAL_PAGE,
   journalKindOf,
@@ -84,16 +83,14 @@ function useRowTexts(farmId: string | null, rows: TaraMoveRow[]) {
 
 /** «{total} ({+delta / delta})» for a count, else «{qty} {unit}» (P:11587). */
 const qtyText = (row: TaraMoveRow, unit: string) => {
-  const counted = countedOf(row);
   return journalKindOf(row) === 'sayim'
     ? // No counted figure reads «—» (P:11587, gate B11c G-13).
-      `${counted === null ? '—' : taraRaw(counted)} (${signedRaw(row.quantityMilli)})`
+      `${row.countedMilli === null ? '—' : taraRaw(row.countedMilli)} (${signedRaw(row.quantityMilli)})`
     : taraQty(row.quantityMilli, unit);
 };
 
 /**
- * «Tara qəbzi — {docNo}» (P:6427-6447, Modals map §3): the pending detail by the move id (BR-55); its 404 shows the row
- * itself with «—» for the writer and the value (H5-14).
+ * «Tara qəbzi — {docNo}» (P:6427-6447, Modals map §3): the detail by the move id.
  */
 function ReceiptDialog({
   row,
@@ -109,9 +106,7 @@ function ReceiptDialog({
 }) {
   const { t } = useTranslation();
   const receipt = useTaraReceiptQuery(row.id, farmId ?? row.farmId);
-  const missing = isApiError(receipt.error) && receipt.error.status === 404;
-  const data =
-    receipt.data ?? (missing ? { ...row, value: null, moneyRecord: null, who: null } : undefined);
+  const data = receipt.data;
   const signed = (milli: number, unit: string) => `${signedRaw(milli)} ${unit}`;
   const text = data ? textOf(data) : null;
   const rows: [string, string][] =
@@ -130,9 +125,9 @@ function ReceiptDialog({
             ? ([
                 [
                   t('materials.tara.receipt.counted'),
-                  countedOf(data) === null
+                  data.countedMilli === null
                     ? `— ${text.unit}`
-                    : taraQty(countedOf(data) ?? 0, text.unit),
+                    : taraQty(data.countedMilli, text.unit),
                 ],
                 [t('materials.tara.receipt.difference'), signed(data.quantityMilli, text.unit)],
               ] as [string, string][])
@@ -148,14 +143,9 @@ function ReceiptDialog({
                 string,
               ][])
             : []),
-          ...(missing
-            ? ([[t('materials.tara.receipt.value'), '—']] as [string, string][])
-            : data.value
-              ? ([[t('materials.tara.receipt.value'), formatMoney(data.value)]] as [
-                  string,
-                  string,
-                ][])
-              : []),
+          ...(data.value
+            ? ([[t('materials.tara.receipt.value'), formatMoney(data.value)]] as [string, string][])
+            : []),
           ...(data.moneyRecord
             ? ([
                 [
@@ -194,7 +184,7 @@ function ReceiptDialog({
         </Button>
       }
     >
-      {receipt.isError && !missing ? (
+      {receipt.isError ? (
         <ErrorState error={receipt.error} onRetry={() => void receipt.refetch()} />
       ) : !data ? (
         <ListSkeleton rows={4} />

@@ -195,14 +195,12 @@ test('I-14, I-18: itki needs a reason of 3+; the save writes a Ziyan row', async
   });
 });
 
-test('I-12, I-15, I-19: kocur: farms in «Hara», same place refused, the receiving farm’s same-name type', async () => {
+test('I-12, I-15, I-19: kocur: the other farms in «Hara», the receiving farm’s same-name type', async () => {
   const { user } = await openTara();
   const form = await openForm(user);
   await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'kocur');
   await setQty(user, form, '2');
-  expect(await options(user, form, /^Hara\b/)).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
-  await pick(user, form, /^Hara\b/, 'Quba Bağı');
-  await waitFor(() => expect(errorText(form)).toBe('Haradan və hara eyni ola bilməz'));
+  expect(await options(user, form, /^Hara\b/)).toEqual(['Şamaxı Bağı']);
   await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));

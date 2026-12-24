@@ -149,7 +149,7 @@ describe('G-35: tara names and open deposits on the user’s own orchards', () =
         kind: 'qayit',
         typeId: 'tt-f4-g35',
         qtyMilli: 1000,
-        from: 'p:G35 Bazar',
+        from: 'p:party:G35 Bazar',
         to: 'f:f4',
         depositQepik: null,
       },

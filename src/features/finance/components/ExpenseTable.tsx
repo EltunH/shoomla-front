@@ -184,7 +184,9 @@ export function ExpenseRowActions({
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&
-    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canSettle && canDelete);
+    (row.source === 'PURCHASE' && row.sourceModule !== 'tara'
+      ? canVoidPurchase && row.sourceId !== null
+      : canSettle && canDelete);
   // What is left is the mock's extra (BR-63): unknown (null) keeps «Ödə», the payment reads the open records.
   const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining !== 0;
   return (

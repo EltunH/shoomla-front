@@ -62,18 +62,6 @@ function bodiesOf(method: string, path: RegExp) {
 }
 const keysOf = (body: Record<string, unknown>) => Object.keys(body).toSorted();
 /** Every request path in order (method and path), from now to the end of the test. */
-function requestLog() {
-  const seen: string[] = [];
-  const on = ({ request }: { request: Request }) => {
-    seen.push(`${request.method} ${new URL(request.url).pathname}`);
-  };
-  server.events.on('request:start', on);
-  onTestFinished(() => {
-    server.events.removeListener('request:start', on);
-  });
-  return seen;
-}
-
 const userId = (email: string) => USERS.find((item) => item.email === email)!.id;
 /** The mock backend called straight, as the given user. */
 async function call(email: string, method: string, path: string, body?: unknown) {
@@ -97,25 +85,6 @@ const refuse = (method: 'post' | 'patch' | 'delete', path: string, status: numbe
       { once: true },
     ),
   );
-/** The seeded rows as the backend would answer them: the DTO only, no BR-55 / BR-05 extras. */
-const bareRows = (farmIds: string[]): TaraTypeDto[] =>
-  db.taraTypes
-    .filter((type) => farmIds.includes(type.farmId))
-    .map((type) => ({
-      id: type.id,
-      createdAt: '2026-11-01T08:00:00.000Z',
-      updatedAt: '2026-11-01T08:00:00.000Z',
-      farmId: type.farmId,
-      name: type.name,
-      unitId: 'unit-piece',
-      price: type.price,
-      lifeYears: type.lifeYears,
-      note: type.note || null,
-      active: type.active,
-    }));
-const bareList = (farmIds: string[]) =>
-  server.use(http.get(`${v1}/tara-types`, ({ request }) => paged(bareRows(farmIds), request)));
-
 async function openTara(email = 'sahib@shoomla.az', farm?: string) {
   signInAs(email);
   if (farm) useFarmScopeStore.getState().select(farm);
@@ -171,13 +140,13 @@ describe('H4-1 .. H4-3: the types list', () => {
     expect(old).toHaveLength(0);
   });
 
-  test('H4-1: the mock answers the TaraTypeResponseDTO keys plus the BR-55 extras; no price key without money', async () => {
+  test('H4-1: the mock answers the TaraTypeResponseDTO keys; no price key without money', async () => {
     const owner = await call('sahib@shoomla.az', 'GET', '/tara-types?farmId=f1&page=1&limit=100');
     expect(owner.status).toBe(200);
     const rows = owner.data as Record<string, unknown>[];
     const box = rows.find((row) => row.id === 'tt-f1-box')!;
     expect(keysOf(box)).toEqual(
-      [...DTO_KEYS, 'hasReceipts', 'inFarmMilli', 'outMilli', 'totalMilli'].toSorted(),
+      [...DTO_KEYS, 'farmName', 'hasReceipts', 'inFarmMilli', 'outMilli', 'totalMilli'].toSorted(),
     );
     expect(box).toMatchObject({
       unitId: 'unit-piece',
@@ -199,18 +168,9 @@ describe('H4-1 .. H4-3: the types list', () => {
     expect(missing.status).toBe(422);
   });
 
-  test('H4-2: without the BR-55 extras the count and the split read «—»; nothing is summed', async () => {
-    bareList(['f1']);
-    await openTara();
-    const box = await typeRow(/^Plastik yeşik/);
-    expect(plain(box.textContent)).toMatch(/^Plastik yeşik.*—.*bağda — · kənarda —.*3 ₼/);
-    expect(plain(box.textContent)).not.toMatch(/78|43|35/);
-  });
-
-  test('H4-3: «Bütün bağlar» sends farmId=all; each type names its farm, from the session when no farmName extra', async () => {
+  test('H4-3: «Bütün bağlar» sends farmId=all; each type names its farm', async () => {
     const reads = recordRequests('GET', /\/v1\/tara-types$/);
     useFarmScopeStore.setState({ selection: ALL_FARMS });
-    bareList(['f1', 'f2']);
     await openTara();
     const rows = (await (await typesCard()).findAllByRole('listitem')).map((row) =>
       plain(row.textContent),
@@ -342,9 +302,8 @@ describe('H4-4 .. H4-8, H4-15: the create', () => {
     });
   });
 
-  test('H4-6: «+ Yeni vahid» writes POST /v1/units first, then the type with its unitId; a refused type keeps the unit', async () => {
-    const log = requestLog();
-    const units = bodiesOf('POST', /\/v1\/units$/);
+  test('H4-6 (backend sync C2): «+ Yeni vahid» goes with the type in one write; a refused type leaves no unit', async () => {
+    const units = recordRequests('POST', /\/v1\/units$/);
     const posts = bodiesOf('POST', /\/v1\/tara-types$/);
     refuse('post', '/tara-types', 500, { code: 'INTERNAL' });
     const { user } = await openTara();
@@ -354,26 +313,17 @@ describe('H4-4 .. H4-8, H4-15: the create', () => {
     await user.type(form.getByRole('textbox', { name: 'Yeni vahid' }), ' yeşik ');
     await waitFor(() => expect(save(form)).toBeEnabled());
     await user.click(save(form));
-    const created = await waitFor(() => {
-      const unit = db.units.find((item) => item.name === 'yeşik');
-      expect(unit).toBeDefined();
-      return unit!;
-    });
-    await waitFor(() => expect(unitBox(form)).toHaveValue(created.id));
-    expect(within(unitBox(form)).getByRole('option', { selected: true })).toHaveTextContent(
-      'yeşik',
-    );
+    await waitFor(async () => expect(await posts.all()).toHaveLength(1));
+    expect(db.units.some((item) => item.name === 'yeşik')).toBe(false);
     await waitFor(() => expect(save(form)).toBeEnabled());
     await user.click(save(form));
     expect(await screen.findByText('Yeni yeşik əlavə olundu')).toBeVisible();
-    expect(await units.all()).toEqual([
-      { clientUuid: expect.any(String) as unknown, name: 'yeşik', shortName: 'yeşik' },
-    ]);
-    const bodies = await posts.all();
-    expect(bodies.map((body) => body.unitId)).toEqual([created.id, created.id]);
-    const unitAt = log.indexOf('POST /v1/units');
-    expect(unitAt).toBeGreaterThanOrEqual(0);
-    expect(log.indexOf('POST /v1/tara-types')).toBeGreaterThan(unitAt);
+    for (const body of await posts.all()) {
+      expect(body).toMatchObject({ newUnit: { name: 'yeşik', shortName: 'yeşik' } });
+      expect(body).not.toHaveProperty('unitId');
+    }
+    expect(units).toHaveLength(0);
+    expect(db.units.filter((item) => item.name === 'yeşik')).toHaveLength(1);
     expect(db.taraTypes.at(-1)).toMatchObject({ name: 'Yeni yeşik', unit: 'yeşik' });
   });
 
@@ -711,7 +661,7 @@ describe('H4-13, H4-14: the delete', () => {
     expect(keysOf(done.data as Record<string, unknown>)).toEqual(DTO_KEYS);
   });
 
-  test('H4-14: with the mock extra a used type toasts before asking; without it the 422 3.7.5-tara-type-used toasts the same text', async () => {
+  test('H4-14: a used type toasts before asking; the mock refuses it with 422 3.7.5-tara-type-used', async () => {
     const deletes = recordRequests('DELETE', '/tara-types/');
     const { user } = await openTara();
     await user.click(
@@ -729,8 +679,13 @@ describe('H4-13, H4-14: the delete', () => {
     expect(used.error).toMatchObject({ rule: '3.7.5-tara-type-used' });
   });
 
-  test('H4-14: without the hasReceipts extra the confirm asks, and the backend refusal toasts the text', async () => {
-    bareList(['f1']);
+  test('H4-14: a receipt written since the list was read: the confirm asks, and the backend refusal toasts the text', async () => {
+    const list = await call('sahib@shoomla.az', 'GET', '/tara-types?farmId=f1&page=1&limit=100');
+    const rows = (list.data as Record<string, unknown>[]).map((row) => ({
+      ...row,
+      hasReceipts: false,
+    }));
+    server.use(http.get(`${v1}/tara-types`, ({ request }) => paged(rows, request)));
     const { user } = await openTara();
     await user.click(
       await screen.findByRole('button', { name: 'Sil (yalnız qəbzsiz növ) · Plastik yeşik' }),
@@ -783,7 +738,7 @@ describe('H4-16, H4-17: roles and the off type', () => {
     const row = block.getByText('Plastik yeşik').closest('li')!;
     await user.click(within(row).getByRole('button', { name: 'Qaytar' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi' }));
-    const type = dialog.getByRole('combobox', { name: /^Tara növü/ });
+    const type = await dialog.findByRole('combobox', { name: /^Tara növü/ });
     await waitFor(() => expect(type).toHaveValue('tt-f2-box'));
     expect(within(type).getByRole('option', { selected: true })).toHaveTextContent('Plastik yeşik');
   });
