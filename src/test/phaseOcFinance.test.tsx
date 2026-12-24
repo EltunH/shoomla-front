@@ -39,7 +39,10 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
               previous: [],
             },
           ],
-          meta: { requestId: 'req-oc1', page: 1, limit: 100, total: 1, totalCapped: false },
+          meta: {
+            ...{ requestId: 'req-oc1', page: 1, limit: 100, total: 1, totalCapped: false },
+            sum: { calculatedCount: 0, pendingCount: 1 },
+          },
         }),
       ),
     );

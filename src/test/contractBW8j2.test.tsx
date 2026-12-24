@@ -107,7 +107,6 @@ async function openCash(email = 'sahib@shoomla.az') {
 }
 const hostOf = (element: HTMLElement) => within(element);
 type Host = ReturnType<typeof hostOf>;
-const sectionCard = (label: string) => screen.getByRole('button', { name: startsWith(label) });
 async function openSection(
   key: 'receivableExternal' | 'payableExternal',
   email = 'sahib@shoomla.az',
@@ -291,8 +290,13 @@ describe('BW8j2 balance lists', () => {
       ...seed,
     });
     server.use(
-      http.get(`${v1}/balances/wages`, () =>
-        pageOf([wage({}), wage({ eventId: 'we-2', docNo: 'MS-118', categoryId: 'wc-f1-goyler' })]),
+      // The backend cuts the list to the crew that is asked (sync C4b).
+      http.get(`${v1}/balances/wages`, ({ request }) =>
+        pageOf(
+          [wage({}), wage({ eventId: 'we-2', docNo: 'MS-118', categoryId: 'wc-f1-goyler' })].filter(
+            (row) => row.categoryId === new URL(request.url).searchParams.get('categoryId'),
+          ),
+        ),
       ),
     );
     const { user, section } = await openSection('payableExternal');
@@ -305,7 +309,12 @@ describe('BW8j2 balance lists', () => {
     expect(await dialog.findByText('MS-117')).toBeVisible();
     expect(dialog.getByText('Əmək · Avto — Sİ-3')).toBeVisible();
     expect(dialog.queryByText('MS-118')).toBeNull();
-    expect(queryOf(wageReads.at(-1))).toEqual({ farmId: 'f1', page: '1', limit: '100' });
+    expect(queryOf(wageReads.at(-1))).toEqual({
+      farmId: 'f1',
+      categoryId: 'wc-f1-hemyeli',
+      page: '1',
+      limit: '100',
+    });
   });
 
   test('J2-5', async () => {
@@ -357,10 +366,12 @@ describe('BW8j2 Bu gün and the cards', () => {
                 open: 80_000,
                 oldestDueOn: today,
                 overdueDays: 0,
+                months: ['2026-10'],
+                otherCount: 0,
               },
             ],
             employeesMore: false,
-            totals: { wages: 45_000, wageCount: 2, employees: 80_000, employeeCount: 1 },
+            totals: { wagesOpen: 45_000, wageCount: 2, employeesOpen: 80_000, employeeCount: 1 },
           },
         }),
       ),
@@ -422,23 +433,14 @@ describe('BW8j2 Bu gün and the cards', () => {
   });
 
   test('J2-7', async () => {
-    // The pending summary read: the real backend matches it as `/balances/{partyId}` and answers 422 (D-j6).
+    // The backend has the read (sync C4b): a refusal is an error with its retry, not cards of «—».
     server.use(http.get(`${v1}/balances/summary`, () => refuse(422, 'VALIDATION')));
     await openCash();
-    await waitFor(() =>
-      expect(sectionCard(t('finance.balances.receivableExternal'))).toHaveTextContent('—'),
-    );
-    expect(sectionCard(t('finance.balances.payableExternal'))).toHaveTextContent('—');
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    cleanup();
-    server.use(http.get(`${v1}/balances/summary`, () => refuse(404, 'NOT_FOUND')));
-    await openCash();
-    await waitFor(() => expect(sectionCard(t('finance.balances.today'))).toHaveTextContent('—'));
+    expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
   });
 
   // Owner Q596 b (frontend logic first): the parties' dues stay in «Verəcəyik — bu gün» from
-  // `GET /v1/balances/today` (BR-62); the real backend matches it as `/balances/{partyId}` (422) or lacks it (404):
-  // no party rows, no error, the payroll rows stay.
+  // `GET /v1/balances/today` (BR-62). The backend has the read (sync C4b): a refusal is an error, not «none».
   test('Q596 b', async () => {
     const legacy = recordRequests('GET', /\/v1\/balances\/today$/);
     server.use(
@@ -457,6 +459,7 @@ describe('BW8j2 Bu gün and the cards', () => {
                 partyTotal: 640_000,
               },
             ],
+            more: false,
           },
         }),
       ),
@@ -483,16 +486,9 @@ describe('BW8j2 Bu gün and the cards', () => {
     expect(await payDialog(t('finance.payment.titleOut', { party: 'AgroKimya MMC' }))).toBeTruthy();
     cleanup();
 
-    for (const answer of [() => refuse(422, 'VALIDATION'), () => refuse(404, 'NOT_FOUND')]) {
-      server.use(http.get(`${v1}/balances/today`, answer));
-      await openCash();
-      const card = await payCard();
-      // The payroll rows of the mock still show; the party rows are none, and no error replaces the card.
-      expect(await card.findByText(t('finance.balances.generalSchedule'))).toBeVisible();
-      expect(card.queryByText('AgroKimya MMC')).toBeNull();
-      expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-      cleanup();
-    }
+    server.use(http.get(`${v1}/balances/today`, () => refuse(404, 'NOT_FOUND')));
+    await openCash();
+    expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
   });
 });
 
@@ -720,7 +716,11 @@ describe('BW8j2 payments', () => {
     cleanup();
 
     // The Menecer closes an employee's debt and no more (D26④): the backend's 403 names it.
-    server.use(http.post(`${v1}/payments/employees`, () => refuse(403, 'FORBIDDEN_SCOPE')));
+    server.use(
+      http.post(`${v1}/payments/employees`, () =>
+        refuse(403, 'FORBIDDEN_SCOPE', { details: { owed: 40_000 } }),
+      ),
+    );
     ({ user, section } = await openSection('payableExternal', 'menecer@shoomla.az'));
     await user.click(
       await section.findByRole('button', {
@@ -761,7 +761,7 @@ describe('BW8j2 payments', () => {
   });
 
   test('J2-13', async () => {
-    server.use(http.post(`${v1}/payments/preview`, () => refuse(404, 'NOT_FOUND')));
+    server.use(http.post(`${v1}/payments/preview`, () => refuse(500, 'INTERNAL')));
     const { user, section } = await openSection('payableExternal');
     await user.click(
       await section.findByRole('button', {
@@ -770,11 +770,10 @@ describe('BW8j2 payments', () => {
     );
     const dialog = await payDialog(t('finance.payment.titleOut', { party: 'AgroKimya MMC' }));
     await pick(user, dialog, startsWith(t('finance.payment.assignedBy')), 'Elşən Quliyev');
-    // No preview is no figure, not an error: the kassa line «—», the save is the backend's (D-j1).
+    // A server error is no figure: the kassa line «—», the save is the backend's (D-j1).
     expect(
-      dialog.getByText(t('finance.payment.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
+      await dialog.findByText(t('finance.payment.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
     ).toBeVisible();
-    expect(dialog.queryByText(t('common.errors.notFound'))).toBeNull();
     await user.clear(amountOf(dialog));
     await user.type(amountOf(dialog), '1');
     await waitFor(() => expect(saveOf(dialog)).toBeEnabled());
@@ -817,12 +816,14 @@ describe('BW8j2 payments', () => {
       'amount',
       'assignedById',
       'businessDate',
+      'categoryId',
       'createdAt',
       'direction',
       'docNo',
       'employeeId',
       'farmId',
       'id',
+      'isAdvance',
       'note',
       'paidById',
       'paidByUser',

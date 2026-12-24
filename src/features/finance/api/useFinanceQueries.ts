@@ -19,6 +19,7 @@ import {
 } from '../recordRows';
 import { productsQueryOptions } from '@/features/land';
 import { useSeasonsOf } from '@/features/plantings';
+import { useFinancePermissions } from '../permissions';
 import { useMayaSeasons, useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import type {
   MayaScopeSeason,
@@ -148,10 +149,13 @@ export function useCashbookSummaryQuery(farmId: string | null, filters: Cashbook
   });
 }
 
+/** The debts are money whole: a reader without it is refused, so the reads are not sent (sync C4b). */
 export function useBalanceSummaryQuery(farmId: string | null) {
+  const { seesMoney } = useFinancePermissions();
   return useQuery({
     queryKey: financeKeys.balanceSummary(farmId),
     queryFn: ({ signal }) => financeApi.balanceSummary(farmId, signal),
+    enabled: seesMoney,
   });
 }
 
@@ -343,16 +347,19 @@ export function useInterFarmQuery(farmId: string | null, seesMoney: boolean) {
 
 /** «Bu gün» (owner Q557 a): payroll-today, the due credits and the salary months not booked. */
 export function useTodayQuery(farmId: string | null, readsSalaries: boolean) {
+  const { seesMoney } = useFinancePermissions();
   return useQuery({
     queryKey: financeKeys.today(farmId),
-    queryFn: ({ signal }) => financeApi.today(farmId, readsSalaries, signal),
+    queryFn: ({ signal }) => financeApi.today(farmId, readsSalaries, seesMoney, signal),
   });
 }
 
 /** One side read once; the chips, the sort and the strip's first rows pick from it (Q555 a). */
 export function useBalancesQuery(farmId: string | null, filters: BalanceFilters) {
   const { farms } = useCurrentUser();
+  const { seesMoney } = useFinancePermissions();
   return useQuery({
+    enabled: seesMoney,
     queryKey: financeKeys.balances(farmId, filters.side),
     queryFn: ({ signal }) => financeApi.balances(farmId, filters.side, signal),
     select: (rows) =>

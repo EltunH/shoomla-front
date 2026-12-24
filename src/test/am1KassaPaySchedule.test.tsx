@@ -189,7 +189,7 @@ describe('T2 B1-5 .. B1-7: the crew row ends with the schedule label of each mod
           wagesMore: false,
           employees: [],
           employeesMore: false,
-          totals: { wages: 30_000, wageCount: 3, employees: 0, employeeCount: 0 },
+          totals: { wagesOpen: 30_000, wageCount: 3, employeesOpen: 0, employeeCount: 0 },
         }),
       ),
     );
@@ -256,7 +256,7 @@ describe('T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per cli
     expect(puts).toHaveLength(1);
   });
 
-  test('B1-10: a crew whose category has its own schedule comes with none (BE crew-balance.service.ts:66): no chip', async () => {
+  test('B1-10: a crew whose category has its own schedule comes with none (BE crew-balance.service.ts:66): its period, no next day', async () => {
     server.use(
       http.get(`${v1}/balances/wages/categories`, () =>
         ok([
@@ -277,7 +277,9 @@ describe('T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per cli
     const { user } = await openCash();
     const list = await openPayables(user);
     await list.findByText('Qonaqkənddən');
-    expect(rowOf(list, 'Qonaqkənddən').queryByRole('button', { name: TITLE })).toBeNull();
+    expect(rowOf(list, 'Qonaqkənddən').getByRole('button', { name: TITLE })).toHaveTextContent(
+      /^həftəlik$/,
+    );
     expect(rowOf(list, 'Qonaqkənddən').queryByText(/növbəti/)).toBeNull();
   });
 });

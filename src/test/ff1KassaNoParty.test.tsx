@@ -130,12 +130,8 @@ describe('FF1 the Kassa «Təchizatçısız» line', () => {
     );
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cash`);
-    await user.click(
-      await screen.findByRole('button', {
-        name: (name) => name.startsWith(t('finance.balances.payableExternal')),
-      }),
-    );
-    expect(await screen.findByText('AgroKimya MMC')).toBeVisible();
+    // The backend has the read: a refusal is an error, no cards of «—» (sync C4b).
+    await user.click(await screen.findByRole('button', { name: t('common.actions.retry') }));
     expect(screen.queryByText(LINE())).toBeNull();
   });
 

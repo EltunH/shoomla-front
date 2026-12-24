@@ -497,6 +497,8 @@ export const balanceSummarySchema = z.object({
   payableExternal: z.number().int(),
   /** The open party-less credit debt, inside `payableExternal` (owner Q648 b, OD-g-6, BR-98); absent until it ships. */
   payableNoParty: z.number().int().nonnegative().optional(),
+  /** The newest businessDate of those records over the farms answered. */
+  payableNoPartyLastDate: z.string().nullable().optional(),
   /**
    * That debt per orchard of the scope with one, for «Bütün bağlar» (owner Q684 b, BR-158); absent until it ships.
    * `lastDate`: the newest businessDate of the orchard's open party-less OWED records (P:8325 `lastIso`).
@@ -575,7 +577,7 @@ export const crewBalanceRowSchema = z.object({
   farmId: z.string(),
 }) satisfies z.ZodType<ApiSchemas['WageCategoryBalanceResponseDTO']>;
 
-/** `GET /v1/balances/wages` row (openapi `WageDebtResponseDTO`) + the pending `categoryId`, `description` (BR-78). */
+/** `GET /v1/balances/wages` row (openapi `WageDebtResponseDTO`); with `?categoryId=` the sums are that crew's share. */
 export const wageDebtSchema = z.object({
   eventId: z.string(),
   docNo: z.string(),
@@ -619,6 +621,8 @@ export const payrollTodaySchema = z.object({
       today: z.boolean(),
     }),
   ),
+  /** More groups than the 100 sent; `employeesMore` the same of the people. */
+  wagesMore: z.boolean(),
   employees: z.array(
     z.object({
       farmId: z.string(),
@@ -635,13 +639,13 @@ export const payrollTodaySchema = z.object({
       otherCount: z.number().int().optional(),
     }),
   ),
+  employeesMore: z.boolean(),
 });
 export type PayrollToday = z.infer<typeof payrollTodaySchema>;
 
 /**
- * Pending `GET /v1/balances/today?farmId` (owner Q596 b, BR-62, AN-103): what the farm owes the registry parties
- * (suppliers, landowners) due today or earlier, one row per party and farm, with the party's whole debt. NOT IN
- * BACKEND YET: a 404 / 422 lists none.
+ * `GET /v1/balances/today?farmId` (owner Q596 b, BR-62): what the farm owes the registry parties (suppliers,
+ * landowners) due today or earlier, one row per party and farm, with the party's whole debt; 100 rows, then `more`.
  */
 export const partyDuesSchema = z.object({
   payables: z.array(
@@ -658,6 +662,7 @@ export const partyDuesSchema = z.object({
       partyTotal: z.number().int(),
     }),
   ),
+  more: z.boolean(),
 });
 
 /** `GET /v1/finance/salaries/pending` row (openapi `SalaryPendingResponseDTO`): a month's salaries not yet booked. */
@@ -665,7 +670,7 @@ export const salaryPendingSchema = z.object({
   farmId: z.string(),
   month: z.string(),
   employeeCount: z.number().int(),
-  amount: z.number().int().nullable(),
+  amount: hiddenMoneySchema,
   dueOn: z.string().nullable(),
   /** Days past `dueOn` («gecikib N gün», P:2074-2081); null when it is not past. */
   overdueDays: z.number().int().nullable(),
@@ -801,17 +806,17 @@ export type PartyBalance = {
 export const paymentDirectionSchema = z.enum(['IN', 'OUT']);
 
 /**
- * `POST /v1/payments/preview` answer: what the payment modal shows before the save. NOT IN BACKEND YET
- * (docs/API_NEEDS.md AN-96), names (inferred).
+ * `POST /v1/payments/preview` answer: what the payment modal shows before the save. Money in of a writer without the
+ * money comes without its figures (BE payment-preview.service.ts).
  */
 export const paymentPreviewSchema = z.object({
   /** The payee's open balance on the payment's side («Qalıq borc», the prototype `payAsk.max`). */
-  open: z.number().int(),
+  open: hiddenMoneySchema,
   /** Sum of the picked records' remaining; null without targets. */
-  targetsRemaining: z.number().int().nullable(),
+  targetsRemaining: hiddenMoneySchema,
   /** The amount beyond `open`: it becomes an advance / over-receipt on the payee's balance. */
-  overpay: z.number().int(),
-  cashBalance: z.number().int(),
+  overpay: hiddenMoneySchema,
+  cashBalance: hiddenMoneySchema,
   /** R-01: money out over the farm kassa. */
   overdraft: z.object({ balance: z.number().int() }).nullable(),
   /** B10: the payment may not be dated before the debt it pays. */
@@ -1603,47 +1608,49 @@ export const recordVarietySchema = z.object({
  * A row of `GET /v1/finance/salaries?farmId&month` (openapi `SalaryListItemResponseDTO`, BW8j7): the month's payroll by
  * name with the card salary (`salary`), the balance (positive = the farm owes; negative = an advance it holds) and the
  * month's `MW-` stamp (`booked`: its state, remainder and note), and the open salaries of earlier months (P:11858).
+ * The money is left out for a reader without it.
  */
 const salaryStampSchema = z.object({
   eventId: z.string(),
   docNo: z.string(),
-  amount: z.number().int(),
+  amount: hiddenMoneySchema,
   retro: z.boolean(),
   businessDate: z.string(),
   state: expenseStateSchema,
-  remaining: z.number().int(),
+  remaining: hiddenMoneySchema,
   note: z.string().nullable(),
-}) satisfies z.ZodType<ApiSchemas['SalaryStampResponseDTO']>;
+}) satisfies z.ZodType<Blind<ApiSchemas['SalaryStampResponseDTO'], 'amount' | 'remaining'>>;
 export const salaryRowSchema = z.object({
   employeeId: z.string(),
   farmId: z.string(),
   name: z.string(),
   surname: z.string().nullable(),
   position: z.string().nullable(),
-  salary: z.number().int().nullable(),
+  salary: hiddenMoneySchema,
   active: z.boolean(),
   leftOn: z.string().nullable(),
   attendanceDays: z.number().int(),
   workDays: z.number().int(),
-  balance: z.number().int(),
+  balance: hiddenMoneySchema,
   booked: salaryStampSchema.nullable(),
   previous: z.array(
     z.object({
       eventId: z.string(),
       docNo: z.string(),
       month: z.string(),
-      remaining: z.number().int(),
+      remaining: hiddenMoneySchema,
     }),
   ),
-}) satisfies z.ZodType<ApiSchemas['SalaryListItemResponseDTO']>;
-/** The page's pending counts of the month («{n} hesablanıb, {m} qalır», BR-69b, AN-126); «—» without. */
+}) satisfies z.ZodType<
+  Omit<Blind<ApiSchemas['SalaryListItemResponseDTO'], 'salary' | 'balance'>, 'booked' | 'previous'>
+>;
+/** The month's counts («{n} hesablanıb, {m} qalır», BR-69b, AN-126). */
 export const salaryMetaSchema = pageMetaSchema.extend({
-  calculatedCount: z.number().int().optional(),
-  pendingCount: z.number().int().optional(),
+  sum: z.object({ calculatedCount: z.number().int(), pendingCount: z.number().int() }),
 });
 
 /**
- * F10 figures (AN-126, inferred path `POST /v1/finance/salaries/preview`): what leaves the kassa by the rule of S8:214
+ * F10 figures (AN-126, `POST /v1/finance/salaries/preview`): what leaves the kassa by the rule of S8:214
  * `paidNow ≤ min(amount, max(0, balance + amount))`, the advance used, the debt left, and the kassa check per farm.
  */
 export const salaryPreviewSchema = z.object({
@@ -1681,14 +1688,10 @@ export const salaryBookingSchema = z.object({
       employeeId: z.string(),
       eventId: z.string(),
       docNo: z.string(),
-      amount: z.number().int(),
-      retro: z.boolean(),
-      paidNow: z.number().int(),
-      paymentId: z.string().nullable(),
       paymentDocNo: z.string().nullable(),
     }),
   ),
-}) satisfies z.ZodType<ApiSchemas['SalaryBookingResponseDTO']>;
+});
 
 /**
  * `GET /v1/finance/events/{id}?farmId` (FN-4, S8:55): `FinEventResponseDTO` and what the record detail F6 reads beside

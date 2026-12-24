@@ -8,6 +8,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { Button, DialogClose, ErrorState, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import {
   useCancelOpeningBalanceMutation,
@@ -84,7 +85,9 @@ export function OpeningBalanceDialog({
   const [amountText, setAmountText] = useState('');
   const [date, setDate] = useState(todayIso);
   const [note, setNote] = useState('');
-  const [clientUuid, setClientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
+  // Counts the saves: the same record written again after its cancel is a new one.
+  const [saves, setSaves] = useState(0);
   const [cancelling, setCancelling] = useState<OpeningBalance | null>(null);
   const [reason, setReason] = useState('');
   // The pair the backend refused as taken (a record the list did not show yet), until the party or direction changes.
@@ -145,17 +148,17 @@ export function OpeningBalanceDialog({
 
   const save = () => {
     if (error !== null || amount === null) return;
+    const body = {
+      farmId,
+      partyId,
+      direction,
+      amount,
+      businessDate: date,
+      // An optional key the backend does not take as null: left out when empty.
+      ...(note.trim() ? { note: note.trim() } : {}),
+    };
     return create.mutateAsync(
-      {
-        farmId,
-        partyId,
-        direction,
-        amount,
-        businessDate: date,
-        // An optional key the backend does not take as null: left out when empty.
-        ...(note.trim() ? { note: note.trim() } : {}),
-        clientUuid,
-      },
+      { ...body, clientUuid: retryKey({ ...body, saves }) },
       {
         onSuccess: () => {
           toast.success(t('finance.opening.saved'));
@@ -164,7 +167,7 @@ export function OpeningBalanceDialog({
           setPartyId('');
           setAmountText('');
           setNote('');
-          setClientUuid(crypto.randomUUID());
+          setSaves((count) => count + 1);
         },
         onError: (failure) => {
           if (isApiError(failure) && failure.rule === PAIR_TAKEN) setTaken({ partyId, direction });
@@ -238,6 +241,7 @@ export function OpeningBalanceDialog({
                 <Input
                   {...control}
                   value={reason}
+                  maxLength={200}
                   onChange={(event) => setReason(event.target.value)}
                   className={CONTROL}
                 />
@@ -349,6 +353,7 @@ export function OpeningBalanceDialog({
                 <Input
                   {...control}
                   value={note}
+                  maxLength={2000}
                   onChange={(event) => setNote(event.target.value)}
                   placeholder={t('finance.opening.notePlaceholder')}
                   className={CONTROL}

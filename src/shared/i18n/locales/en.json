@@ -4360,7 +4360,9 @@
       "salarySub": "not booked yet — approve first",
       "approve": "Approve",
       "salaryGroup_one": "{{month}} {{year}} salaries · {{count}} staff",
-      "salaryGroup_other": "{{month}} {{year}} salaries · {{count}} staff"
+      "salaryGroup_other": "{{month}} {{year}} salaries · {{count}} staff",
+      "hidden": "Only roles that see amounts can see the debts.",
+      "more": "The list is long: the 100 largest rows of each group are shown."
     },
     "opening": {
       "button": "+ Opening balance",
@@ -4667,7 +4669,7 @@
       "errors": {
         "dateEarly": "The payment date cannot be before the debt was created ({{date}}) — there is no payment before the debt exists.",
         "futureDate": "The payment date cannot be in the future.",
-        "target": "A picked record is no longer open — the list is refreshed, pick again.",
+        "target": "One of the picked records is no longer open, or the amount does not reach it: change the picks or the amount.",
         "overWage": "A manager cannot pay more than the wage debt — lower the amount.",
         "overEmployee": "A manager cannot pay an employee more than is owed — only the owner or the accountant gives an advance. Lower the amount.",
         "overdraftSaved": "The cash balance changed meanwhile — the payment is over it.",
@@ -5178,7 +5180,11 @@
       "savedPaid_other": "{{count}} salary records created ({{month}}) · payments {{docNos}}",
       "stateRetro": "old record",
       "late": "This month's cost day falls in a closed season: the salary is written late. A reason is required.",
-      "lateReason": "Reason for the late record (required)"
+      "lateReason": "Reason for the late record (required)",
+      "noFigures": "The figures did not load: the full amount is not paid without checking the advance. Choose “Owed”, or type a part with “pay part”.",
+      "tooMany": "At most {{max}} employees at a time: leave some out.",
+      "cardSalary": "card salary",
+      "amountMax": "A monthly salary is at most 1,000,000 ₼."
     },
     "maya": {
       "title": "Cost price — live, by season",

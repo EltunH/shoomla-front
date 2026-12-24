@@ -1042,6 +1042,8 @@ function paymentAnswer(payment: Payment) {
     payee: payment.partyKind === 'WAGE' ? 'WAGE' : isStaff ? 'EMPLOYEE' : 'PARTY',
     partyId: payment.partyKind === 'PARTY' && !isStaff ? payment.partyId : null,
     employeeId: isStaff ? payment.partyId : null,
+    categoryId: payment.partyKind === 'WAGE' ? payment.partyId : null,
+    isAdvance: false,
     businessDate: payment.businessDate,
     amount: payment.amount,
     assignedById: payment.assignedById,
@@ -1064,19 +1066,25 @@ function paymentAnswer(payment: Payment) {
 /** One handler for party, wage and employee payments: same checks, order 403 → 422 → 423 → 409 (S8:199). */
 function recordPayment(request: Request, payee: Payee, data: PaymentData) {
   const retry = db.payments.find((item) => item.id === db.createdByClient.get(data.clientUuid));
-  if (retry) return ok(paymentAnswer(retry), 201);
+  if (retry) return moneyOk(request, paymentAnswer(retry), 201);
   if (!inUserScope(request, data.farmId)) return outOfScope();
+  if (data.direction === 'OUT' && !seesMoney(request)) return outOfScope();
   const { items, open, minDate } = payeeState(payee, data.direction);
   // Menecer may pay a wage or an employee's debt, not more than it (S9:180; D26④: no advance from him).
   if (userFromRequest(request)?.role === 'MANAGER' && data.amount > open) {
     return apiError(403, 'FORBIDDEN_SCOPE', 'Over the debt', { details: { owed: open } });
   }
   if (data.amount <= 0) return fieldError('amount');
-  if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+  if (data.businessDate > todayIso()) return futureDay();
   const picked = items.filter((item) => data.targets.includes(item.id));
   if (picked.length !== data.targets.length) return fieldError('targets', '3.9.5-target');
   const earliest = picked.at(-1)?.businessDate ?? minDate;
-  if (earliest && data.businessDate < earliest) return fieldError('businessDate', 'B10');
+  if (earliest && data.businessDate < earliest) {
+    return apiError(422, 'VALIDATION', 'Before the oldest open debt', {
+      rule: 'B10',
+      details: { field: 'businessDate', minDate: earliest },
+    });
+  }
   // R-26 v4: money in names who received it; money out who ordered it and who paid.
   const isOut = data.direction === 'OUT';
   const wanted = isOut ? ['assignedById', 'paidById'] : ['receivedById'];
@@ -1129,7 +1137,7 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
   };
   db.payments = [...db.payments, payment];
   db.createdByClient.set(data.clientUuid, payment.id);
-  return ok(paymentAnswer(payment), 201);
+  return moneyOk(request, paymentAnswer(payment), 201);
 }
 
 // ---- Cash operations `KS-` (FN-3, FN-5; PFn:80-91, S9:44-90; FINANCE_SPEC 3.4). `debt` (Q51, AN-102),
@@ -3761,7 +3769,7 @@ function salaryPreview(farmIds: string[], data: z.infer<typeof salaryPreviewBody
     ),
   ];
   return {
-    rows,
+    rows: rows.map(({ amount: _amount, ...row }) => row),
     total: sum('amount'),
     paidNowTotal: sum('paidNow'),
     advanceTotal: sum('advanceUsed'),
@@ -6861,8 +6869,8 @@ export const financeHandlers = [
       ),
     });
   }),
-  // openapi `GET /v1/finance/salaries?farmId&month` (BW8j7): the month's payroll page, `SalaryListItemResponseDTO` + the
-  // pending keys (BR-69b, AN-126) and the pending meta counts; SALARIES READ: Sahib and Mühasib (BE rbac-matrix).
+  // openapi `GET /v1/finance/salaries?farmId&month` (BW8j7): the month's payroll page, `SalaryListItemResponseDTO`, the
+  // counts in `meta.sum`; SALARIES READ: Sahib and Mühasib (BE rbac-matrix).
   // `farmId=all` serves every held farm (pending BR-05, owner Q446 a).
   http.get(`${v1}/finance/salaries`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
@@ -6880,14 +6888,16 @@ export const financeHandlers = [
     const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
     const start = (pageNumber - 1) * limit;
     return HttpResponse.json({
-      data: rows.slice(start, start + limit).map((row) => salaryRowDto(row, sheet)),
+      data: masked(
+        request,
+        rows.slice(start, start + limit).map((row) => salaryRowDto(row, sheet)),
+      ),
       meta: {
         page: pageNumber,
         limit,
         total: rows.length,
         totalCapped: false,
-        calculatedCount: calculated,
-        pendingCount: rows.length - calculated,
+        sum: { calculatedCount: calculated, pendingCount: rows.length - calculated },
       },
     });
   }),
@@ -6897,6 +6907,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     const body = salaryPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { farmId } = body.data;
@@ -6916,8 +6927,11 @@ export const financeHandlers = [
     const { data } = body;
     // 3.0.5: the same key answers what it booked.
     const stored = db.createdByClient.get(data.clientUuid);
-    if (stored?.startsWith('{')) return ok(JSON.parse(stored) as SalaryBooking, 201);
+    if (stored?.startsWith('{')) return moneyOk(request, JSON.parse(stored) as SalaryBooking, 201);
     if (!inUserScope(request, data.farmId)) return outOfScope();
+    const sees = seesMoney(request);
+    // Money out of the box is not a blind writer's (BE salary.service.ts:192).
+    if (!sees && data.rows.some((row) => (row.paidNow ?? 0) > 0)) return outOfScope();
     const today = todayIso();
     if (data.month >= today.slice(0, 7) && data.earlyReason === undefined) {
       return apiError(422, 'VALIDATION', 'The month is not over: say why it is booked now', {
@@ -6974,10 +6988,12 @@ export const financeHandlers = [
           details: { field: field('amount'), max: 100_000_000 },
         });
       }
-      if (amount !== person.salary && (row.note ?? '').length < 3) {
+      // A blind writer says why of any amount typed: the refusal would tell the hidden salary (BE salary.service.ts:276).
+      const isTyped = sees ? amount !== person.salary : row.amount !== undefined;
+      if (isTyped && (row.note ?? '').length < 3) {
         return apiError(422, 'VALIDATION', 'An amount other than the card salary says why', {
           rule: '3.8.5-salary',
-          details: { field: field('note'), salary: person.salary },
+          details: { field: field('note'), ...(sees ? { salary: person.salary } : {}) },
         });
       }
       if (row.retro === true && row.paidNow !== undefined) {
@@ -7233,6 +7249,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     const rows = balanceRows(scoped.map((farm) => farm.id));
     const receivables = rows.filter((item) => item.amount > 0);
     const payables = rows.filter((item) => item.amount < 0);
@@ -7261,6 +7278,11 @@ export const financeHandlers = [
       receivableExternal: receivables.reduce((sum, item) => sum + item.amount, 0),
       payableExternal: noParty - payables.reduce((sum, item) => sum + item.amount, 0),
       payableNoParty: noParty,
+      payableNoPartyLastDate:
+        noPartyByFarm
+          .flatMap((item) => item.lastDate ?? [])
+          .toSorted()
+          .at(-1) ?? null,
       payableNoPartyByFarm: noPartyByFarm,
       receivableInterFarm: sumOf(interFarm.receivable),
       payableInterFarm: sumOf(interFarm.payable),
@@ -7283,6 +7305,9 @@ export const financeHandlers = [
     if (!scoped) return outOfScope();
     const query = params(request);
     const side = query.get('side');
+    // The side is the sign of a balance a blind reader does not see (BE balance.service.ts:100).
+    const sees = seesMoney(request);
+    if (side !== null && !sees) return fieldError('side', '3.9.5-side');
     const today = todayIso();
     const rows = partyBalanceRows(scoped.map((farm) => farm.id))
       .filter((item) =>
@@ -7298,15 +7323,17 @@ export const financeHandlers = [
           type: item.partyType,
           balance: -item.amount,
           aging: item.amount > 0 ? agingOf(open, today) : null,
-          overdueDays: item.overdueDays,
-          dueToday: open.some((entry) => entry.dueDate === today),
+          ...(sees && {
+            overdueDays: item.overdueDays,
+            dueToday: open.some((entry) => entry.dueDate === today),
+          }),
           farmId: item.farmId,
           lastMovementDate: item.lastMovementDate,
           openCount: open.filter((entry) => entry.kind !== 'OPENING' && entry.kind !== 'ADVANCE')
             .length,
         };
       });
-    return pageOfRows(rows, query);
+    return pageOfRows(masked(request, rows) as unknown[], query);
   }),
 
   // openapi `GET /v1/balances/employees` (BW8j2): monthly employees with a non-zero balance, positive = salary owed,
@@ -7316,6 +7343,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     const farmIds = scoped.map((farm) => farm.id);
     const rows = employeeBalanceRows(farmIds).map(({ person, amount }) => ({
       employeeId: person.id,
@@ -7332,6 +7360,7 @@ export const financeHandlers = [
   http.get(`${v1}/balances/employees/:employeeId`, async ({ request, params: path }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
+    if (!seesMoney(request)) return outOfScope();
     const farmId = askedFarmId(request);
     const person = EMPLOYEES.find((item) => item.id === path.employeeId && item.farmId === farmId);
     if (!person || !farmId || !inUserScope(request, farmId)) {
@@ -7340,6 +7369,7 @@ export const financeHandlers = [
     const found = balanceRows([farmId]).find((item) => item.partyId === person.id);
     return ok({
       employeeId: person.id,
+      farmId,
       name: person.name,
       surname: person.surname ?? null,
       active: person.active,
@@ -7366,11 +7396,14 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     const today = todayIso();
+    const categoryId = params(request).get('categoryId');
     const rows = wageRows(
       scoped.map((farm) => farm.id),
       today,
     )
+      .filter((crew) => (categoryId ?? crew.partyId) === crew.partyId)
       .flatMap((crew) =>
         crew.items
           .filter((item) => item.kind === 'WAGE' && item.remaining < 0)
@@ -7400,6 +7433,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     return ok(
       wageRows(
         scoped.map((farm) => farm.id),
@@ -7427,6 +7461,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     return pageOfRows(nisyeRows(scoped.map((farm) => farm.id)), params(request));
   }),
 
@@ -7437,6 +7472,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     const farmIds = scoped.map((farm) => farm.id);
     const today = todayIso();
     const groups = new Map<
@@ -7515,21 +7551,22 @@ export const financeHandlers = [
       employees,
       employeesMore: false,
       totals: {
-        wages: wages.reduce((sum, item) => sum + item.open, 0),
+        wagesOpen: wages.reduce((sum, item) => sum + item.open, 0),
         wageCount: wages.reduce((sum, item) => sum + item.count, 0),
-        employees: employees.reduce((sum, item) => sum + item.open, 0),
+        employeesOpen: employees.reduce((sum, item) => sum + item.open, 0),
         employeeCount: employees.length,
       },
     });
   }),
 
-  // Pending `GET /v1/balances/today` (owner Q596 b, BR-62, AN-103): the registry parties' debts due today or earlier,
-  // one row per party and farm (the crews and employees are `/finance/payroll-today`'s). NOT IN BACKEND YET.
+  // openapi `GET /v1/balances/today` (owner Q596 b, BR-62): the registry parties' debts due today or earlier, one row per
+  // party and farm (the crews and employees are `/finance/payroll-today`'s).
   http.get(`${v1}/balances/today`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     return ok({
       payables: dueRows(partyBalanceRows(scoped.map((farm) => farm.id)), -1).map((row) => ({
         partyId: row.partyId,
@@ -7541,6 +7578,7 @@ export const financeHandlers = [
         openCount: row.openCount,
         partyTotal: row.partyTotal,
       })),
+      more: false,
     });
   }),
 
@@ -7559,7 +7597,7 @@ export const financeHandlers = [
       dueOn: group.dueDate,
       overdueDays: group.overdueDays,
     }));
-    return pageOfRows(rows, params(request));
+    return pageOfRows(masked(request, rows) as unknown[], params(request));
   }),
 
   // openapi `GET /v1/balances/{partyId}?farmId` (BW8j2): `PartyBalanceDetailResponseDTO`, the debts on each side with
@@ -7596,10 +7634,12 @@ export const financeHandlers = [
       amount: Math.abs(item.amount),
       covered: Math.abs(item.amount) - Math.abs(item.remaining),
       open: Math.abs(item.remaining),
+      dueDate: item.dueDate,
       description: item.description,
+      descriptionEn: null,
       quantityGram: item.quantityGram,
     });
-    return ok({
+    return moneyOk(request, {
       partyId: party?.id ?? crew?.id,
       name: party?.name ?? crew?.name,
       type: party?.type ?? 'WORKER',
@@ -7628,6 +7668,8 @@ export const financeHandlers = [
     const { farmId, partyId, categoryId, employeeId, direction, amount, targets, recordId } =
       body.data;
     if (!inUserScope(request, farmId)) return outOfScope();
+    // Money out is refused whole; money in loses its figures (BE payment-preview.service.ts).
+    if (direction === 'OUT' && !seesMoney(request)) return outOfScope();
     // A monthly employee: the mock books it as a ledger party under its own id (`ensureEmployeeParty`).
     const person = employeeId
       ? EMPLOYEES.find((item) => item.id === employeeId && item.farmId === farmId)
@@ -7638,7 +7680,7 @@ export const financeHandlers = [
       ? ({ id: person.id, kind: 'PARTY', farmId } as const)
       : payeeOf(farmId, partyId, categoryId);
     if (!payee) return fieldError(categoryId ? 'categoryId' : 'partyId', '3.9.5-payee');
-    return ok(previewOf(payee, direction, amount, targets, recordId));
+    return moneyOk(request, previewOf(payee, direction, amount, targets, recordId));
   }),
 
   // AC-4 (S9:174): a party payment, one receipt naming its debts (owner §24 Q2 a).
@@ -7727,7 +7769,7 @@ export const financeHandlers = [
     if (short) return shortfallError(short);
     const voided: Payment = { ...payment, status: 'VOID', voidReason: body.data.reason.trim() };
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
-    return ok(paymentAnswer(voided));
+    return moneyOk(request, paymentAnswer(voided));
   }),
   // AM2 (audit M-18, AN-379; NOT IN BACKEND YET, BR-150): the void's cash check read when its dialog opens, as the
   // cancel would answer it (its roles, 404 and 403), nothing written; `block` null when the void would go through.

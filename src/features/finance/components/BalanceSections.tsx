@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalanceSummaryQuery } from '../api/useFinanceQueries';
+import { useFinancePermissions } from '../permissions';
 import type { InterFarmPair } from '../types';
 import { InterFarmSection } from './InterFarmSection';
 import { PayablesSection } from './PayablesSection';
@@ -36,12 +36,8 @@ export function BalanceSections({
   // The cards wait for the summary; the sections load their own lists at the same time (no request waterfall).
   const summary = useBalanceSummaryQuery(farmId);
   const figures = summary.data;
-  // The summary is pending (BR-62): the backend's 404, or its 422 of the path read as `/balances/{partyId}` (D-j6),
-  // is no figure: the cards show «—» and stay clickable.
-  const isMissing =
-    summary.isError &&
-    isApiError(summary.error) &&
-    (summary.error.status === 404 || summary.error.status === 422);
+  // Without the money the cards show «—» and stay clickable.
+  const { seesMoney } = useFinancePermissions();
   const money = (value: number | undefined) => (value === undefined ? '—' : formatMoney(value));
 
   // A zero inter-farm card is compact and muted, still clickable (P:12688-12691, owner 07.10).
@@ -101,11 +97,11 @@ export function BalanceSections({
 
   return (
     <>
-      {summary.isError && !isMissing && (
+      {summary.isError && (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       )}
-      {summary.isPending && <ListSkeleton rows={2} />}
-      {(figures || isMissing) && (
+      {seesMoney && summary.isPending && <ListSkeleton rows={2} />}
+      {(figures || !seesMoney) && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(185px,1fr))] gap-3">
           {card(
             'today',

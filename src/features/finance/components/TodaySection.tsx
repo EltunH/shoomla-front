@@ -11,7 +11,7 @@ import { useFinancePermissions } from '../permissions';
 import type { BalancePartyType, PaymentPayee } from '../types';
 import { payScheduleLabel } from '../payScheduleLabel';
 import { moneyText } from '../records';
-import { DueChip, PayButton, TypeChip } from './BalanceBits';
+import { DueChip, HiddenDebts, PayButton, TypeChip } from './BalanceBits';
 import { PaymentDialog } from './PaymentDialog';
 import { SalaryDialog } from './SalaryDialog';
 
@@ -19,15 +19,15 @@ import { SalaryDialog } from './SalaryDialog';
  * «Bu gün» (FINANCE_SPEC 2.3 item 2, P:2026-2070; owner Q557 a): what is due by the farm's today, as the backend lists
  * it. «Verəcəyik»: the salary months not booked yet (`/finance/salaries/pending?dueOnly`, audit F-2, they open the
  * salary modal), the crews' wages per pay schedule and the monthly employees (`/finance/payroll-today`), the parties'
- * dues (pending `/balances/today`, owner Q596 b, BR-62). «Alacağıq»: the
- * open credits due today or late, record by record (`/balances/nisye`). The card sums are the pending summary's (BR-62).
+ * dues (`/balances/today`, owner Q596 b, BR-62). «Alacağıq»: the open credits due today or late, record by record
+ * (`/balances/nisye`). The card sums are the summary's (BR-62). Without the money only the salary months are listed.
  */
 export function TodaySection({
   farmId,
   totals,
 }: {
   farmId: string | null;
-  /** The pending summary's «Bu gün» sums (AN-103); null while it loads or when it is missing («—»). */
+  /** The summary's «Bu gün» sums (AN-103); null while it loads or for a reader without the money («—»). */
   totals: { payable: number; receivable: number } | null;
 }) {
   const { t } = useTranslation();
@@ -38,7 +38,7 @@ export function TodaySection({
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   if (today.isError) return <ErrorState error={today.error} onRetry={() => void today.refetch()} />;
   if (!today.data) return <ListSkeleton rows={3} />;
-  const { payroll, credits, salaries, parties } = today.data;
+  const { payroll, credits, salaries, parties, more } = today.data;
   // The farm is named under «Bütün bağlar» only.
   const farmOf = (id: string) =>
     farmId === null ? (farms.find((farm) => farm.id === id)?.name ?? null) : null;
@@ -103,7 +103,7 @@ export function TodaySection({
                 </div>
               </div>
               <span className="flex-none text-control font-bold text-warning-strong tnum">
-                {group.amount === null ? '—' : formatMoney(group.amount)}
+                {moneyText(group.amount)}
               </span>
               {canSettle && (
                 <button
@@ -170,7 +170,7 @@ export function TodaySection({
               </DueRow>
             );
           })}
-          {/* The parties' dues (owner Q596 b, pending BR-62, P:9244-9258): none when the backend lacks the read. */}
+          {/* The parties' dues (owner Q596 b, BR-62, P:9244-9258). */}
           {parties.map((row) => (
             <DueRow
               key={`${row.partyId}-${row.farmId}`}
@@ -198,6 +198,12 @@ export function TodaySection({
               />
             </DueRow>
           ))}
+          {more && (
+            // Each list comes largest first, 100 rows at most.
+            <p className="border-t border-canvas px-[18px] py-[11px] text-compact text-muted">
+              {t('finance.balances.more')}
+            </p>
+          )}
         </DueCard>
         <DueCard
           icon={ArrowDownLeft}
@@ -331,7 +337,7 @@ type DueCardProps = {
   totalClass: string;
   /** The caption, in the «i» beside the title (owner 2026-12-20, LT3). */
   note: ReactNode;
-  /** Null while the summary loads or when it is missing. */
+  /** Null while the summary loads or for a reader without the money. */
   total: number | null;
   isEmpty: boolean;
   children: ReactNode;
@@ -348,6 +354,7 @@ function DueCard({
   children,
 }: DueCardProps) {
   const { t } = useTranslation();
+  const { seesMoney } = useFinancePermissions();
   return (
     <section className="min-w-0 overflow-hidden rounded-card border border-border bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-[10px] border-b border-divider px-[18px] py-[14px]">
@@ -358,11 +365,10 @@ function DueCard({
           </h3>
           <InfoTip>{note}</InfoTip>
         </div>
-        <span className={`text-input font-bold tnum ${totalClass}`}>
-          {total === null ? '—' : formatMoney(total)}
-        </span>
+        <span className={`text-input font-bold tnum ${totalClass}`}>{moneyText(total)}</span>
       </header>
-      {isEmpty && (
+      {!seesMoney && <HiddenDebts />}
+      {seesMoney && isEmpty && (
         <p className="px-[18px] pt-[6px] pb-4 text-compact text-muted">
           {t('finance.balances.nothingToday')}
         </p>

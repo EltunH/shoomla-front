@@ -14,7 +14,7 @@ import { useFinancePermissions } from '../permissions';
 import { balancePartyTypeSchema } from '../schemas';
 import type { BalancePartyType, BalanceRow, PayPeriod } from '../types';
 import { payScheduleLabel } from '../payScheduleLabel';
-import { LateChip, PayButton, SECTION_CARD, TypeChip } from './BalanceBits';
+import { HiddenDebts, LateChip, PayButton, SECTION_CARD, TypeChip } from './BalanceBits';
 import { OpeningBalanceButton } from './OpeningBalanceDialog';
 
 const FILTER_CHIP = 'rounded-lg border px-[10px] py-[5px] text-badge font-semibold';
@@ -54,6 +54,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   const [sort, setSort] = useState<'amount' | 'date'>('amount');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const { seesMoney } = useFinancePermissions();
   const list = useBalancesQuery(farmId, { side: 'PAYABLE', types, sort });
   const data = list.data;
   // Owner Q648 b (OD-g-6): the open party-less credit debt is one line without «Ödə», last, of the prototype's type
@@ -70,7 +71,14 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         farmName: farms.find((farm) => farm.id === item.farmId)?.name ?? '—',
       }))
     : noParty > 0
-      ? [{ farmId: farmId ?? '', amount: noParty, farmName: null, lastDate: null }]
+      ? [
+          {
+            farmId: farmId ?? '',
+            amount: noParty,
+            farmName: null,
+            lastDate: summary?.payableNoPartyLastDate,
+          },
+        ]
       : [];
   const showNoParty =
     data !== undefined && noPartyLines.length > 0 && types.every((item) => item === 'SUPPLIER');
@@ -169,7 +177,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         </div>
       )}
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
-      {list.isPending && <ListSkeleton rows={3} />}
+      {!seesMoney ? <HiddenDebts /> : list.isPending && <ListSkeleton rows={3} />}
       {data?.items.length === 0 && !showNoParty && (
         <p className="px-[18px] py-4 text-compact text-muted">
           {t('finance.balances.payableEmpty')}
@@ -190,7 +198,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
                 <TypeChip type={row.partyType} />
-                {row.schedule && <ScheduleChip row={row} schedule={row.schedule} />}
+                {row.payPeriod && <ScheduleChip row={row} period={row.payPeriod} />}
                 <span>
                   {farmId === null && `${row.farmName} · `}
                   {/* The date is the last movement, not the last payment (owner Q646 a; P:2153 «son ödəniş»). */}
@@ -215,7 +223,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
                   <TypeChip type="SUPPLIER" />
-                  {/* The orchard line's date is `lastDate` (BR-158, P:8325); the Σ line has none (AN-346, BR-118). */}
+                  {/* `lastDate` of the orchard, `payableNoPartyLastDate` of the Σ line (BR-158, BR-118; P:8325). */}
                   <span>
                     {line.farmName !== null && `${line.farmName} · `}
                     {t('finance.balances.lastMovement', {
@@ -258,29 +266,26 @@ const NEXT_PERIOD: Record<PayPeriod, PayPeriod> = {
 /**
  * A crew's pay schedule «{label} · növbəti {dmy}» (P:9238-9244, map Kassa §5): a click writes the next period of
  * həftəlik → 2 həftəlik → aylıq (owner Q707 a, pending BR-149); the backend drops it when it equals the general one, and a
- * category's own schedule still dates the wages. Text only for a role that may not change it and under «Bütün bağlar».
+ * category's own schedule still dates the wages: such a crew comes without a next day (BE crew-balance.service.ts:66), and
+ * the chip names the period alone. Text only for a role that may not change it and under «Bütün bağlar».
  */
-function ScheduleChip({
-  row,
-  schedule,
-}: {
-  row: BalanceRow;
-  schedule: NonNullable<BalanceRow['schedule']>;
-}) {
+function ScheduleChip({ row, period: current }: { row: BalanceRow; period: PayPeriod }) {
   const { t } = useTranslation();
   const { canSetPayPeriod } = useFinancePermissions();
   const save = useSetCrewPayPeriodMutation();
   const inFlight = useInFlight();
-  const text = t('finance.balances.scheduleChip', {
-    // The backend names the period and the next pay day; its weekday is the farm's pay weekday (wage_due_on_general).
-    period: payScheduleLabel(t, {
-      period: schedule.period,
-      weekday: new Date(schedule.nextDue).getUTCDay(),
-    }),
-    date: formatDate(schedule.nextDue),
-  });
-  const current = row.payPeriod;
-  if (!canSetPayPeriod || !current) return <span className={CHIP}>{text}</span>;
+  const { schedule } = row;
+  const text = schedule
+    ? t('finance.balances.scheduleChip', {
+        // The backend names the period and the next pay day; its weekday is the farm's pay weekday (wage_due_on_general).
+        period: payScheduleLabel(t, {
+          period: schedule.period,
+          weekday: new Date(schedule.nextDue).getUTCDay(),
+        }),
+        date: formatDate(schedule.nextDue),
+      })
+    : t(`finance.balances.periods.${current}`);
+  if (!canSetPayPeriod) return <span className={CHIP}>{text}</span>;
   const busy = inFlight.pending || save.isPending;
   const cycle = async () => {
     const period = NEXT_PERIOD[current];

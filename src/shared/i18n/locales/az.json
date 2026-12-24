@@ -4360,7 +4360,9 @@
       "salarySub": "hesaba düşməyib — əvvəl təsdiq",
       "approve": "Təsdiqlə",
       "salaryGroup_one": "{{month}} {{year}} maaşları · {{count}} işçi",
-      "salaryGroup_other": "{{month}} {{year}} maaşları · {{count}} işçi"
+      "salaryGroup_other": "{{month}} {{year}} maaşları · {{count}} işçi",
+      "hidden": "Borcları yalnız məbləğləri görən rollar görür.",
+      "more": "Siyahı uzundur: hər qrupun ən böyük 100 sətri göstərilir."
     },
     "opening": {
       "button": "+ İlkin qalıq",
@@ -4667,7 +4669,7 @@
       "errors": {
         "dateEarly": "Ödəniş tarixi borcun yaranma tarixindən ({{date}}) əvvəl ola bilməz — borc hələ yox ikən ödəniş olmur.",
         "futureDate": "Ödəniş tarixi gələcəkdə ola bilməz.",
-        "target": "Seçilmiş qeyd artıq açıq deyil — siyahı yeniləndi, yenidən seçin.",
+        "target": "Seçilmiş qeydlərdən biri artıq açıq deyil və ya məbləğ ona çatmır — seçimi və ya məbləği düzəldin.",
         "overWage": "Menecer əmək borcundan artıq ödəyə bilməz — məbləği azaldın.",
         "overEmployee": "Menecer işçiyə borcdan artıq ödəyə bilməz — avansı yalnız Sahib və Mühasib verir. Məbləği azaldın.",
         "overdraftSaved": "Kassa qalığı bu arada dəyişib — ödəniş qalıqdan artıqdır.",
@@ -5178,7 +5180,11 @@
       "savedPaid_other": "{{count}} maaş qeydi yaradıldı ({{month}}) · ödənişlər {{docNos}}",
       "stateRetro": "köhnə qeyd",
       "late": "Bu ayın xərc günü bağlanmış mövsümə düşür — maaş gec yazılır. Səbəb məcburidir.",
-      "lateReason": "Gec yazılma səbəbi (məcburi)"
+      "lateReason": "Gec yazılma səbəbi (məcburi)",
+      "noFigures": "Hesablama alınmadı: avans nəzərə alınmadan tam məbləğ ödənilmir. «Veriləcək» seçin və ya «qismən ödə» ilə məbləği yazın.",
+      "tooMany": "Bir dəfəyə ən çoxu {{max}} işçi hesablanır — bir hissəsini çıxarın.",
+      "cardSalary": "kart maaşı",
+      "amountMax": "Aylıq maaş ən çoxu 1 000 000 ₼ ola bilər."
     },
     "maya": {
       "title": "Maya dəyəri — canlı, sezon üzrə",

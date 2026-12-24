@@ -7,12 +7,14 @@ import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/feat
 import { useNewStaff } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
+  Callout,
   DialogClose,
   ErrorState,
   Field,
@@ -27,12 +29,18 @@ import {
   useSalaryMonthQuery,
   useSalaryPreviewQuery,
 } from '../api/useFinanceQueries';
+import { useFinancePermissions } from '../permissions';
+import { isRefusal, moneyText, retroText } from '../records';
 import { isMoney } from '../schemas';
 import type { PaymentPayee, SalaryPreview, SalaryRequest, SalaryRow } from '../types';
 
 const REASON_MIN = 3;
 /** `earlyReason` 5 .. 200 (openapi `BookSalariesRequestDTO`, Z-03 b). */
 const EARLY_MIN = 5;
+/** The reasons and a row's note hold 200 letters; a month 1 000 000 ₼ and 100 rows (BE `SALARY_LIMIT`). */
+const TEXT_MAX = 200;
+const AMOUNT_MAX = 100_000_000;
+const ROWS_MAX = 100;
 const AMOUNT =
   'min-h-11 w-[92px] flex-none rounded-lg border bg-surface px-[10px] text-end text-[13.5px] font-bold text-ink tnum outline-none';
 const REASON =
@@ -69,9 +77,10 @@ const fullName = (row: SalaryRow) => [row.name, row.surname].filter(Boolean).joi
  * F10 «{ay} maaşları» (FINANCE_SPEC 3.9, P:3962-4018, logic P:11808-11925): one `MW-` per picked employee of the
  * farm's month (`GET /v1/finance/salaries`, BW8j7). Amounts come from the card and may change for the month with a note;
  * «Ödənildi» pays out now, «Veriləcək» leaves a debt. The advance, what leaves the kassa and the kassa check are the
- * pending preview's (`/finance/salaries/preview`, BR-08, AN-126); nothing is added up here. Without the preview the
- * figures are «—» and the booking goes (D-j1): a paid row pays its amount or the typed part (owner Q568 a), the
- * backend's refusal is named under the row.
+ * preview's (`/finance/salaries/preview`, BR-08, AN-126); nothing is added up here. A refused preview (4xx) shuts the
+ * booking. Without an answer (5xx, no network) the figures are «—» and only what is sure goes: a debt or a typed part, for
+ * the full amount may be over an advance (sync C4b-3). The backend's refusal of a row is named under it. A writer without
+ * the money books the card salary with no amount sent, pays nothing now and gets no preview (BE salary.service.ts:192).
  */
 export function SalaryDialog({
   farmId,
@@ -92,6 +101,7 @@ export function SalaryDialog({
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   const { farms } = useCurrentUser();
+  const { seesMoney } = useFinancePermissions();
   const [month, setMonth] = useState(firstMonth);
   const list = useSalaryMonthQuery(farmId, month);
   const save = useCalculateSalariesMutation();
@@ -110,10 +120,11 @@ export function SalaryDialog({
   const [duplicates, setDuplicates] = useState<ReadonlySet<string>>(new Set());
   // The backend's refusal of one row (`rows[i].…`), named under it until that row changes (Q568 a).
   const [refusals, setRefusals] = useState<Record<string, string>>({});
-  const [clientUuid, setClientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
 
   const draftOf = (row: SalaryRow): Draft => ({
     ...DRAFT,
+    isPaid: seesMoney,
     amount: row.salary === null ? '' : text(row.salary),
     ...drafts[row.employeeId],
   });
@@ -129,7 +140,6 @@ export function SalaryDialog({
     setDuplicates(new Set());
     setRefusals({});
     setLateAskedFor(null);
-    setClientUuid(crypto.randomUUID());
   };
 
   const picked = rows.filter((row) => !row.booked && draftOf(row).isOn);
@@ -140,37 +150,35 @@ export function SalaryDialog({
     rows: picked.flatMap((row) => {
       const draft = draftOf(row);
       if (!isMoney(draft.amount) || toQepik(draft.amount) === 0) return [];
-      const isTyped = draft.isPartial && draft.paidNow.trim() !== '' && isMoney(draft.paidNow);
       return [
         {
           employeeId: row.employeeId,
           amount: toQepik(draft.amount),
           isPaid: draft.isPaid,
-          paidNow: isTyped ? toQepik(draft.paidNow) : null,
+          paidNow: isTypedPart(draft) ? toQepik(draft.paidNow) : null,
         },
       ];
     }),
   };
   const { debounced, isCurrent } = useDebouncedBody(body);
-  const preview = useSalaryPreviewQuery(debounced, debounced.rows.length > 0);
+  const preview = useSalaryPreviewQuery(debounced, seesMoney && debounced.rows.length > 0);
   const isFresh = isFreshAnswer(preview, isCurrent);
   // A failed read keeps its last data: no old figures under a failure.
   const answer = isFresh && !preview.isError ? preview.data : undefined;
-  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the booking goes (D-j1).
-  const isPreviewMissing = isFresh && preview.isError;
+  const refusal = isFresh && isRefusal(preview.error) ? preview.error : null;
+  // No answer (a server error, no network) is no figure: «—».
+  const isPreviewMissing = isFresh && preview.isError && refusal === null;
   const lineOf = (id: string) => answer?.rows.find((line) => line.employeeId === id);
   /**
    * What leaves the kassa today for a row (`paidNow`): the preview's, after an advance; without it the typed part, else
-   * the row's amount (owner Q568 a). Zero is left out of the request (openapi `paidNow` ≥ 1).
+   * the row's amount, which only says that a payer is needed. Zero is left out of the request (openapi `paidNow` ≥ 1).
    */
   const paidNowOf = (row: SalaryRow) => {
     const draft = draftOf(row);
     if (!draft.isPaid) return 0;
     const line = lineOf(row.employeeId);
     if (line) return line.paidNow;
-    if (draft.isPartial && draft.paidNow.trim() !== '' && isMoney(draft.paidNow)) {
-      return toQepik(draft.paidNow);
-    }
+    if (isTypedPart(draft)) return toQepik(draft.paidNow);
     return isMoney(draft.amount) ? toQepik(draft.amount) : 0;
   };
 
@@ -178,9 +186,17 @@ export function SalaryDialog({
   const isOverKassa = answer?.kassas.some((kassa) => kassa.isOver) ?? false;
   const isEarly = month >= today.slice(0, 7);
   const isLate = lateAskedFor === month;
+  // Paid in full with no answer: what an advance covers is not known, so the full amount is not sent.
+  const isUnknown =
+    isPreviewMissing &&
+    picked.some((row) => {
+      const draft = draftOf(row);
+      return draft.isPaid && !isTypedPart(draft);
+    });
   const isRowBad = (row: SalaryRow) => {
     const draft = draftOf(row);
-    if (!isMoney(draft.amount) || toQepik(draft.amount) === 0) return true;
+    if (isCardSalary(draft, seesMoney)) return false;
+    if (!isAmount(draft.amount)) return true;
     const isChanged = toQepik(draft.amount) !== row.salary;
     // A typo must not fall back to the full salary.
     if (draft.isPartial && draft.paidNow.trim() !== '' && !isMoney(draft.paidNow)) return true;
@@ -191,7 +207,8 @@ export function SalaryDialog({
   };
   const isOk =
     picked.length > 0 &&
-    (answer !== undefined || isPreviewMissing) &&
+    picked.length <= ROWS_MAX &&
+    (!seesMoney || answer !== undefined || (isPreviewMissing && !isUnknown)) &&
     !isOverKassa &&
     !picked.some(isRowBad) &&
     assignedById !== '' &&
@@ -208,13 +225,16 @@ export function SalaryDialog({
     rows.some(
       (row) =>
         JSON.stringify(draftOf(row)) !==
-        JSON.stringify({ ...DRAFT, amount: row.salary === null ? '' : text(row.salary) }),
+        JSON.stringify({
+          ...DRAFT,
+          isPaid: seesMoney,
+          amount: row.salary === null ? '' : text(row.salary),
+        }),
     );
   const submit = () => {
     if (!isOk) return;
     const sentIds = picked.map((row) => row.employeeId);
-    const request: SalaryRequest = {
-      clientUuid,
+    const body: Omit<SalaryRequest, 'clientUuid'> = {
       farmId,
       month,
       assignedById,
@@ -222,63 +242,72 @@ export function SalaryDialog({
       ...(isEarly ? { earlyReason: earlyReason.trim() } : {}),
       ...(isLate ? { lateReason: lateReason.trim() } : {}),
       rows: picked.map((row) => {
-        const amount = toQepik(draftOf(row).amount);
+        const draft = draftOf(row);
+        const isCard = isCardSalary(draft, seesMoney) || toQepik(draft.amount) === row.salary;
         const paidNow = paidNowOf(row);
         return {
           employeeId: row.employeeId,
           // The card salary is the default (openapi): another amount goes with its note.
-          ...(amount === row.salary ? {} : { amount, note: draftOf(row).reason.trim() }),
+          ...(isCard ? {} : { amount: toQepik(draft.amount), note: draft.reason.trim() }),
           ...(paidNow > 0 ? { paidNow } : {}),
         };
       }),
     };
-    return save.mutateAsync(request, {
-      onSuccess: (result) => {
-        const payments = result.rows.flatMap((row) => row.paymentDocNo ?? []);
-        toast.success(
-          payments.length > 0
-            ? t('finance.salary.savedPaid', {
-                count: result.rows.length,
-                month,
-                docNos: payments.join(', '),
-              })
-            : t('finance.salary.saved', { count: result.rows.length, month }),
-        );
-        onClose();
-      },
-      onError: (error) => {
-        const details: unknown = isApiError(error) ? error.details : null;
-        const field = isApiError(error) ? error.field : undefined;
-        const rowField = field ? ROW_FIELD.exec(field) : null;
-        const rowId = rowField ? sentIds[Number(rowField[1])] : undefined;
-        if (isApiError(error) && error.code === 'DUPLICATE') {
-          // Employees already booked for the month (`details.employeeIds`): mark the rows, the list is reloaded.
-          const named =
-            typeof details === 'object' && details !== null && 'employeeIds' in details
-              ? details.employeeIds
-              : null;
-          if (Array.isArray(named)) {
-            setDuplicates(new Set(named.filter((id): id is string => typeof id === 'string')));
+    return save.mutateAsync(
+      { ...body, clientUuid: retryKey(body) },
+      {
+        onSuccess: (result) => {
+          const payments = result.rows.flatMap((row) => row.paymentDocNo ?? []);
+          toast.success(
+            payments.length > 0
+              ? t('finance.salary.savedPaid', {
+                  count: result.rows.length,
+                  month,
+                  docNos: payments.join(', '),
+                })
+              : t('finance.salary.saved', { count: result.rows.length, month }),
+          );
+          onClose();
+        },
+        onError: (error) => {
+          const details: unknown = isApiError(error) ? error.details : null;
+          const field = isApiError(error) ? error.field : undefined;
+          const rowField = field ? ROW_FIELD.exec(field) : null;
+          const rowId = rowField ? sentIds[Number(rowField[1])] : undefined;
+          if (isApiError(error) && error.code === 'DUPLICATE') {
+            // Employees already booked for the month (`details.employeeIds`): mark the rows, the list is reloaded.
+            const named =
+              typeof details === 'object' && details !== null && 'employeeIds' in details
+                ? details.employeeIds
+                : null;
+            if (Array.isArray(named)) {
+              setDuplicates(new Set(named.filter((id): id is string => typeof id === 'string')));
+            }
+            void list.refetch();
+          } else if (field === 'lateReason') {
+            setLateAskedFor(month);
+          } else if (rowId) {
+            const payable =
+              typeof details === 'object' && details !== null && 'payable' in details
+                ? details.payable
+                : null;
+            setRefusals((current) => ({
+              ...current,
+              [rowId]:
+                rowField?.[2] === 'paidNow' && typeof payable === 'number'
+                  ? t('finance.salary.paidOver', { amount: formatMoney(payable) })
+                  : writeErrorText(error),
+            }));
           }
-          void list.refetch();
-        } else if (field === 'lateReason') {
-          setLateAskedFor(month);
-        } else if (rowId) {
-          const payable =
-            typeof details === 'object' && details !== null && 'payable' in details
-              ? details.payable
-              : null;
-          setRefusals((current) => ({
-            ...current,
-            [rowId]:
-              rowField?.[2] === 'paidNow' && typeof payable === 'number'
-                ? t('finance.salary.paidOver', { amount: formatMoney(payable) })
-                : writeErrorText(error),
-          }));
-        }
-        toast.error(writeErrorText(error));
+          toast.error(
+            retroText(t, error) ??
+              (isApiError(error) && error.code === 'OVERDRAFT'
+                ? t('finance.payment.errors.overdraftSaved')
+                : writeErrorText(error)),
+          );
+        },
       },
-    });
+    );
   };
 
   const title =
@@ -377,6 +406,7 @@ export function SalaryDialog({
           </p>
           <input
             value={earlyReason}
+            maxLength={TEXT_MAX}
             aria-label={t('finance.salary.earlyReason')}
             placeholder={t('finance.salary.earlyReason')}
             onChange={(event) => setEarlyReason(event.target.value)}
@@ -390,6 +420,7 @@ export function SalaryDialog({
           <p className={NOTICE_TEXT}>{t('finance.salary.late')}</p>
           <input
             value={lateReason}
+            maxLength={TEXT_MAX}
             aria-label={t('finance.salary.lateReason')}
             placeholder={t('finance.salary.lateReason')}
             onChange={(event) => setLateReason(event.target.value)}
@@ -410,6 +441,7 @@ export function SalaryDialog({
               farmId={farmId}
               payday={paydayOf(row.employeeId) ?? null}
               draft={draftOf(row)}
+              seesMoney={seesMoney}
               line={lineOf(row.employeeId)}
               isDuplicate={duplicates.has(row.employeeId)}
               refusal={refusals[row.employeeId] ?? null}
@@ -467,6 +499,24 @@ export function SalaryDialog({
           )}
         </div>
       )}
+      {refusal && (
+        <Callout tone="danger" className="mb-3">
+          {writeErrorText(refusal)}
+        </Callout>
+      )}
+      {picked.length > ROWS_MAX && (
+        <Callout tone="danger" className="mb-3">
+          {t('finance.salary.tooMany', { max: ROWS_MAX })}
+        </Callout>
+      )}
+      {isUnknown && (
+        <Callout tone="warning" className="mb-3">
+          {t('finance.salary.noFigures')}{' '}
+          <button type="button" className={LINK} onClick={() => void preview.refetch()}>
+            {t('common.actions.retry')}
+          </button>
+        </Callout>
+      )}
       {isOverKassa && answer && (
         <p className="mb-3 rounded-control border border-danger-border bg-danger-tint px-3 py-[9px] text-label leading-[1.55] text-danger-strong">
           {t('finance.salary.over', {
@@ -487,6 +537,15 @@ export function SalaryDialog({
     </Modal>
   );
 }
+
+/** «qismən ödə» with a part typed. */
+const isTypedPart = (draft: Draft) =>
+  draft.isPartial && draft.paidNow.trim() !== '' && isMoney(draft.paidNow);
+/** A month's amount: above zero, 1 000 000 ₼ at most. */
+const isAmount = (value: string) =>
+  isMoney(value) && toQepik(value) > 0 && toQepik(value) <= AMOUNT_MAX;
+/** The hidden card salary, left to the backend: no amount typed by a writer without the money. */
+const isCardSalary = (draft: Draft, seesMoney: boolean) => !seesMoney && draft.amount.trim() === '';
 
 function totalText(answer: SalaryPreview | undefined, t: TFunction): string {
   if (!answer) return '—';
@@ -514,7 +573,7 @@ const STATE_KEY = {
 /** The booked month's state (BR-69, AN-126). */
 function stateText(booked: NonNullable<SalaryRow['booked']>, t: TFunction): string {
   if (booked.state === 'PARTIAL') {
-    return t('finance.salary.statePartial', { amount: formatMoney(booked.remaining) });
+    return t('finance.salary.statePartial', { amount: moneyText(booked.remaining) });
   }
   return t(STATE_KEY[booked.state === 'VOID' ? 'OWED' : booked.state]);
 }
@@ -524,6 +583,7 @@ function SalaryRowItem({
   farmId,
   payday,
   draft,
+  seesMoney,
   line,
   isDuplicate,
   refusal,
@@ -534,6 +594,7 @@ function SalaryRowItem({
   farmId: string;
   payday: string | null;
   draft: Draft;
+  seesMoney: boolean;
   line: SalaryPreview['rows'][number] | undefined;
   isDuplicate: boolean;
   refusal: string | null;
@@ -544,10 +605,10 @@ function SalaryRowItem({
   const { booked } = row;
   const name = fullName(row);
   const isControlled = !booked && draft.isOn;
-  const isAmountOk = isMoney(draft.amount) && toQepik(draft.amount) > 0;
-  const isChanged = isAmountOk && toQepik(draft.amount) !== row.salary;
+  const isAmountOk = isAmount(draft.amount) || isCardSalary(draft, seesMoney);
+  const isChanged = isAmount(draft.amount) && toQepik(draft.amount) !== row.salary;
   const recordChanged = booked !== null && row.salary !== null && booked.amount !== row.salary;
-  const payee = (open: number, target: string, targetDocNo?: string): PaymentPayee => ({
+  const payee = (open: number | null, target: string, targetDocNo?: string): PaymentPayee => ({
     partyId: row.employeeId,
     partyName: name,
     partyType: 'EMPLOYEE',
@@ -558,7 +619,7 @@ function SalaryRowItem({
     targetDocNo,
   });
   const { previous } = row;
-  const previousTotal = previous.reduce((sum, item) => sum + item.remaining, 0);
+  const previousTotal = previous.reduce((sum, item) => sum + (item.remaining ?? 0), 0);
   const first = previous[0];
   const remaining = booked?.remaining ?? 0;
 
@@ -586,12 +647,12 @@ function SalaryRowItem({
           >
             {recordChanged
               ? t('finance.salary.cardToMonth', {
-                  card: formatMoney(row.salary ?? 0),
-                  amount: formatMoney(booked.amount),
+                  card: moneyText(row.salary),
+                  amount: moneyText(booked.amount),
                   reason: booked.note ? ` · ${booked.note}` : '',
                 })
               : isChanged
-                ? t('finance.salary.cardChanged', { card: formatMoney(row.salary ?? 0) })
+                ? t('finance.salary.cardChanged', { card: moneyText(row.salary) })
                 : t('finance.salary.sub', {
                     position: row.position ?? '—',
                     payday: payday ?? '—',
@@ -611,23 +672,27 @@ function SalaryRowItem({
               type="text"
               inputMode="decimal"
               value={draft.amount}
+              placeholder={seesMoney ? undefined : t('finance.salary.cardSalary')}
               aria-invalid={!isAmountOk}
               aria-label={t('finance.salary.amount', { name })}
               onChange={(event) => onChange({ amount: event.target.value, paidNow: '' })}
               className={cn(AMOUNT, isChanged ? 'border-warning' : 'border-border')}
             />
             <div className="flex flex-none overflow-hidden rounded-lg border border-border">
-              <button
-                type="button"
-                aria-pressed={draft.isPaid}
-                onClick={() => onChange({ isPaid: true })}
-                className={cn(
-                  'flex min-h-11 items-center px-[11px] text-label font-semibold',
-                  draft.isPaid ? 'bg-brand-50 text-brand-700' : 'bg-surface text-muted',
-                )}
-              >
-                {t('finance.salary.paid')}
-              </button>
+              {/* Money out of the box is refused to a writer who does not see it (BE salary.service.ts:192). */}
+              {seesMoney && (
+                <button
+                  type="button"
+                  aria-pressed={draft.isPaid}
+                  onClick={() => onChange({ isPaid: true })}
+                  className={cn(
+                    'flex min-h-11 items-center px-[11px] text-label font-semibold',
+                    draft.isPaid ? 'bg-brand-50 text-brand-700' : 'bg-surface text-muted',
+                  )}
+                >
+                  {t('finance.salary.paid')}
+                </button>
+              )}
               <button
                 type="button"
                 aria-pressed={!draft.isPaid}
@@ -644,26 +709,28 @@ function SalaryRowItem({
         )}
         {booked && (
           <span className="flex-none text-[13.5px] font-bold text-ink tnum">
-            {formatMoney(booked.amount)}
+            {moneyText(booked.amount)}
           </span>
         )}
       </div>
 
-      {previousTotal > 0 && first && (
+      {first && (previousTotal > 0 || !seesMoney) && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning-border bg-warning-tint py-1 pe-1 ps-[10px]">
           <span className="min-w-[160px] flex-1 text-[11.5px] font-semibold text-warning-strong">
             {t('finance.salary.previous', {
-              amount: formatMoney(previousTotal),
+              amount: seesMoney ? formatMoney(previousTotal) : '—',
               months: previous.map((item) => item.month).join(', '),
             })}
           </span>
-          <button
-            type="button"
-            onClick={() => onPay(payee(first.remaining, first.eventId, first.docNo))}
-            className="min-h-11 flex-none rounded-lg border border-warning-border bg-surface px-3 text-label font-bold text-warning-strong"
-          >
-            {t('finance.salary.payPrevious')}
-          </button>
+          {seesMoney && (
+            <button
+              type="button"
+              onClick={() => onPay(payee(first.remaining, first.eventId, first.docNo))}
+              className="min-h-11 flex-none rounded-lg border border-warning-border bg-surface px-3 text-label font-bold text-warning-strong"
+            >
+              {t('finance.salary.payPrevious')}
+            </button>
+          )}
         </div>
       )}
 
@@ -699,6 +766,7 @@ function SalaryRowItem({
           {isChanged && (
             <input
               value={draft.reason}
+              maxLength={TEXT_MAX}
               aria-label={t('finance.salary.reason')}
               placeholder={t('finance.salary.reason')}
               onChange={(event) => onChange({ reason: event.target.value })}
@@ -734,7 +802,11 @@ function SalaryRowItem({
           )}
           {!isAmountOk && (
             <p className="text-[11.5px] font-semibold text-danger">
-              {t('finance.salary.amountBad')}
+              {t(
+                isMoney(draft.amount) && toQepik(draft.amount) > AMOUNT_MAX
+                  ? 'finance.salary.amountMax'
+                  : 'finance.salary.amountBad',
+              )}
             </p>
           )}
           {line?.isOver && (

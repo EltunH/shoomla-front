@@ -108,9 +108,8 @@ export function SalaryBanner({
                     : t('finance.expenses.salaryLine', {
                         count: data.staffCount,
                         month,
-                        // The pending counts (BR-69b, AN-126): «—» when the backend does not send them.
-                        done: data.calculatedCount ?? dash,
-                        left: data.pendingCount ?? dash,
+                        done: data.calculatedCount,
+                        left: data.pendingCount,
                       })
                   : ' '}
           </p>

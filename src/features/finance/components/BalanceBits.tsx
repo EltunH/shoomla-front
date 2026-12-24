@@ -114,6 +114,12 @@ export function PayButton({
   );
 }
 
+/** In place of a debt list: the backend refuses it to a role without the money, its sides too (sync C4b). */
+export function HiddenDebts() {
+  const { t } = useTranslation();
+  return <p className="px-[18px] py-4 text-compact text-muted">{t('finance.balances.hidden')}</p>;
+}
+
 /** Card of a balance section (P:2072). */
 export const SECTION_CARD =
   'mt-[14px] overflow-hidden rounded-card border border-border bg-surface';

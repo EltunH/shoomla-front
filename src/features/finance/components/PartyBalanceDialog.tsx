@@ -178,7 +178,7 @@ export function PartyBalanceDialog({
                 partyType: data.partyType,
                 farmId: data.farmId,
                 direction: 'IN',
-                open: sale.remaining ?? 0,
+                open: sale.remaining,
                 target: sale.id,
                 targetKind: 'EVENT',
                 targetDocNo: sale.docNo ?? undefined,
