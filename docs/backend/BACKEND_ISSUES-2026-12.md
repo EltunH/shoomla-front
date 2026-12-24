@@ -34,3 +34,14 @@ category q module` and names the rest in the text of `module`.
 - Expected: `ANALYZE` at the end of the migration / deploy step and once a day, or a lower `autovacuum_analyze_threshold`;
   better also a form of the query that does not depend on statistics, as `CONVENTIONS.md` asks of `open_wages`.
 - Meanwhile: nothing in the frontend; locally `ANALYZE` after a reset and seed (`docs/process/REAL_BACKEND.md`).
+
+- **BI-3 - the cost price reads are slow on a very small database** | kind: performance | severity: medium
+- Where: the statement that starts with `WITH z AS (` behind `GET /v1/exports?type=mayaiz` and its preview, and, shorter,
+  `GET /v1/finance/maya/overview`.
+- Evidence (local, 2026-12-24, after `ANALYZE`, organisation B, one farm, the whole database about 270 financial events):
+  four calls each: `mayaiz` 1.48-1.55 s, `maya/overview` 0.49-0.52 s, `balances/summary` 0.33-0.38 s; the PostgreSQL log
+  gives 1.41-1.46 s of the 1.5 s to that one statement. With `jit = off` the times are the same, so it is not the JIT
+  compilation. The second farm with fewer records answers `mayaiz` in 0.12 s: the time grows with the records.
+- Slice C5 also saw `POST /v1/finance/events` take 3-4 s with other test runs on the machine; not measured alone.
+- Expected: `EXPLAIN (ANALYZE, BUFFERS)` of the statement on a season's volume, as `CONVENTIONS.md` asks for finance reads.
+- Meanwhile: nothing in the frontend; the screens wait with their loading state.
