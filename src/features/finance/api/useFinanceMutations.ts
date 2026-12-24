@@ -229,6 +229,10 @@ export function useCreateIncomeMutation() {
         !error &&
           ('categoryId' in body ? body.taraMove : body.taraLines?.length) &&
           queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+        // A sale changes what is sold and left of the season the plantings show.
+        !error &&
+          !('categoryId' in body) &&
+          queryClient.invalidateQueries({ queryKey: plantingKeys.farm(body.farmId) }),
       ]),
   });
 }
@@ -369,13 +373,13 @@ export function useVoidExpenseMutation() {
             // The tank gets its litres back.
             queryKey: row.sourceModule === 'fuel' ? queryRoots.machinery : materialKeys.all,
           }),
-        // A sale's tara comes back with its void; a kvartal's expense leaves the cost price the plantings show. The row
-        // names neither, so every such void reads them again.
+        // A sale's tara comes back with its void; a sale and a kvartal's expense leave the figures the plantings show.
+        // The row names neither, so every such void reads them again.
         !error &&
           row.kind === 'INCOME' &&
           queryClient.invalidateQueries({ queryKey: materialKeys.all }),
         !error &&
-          row.kind === 'EXPENSE' &&
+          row.kind !== 'CAPEX' &&
           queryClient.invalidateQueries({ queryKey: plantingKeys.farm(row.farmId) }),
       ]),
   });

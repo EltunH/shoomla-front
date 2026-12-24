@@ -30,6 +30,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { isMoney } from '@/shared/lib/isMoney';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
@@ -409,7 +410,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
       : Boolean(worker.categoryId) &&
         isHeadcount(worker.headcount) &&
         // A hidden day rate does not hold up a piece plan.
-        (values.payMode === 'PIECE' || worker.rate === '' || isDecimal(worker.rate));
+        (values.payMode === 'PIECE' || worker.rate === '' || isMoney(worker.rate));
   const isPreviewable = values.workers.every(isWorkerReady);
   // The busy warning (R-58, AN-65) needs no brigade: with a machine or implement picked the preview also goes out
   // with only the ready worker lines; its wage figures are then not shown.
@@ -986,7 +987,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
                       // Piece mode hides the day rate: a bad one would block the save with no input to fix.
                       if (mode === 'PIECE') {
                         form.getValues('workers').forEach((worker, index) => {
-                          if (worker.rate !== '' && !isDecimal(worker.rate)) {
+                          if (worker.rate !== '' && !isMoney(worker.rate)) {
                             form.setValue(`workers.${index}.rate`, '');
                           }
                         });

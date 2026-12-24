@@ -259,7 +259,7 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   // The void of a record settles: an archived farm takes it too (owner decision 6a); it also needs Maliyyə «Silə bilər»
   // (owner Q580 a; BG1b G-31).
-  const { canSettle: settles, canDelete } = useFinancePermissions();
+  const { canSettle: settles, canDelete, seesMoney } = useFinancePermissions();
   const canSettle = settles && canDelete;
   const other = useOtherIncomeQuery(farmId);
   const [voiding, setVoiding] = useState<SaleRow | null>(null);
@@ -307,7 +307,8 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
               {t(isCredit ? 'finance.income.pay.OWED' : 'finance.income.pay.PAID')}
             </span>
             <span className="text-body font-bold text-brand-700 tnum">{moneyText(row.amount)}</span>
-            {canSettle && (
+            {/* A paid one's void takes the money back out of the box (BE fin-event.service.ts:330). */}
+            {canSettle && (isCredit || seesMoney) && (
               <button
                 type="button"
                 onClick={() => setVoiding(row)}

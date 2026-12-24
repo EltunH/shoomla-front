@@ -533,7 +533,7 @@ test('completing a machine line writes motor-hours and fuel; the detail shows th
   ).toBeInTheDocument();
 });
 
-test('fuel over the tank balance blocks the submit; motor-hours over 24 h come back on the field', async () => {
+test('fuel over the tank balance is refused by the backend; motor-hours over 24 h come back on the field', async () => {
   const completes: string[] = [];
   const onRequest = ({ request }: { request: Request }) => {
     if (request.method === 'POST' && request.url.endsWith('/complete')) completes.push(request.url);
@@ -549,11 +549,17 @@ test('fuel over the tank balance blocks the submit; motor-hours over 24 h come b
     const litres = await within(dialog).findByLabelText(t('fieldWork.machine.fuel'), {
       exact: false,
     });
-    await user.type(hours, '25');
+    await user.type(hours, '2');
     await user.type(litres, '600');
-    // «Əsas çən» holds 500 L: the preview says short (AN-66) and the submit stays blocked (Q29).
+    // «Əsas çən» holds 500 L: the preview says short (AN-66); the save asks the backend, which refuses it (409 R-47,
+    // Q29), because the preview may be older than a purchase (sync BS4 D1).
     expect(await within(dialog).findByText(t('fieldWork.machine.fuelOver'))).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    await waitFor(() => expect(completes).toHaveLength(1));
+    expect(await within(dialog).findByText(t('fieldWork.machine.fuelOver'))).toBeInTheDocument();
+
+    await user.clear(hours);
+    await user.type(hours, '25');
 
     await user.clear(litres);
     await user.type(litres, '20');
@@ -565,7 +571,7 @@ test('fuel over the tank balance blocks the submit; motor-hours over 24 h come b
     expect(
       await within(dialog).findByText(t('fieldWork.machine.hoursInvalid')),
     ).toBeInTheDocument();
-    expect(completes).toHaveLength(1);
+    expect(completes).toHaveLength(2);
   } finally {
     server.events.removeListener('request:start', onRequest);
   }

@@ -1,5 +1,6 @@
 {
   "common": {
+    "doseOverSolution": "məhluldan çoxdur",
     "appName": "Shoomla",
     "explain": "İzah",
     "actions": {
@@ -2774,6 +2775,8 @@
       "stockBlockedLine": "{{name}} — sətirlərin CƏMİ {{requested}}, anbarda isə {{available}} var. Cəmi anbar qalığına endirin.",
       "stockShortServer": "Anbarda kifayət qədər material yoxdur — qalıqlar yeniləndi, sərfi yoxlayın.",
       "noStock": "Bu bağın anbarında material yoxdur — sərf yazıla bilməz; «Materialsız tamamla» yolunu istifadə edin.",
+      "materialNoRight": "«Materiallar» bölməsinə girişiniz yoxdur, ona görə anbar siyahısı görünmür. Material sərf olunubsa, işi bu girişi olan şəxs (məs. Sahib və ya Menecer) tamamlamalıdır; olunmayıbsa, «Materialsız tamamla» yolunu istifadə edin.",
+      "fertSysNoRight": "«Materiallar» bölməsinə girişiniz yoxdur, ona görə gübrə/dərman yaza bilmirsiniz. Bu işi həm «Sahə işləri», həm «Materiallar» girişi olan şəxs (məs. Sahib və ya Menecer) tamamlamalıdır.",
       "materialsNote": "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu {{term}} üzrə mayaya düşür.",
       "locked": "Bu işin tarixi ({{date}}) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır (sərf/yığım o dövrün mayasını dəyişər).",
       "fertSysGate": "Fertiqasiya — suya qatılan gübrə/dərman yazılmalıdır (məcburi). Siyahıda yalnız gübrə və dərmanlar var.",
@@ -3655,6 +3658,7 @@
       "saved": "{{count}} qeydə qiymət verildi",
       "lockedError": "Dövr bağlıdır — {{list}} bağlı dövrdə sərf olunub; qiymət o dövrün mayasını dəyişərdi. Əvvəl kilidi açın, qiyməti yazın, sonra yenidən bağlayın. Heç nə yazılmadı.",
       "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə alınıb və ya sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
+      "priceInvalid": "Qiymət oxunmur - boşluqsuz və ən azı 0,01 yazın (məs. 1200 və ya 2,50)",
       "priceTooBig": "Bu qiymət sistemin saxlaya biləcəyindən böyükdür",
       "lateReason": "Gecikmə səbəbi",
       "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı.",
@@ -4063,6 +4067,7 @@
       "infoOn": "Hazırkı kilid: {{date}} və ondan əvvəlki bütün tarixlər bağlıdır.",
       "infoOff": "Hazırda kilid yoxdur — bütün tarixlər açıqdır.",
       "scopeOne": "Yalnız {{farm}}",
+      "leftOut": "Bu bağlarda dövrü bağlamaq hüququnuz yoxdur, onların tarixi dəyişmir: {{list}}",
       "scopeAll": "Bütün bağlara eyni ({{n}})",
       "scopeToast": "bütün bağlar ({{n}})",
       "date": "Kilid tarixi",
@@ -5362,7 +5367,8 @@
           "noTarget": {
             "carry": "Sezon keçidinin sezonu backend-dən hələ gəlmir",
             "material": "Bu material sərfinin iş qeydi göndərilməyib",
-            "event": "Bu sətirin qeydi göndərilməyib"
+            "event": "Bu sətirin qeydi göndərilməyib",
+            "closed": "Bu qeydin bölməsi sizə bağlıdır"
           }
         },
         "rule": {
@@ -5957,7 +5963,7 @@
       "fact": "Fakt: {{items}}",
       "factEntry": "{{no}}: {{materials}}",
       "factNone": "material sərfi yazılmayıb",
-      "factDose": "{{used}} → {{dose}} ({{pct}}%)",
+      "factDose": "{{used}} → {{dose}} ({{pct}})",
       "diffReason": "fərq səbəbi: {{reason}}",
       "doseReason": "doza səbəbi: {{reason}}",
       "result": "Nəticə: {{result}} — {{name}} · {{when}}",

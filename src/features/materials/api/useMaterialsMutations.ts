@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { financeKeys } from '@/features/finance';
-import { isApiError } from '@/shared/api';
+import { isApiError, queryRoots } from '@/shared/api';
 import type {
   CreatePurchaseRequest,
   CreateTransferRequest,
@@ -131,6 +131,8 @@ export function useFieldMoveMutation(
         queryClient.invalidateQueries({ queryKey: materialKeys.farm(farmId) }),
         queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
         queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+        // The kvartal's «Tarixçə».
+        queryClient.invalidateQueries({ queryKey: queryRoots.land }),
       ]),
   });
 }

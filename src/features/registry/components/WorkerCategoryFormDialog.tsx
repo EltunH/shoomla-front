@@ -28,6 +28,8 @@ const amountFilter = (value: string) => value.replace(/[^\d.,]/g, '');
 const isNumber = (value: string) => /^(\d+[.,]?\d*|[.,]\d+)$/.test(value);
 const amountOf = (value: string) => Number(value.replace(',', '.'));
 const isAmount = (value: string) => isNumber(value) && amountOf(value) > 0;
+/** Finer than a qəpik («25,555»): an error, never rounded; «12.» and «,5» stay readable (BG1b G-14). */
+const isTooFine = (value: string) => /[.,]\d{3}/.test(value);
 const toQepik = (value: string) => Math.round(amountOf(value) * QEPIK);
 const isOverCap = (value: string) => isAmount(value) && toQepik(value) > PAY_MAX;
 const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
@@ -118,6 +120,8 @@ export function WorkerCategoryFormDialog({
     // (P:16553 `rtF>0`; BG1b G-59). Neither rate passes the contract's cap (owner Q655 a).
     !isOverCap(rate) &&
     !isOverCap(rateFemale) &&
+    !isTooFine(rate) &&
+    !isTooFine(rateFemale) &&
     (mode !== 'EVERY_N' || (isEveryDays(everyDays) && !startEmpty)) &&
     (mode !== 'WEEKDAYS' || weekdays.length > 0);
 
@@ -204,7 +208,13 @@ export function WorkerCategoryFormDialog({
       label={label}
       required={required && !ratesHidden}
       showOptional={!required && !ratesHidden}
-      error={isOverCap(value) ? f('rateMax') : undefined}
+      error={
+        isOverCap(value)
+          ? f('rateMax')
+          : isTooFine(value)
+            ? t('validation.moneyDecimals')
+            : undefined
+      }
       {...(ratesHidden ? { hint: t('registry.catalog.staff.form.amountHidden') } : {})}
     >
       {(control) => (

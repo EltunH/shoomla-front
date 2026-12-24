@@ -3,6 +3,7 @@ import type { ApiSchemas } from '@/shared/api/contract';
 import { hiddenMoneySchema } from '@/shared/api/envelope';
 import { MACHINE_TYPE_KEYS } from '@/shared/config/machineTypes';
 import { VALIDATION_KEYS } from '@/shared/i18n';
+import { isMoney } from '@/shared/lib/isMoney';
 import { headsOf } from './format';
 
 // Contract for /v1/work-entries and the registry catalogues it reads (backend 3.06 + PLAN-field-work;
@@ -972,6 +973,10 @@ export const planFormSchema = z.object({
           .trim()
           .refine((value) => value === '' || isDecimal(value), {
             error: VALIDATION_KEYS.positiveNumber,
+            abort: true,
+          })
+          .refine((value) => value === '' || isMoney(value), {
+            error: VALIDATION_KEYS.moneyDecimals,
           }),
         staffIds: z.array(z.string()),
       })

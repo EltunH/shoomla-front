@@ -1,4 +1,4 @@
-import { allows, isArchived, levelIn, type Access, type Role } from '@/features/auth';
+import { allows, defaultLevel, isArchived, levelIn, type Access, type Role } from '@/features/auth';
 
 // UX only, mirrors the backend's MACHINERY subject (rbac-matrix.ts:145-383): Owner FULL, Manager READ_WRITE, Accountant
 // and Viewer READ_ONLY, Agronomist and Operator NONE. The farm's levels narrow or widen it (group RE5, `allows`).
@@ -8,6 +8,16 @@ const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 /** The `GET /v1/machines` read (the other modules' readers without it name machines from `/machines/options`). */
 export const readsMachines = (access: Access) =>
   allows(access, { module: 'machinery', write: false, roles: READERS });
+
+/**
+ * Delete of a machine or a tank, void of a fuel purchase (`machinery` VOID): the Sahib, and a role raised to Machinery
+ * «Tam» (a created role always); not the Menecer, whose default «Tam» has no VOID (BE farm-cells.ts:197, rbac-matrix.ts).
+ */
+export const voidsMachinery = (access: Access) =>
+  allows(access, { module: 'machinery', write: true, roles: WRITERS }) &&
+  access.every(
+    (entry) => entry.role === 'OWNER' || defaultLevel(entry.role, 'machinery') !== 'full',
+  );
 
 export function machineryPermissions(access: Access, farmId: string | null) {
   const writes = allows(access, { module: 'machinery', write: true, roles: WRITERS });

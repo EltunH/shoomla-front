@@ -3,7 +3,6 @@ import { Fuel, Pencil, Trash2, Wrench } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { isOwner } from '@/features/auth';
 import { useAccess, useTerm } from '@/features/farm-scope';
 import { financePermissions } from '@/features/finance';
 import { useParcelLabel } from '@/features/land';
@@ -13,6 +12,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatUpTo } from '@/shared/lib/format';
 import { ErrorState, InfoTip, ListSkeleton, LoadingLabel } from '@/shared/ui';
 import { HISTORY_PAGE, machineryKeys } from '../api/machineryApi';
+import { voidsMachinery } from '../permissions';
 import { MachineFormDialog } from './MachineFormDialog';
 import {
   useMachineDetail,
@@ -96,10 +96,10 @@ export function MachineCard({
   }, [isGone, onClose, queryClient, machine.farmId, machine.machineClass]);
 
   // «Baxım yaz» on a self-propelled machine only (the backend refuses an implement, 422 3.12.5-service; questions
-  // tx.md «sual olmayanlar»); «Redaktə» self-propelled only as the prototype (P:11267); delete the Sahib only.
+  // tx.md «sual olmayanlar»); «Redaktə» self-propelled only as the prototype (P:11267); delete by the VOID right.
   const canService = canWrite && self;
   const canEdit = canWrite && self;
-  const canDelete = canWrite && isOwner(access);
+  const canDelete = canWrite && voidsMachinery(access);
   // «Xərc yaz» is a finance write (Sahib, Mühasib), not a machinery one (TX2-24).
   const canExpense = !isAllFarms && financePermissions(access).canWrite;
 

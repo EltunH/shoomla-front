@@ -14,18 +14,12 @@ import type { JournalView } from '../journalView';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
+import { dosePctText } from '@/shared/lib/dosePct';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
 import { factSearchText, factText } from '../fact';
-import {
-  crewTextOf,
-  formatFigure,
-  formatRate,
-  formatRows,
-  signedPct,
-  STATUS_TONE,
-} from '../format';
+import { crewTextOf, formatFigure, formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { useLakeName } from '../hooks/useLakeChoice';
 import { useMaterialName } from '../hooks/useMaterialName';
@@ -569,7 +563,8 @@ function DoseChip({
         limit: dose.thresholdPct,
         items: dose.items
           .map(
-            (item) => `${materialName(item.materialId, item.materialName)} ${signedPct(item.pct)}`,
+            (item) =>
+              `${materialName(item.materialId, item.materialName)} ${dosePctText(item.pct, t)}`,
           )
           .join(', '),
         reason: dose.reason || '—',

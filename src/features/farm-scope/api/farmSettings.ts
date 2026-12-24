@@ -4,6 +4,7 @@ import {
   useQueries,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query';
 import { z } from 'zod';
 import {
@@ -12,6 +13,7 @@ import {
   isApiError,
   type ApiBody,
   type ApiSchemas,
+  queryRoots,
 } from '@/shared/api';
 
 // `GET /v1/farm-settings` answers `FarmSettingsResponseDTO`: every setting with its value (the level names null = the
@@ -293,6 +295,14 @@ export function useLockPreviewQuery(farmIds: readonly string[], lockDate: string
   });
 }
 
+/** The dates, and the material batches that say whether a closed period used them (`lockedBy`). */
+const refreshLock = (queryClient: QueryClient) =>
+  Promise.all(
+    [farmSettingsKeys.all, queryRoots.materials].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
+
 /**
  * Sets, moves or clears the period lock (Sahib only, S16:166). The lock chip and every form re-read the dates after a
  * save, and after a 409 (another Sahib moved it meanwhile: the modal shows the live dates).
@@ -303,9 +313,7 @@ export function useSetLockDateMutation() {
     mutationFn: (body: LockDateRequest) =>
       apiRequest('/farm-settings/lock-date', lockDateResultSchema, { method: 'PUT', body }),
     onSettled: (_data, error) =>
-      !error || (isApiError(error) && error.status === 409)
-        ? queryClient.invalidateQueries({ queryKey: farmSettingsKeys.all })
-        : undefined,
+      !error || (isApiError(error) && error.status === 409) ? refreshLock(queryClient) : undefined,
   });
 }
 
@@ -321,7 +329,7 @@ export function useForwardLockDateMutation() {
       apiRequest('/farm-settings/lock-date/forward', lockDateResultSchema, { method: 'PUT', body }),
     onSettled: (_data, error) => {
       if (!error || (isApiError(error) && (error.status === 409 || error.rule === 'R-52-forward')))
-        return queryClient.invalidateQueries({ queryKey: farmSettingsKeys.all });
+        return refreshLock(queryClient);
       if (isApiError(error) && error.status === 403) return queryClient.invalidateQueries();
       return undefined;
     },

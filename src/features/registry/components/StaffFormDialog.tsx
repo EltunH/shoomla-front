@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { isMoney } from '@/shared/lib/isMoney';
 import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
@@ -183,7 +184,7 @@ export function StaffFormDialog({
   const canSave =
     name.trim().length >= NAME_MIN &&
     targetFarm !== null &&
-    (amountHidden || (isAmount(amount) && !isOverCap(amount))) &&
+    (amountHidden || (isAmount(amount) && isMoney(amount) && !isOverCap(amount))) &&
     (!isMonthly || isPaydayStored || (payday.length > 0 && payError === null)) &&
     // A person switched off before leave days were kept has none.
     (!hasLeftOn || ((leftOn !== '' || row.leftOn === null) && !orderError));
@@ -309,7 +310,13 @@ export function StaffFormDialog({
       <Field
         label={label}
         required={!amountHidden}
-        error={isOverCap(value) ? t('registry.catalog.workers.form.rateMax') : undefined}
+        error={
+          isOverCap(value)
+            ? t('registry.catalog.workers.form.rateMax')
+            : isAmount(value) && !isMoney(value)
+              ? t('validation.moneyDecimals')
+              : undefined
+        }
         {...(note ? { hint: note } : {})}
       >
         {(control) => (

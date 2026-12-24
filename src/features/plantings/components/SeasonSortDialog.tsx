@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { errorMessageKey } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -55,6 +56,7 @@ export function SeasonSortDialog({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const readsFinance = canSee(accessOf(useCurrentUser(), farmId), 'finance');
   const setWindow = useSetHarvestWindowMutation(farmId);
   const setDone = useSetHarvestDoneMutation(farmId);
   const year = season.startOn.slice(0, 4);
@@ -146,20 +148,22 @@ export function SeasonSortDialog({
       })}
       footer={
         <>
-          <button
-            type="button"
-            disabled={inFlight.pending}
-            onClick={() => {
-              onClose();
-              void navigate(
-                `${MODULE_PATHS.finance}?tab=cost-price&variety=${encodeURIComponent(mark.varietyId)}`,
-              );
-            }}
-            // `.agri-ghost:hover` (P:34).
-            className="me-auto min-h-11 cursor-pointer text-compact font-semibold text-brand-600 hover:brightness-[0.955] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {t('plantings.sortDialog.mayaLink')}
-          </button>
+          {readsFinance && (
+            <button
+              type="button"
+              disabled={inFlight.pending}
+              onClick={() => {
+                onClose();
+                void navigate(
+                  `${MODULE_PATHS.finance}?tab=cost-price&variety=${encodeURIComponent(mark.varietyId)}`,
+                );
+              }}
+              // `.agri-ghost:hover` (P:34).
+              className="me-auto min-h-11 cursor-pointer text-compact font-semibold text-brand-600 hover:brightness-[0.955] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {t('plantings.sortDialog.mayaLink')}
+            </button>
+          )}
           <DialogClose asChild>
             <Button variant="secondary" size="lg" disabled={inFlight.pending} className={BUTTON}>
               {t('plantings.sortDialog.close')}

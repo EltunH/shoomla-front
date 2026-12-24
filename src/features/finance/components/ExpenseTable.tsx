@@ -2,8 +2,9 @@ import { Eye, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isOwner, settling } from '@/features/auth';
+import { settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { voidsMachinery } from '@/features/machinery';
 import { materialPermissions } from '@/features/materials';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
@@ -175,24 +176,30 @@ export function ExpenseRowActions({
 }) {
   const { t } = useTranslation();
   const access = useAccess();
-  const { canSettle, canDelete } = useFinancePermissions();
+  const { canSettle, canDelete, seesMoney } = useFinancePermissions();
   const { isAllFarms } = useSelectedFarm();
   // A purchase is voided in its orchard too (OQ-2 c). A void settles: an archived farm takes it (owner decision 6a).
   // Each void also needs its module's «Silə bilər» (owner Q580 a; BG1b G-31).
   const purchase = materialPermissions(settling(access));
   const canVoidPurchase = purchase.canWrite && purchase.canDelete && !isAllFarms;
   // A purchase is voided on its own document: a material one in the stock, a lot and a tara record in Maliyyə, a fuel one
-  // by the Sahib only (BE MACHINERY VOID).
+  // with Texnika's void (BE MACHINERY VOID).
   const ofPurchase =
     row.sourceModule === 'materials'
       ? canVoidPurchase && row.sourceId !== null
       : row.sourceModule === 'fuel'
-        ? isOwner(access) && canSettle && row.sourceId !== null
+        ? voidsMachinery(settling(access)) && !isAllFarms && row.sourceId !== null
         : (row.sourceModule === 'tara' || (row.sourceModule === 'lot' && row.sourceId !== null)) &&
           canSettle &&
           canDelete;
+  // Undoing a paid sale, or a material or lot purchase paid from the box, moves the kassa: refused without «Pul
+  // məbləğlərini görür» (BE fin-event.service.ts:330, purchase.service.ts:324, lot.service.ts:231). A plain expense is not.
+  const movesKassa =
+    row.state === 'PAID' &&
+    (row.kind === 'INCOME' || row.sourceModule === 'materials' || row.sourceModule === 'lot');
   const canVoid =
     row.state !== 'VOID' &&
+    (seesMoney || !movesKassa) &&
     row.source !== 'FIELD_WORK' &&
     (row.source === 'PURCHASE' ? ofPurchase : canSettle && canDelete);
   // What is left is the mock's extra (BR-63): unknown (null) keeps «Ödə», the payment reads the open records.

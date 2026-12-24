@@ -21,8 +21,14 @@ export function financePermissions(access: Access) {
   return {
     /** Events, sales, cash operations, payments, voids, salaries: Sahib and Mühasib. */
     canWrite: allows(access, { module: 'finance', write: true, roles: WRITERS }),
-    /** The monthly payroll and its pending months: Sahib and Mühasib (BE `rbac-matrix.ts` SALARIES READ; J7-14). */
-    canReadSalaries: allows(access, { module: 'finance', write: false, roles: WRITERS }),
+    /**
+     * The monthly payroll and its pending months: Sahib and Mühasib (BE `rbac-matrix.ts` SALARIES READ; J7-14). At a
+     * Maliyyə lowered to «Baxır» the backend gives no salaries at all (BE farm-cells.ts:106-112): only «Tam» reads them.
+     * A read: one covered farm is enough.
+     */
+    canReadSalaries: settling(access).some((farm) =>
+      allows([farm], { module: 'finance', write: true, roles: WRITERS }),
+    ),
     /**
      * The settlement part of `canWrite` (payments, cash operations, their cancel, the void of a record, the salary
      * calculation): on an archived farm too (owner decision 6a; BE `@AllowsArchivedFarm`).

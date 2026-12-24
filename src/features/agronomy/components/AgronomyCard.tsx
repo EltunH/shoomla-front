@@ -8,6 +8,7 @@ import { unitShort } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
+import { dosePctText } from '@/shared/lib/dosePct';
 import { formatDate, formatDateTime, formatUpTo } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -157,7 +158,7 @@ export function AgronomyCard({
                   ? t('agronomy.card.factDose', {
                       used: amount,
                       dose: milli(line.actualDoseMilli, doseUnit(line.doseUnit)),
-                      pct: `${line.deviationPct > 0 ? '+' : ''}${formatUpTo(line.deviationPct, 1)}`,
+                      pct: dosePctText(line.deviationPct, t),
                     })
                   : amount;
               return `${line.name} ${value}`;

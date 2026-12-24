@@ -99,6 +99,7 @@ export function useStockBatchesQuery(farmId: string, enabled: boolean) {
     queryKey: fieldWorkKeys.stock(farmId),
     queryFn: ({ signal }) => fieldWorkApi.stockBatches(farmId, signal),
     enabled,
+    refetchOnMount: 'always',
   });
 }
 
@@ -117,6 +118,7 @@ export function useFuelTankOptionsQuery(farmId: string, enabled: boolean) {
     queryKey: fieldWorkKeys.fuelTanks(farmId),
     queryFn: ({ signal }) => fieldWorkApi.fuelTankOptions(farmId, signal),
     enabled,
+    refetchOnMount: 'always',
   });
 }
 
@@ -145,7 +147,8 @@ export function useCompletePreviewQuery(
     queryKey: [...fieldWorkKeys.farm(body.farmId), 'complete-preview', entryId, body],
     queryFn: ({ signal }) => fieldWorkApi.previewComplete(entryId, body, signal),
     placeholderData: keepPreviousData,
-    staleTime: Infinity,
+    // The stock and the tank move without this screen: the same input asked again is a new question.
+    staleTime: 0,
   });
 }
 

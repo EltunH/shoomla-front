@@ -47,11 +47,14 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const [voiding, setVoiding] = useState<CashbookRow | null>(null);
   // Voids are Sahib and Mühasib (FN-5); a Menecer wage receipt is voided by them too (backend RBAC). A void settles:
   // an archived farm takes it too (owner decision 6a).
-  const { canSettle, canWrite, canDelete } = useFinancePermissions();
+  const { canSettle, canWrite, canDelete, seesMoney } = useFinancePermissions();
   // A count's void follows the count (a write, not a settlement: an archived farm counts nothing, F09-1). Every void
   // also needs Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
   const mayVoid = (row: CashbookRow) => {
     const target = cashbookVoidOf(row);
+    // Without the money no count and no money that came in is undone (BE cash-count.service.ts:138, undone-in.helper.ts).
+    // The other farm of a transfer is not in the row: its refusal is said by the void dialog.
+    if (!seesMoney && (target === 'count' || row.direction === 'IN')) return false;
     return canDelete && (target === 'count' ? canWrite : target !== null && canSettle);
   };
   const typed = useDebouncedValue(search.trim(), 300);

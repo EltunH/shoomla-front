@@ -74,7 +74,6 @@ export function formatRate(qepik: number): string {
 }
 
 /** A signed whole percent as the prototype prints it: «+25%», «-50%», «0%» (P:15359 `pct>0?'+':''`). */
-export const signedPct = (pct: number) => `${pct > 0 ? '+' : ''}${String(pct)}%`;
 
 /**
  * A backend figure (unit × 1000) with up to `digits` decimals: 1 for the norm rows and totals (prototype `_r1`, `_rr`,

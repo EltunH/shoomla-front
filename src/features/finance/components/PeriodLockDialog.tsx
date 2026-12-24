@@ -74,6 +74,11 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   // «Dövrü bağlaya bilər» on the farm (owner Q489 a, group RE5), moves the lock forward only; opening a closed period
   // and clearing stay the Sahib's. Not on an archived farm: the backend takes its lock date from the Sahib's route only
   // (`PUT …/lock-date`; `…/lock-date/forward` is refused, F09-1; owner decision 6a).
+  const locksOn = (id: string) => {
+    const farmAccess = accessOf(user, id);
+    const { canLock: isOwned, canLockForward } = financePermissions(farmAccess);
+    return isOwned || (!isArchived(farmAccess) && (periodLockDelegate || canLockForward));
+  };
   const isDelegate =
     !isOwner && !isArchived(access) && (periodLockDelegate || rights.canLockForward);
   const isAllFarms = farmId === null;
@@ -92,7 +97,11 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const [reason, setReason] = useState('');
   const [isAll, setIsAll] = useState(false);
   const value = draft ?? shownLock;
-  const targets = isAll || !farmId ? farms.map((farm) => farm.id) : [farmId];
+  // One farm without the right refuses them all (BE farm-settings.service.ts:314): «Bütün bağlara eyni» leaves it out
+  // and says so.
+  const lockable = canLock ? farms.filter((farm) => locksOn(farm.id)) : farms;
+  const leftOut = farms.filter((farm) => !lockable.includes(farm));
+  const targets = isAll || !farmId ? lockable.map((farm) => farm.id) : [farmId];
   const isValidDay = ISO_DAY.test(value);
 
   // Pulling back = opening a closed period (P:15910).
@@ -279,7 +288,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       ) : (
         <p className="mb-[10px] text-compact font-semibold text-ink">{info}</p>
       )}
-      {farmId !== null && farms.length > 1 && (
+      {farmId !== null && lockable.length > 1 && (
         <div className="mb-[10px] flex gap-2">
           <button
             type="button"
@@ -295,9 +304,14 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
             onClick={() => setIsAll(true)}
             className={segment(isAll)}
           >
-            {t('finance.lockDialog.scopeAll', { n: farms.length })}
+            {t('finance.lockDialog.scopeAll', { n: lockable.length })}
           </button>
         </div>
+      )}
+      {leftOut.length > 0 && (
+        <p className={cn(NOTE, 'border-warning-border bg-warning-tint text-warning-strong')}>
+          {t('finance.lockDialog.leftOut', { list: leftOut.map((farm) => farm.name).join(', ') })}
+        </p>
       )}
       {!isAllFarms && (
         <div className="mb-[10px] flex flex-wrap items-center gap-[9px]">

@@ -17,6 +17,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
+import { isMoney } from '@/shared/lib/isMoney';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -101,6 +102,8 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const [unitError, setUnitError] = useState<string>();
   const [lifeError, setLifeError] = useState<string>();
   const [initError, setInitError] = useState<string>();
+  // The name of a new type whose answer was lost: this very form may have stored it, and the same save returns it.
+  const [lostName, setLostName] = useState<string>();
   const typed = useDebouncedBody({ name });
   const preview = useTaraTypePreviewQuery({ farmId, typeId: type?.id ?? null, ...typed.debounced });
   const data = preview.data;
@@ -123,9 +126,11 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const initMilli = showsInit && init.trim() !== '' ? toScaled(init, MILLI) || 0 : 0;
   const priceQepik = price.trim() === '' ? null : toScaled(price, QEPIK) || 0;
   const hasPrice = priceQepik !== null && priceQepik > 0;
+  const isPriceBad = price.trim() !== '' && !isMoney(price);
   // A hidden price may be there: the backend decides.
   const needsPrice = initMilli > 0 && !hasPrice && !isPriceHidden;
-  const duplicate = isFresh && !!data?.duplicate;
+  const isTaken = !!data?.duplicate && fold(name) !== lostName;
+  const duplicate = isFresh && isTaken;
   // Only for the typed name: an answer for an earlier name does not warn (the save does not wait for it).
   const similar = isFresh && !data?.duplicate ? (data?.similarMaterial ?? null) : null;
   const canSave =
@@ -135,6 +140,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
     !duplicate &&
     (!isNewUnit || newUnit.trim().length >= 2) &&
     !needsPrice &&
+    !isPriceBad &&
     initMilli >= 0;
   const save = useSaveTaraType();
   const inFlight = useInFlight();
@@ -187,6 +193,8 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
         return;
       }
     }
+    if (!type && (!isApiError(failure) || failure.code === 'NETWORK' || failure.status >= 500))
+      setLostName(fold(name));
     toast.error(writeErrorText(failure));
   };
 
@@ -322,7 +330,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
               )}
             </Field>
           </div>
-          {data?.duplicate && !nameError && (
+          {isTaken && !nameError && (
             <p className="-mt-1.5 mb-[10px] text-[11.5px] font-semibold text-danger">
               {t('materials.tara.typeForm.duplicate')}
             </p>
@@ -376,7 +384,11 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                 </>
               )}
             </div>
-            <Field label={t('materials.tara.typeForm.price')} size="compact">
+            <Field
+              label={t('materials.tara.typeForm.price')}
+              size="compact"
+              error={isPriceBad ? t('validation.moneyDecimals') : undefined}
+            >
               {(control) => (
                 <Input
                   {...control}

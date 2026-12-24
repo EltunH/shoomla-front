@@ -357,7 +357,8 @@ test('T4 B2-13: a TARA line goes to Materiallar › Tara', async () => {
   ]);
   await user.click(full);
   await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.materials));
-  expect(router.state.location.state).toEqual({ materialsTab: 'tara' });
+  // The page reads the asked tab once and clears it: what the reader gets is the open Tara tab.
+  expect(await screen.findByRole('button', { name: 'Yeni tara qəbzi' })).toBeVisible();
 });
 
 test('T4 AM2-16 (Q708 a): a carry line opens the Maya view of the season it came from', async () => {

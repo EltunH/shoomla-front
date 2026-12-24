@@ -29,7 +29,10 @@ export function fieldWorkPermissions(access: Access) {
      */
     canCancel: allowsToggle(settling(access), 'fieldWork.CANCEL_PLAN'),
     /** Water fact written or corrected from the detail: Sahib and Menecer (owner Q30 b; prototype S M O, P:8588 + P:15315). */
-    canWriteWater: allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }),
+    // The backend asks the system role on the farm, not the level (BE work-entry.service.ts:418-421).
+    canWriteWater:
+      allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }) &&
+      access.every((entry) => MANAGERS.some((role) => role === entry.role)),
     /** PHI harvest lot «Partiya həll edildi» / «Geri al»: «PHI-ni bağlaya bilər» (owner Q37 b, BR-16; P:15306). */
     canResolvePhi: allowsToggle(access, 'fieldWork.RESOLVE_PHI'),
     /**

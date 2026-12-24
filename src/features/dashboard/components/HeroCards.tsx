@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { useDashboardSummaryQuery } from '../api/dashboardApi';
+import { ModuleLink } from './ModuleLink';
 
 const NONE = '—';
 /** Grid `R.moneyRow` (P:8553): three columns gap 14 mb 20; phone one column gap 12 mb 16. */
@@ -78,7 +78,8 @@ export function HeroCards({ farmId }: { farmId: string | null }) {
         // The caption sits in the «i» (owner 2026-12-20, LT2); it stays outside the link (no button in a link).
         return (
           <div key={hero.label} className="relative">
-            <Link
+            <ModuleLink
+              module="finance"
               to={hero.to}
               className={cn(
                 'block h-full rounded-card px-4 py-[14px] pe-10 md:px-[18px] md:py-4 md:pe-10',
@@ -97,7 +98,7 @@ export function HeroCards({ farmId }: { farmId: string | null }) {
               >
                 {hero.value === undefined ? NONE : formatMoney(hero.value)}
               </span>
-            </Link>
+            </ModuleLink>
             <InfoTip className="absolute top-[14px] end-3 md:top-4 md:end-[14px]">
               {hero.sub}
             </InfoTip>

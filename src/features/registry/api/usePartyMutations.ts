@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryRoots } from '@/shared/api';
 import type { CreatePartyRequest, UpdatePartyRequest } from '../types';
 import { ALL_FARMS_KEY, partiesApi, partyKeys } from './partiesApi';
 
@@ -21,12 +22,17 @@ export function useCreatePartyMutation(farmId: string) {
 }
 
 export function useUpdatePartyMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateParties(farmId);
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdatePartyRequest }) =>
       partiesApi.update(id, body),
     // Also after a failure: a 409 STALE_UPDATE means the list is out of date.
-    onSettled: invalidate,
+    onSettled: () => {
+      // The finance lists name the party.
+      void queryClient.invalidateQueries({ queryKey: queryRoots.finance });
+      return invalidate();
+    },
   });
 }
 

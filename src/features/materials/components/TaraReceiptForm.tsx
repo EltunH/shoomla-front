@@ -14,6 +14,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
+import { isMoney } from '@/shared/lib/isMoney';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -160,7 +161,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   // A hidden deposit counts as empty (owner Q90 a, gate B11d1 G-7): only a shown field sends or checks it.
   const depositSent = isDepositShown ? positive(form.deposit, QEPIK_PER_MANAT) || null : null;
   // A text field taking «,» and «.» (owner Q612 b): typed text that is no number is the field's error, nothing is sent.
-  const isDepositInvalid = isDepositShown && form.deposit.trim() !== '' && !isDecimal(form.deposit);
+  const isDepositInvalid = isDepositShown && form.deposit.trim() !== '' && !isMoney(form.deposit);
   // The backend's refusal of a deposit (BR-50: over the open deposit, or R-01 the kassa cannot pay it back, owner Q467 c)
   // stays under the field for that figure and kassa (gate BG5 G-27).
   const [depositRefused, setDepositRefused] = useState<{ key: string; text: string } | null>(null);
@@ -258,6 +259,13 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const navigate = useNavigate();
   // The alış money record (P:11632-11634): the typed amount, else the receipt value; 0 writes none.
   const isTyped = !!form.amount.trim();
+  // Finer than a qepik; 0 or less stays «no money record» (rules 10-11).
+  const isAmountBad =
+    canMoney &&
+    form.kind === 'alis' &&
+    form.finOn &&
+    Number(form.amount) > 0 &&
+    !isMoney(form.amount);
   const moneyQepik =
     canMoney && form.kind === 'alis' && form.finOn
       ? isTyped
@@ -305,6 +313,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     error === null &&
     depositRefusedText === null &&
     !isDepositInvalid &&
+    !isAmountBad &&
     refused?.key !== serverKey &&
     (keepsLinkedType || data.types.some((type) => type.id === form.typeId));
   // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the list comes with the answer and
@@ -604,7 +613,15 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             <DepositField
               form={form}
               data={data}
-              error={isDepositInvalid ? t('validation.positiveNumber') : depositRefusedText}
+              error={
+                isDepositInvalid
+                  ? t(
+                      isDecimal(form.deposit)
+                        ? 'validation.moneyDecimals'
+                        : 'validation.positiveNumber',
+                    )
+                  : depositRefusedText
+              }
               onChange={(deposit) => set({ deposit })}
             />
           )}
@@ -628,6 +645,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                   farmId={(form.to || homeLoc).slice(2)}
                   value={data.value}
                   money={form}
+                  amountError={isAmountBad ? t('validation.moneyDecimals') : undefined}
                   onChange={set}
                 />
               )}

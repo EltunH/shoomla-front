@@ -5,11 +5,12 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
+import { dosePctText } from '@/shared/lib/dosePct';
 import { factText } from '../fact';
 import { PiecePayBlock } from './PiecePayBlock';
 import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, Button, DialogClose, Modal } from '@/shared/ui';
-import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
+import { formatFigure, formatRate, formatRows, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { useMachineName } from '../hooks/useMachineName';
 import { useMaterialName } from '../hooks/useMaterialName';
@@ -450,7 +451,7 @@ function doseText(
         name: materialName(item.materialId, item.materialName),
         actual: formatFigure(item.actualMilli, null, 2),
         norm: formatFigure(item.normMilli, t(`fieldWork.doseUnit.${item.doseUnit}`), 2),
-        pct: signedPct(item.pct),
+        pct: dosePctText(item.pct, t),
       }),
     )
     .join('; ');

@@ -598,20 +598,22 @@ function SeasonBlock({
                       })}
                     </span>
                     {/* The Maya tab then shows this orchard · product on its closed season (P:14455, AN-173). */}
-                    <Link
-                      to={`${MODULE_PATHS.finance}?tab=cost-price`}
-                      onClick={() =>
-                        useMayaSeasonViewStore
-                          .getState()
-                          .view(`${item.farmId}|${item.productId}`, item.id)
-                      }
-                      className={cn(
-                        SMALL_BUTTON,
-                        'inline-flex items-center border-border font-semibold text-ink-2 hover:bg-canvas',
-                      )}
-                    >
-                      {t('plantings.season.viewMaya')}
-                    </Link>
+                    {readsFinance && (
+                      <Link
+                        to={`${MODULE_PATHS.finance}?tab=cost-price`}
+                        onClick={() =>
+                          useMayaSeasonViewStore
+                            .getState()
+                            .view(`${item.farmId}|${item.productId}`, item.id)
+                        }
+                        className={cn(
+                          SMALL_BUTTON,
+                          'inline-flex items-center border-border font-semibold text-ink-2 hover:bg-canvas',
+                        )}
+                      >
+                        {t('plantings.season.viewMaya')}
+                      </Link>
+                    )}
                     {/* Only the last closed season can be reopened (PM:241). */}
                     {canManage && index === 0 && (
                       <button
