@@ -21,7 +21,7 @@ export function usePlantingsByParcel(farmId: string) {
   // sort by its label in the app language (BR-22 `varietySystemKey`, FF-b-4).
   const plantedNames = new Map<string, string>();
   for (const planting of plantingsQuery.data ?? []) {
-    if (planting.varietyName && !plantedNames.has(planting.varietyId))
+    if (!plantedNames.has(planting.varietyId))
       plantedNames.set(
         planting.varietyId,
         varietyChipName({ name: planting.varietyName, systemKey: planting.varietySystemKey }, t),

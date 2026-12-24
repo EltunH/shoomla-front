@@ -11,7 +11,6 @@ import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { toCreateFields, toFormValues } from '@/features/land/parcelFields';
 import { wizardErrorOf } from '@/features/land/wizardErrors';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { writeMove } from '@/mocks/fuel';
 import { LAKES, USERS } from '@/mocks/fixtures';
@@ -800,24 +799,5 @@ describe('E3-14 .. E3-19 delete, archive, restore, rights', () => {
         }),
       ),
     ).toMatchObject({ field: 'ownerPartyId', messageKey: VALIDATION_KEYS.required });
-  });
-});
-
-describe('BW8e3 drift', () => {
-  test('no BW8e entry is left; the links, the preview, the archive reason and the trellis write are pending', () => {
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8e')).toEqual([]);
-    const pending = (op: string, key?: string) =>
-      contractDrift.find((entry) => entry.op === op && entry.key === key)?.slice;
-    expect(pending('GET /v1/parcels/{id}/links')).toBe('pending');
-    expect(pending('POST /v1/parcels/preview')).toBe('pending');
-    expect(pending('PATCH /v1/parcels/{id}', 'archiveReason')).toBe('pending');
-    expect(pending('POST /v1/parcels/{id}/trellis')).toBe('pending');
-    for (const [op, key] of [
-      ['PATCH /v1/parcels/{id}', 'farmId'],
-      ['PATCH /v1/parcels/{id}', 'impactResolution'],
-      ['POST /v1/parcels', 'farmId'],
-      ['POST /v1/parcels', 'trellis'],
-    ] as const)
-      expect(pending(op, key)).toBeUndefined();
   });
 });

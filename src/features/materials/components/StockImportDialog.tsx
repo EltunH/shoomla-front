@@ -126,7 +126,12 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
         line: row.line,
         status: error ? 'ERROR' : skipped ? 'UNCHANGED' : 'NEW',
         error,
-        note: skipped?.reason === 'REPEATED' ? t('materials.import.skip.REPEATED') : null,
+        note:
+          skipped?.reason === 'REPEATED'
+            ? t('materials.import.skip.REPEATED')
+            : skipped?.reason === 'OTHER_FARM'
+              ? t('registry.importSkip.OTHER_FARM')
+              : null,
         values,
       } as const;
     });

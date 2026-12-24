@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccess, useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { todayIso } from '@/features/plantings';
-import { usePartyNamesQuery, usePartyPickerQuery } from '@/features/registry';
+import { usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -99,10 +99,6 @@ export function OpeningBalanceDialog({
     direction !== start.direction ||
     date !== start.date;
   const list = useOpeningBalancesQuery(farmId);
-  // The rows carry the party id only: the name from the farm's parties, switched-off ones too (owner Q514 a, AN-288).
-  const names = usePartyNamesQuery(farmId);
-  const nameOf = (id: string) =>
-    names.data ? (names.data.find((item) => item.id === id)?.name ?? '—') : '';
   const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
@@ -229,7 +225,7 @@ export function OpeningBalanceDialog({
           <div className="flex flex-col gap-3">
             <p className="text-[13px] font-semibold text-ink">
               {t('finance.opening.cancelTitle', {
-                party: nameOf(cancelling.partyId),
+                party: cancelling.partyName,
                 amount: formatMoney(cancelling.amount),
               })}
             </p>
@@ -415,7 +411,7 @@ export function OpeningBalanceDialog({
                   )}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-ink">{nameOf(row.partyId)}</p>
+                    <p className="text-[13px] font-semibold text-ink">{row.partyName}</p>
                     <p className="text-[11.5px] text-muted">
                       {[
                         t(

@@ -306,9 +306,7 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
             >
               {t(isCredit ? 'finance.income.pay.OWED' : 'finance.income.pay.PAID')}
             </span>
-            <span className="text-body font-bold text-brand-700 tnum">
-              {formatMoney(row.amount)}
-            </span>
+            <span className="text-body font-bold text-brand-700 tnum">{moneyText(row.amount)}</span>
             {canSettle && (
               <button
                 type="button"

@@ -9,7 +9,7 @@ import { isApiError, isFieldRefusal } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
-import { checkedKassa, spentKassa, type SpentKassa } from '../records';
+import { checkedKassa, moneyText, spentKassa, type SpentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
 import { useVoidCheckQuery } from '../api/useFinanceQueries';
 import type { ExpenseRow } from '../types';
@@ -165,7 +165,7 @@ export function VoidExpenseDialog({
               ? t('finance.voidExpense.purchase')
               : t(`finance.voidExpense.kind.${row.kind}`),
             isPurchase ? row.description : null,
-            formatMoney(row.amount),
+            moneyText(row.amount),
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -218,7 +218,7 @@ export function VoidExpenseDialog({
                 : t('finance.voidExpense.spent', {
                     farm: row.farmName,
                     balance: formatMoney(spent.balance),
-                    amount: formatMoney(row.amount),
+                    amount: moneyText(row.amount),
                   })}
           </Callout>
         )}

@@ -3,14 +3,13 @@
 // `CreateUserRequestDTO`, `UpdateUserRequestDTO`, `FarmScopeDTO`, `MeResponseDTO`). The row carries `status` INACTIVE /
 // LOCKED / INVITE_PENDING / ACTIVE and `allFarms` + `farmIds?` (names joined from the session orchards); the writes
 // nest the scope and carry a `clientUuid` on the create; the note is sent since OA11 (owner Q519 b, AN-261); `cash[]`,
-// `note`, `employee` stay BR-71 extras of the mock (Q520 a, Q494 a). Drift #9 .. #12, #14 .. #16 removed.
+// `note`, `employee` stay BR-71 extras of the mock (Q520 a, Q494 a).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { contractRows } from '@/mocks/contract.gen';
-import { contractDrift } from '@/mocks/contractDrift';
 import { STAMP, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -66,13 +65,13 @@ const detailsField = (details: unknown) =>
   Array.isArray(details) ? (details[0] as { field?: string } | undefined)?.field : undefined;
 const keysOf = (body: Record<string, unknown> | undefined) => Object.keys(body ?? {}).toSorted();
 /**
- * The body keys openapi declares for an operation (the generated contract rows); `customRoleId` goes only with a created
- * role (FX2, `roleFields`), so a system role's body is the rest.
+ * The body keys openapi declares for an operation (the generated contract rows) without the optional ones a plain save
+ * leaves out: `customRoleId` (a created role, FX2 `roleFields`), `farmRoles` (roles that differ), `note`, `employeeId`.
  */
 const declared = (method: string, path: string) =>
   (contractRows.find((row) => row[0] === method && row[1] === path)?.[5] ?? '')
     .split(' ')
-    .filter((key) => key !== 'customRoleId')
+    .filter((key) => !['customRoleId', 'farmRoles', 'note', 'employeeId'].includes(key))
     .toSorted();
 
 const DTO_KEYS = [
@@ -105,6 +104,8 @@ const dto = (over: Record<string, unknown>) => ({
   allFarms: false,
   periodLockDelegate: false,
   customRoleId: null,
+  note: null,
+  employee: null,
   status: 'ACTIVE',
   ...over,
 });
@@ -231,7 +232,8 @@ describe('D4-1 .. D4-4 the list', () => {
         'allFarms',
         'farmIds',
         'farms',
-        // The caller's levels and toggles per farm, a frontend extra until BR-13 (group RE5, AN-314).
+        'customRole',
+        'platformSession',
         'permissions',
       ].toSorted(),
     );
@@ -294,7 +296,7 @@ describe('D4-1 .. D4-4 the list', () => {
     expect(cellsOf(rowOf(table, 'Üç Nəfər'))[2]).toBe('—');
   });
 
-  test('D4-4 a row without the BR-71 extras: no note line, no employee link, kassa «—»', async () => {
+  test('D4-4 a row with null note and employee and no `cash`: no note line, no employee link, kassa «—»', async () => {
     serveRows([dto({ id: 'u-1', name: 'Bir Nəfər', email: 'bir@x.az', farmIds: ['f1'] })]);
     const { table } = await openUsers('Bir Nəfər');
     const cells = cellsOf(rowOf(table, 'Bir Nəfər'));
@@ -642,18 +644,12 @@ describe('D4-15 .. D4-19 account actions', () => {
     expect(await screen.findByText(t('registry.users.errors.inactive'))).toBeTruthy();
   });
 
-  test('D4-19 PATCH /users/u-man {email}: the guard’s 422 (drift #10 gone)', async () => {
+  test('D4-19 PATCH /users/u-man {email}: the guard’s 422', async () => {
     const email = await send('sahib@shoomla.az', 'PATCH', '/users/u-man', {
       updatedAt: ACCOUNTS['u-man']?.updatedAt,
       email: 'x@shoomla.az',
     });
     expect([email.status, email.error?.message]).toEqual([422, 'Validation failed']);
     expect(detailsField(email.error?.details)).toBe('email');
-  });
-
-  test('D4 drift: no `BW8d` entry is left on /v1/users', () => {
-    expect(
-      contractDrift.filter((entry) => entry.slice === 'BW8d' && entry.op.includes('/v1/users')),
-    ).toEqual([]);
   });
 });

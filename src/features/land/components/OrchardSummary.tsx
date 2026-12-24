@@ -34,7 +34,7 @@ export function OrchardSummary({
             count: rollup.parcelCount,
             term: level2.toLocaleLowerCase('az'),
             area: formatHectares(rollup.areaM2),
-            trees: rollup.liveTreeCount === undefined ? '—' : formatNumber(rollup.liveTreeCount),
+            trees: formatNumber(rollup.liveTreeCount),
           })}
     </span>
   );

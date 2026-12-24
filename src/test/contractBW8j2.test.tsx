@@ -2,9 +2,9 @@
 // Verəcək, «Bu gün», the party detail and the payments on the backend contract (api/openapi.json at cdf4568). The
 // balance lists read `GET /v1/balances` pages with `farmId, side, page, limit` only (type / age chips and the sort run
 // over the read rows, section totals «—»: Q555 a), the employees from `GET /v1/balances/employees`, the crews by
-// category from the pending `GET /v1/balances/wages/categories` (Q556 re-decided b, BR-78); «Bu gün» from
+// category from the `GET /v1/balances/wages/categories` (Q556 re-decided b, BR-78); «Bu gün» from
 // `GET /v1/finance/payroll-today`, `GET /v1/balances/nisye` and `GET /v1/finance/salaries/pending` (Q557 a); the party
-// detail from `PartyBalanceDetailResponseDTO`; payments on `/payments`, `/payments/wages` (pending `categoryId`, BR-78)
+// detail from `PartyBalanceDetailResponseDTO`; payments on `/payments`, `/payments/wages` (`categoryId`, BR-78)
 // and `/payments/employees` with `paidById` / `receivedById` and `targets[{eventId} | {openingId}]`; the preview stays
 // pending (BR-08) and its failure is «—», not a block (D-j1); `/balances/summary` 404 / 422 is «—» (D-j6).
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
@@ -15,7 +15,6 @@ import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -32,13 +31,6 @@ const keysOf = (body: object) => Object.keys(body).toSorted();
 /** A name that starts with this text (its regex characters escaped). */
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
 const OWNER = 'Elçin Şəfa';
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-function expectPending(request: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(request);
-}
 const params = (url: string | undefined) => new URL(url ?? 'http://x/').searchParams;
 const queryOf = (url: string | undefined) => Object.fromEntries(params(url));
 
@@ -74,9 +66,12 @@ const aging = (seed: Partial<Aging>): Aging => ({
 /** A `PartyBalanceListItemResponseDTO` row (no frontend extras). */
 const partyRow = (seed: Record<string, unknown>) => ({
   partyId: 'pty-s-01',
+  farmId: 'f1',
   name: 'AgroKimya MMC',
   type: 'SUPPLIER',
   balance: 50_000,
+  openCount: 1,
+  lastMovementDate: null,
   aging: null,
   overdueDays: null,
   dueToday: false,
@@ -89,10 +84,20 @@ const balances = (receivable: unknown[], payable: unknown[]) =>
       pageOf(params(request.url).get('side') === 'PAYABLE' ? payable : receivable),
     ),
   );
-const employees = (rows: unknown[]) =>
-  server.use(http.get(`${v1}/balances/employees`, () => pageOf(rows)));
-const crews = (rows: unknown[]) =>
-  server.use(http.get(`${v1}/balances/wages/categories`, () => HttpResponse.json({ data: rows })));
+const employees = (rows: object[]) =>
+  server.use(
+    http.get(`${v1}/balances/employees`, () =>
+      pageOf(rows.map((row) => ({ farmId: 'f1', ...row }))),
+    ),
+  );
+const crews = (rows: object[]) =>
+  server.use(
+    http.get(`${v1}/balances/wages/categories`, () =>
+      HttpResponse.json({
+        data: rows.map((row) => ({ farmId: 'f1', payPeriod: 'WEEKLY', ...row })),
+      }),
+    ),
+  );
 
 async function openCash(email = 'sahib@shoomla.az') {
   signInAs(email);
@@ -153,7 +158,7 @@ describe('BW8j2 balance lists', () => {
     expect(await section.findByText('Aaf Meyvə MMC')).toBeVisible();
     expect(section.getByText(money(820_000))).toBeVisible();
     expect(section.getByText(t('finance.balances.nisyeLate', { count: 12 }))).toBeVisible();
-    // No last movement in the DTO: «—»; the row's age is its oldest open part (aging over 90).
+    // No last movement yet: «—»; the row's age is its oldest open part (aging over 90).
     expect(
       section.getByText(
         t('finance.balances.lastMove', { date: '—', age: t('finance.balances.ages.AGE_OVER_90') }),
@@ -272,7 +277,7 @@ describe('BW8j2 balance lists', () => {
         openCount: 1,
       },
     ]);
-    // `WageDebtResponseDTO` rows + the pending `categoryId` / `description` (BR-78).
+    // `WageDebtResponseDTO` rows + the `categoryId` / `description` (BR-78).
     const wage = (seed: Record<string, unknown>) => ({
       eventId: 'we-1',
       docNo: 'MS-117',
@@ -386,6 +391,7 @@ describe('BW8j2 Bu gün and the cards', () => {
             employeeCount: 3,
             amount: 300_000,
             dueOn: '2026-11-01',
+            overdueDays: null,
           },
         ]),
       ),
@@ -408,7 +414,7 @@ describe('BW8j2 Bu gün and the cards', () => {
     expect(credit).toHaveTextContent(money(150_000));
     expect(credit).toHaveTextContent('GS-002');
     expect(collect.queryByText(money(99_000))).toBeNull();
-    // Owner Q596 b: the pending party-dues read is called again (BR-62).
+    // Owner Q596 b: the party-dues read is called again (BR-62).
     expect(queryOf(legacy.at(-1))).toEqual({ farmId: 'f1' });
     expect(queryOf(payroll.at(-1))).toEqual({ farmId: 'f1' });
     expect(queryOf(pending.at(-1))).toMatchObject({ farmId: 'f1', dueOnly: 'true' });
@@ -430,12 +436,11 @@ describe('BW8j2 Bu gün and the cards', () => {
     await waitFor(() => expect(sectionCard(t('finance.balances.today'))).toHaveTextContent('—'));
   });
 
-  // Owner Q596 b (frontend logic first): the parties' dues stay in «Verəcəyik — bu gün» from the pending
+  // Owner Q596 b (frontend logic first): the parties' dues stay in «Verəcəyik — bu gün» from
   // `GET /v1/balances/today` (BR-62); the real backend matches it as `/balances/{partyId}` (422) or lacks it (404):
   // no party rows, no error, the payroll rows stay.
   test('Q596 b', async () => {
     const legacy = recordRequests('GET', /\/v1\/balances\/today$/);
-    expectPending(/BR-62/, 'GET /v1/balances/today');
     server.use(
       http.get(`${v1}/balances/today`, () =>
         HttpResponse.json({
@@ -650,8 +655,6 @@ describe('BW8j2 payments', () => {
   });
 
   test('J2-11', async () => {
-    expectPending(/BR-78/, 'POST /v1/payments/wages', 'categoryId');
-    expectPending(/BR-78/, 'GET /v1/balances/wages/categories');
     const writes = bodiesOf('POST', /\/v1\/payments\/wages$/);
     const { user, section } = await openSection('payableExternal');
     await user.click(
@@ -758,7 +761,6 @@ describe('BW8j2 payments', () => {
   });
 
   test('J2-13', async () => {
-    expectPending(/BR-08/, 'POST /v1/payments/preview');
     server.use(http.post(`${v1}/payments/preview`, () => refuse(404, 'NOT_FOUND')));
     const { user, section } = await openSection('payableExternal');
     await user.click(
@@ -960,12 +962,5 @@ describe('BW8j2 roles and scope', () => {
     for (const url of reads) expect(params(url).get('farmId')).toBe('all');
     await waitFor(() => expect(payroll.length).toBeGreaterThan(0));
     expect(queryOf(payroll.at(-1))).toEqual({ farmId: 'all' });
-  });
-
-  test('drift', () => {
-    expect(driftOf('GET /v1/balances', 'bucket')).toBeUndefined();
-    expect(driftOf('GET /v1/balances', 'sort')).toBeUndefined();
-    expect(driftOf('GET /v1/balances', 'type')).toBeUndefined();
-    expect(driftOf('POST /v1/payments', 'executedById')).toBeUndefined();
   });
 });

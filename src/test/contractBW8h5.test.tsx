@@ -2,14 +2,13 @@
 // balance, «harada nə qədər», the inter-farm block and the receipt journal on the backend contract (api/openapi.json at
 // cdf4568). The balance reads `GET /v1/tara/balances` (paged flat `TaraBalanceResponseDTO` rows, grouped by place in the
 // order sent, no app sum), «harada» the same read with `typeId`, the journal `GET /v1/tara-moves` (enum kinds, `docNo`,
-// pages of 30). The summary, the inter-farm net and the receipt detail stay on pending routes (BR-55); the search sends
+// pages of 30). The summary, the inter-farm net and the receipt detail stay on their routes (BR-55); the search sends
 // `q` (owner Q546 re-decided b, 2026-11-30) and shows the real backend's refusal by name.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { paged } from '@/mocks/respond';
@@ -31,8 +30,16 @@ const TARA_JOURNAL = 'Qəbz jurnalı';
 const MINUS = String.fromCharCode(0x2212);
 
 type BalanceDto = ApiSchemas['TaraBalanceResponseDTO'];
-type MoveDto = ApiSchemas['TaraMoveResponseDTO'];
-const BALANCE_KEYS = ['balanceMilli', 'partyId', 'partyName', 'typeId', 'typeName', 'unitId'];
+type MoveDto = ApiSchemas['TaraMoveListItemResponseDTO'];
+const BALANCE_KEYS = [
+  'balanceMilli',
+  'farmId',
+  'partyId',
+  'partyName',
+  'typeId',
+  'typeName',
+  'unitId',
+];
 const MOVE_KEYS = [
   'businessDate',
   'countedMilli',
@@ -42,6 +49,7 @@ const MOVE_KEYS = [
   'id',
   'isRetro',
   'kind',
+  'noMoneyRecord',
   'partyId',
   'quantityMilli',
   'reason',
@@ -53,6 +61,9 @@ const MOVE_KEYS = [
 const MONEY_KEYS = [
   'amount',
   'assignedById',
+  'depositPersonId',
+  'depositPersonUser',
+  'depositQepik',
   'dueDate',
   'paidById',
   'paidByUser',
@@ -96,39 +107,47 @@ const counter = async () => plain((await (await journal()).findByText(/ qəbz$/)
 const rowOf = async (docNo: string) =>
   (await journalRows()).find((row) => cells(row)[0] === docNo)!;
 
-/** The Quba balance as the backend sends it: the DTO keys only, in the backend order, no extras. */
+/** The Quba balance as the backend sends it: the required DTO keys only, in the backend order. */
 const BARE: BalanceDto[] = [
   {
+    farmId: 'f1',
     typeId: 'tt-f1-bim',
     typeName: 'Bim',
     unitId: 'unit-piece',
     partyId: null,
     partyName: null,
     balanceMilli: 630_000,
+    placeTotalMilli: 673_000,
   },
   {
+    farmId: 'f1',
     typeId: 'tt-f1-bim',
     typeName: 'Bim',
     unitId: 'unit-piece',
     partyId: 'pty-c-02',
     partyName: 'Aaf Meyvə MMC',
     balanceMilli: 5000,
+    placeTotalMilli: 5000,
   },
   {
+    farmId: 'f1',
     typeId: 'tt-f1-box',
     typeName: 'Plastik yeşik',
     unitId: 'unit-piece',
     partyId: null,
     partyName: null,
     balanceMilli: 43_000,
+    placeTotalMilli: 673_000,
   },
   {
+    farmId: 'f1',
     typeId: 'tt-f1-box',
     typeName: 'Plastik yeşik',
     unitId: 'unit-piece',
     partyId: 'pty-c-01',
     partyName: 'Bakı Marketləri ASC',
     balanceMilli: 35_000,
+    placeTotalMilli: 35_000,
   },
 ];
 const bareBalances = () =>
@@ -143,7 +162,7 @@ const notFound = (path: string) =>
     ),
   );
 
-/** One journal row as the backend sends it (no BR extras). */
+/** One journal row as the backend sends it to a reader without the money. */
 const move = (patch: Partial<MoveDto>): MoveDto => ({
   id: '0b0e2c7e-0000-4000-8000-000000000001',
   createdAt: '2026-11-20T08:00:00.000Z',
@@ -160,6 +179,9 @@ const move = (patch: Partial<MoveDto>): MoveDto => ({
   toTypeId: null,
   reason: null,
   isRetro: false,
+  noMoneyRecord: false,
+  partyName: null,
+  ret: false,
   ...patch,
 });
 const stubMoves = (rows: MoveDto[]) =>
@@ -239,13 +261,13 @@ describe('H5-1 .. H5-5: «Balans — kimdə nə var»', () => {
     expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
   });
 
-  test('H5-2 .. H5-4: bare DTO rows: the parties by their sent quantity, the place total «—», no age, amber or deposit', async () => {
+  test('H5-2 .. H5-4: bare DTO rows: the parties by their sent quantity, the place total as sent, no age, amber or deposit', async () => {
     bareBalances();
     const { user } = await openTara();
     expect(await placeTexts()).toEqual([
-      'Quba Bağıbağ— ədəd · 2 növ',
-      'Bakı Marketləri ASCtərəf— ədəd · 1 növ',
-      'Aaf Meyvə MMCtərəf— ədəd · 1 növ',
+      'Quba Bağıbağ673 ədəd · 2 növ',
+      'Bakı Marketləri ASCtərəf35 ədəd · 1 növ',
+      'Aaf Meyvə MMCtərəf5 ədəd · 1 növ',
     ]);
     const block = await balance();
     for (const button of block.getAllByRole('button', { name: /tərəf/ }))
@@ -329,7 +351,7 @@ describe('H5-6: «{type} — harada nə qədər»', () => {
 });
 
 describe('H5-7, H5-8: «Bağlararası köçürmə»', () => {
-  test('H5-7: GET /v1/tara/transfers still read (pending BR-55); the unit by its short', async () => {
+  test('H5-7: GET /v1/tara/transfers still read (BR-55); the unit by its short', async () => {
     const reads = recordRequests('GET', /\/v1\/tara\/transfers$/);
     await openTara();
     const block = await card('Bağlararası köçürmə');
@@ -407,16 +429,14 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     expect(owner.meta?.total).toBe(20);
     const rows = owner.data as (MoveDto & Record<string, unknown>)[];
     const ship = rows.find((row) => row.docNo === 'TA-004')!;
-    expect(keysOf(ship)).toEqual(
-      [...MOVE_KEYS, ...MONEY_KEYS, 'deposit', 'partyName', 'ret'].toSorted(),
-    );
+    expect(keysOf(ship)).toEqual([...MOVE_KEYS, ...MONEY_KEYS, 'partyName', 'ret'].toSorted());
     expect(ship).toMatchObject({
       kind: 'SHIP',
       typeId: 'tt-f1-box',
       quantityMilli: 50_000,
       partyId: 'pty-c-01',
       partyName: 'Bakı Marketləri ASC',
-      deposit: 15_000,
+      depositQepik: 15_000,
       businessDate: '2026-08-05',
     });
     expect(rows.find((row) => row.docNo === 'TA-011')).toMatchObject({
@@ -432,7 +452,7 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     });
     const reader = await call('operator@shoomla.az', '/tara-moves?farmId=f1&page=1&limit=30');
     for (const row of reader.data as Record<string, unknown>[])
-      for (const key of [...MONEY_KEYS, 'deposit']) expect(row).not.toHaveProperty(key);
+      for (const key of MONEY_KEYS) expect(row).not.toHaveProperty(key);
     const over = await call('sahib@shoomla.az', '/tara-moves?farmId=f1&page=1&limit=101');
     expect(over.status).toBe(422);
   });
@@ -464,7 +484,7 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
       expect(queryOf(url)).toEqual({ farmId: 'f1', page: '1', limit: '30' });
   });
 
-  // Gate BG5 G-24: 8 kinds (P:3111-3113); «Sayım» sends kind=COUNT and lists the opening stock too (P:11586; pending
+  // Gate BG5 G-24: 8 kinds (P:3111-3113); «Sayım» sends kind=COUNT and lists the opening stock too (P:11586;
   // BR-86: the backend's COUNT filter takes OPENING).
   test('H5-10 (G-24): the kind filter has the 8 kinds; «Sayım» sends kind=COUNT and lists an opening receipt', async () => {
     db.taraMoves = [
@@ -598,7 +618,7 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     await waitFor(async () => expect(await docNos()).toHaveLength(20));
   });
 
-  test('H5-14: a row opens the pending detail by the move id; a 404 shows the detail from the row', async () => {
+  test('H5-14: a row opens the detail by the move id; a 404 shows the detail from the row', async () => {
     const details = recordRequests('GET', /\/v1\/tara\/receipts\//);
     notFound('/tara/receipts/:id');
     const { user } = await openTara();
@@ -639,9 +659,9 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     );
   });
 
-  test('H5-15: without the BR-55 name the party is joined from the parties read; an unknown one reads «—»', async () => {
+  test('H5-15: the party by the name on the row; a row without one reads «—»', async () => {
     stubMoves([
-      move({ docNo: 'TA-901', partyId: 'pty-c-05' }),
+      move({ docNo: 'TA-901', partyId: 'pty-c-05', partyName: 'Fermer Kooperativi' }),
       move({ docNo: 'TA-902', partyId: 'gone-party' }),
       move({
         docNo: 'TA-903',
@@ -685,25 +705,5 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     const bakı = await (await balance()).findByRole('button', { name: /^Bakı Marketləri ASC/ });
     expect(plain(bakı.textContent)).not.toMatch(/depozit/);
     expect(screen.queryByRole('button', { name: 'Yeni tara qəbzi' })).toBeNull();
-  });
-});
-
-describe('BW8h5 drift', () => {
-  test('drift: #6, #11 removed; #7, #8, #9 pending (BR-55); q on /v1/tara-moves pending (BR-55, Q546 b); BW8h 9 → 4', () => {
-    const find = (op: string, key?: string) =>
-      contractDrift.find((entry) => entry.op === op && entry.key === key);
-    expect(find('GET /v1/tara/receipts')).toBeUndefined();
-    expect(find('GET /v1/tara/types/{id}/places')).toBeUndefined();
-    for (const op of [
-      'GET /v1/tara/receipts/{id}',
-      'GET /v1/tara/summary',
-      'GET /v1/tara/transfers',
-    ]) {
-      expect(find(op)).toMatchObject({ slice: 'pending' });
-      expect(find(op)?.note).toContain('BR-55');
-    }
-    expect(find('GET /v1/tara-moves', 'q')).toMatchObject({ kind: 'query', slice: 'pending' });
-    expect(find('GET /v1/tara-moves', 'q')?.note).toContain('Q546');
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8h').length).toBeLessThanOrEqual(4);
   });
 });

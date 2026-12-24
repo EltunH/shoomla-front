@@ -315,7 +315,7 @@ test('I-16: the Gəlir drawer saved writes the receipt and the income together',
   const income = db.financeEvents.find((event) => (event.note ?? '').includes('(TA-035)'));
   expect(income).toMatchObject({ kind: 'INCOME', amount: 300, partyId: 'pty-c-01' });
   // the receipt detail «Pul qeydi» finds it (P:11600-11606)
-  expect((await taraApi.receipt('TA-035')).moneyRecord).toEqual({ docNo: income!.docNo });
+  expect((await taraApi.receipt('TA-035', 'f1')).moneyRecord).toEqual({ docNo: income!.docNo });
   // no «yazılmadı» toast on the way out
   expect(screen.queryByText(/YAZILMADI/)).toBeNull();
 });

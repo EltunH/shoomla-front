@@ -13,7 +13,6 @@ import {
 } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { roleErrorText } from '@/features/registry/api/rolesApi';
-import { ME_SHAPE_KEY } from '@/mocks/backendMe';
 import { USERS } from '@/mocks/fixtures';
 import { roleMatrixOf } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
@@ -184,7 +183,7 @@ describe('OA4 a stored Finance ≥ «Baxır» with money off reads as money on',
   });
 });
 
-describe('OA4 a created role and today’s backend rows', () => {
+describe('OA4 a created role and the system defaults', () => {
   test('T6 B12: a created role (all «Görmür», money off): the raise is refused; after money on it passes', async () => {
     const created = await send(SAHIB, 'POST', '/custom-roles', {
       clientUuid: crypto.randomUUID(),
@@ -201,16 +200,6 @@ describe('OA4 a created role and today’s backend rows', () => {
     await user.click(finance(dialog, 'Baxır'));
     await waitFor(() => expect(moneySwitch(dialog)).toBeNull());
     expect(puts).toHaveLength(1);
-  });
-
-  test('T7 B14: the organisation rows show no money switch; a Finance pick sends its cells', async () => {
-    sessionStorage.setItem(ME_SHAPE_KEY, 'backend');
-    const puts = recordRequests('PUT', /\/v1\/roles\/OPERATOR\/permissions$/);
-    const { dialog, user } = await openRole('Operator');
-    expect(moneySwitch(dialog)).toBeNull();
-    await user.click(finance(dialog, 'Baxır'));
-    await waitFor(() => expect(puts).toHaveLength(1));
-    expect(screen.queryByText(MONEY_OFF)).toBeNull();
   });
 
   test('T8 OA4-7: every system role whose default Finance is above «Görmür» has money in its defaults (pin)', () => {

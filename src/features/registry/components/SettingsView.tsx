@@ -13,7 +13,7 @@ import {
   useUpdateFarmSettingsMutation,
 } from '@/features/farm-scope';
 import { formatMetres } from '@/shared/lib/format';
-import { Callout, Card, ComingSoon, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
+import { Callout, Card, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
 import { canWriteSettings } from '../permissions';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 import { SalaryStartRow } from './SalaryStartRow';
@@ -169,17 +169,9 @@ function SettingsSections({
       ? mutation.mutateAsync({ farmId, updatedAt: data.updatedAt, patch })
       : Promise.resolve();
   const allFarms = <SettingText>{t('registry.settings.allFarms')}</SettingText>;
-  /** The defaults of the placeholders: a mock extra (AN-269), none on the backend's answer. */
-  const defaults = data?.defaults ?? undefined;
+  const defaults = data?.defaults;
   const shown = (value: number | undefined, format: (value: number) => string = String) =>
     value === undefined ? undefined : format(value);
-  const notStored = (
-    // AN-269, BR-07: a setting the backend does not store yet shows «—» (owner Q494 a)
-    <ComingSoon>
-      <SettingText>—</SettingText>
-    </ComingSoon>
-  );
-
   /** A typed row: the input for a writer, its text for a reader, the orchard prompt in «Bütün bağlar». */
   const typed = <K extends keyof FarmSettingsPatch & keyof FarmSettingsFull>(
     key: RowKey,
@@ -189,12 +181,9 @@ function SettingsSections({
     { placeholder }: { placeholder?: string | undefined } = {},
   ) => {
     const { label, description } = row(key);
-    const stored = data?.[field];
-    const value = stored as NonNullable<FarmSettingsFull[K]>;
+    const value = data?.[field] as NonNullable<FarmSettingsFull[K]>;
     let control: ReactNode = allFarms;
-    if (data && stored == null) {
-      control = notStored;
-    } else if (data) {
+    if (data) {
       control = canWrite ? (
         <TypedSetting
           label={label}
@@ -366,8 +355,6 @@ function SettingsSections({
         <SettingRow label={windowRow.label} description={windowRow.description}>
           {!data ? (
             allFarms
-          ) : data.belowNormWindowDays == null ? (
-            notStored
           ) : canWrite ? (
             // Q339 b: live since Xəbərdarlıqlar reads it (group BF, BF2a; the period chips there write the same key).
             <OptionSetting

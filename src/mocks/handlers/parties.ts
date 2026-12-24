@@ -604,6 +604,7 @@ export const partiesHandlers = [
       });
     }
     db.parties = db.parties.filter((party) => party.id !== current.id);
+    db.deletedPartyNames.set(current.id, current.name);
     // The backend answers 200 with the row as deleted (openapi `DELETE /v1/parties/{id}`).
     return ok(current);
   }),

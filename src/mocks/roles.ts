@@ -2,6 +2,7 @@ import {
   DEFAULT_TOGGLES,
   defaultAccess,
   defaultLevel,
+  isSystemRole,
   roleSchema,
   seesMoneyWith,
   TOGGLES,
@@ -10,7 +11,6 @@ import {
   type Role,
 } from '@/features/auth';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
-import type { BackendLevel } from './backendRoles';
 import { USERS, type MockRoleId, type MockUser } from './fixtures';
 import { ACCOUNTS } from './users';
 
@@ -91,12 +91,6 @@ export type MockCustomRole = {
 };
 export const customRoles: MockCustomRole[] = [];
 
-/**
- * Today's backend matrix (FX3a): the organisation's stored levels per system role (key `{orgId}:{role}`) and per created
- * role (key: its id), as `PUT /v1/roles/{role}/permissions` and `PUT /v1/custom-roles/{id}/permissions` write them.
- */
-export const orgOverrides = new Map<string, Map<string, BackendLevel>>();
-
 /** «Reyestr · yaradıldı · — → rol: {name} (…)» (P:16592) and «İstifadəçilər · silindi · rol: {name}» (P:10120), as data. */
 export const customRoleAudit: { action: 'created' | 'deleted'; name: string }[] = [];
 
@@ -163,7 +157,6 @@ export function addCustomRole(orgId: string, name: string, baseRole: Role) {
 /** The role and its levels and toggles on every farm (P:10119-10120). */
 export function removeCustomRole(role: MockCustomRole) {
   customRoles.splice(customRoles.indexOf(role), 1);
-  orgOverrides.delete(role.id);
   for (const [farmId, rows] of matrices)
     matrices.set(
       farmId,
@@ -172,7 +165,7 @@ export function removeCustomRole(role: MockCustomRole) {
   customRoleAudit.push({ action: 'deleted', name: role.name });
 }
 
-/** «Başqa bağdan köçür» (Müzakirə 1e; AN-311, pending BR-12): the source farm and the farm it was copied to, as data. */
+/** «Başqa bağdan köçür» (Müzakirə 1e; BR-12): the source farm and the farm it was copied to, as data. */
 export const roleCopyAudit: { sourceFarmId: string; farmId: string }[] = [];
 
 /**
@@ -227,6 +220,10 @@ export function seesAModule(user: MockUser, farmId: string) {
   return row !== undefined && Object.values(row.modules).some((level) => level !== 'NONE');
 }
 
+/** A role's system code: its own, or the base role of a created one (`/me` `role`, me-response.dto.ts). */
+export const baseRoleOf = (role: MockRoleId): Role =>
+  isSystemRole(role) ? role : (customRoles.find((item) => item.id === role)?.baseRole ?? 'VIEWER');
+
 /** A created role's name; null for a system role (the app labels it). */
 export const customRoleName = (role: MockRoleId) =>
   customRoles.find((item) => item.id === role)?.name ?? null;
@@ -240,7 +237,6 @@ export function resetRoles() {
   roleAudit.length = 0;
   roleToggleAudit.length = 0;
   customRoles.length = 0;
-  orgOverrides.clear();
   customRoleAudit.length = 0;
   roleCopyAudit.length = 0;
   userRows.clear();

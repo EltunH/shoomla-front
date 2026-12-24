@@ -108,7 +108,7 @@ function LakeTile({
   const parcelLabel = useParcelLabel(lake.farmId);
   const productName = useProductName(lake.farmId);
   // AN-320: the kinds in the chosen order; without them the free text (as the irrigation lake card).
-  const sources = lake.sources?.length
+  const sources = lake.sources.length
     ? lake.sources.map((kind) => t(`irrigation.lakes.sources.${kind}`))
     : lake.source
       ? [lake.source]

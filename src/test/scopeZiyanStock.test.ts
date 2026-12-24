@@ -66,7 +66,7 @@ test('I-3: teskilat@ «Bütün bağlar» stock names only its own orchards', asy
 });
 
 test('I-3: the field records of «Bütün bağlar» hold no Quba / Şamaxı row for teskilat@', async () => {
-  const { body } = await get('teskilat@shoomla.az', '/materials/field?limit=100');
+  const { body } = await get('teskilat@shoomla.az', '/materials/field?farmId=all&limit=100');
   expect(body.data!.filter((row) => row.farmId === 'f1' || row.farmId === 'f2')).toEqual([]);
 });
 

@@ -2,7 +2,7 @@
 // (docs/inventory/drafts/registry-role-editor-re.md «RE2 - «əlavə icazə» toggles under the modules», rows RE2-1 ..
 // RE2-17): under the module rows of the role modal the «əlavə icazə» switches the API lists for the module (owner 1a;
 // not in the prototype, P:4153-4159; the switch is the prototype's kassa switch, P:4411-4443). The role row carries
-// them (`toggles`), a switch writes one toggle (`PUT /v1/roles/{role}/modules/{module}/toggles/{key}`, AN-309; pending
+// them (`toggles`), a switch writes one toggle (`PUT /v1/roles/{role}/modules/{module}/toggles/{key}`, AN-309;
 // BR-10), and a level write answers them too: the backend turns a module's write toggles off below Tam (Q484 a). Built on
 // the «Tövsiyəm» of Q483 a (which module carries which toggle), Q484 a (below Tam: off and disabled) and Q488 a
 // («Pul məbləğlərini görür» a separate role-wide toggle, default on where Maliyyə ≥ Baxır).
@@ -10,7 +10,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { USERS } from '@/mocks/fixtures';
 import { roleMatrixOf, roleToggleAudit } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
@@ -322,6 +321,8 @@ describe('RE2 toggle writes (RE2-5 .. RE2-10, RE2-14)', () => {
         HttpResponse.json({
           data: roleMatrixOf('f1').map((row) => ({
             ...row,
+            // The list without a farm (`RoleResponseDTO`) is answered here too.
+            customRole: null,
             toggles: [
               ...row.toggles,
               { module: 'fieldWork', key: 'FUTURE_KEY', on: true, requiresFull: true },
@@ -343,7 +344,7 @@ describe('RE2 toggle writes (RE2-5 .. RE2-10, RE2-14)', () => {
   });
 });
 
-describe('RE2 mock rules (AN-309; pending BR-10)', () => {
+describe('RE2 mock rules (AN-309; BR-10)', () => {
   test('the seeded toggles of a new farm (draft «Toggle defaults»; Q484 a: none on below Tam)', async () => {
     expect(flags(await rowOf('MANAGER'))).toEqual({
       'orchards.DELETE': true,
@@ -475,20 +476,6 @@ describe('RE2 mock rules (AN-309; pending BR-10)', () => {
     expect(roleToggleAudit).toEqual([
       { farmId: 'f1', role: 'ACCOUNTANT', module: 'finance', key: 'DELETE', on: false },
     ]);
-  });
-
-  test('the frontend-only parts are listed as pending drift (BR-10)', () => {
-    const roleDrift = contractDrift.filter((entry) => entry.op.includes('/v1/roles'));
-    expect(roleDrift.map((entry) => `${entry.op} ${entry.kind} ${entry.key ?? ''}`.trim())).toEqual(
-      [
-        'GET /v1/roles query farmId',
-        'PUT /v1/roles/{id}/modules/{id} route',
-        'PUT /v1/roles/{id}/modules/{id}/toggles/{id} route',
-        // RE4's copy from another farm (AN-311, BR-12).
-        'POST /v1/roles/copy route',
-      ],
-    );
-    for (const entry of roleDrift) expect(entry.slice).toBe('pending');
   });
 });
 

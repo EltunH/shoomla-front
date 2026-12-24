@@ -12,7 +12,7 @@ type MachineClass = 'SELF_PROPELLED' | 'IMPLEMENT';
  * label by `systemKey` (prototype `mxNovByKind` P:11140). Every farm has them (`mt-<farm>-<key>`).
  */
 const MACHINE_TYPE_SEED: readonly {
-  systemKey: string;
+  systemKey: NonNullable<MachineType['systemKey']>;
   name: string;
   machineClass: MachineClass;
 }[] = [

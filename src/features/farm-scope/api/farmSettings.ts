@@ -14,26 +14,9 @@ import {
   type ApiSchemas,
 } from '@/shared/api';
 
-// `GET /v1/farm-settings` answers `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1). The settings the
-// backend does not store yet are mock extras (owner Q494 a), each optional here and absent on the real backend: the
-// level names (BR-06; absent = the base name), the kvartal wizard defaults (BR-07, AN-23; absent = the wizard's own
-// base), the tara / lot / below-norm days and the placeholders' `defaults` (AN-269), and who wrote the salary start
-// month and when (AN-273; absent = «—», owner Q518 a).
+// `GET /v1/farm-settings` answers `FarmSettingsResponseDTO`: every setting with its value (the level names null = the
+// base name; BR-06, BR-07), the placeholders' `defaults` and who wrote the salary start month and when (AN-273).
 type SettingsDto = ApiSchemas['FarmSettingsResponseDTO'];
-
-/** The level names (BR-06) and the kvartal wizard defaults (BR-07, AN-23): NOT IN BACKEND, mock extras. */
-type TermExtras = {
-  terminologyL2?: string | null;
-  terminologyL3?: string | null;
-  defaultRowSpacingCm?: number | null;
-  defaultStartPoint?: string | null;
-};
-const termExtras = {
-  terminologyL2: z.string().nullish(),
-  terminologyL3: z.string().nullish(),
-  defaultRowSpacingCm: z.number().int().nullish(),
-  defaultStartPoint: z.string().nullish(),
-};
 
 const lockNoticeSchema: z.ZodType<ApiSchemas['LockNoticeDTO']> = z.object({
   byUserId: z.string(),
@@ -51,37 +34,27 @@ export type LockNotice = z.infer<typeof lockNoticeSchema>;
  */
 export const farmSettingsSchema: z.ZodType<
   Pick<SettingsDto, 'lockDate' | 'updatedAt' | 'lockNotice'> &
-    Partial<Pick<SettingsDto, 'dosePct'>> &
-    TermExtras
+    Partial<
+      Pick<
+        SettingsDto,
+        'dosePct' | 'terminologyL2' | 'terminologyL3' | 'defaultRowSpacingCm' | 'defaultStartPoint'
+      >
+    >
 > = z.object({
   lockDate: z.string().nullable(),
   updatedAt: z.string(),
   lockNotice: lockNoticeSchema.nullable(),
   dosePct: z.number().int().optional(),
-  ...termExtras,
+  terminologyL2: z.string().nullable().optional(),
+  terminologyL3: z.string().nullable().optional(),
+  defaultRowSpacingCm: z.number().int().optional(),
+  defaultStartPoint: z.string().optional(),
 });
 
 export const payPeriodSchema = z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']);
 
-/** The «Tənzimləmələr» extras the backend does not store (AN-269, AN-273): mock only, absent = «—». */
-type FullExtras = TermExtras & {
-  taraWarnDays?: number | null;
-  lotWarnDays?: number | null;
-  belowNormWindowDays?: number | null;
-  /** The placeholders: each setting's value when nobody wrote it (AN-269, AN-290). */
-  defaults?: {
-    defaultRowSpacingCm?: number;
-    dosePct?: number;
-    normPct?: number;
-    leaseWarnDays?: number;
-    taraWarnDays?: number;
-  } | null;
-  salaryStartSetByName?: string | null;
-  salaryStartSetAt?: string | null;
-};
-
 /** Every setting of one orchard (the «Tənzimləmələr» tab, the PATCH and salary start answers). */
-export const farmSettingsFullSchema: z.ZodType<SettingsDto & FullExtras> = z.object({
+export const farmSettingsFullSchema: z.ZodType<SettingsDto> = z.object({
   farmId: z.string(),
   timezone: z.string(),
   normPct: z.number().int(),
@@ -95,46 +68,33 @@ export const farmSettingsFullSchema: z.ZodType<SettingsDto & FullExtras> = z.obj
   wagePayWeekday: z.number().int(),
   updatedAt: z.string(),
   lockNotice: lockNoticeSchema.nullable(),
-  ...termExtras,
-  taraWarnDays: z.number().int().nullish(),
-  lotWarnDays: z.number().int().nullish(),
-  belowNormWindowDays: z.number().int().nullish(),
-  defaults: z
-    .object({
-      defaultRowSpacingCm: z.number().int(),
-      dosePct: z.number().int(),
-      normPct: z.number().int(),
-      leaseWarnDays: z.number().int(),
-      taraWarnDays: z.number().int(),
-    })
-    .partial()
-    .nullish(),
-  salaryStartSetByName: z.string().nullish(),
-  salaryStartSetAt: z.string().nullish(),
+  terminologyL2: z.string().nullable(),
+  terminologyL3: z.string().nullable(),
+  defaultStartPoint: z.string(),
+  defaultRowSpacingCm: z.number().int(),
+  taraWarnDays: z.number().int(),
+  lotWarnDays: z.number().int(),
+  belowNormWindowDays: z.union([z.literal(0), z.literal(1), z.literal(7), z.literal(30)]),
+  /** The placeholders: each setting's value when nobody wrote it (AN-269, AN-290). */
+  defaults: z.object({
+    defaultRowSpacingCm: z.number().int(),
+    dosePct: z.number().int(),
+    normPct: z.number().int(),
+    leaseWarnDays: z.number().int(),
+    taraWarnDays: z.number().int(),
+  }),
+  salaryStartSetByName: z.string().nullable(),
+  salaryStartSetAt: z.string().nullable(),
 });
 export type FarmSettingsFull = z.infer<typeof farmSettingsFullSchema>;
 
 type SettingsPatchBody = ApiBody<'/v1/farm-settings', 'patch'>;
 
 /**
- * The settings the backend does not store (BR-06, BR-07, AN-269): NOT IN BACKEND, each sent alone in its row's PATCH
- * (owner Q515 a, drift entries `pending`); the mock keeps them, null = the base name / the default there (Q337 a).
+ * The changed fields of one row (owner Q338), an `UpdateFarmSettingsRequestDTO` setting: null = back to the base name or
+ * the default for the settings that take it (BR-06, BR-07; Q337 a), never for the others (owner Q516 a).
  */
-type PendingSettings = Partial<{
-  terminologyL2: string | null;
-  terminologyL3: string | null;
-  defaultStartPoint: string | null;
-  defaultRowSpacingCm: number | null;
-  taraWarnDays: number | null;
-  lotWarnDays: number | null;
-  belowNormWindowDays: number | null;
-}>;
-
-/**
- * The changed fields of one row (owner Q338): an `UpdateFarmSettingsRequestDTO` setting, never null (no reset on the
- * backend, owner Q516 a), or one pending setting.
- */
-export type FarmSettingsPatch = Omit<SettingsPatchBody, 'farmId' | 'updatedAt'> & PendingSettings;
+export type FarmSettingsPatch = Omit<SettingsPatchBody, 'farmId' | 'updatedAt'>;
 
 /**
  * Work the lock would freeze unfinished (S16:169, R52-Q4; openapi `OpenItemsDTO`): a warning only, never a block. A count
@@ -246,7 +206,7 @@ export function useUpdateFarmSettingsMutation() {
       const latest = queryClient.getQueryData<FarmSettingsFull>(
         farmSettingsKeys.full(farmId),
       )?.updatedAt;
-      const body: SettingsPatchBody & PendingSettings = {
+      const body: SettingsPatchBody = {
         farmId,
         updatedAt: latest ?? updatedAt,
         ...patch,

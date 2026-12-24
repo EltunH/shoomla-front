@@ -411,7 +411,8 @@ export type ExpenseRow = {
   assignedById: string | null;
   assignedByName: string | null;
   paidByName: string | null;
-  amount: number;
+  /** Null when the backend leaves the money out for this reader. */
+  amount: number | null;
   state: ExpenseState;
   /** Left to pay on an OWED / PARTIAL row; null when the backend does not say (AN-93). */
   remaining: number | null;
@@ -554,7 +555,7 @@ export type MayaLine = {
   varietyName: string;
   type: MayaLineType;
   sharePercent: number | null;
-  amount: number;
+  amount: number | null;
   crew: string[];
   materialText: string | null;
 };
@@ -573,7 +574,7 @@ export type MayaRecord = {
   partyName: string | null;
   assignedByName: string | null;
   paidByName: string | null;
-  fullAmount: number;
+  fullAmount: number | null;
   /** The record's part in the figure: one share as sent, several only from the backend (pending BR-64). */
   amount: number | null;
   lines: MayaLine[];
@@ -694,7 +695,8 @@ export type ExpenseDetail = {
   title: string;
   partyName: string | null;
   businessDate: string;
-  amount: number;
+  /** Null when the backend leaves the money out for this reader. */
+  amount: number | null;
   state: ExpenseState;
   paidVia: 'CASH' | 'BANK_TRANSFER' | null;
   machineName: string | null;

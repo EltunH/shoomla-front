@@ -37,13 +37,13 @@ const SYSTEM_ROLE_KEYS = new Set(
 /**
  * «Yeni rol» (prototype form `sysrole` P:16344 on the catalogue frame P:4226-4264; group RE3, owner Q458 b): one field
  * «Rol adı *», open from two characters after trimming (P:16430). A name the organisation has is the backend's 422
- * `3.10.5-unique` (P:16591, `_nrmNm` P:7747; FX3a), shown under the field with the typed name; the form stays; the limit
- * and a Sahib without every farm are toasts (FX3a). The new role sees nothing
+ * `3.10.5-unique` (P:16591, `_nrmNm` P:7747), shown under the field with the typed name; the form stays; the limit
+ * and a Sahib without every farm are toasts. The new role sees nothing
  * until the Sahib opens its modules (P:16592). Escape and an outside click close it, a typed name asks first (owner
  * Q717 a; was «keep the form», live L-6 N4). With a mouse the
  * field takes the focus; a touch screen opens no keyboard (owner Q96 b, as TaraTypeForm).
  */
-export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClose: () => void }) {
+export function NewRoleDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const create = useCreateRole();
   const [name, setName] = useState('');
@@ -55,19 +55,16 @@ export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClos
       setError(t('registry.roles.duplicate', { name: typed }));
       return;
     }
-    return create.mutateAsync(
-      { name: typed, withBase },
-      {
-        onSuccess: () => {
-          toast.success(t('registry.roles.saved'));
-          onClose();
-        },
-        onError: (failure) =>
-          isApiError(failure) && failure.rule === '3.10.5-unique'
-            ? setError(t('registry.roles.duplicate', { name: typed }))
-            : toast.error(roleErrorText(failure, t)),
+    return create.mutateAsync(typed, {
+      onSuccess: () => {
+        toast.success(t('registry.roles.saved'));
+        onClose();
       },
-    );
+      onError: (failure) =>
+        isApiError(failure) && failure.rule === '3.10.5-unique'
+          ? setError(t('registry.roles.duplicate', { name: typed }))
+          : toast.error(roleErrorText(failure, t)),
+    });
   };
   return (
     <CatalogFormModal

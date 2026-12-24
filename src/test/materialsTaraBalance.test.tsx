@@ -165,7 +165,9 @@ test('F-23: the place detail lists its types by quantity; «harada» the store f
     unitId: 'unit-piece',
     partyId,
     partyName,
+    farmId: 'f1',
     balanceMilli: qty * 1000,
+    placeTotalMilli: qty * 1000,
   });
   server.use(
     http.get(url, ({ request }) => {

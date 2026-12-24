@@ -20,6 +20,7 @@ const WHATS = [
   'PURCHASE',
   'PAYMENT_IN',
   'PAYMENT_OUT',
+  'CASH_COUNT',
   'CASH_COUNT_MATCH',
   'CASH_COUNT_IN',
   'CASH_COUNT_OUT',
@@ -33,6 +34,8 @@ const isWhat = (value: string): value is CashbookWhat => WHATS.some((what) => wh
 export function cashbookWhatOf(row: RowKind): CashbookWhat | null {
   if (row.source === 'PAYMENT') return row.direction === 'IN' ? 'PAYMENT_IN' : 'PAYMENT_OUT';
   if (row.source === 'CASH_COUNT') {
+    // A count's result is money: a reader without it gets neither the difference nor its side (BE W18 H-7).
+    if (row.direction === undefined || row.amount === undefined) return 'CASH_COUNT';
     if (row.amount === 0) return 'CASH_COUNT_MATCH';
     return row.direction === 'IN' ? 'CASH_COUNT_IN' : 'CASH_COUNT_OUT';
   }

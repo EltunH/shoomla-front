@@ -65,6 +65,8 @@ export function logAudit(
     docNo: null,
     errorCode: null,
     rule: null,
+    names: {},
+    namesApproximate: false,
     orgId: ACCOUNTS[user.id]?.orgId ?? 'org-main',
     ...row,
   });
@@ -94,6 +96,8 @@ function recordRow(
     docNo: extra.docNo ?? null,
     errorCode: null,
     rule: null,
+    names: {},
+    namesApproximate: false,
     orgId: orgOfFarm(farmId),
   };
 }

@@ -191,12 +191,7 @@ export function placeFigures(farmIds: string[]) {
  * `placeTotalMilli`, BR-52 the ages and batches, BR-50 `deposit` (money roles, R-63), BR-05 `farmId` and `sourceFarms`
  * on `farmId=all`.
  */
-function balanceRows(
-  farmIds: string[],
-  money: boolean,
-  isAllFarms: boolean,
-  typeId: string | null,
-) {
+function balanceRows(farmIds: string[], money: boolean, typeId: string | null) {
   const places = placeFigures(farmIds);
   const byLabel = (a: TaraLocation, b: TaraLocation) => labelOf(a).localeCompare(labelOf(b), 'az');
   const parties = [...places.values()]
@@ -214,13 +209,13 @@ function balanceRows(
         const party = place.isParty ? partyOf(loc, type.farmId) : null;
         return [
           {
+            farmId: type.farmId,
             typeId: type.id,
             typeName: type.name,
             unitId: unitIdOf(type.unit),
             partyId: party?.id ?? null,
             partyName: party?.name ?? null,
             balanceMilli: item.qtyMilli,
-            ...(isAllFarms ? { farmId: type.farmId } : {}),
             placeTotalMilli: place.totalMilli,
             ...(place.isParty
               ? {
@@ -232,7 +227,7 @@ function balanceRows(
                   placeAgeTypeCount: place.ageTypeCount,
                   placeIsWarn: place.isWarn,
                   ...(money ? { deposit: place.deposit > 0 ? place.deposit : null } : {}),
-                  ...(isAllFarms ? { sourceFarms: place.sourceFarms } : {}),
+                  sourceFarms: place.sourceFarms,
                 }
               : {}),
           },
@@ -391,6 +386,7 @@ function moveDto(move: TaraMove, money: boolean) {
     toTypeId: move.typeIdTo ?? null,
     reason: move.note || null,
     isRetro: false,
+    noMoneyRecord: false,
     ...(money
       ? {
           unitPrice: price,
@@ -400,10 +396,12 @@ function moveDto(move: TaraMove, money: boolean) {
           assignedById: null,
           paidById: null,
           paidByUser: false,
+          depositQepik: move.depozit || null,
+          depositPersonId: move.depositKassa?.personId ?? null,
+          depositPersonUser: false,
         }
       : {}),
     partyName: partySide ? partySide.slice(2) : null,
-    ...(money ? { deposit: move.depozit || null } : {}),
     ret: !!move.ret,
   };
 }
@@ -1342,7 +1340,6 @@ export const taraHandlers = [
       balanceRows(
         farmsOf(request).map((farm) => farm.id),
         seesMoney(request),
-        !askedFarmId(request),
         new URL(request.url).searchParams.get('typeId'),
       ),
       request,

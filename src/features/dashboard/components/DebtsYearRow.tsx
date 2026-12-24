@@ -17,13 +17,14 @@ const CARD = 'block h-full rounded-card border border-border bg-surface px-[18px
 /** The card's «i» (owner 2026-12-20, LT2): top end corner, above the link. */
 const TIP = 'absolute top-4 end-[14px]';
 const LABEL = 'block text-label font-medium text-muted';
-/** A figure the backend does not give (the inter-farm read pending, Q665 c; Ziyan AN-339). */
+/** No figure: hidden money, the inter-farm read failed (Q665 c), Ziyan (AN-339). */
 const NONE = '—';
+const moneyOr = (value: number | undefined) => (value === undefined ? NONE : formatMoney(value));
 
 type Line = { key: string; amount: string; dot: string; amountClass: string };
 type Debt = {
   label: string;
-  value: number;
+  value: number | undefined;
   valueClass: string;
   to: string;
   /** The two bar parts (P:8743-8744): kənar, bağlararası; the app lays them out, the figures are the backend's. */
@@ -77,7 +78,7 @@ function DebtCards({
   const kassa = `${MODULE_PATHS.finance}?tab=cash&section=`;
   const interLine = (amount: number | undefined): Line => ({
     key: t('dashboard.debts.interFarm'),
-    amount: amount === undefined ? NONE : formatMoney(amount),
+    amount: moneyOr(amount),
     dot: 'bg-disabled',
     amountClass: 'text-muted',
   });
@@ -86,17 +87,17 @@ function DebtCards({
   const cards: Debt[] = [
     {
       label: t('dashboard.debts.receivable'),
-      value: receivable.total,
+      value: receivable?.total,
       valueClass: 'text-info',
       to: `${kassa}receivable`,
-      parts: [receivable.total, interFarm?.receivableInterFarm ?? 0],
+      parts: [receivable?.total ?? 0, interFarm?.receivableInterFarm ?? 0],
       seg1: 'bg-[#0284c7]',
       lines: [
         {
           key: t('dashboard.debts.receivableExternal', {
-            nisye: formatMoney(receivable.ofWhichNisye),
+            nisye: moneyOr(receivable?.ofWhichNisye),
           }),
-          amount: formatMoney(receivable.total),
+          amount: moneyOr(receivable?.total),
           dot: 'bg-[#0284c7]',
           amountClass: 'text-info',
         },
@@ -105,15 +106,15 @@ function DebtCards({
     },
     {
       label: t('dashboard.debts.payable'),
-      value: payable.total,
+      value: payable?.total,
       valueClass: 'text-danger',
       to: `${kassa}payable`,
-      parts: [payable.total, interFarm?.payableInterFarm ?? 0],
+      parts: [payable?.total ?? 0, interFarm?.payableInterFarm ?? 0],
       seg1: 'bg-notify',
       lines: [
         {
           key: t('dashboard.debts.payableExternal'),
-          amount: formatMoney(payable.total),
+          amount: moneyOr(payable?.total),
           dot: 'bg-notify',
           amountClass: 'text-danger',
         },
@@ -141,7 +142,7 @@ function DebtCards({
                   data-value
                   className={cn('mt-[5px] block text-[21px] font-bold tnum', card.valueClass)}
                 >
-                  {formatMoney(card.value)}
+                  {moneyOr(card.value)}
                 </span>
                 <span className="mt-[11px] flex h-1.5 overflow-hidden rounded bg-divider">
                   <span data-seg className={card.seg1} style={{ width: share(p1) }} />
@@ -192,14 +193,14 @@ function YearCards({ summary }: { summary: DashboardSummary }) {
   const cards = [
     {
       label: t('dashboard.year.income'),
-      value: formatMoney(summary.income),
+      value: moneyOr(summary.income),
       sub: t('dashboard.year.incomeSub', { year }),
       valueClass: 'text-ink',
       to: tab('income'),
     },
     {
       label: t('dashboard.year.expenseShort'),
-      value: formatMoney(summary.expense),
+      value: moneyOr(summary.expense),
       sub: `${t('dashboard.year.expense')} · ${t('dashboard.year.expenseSub', { year })}`,
       valueClass: 'text-ink',
       to: tab('opex'),
@@ -207,7 +208,7 @@ function YearCards({ summary }: { summary: DashboardSummary }) {
     {
       // The records over every year; «İlkin sərmayə» and the total with it are not on the summary (AN-338).
       label: t('dashboard.year.capexShort'),
-      value: formatMoney(summary.capexAllYears),
+      value: moneyOr(summary.capexAllYears),
       sub: `${t('dashboard.year.capex')} · ${t('dashboard.year.capexSub')}`,
       valueClass: 'text-info',
       to: tab('capex'),

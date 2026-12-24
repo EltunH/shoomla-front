@@ -285,6 +285,8 @@ export function formatOrgAuditChange(
       docNo: null,
       errorCode: null,
       rule: null,
+      names: {},
+      namesApproximate: false,
     },
     t,
     farms,

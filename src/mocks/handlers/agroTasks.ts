@@ -130,20 +130,13 @@ const byBackendOrder = (a: AgroTaskRecord, b: AgroTaskRecord) =>
   b.id.localeCompare(a.id);
 
 export const agroTasksHandlers = [
-  // Mock only (BR-135): the organisation's target list, the base targets then its additions, one name once (the name
-  // fold, owner Q699 a). The caller's orchards are its organisation's (as the AQ series).
+  // The farm's target list (agro-target.service.ts:30): the base targets with their `systemKey`, then its additions.
   http.get(`${v1}/agro-targets`, async ({ request }) => {
     const denied = await guard(request, READERS, module);
     if (denied) return denied;
-    const farms = new Set(userFromRequest(request)?.farms.map((farm) => farm.id));
-    const names = new Map<string, string>();
-    for (const name of [
-      ...BASE_AGRO_TARGETS,
-      ...db.agroTargets.filter((item) => farms.has(item.farmId)).map((item) => item.name),
-    ]) {
-      if (!names.has(nameKey(name))) names.set(nameKey(name), name);
-    }
-    return ok([...names.values()].map((name) => ({ name })));
+    const farmId = new URL(request.url).searchParams.get('farmId');
+    const own = db.agroTargets.filter((item) => item.farmId === farmId);
+    return ok([...BASE_AGRO_TARGETS, ...own.map(({ name }) => ({ systemKey: null, name }))]);
   }),
 
   http.get(`${v1}/agro-tasks`, async ({ request }) => {
@@ -234,12 +227,12 @@ export const agroTasksHandlers = [
         .filter((record) => farms.has(record.farmId))
         .map((record) => Number(record.docNo.slice(3))),
     );
-    // A target the organisation's list has under the name fold takes the list's name; a new one is added with its
+    // A target the farm's list has under the name fold takes the list's name; a new one is added with its
     // journal row (owner Q699 a, BR-135).
     const listed = [
       ...BASE_AGRO_TARGETS,
-      ...db.agroTargets.filter((item) => farms.has(item.farmId)).map((item) => item.name),
-    ].find((name) => nameKey(name) === nameKey(target));
+      ...db.agroTargets.filter((item) => item.farmId === farmId),
+    ].find((item) => nameKey(item.name) === nameKey(target))?.name;
     if (target !== '' && !listed && user) {
       db.agroTargets.push({ name: target, farmId });
       logAudit(user, {

@@ -1,8 +1,7 @@
 // Group BW8c, sub-slice BW8c3 (docs/inventory/drafts/bw8c-parties-employees.md «BW8c3», rows C3-1 .. C3-17): the
 // employees list, form, switch, detail and delete move to the backend contract (api/openapi.json at 82533ed, openapi
-// `EmployeeResponseDTO`, `CreateEmployeeRequestDTO`, `UpdateEmployeeRequestDTO`). Drift #1 (`DELETE` without `farmId`)
-// and #2 (`includeDeleted`) go, #3 (delete impact) is re-tagged `pending` (BR-25, owner Q494 a: its 404 asks the plain
-// confirm). BR-14: the Agronomist reads no employees.
+// `EmployeeResponseDTO`, `CreateEmployeeRequestDTO`, `UpdateEmployeeRequestDTO`). A delete
+// impact 404 asks the plain confirm (BR-25, owner Q494 a). BR-14: the Agronomist reads no employees.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -11,7 +10,6 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { employeeSchema } from '@/features/field-work/schemas';
 import { staffRowSchema } from '@/features/registry/schemas';
 import { contractRows } from '@/mocks/contract.gen';
-import { contractDrift } from '@/mocks/contractDrift';
 import { EMPLOYEES } from '@/mocks/fieldWork';
 import { STAMP, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -614,7 +612,7 @@ describe('BW8c3 detail and delete', () => {
     expect(await screen.findByText(t('registry.catalog.blocked.driverRefused'))).toBeTruthy();
   });
 
-  test('C3-14: `includeDeleted` is refused by the guard (entry gone); the drift file has no BW8c employee entry', async () => {
+  test('C3-14: `includeDeleted` is refused by the guard', async () => {
     const answer = await send(
       'sahib@shoomla.az',
       'GET',
@@ -624,12 +622,6 @@ describe('BW8c3 detail and delete', () => {
     expect(JSON.stringify(answer.error?.details)).toContain(
       'property includeDeleted should not exist',
     );
-    expect(
-      contractDrift.filter((entry) => entry.slice === 'BW8c' && entry.op.includes('/v1/employees')),
-    ).toEqual([]);
-    expect(
-      contractDrift.find((entry) => entry.op === 'GET /v1/employees/{id}/delete-impact')?.slice,
-    ).toBe('pending');
   });
 
   test('C3-17: the Manager may not delete (403); the Accountant deletes (200 with the row)', async () => {

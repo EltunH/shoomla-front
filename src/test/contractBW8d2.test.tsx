@@ -2,7 +2,7 @@
 // docs/inventory/drafts/bw8d-farm-settings-users.md section 6 rows Z-22 .. Z-24; owner Q501 a .. Q504 a): the period-lock
 // delegate moves the lock forward through `PUT /v1/farm-settings/lock-date/forward`, the Sahib reads `lockNotice` in the
 // lock modal and clears it with «Gördüm» (`PUT /v1/farm-settings/lock-notice`), the grant is
-// `PUT /v1/users/{id}/period-lock-delegate {enabled}` and the flag `periodLockDelegate` (drift #19 removed).
+// `PUT /v1/users/{id}/period-lock-delegate {enabled}` and the flag `periodLockDelegate`.
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
@@ -10,7 +10,6 @@ import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { kassaSummary } from '@/features/registry/kassaText';
-import { contractDrift } from '@/mocks/contractDrift';
 import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -549,8 +548,7 @@ describe('Z-20 row 21, Z-22 .. Z-24: the grant, the reason minimum, the rename',
     expect(me.data).not.toHaveProperty('lockManager');
   });
 
-  test('Z-24 /lock-manager and lockManager are gone (drift #19 removed)', () => {
-    expect(contractDrift.filter((entry) => entry.op.includes('lock-manager'))).toEqual([]);
+  test('Z-24 /lock-manager and lockManager are gone', () => {
     for (const file of [
       'src/features/registry/api/usersApi.ts',
       'src/features/auth/schemas.ts',

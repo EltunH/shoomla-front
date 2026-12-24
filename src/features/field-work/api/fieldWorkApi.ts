@@ -38,7 +38,6 @@ import type {
   PlanRequest,
   PhiResolutionRequest,
   WaterRequest,
-  WorkEntry,
 } from '../types';
 
 const id = (value: string) => encodeURIComponent(value);
@@ -80,10 +79,6 @@ function journalQuery(
   return query;
 }
 
-/** A row the orchard read answers without its orchard belongs to it (the BR-05 extra names it under `farmId=all`). */
-const ofFarm = (farmId: string | null) => (row: WorkEntry) =>
-  row.farmId || !farmId ? row : { ...row, farmId };
-
 /**
  * The journal (owner Q539 a): the range read, and in the untouched default view (`keepPending`, P:10998-11004, AN-50)
  * a second read `status=PENDING` without dates whose rows newer than the range come before it and older ones after it,
@@ -111,8 +106,7 @@ async function readJournal(farmId: string | null, filters: JournalFilters, signa
   ];
   return rows
     .filter((row) => ids.length < 2 || (row.parcelId !== null && ids.includes(row.parcelId)))
-    .filter((row) => filters.status !== 'PHI' || row.phi !== null)
-    .map(ofFarm(farmId));
+    .filter((row) => filters.status !== 'PHI' || row.phi !== null);
 }
 
 export const fieldWorkKeys = {
@@ -149,13 +143,11 @@ export const fieldWorkApi = {
       })
     ).meta.total,
   journal: readJournal,
-  entry: async (farmId: string, entryId: string, signal?: AbortSignal) =>
-    ofFarm(farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}`, entryDetailSchema, {
-        query: { farmId },
-        ...signalOption(signal),
-      }),
-    ),
+  entry: (farmId: string, entryId: string, signal?: AbortSignal) =>
+    apiRequest(`/work-entries/${id(entryId)}`, entryDetailSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
   // Live rows, switched-off ones included (pickers read `active`); a deleted row's name comes from the record that
   // names it (owner Q450 a, AN-280).
   // The unit comes by id (openapi, BW8b4): the units list is read with it; a role the backend refuses it to keeps the
@@ -216,37 +208,29 @@ export const fieldWorkApi = {
       body,
       ...signalOption(signal),
     }),
-  complete: async (entryId: string, body: CompleteRequest) =>
-    ofFarm(body.farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/complete`, entryDetailSchema, {
-        method: 'POST',
-        body,
-      }),
-    ),
+  complete: (entryId: string, body: CompleteRequest) =>
+    apiRequest(`/work-entries/${id(entryId)}/complete`, entryDetailSchema, {
+      method: 'POST',
+      body,
+    }),
   /** The detail's water fact (Q30 b): 200 `WorkEntryDetailResponseDTO`. */
-  saveWater: async (entryId: string, body: WaterRequest) =>
-    ofFarm(body.farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/water`, entryDetailSchema, {
-        method: 'PUT',
-        body,
-      }),
-    ),
+  saveWater: (entryId: string, body: WaterRequest) =>
+    apiRequest(`/work-entries/${id(entryId)}/water`, entryDetailSchema, {
+      method: 'PUT',
+      body,
+    }),
   /** The PHI lot marked handled (openapi `ResolvePhiRequestDTO`, 200 the row; BW8g4). */
-  resolvePhi: async (entryId: string, body: PhiResolutionRequest) =>
-    ofFarm(body.farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
-        method: 'POST',
-        body,
-      }),
-    ),
+  resolvePhi: (entryId: string, body: PhiResolutionRequest) =>
+    apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
+      method: 'POST',
+      body,
+    }),
   /** The mark taken back: `POST …/phi-reopen` with the body `{farmId}` (openapi, BW8g4). */
-  reopenPhi: async (entryId: string, farmId: string) =>
-    ofFarm(farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/phi-reopen`, workEntrySchema, {
-        method: 'POST',
-        body: { farmId } satisfies ApiBody<'/v1/work-entries/{id}/phi-reopen', 'post'>,
-      }),
-    ),
+  reopenPhi: (entryId: string, farmId: string) =>
+    apiRequest(`/work-entries/${id(entryId)}/phi-reopen`, workEntrySchema, {
+      method: 'POST',
+      body: { farmId } satisfies ApiBody<'/v1/work-entries/{id}/phi-reopen', 'post'>,
+    }),
   /**
    * The orchard's days in [from, to]; without a range every day (the waiting ones are kept by the row's `status`: the
    * backend has no `status` filter, D-g2, BR-47). `farmId=all`: every orchard in scope («Bütün bağlar», BR-05).
@@ -288,11 +272,9 @@ export const fieldWorkApi = {
       method: 'POST',
       body: { ...body, dryRun: false },
     }),
-  cancel: async (entryId: string, farmId: string, reason: string) =>
-    ofFarm(farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/cancel`, workEntrySchema, {
-        method: 'POST',
-        body: { farmId, reason },
-      }),
-    ),
+  cancel: (entryId: string, farmId: string, reason: string) =>
+    apiRequest(`/work-entries/${id(entryId)}/cancel`, workEntrySchema, {
+      method: 'POST',
+      body: { farmId, reason },
+    }),
 };

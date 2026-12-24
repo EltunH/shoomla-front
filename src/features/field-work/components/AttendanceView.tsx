@@ -73,22 +73,17 @@ export function AttendanceView({
   const allDays = useAttendanceDaysQuery(farmId, '', '');
   const pendingDays = allDays.data?.filter((item) => item.status === 'PENDING');
   const report = useAttendanceReportQuery(farmId, month);
-  // The sheet names its staff and categories itself, deleted ones too (owner Q450 a, AN-280; the mock's extra).
+  // The sheet names its staff and categories itself, deleted ones too (owner Q450 a, AN-280).
   const named = report.data?.names;
   const label = (categoryId: string) =>
     firstKnown(scopeLookups.map((item) => item.categoryName(categoryId, named)));
   const personName = (id: string) =>
     firstKnown(scopeLookups.map((item) => item.personName(id, named)));
-  // A staff row: its own name / position / driver mark (the BR-47 extras), else the staff card by `employeeId` (G5-13);
-  // a person no list has «—».
-  const staffName = (row: StaffRow) => row.name ?? personName(row.staffId);
-  const staffRole = (row: StaffRow) => {
-    const person = scopeLookups.map((item) => item.employee(row.staffId)).find(Boolean);
-    if (row.isDriver ?? person?.isDriver) return t('fieldWork.attendance.driver');
-    const position = row.position !== undefined ? row.position : person?.position;
-    if (position === undefined) return '—';
-    return position ?? t('fieldWork.detail.monthly');
-  };
+  const staffName = (row: StaffRow) => row.name;
+  const staffRole = (row: StaffRow) =>
+    row.isDriver
+      ? t('fieldWork.attendance.driver')
+      : (row.position ?? t('fieldWork.detail.monthly'));
   // The writer of a record: the mock's extra; the backend has none (AN-298).
   const writer = (record: AttendanceDay) => record.updatedByName ?? '—';
   const genderLabel = (gender: 'MALE' | 'FEMALE' | null) =>
@@ -289,8 +284,7 @@ function ReportCards({
               {staffName(row)}
             </span>
             <span className="flex-none text-[11.5px] text-subtle">{staffRole(row)}</span>
-            {/* Came / unassigned days are BR-47 extras (AN-60): not sent, not shown. */}
-            {row.cameDays !== null && row.cameDays > 0 && (
+            {row.cameDays > 0 && (
               <span className="flex-none text-[11.5px] text-info tnum">
                 {t('fieldWork.attendance.cameDays', { count: row.cameDays })}
               </span>
@@ -306,7 +300,7 @@ function ReportCards({
             <span className="flex-none text-label text-muted tnum">
               {t('fieldWork.attendance.workCount', { count: row.workCount })}
             </span>
-            {row.unassignedDays !== null && row.unassignedDays > 0 && (
+            {row.unassignedDays > 0 && (
               <span className="flex-none rounded-full border border-warning-border bg-warning-tint px-2 py-0.5 text-caption font-bold text-warning">
                 {t('fieldWork.attendance.unassignedDays', { count: row.unassignedDays })}
               </span>
@@ -450,13 +444,13 @@ function StaffMonthDialog({
   onOpenEntry: (entryId: string, farmId: string) => void;
 }) {
   const { t } = useTranslation();
-  const entries = staff.entries?.filter((entry) => farmIds.includes(entry.farmId));
+  const entries = staff.entries.filter((entry) => farmIds.includes(entry.farmId));
   const [year, monthNo] = month.split('-').map(Number);
   // Calendar layout only: the cells of the month; their state comes from the report.
   const length = new Date(year ?? 0, monthNo ?? 0, 0).getDate();
   const cells = Array.from({ length }, (_, index) => {
     const iso = `${month}-${String(index + 1).padStart(2, '0')}`;
-    const state = staff.days?.find((item) => item.day === iso);
+    const state = staff.days.find((item) => item.day === iso);
     const kind =
       state?.came && state.worked
         ? 'both'
@@ -489,51 +483,37 @@ function StaffMonthDialog({
         </Button>
       }
     >
-      {/* The calendar and the line list are BR-47 extras (AN-60): without them the counts and «—» (G5-16). */}
-      {staff.days === null || staff.entries === null ? (
-        <>
-          <p className="text-compact text-ink-2 tnum">
-            {t('fieldWork.attendance.workDays', { count: staff.workDays })}{' '}
-            {t('fieldWork.attendance.workCount', { count: staff.workCount })}
-          </p>
-          {staff.entries === null && <p className="py-2 text-compact text-muted">—</p>}
-        </>
-      ) : null}
-      {staff.days !== null && (
-        <div className="mb-1.5 flex flex-wrap gap-1">
-          {cells.map((cell) => (
-            <span
-              key={cell.day}
-              role="img"
-              aria-label={`${String(cell.day)}: ${t(`fieldWork.attendance.cell.${cell.kind}`)}`}
-              // An empty day's title is «—» (P:14645); the label keeps the words for a screen reader.
-              title={cell.kind === 'none' ? '—' : t(`fieldWork.attendance.cell.${cell.kind}`)}
-              className={cn(
-                'flex size-8 flex-none items-center justify-center rounded-[8px] text-[11px] font-bold tnum',
-                cellClass[cell.kind],
-              )}
-            >
-              {cell.day}
-            </span>
-          ))}
-        </div>
-      )}
-      {staff.days !== null && (
-        <p className="mb-3 text-caption leading-[1.6] whitespace-pre-wrap text-subtle">
-          <Trans
-            i18nKey="fieldWork.attendance.legend"
-            components={{
-              both: <span aria-hidden className="font-bold text-brand-600" />,
-              came: <span aria-hidden className="font-bold text-aging-mid" />,
-              worked: <span aria-hidden className="font-bold text-worked-mark" />,
-            }}
-          />
-        </p>
-      )}
-      {entries?.length === 0 && (
+      <div className="mb-1.5 flex flex-wrap gap-1">
+        {cells.map((cell) => (
+          <span
+            key={cell.day}
+            role="img"
+            aria-label={`${String(cell.day)}: ${t(`fieldWork.attendance.cell.${cell.kind}`)}`}
+            // An empty day's title is «—» (P:14645); the label keeps the words for a screen reader.
+            title={cell.kind === 'none' ? '—' : t(`fieldWork.attendance.cell.${cell.kind}`)}
+            className={cn(
+              'flex size-8 flex-none items-center justify-center rounded-[8px] text-[11px] font-bold tnum',
+              cellClass[cell.kind],
+            )}
+          >
+            {cell.day}
+          </span>
+        ))}
+      </div>
+      <p className="mb-3 text-caption leading-[1.6] whitespace-pre-wrap text-subtle">
+        <Trans
+          i18nKey="fieldWork.attendance.legend"
+          components={{
+            both: <span aria-hidden className="font-bold text-brand-600" />,
+            came: <span aria-hidden className="font-bold text-aging-mid" />,
+            worked: <span aria-hidden className="font-bold text-worked-mark" />,
+          }}
+        />
+      </p>
+      {entries.length === 0 && (
         <p className="py-2 text-compact text-muted">{t('fieldWork.attendance.staffEmpty')}</p>
       )}
-      {entries?.map((entry) => (
+      {entries.map((entry) => (
         <button
           key={entry.id}
           type="button"

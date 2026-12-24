@@ -25,6 +25,7 @@ export type PlantingRecord = Omit<
   Planting,
   | 'farmId'
   | 'productId'
+  | 'varietySystemKey'
   | 'replantOfLossId'
   | 'rowRanges'
   | 'treeCount'
@@ -257,7 +258,7 @@ function seed(
     id,
     parcelId,
     varietyId,
-    varietyName: seedVarietyName(varietyId),
+    varietyName: seedVarietyName(varietyId) ?? '',
     sectionIndex,
     rowRanges,
     plantDate,
@@ -397,7 +398,7 @@ export function seedSeasons(): SeasonRecord[] {
     createdAt: STAMP,
     farmId,
     productId,
-    productName: seedProductName(productId),
+    productName: seedProductName(productId) ?? '',
     startOn,
     endOn,
     status: endOn ? 'CLOSED' : 'OPEN',
@@ -974,8 +975,7 @@ export function treeFiguresOf(parcel: Parcel, records: PlantingRecord[], losses:
 }
 
 /** The sort name a planting was written with (Q463 b: plantings keep their names; AN-41, gate BG1b G-48). */
-const writtenSortOf = (record: PlantingRecord) =>
-  record.varietyName ?? VARIETIES.find((item) => item.id === record.varietyId)?.name;
+const writtenSortOf = (record: PlantingRecord) => record.varietyName;
 
 /**
  * The land list's «Meyvə · Sort» cell and variety band (AN-41, AN-40, AN-19; P:10595, P:10869-10871): sort names of
@@ -1120,7 +1120,7 @@ export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses:
     for (const record of touching) {
       const sort = VARIETIES.find((item) => item.id === record.varietyId);
       // The planting's written sort name (Q463 b; gate BG1b G-48), the colour of the sort it points at.
-      const name = writtenSortOf(record) ?? sort?.name;
+      const name = writtenSortOf(record);
       const live = liveOnRows(record, parcel, losses, row, row);
       liveTrees += live;
       lossTotal += plantedIn(record, parcel, row) - live;
@@ -1187,7 +1187,7 @@ export function parcelRowDetail(
       const sort = sortOf(record);
       if (!sort || trees <= 0) continue;
       // The planting's written sort name (Q463 b; gate BG1b G-48), the colour of the sort it points at.
-      const name = writtenSortOf(record) ?? sort.name;
+      const name = writtenSortOf(record);
       const same = out.find((item) => item.name === name);
       if (same) same.trees += trees;
       else out.push({ name, color: sort.color, trees });
@@ -1239,7 +1239,7 @@ export function parcelRowDetail(
       );
       if (!record || loss.fromRow === null) return [];
       if (row < loss.fromRow || row > (loss.toRow ?? loss.fromRow)) return [];
-      return [{ ...loss, varietyName: writtenSortOf(record) ?? '', who: null }];
+      return [{ ...loss, varietyName: writtenSortOf(record), who: null }];
     }),
   };
 }

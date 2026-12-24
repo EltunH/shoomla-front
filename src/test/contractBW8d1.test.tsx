@@ -3,15 +3,14 @@
 // `FarmSettingsResponseDTO`, `LockDateResponseDTO`, `OpenItemsDTO`). The settings the backend does not store yet
 // (terminology BR-06, wizard defaults BR-07, tara / lot / below-norm days and `defaults` AN-269, the salary start's who /
 // when AN-273) stay mock extras (owner Q494 a): with them every reader works as before, without them a row shows «—»
-// with the coming-soon hint. Drift #13 (`POST /v1/farm-settings/lock-date/preview`) is re-tagged `pending` (BR-08),
-// the harvest window's route entry goes to BW8f (decision D-d1, owner Q522 a).
+// with the coming-soon hint.
+// The harvest window's route entry goes to BW8f (decision D-d1, owner Q522 a).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n, { type ParseKeys } from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { FARM_SETTINGS, STAMP, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -41,6 +40,22 @@ const dto = (farmId: string, patch: Partial<SettingsDto> = {}): SettingsDto => (
   salaryStartMonth: null,
   wagePayPeriod: 'WEEKLY',
   wagePayWeekday: 5,
+  terminologyL2: null,
+  terminologyL3: null,
+  defaultStartPoint: 'Kənd tərəfi',
+  defaultRowSpacingCm: 220,
+  taraWarnDays: 30,
+  lotWarnDays: 90,
+  belowNormWindowDays: 7,
+  defaults: {
+    defaultRowSpacingCm: 220,
+    dosePct: 20,
+    normPct: 20,
+    leaseWarnDays: 180,
+    taraWarnDays: 30,
+  },
+  salaryStartSetByName: null,
+  salaryStartSetAt: null,
   updatedAt: STAMP,
   lockNotice: null,
   ...patch,
@@ -304,7 +319,7 @@ describe('D1-3 .. D1-6, D1-13 the lock chip, the dialog and the lock answer', ()
     expect(dialog.queryByText(/Bağlanan dövrdə açıq işlər/)).toBeNull();
   });
 
-  test('D1-6 the preview answers 404: no open-items line, the save still works; drift #13 is pending (BR-08)', async () => {
+  test('D1-6 the preview answers 404: no open-items line, the save still works (BR-08)', async () => {
     server.use(
       http.post(`${v1}/farm-settings/lock-date/preview`, () =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
@@ -320,22 +335,6 @@ describe('D1-3 .. D1-6, D1-13 the lock chip, the dialog and the lock answer', ()
         t('finance.lockDialog.done', { scope: 'Quba Bağı', date: '30.09.2026' }),
       ),
     ).toBeVisible();
-    const entry = contractDrift.find(
-      (item) => item.op === 'POST /v1/farm-settings/lock-date/preview',
-    );
-    expect(entry?.slice).toBe('pending');
-    expect(entry?.note).toMatch(/BR-08/);
-  });
-
-  test('D-d1 the harvest window route entry left BW8d (BW8f4 re-tagged it pending, BR-39); no BW8d entry left for BW8d1', () => {
-    const harvest = contractDrift.find(
-      (item) => item.op === 'PUT /v1/farms/{id}/varieties/{id}/harvest-window',
-    );
-    expect(harvest?.slice).toBe('pending');
-    expect(harvest?.note).toMatch(/BR-39/);
-    expect(
-      contractDrift.filter((item) => item.slice === 'BW8d' && item.op.includes('lock-date')),
-    ).toEqual([]);
   });
 
   test('D1-13 a refused read (403): no lock state in the chip, the terms fall back, no crash', async () => {
@@ -357,7 +356,7 @@ describe('D1-3 .. D1-6, D1-13 the lock chip, the dialog and the lock answer', ()
 });
 
 describe('D1-7 .. D1-12, D1-14 «Tənzimləmələr» and the wizard', () => {
-  test('D1-7 the DTO without extras: DTO rows show, the extra rows «—» with the coming-soon hint', async () => {
+  test('D1-7 the DTO: every row shows its value, none «tezliklə» (farm-settings-response.dto.ts, W22 BR-07)', async () => {
     serveSettings((farmId) => dto(farmId));
     const { queryClient } = await openSettings();
     expect(screen.getByRole('textbox', { name: label('norm') })).toHaveValue('20');
@@ -371,12 +370,16 @@ describe('D1-7 .. D1-12, D1-14 «Tənzimləmələr» and the wizard', () => {
     expect(
       within(day).getByRole('button', { name: t('registry.settings.payDays.5') }),
     ).toHaveAttribute('aria-pressed', 'true');
-    for (const key of ['tara', 'lot', 'window', 'rowSpacing', 'startPoint']) {
-      const row = rowOf(label(key));
-      expect([key, within(row).queryByRole('textbox')]).toEqual([key, null]);
-      expect([key, within(row).getByText('—').textContent]).toEqual([key, '—']);
-      expect([key, row.querySelector(`[title="${SOON}"]`) !== null]).toEqual([key, true]);
-    }
+    expect(screen.getByRole('textbox', { name: label('tara') })).toHaveValue('30');
+    expect(screen.getByRole('textbox', { name: label('lot') })).toHaveValue('90');
+    expect(screen.getByRole('textbox', { name: label('rowSpacing') })).toHaveValue('2,2');
+    expect(screen.getByRole('textbox', { name: label('startPoint') })).toHaveValue('Kənd tərəfi');
+    expect(
+      within(screen.getByRole('group', { name: label('window') })).getByRole('button', {
+        name: 'Son 7 gün',
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector(`[title="${SOON}"]`)).toBeNull();
     expect(screen.queryByText(t('registry.settings.allFarms'))).toBeNull();
     expectNoContractError(queryClient);
   });
@@ -408,7 +411,7 @@ describe('D1-7 .. D1-12, D1-14 «Tənzimləmələr» and the wizard', () => {
     ).toBeVisible();
   });
 
-  test('D1-10 salaryStartMonth 2026-03: «Mart 2026», who and when «—» without the extra (Q518 a)', async () => {
+  test('D1-10 salaryStartMonth 2026-03: «Mart 2026», who and when «—» while the backend sends null (Q518 a)', async () => {
     serveSettings((farmId) => dto(farmId, { salaryStartMonth: '2026-03' }));
     await openSettings();
     expect(
@@ -429,7 +432,7 @@ describe('D1-7 .. D1-12, D1-14 «Tənzimləmələr» and the wizard', () => {
     expect(screen.getByText(/Oktyabr 2026-dən · Elçin Şəfa · /)).toBeVisible();
   });
 
-  test('D1-11 the kvartal wizard without the row-spacing extra uses its own base default', async () => {
+  test('D1-11 the kvartal wizard prefills the backend’s row spacing and start point', async () => {
     serveSettings((farmId) => dto(farmId));
     useFarmScopeStore.setState({ selection: 'f2' });
     signInAs('sahib@shoomla.az');

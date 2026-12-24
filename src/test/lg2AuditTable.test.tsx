@@ -42,6 +42,8 @@ const entry = (index: number, patch: Row): Row => ({
   docNo: null,
   errorCode: null,
   rule: null,
+  names: {},
+  namesApproximate: false,
   ...patch,
 });
 

@@ -190,8 +190,8 @@ function toFormValues(
 }
 
 /**
- * The ranges as the API takes them (openapi `PlantingRowRangeDTO`): `treesPerRow` only when counted, never null. A range
- * with «sort/tarix fərqləndir» on sends only what it sets; the mock makes one planting per variety, date and age
+ * The ranges as the API takes them (openapi `PlantingGroupRangeDTO`): `treesPerRow` only when counted, never null. A range
+ * with «sort/tarix fərqləndir» on sends only what it sets; the save makes one planting per variety, date and age
  * (AN-137, P:13470-13483, owner Q529 c). `rangeVarietyIds[i]` = the resolved sort of range i.
  */
 function toRanges(values: PlantingFormValues, rangeVarietyIds: (string | null)[]): RowRangeInput[] {
@@ -431,7 +431,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   ) {
     productVarieties.push({
       id: target.planting.varietyId,
-      name: target.planting.varietyName ?? '—',
+      name: target.planting.varietyName,
     });
   }
 

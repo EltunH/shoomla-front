@@ -34,6 +34,8 @@ const summary = (extra: Record<string, unknown>) =>
   });
 const payable = (seed: Record<string, unknown>) => ({
   partyId: 'pty-s-01',
+  farmId: 'f1',
+  openCount: 1,
   name: 'AgroKimya MMC',
   type: 'SUPPLIER',
   balance: 50_000,

@@ -3,7 +3,7 @@
 // Sahib creates a role (form `sysrole` P:16344, gate P:16430, duplicate P:16591, create P:16592) and deletes an unused
 // one from its modal (P:4160-4175, P:10109-10120). The roles are the organisation's (owner Q482 a, «Tövsiyəm»): one
 // list `GET /v1/custom-roles` with the API's user count, `POST /v1/custom-roles` `{clientUuid, name}`,
-// `DELETE /v1/custom-roles/{id}` (AN-310; pending BR-10); a new role is a column of «·» on every farm. Only the roles
+// `DELETE /v1/custom-roles/{id}` (AN-310; BR-10); a new role is a column of «·» on every farm. Only the roles
 // the Sahib created can be deleted (Q485 c, «Tövsiyəm»); a role with users shows the count instead. The delete is
 // confirmed in a ConfirmDialog (owner rule: destructive actions always confirm) with the prototype's texts.
 // FX3a (backend cdf4568): the list is the rows of `GET /v1/roles` with `customRole`, the user count is the per-farm
@@ -14,7 +14,6 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { USERS } from '@/mocks/fixtures';
 import { customRoleAudit, roleMatrixOf } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
@@ -436,7 +435,7 @@ describe('RE3 «Rolu sil» (RE3-14 .. RE3-19)', () => {
   });
 });
 
-describe('RE3 mock rules (AN-310; pending BR-10)', () => {
+describe('RE3 mock rules (AN-310; BR-10)', () => {
   test('the farm row carries the API user count; a new role answers 201 with its row; the Sahib only', async () => {
     const created = await send('sahib@shoomla.az', 'POST', '/custom-roles', {
       clientUuid: 'c-1',
@@ -538,16 +537,10 @@ describe('RE3 mock rules (AN-310; pending BR-10)', () => {
     // RE4 (owner Q490 a, AN-313): the refusal is the roles' levels, not the account: `/me` names the role; the Sahib's
     // own endpoints refuse it 403 (RE5 reads its levels for the rest).
     expect((await send('baxis@shoomla.az', 'GET', '/auth/me')).data).toMatchObject({
-      role: role.id,
-      roleName: 'QA Rol',
+      role: 'VIEWER',
+      customRole: { id: role.id, name: 'QA Rol' },
     });
     expect((await send('baxis@shoomla.az', 'GET', '/roles')).status).toBe(403);
-  });
-
-  // FX2: `POST` and `DELETE /v1/custom-roles` are in the backend contract (cdf4568); FX3a: the list is `GET /v1/roles`.
-  test('no custom-roles route is drift any more', () => {
-    const roleDrift = contractDrift.filter((entry) => entry.op.includes('/v1/custom-roles'));
-    expect(roleDrift).toEqual([]);
   });
 
   test('RE3-20: the new texts in az and en', () => {

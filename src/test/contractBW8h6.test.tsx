@@ -1,10 +1,10 @@
 // Group BW8h, sub-slice BW8h6 (docs/inventory/drafts/bw8h-materials-tara.md «BW8h6», rows H6-1 .. H6-18): the tara
 // receipt and count writes on the backend contract (api/openapi.json at cdf4568). Every receipt kind but «qaldı» goes to
 // its own `POST /v1/tara-moves/{ships,returns,sales,losses,transfers,purchases}`, the count to `POST /v1/tara-moves/counts`;
-// places name parties by id (`p:{partyId}`). Owner decisions: Q543 the deposit stays on the ship / sale / return (pending
-// BR-50), Q544 re-decided b the «Alış» form stays (typed total `totalQepik`, `noMoneyRecord`, pending BR-77), Q545 a the
-// forms read the backend lists when a preview answers 404, Q549 a a return into another farm sends `toFarmId` (pending
-// BR-83). «Qaldı» stays on the pending `POST /tara/receipts` (BR-51); both previews stay pending (BR-08).
+// places name parties by id (`p:{partyId}`). Owner decisions: Q543 the deposit stays on the ship / sale / return (
+// BR-50), Q544 re-decided b the «Alış» form stays (typed total `totalQepik`, `noMoneyRecord`, BR-77), Q545 a the
+// forms read the backend lists when a preview answers 404, Q549 a a return into another farm sends `toFarmId` (
+// BR-83). «Qaldı» stays on the `POST /tara/receipts` (BR-51); both previews stay called (BR-08).
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
@@ -12,7 +12,6 @@ import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { todayIso } from '@/features/plantings';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -859,38 +858,6 @@ describe('H6-18: roles', () => {
     const [body] = await ships.all();
     expect(body).not.toHaveProperty('depositQepik');
     expect(body).not.toHaveProperty('depositPersonId');
-  });
-});
-
-describe('BW8h6 drift', () => {
-  test('drift: #21 removed; #22, #24 pending (BR-08), #23 pending (BR-51); the pending keys of BR-50, BR-77, BR-83; BW8h 0', () => {
-    const find = (op: string, key?: string) =>
-      contractDrift.find((entry) => entry.op === op && entry.key === key);
-    expect(find('POST /v1/tara/counts')).toBeUndefined();
-    for (const op of ['POST /v1/tara/counts/preview', 'POST /v1/tara/receipts/preview']) {
-      expect(find(op)).toMatchObject({ kind: 'route', slice: 'pending' });
-      expect(find(op)?.note).toContain('BR-08');
-    }
-    expect(find('POST /v1/tara/receipts')).toMatchObject({ kind: 'route', slice: 'pending' });
-    expect(find('POST /v1/tara/receipts')?.note).toContain('BR-51');
-    for (const op of ['ships', 'sales', 'returns']) {
-      for (const key of ['depositQepik', 'depositPersonId']) {
-        expect(find(`POST /v1/tara-moves/${op}`, key)).toMatchObject({
-          kind: 'body',
-          slice: 'pending',
-        });
-        expect(find(`POST /v1/tara-moves/${op}`, key)?.note).toContain('BR-50');
-      }
-    }
-    expect(find('POST /v1/tara-moves/returns', 'toFarmId')?.note).toContain('BR-83');
-    for (const key of ['totalQepik', 'noMoneyRecord']) {
-      expect(find('POST /v1/tara-moves/purchases', key)).toMatchObject({
-        kind: 'body',
-        slice: 'pending',
-      });
-      expect(find('POST /v1/tara-moves/purchases', key)?.note).toContain('BR-77');
-    }
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8h')).toHaveLength(0);
   });
 });
 

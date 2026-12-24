@@ -78,25 +78,30 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
       on: true,
       to: cash,
     });
-  list.push(
-    {
+  // S1 only for a reader who sees money (the backend leaves the field out otherwise).
+  if (employeeDebt)
+    list.push({
       id: 's1',
       icon: Users,
       label: t('dashboard.signals.employeeDebt'),
-      // The sum alone while the «nəfər/briqada» count is unknown (AN-336; owner 2026-12-20, LT2 drops «— nəfər/briqada»).
+      // The sum alone (owner 2026-12-20, LT2 drops the «nəfər/briqada» count).
       value: employeeDebt.on ? formatMoney(employeeDebt.amount) : '',
       on: employeeDebt.on,
       // Kassa › «Verəcək — kənar» on the rows behind `employeeDebt` (`kbSec apK`, `apType`, P:14373): the salaried
       // «İşçi» and the day-wage «İşçi / briqada», the prototype's one type (P:8325), so the list adds up to the figure.
       to: `${cash}&section=payable&type=EMPLOYEE,WORKER`,
-    },
+    });
+  list.push(
     {
       id: 's2',
       icon: AlarmClock,
       label: t('dashboard.signals.overdue'),
       value: overdueReceivables.on
         ? t('dashboard.signals.overdueValue', {
-            amount: formatMoney(overdueReceivables.amountOpen),
+            amount:
+              overdueReceivables.amountOpen === undefined
+                ? NONE
+                : formatMoney(overdueReceivables.amountOpen),
             count: formatNumber(overdueReceivables.partyCount),
           })
         : '',
@@ -107,9 +112,9 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
     {
       id: 's3',
       icon: TrendingDown,
-      // The window the backend used (P:14351-14354): none for every day, «bu gün» for 1, «son N gün» above.
+      // The window the backend used (P:14351-14354): none for every day or farms that differ, «bu gün» for 1, «son N gün» above.
       label:
-        belowNorm.days === 0
+        belowNorm.days === 0 || belowNorm.days === null
           ? t('dashboard.signals.belowNorm')
           : belowNorm.days === 1
             ? t('dashboard.signals.belowNormToday')

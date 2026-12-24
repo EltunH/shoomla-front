@@ -6,10 +6,18 @@ import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
 import { useDashboardSummaryQuery } from '../api/dashboardApi';
 
+const NONE = '—';
 /** Grid `R.moneyRow` (P:8553): three columns gap 14 mb 20; phone one column gap 12 mb 16. */
 const ROW = 'mb-4 grid grid-cols-1 gap-3 md:mb-5 md:grid-cols-3 md:gap-[14px]';
 
-type Hero = { label: string; sub: string; value: number; to: string; green: boolean };
+type Hero = {
+  label: string;
+  sub: string;
+  /** Undefined for a reader without «Pul məbləğlərini görür»: «—». */
+  value: number | undefined;
+  to: string;
+  green: boolean;
+};
 
 /**
  * The three hero cards (P:293-301, P:8724-8731, map §2): «Əldə olan pul», «Olacaq pul», «Mənfəət — {il}», each the
@@ -66,7 +74,7 @@ export function HeroCards({ farmId }: { farmId: string | null }) {
     <div className={ROW}>
       {heroes.map((hero) => {
         // The sign only picks the colours (P:8730-8731); the figure is the backend's.
-        const isNegative = hero.value < 0;
+        const isNegative = hero.value !== undefined && hero.value < 0;
         // The caption sits in the «i» (owner 2026-12-20, LT2); it stays outside the link (no button in a link).
         return (
           <div key={hero.label} className="relative">
@@ -87,7 +95,7 @@ export function HeroCards({ farmId }: { farmId: string | null }) {
                   isNegative ? 'text-danger' : 'text-brand-700',
                 )}
               >
-                {formatMoney(hero.value)}
+                {hero.value === undefined ? NONE : formatMoney(hero.value)}
               </span>
             </Link>
             <InfoTip className="absolute top-[14px] end-3 md:top-4 md:end-[14px]">

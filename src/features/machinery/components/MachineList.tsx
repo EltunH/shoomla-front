@@ -169,7 +169,7 @@ function MachineRow({
               label={t('machinery.row.repair')}
               value={
                 <span className={cn(figureValue, 'text-ink')}>
-                  {formatMoney(figures.repairValue)}
+                  {figures.repairValue === undefined ? '—' : formatMoney(figures.repairValue)}
                 </span>
               }
             />
@@ -195,7 +195,7 @@ function MachineRow({
               label={t('machinery.row.costPerHour')}
               value={
                 <span className={cn(figureValue, 'text-brand-700')}>
-                  {figures.costPerHour === null
+                  {figures.costPerHour == null
                     ? '—'
                     : t('machinery.row.perHour', { value: formatMoney(figures.costPerHour) })}
                 </span>

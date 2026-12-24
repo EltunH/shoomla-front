@@ -29,7 +29,7 @@ import {
   wageDebtSchema,
   interFarmSchema,
   purchaseLotSchema,
-  shipmentCardPendingSchema,
+  shipmentCardSchema,
   storageLotCardSchema,
   storageLotListSchema,
   storageLotOptionsSchema,
@@ -259,7 +259,10 @@ export const financeKeys = {
  * first»): the declared keys where they say the same thing, the pending ones else (BR-63; the real backend refuses a
  * request with one, `BE:src/app.module.ts:119-124`).
  */
-type EventQuery = Omit<ApiQuery<'/v1/finance/events', 'get'>, 'farmId' | 'page' | 'limit'> & {
+type EventQuery = Omit<
+  ApiQuery<'/v1/finance/events', 'get'>,
+  'farmId' | 'page' | 'limit' | 'state'
+> & {
   /** «Ödəniləsilər» / the rest (owner Q558 re-decided b). */
   group?: 'PAYABLE' | 'REST';
   /** A state that needs what is still open: OWED (fully), PARTIAL, PAID with the settled ones (Q558 b). */
@@ -327,10 +330,9 @@ export const isMissingRead = (error: unknown) =>
 
 /**
  * The load card as the screen reads it: the backend figures as sent, the margin's basis points as a percent (a format),
- * and the pending keys when the backend sends them (BR-61, AN-305). Without the cost lines the one production row is the
- * backend's `productionCost`; per-kq figures not sent are «—».
+ * and its cost lines. A closed card has none: its one production row is the backend's `productionCost`.
  */
-function loadCard(card: z.infer<typeof shipmentCardPendingSchema>, farmId: string): ShipmentCard {
+function loadCard(card: z.infer<typeof shipmentCardSchema>, farmId: string): ShipmentCard {
   return {
     id: card.saleId,
     farmId,
@@ -344,16 +346,14 @@ function loadCard(card: z.infer<typeof shipmentCardPendingSchema>, farmId: strin
     lines: card.lines ?? [
       { kind: 'PRODUCTION', rateE4: null, amount: card.productionCost, isRest: false },
     ],
-    fullPerKgE4: card.fullPerKgE4 ?? null,
-    revenuePerKgE4: card.revenuePerKgE4 ?? null,
-    netPerKgE4: card.netPerKgE4 ?? null,
-    costCategoryId: card.costCategoryId ?? null,
+    fullPerKgE4: card.fullPerKgE4,
+    revenuePerKgE4: card.revenuePerKgE4,
+    netPerKgE4: card.netPerKgE4,
+    costCategoryId: card.costCategoryId,
     reminderDays: card.reminderDays,
     ageDays: card.ageDays,
     isOverdue: card.overdue,
-    closed: card.closed
-      ? { closedAt: card.closedAt, closedByName: card.closedByName ?? null }
-      : null,
+    closed: card.closed ? { closedAt: card.closedAt, closedByName: card.closedByName } : null,
   };
 }
 
@@ -573,7 +573,7 @@ export const financeApi = {
     apiRequest('/finance/lots', purchaseLotSchema, { method: 'POST', body }),
   /** openapi `GET /v1/finance/sales/{id}/card?farmId`: a sale's load card. */
   shipmentCard: (id: string, farmId: string, signal?: AbortSignal) =>
-    apiRequest(`/finance/sales/${encodeURIComponent(id)}/card`, shipmentCardPendingSchema, {
+    apiRequest(`/finance/sales/${encodeURIComponent(id)}/card`, shipmentCardSchema, {
       query: { farmId } satisfies ApiQuery<'/v1/finance/sales/{id}/card', 'get'>,
       ...signalOption(signal),
     }).then((card) => loadCard(card, farmId)),
@@ -746,11 +746,16 @@ export const financeApi = {
           ageBucket: oldestAge(item.aging),
           aging: item.aging,
           overdueDays: item.overdueDays,
-          openCount: item.openCount ?? null,
+          openCount: item.openCount,
         }),
       ),
       ...people
-        .filter((item) => onSide(item.balance))
+        // Who and how much are left out for a reader without the farm's salaries (OQ2 §77.1): nothing to list or pay.
+        .flatMap((item) =>
+          item.employeeId !== undefined && item.balance !== undefined && onSide(item.balance)
+            ? [{ ...item, employeeId: item.employeeId, balance: item.balance }]
+            : [],
+        )
         .map((item) =>
           row({
             partyId: item.employeeId,
@@ -773,7 +778,7 @@ export const financeApi = {
             overdueDays: item.overdueDays,
             openCount: item.openCount,
             schedule: item.schedule,
-            ...(item.payPeriod ? { payPeriod: item.payPeriod } : {}),
+            payPeriod: item.payPeriod,
           }),
         ),
     ];

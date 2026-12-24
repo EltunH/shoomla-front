@@ -92,7 +92,7 @@ describe('the backend keeps the written name (R-25, Q249 a)', () => {
   test('the parcel timeline and the journal file keep «Budama»', async () => {
     renameBudama();
     const timeline = await call<{ items: { item: { docNo?: string; workType?: string } }[] }>(
-      '/parcels/f1k4/timeline?farmId=f1&limit=100',
+      '/parcels/f1k4/timeline?farmId=f1&group=ALL&limit=100',
     );
     const work = JSON.stringify(timeline);
     expect(work).toContain(`"workType":"${OLD}"`);

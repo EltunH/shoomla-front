@@ -550,13 +550,17 @@ const served = (
   };
   const row = {
     id: entry.id,
+    farmId: entry.farmId,
     planId: entry.planId,
     docNo: entry.docNo,
+    imported: entry.imported ?? false,
+    importedCrew: entry.importedCrew ?? null,
     businessDate: entry.businessDate,
-    // An imported line without a kvartal keeps null (BR-49 extra).
+    // An imported line without a kvartal keeps null (BR-49).
     parcelId: entry.parcelId,
     parcelNo: entry.parcelNo,
     taskTypeId: entry.taskTypeId,
+    taskName: entry.taskName,
     varietyId: varieties.length === 1 ? (varieties[0] ?? null) : null,
     varietyAreas:
       varieties.length > 1
@@ -625,6 +629,7 @@ const served = (
       reason: entry.reEntry.reason,
     },
     harvestDoneFlag: null,
+    agronomy: entry.agronomy,
     solutionMilli: entry.solutionMilli,
     tankCount: entry.doseDeviation?.tankCount ?? null,
     wageStatus: entry.wageStatus,
@@ -669,8 +674,6 @@ const served = (
       : null,
     pieceSplitDiff: null,
     // ---- BR extras (see above) ----
-    farmId: entry.farmId,
-    taskName: entry.taskName,
     taskUnit: entry.taskUnit,
     names: entry.names,
     crewText: entryCrewText(entry),
@@ -681,7 +684,6 @@ const served = (
     fertigation: entry.fertigation,
     responsibleName: entry.responsibleName,
     fullSize: fullSizeOf(entry),
-    agronomy: entry.agronomy,
     createdAt: entry.createdAt,
     createdBy: entry.createdBy,
     completedBy: entry.completedBy,
@@ -691,7 +693,6 @@ const served = (
     implementName: entry.implementName,
     driverName: entry.driverName,
     driverPay: maskDriverPay(entry.driverPay, money),
-    ...(entry.imported ? { imported: true, importedCrew: entry.importedCrew ?? null } : {}),
   };
   const wageTotal = hidesWage ? null : (entry.wageTotal ?? 0);
   if (!detail) return { ...row, wageTotal, harvest, materials, fuel };

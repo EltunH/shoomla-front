@@ -485,9 +485,9 @@ function SeasonBlock({
                 kg: formatWeight(totals.harvestGram),
                 cost: formatManat(totals.totalAmount),
               })}
-              {(totals.youngHarvestGram ?? 0) > 0 &&
+              {totals.youngHarvestGram > 0 &&
                 t('plantings.season.totalsYoung', {
-                  kg: formatWeight(totals.youngHarvestGram ?? 0),
+                  kg: formatWeight(totals.youngHarvestGram),
                   ...terms,
                 })}
             </span>

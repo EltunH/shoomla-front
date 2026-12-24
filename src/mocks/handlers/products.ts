@@ -368,7 +368,7 @@ export const productsHandlers = [
     const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findCategory(params.id);
-    if (!current || !holdsFarm(request, current.farmId)) {
+    if (!current || current.farmId !== askedFarmId(request)) {
       return apiError(404, 'NOT_FOUND', 'Category not found');
     }
     if (current.systemKey) return apiError(422, 'VALIDATION', 'System category', { rule: 'R-33' });

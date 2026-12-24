@@ -2,8 +2,8 @@
 // «Kassa icazəsi» writes move to the backend's per-person routes (api/openapi.json at 82533ed:
 // `PUT /v1/employees/{id}/cash-permission`, `GET / PUT /v1/users/{id}/cash-permission`, both flags at once, the Owner
 // only); the payer / receiver pickers read the employee's `cashPay` / `cashReceive`; a money write naming a person
-// without the grant is 403 FORBIDDEN_SCOPE rule R-53 (BE cash-balance.service.ts:103-108). Drift d17
-// (`PUT /v1/cash-permissions`, tagged BW8d) goes (owner Q513 a). Q512 a: the pickers list employees only.
+// without the grant is 403 FORBIDDEN_SCOPE rule R-53 (BE cash-balance.service.ts:103-108).
+// Q512 a: the pickers list employees only.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n, { type ParseKeys } from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -11,7 +11,6 @@ import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { catalogKeys } from '@/features/registry/api/catalogApi';
 import { usersKeys } from '@/features/registry/api/usersApi';
-import { contractDrift } from '@/mocks/contractDrift';
 import { EMPLOYEES } from '@/mocks/fieldWork';
 import { STAMP, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -491,9 +490,5 @@ describe('BW8c4 rights and refusals', () => {
         details: { field: 'paidById', employeeId: 'emp-f1-2', direction: 'OUT' },
       },
     });
-  });
-
-  test('C4-15', () => {
-    expect(contractDrift.filter((entry) => entry.op === 'PUT /v1/cash-permissions')).toEqual([]);
   });
 });

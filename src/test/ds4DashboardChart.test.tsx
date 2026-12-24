@@ -42,7 +42,7 @@ type Chart = {
   year: number | null;
   months: Month[];
   netToDate?: number;
-  crossMonth?: string | null;
+  crossMonth: string | null;
 };
 
 /**
@@ -74,7 +74,7 @@ function chartOf(
     expense += x;
     return { month, income: g, expense: x, cumulativeIncome: income, cumulativeExpense: expense };
   });
-  return { year: 2026, months, ...extra };
+  return { year: 2026, months, crossMonth: null, ...extra };
 }
 /** The prototype's live «Quba Bağı» months (tips of `ds4-chart-proto-1280.txt`). */
 const QUBA = chartOf({

@@ -47,6 +47,12 @@ if (!('ResizeObserver' in window)) {
   });
 }
 
+// Loaded only when asked: the contract file is about 3 MB (docs/process/BACKEND_SYNC_PLAN.md, BS0).
+if (import.meta.env.VITE_CONTRACT_ANSWERS === 'record') {
+  const { recordAnswers } = await import('./contractAnswers');
+  recordAnswers(server.events);
+}
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();

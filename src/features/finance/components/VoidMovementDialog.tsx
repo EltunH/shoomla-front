@@ -14,7 +14,7 @@ import {
 } from '../api/useFinanceMutations';
 import { useVoidCheckQuery } from '../api/useFinanceQueries';
 import { cashbookVoidOf } from '../cashbook';
-import { checkedKassa, spentKassa, type SpentKassa } from '../records';
+import { checkedKassa, moneyText, spentKassa, type SpentKassa } from '../records';
 import type { CashbookRow } from '../types';
 
 /** The void reason: 3 .. 200 letters (`fcReason`, P:16069; openapi `VoidFinanceRequestDTO.reason`, owner Q572 a). */
@@ -158,14 +158,14 @@ export function VoidMovementDialog({
           {isOperation
             ? t('finance.voidPayment.metaOp', {
                 docNo: row.docNo,
-                amount: formatMoney(amount),
+                amount: moneyText(amount),
               })
             : t('finance.voidPayment.meta', {
                 docNo: row.docNo,
                 kind: t(isIn ? 'finance.voidPayment.received' : 'finance.voidPayment.paid'),
                 // The party's name is the mock's pending extra (BR-63); the backend's words otherwise.
                 party: row.partyName ?? row.description,
-                amount: formatMoney(amount),
+                amount: moneyText(amount),
               })}
         </p>
         <p className="mb-1 text-compact leading-[1.55] text-muted">
@@ -213,7 +213,7 @@ export function VoidMovementDialog({
                 : t(isOperation ? 'finance.voidPayment.spentOp' : 'finance.voidPayment.spent', {
                     farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName,
                     balance: formatMoney(spent.balance),
-                    amount: formatMoney(amount),
+                    amount: moneyText(amount),
                   })}
           </Callout>
         )}

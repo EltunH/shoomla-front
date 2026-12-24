@@ -375,7 +375,7 @@ function SelfKpis({ data }: { data: MachineDetail }) {
       />
       <Kpi
         label={t('machinery.kpi.costPerHour')}
-        value={figures.costPerHour === null || used === 0 ? '—' : formatMoney(figures.costPerHour)}
+        value={used === 0 ? '—' : moneyText(figures.costPerHour)}
         valueClass={isFew ? 'text-warning' : 'text-brand-700'}
         tip={t('machinery.kpi.costFormula')}
         sub={
@@ -392,6 +392,9 @@ function SelfKpis({ data }: { data: MachineDetail }) {
   );
 }
 
+/** Money the role may not see is left out of the answer: «—». */
+const moneyText = (value: number | null | undefined) => (value == null ? '—' : formatMoney(value));
+
 const BAND_TEXT = { due: 'text-danger', near: 'text-warning', ok: 'text-brand-700' } as const;
 const BAND_FILL = { due: 'bg-danger', near: 'bg-warning', ok: 'bg-brand-700' } as const;
 
@@ -407,14 +410,14 @@ function ImplementKpis({ data }: { data: MachineDetail }) {
       />
       <Kpi
         label={t('machinery.kpi.costs')}
-        // The card total is the backend's (AN-371); without it «—», never repair + other added here.
-        value={figures.runningValue === undefined ? '—' : formatMoney(figures.runningValue)}
+        // The card total is the backend's, never repair + other added here.
+        value={moneyText(figures.runningValue)}
         tip={t('machinery.kpi.repairOther')}
       />
       <Kpi
         label={t('machinery.kpi.residual')}
-        value={figures.depreciation ? formatMoney(figures.depreciation.residual) : '—'}
-        sub={t('machinery.kpi.bought', { value: formatMoney(data.buyPrice) })}
+        value={moneyText(figures.depreciation?.residual)}
+        sub={t('machinery.kpi.bought', { value: moneyText(data.buyPrice) })}
       />
     </>
   );
@@ -465,7 +468,7 @@ function CostsTab({ data }: { data: MachineDetail }) {
   const { t } = useTranslation();
   const { figures } = data;
   const self = data.machineClass === 'SELF_PROPELLED';
-  const fuel = formatMoney(figures.fuelValue);
+  const fuel = moneyText(figures.fuelValue);
   const rows = [
     ...(self
       ? [
@@ -482,13 +485,13 @@ function CostsTab({ data }: { data: MachineDetail }) {
           },
         ]
       : []),
-    { key: 'repair', label: t('machinery.costs.repair'), value: formatMoney(figures.repairValue) },
-    { key: 'other', label: t('machinery.costs.other'), value: formatMoney(figures.otherValue) },
+    { key: 'repair', label: t('machinery.costs.repair'), value: moneyText(figures.repairValue) },
+    { key: 'other', label: t('machinery.costs.other'), value: moneyText(figures.otherValue) },
     {
       key: 'total',
       label: t('machinery.costs.total'),
       tip: t('machinery.costs.note'),
-      value: figures.runningValue === undefined ? '—' : formatMoney(figures.runningValue),
+      value: moneyText(figures.runningValue),
       strong: true,
     },
     ...(self
@@ -497,7 +500,7 @@ function CostsTab({ data }: { data: MachineDetail }) {
             key: 'perHour',
             label: t('machinery.costs.perHour'),
             value:
-              figures.costPerHour === null
+              figures.costPerHour == null
                 ? '—'
                 : t('machinery.row.perHour', { value: formatMoney(figures.costPerHour) }),
             tone: 'text-brand-700',
@@ -526,7 +529,7 @@ function ValueTab({ data }: { data: MachineDetail }) {
             label: t('machinery.value.buyYear'),
             value: data.buyYear === null ? '—' : String(data.buyYear),
           },
-          { key: 'price', label: t('machinery.value.buyPrice'), value: formatMoney(data.buyPrice) },
+          { key: 'price', label: t('machinery.value.buyPrice'), value: moneyText(data.buyPrice) },
           {
             key: 'life',
             label: t('machinery.value.life'),

@@ -75,9 +75,9 @@ test('stock, summary, batches, disposals and purchases answer in the schema shap
   const topaz = stock.find((row) => row.materialId === 'mat-f1-topaz');
   // 2,5 L × 48 ₼ + 5 L × 52 ₼, valued by the backend per batch.
   expect(topaz).toMatchObject({ inStockMilli: 7_500, valueInStock: 38_000 });
-  // BW8h1: the category is the catalogue row's (AN-79), joined for the readers.
+  // The category is the stock line's own (BE stock line, W25 T-25.2).
   expect(
-    (await materialsApi.stockRows('f1', ['f1'])).find((row) => row.materialId === 'mat-f1-topaz'),
+    (await materialsApi.stockRows('f1')).find((row) => row.materialId === 'mat-f1-topaz'),
   ).toMatchObject({ category: 'AGROCHEMICAL' });
   expect(stock.find((row) => row.materialId === 'mat-f1-post')).toMatchObject({
     unusableMilli: 35_000,
@@ -150,14 +150,22 @@ test('a purchase is previewed and written by the backend, and the stock grows', 
     assignedById: 'emp-f1-1',
     paidById: 'emp-f1-2',
   };
-  await expect(materialsApi.previewPurchase(body)).resolves.toEqual({
+  // openapi `PurchasePreviewRequestDTO`: the figures' keys only, a material or a person is refused.
+  const draft = {
+    farmId: body.farmId,
+    quantityMilli: 10_000,
+    unitPrice: 4_800,
+    payMethod: 'CASH' as const,
+    businessDate: todayIso(),
+  };
+  await expect(materialsApi.previewPurchase(draft)).resolves.toEqual({
     amount: 48_000,
     cashBalance: 1_250_000,
     overdraft: null,
     advanceIssue: null,
   });
   await expect(
-    materialsApi.previewPurchase({ ...body, quantityMilli: 300_000 }),
+    materialsApi.previewPurchase({ ...draft, quantityMilli: 300_000 }),
   ).resolves.toMatchObject({ overdraft: { kind: 'BALANCE', balance: 1_250_000 } });
 
   const purchase = await materialsApi.createPurchase({ ...body, clientUuid: 'p-1' });
@@ -396,7 +404,8 @@ test('«Bütün bağlar» shows the org totals with the farm on every row and no
   expect(org.states.IN_STOCK).toBeGreaterThan(f1.states.IN_STOCK);
   const rows = await materialsApi.stock(null);
   expect(new Set(rows.map((row) => row.farmName))).toEqual(new Set(['Quba Bağı', 'Şamaxı Bağı']));
-  expect((await materialsApi.stock('f1')).every((row) => row.farmName === undefined)).toBe(true);
+  // One farm's read names it too (BE stock line, W25 T-25.2); the screen shows it under «Bütün bağlar» only.
+  expect((await materialsApi.stock('f1')).every((row) => row.farmName === 'Quba Bağı')).toBe(true);
 
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   renderApp(MODULE_PATHS.materials);
@@ -675,6 +684,7 @@ test('bulk price: a spent batch shows 0 and a locked one blocks the save with no
     http.get(`${env.apiBaseUrl}/v1/materials/batches`, ({ request }) => {
       if (new URL(request.url).searchParams.get('unpriced') !== 'true') return undefined;
       const base = {
+        farmId: 'f1',
         materialId: 'mat-f1-urea',
         materialName: 'Karbamid',
         unit: 'kq',
@@ -743,7 +753,7 @@ test('bulk price: a 423 R-52 at save says the period is closed and keeps the mod
   const { user, dialog, unpriced } = await openBulkPrice();
   const first = unpriced[0];
   if (!first) throw new Error('no unpriced seed batch');
-  await user.type(priceInput(dialog, first.materialName ?? '', first.docNo ?? ''), '3');
+  await user.type(priceInput(dialog, first.materialName, first.docNo ?? ''), '3');
   await user.click(dialog.getByRole('button', { name: t('materials.bulkPrice.save') }));
   expect(await screen.findByText(t('materials.bulkPrice.lockedNow'))).toBeVisible();
   expect(screen.getByRole('dialog')).toBeInTheDocument();

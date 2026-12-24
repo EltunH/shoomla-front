@@ -4,7 +4,7 @@ import type { Planting } from '../types';
 
 /**
  * «− 280 itki · 40 köçürülüb»: moves are not losses (P:8993); empty when neither. The backend's `lostCount` adds the
- * moves and has no split yet (AN-293): without the split the badge is the one neutral «− N ağac» (owner Q532 b).
+ * moves and it sends no `lossOnlyCount` (AN-293): without it the badge is the one neutral «− N ağac» (owner Q532 b).
  */
 export function useLossBadge() {
   const { t } = useTranslation();
@@ -13,7 +13,7 @@ export function useLossBadge() {
     movedCount,
     lossOnlyCount,
   }: Pick<Planting, 'lostCount' | 'movedCount' | 'lossOnlyCount'>) => {
-    if (movedCount === undefined || lossOnlyCount === undefined) {
+    if (lossOnlyCount === undefined) {
       return lostCount > 0
         ? t('plantings.card.treesBadge', { count: formatNumber(lostCount) })
         : '';

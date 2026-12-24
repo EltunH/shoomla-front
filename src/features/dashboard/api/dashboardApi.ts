@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { FarmSettingsFull } from '@/features/farm-scope';
 import { apiRequest, farmScopeQuery, signalOption, type ApiQuery } from '@/shared/api';
 import {
   balanceInterFarmSchema,
@@ -92,7 +93,7 @@ export function useInterFarmDebtsQuery(farmId: string | null) {
  */
 export function useDashboardSignalsQuery(
   farmId: string | null,
-  belowNormDays: number | null,
+  belowNormDays: FarmSettingsFull['belowNormWindowDays'] | null,
   enabled: boolean,
 ) {
   return useQuery({
@@ -100,11 +101,10 @@ export function useDashboardSignalsQuery(
     queryKey: dashboardKeys.signals(farmId, belowNormDays),
     queryFn: ({ signal }) =>
       apiRequest('/dashboard/signals', dashboardSignalsSchema, {
-        // The farm setting is typed a number (its own schema); the alerts' reads send it the same way.
         query: {
           ...farmScopeQuery(farmId),
           ...(belowNormDays === null ? {} : { belowNormDays }),
-        },
+        } satisfies ApiQuery<'/v1/dashboard/signals', 'get'>,
         ...signalOption(signal),
       }),
     staleTime: 0,

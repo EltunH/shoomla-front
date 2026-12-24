@@ -12,7 +12,6 @@ import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -200,7 +199,7 @@ describe('G5-1 .. G5-5 the day rows', () => {
     expect(approves[0]!.url.pathname).toBe(`/v1/attendance-days/${old}/approve`);
   });
 
-  test('G5-2: the mock refuses `status` on the days read (the drift entry is gone)', async () => {
+  test('G5-2: the mock refuses `status` on the days read', async () => {
     const refused = await call(
       'sahib@shoomla.az',
       'GET',
@@ -502,29 +501,59 @@ describe('G5-11, G5-12 approval', () => {
   });
 });
 
-/** November 2026 exactly as the backend sends it: no names, no came / unassigned, no calendar or line list. */
+const staffRow = (
+  row: Pick<ReportDto['staff'][number], 'employeeId' | 'name' | 'days' | 'entries'> &
+    Partial<ReportDto['staff'][number]>,
+): ReportDto['staff'][number] => ({
+  farmId: 'f1',
+  position: null,
+  isDriver: false,
+  cameDays: 0,
+  unassignedDays: 0,
+  dayMarks: [],
+  lines: [],
+  ...row,
+});
+/** November 2026 exactly as the backend sends it, a month without attendance records. */
 const REPORT: ReportDto = {
   month: '2026-11',
   staff: [
-    { employeeId: 'emp-f1-1', days: 3, entries: 4 },
-    { employeeId: 'emp-f1-3', days: 1, entries: 1 },
-    { employeeId: 'emp-gone', days: 2, entries: 2 },
+    staffRow({
+      employeeId: 'emp-f1-1',
+      name: 'Elşən Quliyev',
+      position: 'Briqadir',
+      days: 3,
+      entries: 4,
+    }),
+    staffRow({
+      employeeId: 'emp-f1-3',
+      name: 'Elnur Məmmədov',
+      isDriver: true,
+      days: 1,
+      entries: 1,
+    }),
+    staffRow({ employeeId: 'emp-gone', name: 'Silinmiş İşçi', days: 2, entries: 2 }),
   ],
   dayWage: [
-    { categoryId: HEMYELI, gender: 'MALE', headDays: 12, earned: 30_000 },
-    { categoryId: 'wc-f1-goyler', gender: null, headDays: 5 },
+    { farmId: 'f1', categoryId: HEMYELI, gender: 'MALE', headDays: 12, earned: 30_000 },
+    { farmId: 'f1', categoryId: 'wc-f1-goyler', gender: null, headDays: 5 },
   ],
   days: [
     {
       date: '2026-11-03',
       employeeIds: ['emp-f1-1'],
-      dayWage: [{ categoryId: HEMYELI, gender: 'MALE', heads: 4 }],
+      dayWage: [{ farmId: 'f1', categoryId: HEMYELI, gender: 'MALE', heads: 4 }],
+      came: null,
+      unassignedStaffIds: [],
+      idle: [],
+      over: [],
     },
   ],
+  names: {},
 };
 
 describe('G5-13 .. G5-16 the tabel', () => {
-  test('G5-13: `GET /v1/work-entries/attendance?farmId=f1&month=2026-11`; staff rows from the employees list', async () => {
+  test('G5-13: `GET /v1/work-entries/attendance?farmId=f1&month=2026-11`; staff rows by their own name, position and driver mark', async () => {
     serveReport(REPORT);
     const reads = requestsOf('GET', /\/v1\/work-entries\/attendance$/);
     await openAttendance();
@@ -544,7 +573,9 @@ describe('G5-13 .. G5-16 the tabel', () => {
     // The staff rows only: the card title's «i» (LT) is a button too.
     const rows = within(staff).getAllByRole('button', { name: /gün işdə/ });
     expect(rows).toHaveLength(3);
-    expect(within(rows[2]!).getAllByText('—').length).toBeGreaterThan(0);
+    // A deleted person keeps the row by name; no position = the monthly mark.
+    expect(within(rows[2]!).getByText('Silinmiş İşçi')).toBeInTheDocument();
+    expect(within(rows[2]!).getByText(t('fieldWork.detail.monthly'))).toBeInTheDocument();
     expect(reads.map((item) => queryOf(item.url))).toContainEqual({
       farmId: 'f1',
       month: '2026-11',
@@ -584,26 +615,24 @@ describe('G5-13 .. G5-16 the tabel', () => {
     expect(within(days).queryByText(/gəlib, iş faktında yoxdur|Artıq yazılıb/)).toBeNull();
   });
 
-  test('G5-16: a staff row without the line list: the counts only, the list «—», no calendar', async () => {
+  test('G5-16: a staff month without records or lines: an empty calendar and the empty text', async () => {
     serveReport(REPORT);
     const { user } = await openAttendance();
     toMonth('2026-11');
     const staff = await card('fieldWork.attendance.staffTitle');
     await user.click(await within(staff).findByRole('button', { name: /Elşən Quliyev/ }));
     const month = await screen.findByRole('dialog', { name: 'Elşən Quliyev' });
-    expect(within(month).queryAllByRole('img')).toHaveLength(0);
-    expect(within(month).getByText('—')).toBeInTheDocument();
-    expect(
-      within(month).getByText(new RegExp(t('fieldWork.attendance.workDays', { count: 3 }))),
-    ).toBeInTheDocument();
+    expect(within(month).getAllByRole('img')).toHaveLength(30);
+    expect(within(month).getByText(t('fieldWork.attendance.staffEmpty'))).toBeInTheDocument();
   });
 
-  test('G5-16: with the line list (BR-47 extra) and no stored task name: the task from the task types list', async () => {
+  test('G5-16: the line list names the task as it was written', async () => {
     serveReport({
       ...REPORT,
       staff: [
-        {
+        staffRow({
           employeeId: 'emp-f1-1',
+          name: 'Elşən Quliyev',
           days: 1,
           entries: 1,
           lines: [
@@ -613,11 +642,12 @@ describe('G5-13 .. G5-16 the tabel', () => {
               docNo: 'Sİ-001',
               businessDate: '2026-11-03',
               taskTypeId: 'tt-f1-harvest',
+              taskName: 'Köhnə yığım',
               parcelId: 'f1k3',
               parcelNo: 3,
             },
           ],
-        } as ReportDto['staff'][number],
+        }),
       ],
     });
     const { user } = await openAttendance();
@@ -626,7 +656,7 @@ describe('G5-13 .. G5-16 the tabel', () => {
     await user.click(await within(staff).findByRole('button', { name: /Elşən Quliyev/ }));
     const month = await screen.findByRole('dialog', { name: 'Elşən Quliyev' });
     const line = within(month).getByRole('button', { name: /Sİ-001/ });
-    expect(line.textContent).toMatch(/Məhsul yığımı — /);
+    expect(line.textContent).toMatch(/Köhnə yığım — /);
   });
 
   test('G5-16: the mock tabel (extras) opens a staff month with its lines as before', async () => {
@@ -740,10 +770,5 @@ describe('G5-17, G5-18 rights and «Bütün bağlar»', () => {
       await screen.findByRole('button', { name: t('common.actions.retry') }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: t('fieldWork.attendance.write') })).toBeNull();
-  });
-
-  test('BW8g end state: no `slice: BW8g` drift entry is left, the days `status` entry is gone', () => {
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8g')).toEqual([]);
-    expect(contractDrift.filter((entry) => entry.op === 'GET /v1/attendance-days')).toEqual([]);
   });
 });

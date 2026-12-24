@@ -6,7 +6,7 @@
 // material from the store `POST /v1/stock-disposals`, a × `POST /v1/finance/damage-entries/{id}/cancel {farmId, reason}`
 // (a settlement: an archived farm takes it, F09-1). Owner rule «frontend logic first»: the search stays live and sends
 // `q` (Q569 re-decided, BR-66); the value written later, the form figures and the field-material loss stay on their
-// pending routes (BR-66, BR-08, BR-41); a loss always names its reason (owner 2026-11-30).
+// routes (BR-66, BR-08, BR-41); a loss always names its reason (owner 2026-11-30).
 import {
   cleanup,
   fireEvent,
@@ -24,7 +24,6 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { addDaysIso } from '@/features/field-work/format';
 import { manualWriteOffCategorySchema, writeOffCategorySchema } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { FARMS } from '@/mocks/fixtures';
 import en from '@/shared/i18n/locales/en.json';
@@ -39,13 +38,6 @@ const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[\u00a0\u202f]/g, ' ');
 const keysOf = (value: unknown) => Object.keys(value as object).toSorted();
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-function expectPending(note: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(note);
-}
 const refuse = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ error: { code, message: code, requestId: 'r', ...extra } }, { status });
 const pageOf = (rows: unknown[]) =>
@@ -97,10 +89,11 @@ const DISPOSAL_KEYS = [
   'valueOverride',
 ];
 
-/** A `DamageJournalRowResponseDTO` (the real backend's row: ids, no names, no farm). */
+/** A `DamageJournalRowResponseDTO` (the real backend's row: ids, no names). */
 const row = (over: Record<string, unknown> = {}) => ({
   source: 'MANUAL',
   category: 'MACHINERY',
+  farmId: 'f1',
   id: '7b0c5c2e-0000-4000-8000-000000000001',
   businessDate: '2026-10-05',
   createdAt: '2026-10-05T10:15:00.000Z',
@@ -194,7 +187,6 @@ describe('BW8j8 Ziyan journal', () => {
     expect(old).toHaveLength(0);
     expect(queryOf(journal[0]!.url)).toEqual({ farmId: 'f1', page: '1', limit: '100' });
     expect(queryOf(summary[0]!.url)).toEqual({ farmId: 'f1' });
-    expect(driftOf('GET /v1/finance/write-offs')).toBeUndefined();
     await user.click(
       screen.getByRole('button', {
         name: new RegExp(`^${t('finance.writeOffs.categories.TREE_LOSS')}`),
@@ -324,7 +316,6 @@ describe('BW8j8 Ziyan journal', () => {
   });
 
   test('J8-5', async () => {
-    expectPending(/BR-66/, 'GET /v1/finance/damage-journal', 'q');
     const journal = sent('GET', JOURNAL);
     const { user } = await openJournal();
     await user.type(screen.getByRole('textbox', { name: t('finance.writeOffs.search') }), 'quru');
@@ -390,7 +381,6 @@ describe('BW8j8 Ziyan journal', () => {
 
 describe('BW8j8 Ziyan writes', () => {
   test('J8-7', async () => {
-    expect(driftOf('POST /v1/finance/write-offs')?.slice).toBe('pending');
     const posts = sent('POST', /\/v1\/finance\/damage-entries$/);
     const { user, dialog } = await openRecord();
     pickCategory(dialog, 'MACHINERY');
@@ -423,7 +413,6 @@ describe('BW8j8 Ziyan writes', () => {
       reason: 'şin partladı',
     });
     expect(String(body.description)).toMatch(/^Belarus MTZ-82/);
-    expect(driftOf('DELETE /v1/finance/write-offs/{id}')).toBeUndefined();
   });
 
   test('J8-7 cap: a value over 1 000 000 000 ₼ is refused before the save', async () => {
@@ -529,7 +518,6 @@ describe('BW8j8 Ziyan writes', () => {
   });
 
   test('J8-10', async () => {
-    expectPending(/BR-08/, 'POST /v1/finance/write-offs/preview');
     server.use(http.post(`${v1}/finance/write-offs/preview`, () => refuse(404, 'NOT_FOUND')));
     const batch = db.stockBatches.find(
       (item) => item.farmId === 'f1' && item.inStockMilli > 1_000 && !item.isSeedling,
@@ -545,7 +533,7 @@ describe('BW8j8 Ziyan writes', () => {
     await user.type(dialog.getByRole('textbox', { name: /^Miqdar/ }), '1');
     await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
     const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
-    // The preview is still asked (pending BR-08); its 404 shows no figure and no error, and the save goes (D-j1).
+    // The preview is still asked (BR-08); its 404 shows no figure and no error, and the save goes (D-j1).
     await waitFor(() =>
       expect(previews.some((call) => call.url.pathname.endsWith('/preview'))).toBe(true),
     );
@@ -561,7 +549,6 @@ describe('BW8j8 Ziyan writes', () => {
   });
 
   test('J8-11', async () => {
-    expectPending(/BR-66/, 'PUT /v1/finance/write-offs/{id}/value');
     const puts = sent('PUT', /\/v1\/finance\/write-offs\/[^/]+\/value$/);
     server.use(http.put(`${v1}/finance/write-offs/:id/value`, () => refuse(404, 'NOT_FOUND')));
     const { user } = await openJournal();

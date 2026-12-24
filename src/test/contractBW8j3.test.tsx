@@ -3,15 +3,14 @@
 // `GET /v1/finance/events` (`farmId, kind, payment, status, categoryId, from, to, page, limit`) and show the backend's
 // `FinEventResponseDTO`; names are joined by id from the catalogues (D-j3, Q514 a: an unknown id is «—»). Owner rule
 // «frontend logic first»: the groups and the state chips (Q558 b), the search, the sales channel and the column sort
-// (Q559 b) stay and send their keys as pending (BR-63); the other income has its own pending read (Q560 a, BR-65); the
-// summary cards stay on their pending routes (BR-62), a 404 is «—». The category pickers read `GET /v1/fin-categories`.
+// (Q559 b) stay and send their keys (BR-63); the other income has its own read (Q560 a, BR-65); the
+// summary cards stay on their routes (BR-62), a 404 is «—». The category pickers read `GET /v1/fin-categories`.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { varietyChipName } from '@/features/registry';
-import { contractDrift } from '@/mocks/contractDrift';
 import { VARIETIES } from '@/mocks/plantings';
 import { issueSession } from '@/mocks/session';
 import { USERS } from '@/mocks/fixtures';
@@ -26,13 +25,6 @@ vi.setConfig({ testTimeout: 40_000 });
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s/g, ' ');
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-function expectPending(note: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(note);
-}
 const params = (url: string | undefined) => new URL(url ?? 'http://x/').searchParams;
 const queryOf = (url: string | undefined) => Object.fromEntries(params(url));
 /** The openapi query keys of `GET /v1/finance/events`. */
@@ -144,7 +136,7 @@ describe('BW8j3 Məsrəf list', () => {
     for (const url of expense) {
       const query = queryOf(url);
       expect(query).toMatchObject({ farmId: 'f1', kind: 'EXPENSE', page: '1', limit: '100' });
-      // The groups ride on the pending `group` (owner Q558 b, BR-63); nothing else undeclared.
+      // The groups ride on the `group` (owner Q558 b, BR-63); nothing else undeclared.
       for (const key of Object.keys(query)) expect([...DECLARED, 'group']).toContain(key);
     }
     expect(expense.map((url) => params(url).get('group')).toSorted()).toEqual(
@@ -212,7 +204,7 @@ describe('BW8j3 Məsrəf list', () => {
 
   test('J3-4', async () => {
     const reads = recordRequests('GET', /\/v1\/finance\/events$/);
-    // The real backend refuses the pending `group`: «Ödəniləsilər» is left out, the rest is the one list.
+    // The real backend refuses the `group`: «Ödəniləsilər» is left out, the rest is the one list.
     server.use(
       http.get(`${v1}/finance/events`, ({ request }) =>
         params(request.url).has('group')
@@ -247,7 +239,7 @@ describe('BW8j3 Məsrəf list', () => {
     await user.selectOptions(box, 'RETRO');
     await waitFor(() => expect(last()).toMatchObject({ payment: 'RETRO', status: 'CONFIRMED' }));
     expect(last()).not.toHaveProperty('state');
-    // «Nisyə», «qismən», «ödənilib» need what is still open: the pending `state` (owner Q558 b, BR-63).
+    // «Nisyə», «qismən», «ödənilib» need what is still open: the `state` (owner Q558 b, BR-63).
     for (const state of ['OWED', 'PARTIAL', 'PAID']) {
       await user.selectOptions(box, state);
       await waitFor(() => expect(last()).toMatchObject({ state }));
@@ -328,7 +320,6 @@ describe('BW8j3 Məsrəf list', () => {
     await waitFor(() => expect(reads.length).toBeGreaterThan(0));
     expect(await within(card).findByText('—')).toBeVisible();
     expect(within(card).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expectPending(/BR-62/, 'GET /v1/finance/summary');
   });
 
   test('J3-20 Viewer', async () => {
@@ -351,7 +342,6 @@ describe('BW8j3 Sərmayə, Gəlir', () => {
     for (const url of capex)
       expect(queryOf(url)).toEqual({ farmId: 'f1', kind: 'CAPEX', page: '1', limit: '100' });
     expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expectPending(/BR-62/, 'GET /v1/finance/capex-summary');
   });
 
   test('J3-12', async () => {
@@ -438,7 +428,6 @@ describe('BW8j3 Sərmayə, Gəlir', () => {
       reads.filter((url) => url.includes('/other-income')).map((url) => queryOf(url)),
     ).toContainEqual({ farmId: 'f1' });
     expect(reads.some((url) => params(url).get('group') === 'OTHER')).toBe(false);
-    expectPending(/BR-65/, 'GET /v1/finance/other-income');
   });
 
   // Closeout BG6 G-49: a 200-letter note without spaces wraps inside the card (overflow-wrap: anywhere), so the 390
@@ -652,16 +641,5 @@ describe('BW8j3 pickers and detail', () => {
     const group = await groupOf(allGroup());
     await group.findAllByRole('row');
     expect(group.queryAllByRole('button', { name: VOID_BUTTON })).toEqual([]);
-  });
-
-  test('drift', () => {
-    expect(driftOf('GET /v1/finance/categories')).toBeUndefined();
-    expect(driftOf('GET /v1/finance/events', 'limit')).toBeUndefined();
-    expect(driftOf('GET /v1/finance/events/{id}', 'farmId')).toBeUndefined();
-    for (const key of ['channel', 'group', 'order', 'q', 'sort', 'state'])
-      expectPending(/BR-63/, 'GET /v1/finance/events', key);
-    expectPending(/BR-62/, 'GET /v1/finance/summary');
-    expectPending(/BR-62/, 'GET /v1/finance/capex-summary');
-    expectPending(/BR-65/, 'GET /v1/finance/other-income');
   });
 });

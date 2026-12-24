@@ -20,24 +20,22 @@ const lineTypeOf = (share: MayaShare): MayaLineType =>
 
 /**
  * The shares of the page grouped by record in the browser (owner Q566 re-decided b), newest first as sent: nothing is
- * added up; a record's part in the figure is its one share, or the backend's `recordAmount` (pending BR-64).
+ * added up; a record's part in the figure is the backend's `recordAmount`. The server's own words come in both
+ * languages (`…En`, null where the text is data alone).
  */
 export function recordsOf(
   shares: MayaShare[],
   names: {
-    parcel: (id: string, written?: string) => string;
+    parcel: (id: string, written: string | null) => string;
     variety: (id: string) => string;
     category: (id: string) => string;
   },
   t: TFunction,
+  isEnglish = false,
 ): MayaRecord[] {
   const groups = new Map<string, MayaShare[]>();
   for (const share of shares) {
-    const key =
-      share.recordKey ??
-      share.eventId ??
-      `${share.source}|${share.docNo ?? ''}|${share.businessDate}`;
-    groups.set(key, [...(groups.get(key) ?? []), share]);
+    groups.set(share.recordKey, [...(groups.get(share.recordKey) ?? []), share]);
   }
   return [...groups].flatMap(([key, rows]) => {
     const [first] = rows;
@@ -48,32 +46,33 @@ export function recordsOf(
         source: first.source,
         eventId: first.source === 'EVENT' ? first.eventId : null,
         workEntryId: first.workEntryId,
-        carrySeasonId: first.carrySeasonId ?? null,
+        carrySeasonId: first.carrySeasonId,
         businessDate: first.businessDate,
         docNo: first.docNo ?? '—',
         description:
+          (isEnglish ? first.descriptionEn : null) ??
           first.description ??
           (first.categoryId
             ? names.category(first.categoryId)
             : t(`finance.maya.source.${first.source}`)),
         partyName: first.partyName ?? null,
-        assignedByName: first.assignedByName ?? null,
-        paidByName: first.paidByName ?? null,
-        fullAmount: first.itemAmount,
-        amount: rows.length === 1 ? first.amount : (first.recordAmount ?? null),
+        assignedByName: first.assignedByName,
+        paidByName: first.paidByName,
+        fullAmount: first.itemAmount ?? null,
+        amount: first.recordAmount ?? null,
         lines: rows.map((share) => ({
-          farmId: share.farmId ?? null,
-          parcelId: share.parcelId ?? null,
+          farmId: share.farmId,
+          parcelId: share.parcelId,
           parcelName: share.parcelId
             ? names.parcel(share.parcelId, share.parcelName)
             : (share.parcelName ?? '—'),
-          varietyId: share.varietyId ?? null,
+          varietyId: share.varietyId,
           varietyName: share.varietyId ? names.variety(share.varietyId) : '—',
           type: lineTypeOf(share),
           sharePercent: share.sharePercent ?? null,
-          amount: share.amount,
-          crew: share.crew ?? [],
-          materialText: share.materialText ?? null,
+          amount: share.amount ?? null,
+          crew: isEnglish ? share.crewEn : share.crew,
+          materialText: share.materialText,
         })),
       },
     ];

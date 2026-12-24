@@ -86,11 +86,9 @@ const batchSchema = z.object({
 
 /**
  * `GET /v1/tara/balances?farmId[&typeId]` (openapi `TaraBalanceResponseDTO`, BW8h5): one row per type and place, by type
- * name, the store (`partyId` null) first, then the parties by name; zero balances left out. The extras carry what the
- * backend lacks; without them the app shows no age, deposit or owning farms and «—» for a place total (no app sum):
- * BR-05 `farmId` (the store's farm on `farmId=all`) and `sourceFarms`; BR-52 the party age per type (`ageDays`, `isWarn`,
- * `batchCount`, `batches`) and per place (`placeAgeDays`, `placeAgeTypeCount`, `placeIsWarn`); BR-50 `deposit` (the
- * place's open deposit, money roles); BR-55 `placeTotalMilli`.
+ * name, the store (`partyId` null) first, then the parties by name; zero balances left out. Party rows only: the farms
+ * whose tara it holds (`sourceFarms`), the age per type (`ageDays`, `isWarn`, `batchCount`, `batches`) and per place
+ * (`placeAgeDays`, `placeAgeTypeCount`, `placeIsWarn`), and `deposit` (the open deposit, money roles).
  */
 const balanceRowSchema = z.object({
   typeId: z.string(),
@@ -99,7 +97,8 @@ const balanceRowSchema = z.object({
   partyId: z.string().nullable(),
   partyName: z.string().nullable(),
   balanceMilli: z.number().int(),
-  farmId: z.string().optional(),
+  /** The type's farm. */
+  farmId: z.string(),
   sourceFarms: z.array(z.string()).optional(),
   ageDays: z.number().int().nullable().optional(),
   isWarn: z.boolean().optional(),
@@ -109,7 +108,7 @@ const balanceRowSchema = z.object({
   placeAgeTypeCount: z.number().int().optional(),
   placeIsWarn: z.boolean().optional(),
   deposit: z.number().int().nullable().optional(),
-  placeTotalMilli: z.number().int().optional(),
+  placeTotalMilli: z.number().int(),
 }) satisfies z.ZodType<ApiSchemas['TaraBalanceResponseDTO']>;
 export type TaraBalanceRow = z.infer<typeof balanceRowSchema>;
 
@@ -126,8 +125,8 @@ export type TaraPlace = {
   ageTypeCount: number;
   isWarn: boolean;
   deposit: number | null;
-  /** The backend's place total; null without it («—»). */
-  totalMilli: number | null;
+  /** The backend's place total. */
+  totalMilli: number;
   items: {
     typeId: string;
     name: string;
@@ -141,17 +140,16 @@ export type TaraPlace = {
 };
 
 /**
- * The flat rows grouped by place (a display grouping, cmp M7; no figure is shown that the backend did not send). The store of a
- * `farmId=all` answer names its farm by the BR-05 extra, else the asked farm; units by the type's unit short.
+ * The flat rows grouped by place (a display grouping, cmp M7; no figure is shown that the backend did not send). Units by the
+ * type's unit short.
  */
 export function groupTaraPlaces(
   rows: TaraBalanceRow[],
-  farmId: FarmScope,
   names: { farm: (id: string) => string; unit: (typeId: string) => string },
 ): TaraPlace[] {
   const places = new Map<string, TaraPlace>();
   for (const row of rows) {
-    const farm = row.farmId ?? farmId ?? '';
+    const farm = row.farmId;
     const key = row.partyId === null ? `f:${farm}` : row.partyId;
     const place = places.get(key) ?? {
       key,
@@ -163,7 +161,7 @@ export function groupTaraPlaces(
       ageTypeCount: row.placeAgeTypeCount ?? 0,
       isWarn: row.placeIsWarn ?? false,
       deposit: row.deposit ?? null,
-      totalMilli: row.placeTotalMilli ?? null,
+      totalMilli: row.placeTotalMilli,
       items: [],
     };
     place.items.push({
@@ -179,9 +177,7 @@ export function groupTaraPlaces(
     places.set(key, place);
   }
   // Display order (P:11536-11538, P:11550; gate BG5 G-23): the stores as sent, then the parties by their total, largest
-  // first (the backend's `placeTotalMilli`; without it the sent quantities order them, never shown); items by quantity.
-  const orderOf = (place: TaraPlace) =>
-    place.totalMilli ?? place.items.reduce((sum, item) => sum + item.qtyMilli, 0);
+  // first; items by quantity.
   return [...places.values()]
     .map((place) => ({ ...place, items: place.items.toSorted((a, b) => b.qtyMilli - a.qtyMilli) }))
     .toSorted((a, b) =>
@@ -190,7 +186,7 @@ export function groupTaraPlaces(
           ? -1
           : 1
         : a.kind === 'PARTY'
-          ? orderOf(b) - orderOf(a)
+          ? b.totalMilli - a.totalMilli
           : 0,
     );
 }
@@ -308,19 +304,24 @@ const moveDtoShape = {
   assignedById: z.string().nullable().optional(),
   paidById: z.string().nullable().optional(),
   paidByUser: z.boolean().optional(),
+  /** A purchase with no money record (BR-77); false on every other movement. */
+  noMoneyRecord: z.boolean(),
+  /** The deposit of a ship, sale or return (qepik) and who took it in or paid it back (BR-50). */
+  depositQepik: z.number().int().nullable().optional(),
+  depositPersonId: z.string().nullable().optional(),
+  depositPersonUser: z.boolean().optional(),
 } satisfies Record<keyof ApiSchemas['TaraMoveResponseDTO'], z.ZodType>;
 /** The answer of a `POST /v1/tara-moves/*` write (BW8h6). */
 const moveDtoSchema = z.object(moveDtoShape);
 /**
- * A journal row: the DTO plus the BR extras — BR-55 `partyName` (without it the app joins the farm's parties) and `ret`
- * (a transfer back, «Qaytarma», P:11586), BR-50 `deposit` (qepik, money roles).
+ * openapi `TaraMoveListItemResponseDTO`: a journal row, the move with its party's name and `ret` (a transfer back,
+ * «Qaytarma», P:11586).
  */
 const moveRowSchema = z.object({
   ...moveDtoShape,
-  partyName: z.string().nullable().optional(),
-  deposit: z.number().int().nullable().optional(),
-  ret: z.boolean().optional(),
-});
+  partyName: z.string().nullable(),
+  ret: z.boolean(),
+}) satisfies z.ZodType<ApiSchemas['TaraMoveListItemResponseDTO']>;
 export type TaraMoveRow = z.infer<typeof moveRowSchema>;
 /** The journal kind of a row (its chip and the form's kind keys). */
 export const journalKindOf = (row: TaraMoveRow) => KIND_OF_WIRE[row.kind];
@@ -476,11 +477,9 @@ type PartyMoveBody = ApiBody<'/v1/tara-moves/ships', 'post'> & {
 };
 /**
  * `CreateTaraPurchaseRequestDTO` as the form writes it (owner Q544 b): `unitPrice` only when the type has a price,
- * `retro` never; pending BR-77 `totalQepik` (the typed total) and `noMoneyRecord` (no Sərmayə event).
+ * `retro` never, `noMoneyRecord` (openapi `default: false`, generated as required) only without a Sərmayə event (BR-77).
  */
-type PurchaseBody = Omit<ApiBody<'/v1/tara-moves/purchases', 'post'>, 'unitPrice' | 'retro'> & {
-  unitPrice?: number;
-  totalQepik?: number;
+type PurchaseBody = Omit<ApiBody<'/v1/tara-moves/purchases', 'post'>, 'retro' | 'noMoneyRecord'> & {
   noMoneyRecord?: true;
 };
 type MoveWire =
@@ -723,8 +722,10 @@ export const taraApi = {
     };
     return apiPage('/tara-moves', moveRowSchema, { query, ...(signal ? { signal } : {}) });
   },
-  receipt: (id: string, signal?: AbortSignal) =>
+  /** `farmId`: the farm it is read in, its own or the one a transfer came into (BE tara-read.service.ts:244). */
+  receipt: (id: string, farmId: string, signal?: AbortSignal) =>
     apiRequest(`/tara/receipts/${encodeURIComponent(id)}`, receiptDetailSchema, {
+      query: { farmId },
       ...(signal ? { signal } : {}),
     }),
   previewMove: (body: TaraMoveDraft, signal?: AbortSignal) =>
@@ -886,10 +887,10 @@ export function useTaraMovesTotalQuery() {
   });
 }
 
-export function useTaraReceiptQuery(id: string) {
+export function useTaraReceiptQuery(id: string, farmId: string) {
   return useQuery({
     queryKey: taraKeys.receipt(id),
-    queryFn: ({ signal }) => taraApi.receipt(id, signal),
+    queryFn: ({ signal }) => taraApi.receipt(id, farmId, signal),
   });
 }
 

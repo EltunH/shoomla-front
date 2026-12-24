@@ -1,7 +1,7 @@
 // Group BW8h, sub-slice BW8h3 (docs/inventory/drafts/bw8h-materials-tara.md «BW8h3», rows H3-1 .. H3-16): the stocktake,
 // the stock transfer and the opening stock import on the backend contract (api/openapi.json at cdf4568). The stocktake
 // sends `CreateStocktakeRequestDTO` with one `clientUuid` per open dialog, reads `StocktakeResponseDTO` and no longer
-// waits for its preview (pending BR-08). The transfer stays on its pending routes (BR-57, BR-08) and no longer waits for
+// waits for its preview (BR-08). The transfer stays on its routes (BR-57, BR-08) and no longer waits for
 // its preview either. The opening import posts the template CSV to `POST /v1/imports/opening-stock` (`ImportRequestDTO`)
 // and lists `ImportResultDTO` / the 422 `IM-rows` per line.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -11,7 +11,6 @@ import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
@@ -478,7 +477,7 @@ const notFound = (path: string) =>
   );
 
 describe('H3-8, H3-9: the stock transfer', () => {
-  test('H3-8: the preview and the write still go to the pending routes; the mock moves the stock', async () => {
+  test('H3-8: the preview and the write go to their routes; the mock moves the stock', async () => {
     const previews = bodiesOf('POST', /\/v1\/stock-transfers\/preview$/);
     const writes = bodiesOf('POST', /\/v1\/stock-transfers$/);
     const { submit, fill } = await openTransfer();
@@ -739,19 +738,5 @@ describe('H3-10 .. H3-16: the opening stock import', () => {
     ]) {
       expect(screen.queryByRole('button', { name })).toBeNull();
     }
-  });
-});
-
-describe('BW8h3 drift', () => {
-  test('drift: #13 the old import route removed; #18 .. #20 pending (BR-57, BR-08); BW8h 19 → 15', () => {
-    const find = (op: string) => contractDrift.find((entry) => entry.op === op);
-    expect(find('POST /v1/imports/stock')).toBeUndefined();
-    expect(find('POST /v1/stock-transfers')).toMatchObject({ slice: 'pending' });
-    expect(find('POST /v1/stock-transfers')?.note).toContain('BR-57');
-    expect(find('POST /v1/stock-transfers/preview')).toMatchObject({ slice: 'pending' });
-    expect(find('POST /v1/stock-transfers/preview')?.note).toContain('BR-08');
-    expect(find('POST /v1/stocktakes/preview')).toMatchObject({ slice: 'pending' });
-    expect(find('POST /v1/stocktakes/preview')?.note).toContain('BR-08');
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8h').length).toBeLessThanOrEqual(15);
   });
 });

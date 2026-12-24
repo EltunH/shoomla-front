@@ -1,10 +1,10 @@
 // Group BW8j, sub-slice BW8j5 (docs/inventory/drafts/bw8j-finance-exports.md «BW8j5», rows J5-1 .. J5-19): the Maya,
 // the income summary, the product balance and the forecast on the backend contract (api/openapi.json at cdf4568). Every
 // season-scoped read sends `seasonId`, one read per open season (owner Q565 re-decided a): `GET /v1/finance/maya`,
-// `/income-summary`, `/product-balance`, `/maya/forecast`; the Maya overview and the farm totals stay a pending read
+// `/income-summary`, `/product-balance`, `/maya/forecast`; the Maya overview and the farm totals stay their own read
 // whose 404 shows «—» (BR-64). Xərc-izahat keeps its type / search / category filters and sends them (owner Q566
-// re-decided b, pending BR-64), its shares grouped by record in the browser with no sums. The forecast saves
-// `{farmId, seasonId, parcelId, expectedGram, expectedPrice}`; its preview stays pending (BR-08).
+// re-decided b, BR-64), its shares grouped by record in the browser with no sums. The forecast saves
+// `{farmId, seasonId, parcelId, expectedGram, expectedPrice}`; its preview stays called (BR-08).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -13,7 +13,6 @@ import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { useMayaSeasonViewStore } from '@/features/finance';
-import { contractDrift } from '@/mocks/contractDrift';
 import { issueSession } from '@/mocks/session';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
@@ -26,13 +25,6 @@ vi.setConfig({ testTimeout: 40_000 });
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-function expectPending(note: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(note);
-}
 const missing = () =>
   HttpResponse.json(
     { error: { code: 'NOT_FOUND', message: 'NOT_FOUND', requestId: 'r' } },
@@ -135,7 +127,13 @@ const ALMA = {
       unpriced: false,
     },
   ],
-  fruit: { harvestGram: 4_000_000, totalAmount: 73_000, costPerKgE4: 1825, unpriced: false },
+  fruit: {
+    harvestGram: 4_000_000,
+    totalAmount: 73_000,
+    costPerKgE4: 1825,
+    unpriced: false,
+    youngHarvestGram: 0,
+  },
   varieties: [
     {
       varietyId: 'var-f1-golden',
@@ -145,6 +143,9 @@ const ALMA = {
       unpriced: false,
       deviationBp: 2600,
       deviates: true,
+      youngHarvestGram: 0,
+      deferredAmount: 0,
+      carriedInAmount: 0,
     },
     {
       varietyId: 'var-f1-fuji',
@@ -154,6 +155,9 @@ const ALMA = {
       unpriced: false,
       deviationBp: -1500,
       deviates: false,
+      youngHarvestGram: 0,
+      deferredAmount: 0,
+      carriedInAmount: 0,
     },
   ],
   youngCapitalAmount: 50_000,
@@ -198,7 +202,7 @@ describe('BW8j5 Maya', () => {
     expect(text).toContain(plain(formatKg(4_000_000)));
     expect(text).toContain(plain(formatManat(73_000)));
     expect(text).toContain(plain(formatPerKg(1825)));
-    // The sale price and the margin are the pending overview's (BR-64): «—».
+    // The sale price and the margin are the overview's (BR-64): «—».
     expect(text).toContain('—');
     expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
   });
@@ -272,7 +276,7 @@ describe('BW8j5 Maya', () => {
     );
   });
 
-  test('J5-7 the type, search and category filters stay and are sent (pending BR-64)', async () => {
+  test('J5-7 the type, search and category filters stay and are sent (BR-64)', async () => {
     const explain = sent('GET', /\/v1\/finance\/maya\/explain$/);
     const { user } = await openMaya();
     const search = await screen.findByRole('textbox', { name: t('finance.maya.explain.search') });
@@ -281,9 +285,6 @@ describe('BW8j5 Maya', () => {
       expect(explain.some((call) => call.url.searchParams.get('q') === 'Əmək')).toBe(true),
     );
     expect(search).toBeEnabled();
-    for (const key of ['q', 'categoryId', 'type'])
-      expectPending(/BR-64/, 'GET /v1/finance/maya/explain', key);
-    for (const key of ['q', 'type']) expectPending(/BR-64/, 'GET /v1/finance/maya/categories', key);
   });
 
   test('J5-8 the explain head: the figure it belongs to', async () => {
@@ -306,8 +307,8 @@ describe('BW8j5 Maya', () => {
       http.get(`${v1}/finance/maya/categories`, () =>
         HttpResponse.json({
           data: [
-            { source: 'EVENT', categoryId: 'fc-f1-operations', amount: 30_000 },
-            { source: 'MATERIAL', categoryId: null, amount: 12_000 },
+            { source: 'EVENT', categoryId: 'fc-f1-operations', amount: 30_000, sharePercent: null },
+            { source: 'MATERIAL', categoryId: null, amount: 12_000, sharePercent: null },
           ],
         }),
       ),
@@ -421,7 +422,7 @@ describe('BW8j5 forecast', () => {
     expect(await screen.findByText(t('common.errors.generic'))).toBeVisible();
   });
 
-  test('J5-14 the preview stays called (pending BR-08): a 404 is «—»', async () => {
+  test('J5-14 the preview stays called (BR-08): a 404 is «—»', async () => {
     const previews = sent('POST', /\/v1\/finance\/maya\/forecast\/preview$/);
     server.use(http.post(`${v1}/finance/maya/forecast/preview`, missing));
     const { user } = await openForecast();
@@ -431,7 +432,6 @@ describe('BW8j5 forecast', () => {
     );
     await waitFor(() => expect(previews.length).toBeGreaterThan(0));
     expect(await screen.findByText(t('finance.maya.fc.previewError'))).toBeVisible();
-    expectPending(/BR-08/, 'POST /v1/finance/maya/forecast/preview');
   });
 
   // FINAL-2026-12 FF-g-3 (docs/inventory/drafts/ff-frontend-fixes.md FF-g3): the preview names the row's season.
@@ -481,7 +481,7 @@ describe('BW8j5 Gəlir', () => {
     return view;
   };
 
-  test('J5-10 one income summary per open season; the farm totals pending', async () => {
+  test('J5-10 one income summary per open season; the farm totals', async () => {
     const reads = sent('GET', /\/v1\/finance\/income-summary$/);
     const seen = answers(/\/v1\/finance\/income-summary$/);
     server.use(
@@ -495,7 +495,7 @@ describe('BW8j5 Gəlir', () => {
         seasonIds(reads.filter((call) => call.url.searchParams.has('seasonId'))).toSorted(),
       ).toEqual(['sz-f1-alma', 'sz-f1-saftali']),
     );
-    // The farm totals (pending BR-64, AN-100): «—», not an error box.
+    // The farm totals (BR-64, AN-100): «—», not an error box.
     expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
     await waitFor(() => expect(seen.get('sz-f1-alma')).toBeDefined());
     const alma = seen.get('sz-f1-alma') as {
@@ -507,7 +507,6 @@ describe('BW8j5 Gəlir', () => {
     // LT3: one line per sold variety in a list named after the season's product.
     const block = await screen.findByRole('list', { name: 'Alma' });
     expect(plain(block.textContent)).toContain(plain(formatMoney(sold!.revenue)));
-    expect(expectedDrift('GET /v1/finance/income-summary', 'seasonId')).toBeUndefined();
   });
 
   test('J5-11 the product balance per season, rows by `varietyId`', async () => {
@@ -580,9 +579,6 @@ describe('BW8j5 Gəlir', () => {
   });
 });
 
-const expectedDrift = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key && entry.slice === 'BW8j');
-
 describe('BW8j5 other readers', () => {
   test('J5-15 the plantings season panel reads the same `/finance/maya`: `totalAmount`, `costPerKgE4`', async () => {
     const seen = answers(/\/v1\/finance\/maya$/);
@@ -622,21 +618,4 @@ describe('BW8j5 other readers', () => {
     );
     expect(maya.some((call) => call.url.searchParams.get('farmId') === 'all')).toBe(false);
   });
-});
-
-test('BW8j5 drift', () => {
-  const j5 = contractDrift.filter(
-    (entry) =>
-      entry.slice === 'BW8j' &&
-      /^(GET \/v1\/finance\/(maya|income-summary|product-balance)|(PUT|POST) \/v1\/finance\/maya)/.test(
-        entry.op,
-      ),
-  );
-  expect(j5).toEqual([]);
-  expectPending(/BR-64/, 'GET /v1/finance/maya/overview');
-  expectPending(/BR-64/, 'GET /v1/finance/income-summary', 'seasonId');
-  expect(driftOf('PUT /v1/finance/maya/forecast', 'price')).toBeUndefined();
-  for (const key of ['season', 'limit', 'seasonId'])
-    expect(driftOf('GET /v1/finance/maya/explain', key)).toBeUndefined();
-  expect(driftOf('GET /v1/finance/product-balance', 'seasonId')).toBeUndefined();
 });

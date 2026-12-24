@@ -1,9 +1,9 @@
 // Group BW8f, sub-slice BW8f1 (docs/inventory/drafts/bw8f-plantings.md «BW8f1», rows F1-1 .. F1-17): the plantings
 // list and the planting card move to the backend contract (api/openapi.json at 82533ed: `PlantingResponseDTO`,
-// `PlantingDetailResponseDTO`, `PlantingLossResponseDTO`). The values the backend does not send yet (BR-22 the stored
-// sort name, BR-39 the derived card figures, AN-293 the moved count) stay mock extras and show «—» or a neutral text
+// `PlantingDetailResponseDTO`, `PlantingLossResponseDTO`). The values the backend does not send yet (BR-39 the
+// age, stage and life %, AN-293 the losses without the moves) stay mock extras and show «—» or a neutral text
 // without them (owner Q494 a, Q532 b); a system loss reason is labelled by `lossReasonId` (D-f1); the no-route reads
-// (parcel summary, KPIs, season history) stay called (`pending`) and a 404 / 422 of them leaves «—», not an error box.
+// (parcel summary, KPIs, season history) stay called and a 404 / 422 of them leaves «—», not an error box.
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -13,7 +13,6 @@ import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { plantingKeys } from '@/features/plantings/api/plantingsApi';
 import type { plantingCardSchema, plantingSchema } from '@/features/plantings/schemas';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { withCounts } from '@/mocks/plantings';
 import { apiError, page } from '@/mocks/respond';
@@ -47,6 +46,8 @@ function dtoOf(id: string): PlantingDto {
     farmId: parcel.farmId,
     parcelId: record.parcelId,
     varietyId: record.varietyId,
+    varietyName: record.varietyName,
+    varietySystemKey: full.varietySystemKey,
     productId: parcel.productId,
     sectionIndex: record.sectionIndex,
     rowRanges: record.rowRanges.map((range) => ({
@@ -63,6 +64,9 @@ function dtoOf(id: string): PlantingDto {
     treeCount: full.treeCount,
     lostCount: full.lostCount,
     liveCount: full.liveCount,
+    movedCount: full.movedCount,
+    areaM2: full.areaM2,
+    rowsCount: full.rowsCount,
   };
 }
 
@@ -183,29 +187,35 @@ describe('F1-1 .. F1-6 the list and the card', () => {
     expect(failed).toEqual([]);
   });
 
-  test('F1-2 a sort the list no longer has and no stored name: «—» in the list, the card and the land «Sortlar»', async () => {
-    serveDtoList((row) => (row.id === 'e3' ? { ...row, varietyId: 'var-gone' } : row));
+  test('F1-2 a sort the list no longer has reads its stored name in the list, the card and the land «Sortlar»', async () => {
+    serveDtoList((row) =>
+      row.id === 'e3'
+        ? { ...row, varietyId: 'var-gone', varietyName: 'Rozblov köhnə', varietySystemKey: null }
+        : row,
+    );
     openList();
-    expect(await screen.findByText('Golden · Fuji · —')).toBeInTheDocument();
+    expect(await screen.findByText('Golden · Fuji · Rozblov köhnə')).toBeInTheDocument();
     cleanup();
     const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
-    expect(await within(panel).findByRole('button', { name: /^—/ })).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole('button', { name: /^Rozblov köhnə/ }),
+    ).toBeInTheDocument();
     cleanup();
     signInAs('sahib@shoomla.az');
     renderApp(ROUTES.parcel('f1k1'));
-    expect(await screen.findByText('Golden, Fuji, —')).toBeInTheDocument();
+    expect(await screen.findByText('Golden, Fuji, Rozblov köhnə')).toBeInTheDocument();
   });
 
-  test('F1-3 with the mock’s BR-22 `varietyName` the stored name wins', async () => {
+  test('F1-3 the stored `varietyName` wins over the list’s', async () => {
     serveDtoList((row) =>
-      row.id === 'e3' ? ({ ...row, varietyName: 'Golden' } as PlantingDto) : row,
+      row.id === 'e3' ? { ...row, varietyName: 'Golden', varietySystemKey: null } : row,
     );
     openList();
     expect(await screen.findByText('Golden · Fuji')).toBeInTheDocument();
   });
 
-  test('F1-4 a card without the BR-39 figures: age and area «—», no life bar', async () => {
-    serveDtoList();
+  test('F1-4 a card without the BR-39 age and with a null area: both «—», no life bar', async () => {
+    serveDtoList((row) => ({ ...row, areaM2: null }));
     const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
     await user.click(await within(panel).findByRole('button', { name: /^Golden/ }));
     const age = within(panel).getByText(t('plantings.card.treeAge'), { selector: 'dt' });
@@ -215,8 +225,8 @@ describe('F1-1 .. F1-6 the list and the card', () => {
     expect(within(panel).queryByText(t('plantings.card.lifespan'))).not.toBeInTheDocument();
   });
 
-  test('F1-5 without `rowsCount` the row map legend reads «—», not «0 cərgə»', async () => {
-    serveDtoList();
+  test('F1-5 with `rowsCount` null the row map legend reads «—», not «0 cərgə»', async () => {
+    serveDtoList((row) => ({ ...row, rowsCount: null }));
     const { user, panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
     await user.click(within(panel).getByRole('button', { name: t('plantings.panel.tabs.rowMap') }));
     expect(
@@ -323,9 +333,11 @@ describe('F1-7 .. F1-10 the history', () => {
     expect(within(text.closest('li')!).queryAllByRole('button')).toHaveLength(0);
   });
 
-  test('F1-10 Q532 b: a 20-tree move without the AN-293 extras is one neutral badge «− 20 ağac»', async () => {
+  test('F1-10 Q532 b: a 20-tree move without the AN-293 `lossOnlyCount` is one neutral badge «− 20 ağac»', async () => {
     serveDtoList((row) =>
-      row.id === 'e7' ? { ...row, lostCount: 20, liveCount: row.treeCount - 20 } : row,
+      row.id === 'e7'
+        ? { ...row, lostCount: 20, movedCount: 20, liveCount: row.treeCount - 20 }
+        : row,
     );
     const { panel } = await openPanel('f1k3', /3-cü kvartal/);
     expect(
@@ -360,20 +372,13 @@ describe('F1-7 .. F1-10 the history', () => {
   });
 });
 
-describe('F1-11 .. F1-15 the reads the backend lacks (pending)', () => {
-  test('F1-11 the parcel summary is still read `?farmId,page,limit`; drift #2, #3 are pending (BR-39)', async () => {
+describe('F1-11 .. F1-15 the summary, KPI and history reads', () => {
+  test('F1-11 the parcel summary is still read `?farmId,page,limit` (BR-39)', async () => {
     const sums = reads('/v1/plantings/parcel-summary');
     openList();
     await waitFor(() => expect(rowOf('1-ci kvartal')).toHaveTextContent('5 710 ağac'));
     expect(sums.length).toBeGreaterThan(0);
     for (const url of sums) expect(keysOf(url)).toEqual(['farmId', 'limit', 'page']);
-    for (const key of ['limit', 'page']) {
-      const entry = contractDrift.find(
-        (item) => item.op === 'GET /v1/plantings/{id}' && item.key === key,
-      );
-      expect(entry?.slice).toBe('pending');
-      expect(entry?.note).toMatch(/BR-39/);
-    }
   });
 
   test('F1-12 a summary 404 leaves trees, sort count, maturity and harvest «—»; no error box; list and panel work', async () => {
@@ -435,9 +440,6 @@ describe('F1-11 .. F1-15 the reads the backend lacks (pending)', () => {
     expect(
       screen.queryByRole('button', { name: t('common.actions.retry') }),
     ).not.toBeInTheDocument();
-    expect(contractDrift.find((item) => item.op === 'GET /v1/plantings/{id}/seasons')?.slice).toBe(
-      'pending',
-    );
   });
 
   test('F1-15 with the mock’s season history the season cards show as today', async () => {

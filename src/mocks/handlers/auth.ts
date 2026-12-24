@@ -1,13 +1,18 @@
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
-import { isSystemRole } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { logAudit } from '../audit';
-import { answersBackendMe, BACKEND_ME_CELLS } from '../backendMe';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
-import { customRoleName, permissionOf, roleOn, seesAModule } from '../roles';
+import {
+  baseRoleOf,
+  customRoleName,
+  customRoles,
+  permissionOf,
+  roleOn,
+  seesAModule,
+} from '../roles';
 import { addPlatformAudit, extensionDiff, platformDb, sessionMinutes } from '../platform';
 import {
   accountFromRequest,
@@ -149,14 +154,14 @@ export const authHandlers = [
 
   // openapi `MeResponseDTO`: `periodLockDelegate` (Z-20) and the organisation from the account record, `allFarms` from
   // the empty scope (BW8d4). Only the farms where the user's role sees a module (group RE4, owner Q490 a; AN-313); a
-  // created role adds its `roleName`. `permissions`: the caller's level per module and toggles on each of those farms
-  // (group RE5, AN-314, pending BR-13).
+  // created role is `customRole`, `role` its base role. `permissions`: the caller's level per module and toggles on each of those farms
+  // (group RE5, BR-13).
   http.get(`${base}/me`, ({ request }) => {
     const user = accountFromRequest(request);
     const meta = user ? ACCOUNTS[user.id] : undefined;
     if (!user || !meta) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const farms = user.farms.filter((farm) => seesAModule(user, farm.id));
-    const roleName = customRoleName(user.role);
+    const created = customRoles.find((role) => role.id === user.role);
     const entrySession = entrySessionFromRequest(request);
     const platformSession = entrySession
       ? {
@@ -168,37 +173,19 @@ export const authHandlers = [
           platformAdminName: entrySession.platformAdminName,
         }
       : null;
-    // FX1: the backend's current shape on request (`ME_SHAPE_KEY`): its organisation-wide row of a system role's default.
-    // A created role has no base role in the mock, so it keeps the per-farm shape.
-    if (answersBackendMe() && isSystemRole(user.role)) {
-      return ok({
-        id: user.id,
-        orgId: meta.orgId,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        periodLockDelegate: meta.periodLockDelegate,
-        customRole: null,
-        allFarms: user.farmIds.length === 0,
-        farmIds: user.farmIds.filter((id) => farms.some((farm) => farm.id === id)),
-        farms,
-        permissions: BACKEND_ME_CELLS[user.role],
-        ...(platformSession ? { platformSession } : {}),
-      });
-    }
     return ok({
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role,
+      role: baseRoleOf(user.role),
       farmIds: user.farmIds.filter((id) => farms.some((farm) => farm.id === id)),
       farms,
       orgId: meta.orgId,
       allFarms: user.farmIds.length === 0,
       periodLockDelegate: meta.periodLockDelegate,
-      ...(roleName === null ? {} : { roleName }),
+      customRole: created ? { id: created.id, name: created.name } : null,
       permissions: farms.map((farm) => permissionOf(user, farm.id)),
-      ...(platformSession ? { platformSession } : {}),
+      platformSession,
     });
   }),
 

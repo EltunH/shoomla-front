@@ -81,6 +81,8 @@ const entry = (index: number) => ({
   docNo: null,
   errorCode: null,
   rule: null,
+  names: {},
+  namesApproximate: false,
 });
 
 /** A journal of 300 rows that honours `page` / `limit`. */

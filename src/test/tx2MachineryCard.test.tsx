@@ -68,6 +68,9 @@ const machine = (
   fuelNormMilli: null,
   sprayerTankMilli: null,
   inspectionDueOn: null,
+  typeSystemKey: 'TRACTOR',
+  typeName: 'Tractor',
+  driverName: null,
   lastService: null,
   deletedAt: null,
   figures: figures(),
@@ -519,6 +522,32 @@ test('T10 B2-17: a failed detail read shows the error with a retry in the card; 
   await waitFor(() => expect(head).toHaveAttribute('aria-expanded', 'false'));
 });
 
+test('the money keys left out (machine.converter.ts:24, 62-85): the row and the card read «—», no contract error', async () => {
+  const { buyPrice: _price, figures: all, ...rest } = SPRAYER;
+  const {
+    fuelValue: _fuel,
+    fuelIssueValue: _issue,
+    fuelExpenseValue: _expense,
+    repairValue: _repair,
+    otherValue: _other,
+    runningValue: _running,
+    costPerHour: _hour,
+    depreciation: _value,
+    ...open_
+  } = all;
+  serve([{ ...rest, figures: open_ }]);
+  const { user } = open('sahib@shoomla.az', 'f1', `${MODULE_PATHS.machinery}?tab=implements`);
+  const head = await row('Çiləyici');
+  expect(within(head).getAllByText('—').length).toBeGreaterThan(1);
+  await user.click(head);
+  const box = await card('Çiləyici');
+  await user.click(await within(box).findByRole('tab', { name: 'Xərclər' }));
+  const costs = within(box).getByRole('tabpanel');
+  expect(within(costs).getAllByText('—')).toHaveLength(3);
+  await user.click(within(box).getByRole('tab', { name: 'Dəyər' }));
+  expect(within(box).queryByText(/₼/)).toBeNull();
+});
+
 // The mock's own answers (docs/inventory/drafts/tx2-machinery-card.md «MSW mock the build needs»).
 async function read(email: string, path: string) {
   const user = USERS.find((item) => item.email === email)!;
@@ -536,7 +565,7 @@ test('T12 mock: detail = list item + lastService + deletedAt; repair by the cate
   // MS-003 «Təmir» (category REPAIRS, class REPAIR in the backend seed) is a repair cost, not «other».
   expect(detail.figures.repairValue).toBe(30_000);
   const { fuelValue, repairValue, otherValue } = detail.figures;
-  expect(detail.figures.runningValue).toBe(fuelValue + repairValue + otherValue);
+  expect(detail.figures.runningValue).toBe(fuelValue! + repairValue! + otherValue!);
   const services = await read('sahib@shoomla.az', '/machines/mc-f1-mtz82/services?farmId=f1');
   const lines = services.body.data as Service[];
   expect(lines.length).toBeGreaterThan(1);

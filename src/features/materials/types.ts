@@ -31,16 +31,13 @@ export type PayMethod = z.infer<typeof payMethodSchema>;
 export type StockLineDto = z.infer<typeof stockRowSchema>;
 /**
  * A stock row as the readers use it (`useStockQuery`): the material by its label, the unit's short (`unit`, shown) and
- * its stored text (`storedUnit`, written into other records, never by the UI language), the category (the line's own,
- * BR-56, else the catalogue row's) and the farm from the catalogue row; null / '' when the role may not read the list or
- * the row is missing from it.
+ * its stored text (`storedUnit`, written into other records, never by the UI language), '' when the role may not read the
+ * units.
  */
-export type StockRow = Omit<StockLineDto, 'name' | 'farmName' | 'category'> & {
+export type StockRow = Omit<StockLineDto, 'name' | 'farmName'> & {
   materialName: string;
   unit: string;
   storedUnit: string;
-  category: MaterialCategory | null;
-  farmId: string | null;
   /** «Bütün bağlar» only. */
   farmName: string | null;
 };
@@ -83,12 +80,8 @@ export type PurchaseRequest = Omit<CreatePurchaseRequest, 'clientUuid'>;
  */
 export type PriceOverrideRequest = ApiBody<'/v1/price-overrides', 'post'>;
 
-/** Preview body (AN-81): the drawer asks while the form is still incomplete, so every field but the farm is optional. */
-export type PurchasePreviewRequest = Partial<Omit<PurchaseRequest, 'advance'>> & {
-  farmId: string;
-  /** Beh typed on a credit purchase (AN-83, inferred). */
-  advanceAmount?: number;
-};
+/** Preview body (openapi `PurchasePreviewRequestDTO`, AN-81): no material, kind or persons; every field but the farm optional. */
+export type PurchasePreviewRequest = ApiBody<'/v1/purchases/preview', 'post'>;
 
 /**
  * `POST /v1/stocktakes` (openapi `CreateStocktakeRequestDTO`, BW8h3; PMt:45): single step, many lines; `systemMilli`

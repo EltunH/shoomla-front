@@ -86,8 +86,8 @@ function RecentRow({ row }: { row: DashboardRecentItem }) {
   const archived = useArchivedParcels(row.farmId);
   const parcelLabel = useParcelLabel(row.farmId);
   const productName = useProductName(row.farmId);
-  // A task type deleted since is not listed: «—» until the row carries its names (AN-344).
-  const taskName = taskTypes.data?.find((type) => type.id === row.taskTypeId)?.name ?? '—';
+  // A task type deleted since is not listed: the name the row carries.
+  const taskName = taskTypes.data?.find((type) => type.id === row.taskTypeId)?.name ?? row.taskName;
   const parcel = [...active.parcels, ...archived.parcels].find((item) => item.id === row.parcelId);
   const parcelName = parcel
     ? t('fieldWork.parcelName', {

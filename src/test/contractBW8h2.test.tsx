@@ -2,7 +2,7 @@
 // purchase drawer and the bulk price dialog on the backend contract (api/openapi.json at cdf4568). The purchase body
 // keys are `CreatePurchaseRequestDTO`'s; the answer parses `PurchaseResponseDTO` (`retro`, `paidByUser`, `updatedAt`).
 // Owner Q548 a (2026-11-30): the beh stays inside the credit purchase (`advance`, a pending key, BR-73), no second
-// payment request. The purchase preview stays called (pending BR-08) and the save no longer waits for it. The bulk
+// payment request. The purchase preview stays called (BR-08) and the save no longer waits for it. The bulk
 // price sends `CreatePriceOverridesRequestDTO` (`clientUuid`, `farmId`, `items`, `lateReason` after a 422 R-07f, owner
 // Q547 a), reads the `PriceOverrideResponseDTO` array, and names its batches by joining the stock rows.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -12,7 +12,6 @@ import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
@@ -37,6 +36,7 @@ type PurchaseDto = ApiSchemas['PurchaseResponseDTO'];
 type BatchDto = ApiSchemas['BatchResponseDTO'];
 
 const PURCHASE_KEYS = [
+  'advance',
   'amount',
   'assignedById',
   'batchId',
@@ -114,6 +114,7 @@ const purchaseDto = (patch: Partial<PurchaseDto> = {}): PurchaseDto => ({
   assignedById: 'emp-f1-1',
   paidById: 'emp-f1-2',
   paidByUser: false,
+  advance: null,
   status: 'CONFIRMED',
   voidReason: null,
   voidedAt: null,
@@ -413,9 +414,7 @@ describe('H2-5 .. H2-6: the beh stays inside the credit purchase (owner Q548 a, 
       advance: { amount: 500, paidById: 'emp-f1-2' },
     });
     expect(answer.status).toBe(201);
-    expect(Object.keys(answer.data as object).toSorted()).toEqual(
-      [...PURCHASE_KEYS, 'advance'].toSorted(),
-    );
+    expect(Object.keys(answer.data as object).toSorted()).toEqual(PURCHASE_KEYS);
     expect(answer.data).toMatchObject({
       advance: {
         amount: 500,
@@ -440,7 +439,7 @@ describe('H2-5 .. H2-6: the beh stays inside the credit purchase (owner Q548 a, 
   });
 });
 
-describe('H2-7 .. H2-9: the preview stays pending; the save does not wait for it', () => {
+describe('H2-7 .. H2-9: the preview; the save does not wait for it', () => {
   test('H2-7: the preview is still asked and answers the figures', async () => {
     const previews = bodiesOf('POST', /\/v1\/purchases\/preview$/);
     const form = await openPurchase();
@@ -579,6 +578,10 @@ async function openBulkPrice() {
 
 const batchDto = (patch: Partial<BatchDto>): BatchDto => ({
   id: 'b-urea',
+  farmId: 'f1',
+  materialName: 'Urea',
+  unit: 'kg',
+  isSeedling: false,
   materialId: 'mat-f1-urea',
   receivedOn: '2026-09-10',
   source: 'PURCHASE',
@@ -752,20 +755,5 @@ describe('H2-14 .. H2-18: the bulk price', () => {
     await findStock();
     expect(screen.queryByRole('button', { name: t('materials.purchase') })).toBeNull();
     expect(screen.queryByRole('button', { name: t('materials.stock.bulkPriceButton') })).toBeNull();
-  });
-});
-
-describe('BW8h2 drift', () => {
-  test('drift: #16 `advance` and #17 the preview are pending (BR-73, BR-08); BW8h 21 → 19', () => {
-    const find = (op: string, key?: string) =>
-      contractDrift.find((entry) => entry.op === op && entry.key === key);
-    const advance = find('POST /v1/purchases', 'advance');
-    expect(advance).toMatchObject({ kind: 'body', slice: 'pending' });
-    expect(advance?.note).toContain('BR-73');
-    const preview = find('POST /v1/purchases/preview');
-    expect(preview).toMatchObject({ kind: 'route', slice: 'pending' });
-    expect(preview?.note).toContain('BR-08');
-    // 19 after BW8h2; later BW8h sub-slices remove more (BW8h3: 15).
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8h').length).toBeLessThanOrEqual(19);
   });
 });

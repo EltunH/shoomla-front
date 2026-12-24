@@ -319,9 +319,6 @@ function useMergedGroups(farms: Farm[], search: string) {
     const productNames = new Map(
       products[farmIndex]?.data?.items.map((item) => [item.id, productName(item, t)]),
     );
-    const varietyNames = new Map(
-      varieties[farmIndex]?.data?.map((item) => [item.id, varietyChipName(item, t)]),
-    );
     const parcelLabel = parcelLabelOf(t, termsOf(settings?.[farmIndex], t).level2);
     return [...(parcels[farmIndex]?.data ?? []), ...(archived[farmIndex]?.data ?? [])].flatMap(
       (parcel) => {
@@ -333,7 +330,7 @@ function useMergedGroups(farms: Farm[], search: string) {
           .map((planting) =>
             varietyChipName(
               {
-                name: planting.varietyName ?? varietyNames.get(planting.varietyId) ?? '',
+                name: planting.varietyName,
                 systemKey: planting.varietySystemKey,
               },
               t,

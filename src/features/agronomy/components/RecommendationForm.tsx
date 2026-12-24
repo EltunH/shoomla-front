@@ -164,7 +164,7 @@ export function RecommendationForm({
   const parcels = useActiveParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
   const preparations = usePreparations(farmId);
-  const targets = useAgroTargets();
+  const targets = useAgroTargets(farmId);
   const preps = preparations.data ?? [];
   if (pendingTarget !== null && targets.data) {
     const listed = targets.data.find((item) => nameKey(item.name) === nameKey(pendingTarget));
@@ -368,6 +368,11 @@ export function RecommendationForm({
                 setVarietyIds([]);
                 setSortsOpen(false);
                 setRows([emptyRow()]);
+                // A target this farm added is not in the next farm's list: it stays as the «Başqa» text.
+                if (targets.data?.some((item) => item.name === target && item.systemKey === null)) {
+                  setTarget(OTHER);
+                  setOther(target);
+                }
               }}
             >
               {farms.map((farm) => (

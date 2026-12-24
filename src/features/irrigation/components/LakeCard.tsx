@@ -44,7 +44,7 @@ export function LakeCard({ lake, water, farmName, canWrite, onEdit }: LakeCardPr
   const vars = termVars(useTerm(lake.farmId));
   const lookups = useFarmLookups(lake.farmId);
   // AN-320: the kinds in the chosen order; without them the free text (P:10316 `g.source`).
-  const sources = lake.sources?.length
+  const sources = lake.sources.length
     ? lake.sources.map((kind) => t(`irrigation.lakes.sources.${kind}`))
     : lake.source
       ? [lake.source]

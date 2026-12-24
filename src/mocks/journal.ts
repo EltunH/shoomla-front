@@ -131,8 +131,6 @@ export const WRITES: Record<string, readonly [string, string]> = {
   'PUT /farm-settings/lock-date/forward': ['settings:farm', 'period_locked'],
   'PUT /farm-settings/lock-notice': ['settings:farm', 'period_lock_notice_seen'],
   // Users and roles.
-  'PUT /roles/:role/permissions': ['registry:users', 'role_permissions_changed'],
-  'PUT /custom-roles/:id/permissions': ['registry:users', 'role_permissions_changed'],
   'POST /custom-roles': ['registry:users', 'custom_role_created'],
   'DELETE /custom-roles/:id': ['registry:users', 'custom_role_deleted'],
   'POST /users': ['registry:users', 'user_created'],

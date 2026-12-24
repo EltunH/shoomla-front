@@ -90,6 +90,8 @@ function seedHistory() {
 // In-memory mock database. Lives for the page session in the browser; reset after every test.
 export const db = {
   parties: seedParties(),
+  /** The names of deleted parties by id: a money row keeps naming its party (BR-80). */
+  deletedPartyNames: new Map<string, string>(),
   parcels: seedParcels().map(withFigures),
   /** Parcel id -> audit rows, newest first. */
   parcelHistory: seedHistory(),
@@ -306,6 +308,7 @@ export function resetMockDb() {
   // First: the purchase, batch and disposal seeds read the catalogue.
   resetMaterials();
   db.parties = seedParties();
+  db.deletedPartyNames.clear();
   db.parcels = seedParcels().map(withFigures);
   db.parcelHistory = seedHistory();
   db.tenures = seedTenures();

@@ -47,13 +47,16 @@ function useAgeText() {
       : t('materials.tara.balance.days', { count: days });
 }
 
-/** The party sub «[{farms}-dan · ]{age}[ (ən köhnəsi)][ · açıq depozit {money}]» (P:11546-11549). */
-function usePlaceSub() {
+/**
+ * One orchard's balance holds only its own tara, so whose it is shows under «Bütün bağlar» alone (BR-05).
+ * The party sub «[{farms}-dan · ]{age}[ (ən köhnəsi)][ · açıq depozit {money}]» (P:11546-11549).
+ */
+function usePlaceSub(farmId: string | null) {
   const { t } = useTranslation();
   const ageText = useAgeText();
   return (place: TaraPlace) =>
     [
-      place.sourceFarms.length
+      farmId === null && place.sourceFarms.length
         ? t('materials.tara.balance.from', { farms: place.sourceFarms.join(', ') })
         : null,
       place.ageDays === null
@@ -69,7 +72,7 @@ function usePlaceSub() {
 
 /**
  * The place's right text: one type's quantity while the type filter is set, else «{total} ədəd · {n} növ» (P:11562); the
- * total is the backend's (BR-55), «—» without it.
+ * total is the backend's.
  */
 function useRightText() {
   const { t } = useTranslation();
@@ -78,7 +81,7 @@ function useRightText() {
     return item
       ? taraQty(item.qtyMilli, item.unit)
       : t('materials.tara.balance.total', {
-          total: place.totalMilli === null ? '—' : taraRaw(place.totalMilli),
+          total: taraRaw(place.totalMilli),
           count: place.items.length,
         });
   };
@@ -92,11 +95,13 @@ function useFarmLabel() {
 
 /** Location detail (P:6383-6426, Modals map §2): the types of one place with ages, batches and «Qaytar». */
 function LocationDialog({
+  farmId,
   place,
   typeId,
   onClose,
   onReturn,
 }: {
+  farmId: string | null;
   place: TaraPlace;
   typeId: string;
   onClose: () => void;
@@ -105,7 +110,7 @@ function LocationDialog({
 }) {
   const { t } = useTranslation();
   const ageText = useAgeText();
-  const sub = usePlaceSub()(place);
+  const sub = usePlaceSub(farmId)(place);
   const right = useRightText()(place, typeId);
   return (
     <Modal
@@ -255,12 +260,12 @@ export function TaraBalanceBlock({
   useEffect(() => {
     if (opened === null) opener.current?.focus();
   }, [opened]);
-  const sub = usePlaceSub();
+  const sub = usePlaceSub(farmId);
   const right = useRightText();
 
   const data =
     balances.data && isReady
-      ? groupTaraPlaces(balances.data, farmId, { farm: farmLabel, unit: unitOf })
+      ? groupTaraPlaces(balances.data, { farm: farmLabel, unit: unitOf })
       : undefined;
   // The types with a figure, in the types table order (P:11531, P:11571, gate B11b G-2).
   const listed = (types.data ?? []).filter((type) =>
@@ -386,6 +391,7 @@ export function TaraBalanceBlock({
       )}
       {openedPlace && (
         <LocationDialog
+          farmId={farmId}
           place={openedPlace}
           typeId={typeId}
           onClose={() => setOpened(null)}
@@ -435,12 +441,14 @@ export function TaraTypePlacesDialog({
       storeAtZero
         ? [
             {
+              farmId,
               typeId: type.id,
               typeName: type.name,
               unitId: type.unitId,
               partyId: null,
               partyName: null,
               balanceMilli: 0,
+              placeTotalMilli: 0,
             },
             ...read.data,
           ]
@@ -487,16 +495,14 @@ export function TaraTypePlacesDialog({
         <ul>
           {rows.map((row) => (
             <li
-              key={`${row.farmId ?? ''}|${row.partyId ?? ''}`}
+              key={`${row.farmId}|${row.partyId ?? ''}`}
               className="flex items-center gap-[10px] border-b border-canvas py-[9px]"
             >
               <span className="min-w-0 flex-1 truncate text-body font-semibold text-ink">
-                {row.partyId === null
-                  ? farmLabel(row.farmId ?? farmId ?? '')
-                  : (row.partyName ?? '—')}
+                {row.partyId === null ? farmLabel(row.farmId) : (row.partyName ?? '—')}
               </span>
               <PlaceTag kind={row.partyId === null ? 'FARM' : 'PARTY'} />
-              {!!row.sourceFarms?.length && (
+              {farmId === null && !!row.sourceFarms?.length && (
                 <span className="text-caption font-semibold text-muted">
                   {t('materials.tara.balance.from', { farms: row.sourceFarms.join(', ') })}
                 </span>

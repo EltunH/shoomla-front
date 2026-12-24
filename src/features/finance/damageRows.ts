@@ -73,7 +73,6 @@ export function useWriteOffRows(farmId: string | null, rows: readonly DamageJour
   };
 
   return (row: DamageJournalRow): WriteOffRow => {
-    const parcel = parcelOf(row.parcelId);
     const where = row.parcelId ? parcelText(row.parcelId) : null;
     const tara = taraTypes.data?.find((item) => item.id === row.taraTypeId);
     const named =
@@ -124,7 +123,7 @@ export function useWriteOffRows(farmId: string | null, rows: readonly DamageJour
         byHand || row.source === 'TARA_LOSS' || row.source === 'TARA_COUNT'
           ? timeOf(row.createdAt)
           : null,
-      farmId: farmId ?? parcel?.farmId ?? null,
+      farmId: row.farmId,
       object,
       description: named !== null && row.description !== named ? row.description : null,
       reason: row.lossReasonSystemKey

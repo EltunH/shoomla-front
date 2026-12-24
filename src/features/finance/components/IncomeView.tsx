@@ -11,6 +11,7 @@ import {
   FILTER_CONTROL,
   formerNamesText,
   isPendingGone,
+  moneyText,
   RECORD_TH,
 } from '../records';
 import type { SaleFilters, SaleRow, SaleSort, SaleSortKey } from '../types';
@@ -322,7 +323,7 @@ function SaleLine({
           strike,
         )}
       >
-        {formatMoney(row.amount)}
+        {moneyText(row.amount)}
       </td>
       <ExpenseRowActions
         row={row}

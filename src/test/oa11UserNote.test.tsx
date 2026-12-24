@@ -1,13 +1,12 @@
 // Phase OA slice OA11 (owner Q519 re-decided b = Q353 a, 2026-11-30; docs/inventory/drafts/oa-small-slices.md «OA11»,
 // rows S11-1 .. S11-16): the user note is live. It is sent as `note` on the create and the edit when it has text (≤ 500
-// characters, BR-71), `null` on an edit that clears a stored note; the mock stores and returns it; the guard lets it pass
-// as `pending` drift (BR-71); the real backend's DTO refusal of `note` shows under the field.
+// characters, BR-71), `null` on an edit that clears a stored note; the mock stores and returns it; the guard lets it pass:
+// it is in the contract (BR-71); a backend's DTO refusal of `note` shows under the field.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -250,13 +249,5 @@ describe('OA11: the mock and the guard (S11-10, S11-12)', () => {
     expect(tooLong.status).toBe(422);
     expect(tooLong.error?.details?.[0]?.field).toBe('note');
     expect(tooLong.error?.details?.[0]?.constraints?.join(' ')).toContain('500');
-  });
-
-  test('`note` on POST / PATCH /v1/users is pending drift citing BR-71', () => {
-    for (const op of ['POST /v1/users', 'PATCH /v1/users/{id}']) {
-      const entry = contractDrift.find((item) => item.op === op && item.key === 'note');
-      expect(entry).toMatchObject({ kind: 'body', slice: 'pending' });
-      expect(entry?.note).toContain('BR-71');
-    }
   });
 });

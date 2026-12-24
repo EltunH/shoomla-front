@@ -2,7 +2,7 @@
 // the backend contract (api/openapi.json at 82533ed: `GET /v1/lakes`, `LakeResponseDTO`). The wizard offers only the
 // active lakes (`active=true`, R-25, every page); the edit reads every lake so a switched-off lake the kvartal holds
 // keeps its name. The rights rows check the land writes of each role on the mock; the other modules' routes stay
-// called (`pending`, owner Q527 a) and the group ends with no `BW8e` drift entry.
+// called (owner Q527 a).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n, { type ParseKeys } from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -10,7 +10,6 @@ import { onTestFinished } from 'vitest';
 import type { z } from 'zod';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { lakeSchema } from '@/features/land/schemas';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { LAKES, USERS } from '@/mocks/fixtures';
 import { page } from '@/mocks/respond';
@@ -45,6 +44,7 @@ const LAKE_KEYS = [
   'name',
   'note',
   'source',
+  'sources',
   'status',
   'updatedAt',
   'volumeMilli',
@@ -57,6 +57,7 @@ const lakeDto = (id: string, name: string, active = true): LakeDto => ({
   name,
   capacity: '10 ha səth',
   source: null,
+  sources: [],
   status: 'ACTIVE',
   active,
   volumeMilli: null,
@@ -190,9 +191,7 @@ describe('E4-1 .. E4-3 lakes', () => {
     expect(lakeSchema.parse(dto)).toEqual(dto);
     const read = await call('sahib@shoomla.az', 'GET', '/lakes?farmId=f1&page=1&limit=100');
     const rows = read.json?.data as unknown as Record<string, unknown>[];
-    // IR3: the mock also answers the pending `sources` (AN-320, BR-81); the schema takes it as optional.
-    const rowKeys = [...LAKE_KEYS, 'sources'].toSorted();
-    expect(rows.map((row) => Object.keys(row).toSorted())).toEqual([rowKeys, rowKeys]);
+    expect(rows.map((row) => Object.keys(row).toSorted())).toEqual([LAKE_KEYS, LAKE_KEYS]);
     expect(rows.map((row) => [row.name, row.active])).toEqual([
       ['Göl №1', true],
       ['Göl №2', true],
@@ -246,7 +245,6 @@ test('E4-4 the Aqronom reads the lakes, the detail and the tenure without its mo
 describe('E4-5 .. E4-8 other modules’ routes', () => {
   // FX2 (B §3.4, owner Q587 a): the options are the land read `GET /v1/lakes?active=true`; a failed read holds «Tamamla».
   test('E4-5 irrigation completion reads `GET /v1/lakes?active=true`; a 404 shows the error and holds «Tamamla» (Q587 a)', async () => {
-    expect(contractDrift.find((entry) => entry.op === 'GET /v1/lakes/options')).toBeUndefined();
     expect((await call('operator@shoomla.az', 'GET', '/lakes?farmId=f1&active=true')).status).toBe(
       200,
     );
@@ -281,9 +279,6 @@ describe('E4-5 .. E4-8 other modules’ routes', () => {
   });
 
   test('E4-6 the Ziyan «Material» picker of a kvartal still reads `/parcels/{id}/field-materials`', async () => {
-    expect(
-      contractDrift.find((entry) => entry.op === 'GET /v1/parcels/{id}/field-materials')?.slice,
-    ).toBe('pending');
     const reads = recordRequests('GET', '/v1/parcels/f1k1/field-materials');
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
@@ -303,11 +298,6 @@ describe('E4-5 .. E4-8 other modules’ routes', () => {
   });
 
   test('E4-7 the field records and the row share still read; a 404 leaves the detail usable', async () => {
-    for (const op of [
-      'GET /v1/parcels/{id}/field-records',
-      'GET /v1/parcels/{id}/rows/{id}/materials',
-    ])
-      expect(contractDrift.find((entry) => entry.op === op)?.slice).toBe('pending');
     const notFound = () =>
       HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'none' } }, { status: 404 });
     server.use(
@@ -332,10 +322,7 @@ describe('E4-5 .. E4-8 other modules’ routes', () => {
     expect(screen.getByRole('button', { name: t('land.detail.edit') })).toBeEnabled();
   });
 
-  test('E4-8 the bearing year writes `PATCH /seasons/{id}/parcels/{parcelId}` (entry #19 removed by BW8f4, D-e1, owner Q535 a)', async () => {
-    expect(
-      contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity'),
-    ).toBeUndefined();
+  test('E4-8 the bearing year writes `PATCH /seasons/{id}/parcels/{parcelId}` (D-e1, owner Q535 a)', async () => {
     const writes = recordRequests('PATCH', /\/v1\/seasons\/[^/]+\/parcels\/[^/]+$/);
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(MODULE_PATHS.plantings);
@@ -403,25 +390,4 @@ describe('E4-9 .. E4-10 rights', () => {
       cleanup();
     }
   });
-});
-
-test('E4-11 no drift entry is tagged BW8e; the land routes the backend lacks are `pending`', () => {
-  expect(contractDrift.filter((entry) => entry.slice === 'BW8e')).toEqual([]);
-  for (const op of [
-    'GET /v1/parcels/{id}',
-    'GET /v1/parcels/{id}/field-materials',
-    'GET /v1/parcels/{id}/field-records',
-    'GET /v1/parcels/{id}/links',
-    'GET /v1/parcels/{id}/row-list',
-    'GET /v1/parcels/{id}/rows/{id}',
-    'GET /v1/parcels/{id}/rows/{id}/materials',
-    'GET /v1/parcels/{id}/timeline',
-    'PATCH /v1/parcels/{id}',
-    'POST /v1/parcels/preview',
-    'POST /v1/parcels/{id}/trellis',
-  ])
-    expect(
-      contractDrift.filter((entry) => entry.op === op).map((entry) => entry.slice),
-      op,
-    ).toEqual(['pending']);
 });

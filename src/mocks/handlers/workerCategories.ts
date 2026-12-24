@@ -193,6 +193,7 @@ function view(row: WorkerCategoryRecord, request: Request) {
     ...(money ? { rate: row.rate, rateFemale: row.rateFemale } : {}),
     active: row.active,
     paySchedule: apiSchedule(row.schedule),
+    payPeriod: row.payPeriod ?? null,
     entryCount: workEntriesOf(row.id),
     ...(money ? { balance: categoryBalance(row) } : {}),
   };

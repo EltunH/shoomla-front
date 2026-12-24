@@ -75,7 +75,7 @@ const LAKE_READERS: readonly Role[] = [...READERS, 'OPERATOR'];
 const LAKE_WRITERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const LAKE_VOIDERS: readonly Role[] = ['OWNER'];
 
-/** The lake as `LakeResponseDTO` (W12 keys absent on a seed = null / ACTIVE) and the pending `sources` (AN-320). */
+/** The lake as `LakeResponseDTO` (keys absent on a seed = null / ACTIVE / no `sources`). */
 const lakeDto = (lake: LakeSeed) => ({
   id: lake.id,
   createdAt: STAMP,
@@ -457,6 +457,8 @@ function rollupOf(farmIds: string[]) {
     areaM2,
     treeCount: active.reduce((sum, parcel) => sum + parcel.treeCount, 0),
     liveTreeCount: liveTreesOf(active),
+    ownedAreaM2: ownedM2,
+    leasedAreaM2: areaM2 - ownedM2,
     // Orchards with at least one active parcel (`bagIdsL`, P:10596).
     orchardCount: new Set(active.map((parcel) => parcel.farmId)).size,
     ownedPercent,
@@ -470,7 +472,9 @@ function farmView(
   location: string | null,
 ) {
   const stamp = new Date().toISOString();
-  const { parcelCount, areaM2, treeCount } = rollupOf([farm.id]);
+  const { parcelCount, areaM2, treeCount, liveTreeCount, ownedAreaM2, leasedAreaM2 } = rollupOf([
+    farm.id,
+  ]);
   const { id, name, status } = farm;
   return {
     id,
@@ -482,6 +486,9 @@ function farmView(
     parcelCount,
     areaM2,
     treeCount,
+    liveTreeCount,
+    ownedAreaM2,
+    leasedAreaM2,
   };
 }
 
@@ -596,11 +603,10 @@ export const landHandlers = [
       (candidate) => candidate.id === params.id,
     );
     if (!farm) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    // `FarmResponseDTO` + the KPI figures the backend does not send yet (BR-39 extras, AN-158 / AN-274, BW8e1).
-    const { liveTreeCount, orchardCount, ownedPercent, leasedPercent } = rollupOf([farm.id]);
+    // `FarmResponseDTO` + the KPI figures the backend does not send yet (BR-39 extras, AN-158, BW8e1).
+    const { orchardCount, ownedPercent, leasedPercent } = rollupOf([farm.id]);
     return ok({
       ...farmView(farm, null),
-      liveTreeCount,
       orchardCount,
       ownedPercent,
       leasedPercent,

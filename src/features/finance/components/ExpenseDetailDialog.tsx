@@ -144,7 +144,7 @@ function DetailBody({
       t('finance.expenseDetail.date'),
       [formatDate(data.businessDate), data.createdByName].filter(Boolean).join(' · '),
     ],
-    [t('finance.expenseDetail.amount'), formatMoney(data.amount)],
+    [t('finance.expenseDetail.amount'), moneyText(data.amount)],
     [t('finance.expenseDetail.state'), stateText(data, t)],
   ];
   // A fuel purchase's expense (P:16057, AN-384): the stock note; the backend's flag, none on the real backend yet.
@@ -216,7 +216,7 @@ function DetailBody({
                 }),
                 worker.monthly
                   ? t('finance.expenseDetail.workerMonthly')
-                  : worker.rate === null
+                  : worker.rate == null
                     ? null
                     : t('finance.expenseDetail.workerRate', { rate: formatMoney(worker.rate) }),
                 worker.gender ? t(`finance.expenseDetail.gender.${worker.gender}`) : null,
@@ -249,7 +249,7 @@ function DetailBody({
               {[
                 payment.docNo,
                 formatDate(payment.businessDate),
-                formatMoney(payment.amount),
+                moneyText(payment.amount),
                 t('finance.expenseDetail.kassaOf', { farm: payment.farmName }),
                 payment.assignedByName
                   ? t('finance.expenses.personsAssigned', { name: payment.assignedByName })

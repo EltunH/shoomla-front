@@ -10,8 +10,6 @@ import type { DashboardSeasonYield } from '../schemas';
 const CARD = 'min-w-0 rounded-card border border-border bg-surface p-5';
 /** The card shows the first 7 rows of the backend's order (P:8801). */
 const ROWS_SHOWN = 7;
-/** A figure the backend does not give yet (the total and the shares, AN-342). */
-const NONE = '—';
 
 /**
  * «Bu mövsüm yığım — fakt» (map §7, P:397-417): each farm's current season's harvest by variety from
@@ -56,9 +54,7 @@ function YieldBody({ answer }: { answer: DashboardSeasonYield }) {
         </span>
         {rows.length > 0 && (
           <span data-total className="text-body font-semibold whitespace-nowrap text-ink-2 tnum">
-            {answer.totalGram === undefined
-              ? NONE
-              : formatWeight(answer.totalGram, { exactKg: true })}
+            {formatWeight(answer.totalGram, { exactKg: true })}
           </span>
         )}
       </div>
@@ -83,7 +79,7 @@ function YieldBody({ answer }: { answer: DashboardSeasonYield }) {
                 {formatKgOneDecimal(row.harvestGram)}
                 <span className="font-normal text-subtle">
                   {' · '}
-                  {row.sharePct === undefined ? NONE : `${String(row.sharePct)}%`}
+                  {`${String(row.sharePct)}%`}
                 </span>
               </span>
             </div>

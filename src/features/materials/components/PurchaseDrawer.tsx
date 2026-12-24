@@ -265,7 +265,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
       {
         onSuccess: (purchase) => {
           toast.success(
-            purchase.advance
+            // The beh's amount is left out for a reader without the money.
+            purchase.advance?.amount !== undefined
               ? t('materials.purchaseForm.createdAdvance', {
                   amount: formatMoney(purchase.advance.amount),
                 })

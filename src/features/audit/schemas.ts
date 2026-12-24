@@ -24,6 +24,10 @@ export const auditEntrySchema = z.object({
   docNo: z.string().nullable(),
   errorCode: z.string().nullable(),
   rule: z.string().nullable(),
+  /** BR-122: the name of each id in `diff`; a base row's `systemKey` is worded by the app. */
+  names: z.record(z.string(), z.object({ name: z.string(), systemKey: z.string().nullable() })),
+  /** The row is older than the kept names: they are read now. */
+  namesApproximate: z.boolean(),
 }) satisfies z.ZodType<ApiSchemas['AuditEntryResponseDTO']>;
 
 export type AuditEntry = z.infer<typeof auditEntrySchema>;

@@ -8,26 +8,49 @@ const money = z.number().int();
 
 /**
  * `GET /v1/dashboard/summary?farmId=<uuid>|all` (openapi:31960, DTO `dashboard-summary-response.dto.ts:51-85`): the
- * hero (DS1), the debts and the year cards (DS3), the chart's totals (DS4).
+ * hero (DS1), the debts and the year cards (DS3), the chart's totals (DS4). A money figure is left out for a reader
+ * without «Pul məbləğlərini görür»: «—».
  */
 export const dashboardSummarySchema = z.object({
-  cash: money,
-  cashByFarm: z.array(z.object({ farmId: z.string(), balance: money })),
-  receivable: z.object({
-    total: money,
-    parties: money,
-    ofWhichNisye: money,
-    employeeAdvances: money,
-  }),
-  payable: z.object({ total: money, parties: money, employees: money, wages: money }),
-  /** «Olacaq pul» = cash + receivable.total − payable.total, the backend's (no inter-farm part yet, AN-334). */
-  expected: money,
+  cash: money.optional(),
+  cashByFarm: z.array(z.object({ farmId: z.string(), balance: money.optional() })),
+  /** `total` = the part owed from outside the organisation; `grandTotal` = `total` + `interFarm`. */
+  receivable: z
+    .object({
+      total: money,
+      parties: money,
+      ofWhichNisye: money,
+      employeeAdvances: money,
+      crewAdvances: money,
+      interFarm: money,
+      grandTotal: money,
+    })
+    .optional(),
+  payable: z
+    .object({
+      total: money,
+      parties: money,
+      employees: money,
+      wages: money,
+      noParty: money,
+      interFarm: money,
+      grandTotal: money,
+    })
+    .optional(),
+  /** «Olacaq pul» = cash + receivable.grandTotal − payable.grandTotal, the backend's (BR-107). */
+  expected: money.optional(),
   /** The year of income, expense and profit; null with no farm. */
   year: z.number().int().nullable(),
-  income: money,
-  expense: money,
-  profit: money,
-  capexAllYears: money,
+  income: money.optional(),
+  expense: money.optional(),
+  profit: money.optional(),
+  capexAllYears: money.optional(),
+  /** The losses of `year`, beside the profit (BR-112). */
+  lossYear: z.object({
+    count: z.number().int(),
+    value: money.optional(),
+    trees: z.number().int(),
+  }),
 }) satisfies z.ZodType<ApiSchemas['DashboardSummaryResponseDTO']>;
 
 export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;
@@ -38,8 +61,7 @@ const monthMoney = money.nullable();
 /**
  * `GET /v1/dashboard/monthly-chart?farmId=<uuid>|all` (openapi:32073, DTO `dashboard-chart-response.dto.ts`): the
  * «Gəlir və xərc · {il}» card (DS4), January .. December of `year`; `year` null and `months` [] with no farm.
- * `netToDate` and `crossMonth` are not backend fields yet (AN-340, AN-341, BR-113): the net shows «—» and the cross
- * mark stays off until the backend sends them.
+ * `netToDate` is left out with no `year`: «—» (BR-113).
  */
 export const dashboardChartSchema = z.object({
   year: z.number().int().nullable(),
@@ -54,17 +76,15 @@ export const dashboardChartSchema = z.object({
   ),
   netToDate: money.optional(),
   /** 'YYYY-MM': the first month whose cumulative income reaches the expense after a month below it, January excluded. */
-  crossMonth: z.string().nullable().optional(),
+  crossMonth: z.string().nullable(),
 }) satisfies z.ZodType<ApiSchemas['DashboardChartResponseDTO']>;
 
 export type DashboardChart = z.infer<typeof dashboardChartSchema>;
 
 /**
  * `GET /v1/dashboard/season-yield?farmId=<uuid>|all` (openapi:32186, DTO `dashboard-season-yield-response.dto.ts`): the
- * «Bu mövsüm yığım — fakt» card (DS5), one row per farm × current season × variety, most grams first. `totalGram` and
- * the rows' `sharePct` are not backend fields yet (AN-342): the head total and the share show «—» until it sends them.
- * `varietyName`, the sort's name as written, is not one either (AN-345): a sort deleted since (owner Q230 b, soft
- * delete) is no longer listed and has no read by id, so its row says «—» until the backend sends it.
+ * «Bu mövsüm yığım — fakt» card (DS5), one row per farm × current season × variety, most grams first.
+ * `varietyName`, the sort's name as written, names a sort deleted since (owner Q230 b), which is no longer listed.
  */
 export const dashboardSeasonYieldSchema = z.object({
   items: z.array(
@@ -74,19 +94,14 @@ export const dashboardSeasonYieldSchema = z.object({
       seasonId: z.string(),
       varietyId: z.string(),
       harvestGram: z.number().int(),
-      sharePct: z.number().int().optional(),
-      varietyName: z.string().optional(),
+      sharePct: z.number().int(),
+      varietyName: z.string(),
     }),
   ),
-  totalGram: z.number().int().optional(),
+  totalGram: z.number().int(),
 }) satisfies z.ZodType<ApiSchemas['DashboardSeasonYieldResponseDTO']>;
 
 export type DashboardSeasonYield = z.infer<typeof dashboardSeasonYieldSchema>;
-
-/** The backend row with what the mock may send apart from it: a kvartal-less import (owner Q173 a, as the journal). */
-type DashboardRecentItemDto = Omit<ApiSchemas['DashboardRecentItemDTO'], 'parcelId'> & {
-  parcelId: string | null;
-};
 
 /**
  * `GET /v1/dashboard/recent-operations?farmId=<uuid>|all&limit=1..20` (openapi:32428, DTO
@@ -100,9 +115,15 @@ export const dashboardRecentSchema = z.object({
       docNo: z.string(),
       businessDate: z.string(),
       taskTypeId: z.string(),
+      /** The task type's name when the plan was written (BR-43). */
+      taskName: z.string(),
+      // Null, with its number and product, on an imported row that names no kvartal (owner Q173 a, BR-49).
       parcelId: z.string().nullable(),
+      parcelNo: z.number().int().nullable(),
+      productId: z.string().nullable(),
+      productName: z.string().nullable(),
       status: z.enum(['PENDING', 'COMPLETED', 'PARTIAL', 'CANCELLED']),
-    }) satisfies z.ZodType<DashboardRecentItemDto>,
+    }) satisfies z.ZodType<ApiSchemas['DashboardRecentItemDTO']>,
   ),
 });
 
@@ -120,22 +141,32 @@ export const balanceInterFarmSchema = z.object({
 
 /**
  * `GET /v1/dashboard/signals?farmId=<uuid>|all&belowNormDays=0|1|7|30` (openapi:32299, DTO
- * `dashboard-signals-response.dto.ts`): the strip S1 .. S5 (DS2). `attendanceMonth` only for a reader of the tabel.
+ * `dashboard-signals-response.dto.ts`): the strip S1 .. S5 (DS2). `attendanceMonth` only for a reader of the tabel;
+ * `employeeDebt` and `amountOpen` left out without «Pul məbləğlərini görür».
  */
 export const dashboardSignalsSchema = z.object({
   overdueReceivables: z.object({
     on: z.boolean(),
     partyCount: z.number().int(),
-    amountOpen: money,
+    amountOpen: money.optional(),
   }),
-  belowNorm: z.object({ on: z.boolean(), count: z.number().int(), days: z.number().int() }),
-  serviceDue: z.object({ on: z.boolean(), machineCount: z.number().int() }),
-  employeeDebt: z.object({
+  /** `days`: the window counted; null for several farms whose windows differ (BR-92). */
+  belowNorm: z.object({
     on: z.boolean(),
-    amount: money,
-    employeeCount: z.number().int(),
-    wageRowCount: z.number().int(),
+    count: z.number().int(),
+    days: z.number().int().nullable(),
   }),
+  serviceDue: z.object({ on: z.boolean(), machineCount: z.number().int() }),
+  employeeDebt: z
+    .object({
+      on: z.boolean(),
+      amount: money,
+      employeeCount: z.number().int(),
+      wageRowCount: z.number().int(),
+      /** Whom the amount is owed to: «nəfər/briqada» (BR-109). */
+      partyCount: z.number().int(),
+    })
+    .optional(),
   attendanceMonth: z
     .object({
       month: z.string().nullable(),

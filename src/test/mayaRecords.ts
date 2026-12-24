@@ -35,7 +35,7 @@ export async function explainRecords(farmId: string | null, filters: Partial<May
   return {
     records,
     shares,
-    amount: shares.reduce((sum, share) => sum + share.amount, 0),
+    amount: shares.reduce((sum, share) => sum + (share.amount ?? 0), 0),
     recordCount: records.length,
   };
 }

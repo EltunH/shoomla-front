@@ -2,14 +2,13 @@
 // (docs/inventory/drafts/registry-role-editor-re.md «RE1 - module levels in the role modal», rows RE1-1 .. RE1-19): the
 // matrix card reads the header farm's matrix (`GET /v1/roles?farmId=`), the column pencils open the role modal
 // «Rol icazələri — {role}» (P:4145-4159) with a Görmür / Baxır / Tam segment per nav module, and a pick writes one cell
-// (`PUT /v1/roles/{role}/modules/{module}` with the farm and the matrix token, AN-308; pending BR-10). Built on the
+// (`PUT /v1/roles/{role}/modules/{module}` with the farm and the matrix token, AN-308; BR-10). Built on the
 // «Tövsiyəm» of Q481 a («Bütün bağlar»: no matrix, a note) and Q491 a (the Menecer's default = the app's Q3 levels).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { USERS } from '@/mocks/fixtures';
 import { roleAudit } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
@@ -305,7 +304,7 @@ describe('RE1 role modal (RE1-2 .. RE1-16)', () => {
   });
 });
 
-describe('RE1 mock rules (AN-308; pending BR-10)', () => {
+describe('RE1 mock rules (AN-308; BR-10)', () => {
   test('RE1-10, RE1-14: a write changes one cell of one farm, audits it once; the same level again changes nothing', async () => {
     const before = await rowOf('OPERATOR');
     const shamaxi = await rowOf('OPERATOR', 'f2');
@@ -392,20 +391,5 @@ describe('RE1 mock rules (AN-308; pending BR-10)', () => {
       updatedAt: before.updatedAt,
     });
     expect(bad.status).toBe(422);
-  });
-
-  test('the frontend-only parts are listed as pending drift (BR-10)', () => {
-    const roleDrift = contractDrift.filter((entry) => entry.op.includes('/v1/roles'));
-    expect(roleDrift.map((entry) => `${entry.op} ${entry.kind} ${entry.key ?? ''}`.trim())).toEqual(
-      [
-        'GET /v1/roles query farmId',
-        'PUT /v1/roles/{id}/modules/{id} route',
-        // RE2's toggle write (AN-309).
-        'PUT /v1/roles/{id}/modules/{id}/toggles/{id} route',
-        // RE4's copy from another farm (AN-311, BR-12).
-        'POST /v1/roles/copy route',
-      ],
-    );
-    for (const entry of roleDrift) expect(entry.slice).toBe('pending');
   });
 });

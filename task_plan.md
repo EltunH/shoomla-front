@@ -1423,3 +1423,10 @@ A working rules + decisions + questions, B code conventions + components, C desi
 Auth modules, E Plantings / Field Work modules + API Needs, F domain (glossary, roles, rules, product map).
 
 - Verify: every page in `index.md`, no orphans, no dead wikilinks (script), spot-check claims against sources.
+
+## Phase BS - Frontend on the finished backend (owner 2026-12-24)
+
+Status: in_progress
+
+Plan, phases and rules: `docs/process/BACKEND_SYNC_PLAN.md`. Decisions taken by default: `docs/questions/bs.md`. Backend issues:
+`docs/backend/BACKEND_ISSUES-2026-12.md`. Branch `feat/backend-sync`.

@@ -56,6 +56,9 @@ const item = (over: Partial<Item> & { id: string; name: string }): Item => ({
   fuelNormMilli: null,
   sprayerTankMilli: null,
   inspectionDueOn: null,
+  typeSystemKey: 'TRACTOR',
+  typeName: 'Tractor',
+  driverName: null,
   figures: figures(),
   ...over,
 });

@@ -106,6 +106,8 @@ describe('Q646 a: the Kassa «Verəcək — kənar» row', () => {
     aging: null,
     overdueDays: null,
     dueToday: false,
+    farmId: 'f1',
+    openCount: 1,
     ...seed,
   });
   const page = (rows: unknown[]) =>

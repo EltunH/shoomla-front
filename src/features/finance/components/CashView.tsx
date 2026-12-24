@@ -48,7 +48,7 @@ export function CashView({
             !isAllFarms
               ? undefined
               : total.data
-                ? total.data.cash
+                ? (total.data.cash ?? 'missing')
                 : total.isError
                   ? 'missing'
                   : 'loading'

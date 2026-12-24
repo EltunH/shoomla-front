@@ -2,7 +2,7 @@
 // and the storage lots on the backend contract (api/openapi.json at cdf4568). A load card is `GET /v1/finance/sales/{id}
 // /card?farmId` (`ShipmentCardResponseDTO`); close, reopen and the reminder send `{farmId}`, `{farmId, reason}`,
 // `{farmId, days}`. Purchase lots are `GET / POST /v1/finance/lots` (+ `/{id}`), by `productId` / `varietyId` (owner Q567
-// a); the own-harvest lots, the lot form's options and figures, the closing and the shipment list stay on their pending
+// a); the own-harvest lots, the lot form's options and figures, the closing and the shipment list stay on their
 // routes (BR-59, BR-08, BR-61), a 404 shows «—». Owner rule «frontend logic first»: the cost lines, the per-kq figures,
 // the closer's name, a purchase lot's place, age and closing stay and read the pending keys when sent.
 import {
@@ -22,7 +22,6 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { financeApi } from '@/features/finance/api/financeApi';
 import { percentText } from '@/features/finance/records';
 import { todayIso } from '@/features/plantings';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
@@ -37,13 +36,6 @@ const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
 const money = (qepik: number) => formatMoney(qepik).replace(/\u00a0/g, ' ');
 const keysOf = (value: unknown) => Object.keys(value as object).toSorted();
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-function expectPending(note: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(note);
-}
 const refuse = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ error: { code, message: code, requestId: 'r', ...extra } }, { status });
 const missing = () => refuse(404, 'NOT_FOUND');
@@ -103,6 +95,11 @@ const CARD_DTO = {
   closed: false,
   closedAt: null,
   closedBy: null,
+  closedByName: null,
+  costCategoryId: null,
+  revenuePerKgE4: null,
+  fullPerKgE4: null,
+  netPerKgE4: null,
   reminderDays: 30,
   ageDays: 35,
   overdue: true,
@@ -160,7 +157,6 @@ const LOT_KEYS = [
 
 describe('BW8j6 shipments', () => {
   test('J6-1', async () => {
-    expectPending(/BR-61/, 'GET /v1/finance/shipments');
     server.use(http.get(`${v1}/finance/shipments`, missing));
     signInAs('sahib@shoomla.az');
     renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
@@ -187,7 +183,6 @@ describe('BW8j6 shipments', () => {
       expect(call.url.pathname).toBe(`${new URL(v1).pathname}/finance/sales/ev-gs-002/card`);
       expect(queryOf(call.url)).toEqual({ farmId: 'f1' });
     }
-    expect(driftOf('GET /v1/finance/shipments/{id}')).toBeUndefined();
     // The margin is the backend's basis points as a percent (no frontend division of money).
     const card = await financeApi.shipmentCard('ev-gs-002', 'f1');
     expect(card.marginPercent).not.toBeNull();
@@ -264,7 +259,6 @@ describe('BW8j6 shipments', () => {
     expect(puts).toHaveLength(1);
     expect(puts[0]!.url.pathname).toMatch(/\/v1\/finance\/sales\/ev-gs-002\/reminder$/);
     expect(await puts[0]!.body).toEqual({ farmId: 'f1', days: 45 });
-    expect(driftOf('PUT /v1/finance/shipments/{id}/reminder')).toBeUndefined();
     // A sale the reminder does not watch: 422 `3.8.5-shipment-unwatched` → its own words.
     server.use(
       http.put(`${v1}/finance/sales/:id/reminder`, () =>
@@ -324,7 +318,6 @@ describe('BW8j6 shipments', () => {
     expect(closes[0]!.url.pathname).toMatch(/\/v1\/finance\/sales\/ev-gs-002\/close$/);
     expect(await closes[0]!.body).toEqual({ farmId: 'f1' });
     expect(await dialog.findByText((text) => text.startsWith(closedPrefix()))).toBeVisible();
-    expect(driftOf('POST /v1/finance/shipments/{id}/close')).toBeUndefined();
   });
 
   test('J6-7', async () => {
@@ -349,7 +342,6 @@ describe('BW8j6 shipments', () => {
     expect(reopens).toHaveLength(1);
     expect(reopens[0]!.url.pathname).toMatch(/\/v1\/finance\/sales\/ev-gs-002\/reopen$/);
     expect(await reopens[0]!.body).toEqual({ farmId: 'f1', reason: 'hesab dəyişdi' });
-    expect(driftOf('POST /v1/finance/shipments/{id}/reopen')).toBeUndefined();
     // Not closed (someone reopened it meanwhile): 409 `3.8.5-shipment` → «dəyişib» words.
     configureApiAuth(createSessionBridge(() => undefined));
     await expect(
@@ -386,7 +378,6 @@ describe('BW8j6 shipments', () => {
 
 describe('BW8j6 storage lots', () => {
   test('J6-10', async () => {
-    expectPending(/BR-59/, 'GET /v1/finance/storage-lots');
     const lot = await buyLot();
     const lots = sent('GET', /\/v1\/finance\/lots$/);
     const own = sent('GET', /\/v1\/finance\/storage-lots$/);
@@ -402,11 +393,11 @@ describe('BW8j6 storage lots', () => {
     const at = (docNo: string) => docs.findIndex((text) => text.startsWith(docNo));
     expect(at(lot.docNo)).toBeLessThan(at('LT-002'));
     expect(at('LT-002')).toBeLessThan(at('LT-001'));
-    // The count line is the pending route's, over every lot of the farm (BR-59).
+    // The count line is the route's, over every lot of the farm (BR-59).
     expect(screen.getByText(t('finance.lots.count', { count: 3, open: 3 }))).toBeVisible();
     cleanup();
 
-    // Without the pending own-lot route the purchase lots still show; the count line is «—».
+    // Without the own-lot route the purchase lots still show; the count line is «—».
     server.use(http.get(`${v1}/finance/storage-lots`, missing));
     signInAs('sahib@shoomla.az');
     renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
@@ -485,7 +476,7 @@ describe('BW8j6 storage lots', () => {
     expect(keysOf((body.lines as object[])[0])).toEqual(['price', 'quantityGram', 'varietyId']);
   });
 
-  test('J6-12 an outside place and own warning days ride on the purchase (pending BR-59)', async () => {
+  test('J6-12 an outside place and own warning days ride on the purchase (BR-59)', async () => {
     const posts = sent('POST', /\/v1\/finance\/lots$/);
     const lot = await buyLot();
     expect(keysOf(await posts[0]!.body)).not.toContain('location');
@@ -513,7 +504,6 @@ describe('BW8j6 storage lots', () => {
   });
 
   test('J6-13', async () => {
-    expectPending(/BR-59/, 'POST /v1/finance/storage-lots');
     const posts = sent('POST', /\/v1\/finance\/storage-lots$/);
     const { user, form } = await openLotForm();
     await user.selectOptions(
@@ -541,7 +531,6 @@ describe('BW8j6 storage lots', () => {
   });
 
   test('J6-14', async () => {
-    expectPending(/BR-08/, 'POST /v1/finance/storage-lots/preview');
     server.use(http.post(`${v1}/finance/storage-lots/preview`, missing));
     const { user, form } = await openLotForm();
     await user.selectOptions(
@@ -562,8 +551,6 @@ describe('BW8j6 storage lots', () => {
   });
 
   test('J6-15', async () => {
-    expectPending(/BR-59/, 'POST /v1/finance/storage-lots/{id}/close');
-    expectPending(/BR-59/, 'POST /v1/finance/storage-lots/{id}/reopen');
     const lot = await buyLot();
     const closes = sent('POST', /\/storage-lots\/[^/]+\/close$/);
     const view = await openLots();
@@ -596,7 +583,6 @@ describe('BW8j6 storage lots', () => {
   });
 
   test('J6-16', async () => {
-    expectPending(/BR-59/, 'GET /v1/finance/storage-lots/{id}');
     const lot = await buyLot();
     const reads = sent('GET', /\/v1\/finance\/lots\/[^/]+$/);
     const ownReads = sent('GET', /\/v1\/finance\/storage-lots\/[^/]+$/);
@@ -617,7 +603,6 @@ describe('BW8j6 storage lots', () => {
   });
 
   test('J6-17', async () => {
-    expectPending(/BR-59/, 'GET /v1/finance/storage-lots/options');
     await buyLot();
     const lots = sent('GET', /\/v1\/finance\/lots$/);
     const previews = sent('POST', /\/v1\/finance\/sales\/preview$/);
@@ -664,26 +649,6 @@ describe('BW8j6 storage lots', () => {
     const card = within(await screen.findByRole('dialog', { name: /^LT-001 · / }));
     await card.findByText(t('finance.lots.sourceOwn'));
     expect(card.queryByRole('button', { name: t('finance.lots.close') })).toBeNull();
-  });
-
-  test('J6 drift: the backend routes are gone, the pending ones name their BR', () => {
-    for (const op of [
-      'GET /v1/finance/shipments/{id}',
-      'POST /v1/finance/shipments/{id}/close',
-      'POST /v1/finance/shipments/{id}/reopen',
-      'PUT /v1/finance/shipments/{id}/reminder',
-    ]) {
-      expect(driftOf(op)).toBeUndefined();
-    }
-    expect(
-      contractDrift.filter(
-        (entry) => entry.slice === 'BW8j' && /shipments|storage-lots/.test(entry.op),
-      ),
-    ).toEqual([]);
-    // A purchase lot's own place and warning days ride on the backend route only when set (BR-59).
-    expectPending(/BR-59/, 'POST /v1/finance/lots', 'location');
-    expectPending(/BR-59/, 'POST /v1/finance/lots', 'warnDays');
-    expect(todayIso()).toBeTruthy();
   });
 });
 

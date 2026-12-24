@@ -92,7 +92,7 @@ async function send(email: string, method: string, path: string, body?: unknown)
   return { status: response.status, ...json };
 }
 
-/** A party exactly as openapi `PartyResponseDTO` (no mock extras `balance`, `source`). */
+/** A party exactly as openapi `PartyResponseDTO` (no mock extra `balance`). */
 const dto = (name: string, extra: Partial<Party> = {}) => ({
   id: `pty-dto-${name}`,
   createdAt: STAMP,
@@ -107,6 +107,7 @@ const dto = (name: string, extra: Partial<Party> = {}) => ({
   taxId: null,
   note: null,
   active: true,
+  source: 'USER',
   ...extra,
 });
 
@@ -527,7 +528,7 @@ describe('BW8c1 balance, detail, delete', () => {
     expect(cells[balanceAt]).toHaveTextContent(/^—$/);
   });
 
-  test('C1-12: the summary answers 404: the related cells «—», no retry; no «Mənbə» row without `source`', async () => {
+  test('C1-12: the summary answers 404: the related cells «—», no retry', async () => {
     server.use(
       http.get(`${v1}/parties/:id/summary`, () =>
         HttpResponse.json(
@@ -552,7 +553,6 @@ describe('BW8c1 balance, detail, delete', () => {
         within(detail).getByText(t(`registry.related.${key}`)).nextElementSibling,
       ).toHaveTextContent(/^—$/);
     expect(within(detail).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expect(within(detail).queryByText(t('registry.detail.source'))).toBeNull();
     expect(within(detail).getByRole('button', { name: t('common.actions.edit') })).toBeEnabled();
   });
 

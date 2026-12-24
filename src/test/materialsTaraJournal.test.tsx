@@ -299,7 +299,7 @@ test('G-10: a user sees only the receipts of the farms in their scope', async ()
 test('G-10: the receipt detail refuses a receipt outside the scope', async () => {
   signInAs('yeni@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  await expect(taraApi.receipt('TA-014')).rejects.toMatchObject({ status: 403 });
+  await expect(taraApi.receipt('TA-014', 'f1')).rejects.toMatchObject({ status: 403 });
 });
 
 test('G-13: a count without its total reads «— (−20)» (P:11587)', async () => {

@@ -59,11 +59,6 @@ export function RoleMatrixCard() {
       );
     }
     const levels = new Map(query.data.map((row) => [row.role, row.modules]));
-    // On the organisation's rows (today's backend, FX3a) every pick is an organisation-wide write (403 rule 4.4 below
-    // every orchard): no pencil then for a Sahib of part of the orchards.
-    const editable = new Set(
-      query.data.filter((row) => coversAll || row.mode === 'farm').map((row) => row.role),
-    );
     // The roles the backend sends: the system ones in the owner's order, then the created ones in creation order.
     const columns = [...COLUMNS, ...custom.data.map((role) => role.id)].flatMap((role) => {
       const modules = levels.get(role);
@@ -78,7 +73,7 @@ export function RoleMatrixCard() {
             {columns.map(({ role }) => (
               <Th key={role} className="px-[6px] text-center">
                 {label(role)}
-                {role !== 'OWNER' && editable.has(role) && (
+                {role !== 'OWNER' && (
                   // Pencil P:2728: «Rolun icazələrini redaktə et» → the role modal (owner Q458 b).
                   <button
                     type="button"
@@ -190,13 +185,7 @@ export function RoleMatrixCard() {
           onClose={() => setEditing(null)}
         />
       )}
-      {creating && (
-        // Today's organisation rows need a base role; the per-farm rows (BR-10a) start a role at «Görmür» (FF-a-1).
-        <NewRoleDialog
-          withBase={query.data?.some((row) => row.mode === 'org') ?? true}
-          onClose={() => setCreating(false)}
-        />
-      )}
+      {creating && <NewRoleDialog onClose={() => setCreating(false)} />}
       {farm && copying && (
         <CopyRolesDialog
           farm={farm}

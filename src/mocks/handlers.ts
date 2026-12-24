@@ -60,10 +60,11 @@ export const handlers = [
   ...fuelHandlers,
   ...materialsHandlers,
   ...taraHandlers,
+  // Before finance: its `/dashboard/summary` completes the finance one's figures.
+  ...dashboardHandlers,
   ...financeHandlers,
   ...searchHandlers,
   ...alertsHandlers,
-  ...dashboardHandlers,
   ...auditHandlers,
   ...agroTasksHandlers,
   ...platformHandlers,

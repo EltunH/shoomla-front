@@ -2,18 +2,12 @@ import { z } from 'zod';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 import type { ApiSchemas } from '@/shared/api';
 
-// Contract for /v1/parties: openapi `PartyResponseDTO` (api/openapi.json at 82533ed, BW8c1). The rows carry no
-// balance and no source («No balances: they come with finance»): the mock still sends both as BR-30 extras.
+// Contract for /v1/parties: openapi `PartyResponseDTO`: `balance` on the list rows only (BR-30).
 
 export const partyTypeSchema = z.enum(['CUSTOMER', 'SUPPLIER', 'LANDOWNER']);
 export const legalFormSchema = z.enum(['INDIVIDUAL', 'LEGAL']);
 
-export const partySchema: z.ZodType<
-  ApiSchemas['PartyResponseDTO'] & {
-    balance?: number | null | undefined;
-    source?: 'USER' | 'IMPORT' | undefined;
-  }
-> = z.object({
+export const partySchema: z.ZodType<ApiSchemas['PartyResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -28,12 +22,12 @@ export const partySchema: z.ZodType<
   note: z.string().nullable(),
   active: z.boolean(),
   /**
-   * NOT IN BACKEND (BR-30 extension, AN-2; owner Q510 a): signed balance in qepik for this party in this farm, positive
-   * = receivable, negative = payable, null = no movements. Only the MSW mock sends it; absent = «—» (Q494 a).
+   * Signed balance in qepik of this party in this farm (owner Q510 a): positive = receivable, negative = payable, null =
+   * no movements; on the list rows only, absent = «—».
    */
   balance: z.number().int().nullable().optional(),
-  /** Where the record came from (owner Q142 a, AN-3; BR-30): typed in by a user, or a registry import (AR-16). */
-  source: z.enum(['USER', 'IMPORT']).optional(),
+  /** Where the record came from (owner Q142 a, BR-30): typed in by a user, or a registry import (AR-16). */
+  source: z.enum(['USER', 'IMPORT']),
 });
 
 const tallySchema = z.object({ count: z.number().int(), amount: z.number().int() });
@@ -315,13 +309,11 @@ export const payScheduleSchema = z
 /**
  * «Reyestr › Günəmuzd kateqoriyaları» (AN-253): openapi `WorkerCategoryResponseDTO` (BW8b4), the list the crew pickers
  * read too. Every row is the orchard's own (owner Q312 a: the backend seeds none, no `systemKey`); rates in qepik, left
- * out for a role without the finance read. The live relations (`entryCount`, `balance`, P:9896-9899) are not in the
- * backend yet (BR-30, BR-25): the mock keeps sending them, a row without them shows «—» (owner Q494 a).
+ * out for a role without the finance read. The live relations (`entryCount`, `balance`, P:9896-9899)
+ * come on the list rows only (BR-30): a row without them shows «—» (owner Q494 a).
  */
 export const workerCategoryRowSchema: z.ZodType<
   ApiSchemas['WorkerCategoryResponseDTO'] & {
-    entryCount?: number;
-    balance?: number | null;
     /** The catalogue frame's base-row key: a category never has one (`CatalogRow`). */
     systemKey: null;
   }
@@ -337,6 +329,8 @@ export const workerCategoryRowSchema: z.ZodType<
     rateFemale: z.number().int().nullable().optional(),
     active: z.boolean(),
     paySchedule: payScheduleSchema,
+    /** The crew's own pay period (BR-149); null = the farm's general one, a pay schedule of its own wins over it. */
+    payPeriod: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']).nullable(),
     entryCount: z.number().int().optional(),
     balance: z.number().int().nullable().optional(),
   })
@@ -360,12 +354,10 @@ export const catalogDuplicateSchema = z.object({
  * One variety row of «Reyestr › Sortlar»: openapi `VarietyResponseDTO` (BW8b3), the list the planting pickers read
  * too; a base sort (`systemKey`) is stored in English and shown through the label map, its registry name and its chip
  * name (owner Q449 a, Q225 a); ripening is the season, storage two whole months (resolved Q234 b); the product comes by
- * id. `color` is not in the backend yet (BR-34, AN-222): the mock keeps sending it (owner Q494 a). `overridesBase`: a
- * system sort this farm changed (BR-75, owner Q499 b, Q229 a), optional until the backend sends it.
+ * id. `color`: the name's in the organisation, null until picked (BR-34). `overridesBase`: a system sort this farm changed
+ * (BR-75, owner Q499 b, Q229 a).
  */
-export const varietyRowSchema: z.ZodType<
-  ApiSchemas['VarietyResponseDTO'] & { color?: string | null; overridesBase?: boolean }
-> = z.object({
+export const varietyRowSchema: z.ZodType<ApiSchemas['VarietyResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -377,8 +369,8 @@ export const varietyRowSchema: z.ZodType<
   storageMonthsMin: z.number().int().nullable(),
   storageMonthsMax: z.number().int().nullable(),
   active: z.boolean(),
-  color: z.string().nullable().optional(),
-  overridesBase: z.boolean().optional(),
+  color: z.string().nullable(),
+  overridesBase: z.boolean(),
 });
 
 /** «Əkmə qeydləri» of a variety (AN-221): its plantings and their kvartals, by id (P:9879-9881). */
@@ -396,19 +388,12 @@ export const taskGroupSchema = z.enum(['GENERAL', 'WATER', 'CHEMICAL']);
  * `locked` = a base row that is never switched off (HARVEST; FERTIGATION, always with material: owner decision 3a,
  * 2026-11-30, replaces Q493 a). A
  * base row (`systemKey`) is stored in English and shown through the label map (owner Q449 a). `normMilli` is the
- * orchard's hand norm × 1000 (BR-29, owner Q494 re-decided: optional until the backend sends it); the median and the
- * work-line counts are not in the backend (BR-30): «—» (owner Q494 a). BR-29 also asks (AN-225, P:9950-9951; absent
- * until then): `inheritedNorm`, another orchard's hand norm while this one has none, and on the «Bütün bağlar» row
+ * orchard's hand norm × 1000 (BR-29), null = none; the median and the work-line counts are not in the row: «—»
+ * (owner Q494 a). `inheritedNorm` (AN-225, P:9950-9951), another orchard's hand norm while this one has none, and on the «Bütün bağlar» row
  * `normByFarm`, each orchard's; `value` in the unit of `normMilli` (× 1000).
  */
 const farmNormSchema = z.object({ farmName: z.string(), value: z.number().int() });
-export const taskTypeRowSchema: z.ZodType<
-  ApiSchemas['TaskTypeResponseDTO'] & {
-    normMilli?: number | null;
-    inheritedNorm?: z.infer<typeof farmNormSchema> | null;
-    normByFarm?: z.infer<typeof farmNormSchema>[];
-  }
-> = z.object({
+export const taskTypeRowSchema: z.ZodType<ApiSchemas['TaskTypeResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -422,7 +407,7 @@ export const taskTypeRowSchema: z.ZodType<
   locked: z.boolean(),
   pieceRateE4: z.number().int().nullable().optional(),
   pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
-  normMilli: z.number().int().nullable().optional(),
+  normMilli: z.number().int().nullable(),
   inheritedNorm: farmNormSchema.nullable().optional(),
   normByFarm: z.array(farmNormSchema).optional(),
 });

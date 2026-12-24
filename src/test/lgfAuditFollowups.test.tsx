@@ -55,6 +55,8 @@ const entry = (patch: Partial<Row>, index = 1): Row => ({
   docNo: null,
   errorCode: null,
   rule: null,
+  names: {},
+  namesApproximate: false,
   ...patch,
 });
 

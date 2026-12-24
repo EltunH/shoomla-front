@@ -42,15 +42,34 @@ type InterFarm = { receivableInterFarm: number; payableInterFarm: number };
 const summaryOf = (patch: Partial<Summary>) => ({
   cash: 0,
   cashByFarm: [],
-  receivable: { total: 0, parties: 0, ofWhichNisye: 0, employeeAdvances: 0 },
-  payable: { total: 0, parties: 0, employees: 0, wages: 0 },
   expected: 0,
   year: 2026,
   income: 0,
   expense: 0,
   profit: 0,
   capexAllYears: 0,
+  lossYear: { count: 0, value: 0, trees: 0 },
   ...patch,
+  receivable: {
+    total: 0,
+    parties: 0,
+    ofWhichNisye: 0,
+    employeeAdvances: 0,
+    crewAdvances: 0,
+    interFarm: 0,
+    grandTotal: 0,
+    ...patch.receivable,
+  },
+  payable: {
+    total: 0,
+    parties: 0,
+    employees: 0,
+    wages: 0,
+    noParty: 0,
+    interFarm: 0,
+    grandTotal: 0,
+    ...patch.payable,
+  },
 });
 const serveSummary = (patch: Partial<Summary>) =>
   server.use(http.get(`${v1}/dashboard/summary`, () => ok(summaryOf(patch))));

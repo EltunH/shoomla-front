@@ -95,7 +95,7 @@ test('T-19: gonder with a deposit of 20 ₼: «Qəbul edən» from the kassa-in 
     kind: 'gonder',
     depozit: 2000,
   });
-  expect((await taraApi.receipt('TA-035')).deposit).toBe(2000);
+  expect((await taraApi.receipt('TA-035', 'f1')).depositQepik).toBe(2000);
   expect(await kassa()).toBe(before + 2000);
   expect(await depositRows()).toMatchObject([
     {

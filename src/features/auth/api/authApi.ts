@@ -41,7 +41,6 @@ export const authApi = {
   // open session. The 200 body `{passwordSet: true}` carries nothing the page needs.
   setPassword: (body: ApiBody<'/v1/auth/reset-password', 'post'>) =>
     apiCommand('/auth/reset-password', { method: 'POST', body, skipAuth: true }),
-  // Either shape of `/me` (FX1): today's backend row or the per-farm one, normalised into `CurrentUser`.
   me: async (signal?: AbortSignal) =>
     currentUserOf(await apiRequest('/auth/me', meResponseSchema, signal ? { signal } : {})),
   extendPlatformSession: () =>

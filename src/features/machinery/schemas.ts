@@ -12,14 +12,17 @@ const depreciationSchema = z.object({
   residual: z.number().int(),
 }) satisfies z.ZodType<ApiSchemas['MachineDepreciationDTO']>;
 
-/** The figures the list row reads (`MachineFiguresDTO`, M-2 .. M-12); the card (TX2) reads the rest. */
+/**
+ * The figures the list row reads (`MachineFiguresDTO`, M-2 .. M-12); the card (TX2) reads the rest. The money keys are
+ * left out for a role without the money right (machine.converter.ts:56-85): the readers show «—».
+ */
 const figuresSchema = z.object({
   usedMilli: z.number().int(),
   counterMilli: z.number().int().nullable(),
   serviceDue: z.boolean(),
-  repairValue: z.number().int(),
-  costPerHour: z.number().int().nullable(),
-  depreciation: depreciationSchema.nullable(),
+  repairValue: z.number().int().optional(),
+  costPerHour: z.number().int().nullable().optional(),
+  depreciation: depreciationSchema.nullable().optional(),
 }) satisfies z.ZodType<Partial<ApiSchemas['MachineFiguresDTO']>>;
 
 /** `GET /v1/machines?farmId&machineClass` item (`MachineListItemResponseDTO`): the card and its figures. */
@@ -30,8 +33,8 @@ export const machineSchema = z.object({
   machineClass: machineClassSchema,
   typeId: z.string(),
   model: z.string().nullable(),
-  /** Qəpik (`MachineResponseDTO.buyPrice`): the Ziyan machine options name it (audit F2-04, P:13843). */
-  buyPrice: z.number().int(),
+  /** Qəpik (`MachineResponseDTO.buyPrice`), left out like the figures: the Ziyan options name it (audit F2-04, P:13843). */
+  buyPrice: z.number().int().optional(),
   nextServiceMilli: z.number().int().nullable(),
   driverId: z.string().nullable(),
   figures: figuresSchema,
@@ -48,8 +51,7 @@ export const machineServiceSchema = z.object({
 
 /**
  * `GET /v1/machines/{id}?farmId` (`MachineDetailResponseDTO`): the card with every figure and its newest service line.
- * `runningValue` (fuel + repair + other, the card total) is not in the backend yet (AN-371 / BR-142): the mock serves
- * it, the real backend leaves it out and the card shows «—».
+ * `runningValue` is the card total (fuel + repair + other).
  */
 export const machineDetailSchema = machineSchema.extend({
   /** The stamp the edit sends back (TX4, `PATCH` 409 when stale). */
@@ -61,11 +63,11 @@ export const machineDetailSchema = machineSchema.extend({
   baseHoursMilli: z.number().int(),
   fuelNormMilli: z.number().int().nullable(),
   figures: figuresSchema.extend({
-    fuelValue: z.number().int(),
+    fuelValue: z.number().int().optional(),
     fuelMilli: z.number().int(),
     fuelPerHourMilli: z.number().int().nullable(),
     fuelNormExceeded: z.boolean(),
-    otherValue: z.number().int(),
+    otherValue: z.number().int().optional(),
     runningValue: z.number().int().optional(),
   }),
   lastService: machineServiceSchema.nullable(),
@@ -82,7 +84,23 @@ export const machineOptionSchema = z.object({
 /** `GET /v1/machine-types?farmId`: a system type carries `systemKey` (its label, TX1-42 / AN-369). */
 export const machineTypeSchema = z.object({
   id: z.string(),
-  systemKey: z.string().nullable(),
+  systemKey: z
+    .enum([
+      'TRACTOR',
+      'COMBINE',
+      'TRUCK',
+      'WATER_PUMP',
+      'OTHER_SELF_PROPELLED',
+      'PLOUGH',
+      'DISC_HARROW',
+      'CULTIVATOR',
+      'SPRAYER',
+      'SEEDER',
+      'ROTARY_TILLER',
+      'TRAILER',
+      'OTHER_IMPLEMENT',
+    ])
+    .nullable(),
   machineClass: machineClassSchema,
   name: z.string(),
 }) satisfies z.ZodType<
@@ -157,6 +175,6 @@ export type MachineRegisterRow = Pick<
   Machine,
   'id' | 'farmId' | 'name' | 'machineClass' | 'typeId' | 'model'
 > & {
-  /** Null from `/machines/options` (no money there, backend M-14). */
-  buyPrice: number | null;
+  /** Null from `/machines/options` (no money there, backend M-14), absent without the money right. */
+  buyPrice?: number | null | undefined;
 };

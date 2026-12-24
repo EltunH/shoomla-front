@@ -296,7 +296,7 @@ test('T-13: the satış receipt TA-006 keeps its catalogue value and has no «Pu
   expect(await dialog.findByText(t('materials.tara.receipt.value'))).toBeVisible();
   expect(dialog.queryByText(t('materials.tara.receipt.money'))).toBeNull();
   expect(dialog.queryByText(/Mayaya yazılıb/)).toBeNull();
-  expect((await taraApi.receipt('TA-006')).moneyRecord).toBeNull();
+  expect((await taraApi.receipt('TA-006', 'f1')).moneyRecord).toBeNull();
 });
 
 test('T-18: the alış money toggle text follows Z-07 b (depreciation into maya)', async () => {

@@ -5,6 +5,7 @@ import { formatDate, formatMoney, formatQuantity, formatWeight } from '@/shared/
 import { cn } from '@/shared/lib/cn';
 import { Button, Modal } from '@/shared/ui';
 import { cashbookKindOf, useCashbookText } from '../cashbook';
+import { kassaMoney, moneyText } from '../records';
 import type { CashbookRow } from '../types';
 
 type Link = NonNullable<CashbookRow['link']>;
@@ -13,7 +14,7 @@ type Link = NonNullable<CashbookRow['link']>;
 function linkContent(link: Link, t: TFunction): string {
   const what =
     link.kind === 'SALE'
-      ? link.quantityGram !== null && link.unitPrice !== null
+      ? link.quantityGram !== null && link.unitPrice != null
         ? t('finance.nisye.product', {
             product: link.title,
             qty: formatWeight(link.quantityGram),
@@ -23,7 +24,7 @@ function linkContent(link: Link, t: TFunction): string {
       : link.kind === 'PURCHASE'
         ? [
             `${link.title} — ${formatQuantity(link.quantityMilli ?? 0, link.unit ?? 'ədəd')}`,
-            link.unitPrice !== null ? formatMoney(link.unitPrice) : null,
+            link.unitPrice != null ? formatMoney(link.unitPrice) : null,
           ]
             .filter(Boolean)
             .join(' × ')
@@ -35,8 +36,8 @@ function linkContent(link: Link, t: TFunction): string {
 const signedAmount = (row: CashbookRow) =>
   // A voided receipt shows its amount without a sign (P:9338 `fmt(a)`, gate G-6).
   row.status === 'VOID'
-    ? formatMoney(row.amount)
-    : `${row.direction === 'IN' ? '+' : '−'}${formatMoney(row.amount)}`;
+    ? moneyText(row.amount)
+    : kassaMoney(row.direction === 'IN' ? '+' : '−', row.amount);
 
 /**
  * Cashbook row detail (F-N3, P:3309-3326, logic P:9227-9256): kind title and explanation, the row's text and amount,
@@ -67,7 +68,7 @@ export function MovementDialog({
     [t('finance.movement.content'), link && linkContent(link, t)],
     [
       t('finance.movement.linkTotal'),
-      link && `${formatMoney(link.total)} · ${formatDate(link.businessDate)}`,
+      link && `${moneyText(link.total)} · ${formatDate(link.businessDate)}`,
     ],
     [
       t('finance.movement.linkRemaining'),

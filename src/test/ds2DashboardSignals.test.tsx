@@ -33,7 +33,13 @@ type Signals = {
   overdueReceivables: { on: boolean; partyCount: number; amountOpen: number };
   belowNorm: { on: boolean; count: number; days: number };
   serviceDue: { on: boolean; machineCount: number };
-  employeeDebt: { on: boolean; amount: number; employeeCount: number; wageRowCount: number };
+  employeeDebt: {
+    on: boolean;
+    amount: number;
+    employeeCount: number;
+    wageRowCount: number;
+    partyCount?: number;
+  };
   attendanceMonth?: {
     month: string | null;
     workerDays: number;
@@ -47,9 +53,16 @@ const signalsOf = (patch: Partial<Signals>): Signals => ({
   overdueReceivables: { on: false, partyCount: 0, amountOpen: 0 },
   belowNorm: { on: false, count: 0, days: 7 },
   serviceDue: { on: false, machineCount: 0 },
-  employeeDebt: { on: false, amount: 0, employeeCount: 0, wageRowCount: 0 },
   attendanceMonth: { month: MONTH, workerDays: 0, crewHeadDays: 0, staffDays: 0 },
   ...patch,
+  employeeDebt: {
+    on: false,
+    amount: 0,
+    employeeCount: 0,
+    wageRowCount: 0,
+    partyCount: 0,
+    ...patch.employeeDebt,
+  },
 });
 const serveSignals = (signals: Signals) =>
   server.use(http.get(`${v1}/dashboard/signals`, () => ok(signals)));
@@ -430,9 +443,9 @@ describe('DS2 clicks', () => {
     const { router, user } = open();
     await user.click(await signal('Davamiyyət — cari ay'));
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.fieldWork));
-    expect(
-      await screen.findByRole('button', { name: t('fieldWork.tabs.attendance') }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    // The link's tab is set by an effect after the first render.
+    const tab = await screen.findByRole('button', { name: t('fieldWork.tabs.attendance') });
+    await waitFor(() => expect(tab).toHaveAttribute('aria-pressed', 'true'));
     expect(await screen.findByLabelText(/^Ay/)).toHaveValue(MONTH);
   });
 });

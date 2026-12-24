@@ -108,6 +108,7 @@ describe('RS3b matrix card (J-1 .. J-5, Q334 a, Q335 a)', () => {
         HttpResponse.json({
           data: roleSchema.options.map((role) => ({
             role,
+            customRole: null,
             updatedAt: '2026-11-20T00:00:00.000Z',
             modules: Object.fromEntries(
               MODULES.map((module) => [module, role === 'OPERATOR' ? 'FULL' : 'NONE']),

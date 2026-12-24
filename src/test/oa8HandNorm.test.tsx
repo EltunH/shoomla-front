@@ -8,7 +8,6 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { TASK_TYPES } from '@/mocks/fieldWork';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -393,13 +392,7 @@ describe('the task form', () => {
   });
 });
 
-describe('the drift entry and the mock (BR-29)', () => {
-  test('S8-19: `PUT /v1/task-types/{id}/norm` is a pending route entry naming BR-29', () => {
-    const entry = contractDrift.find((item) => item.op === 'PUT /v1/task-types/{id}/norm');
-    expect(entry).toMatchObject({ kind: 'route', slice: 'pending' });
-    expect(entry?.note).toContain('BR-29');
-  });
-
+describe('the mock (BR-29)', () => {
   test('S8-20: the mock refuses a bad norm, an observation task, another farm and a reader', async () => {
     const shade = task('f1', 'Kölgələmə toru');
     const path = `/task-types/${shade.id}/norm`;

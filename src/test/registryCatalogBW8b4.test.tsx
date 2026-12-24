@@ -656,6 +656,7 @@ describe('BW8b4 day-labour categories', () => {
               payType: 'DAILY',
               active: true,
               paySchedule: null,
+              payPeriod: null,
             },
           ],
           meta: { page: 1, limit: 100, total: 1, totalCapped: false },

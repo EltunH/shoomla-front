@@ -108,8 +108,11 @@ export const preparationSchema = z.object({
   washHours: z.number().int().nullable(),
 } satisfies Partial<Record<keyof ApiSchemas['MaterialResponseDTO'], z.ZodType>>);
 
-/** `GET /v1/agro-targets` (mock only, BR-135): the organisation's targets, the base list and its additions. */
-export const agroTargetSchema = z.object({ name: z.string() });
+/** `GET /v1/agro-targets` (BR-135): the farm's targets, the nine base ones (`systemKey`) and its additions (null). */
+export const agroTargetSchema = z.object({
+  systemKey: z.string().nullable(),
+  name: z.string(),
+}) satisfies z.ZodType<ApiSchemas['AgroTargetResponseDTO']>;
 
 /** The page's `meta` with the orchard's counts the backend is asked for (BR-126 «Açıq: N», BR-127 «N gecikmiş»). */
 export const agroTaskMetaSchema = pageMetaSchema.extend({

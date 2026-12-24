@@ -441,13 +441,14 @@ describe('BW8c2 opening balances', () => {
     expect(list.getAllByRole('button', { name: o('cancel') })).toHaveLength(1);
   });
 
-  test('C2-12 (Q514 a): the party name is joined from the farm parties, a switched-off one too; a deleted one «—»', async () => {
+  test('C2-12 (Q514 a): `partyName` of the row names a switched-off party and a deleted one (BR-80)', async () => {
     seedOpening({ id: 'ob-c2-3', partyId: 'pty-c-05', amount: 40_000 });
     seedOpening({ id: 'ob-c2-4', partyId: 'pty-deleted', amount: 50_000 });
+    db.deletedPartyNames.set('pty-deleted', 'Silinmiş Alıcı MMC');
     const { dialog } = await openOpening();
     const list = await waitFor(() => listOf(dialog));
     expect(await list.findByText('Fermer Kooperativi')).toBeVisible();
-    expect(list.getByText('—')).toBeVisible();
+    expect(list.getByText('Silinmiş Alıcı MMC')).toBeVisible();
   });
 
   test('C2-13: add 500 ₼ «bizə borcludur» for «Aaf Meyvə MMC»: POST /v1/finance/opening-balances with the DTO keys', async () => {
@@ -596,6 +597,7 @@ describe('BW8c2 opening balances', () => {
       'id',
       'note',
       'partyId',
+      'partyName',
       'status',
       'voidReason',
     ]);

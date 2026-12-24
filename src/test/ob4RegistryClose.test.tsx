@@ -76,7 +76,7 @@ const FORMS: [string, string, (onClose: () => void) => ReactNode][] = [
     (c) => <LossReasonFormDialog row={null} onClose={c} />,
   ],
   ['MaterialFormDialog', 'Yeni material', (c) => <MaterialFormDialog row={null} onClose={c} />],
-  ['NewRoleDialog', t('registry.roles.add'), (c) => <NewRoleDialog withBase={false} onClose={c} />],
+  ['NewRoleDialog', t('registry.roles.add'), (c) => <NewRoleDialog onClose={c} />],
   [
     'ProductCategoryFormDialog',
     'Məhsul kateqoriyası',

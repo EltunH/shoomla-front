@@ -827,7 +827,7 @@ export const plantingsHandlers = [
       ...fields,
       ...group,
       // The sort's name of the moment of writing (R-25, AN-280).
-      varietyName: varietyNameOf(group.varietyId),
+      varietyName: varietyNameOf(group.varietyId) ?? '',
       id: `pl-${crypto.randomUUID()}`,
       lifespanDefault: LIFESPAN_DEFAULTS[productId] ?? null,
       createdAt: now,
@@ -896,7 +896,7 @@ export const plantingsHandlers = [
       varietyName:
         nextVarietyId === found.record.varietyId
           ? found.record.varietyName
-          : varietyNameOf(nextVarietyId),
+          : (varietyNameOf(nextVarietyId) ?? ''),
       updatedAt: stamp,
     };
     // Split-off groups take the lifespan typed, else the product's standard (P:13481, AN-137).
@@ -904,7 +904,7 @@ export const plantingsHandlers = [
       ...next,
       ...group,
       lifespanYears: sent.lifespanYears ?? null,
-      varietyName: varietyNameOf(group.varietyId),
+      varietyName: varietyNameOf(group.varietyId) ?? '',
       id: `pl-${crypto.randomUUID()}`,
       mode: 'RETROSPECTIVE' as const,
       createdAt: stamp,

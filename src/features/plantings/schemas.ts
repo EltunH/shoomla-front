@@ -31,21 +31,15 @@ export const rowRangeSchema = z.object({
 });
 
 /**
- * The planting figures the backend does not send yet: mock extras, absent = «—» (owner Q494 a, BW8f1). The name the
- * sort had when the planting was written (BR-22, AN-280, owner Q450 a); the trees moved out and the trees lost without
- * the moves (AN-293: the backend's `lostCount` adds the moves, owner Q532 b); the card's derived figures (BR-39: AN-27
- * area, AN-28 age / stage / life %, AN-19 rows).
+ * The planting figures the backend does not send yet: mock extras, absent = «—» (owner Q494 a, BW8f1). The trees lost
+ * without the moves (AN-293: the backend's `lostCount` adds the moves, owner Q532 b); the card's age, stage and life %
+ * (BR-39, AN-28).
  */
 type PlantingExtras = {
-  varietyName?: string | null | undefined;
-  varietySystemKey?: string | null | undefined;
-  movedCount?: number | undefined;
   lossOnlyCount?: number | undefined;
   currentAge: number | null;
   lifeStage: 'YOUNG' | 'RISING' | 'PEAK' | 'DECLINING' | null;
   lifePercent: number | null;
-  areaM2: number | null;
-  rowsCount: number | null;
 };
 
 const plantingShape = {
@@ -81,10 +75,12 @@ const plantingShape = {
   /** Every live loss added up, the moves included (BE planting.repo.ts:525-528). */
   lostCount: z.number().int(),
   liveCount: z.number().int(),
-  varietyName: z.string().nullable().optional(),
+  /** The name the sort had when the planting was written (R-25, owner Q450 a). */
+  varietyName: z.string(),
   /** BR-22: the written sort's system key, null for a user sort (FF-b-4). */
-  varietySystemKey: z.string().nullable().optional(),
-  movedCount: z.number().int().optional(),
+  varietySystemKey: z.string().nullable(),
+  /** The live losses that moved the trees to another planting. */
+  movedCount: z.number().int(),
   lossOnlyCount: z.number().int().optional(),
   currentAge: z.number().int().nullable().default(null),
   /** Productive life stage of the current age (P:8848-8851). */
@@ -92,9 +88,9 @@ const plantingShape = {
   /** Current age / lifespan, whole percent capped at 100. */
   lifePercent: z.number().int().nullable().default(null),
   /** Planted area in m². */
-  areaM2: z.number().int().nullable().default(null),
+  areaM2: z.number().int().nullable(),
   /** Rows this planting covers. */
-  rowsCount: z.number().int().nullable().default(null),
+  rowsCount: z.number().int().nullable(),
 };
 
 /** GET /v1/plantings: openapi `PlantingResponseDTO` + the extras above (BW8f1). */
@@ -289,23 +285,10 @@ export const plantingMoveSchema: z.ZodType<
 > = z.object({ loss: plantingLossSchema, planting: plantingSchema });
 
 /**
- * The season fields the backend does not send: mock extras, absent = «—» (owner Q494 a, BW8f4). The product's name when
- * the season was written (BR-22, AN-280, R-25); who closed it, when and why (AN-42, BR-39); the maya denominator looked
- * wrong at close («məxrəc şübhəli», P:990).
+ * GET /v1/seasons: openapi `SeasonResponseDTO`; one season per (orchard, product), endOn null = open (PP:52).
+ * `harvestDone` holds the «yığım bitdi» marks by variety (Y-04, R-07g; owner Q534 a).
  */
-type SeasonExtras = {
-  productName?: string | null | undefined;
-  closedBy: string | null;
-  closedAt: string | null;
-  closeReason: string | null;
-  denominatorSuspect: boolean;
-};
-
-/**
- * GET /v1/seasons: openapi `SeasonResponseDTO` + the extras above; one season per (orchard, product), endOn null = open
- * (PP:52). `harvestDone` holds the «yığım bitdi» marks by variety (Y-04, R-07g; owner Q534 a).
- */
-export const seasonSchema: z.ZodType<ApiSchemas['SeasonResponseDTO'] & SeasonExtras> = z.object({
+export const seasonSchema: z.ZodType<ApiSchemas['SeasonResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -315,11 +298,14 @@ export const seasonSchema: z.ZodType<ApiSchemas['SeasonResponseDTO'] & SeasonExt
   endOn: z.string().nullable(),
   status: seasonStatusSchema,
   harvestDone: z.array(z.object({ varietyId: z.string(), doneOn: z.string() })),
-  productName: z.string().nullable().optional(),
-  closedBy: z.string().nullable().default(null),
-  closedAt: z.string().nullable().default(null),
-  closeReason: z.string().nullable().default(null),
-  denominatorSuspect: z.boolean().default(false),
+  /** The product's name when the season was written (R-25). */
+  productName: z.string(),
+  /** Who closed it (the name), when and why; null while it is open. */
+  closedBy: z.string().nullable(),
+  closedAt: z.string().nullable(),
+  closeReason: z.string().nullable(),
+  /** The maya denominator looked wrong at close («məxrəc şübhəli», P:990). */
+  denominatorSuspect: z.boolean(),
 });
 
 /**

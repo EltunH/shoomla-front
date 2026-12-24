@@ -291,17 +291,37 @@ describe('AG4 «Yeni tövsiyə» form', () => {
     expect(doses(dialog)[0]).toHaveValue('');
     expect(units(dialog)[0]).toHaveValue('L_PER_HA');
     expect(safety(dialog)).toEqual([]);
-    expect(targetSelect(dialog)).toHaveValue('Monilioz');
+    // The targets are the farm's (`?farmId`, agro-target.controller.ts:25): the base one is in the new list too.
+    await waitFor(() => {
+      expect(targetSelect(dialog)).toHaveValue('Monilioz');
+    });
     expect(chip(dialog, 'fertiqasiya')).toHaveAttribute('aria-pressed', 'true');
     expect(within(dialog).getByLabelText('Son icra tarixi')).toHaveValue('2027-01-10');
     expect(select(dialog, 'Prioritet')).toHaveValue('URGENT');
     expect(within(dialog).getByLabelText('Qeyd')).toHaveValue('səhər');
   });
 
-  test('T6 B4-13: the targets of the organisation and «Başqa» last; «Başqa» shows the text input and keeps its text', async () => {
+  test('T5b: a target only the old farm has goes to «Başqa» with its name on a Bağ change (targets per farm)', async () => {
+    db.agroTargets.push({ name: 'Armud psillası', farmId: 'f1' });
+    const dialog = await openForm();
+    await waitFor(() => {
+      expect(optionTexts(targetSelect(dialog))).toContain('Armud psillası');
+    });
+    fireEvent.change(targetSelect(dialog), { target: { value: 'Armud psillası' } });
+    fireEvent.change(farmSelect(dialog), { target: { value: 'f2' } });
+    await waitFor(() => {
+      expect(optionTexts(targetSelect(dialog))).toContain('Monilioz');
+    });
+    expect(targetSelect(dialog)).toHaveValue('__other');
+    expect(within(dialog).getByPlaceholderText('məs. Şaftalı yarpaq qıvrımı')).toHaveValue(
+      'Armud psillası',
+    );
+  });
+
+  test('T6 B4-13: the targets of the farm and «Başqa» last; «Başqa» shows the text input and keeps its text', async () => {
     db.agroTargets.push(
       { name: 'Armud psillası', farmId: 'f1' },
-      // Another organisation's addition is not listed; one equal to a base target under the name fold is not doubled.
+      // Another farm's additions are not listed (agro-target.service.ts:30).
       { name: 'Başqa təşkilat', farmId: 'f4' },
       { name: 'UNLU ŞEH', farmId: 'f2' },
     );

@@ -1,17 +1,19 @@
-import { http } from 'msw';
+import { getResponse, http } from 'msw';
 import type { Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
+import type { ApiSchemas } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { alertsOf } from '../alerts';
 import { attendanceReport } from '../attendance';
 import { db } from '../db';
+import { varietyNameOf } from '../plantings';
 import { apiError, ok } from '../respond';
 import { roleOn } from '../roles';
 import { accountFromRequest, guard, heldFarmsOf } from '../session';
 import { inJournalOrder } from './fieldWork';
-import { employeeBalanceRows, wageRows } from './finance';
+import { employeeBalanceRows, financeHandlers, wageRows, writeOffRows } from './finance';
 
-// The İdarə paneli reads of the mock backend (group DS) beside `/dashboard/summary` (in `./finance.ts`): each answer is
+// The İdarə paneli reads of the mock backend (group DS) : each answer is
 // derived from the mock's own data through the helpers the alerts and finance reads use, in the real DTO's shape
 // (backend `dashboard.service.ts`).
 
@@ -35,7 +37,67 @@ const RECENT_MIN = 1;
 const RECENT_MAX = 20;
 const RECENT_DEFAULT = 5;
 
+/** The `data` the finance mock answers the same caller on a path. */
+async function financeRead<T>(request: Request, path: string) {
+  const { search } = new URL(request.url);
+  const response = await getResponse(
+    financeHandlers,
+    new Request(`${v1}${path}${search}`, { headers: request.headers }),
+  );
+  return response?.ok ? ((await response.json()) as { data: T }).data : null;
+}
+type Summary = ApiSchemas['DashboardSummaryResponseDTO'];
+type FinanceSummary = Omit<Summary, 'receivable' | 'payable' | 'lossYear'> & {
+  cash: number;
+  receivable: Omit<
+    ApiSchemas['DashboardReceivableDTO'],
+    'crewAdvances' | 'interFarm' | 'grandTotal'
+  >;
+  payable: Omit<ApiSchemas['DashboardPayableDTO'], 'interFarm' | 'grandTotal'>;
+};
+
 export const dashboardHandlers = [
+  // openapi `GET /v1/dashboard/summary` (DTO `dashboard-summary-response.dto.ts`): the finance mock's sums, with the
+  // inter-farm debts of `/balances/summary`, the cards' `grandTotal` and «Olacaq pul» over it (BR-107), and the year's
+  // Ziyan rows (`lossYear`, BR-112). The mock has no crew advance.
+  http.get(`${v1}/dashboard/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    const base = await financeRead<FinanceSummary>(request, '/dashboard/summary');
+    const debts = await financeRead<{ receivableInterFarm: number; payableInterFarm: number }>(
+      request,
+      '/balances/summary',
+    );
+    if (!base || !debts) return apiError(500, 'INTERNAL', 'The finance mock did not answer');
+    const receivable = {
+      ...base.receivable,
+      crewAdvances: 0,
+      interFarm: debts.receivableInterFarm,
+      grandTotal: base.receivable.total + debts.receivableInterFarm,
+    };
+    const payable = {
+      ...base.payable,
+      interFarm: debts.payableInterFarm,
+      grandTotal: base.payable.total + debts.payableInterFarm,
+    };
+    const losses = writeOffRows(scoped.map((farm) => farm.id)).filter((row) =>
+      row.businessDate.startsWith(String(base.year)),
+    );
+    return ok({
+      ...base,
+      receivable,
+      payable,
+      expected: base.cash + receivable.grandTotal - payable.grandTotal,
+      lossYear: {
+        count: losses.length,
+        value: losses.reduce((sum, row) => sum + (row.value ?? 0), 0),
+        trees: losses.reduce((sum, row) => sum + (row.treeCount ?? 0), 0),
+      },
+    } satisfies Summary);
+  }),
+
   // openapi `GET /v1/dashboard/monthly-chart` (DTO `dashboard-chart-response.dto.ts`, service :109-125): the year's
   // twelve months, each the confirmed INCOME / EXPENSE records dated in it (the same simple sums as the summary's
   // income and expense in `./finance.ts`), with the running totals from January; every figure null after the current
@@ -45,7 +107,7 @@ export const dashboardHandlers = [
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
-    if (scoped.length === 0) return ok({ year: null, months: [] });
+    if (scoped.length === 0) return ok({ year: null, months: [], crossMonth: null });
     const farmIds = scoped.map((farm) => farm.id);
     const today = todayIso();
     const year = today.slice(0, 4);
@@ -62,6 +124,8 @@ export const dashboardHandlers = [
         .reduce((sum, item) => sum + item.amount, 0);
     let cumulativeIncome = 0;
     let cumulativeExpense = 0;
+    let wasBelow = false;
+    let crossMonth: string | null = null;
     const months = Array.from({ length: 12 }, (_, index) => {
       const month = `${year}-${String(index + 1).padStart(2, '0')}`;
       if (index + 1 > currentMonth) {
@@ -77,9 +141,13 @@ export const dashboardHandlers = [
       const expense = sumOf('EXPENSE', month);
       cumulativeIncome += income;
       cumulativeExpense += expense;
+      // BR-113: the first month, February on, whose income reaches an expense above 0 it was below the month before.
+      if (wasBelow && cumulativeIncome >= cumulativeExpense) crossMonth ??= month;
+      wasBelow = cumulativeIncome < cumulativeExpense;
       return { month, income, expense, cumulativeIncome, cumulativeExpense };
     });
-    return ok({ year: Number(year), months });
+    const netToDate = cumulativeIncome - cumulativeExpense;
+    return ok({ year: Number(year), months, netToDate, crossMonth });
   }),
 
   // openapi `GET /v1/dashboard/season-yield` (DTO `dashboard-season-yield-response.dto.ts`, BE `maya.repo.ts:102-121`):
@@ -131,7 +199,15 @@ export const dashboardHandlers = [
         a.productId.localeCompare(b.productId) ||
         a.varietyId.localeCompare(b.varietyId),
     );
-    return ok({ items });
+    const totalGram = items.reduce((sum, row) => sum + row.harvestGram, 0);
+    return ok({
+      totalGram,
+      items: items.map((row) => ({
+        ...row,
+        sharePct: totalGram > 0 ? Math.round((row.harvestGram / totalGram) * 100) : 0,
+        varietyName: varietyNameOf(row.varietyId) ?? '',
+      })),
+    });
   }),
 
   // openapi `GET /v1/dashboard/recent-operations` (DTO `dashboard-recent-response.dto.ts`, BE service :167-178, repo
@@ -152,15 +228,22 @@ export const dashboardHandlers = [
     const farmIds = scoped.map((farm) => farm.id);
     const items = inJournalOrder(db.workEntries.filter((entry) => farmIds.includes(entry.farmId)))
       .slice(0, limit)
-      .map((entry) => ({
-        workEntryId: entry.id,
-        farmId: entry.farmId,
-        docNo: entry.docNo,
-        businessDate: entry.businessDate,
-        taskTypeId: entry.taskTypeId,
-        parcelId: entry.parcelId,
-        status: entry.status,
-      }));
+      .map((entry) => {
+        const parcel = db.parcels.find((item) => item.id === entry.parcelId);
+        return {
+          workEntryId: entry.id,
+          farmId: entry.farmId,
+          docNo: entry.docNo,
+          businessDate: entry.businessDate,
+          taskTypeId: entry.taskTypeId,
+          taskName: entry.taskName,
+          parcelId: entry.parcelId,
+          parcelNo: entry.parcelNo,
+          productId: parcel?.productId ?? null,
+          productName: parcel?.productName ?? null,
+          status: entry.status,
+        };
+      });
     return ok({ items });
   }),
 
@@ -216,6 +299,11 @@ export const dashboardHandlers = [
         amount: owed,
         employeeCount: owedStaff.length,
         wageRowCount: openWages.length,
+        partyCount:
+          owedStaff.length +
+          wageRows(farmIds, todayIso()).filter((row) =>
+            row.items.some((item) => item.kind === 'WAGE' && item.remaining < 0),
+          ).length,
       },
       attendanceMonth: {
         month: farmIds.length > 0 ? month : null,

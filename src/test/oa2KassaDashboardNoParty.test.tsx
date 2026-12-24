@@ -46,6 +46,7 @@ const ROWS = [
     aging: null,
     overdueDays: null,
     dueToday: false,
+    openCount: 1,
     lastMovementDate: '2026-07-16',
   },
   {
@@ -57,6 +58,7 @@ const ROWS = [
     aging: null,
     overdueDays: null,
     dueToday: false,
+    openCount: 1,
     lastMovementDate: '2026-07-20',
   },
 ];

@@ -3,10 +3,13 @@
 // The platform admin is read from SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD, else from the backend's tracked dev `.env`
 // (SHOOMLA_BACKEND_DIR, default C:/Users/user/Desktop/Shoomla Backend). Safe to run again: fixed clientUuids, and a
 // user who can already log in is skipped.
+// SHOOMLA_TRACK=<one hex digit> seeds a separate organisation (sahib.a@shoomla.az ...) with two farms, so parallel live runs
+// never share data (docs/process/BACKEND_SYNC_PLAN.md).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const API = process.env.SHOOMLA_API ?? 'http://localhost:5000';
+const ORIGIN = process.env.SHOOMLA_APP_ORIGIN ?? 'http://localhost:5180';
 const PASSWORD = 'demo1234';
 const BACKEND_DIR = process.env.SHOOMLA_BACKEND_DIR ?? 'C:/Users/user/Desktop/Shoomla Backend';
 
@@ -39,7 +42,8 @@ async function tryLogin(email) {
   for (;;) {
     const res = await fetch(`${API}/v1/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      // The login is a cookie route: the backend takes it only from APP_PUBLIC_URL's origin (BR-02, 3.1-origin).
+      headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
       body: JSON.stringify({ email, password: PASSWORD }),
     });
     if (res.status !== 429) return res.ok ? (await res.json()).data.accessToken : null;
@@ -51,17 +55,19 @@ async function tryLogin(email) {
 
 const tokenOf = (url) => new URL(url).searchParams.get('token');
 
-const ORG_UUID = '5e0d0000-0000-4000-8000-000000000001';
-const FARM_UUID = '5e0d0000-0000-4000-8000-000000000002';
-const OWNER = { name: 'Sahib Əliyev', email: 'sahib@shoomla.az' };
+const TRACK = process.env.SHOOMLA_TRACK ?? '';
+if (!/^[0-9a-f]?$/.test(TRACK)) throw new Error('SHOOMLA_TRACK is one hex digit');
+const UUID_HEAD = `5e0d000${TRACK || 0}-0000-4000-8000-`;
+const uuidOf = (n) => `${UUID_HEAD}${String(n).padStart(12, '0')}`;
+const mail = (name) => `${name}${TRACK && `.${TRACK}`}@shoomla.az`;
+const OWNER = { name: 'Sahib Əliyev', email: mail('sahib') };
 const USERS = [
-  { role: 'ACCOUNTANT', name: 'Mühasib', email: 'muhasib@shoomla.az', n: 11 },
-  { role: 'MANAGER', name: 'Menecer', email: 'menecer@shoomla.az', n: 12 },
-  { role: 'AGRONOMIST', name: 'Aqronom', email: 'aqronom@shoomla.az', n: 13 },
-  { role: 'OPERATOR', name: 'Operator', email: 'operator@shoomla.az', n: 14 },
-  { role: 'VIEWER', name: 'Baxış', email: 'baxis@shoomla.az', n: 15 },
+  { role: 'ACCOUNTANT', name: 'Mühasib', email: mail('muhasib'), n: 11 },
+  { role: 'MANAGER', name: 'Menecer', email: mail('menecer'), n: 12 },
+  { role: 'AGRONOMIST', name: 'Aqronom', email: mail('aqronom'), n: 13 },
+  { role: 'OPERATOR', name: 'Operator', email: mail('operator'), n: 14 },
+  { role: 'VIEWER', name: 'Baxış', email: mail('baxis'), n: 15 },
 ];
-const uuidOf = (n) => `5e0d0000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
 
 const platform = (
   await call('POST', '/v1/platform/auth/login', {
@@ -73,7 +79,7 @@ const platform = (
 const created = await call(
   'POST',
   '/v1/platform/organizations',
-  { clientUuid: ORG_UUID, name: 'Shoomla Demo', owner: OWNER },
+  { clientUuid: uuidOf(1), name: TRACK ? `Shoomla Demo ${TRACK.toUpperCase()}` : 'Shoomla Demo', owner: OWNER },
   platform,
 );
 const orgId = created.organization.id;
@@ -93,8 +99,18 @@ if (!owner) {
 }
 console.log(`owner ${OWNER.email}: ${owner ? 'ok' : 'FAILED'}`);
 
-const farm = await call('POST', '/v1/farms', { clientUuid: FARM_UUID, name: 'Demo Bağı', location: 'Quba' }, owner);
+const farm = await call('POST', '/v1/farms', { clientUuid: uuidOf(2), name: 'Demo Bağı', location: 'Quba' }, owner);
 console.log(`farm ${farm.id} ${farm.name}`);
+if (TRACK) {
+  await call(
+    'PATCH',
+    `/v1/platform/organizations/${orgId}/farm-limit`,
+    { farmLimit: 3, reason: 'Two farms for the live runs' },
+    platform,
+  );
+  const second = await call('POST', '/v1/farms', { clientUuid: uuidOf(3), name: 'Demo Bağı 2', location: 'Xaçmaz' }, owner);
+  console.log(`farm ${second.id} ${second.name}`);
+}
 
 for (const u of USERS) {
   if (await tryLogin(u.email)) {

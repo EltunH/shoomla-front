@@ -62,18 +62,18 @@ export type AgroTaskState = 'OPEN' | 'IN_WORK' | 'EXECUTED' | 'DONE';
 
 /** Mock only (BR-135): the prototype's base targets (P:11884-11886, map §3), one list for every organisation. */
 export const BASE_AGRO_TARGETS = [
-  'Alma meyvə qurdu',
-  'Unlu şeh',
-  'Qotur (parsha)',
-  'Yarpaq biti',
-  'Gənə',
-  'Monilioz',
-  'Mildiu (üzüm)',
-  'Qidalanma çatışmazlığı',
-  'Alaq otu',
+  { systemKey: 'CODLING_MOTH', name: 'Alma meyvə qurdu' },
+  { systemKey: 'POWDERY_MILDEW', name: 'Unlu şeh' },
+  { systemKey: 'SCAB', name: 'Qotur (parsha)' },
+  { systemKey: 'APHID', name: 'Yarpaq biti' },
+  { systemKey: 'MITE', name: 'Gənə' },
+  { systemKey: 'MONILIOSIS', name: 'Monilioz' },
+  { systemKey: 'GRAPE_DOWNY_MILDEW', name: 'Mildiu (üzüm)' },
+  { systemKey: 'NUTRIENT_DEFICIENCY', name: 'Qidalanma çatışmazlığı' },
+  { systemKey: 'WEED', name: 'Alaq otu' },
 ] as const;
 
-/** Mock only (BR-135): a target an organisation added with «Başqa» (AG5); the farm it was written on names the organisation. */
+/** A target a farm added with «Başqa» (AG5, BR-135; agro-target.service.ts:30). */
 export type AgroTargetRecord = { name: string; farmId: string };
 
 const DAY_MS = 86_400_000;

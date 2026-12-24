@@ -3,7 +3,7 @@
 // `GET /v1/finance/salaries?farmId&month` (`SalaryListItemResponseDTO`, every page); a booking is
 // `POST /v1/finance/salaries/calculate {clientUuid, farmId, month, assignedById, paidById?, earlyReason?, lateReason?,
 // rows[{employeeId, amount?, note?, paidNow?}]}` answering `SalaryBookingResponseDTO`. The dialog's figures stay on the
-// pending preview (BR-08, AN-126): a 404 shows «—» and the booking still goes (D-j1); «Ödənildi» pays the row's amount
+// preview (BR-08, AN-126): a 404 shows «—» and the booking still goes (D-j1); «Ödənildi» pays the row's amount
 // then (owner Q568 a). Owner rule «frontend logic first»: the banner's booked / left counts, a booked month's state and
 // remainder and the earlier open months stay and read the pending keys when sent (BR-69b, AN-126).
 import {
@@ -22,7 +22,6 @@ import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { financeApi } from '@/features/finance/api/financeApi';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
@@ -38,8 +37,6 @@ const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
 const money = (qepik: number) => plain(formatMoney(qepik));
 const keysOf = (value: unknown) => Object.keys(value as object).toSorted();
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
 const refuse = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ error: { code, message: code, requestId: 'r', ...extra } }, { status });
 const missing = () => refuse(404, 'NOT_FOUND');
@@ -118,6 +115,7 @@ async function owedAll(view: View, dialog: Scope) {
 /** openapi `SalaryListItemResponseDTO` of Elşən Quliyev, nothing pending (the real backend's answer). */
 const ROW_DTO = {
   employeeId: 'emp-f1-1',
+  farmId: 'f1',
   name: 'Elşən',
   surname: 'Quliyev',
   position: 'Briqadir',
@@ -128,6 +126,7 @@ const ROW_DTO = {
   workDays: 18,
   balance: 80_000,
   booked: null,
+  previous: [],
 };
 
 describe('BW8j7 the month list', () => {
@@ -162,7 +161,7 @@ describe('BW8j7 the month list', () => {
     ).toBeVisible();
   });
 
-  test('J7-3 / J7-4: a booked month without the pending keys shows its doc, amount and «—»', async () => {
+  test('J7-3 / J7-4: a booked month shows its doc, amount and state', async () => {
     server.use(
       http.get(`${v1}/finance/salaries`, () =>
         pageOf([
@@ -174,6 +173,9 @@ describe('BW8j7 the month list', () => {
               amount: 70_000,
               retro: false,
               businessDate: '2026-10-31',
+              state: 'SETTLED',
+              remaining: 0,
+              note: null,
             },
           },
           {
@@ -187,6 +189,9 @@ describe('BW8j7 the month list', () => {
               amount: 80_000,
               retro: true,
               businessDate: '2026-10-31',
+              state: 'RETRO',
+              remaining: 0,
+              note: null,
             },
           },
         ]),
@@ -195,7 +200,11 @@ describe('BW8j7 the month list', () => {
     const { dialog } = await openSalary();
     expect(
       dialog.getByText(
-        t('finance.salary.done', { docNo: 'MW-009', state: '—', date: '31.10.2026' }),
+        t('finance.salary.done', {
+          docNo: 'MW-009',
+          state: t('finance.salary.stateSettled'),
+          date: '31.10.2026',
+        }),
       ),
     ).toBeVisible();
     expect(
@@ -207,7 +216,7 @@ describe('BW8j7 the month list', () => {
         }),
       ),
     ).toBeVisible();
-    // The card and the month differ: shown, without the note the backend does not send.
+    // The card and the month differ: shown, the record has no note.
     expect(
       dialog.getByText(
         plain(
@@ -220,7 +229,7 @@ describe('BW8j7 the month list', () => {
         { normalizer: plain },
       ),
     ).toBeVisible();
-    // No remainder, no earlier months without the pending keys (AN-126).
+    // Nothing left to pay and no earlier month open (AN-126).
     expect(dialog.queryByRole('button', { name: (name) => name.startsWith('Ödə') })).toBeNull();
     expect(dialog.queryAllByRole('checkbox')).toHaveLength(0);
   });
@@ -642,14 +651,6 @@ describe('BW8j7 the other readers', () => {
     expect(
       await within(payer.parentElement!).findByRole('option', { name: 'Elçin Şəfa' }),
     ).toBeVisible();
-  });
-
-  test('drift #50 .. #52', () => {
-    expect(driftOf('POST /v1/finance/salaries/calculate', 'farmId')).toBeUndefined();
-    expect(driftOf('POST /v1/finance/salaries/calculate', 'executedById')).toBeUndefined();
-    const preview = driftOf('POST /v1/finance/salaries/preview');
-    expect(preview?.slice).toBe('pending');
-    expect(preview?.note).toMatch(/BR-08/);
   });
 });
 

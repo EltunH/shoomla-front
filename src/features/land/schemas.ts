@@ -103,12 +103,11 @@ export const parcelSchema = z.object({
 });
 
 /**
- * The KPI figures the backend does not send yet (BR-39): mock extras, absent = «—» (owner Q494 a, BW8e1). Planted live
- * trees of the active parcels (AN-13, AN-274); orchards in scope with an active parcel, KPI «Bağ» (AN-158); the owned
- * share of the active area and every other tenure (lease, share lease, none), whole percent (AN-158).
+ * The KPI figures the backend does not send yet (BR-39): mock extras, absent = «—» (owner Q494 a, BW8e1). Orchards in
+ * scope with an active parcel, KPI «Bağ» (AN-158); the owned share of the active area and every other tenure (lease,
+ * share lease, none), whole percent (AN-158).
  */
 type RollupExtras = {
-  liveTreeCount?: number | undefined;
   orchardCount?: number | undefined;
   ownedPercent?: number | undefined;
   leasedPercent?: number | undefined;
@@ -132,6 +131,11 @@ export const farmRollupSchema: z.ZodType<ApiSchemas['FarmResponseDTO'] & RollupE
   location: z.string().nullable(),
   status: z.enum(['ACTIVE', 'ARCHIVED']),
   ...rollupFigures,
+  /** Planted live trees of the active parcels (AN-13, AN-274). */
+  liveTreeCount: z.number().int(),
+  /** The active area by tenure, m²; the two add up to `areaM2`. */
+  ownedAreaM2: z.number().int(),
+  leasedAreaM2: z.number().int(),
 });
 
 /** GET /v1/farms/rollup: the same figures over every orchard of the user. NOT IN BACKEND YET (AN-22, BR-39). */
@@ -379,9 +383,7 @@ export const productSchema = z.object({
 });
 /** `LakeResponseDTO` (BW8e4); `active` false = kept for history, offered to no new parcel (R-25). */
 const lakeSourceSchema = z.enum(['CANAL', 'WELL', 'RAIN', 'PUMP_FROM_LAKE']);
-export const lakeSchema: z.ZodType<
-  ApiSchemas['LakeResponseDTO'] & { sources?: z.infer<typeof lakeSourceSchema>[] }
-> = z.object({
+export const lakeSchema: z.ZodType<ApiSchemas['LakeResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -402,10 +404,10 @@ export const lakeSchema: z.ZodType<
   archivedAt: z.string().nullable(),
   archivedById: z.string().nullable(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-320): the kinds of «Necə dolur» (P:3623, P:10311), in the order chosen;
-   * the irrigation module's lake card and form (IR3). Absent: the free `source` text stands for them.
+   * The kinds of «Necə dolur» (P:3623, P:10311), in the order chosen; the irrigation module's lake card and form (IR3).
+   * Empty: the free `source` text stands for them.
    */
-  sources: z.array(lakeSourceSchema).optional(),
+  sources: z.array(lakeSourceSchema),
 });
 
 /**

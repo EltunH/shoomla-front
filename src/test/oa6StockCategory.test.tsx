@@ -1,7 +1,7 @@
 // Phase OA slice OA6 (owner Q585 b, 2026-11-30; docs/inventory/drafts/oa-small-slices.md «OA6», rows S6-1 .. S6-15):
 // the stock line carries the material's own store category (`category`, BR-56), so the «İnventar · Gübrə-dərman ·
-// Ting» cards filter for every role that reads the stock, the Operator too (its catalogue read is 403). The line's
-// category wins; the catalogue join stays the fallback for a backend without the field.
+// Ting» cards filter for every role that reads the stock, the Operator too (its catalogue read is 403). The line
+// always has it (openapi `StockLineResponseDTO.category`, required): the catalogue is not asked.
 import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -21,7 +21,10 @@ const v1 = `${env.apiBaseUrl}/v1`;
 type StockDto = ApiSchemas['StockLineResponseDTO'];
 type Category = 'INVENTORY' | 'AGROCHEMICAL' | 'SEEDLING';
 
-const stockDto = (patch: Partial<StockDto> & { category?: Category }) => ({
+const stockDto = (patch: Partial<StockDto>): StockDto => ({
+  farmId: 'f1',
+  farmName: 'Quba Bağı',
+  category: 'AGROCHEMICAL',
   materialId: 'mat-f1-topaz',
   name: 'Topaz 100 EC',
   systemKey: null,
@@ -118,35 +121,6 @@ describe('OA6: the cards filter by the stock line category (Q585 b)', () => {
     expect(listed(TOPAZ)).toBe(true);
     await user.click(card('AGROCHEMICAL'));
     expect(listed(TOPAZ)).toBe(false);
-  });
-
-  test('S6-7: without the line category the catalogue join decides', async () => {
-    serveStock([stockDto({})]);
-    const { user } = await openStock('sahib@shoomla.az');
-    await user.click(card('AGROCHEMICAL'));
-    expect(listed(TOPAZ)).toBe(true);
-    await user.click(card('INVENTORY'));
-    expect(listed(TOPAZ)).toBe(false);
-  });
-
-  // Gate BG5 G-5: a null category is no category (the catalogue decides), not a failed Anbar tab.
-  test('S6-7b (G-5): a line category null reads as none: the catalogue join decides, the tab renders', async () => {
-    serveStock([{ ...stockDto({}), category: null }]);
-    const { user } = await openStock('sahib@shoomla.az');
-    await user.click(card('AGROCHEMICAL'));
-    expect(listed(TOPAZ)).toBe(true);
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-  });
-
-  test('S6-8: no line category and no catalogue: «Hamısı» only', async () => {
-    serveStock([stockDto({})]);
-    forbidCatalog();
-    const { user } = await openStock('sahib@shoomla.az');
-    expect(listed(TOPAZ)).toBe(true);
-    for (const category of ['AGROCHEMICAL', 'INVENTORY', 'SEEDLING'] as const) {
-      await user.click(card(category));
-      expect(listed(TOPAZ)).toBe(false);
-    }
   });
 
   test('S6-10: an unknown category value fails the read (error state), no guess', async () => {

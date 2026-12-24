@@ -144,11 +144,9 @@ export function PartyDetailDialog({
         <Row label={t('registry.form.taxId')}>{party.taxId ?? '—'}</Row>
         <Row label={t('registry.form.note')}>{party.note ?? '—'}</Row>
         {/* «Mənbə» (P:9840, owner Q142 a); a landowner has no «Kateqoriya» row (owner Q141 b). */}
-        {party.source && (
-          <Row label={t('registry.detail.source')}>
-            {t(`registry.detail.sourceKind.${party.source}`)}
-          </Row>
-        )}
+        <Row label={t('registry.detail.source')}>
+          {t(`registry.detail.sourceKind.${party.source}`)}
+        </Row>
         <Row label={t('registry.detail.balanceTitle')}>
           <PartyBalance
             balance={party.balance}

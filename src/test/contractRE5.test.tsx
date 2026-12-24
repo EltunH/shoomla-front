@@ -1,7 +1,7 @@
 // Group RE (role editor, owner Q458 b, Müzakirə 2026-11-19 1a .. 1f), sub-slice RE5
 // (docs/inventory/drafts/registry-role-editor-re.md «RE5 - the app reads the caller's effective permissions», rows
 // RE5-1 .. RE5-18): `/me` carries the caller's level per module and its «əlavə icazə» toggles per farm (`permissions`,
-// AN-314, pending BR-13); the nav, the landing, the write buttons and the mock guard decide by the farm the screen or the
+// AN-314, BR-13); the nav, the landing, the write buttons and the mock guard decide by the farm the screen or the
 // request is about («Bütün bağlar»: a module shows when one farm shows it, a write needs every farm); the toggles gate
 // their actions (Q575 c: the Mühasib keeps salary and the Reyestr delete with Reyestr «Baxır»); the mock refusal is the
 // backend's 403 `FORBIDDEN_SCOPE` (cmp-core #7); a 403, a farm switch and a window focus read `/me` again (Q492 a).
@@ -114,7 +114,7 @@ async function openJournal(email: string, farm = 'f1') {
   return app;
 }
 
-describe('RE5 the caller’s levels and toggles per farm (AN-314, pending BR-13)', () => {
+describe('RE5 the caller’s levels and toggles per farm (AN-314, BR-13)', () => {
   test('RE5-1: `/me` carries a level per module and the toggles on, per farm, with the role there', async () => {
     farmRoles(SEBUHI, { f1: 'MANAGER', f2: 'VIEWER' });
     const me = await send(SEBUHI, 'GET', '/auth/me');

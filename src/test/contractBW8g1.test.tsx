@@ -12,7 +12,6 @@ import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { addDaysIso, formatFigure, monthAgoIso, todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { TASK_TYPES } from '@/mocks/fieldWork';
 import { issueSession } from '@/mocks/session';
@@ -40,8 +39,12 @@ const formatWeight = (gram: number) => plain(weight(gram));
 type Row = ApiSchemas['WorkEntryResponseDTO'];
 type Detail = ApiSchemas['WorkEntryDetailResponseDTO'];
 
-/** A journal row exactly as the backend sends it: no task name, crew, names, authors or farm (BR-43, BR-48, BR-05). */
+/** A journal row as a write answers it (`WorkEntryResponseDTO`): no crew, names or authors. */
+const TASK_NAME = (id: string) => TASK_TYPES.find((item) => item.id === id)?.name ?? '';
 const rowDto = (patch: Partial<Row> = {}): Row => ({
+  farmId: 'f1',
+  imported: false,
+  importedCrew: null,
   id: 'we-dto-1',
   planId: 'wp-dto-1',
   docNo: 'Sİ-501',
@@ -49,6 +52,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   parcelId: 'f1k1',
   parcelNo: 1,
   taskTypeId: 'tt-f1-prune',
+  taskName: TASK_NAME(patch.taskTypeId ?? 'tt-f1-prune'),
   varietyId: null,
   varietyAreas: null,
   rowRanges: null,
@@ -64,6 +68,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   phiResolution: null,
   reiFlag: null,
   harvestDoneFlag: null,
+  agronomy: null,
   solutionMilli: null,
   tankCount: null,
   wageStatus: 'PAYABLE',
@@ -95,7 +100,14 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   ...patch,
 });
 const detailDto = (patch: Partial<Detail> = {}): Detail => ({
-  ...rowDto(),
+  ...rowDto(patch),
+  crew: [],
+  staffIds: [],
+  names: {},
+  createdBy: null,
+  completedBy: null,
+  fullSize: null,
+  financeRecords: [],
   planSize: 1,
   wageTotal: 6_750,
   workers: [],
@@ -356,22 +368,22 @@ test('G1-6: the groups go as WATER / CHEMICAL', async () => {
   expect(reads.some((query) => /IRRIGATION|SPRAY_FERT/.test(query.get('group') ?? ''))).toBe(false);
 });
 
-test('G1-7: a row without a task name shows the task types list name; a renamed task its new name; a deleted one «—»', async () => {
+test('G1-7: a row shows the task name it was written with, also after a rename or a delete (R-25)', async () => {
   const prune = TASK_TYPES.find((item) => item.id === 'tt-f1-prune')!;
   // A non-base task renamed in «Reyestr» since the line was written (a base row shows its label by systemKey).
   TASK_TYPES.push({ ...prune, id: 'tt-f1-shade', systemKey: null, name: 'Kölgə toru (yeni ad)' });
   answerJournal({
     range: [
       rowDto({ id: 'n1', docNo: 'Sİ-531', taskTypeId: 'tt-f1-prune' }),
-      rowDto({ id: 'n2', docNo: 'Sİ-532', taskTypeId: 'tt-f1-shade' }),
-      rowDto({ id: 'n3', docNo: 'Sİ-533', taskTypeId: 'tt-f1-gone' }),
+      rowDto({ id: 'n2', docNo: 'Sİ-532', taskTypeId: 'tt-f1-shade', taskName: 'Kölgə toru' }),
+      rowDto({ id: 'n3', docNo: 'Sİ-533', taskTypeId: 'tt-f1-gone', taskName: 'Silinmiş iş' }),
     ],
   });
   await openDefault();
   expect(within(await rowOf('Sİ-531')).getByText('Budama')).toBeInTheDocument();
-  expect(within(await rowOf('Sİ-532')).getByText('Kölgə toru (yeni ad)')).toBeInTheDocument();
+  expect(within(await rowOf('Sİ-532')).getByText('Kölgə toru')).toBeInTheDocument();
   const task = within(await rowOf('Sİ-533')).getAllByRole('cell')[1]!;
-  expect(task.textContent).toBe('—');
+  expect(task.textContent).toBe('Silinmiş iş');
 });
 
 test('G1-8: a DAILY row without the crew extras: crew «—», the amount is the row share, no rate sub line', async () => {
@@ -432,13 +444,24 @@ test('G1-10: a harvest row has no split on the list; the detail reads it', async
   ).toBeInTheDocument();
 });
 
-test('G1-11: the detail read parses the DTO; the crew from workers, «N kvartal» from planSize, no line total', async () => {
+test('G1-11: the detail read parses the DTO; the crew with its names and line total, «N kvartal» from planSize', async () => {
   answerJournal({ range: [rowDto({ wageShare: 5_000 })] });
   answerDetail(
     detailDto({
       wageShare: 5_000,
       wageTotal: 12_000,
       planSize: 2,
+      crew: [
+        {
+          categoryId: 'wc-f1-hemyeli',
+          headcount: 4,
+          gender: 'MALE',
+          rate: 2_500,
+          total: 10_000,
+        },
+      ],
+      staffIds: ['emp-f1-1'],
+      names: { 'wc-f1-hemyeli': 'Həmyəlidən gələnlər', 'emp-f1-1': 'Elşən Quliyev' },
       workers: [
         {
           lineNo: 1,
@@ -474,8 +497,8 @@ test('G1-11: the detail read parses the DTO; the crew from workers, «N kvartal�
     ),
   ).toBeInTheDocument();
   expect(within(dialog).getByText(formatMoney(12_000))).toBeInTheDocument();
-  // The line total 4 × 25 ₼ is not the app's to compute (AN-58): «—», not shown.
-  expect(within(dialog).queryByText(formatMoney(4 * 2_500))).toBeNull();
+  // The line total is the backend's own (AN-58), never computed here.
+  expect(within(dialog).getByText(formatMoney(10_000), { exact: false })).toBeInTheDocument();
   expect(reads[0]?.searchParams.get('farmId')).toBe('f1');
 });
 
@@ -671,34 +694,27 @@ test('G1-18: the Operator sees the wage share, the crew total and the day rate (
   ).toBeInTheDocument();
 });
 
-test('G1-19: the counter reads one row of the orchard; the drift ratchet has no journal limit entry left', async () => {
+test('G1-19: the counter reads one row of the orchard', async () => {
   const reads = journalReads();
   await openDefault();
   await waitFor(() => expect(reads.some((query) => query.get('limit') === '1')).toBe(true));
   const counter = reads.find((query) => query.get('limit') === '1')!;
   expect(Object.fromEntries(counter)).toEqual({ farmId: 'f1', page: '1', limit: '1' });
-  const journal = contractDrift.filter(
-    (entry) =>
-      entry.op === 'GET /v1/work-entries' &&
-      ['keepPending', 'parcelIds', 'phi', 'limit'].includes(entry.key ?? ''),
-  );
-  expect(journal).toEqual([]);
 });
 
-test('G1-20: «Bütün bağlar» reads farmId=all; a row without its orchard shows «—» for the kvartal and task', async () => {
+test('G1-20: «Bütün bağlar» reads farmId=all; each row reads the kvartal of its own orchard', async () => {
   const reads = journalReads();
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   answerJournal({
     range: [
-      { ...rowDto({ id: 'a1', docNo: 'Sİ-561' }), farmId: 'f1' } as Row,
-      rowDto({ id: 'a2', docNo: 'Sİ-562' }),
+      rowDto({ id: 'a1', docNo: 'Sİ-561' }),
+      rowDto({ id: 'a2', docNo: 'Sİ-562', farmId: 'f2', parcelId: 'f2k1' }),
     ],
   });
   await openDefault();
-  const known = within(await rowOf('Sİ-561'));
-  expect(known.getByText('Budama')).toBeInTheDocument();
-  const unknown = within(await rowOf('Sİ-562')).getAllByRole('cell');
-  expect(unknown[1]!.textContent).toBe('—');
-  expect(unknown[2]!.textContent).toContain('—');
+  const quba = within(await rowOf('Sİ-561')).getAllByRole('cell');
+  await waitFor(() => expect(quba[2]!.textContent).toContain('Alma'));
+  const second = within(await rowOf('Sİ-562')).getAllByRole('cell');
+  await waitFor(() => expect(second[2]!.textContent).toContain('Üzüm'));
   expect(reads.every((query) => query.get('farmId') === 'all')).toBe(true);
 });

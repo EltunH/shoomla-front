@@ -689,10 +689,7 @@
       "copyPick": "— bağ seçin —",
       "copyText": "{{source}} bağının bütün rol icazələri {{target}} bağına köçürülür; {{target}} bağındakı indiki icazələr əvəz olunur.",
       "copyConfirm": "Köçür",
-      "usedNoteBare": "Bu rolda istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin).",
       "errors": {
-        "grant": "Bu icazə bu rola bu səviyyədə verilə bilməz.",
-        "needs": "Əvvəlcə «{{module}}» modulunu açın — bu icazə onsuz işləmir.",
         "moneyOff": "Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın.",
         "limit": "Yaradılmış rolların sayı həddə çatıb — yeni rol üçün birini silin.",
         "allFarms": "Rolları yalnız bütün bağları əhatə edən Sahib dəyişə bilər."
@@ -4129,6 +4126,7 @@
         "PURCHASE": "Anbar alışı",
         "PAYMENT_IN": "Ödəniş alındı",
         "PAYMENT_OUT": "Borc ödənildi",
+        "CASH_COUNT": "Kassa sayımı",
         "CASH_COUNT_MATCH": "Kassa sayımı — uyğun (fərq yoxdur)",
         "CASH_COUNT_IN": "Kassa sayımı — artıq çıxdı",
         "CASH_COUNT_OUT": "Kassa sayımı — əskik çıxdı",

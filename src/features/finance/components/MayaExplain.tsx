@@ -25,7 +25,7 @@ import {
   useMayaExplainQuery,
   useRecordNames,
 } from '../api/useFinanceQueries';
-import { EMPTY_MAYA_FILTERS, FILTER_CONTROL, percentText } from '../records';
+import { EMPTY_MAYA_FILTERS, FILTER_CONTROL, moneyText, percentText } from '../records';
 import type {
   MayaCategory,
   MayaFilters,
@@ -115,7 +115,7 @@ export function MayaExplain({
   onFilters: (next: MayaFilters) => void;
   onMore: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const typed = useDebouncedValue(filters.q.trim(), 300);
   // Only typing waits: a cleared search must not ride along with the next filter.
   const q = filters.q.trim() ? typed : '';
@@ -180,13 +180,13 @@ export function MayaExplain({
   const varietyOptions = [...varieties].map(([value, label]) => ({ value, label }));
   const isFiltered = Object.values(filters).some((value) => value.trim());
   const nameOf = {
-    parcel: (parcelId: string, written?: string) =>
+    parcel: (parcelId: string, written: string | null) =>
       parcels.find((parcel) => parcel.parcelId === parcelId)?.name ?? written ?? '—',
     variety: (varietyId: string) =>
       allVarieties.get(varietyId) ?? names.varieties.get(varietyId) ?? '—',
     category: (id: string) => names.categories.get(id) ?? '—',
   };
-  const records = data ? recordsOf(data.shares, nameOf, t) : [];
+  const records = data ? recordsOf(data.shares, nameOf, t, i18n.language === 'en') : [];
   const bars: MayaCategory[] = (categories.data ?? []).map((row) => ({
     id: row.categoryId ?? row.source,
     name: row.categoryId ? nameOf.category(row.categoryId) : t(`finance.maya.source.${row.source}`),
@@ -563,7 +563,7 @@ function RecordRow({
         </span>
         <span className="block flex-none text-end">
           <span className="block text-[13.5px] font-bold text-ink tnum">
-            {formatMoney(record.fullAmount)}
+            {moneyText(record.fullAmount)}
           </span>
           <span className="mt-0.5 block text-[10.5px] text-muted tnum">
             {record.amount === null
@@ -598,7 +598,7 @@ function RecordRow({
                 {shareText(line.sharePercent)}%
               </span>
               <span className="min-w-[78px] flex-none text-end text-compact font-bold text-ink tnum">
-                {formatMoney(line.amount)}
+                {moneyText(line.amount)}
               </span>
             </button>
           ))}
@@ -653,10 +653,10 @@ function LineDialog({
     ...(line.materialText
       ? [[t('finance.maya.explain.line.material'), line.materialText] as [string, string]]
       : []),
-    [t('finance.maya.explain.line.full'), formatMoney(record.fullAmount)],
+    [t('finance.maya.explain.line.full'), moneyText(record.fullAmount)],
     [
       t('finance.maya.explain.line.share'),
-      t('finance.maya.explain.line.shareValue', { percent, amount: formatMoney(line.amount) }),
+      t('finance.maya.explain.line.shareValue', { percent, amount: moneyText(line.amount) }),
     ],
     [
       t('finance.maya.explain.line.rule'),

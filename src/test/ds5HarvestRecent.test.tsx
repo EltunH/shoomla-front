@@ -46,7 +46,11 @@ type Recent = {
     docNo: string;
     businessDate: string;
     taskTypeId: string;
+    taskName: string;
     parcelId: string;
+    parcelNo: number | null;
+    productId: string | null;
+    productName: string | null;
     status: 'PENDING' | 'COMPLETED' | 'PARTIAL' | 'CANCELLED';
   }[];
 };
@@ -57,10 +61,12 @@ const item = (varietyId: string, harvestGram: number, extra: Partial<YieldItem> 
   seasonId: 'season-f1-alma',
   varietyId,
   harvestGram,
+  sharePct: 0,
+  varietyName: '',
   ...extra,
 });
 const serveYield = (answer: Yield) =>
-  server.use(http.get(`${v1}/dashboard/season-yield`, () => ok(answer)));
+  server.use(http.get(`${v1}/dashboard/season-yield`, () => ok({ totalGram: 0, ...answer })));
 const serveRecent = (answer: Recent) =>
   server.use(http.get(`${v1}/dashboard/recent-operations`, () => ok(answer)));
 let entryNo = 0;
@@ -78,7 +84,11 @@ const op = (
     docNo: `Sİ-${String(entryNo)}`,
     businessDate,
     taskTypeId,
+    taskName: 'Köhnə iş',
     parcelId,
+    parcelNo: null,
+    productId: null,
+    productName: null,
     status,
   };
 };
@@ -148,11 +158,10 @@ describe('DS5 «Bu mövsüm yığım — fakt»', () => {
     ]);
   });
 
-  test('DS5-3: the head total is the backend’s («19,61 t», «120 kq»), «—» while the backend has no total (AN)', async () => {
+  test('DS5-3: the head total is the backend’s («19,61 t», «120 kq»)', async () => {
     const answers: [Yield, string][] = [
       [{ totalGram: 19_610_000, items: [item('var-f1-golden', 19_610_000)] }, '19,61 t'],
       [{ totalGram: 120_000, items: [item('var-f1-golden', 120_000)] }, '120 kq'],
-      [{ items: [item('var-f1-golden', 120_000)] }, '—'],
     ];
     for (const [answer, shown] of answers) {
       serveYield(answer);
@@ -163,24 +172,16 @@ describe('DS5 «Bu mövsüm yığım — fakt»', () => {
     }
   });
 
-  test('DS5-11: without the backend’s share the row says «· —» (AN)', async () => {
-    serveYield({ items: [item('var-f1-golden', 120_000)] });
-    open();
-    const card = await yieldCard();
-    await waitFor(() => expect(texts(card, '[data-figure]')).toEqual(['120 kq · —']));
-  });
-
-  test('DS5-9b (gate G-6): a sort deleted since the harvest is named from the row’s `varietyName` (AN-345), else «—»', async () => {
+  test('DS5-9b (gate G-6): a sort deleted since the harvest is named from the row’s `varietyName` (AN-345)', async () => {
     serveYield({
       items: [
         item('var-f1-gone', 3_000_000, { varietyName: 'Köhnə sort' }),
         item('var-f1-golden', 2_000_000, { varietyName: 'GOLDEN_DELICIOUS' }),
-        item('var-f1-lost', 1_000_000),
       ],
     });
     open();
     const card = await yieldCard();
-    await waitFor(() => expect(texts(card, '[data-name]')).toEqual(['Köhnə sort', 'Golden', '—']));
+    await waitFor(() => expect(texts(card, '[data-name]')).toEqual(['Köhnə sort', 'Golden']));
   });
 
   test('DS5-7, DS5-8: at most 7 rows, in the backend’s order', async () => {
@@ -249,7 +250,8 @@ describe('DS5 «Bu mövsüm yığım — fakt»', () => {
     ).toEqual(expected);
     const grams = data.items.map((row) => row.harvestGram);
     expect(grams).toEqual(grams.toSorted((a, b) => b - a));
-    expect(Object.keys(data)).toEqual(['items']);
+    expect(Object.keys(data)).toEqual(['totalGram', 'items']);
+    expect(data).toMatchObject({ totalGram: grams.reduce((sum, gram) => sum + gram, 0) });
   });
 });
 
@@ -289,7 +291,7 @@ describe('DS5 «Son əməliyyatlar»', () => {
     expect([query.get('farmId'), query.get('limit')]).toEqual(['f1', '5']);
   });
 
-  test('DS5-23, DS5-24: a task type or parcel no longer listed shows «—» (AN)', async () => {
+  test('DS5-23, DS5-24: a task type no longer listed is named by the row’s `taskName` (BR-43); a parcel shows «—»', async () => {
     serveRecent({ items: [op('f1', 'tt-gone', 'parcel-gone')] });
     open();
     const card = await recentCard();
@@ -297,7 +299,7 @@ describe('DS5 «Son əməliyyatlar»', () => {
     await waitFor(() =>
       expect(texts(all(card, '[data-recent-row]')[0]!, 'td')).toEqual([
         '19.10.2026',
-        '—',
+        'Köhnə iş',
         '—',
         'tamamlandı',
       ]),
@@ -411,7 +413,11 @@ describe('DS5 «Son əməliyyatlar»', () => {
       'docNo',
       'businessDate',
       'taskTypeId',
+      'taskName',
       'parcelId',
+      'parcelNo',
+      'productId',
+      'productName',
       'status',
     ]);
     const days = data.items.map((row) => row.businessDate);
@@ -475,7 +481,12 @@ describe('DS5 both cards', () => {
     let fail = true;
     server.use(
       http.get(`${v1}/dashboard/season-yield`, () =>
-        fail ? apiError(500, 'INTERNAL', 'boom') : ok({ items: [item('var-f1-golden', 120_000)] }),
+        fail
+          ? apiError(500, 'INTERNAL', 'boom')
+          : ok({
+              totalGram: 120_000,
+              items: [item('var-f1-golden', 120_000, { sharePct: 100 })],
+            }),
       ),
     );
     const { user } = open();
@@ -486,6 +497,6 @@ describe('DS5 both cards', () => {
     fail = false;
     await user.click(retry);
     const card = await yieldCard();
-    await waitFor(() => expect(texts(card, '[data-figure]')).toEqual(['120 kq · —']));
+    await waitFor(() => expect(texts(card, '[data-figure]')).toEqual(['120 kq · 100%']));
   });
 });

@@ -53,15 +53,16 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const farmName = farms.find((farm) => farm.id === farmId)?.name ?? '';
   const stockRow = (batch: MaterialBatch) =>
     stock.data?.find((row) => row.materialId === batch.materialId);
-  const nameOf = (batch: MaterialBatch) =>
-    stockRow(batch)?.materialName ?? batch.materialName ?? '—';
-  const unitOf = (batch: MaterialBatch) => stockRow(batch)?.unit ?? batch.unit ?? '';
+  const nameOf = (batch: MaterialBatch) => stockRow(batch)?.materialName ?? batch.materialName;
+  const unitOf = (batch: MaterialBatch) => stockRow(batch)?.unit ?? batch.unit;
   // The record's place (P:11947, AN-277): every batch sits in the orchard's store (Q171 a), built in the app language
   // (FF-X-4), not the backend's Azerbaijani `place`.
   const storePlace = t('materials.stock.storePlace', { farm: farmName });
 
   const lockText = (batch: MaterialBatch) =>
-    batch.lockedBy ? `${batch.lockedBy.docNo} · ${formatDate(batch.lockedBy.date)}` : null;
+    batch.lockedBy
+      ? [batch.lockedBy.docNo, formatDate(batch.lockedBy.date)].filter(Boolean).join(' · ')
+      : null;
   // The prototype refuses the whole save when a typed batch is locked (P:11798): nothing is written.
   const lockedToast = (locked: MaterialBatch[]) =>
     toast.error(

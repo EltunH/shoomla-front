@@ -46,6 +46,7 @@ export const catalogMaterialSchema = z.object({
  * material comes by its English name with `systemKey`, the unit by `unitId`: the readers join both (`useStockQuery`).
  */
 export const stockRowSchema = z.object({
+  farmId: z.string(),
   materialId: z.string(),
   name: z.string(),
   systemKey: z.string().nullable(),
@@ -57,22 +58,17 @@ export const stockRowSchema = z.object({
   minQuantityMilli: z.number().int().nullable(),
   /** R-31, a signal only; the Anbar tab shows none (the low-stock alert is another screen, P:14704-14712). */
   belowMinimum: z.boolean(),
-  /** Batches with stock and no price. */
-  unpricedBatchCount: z.number().int(),
+  /** Batches with stock and no price; left out without the finance read. */
+  unpricedBatchCount: z.number().int().optional(),
   /** Qepik, priced batches only (PMt:36); left out without the finance read. */
   valueInStock: z.number().int().optional(),
   /**
-   * BR-56 extra (AN-276): the material has had a stock batch (spent ones too), so «Anbarda» lists it at 0 for a count
-   * (P:10282, owner Q399 a); without it the batch read decides.
+   * The material has had a stock batch (spent ones too), so «Anbarda» lists it at 0 for a count (P:10282, owner Q399 a).
    */
-  hasBatches: z.boolean().optional(),
-  /** BR-05 extra of a `farmId=all` answer; without it the catalogue join names the farm (D-h4). */
-  farmName: z.string().optional(),
-  /**
-   * BR-56 extra (owner Q585 b): the material's own store category; without it (absent or null, gate BG5 G-5) the
-   * catalogue join decides (AN-79).
-   */
-  category: materialCategorySchema.nullish(),
+  hasBatches: z.boolean(),
+  farmName: z.string(),
+  /** The material's own store category (owner Q585 b). */
+  category: materialCategorySchema,
 }) satisfies z.ZodType<ApiSchemas['StockLineResponseDTO']>;
 
 /** Records per stock state as the groups list them: batches with stock left (IN_STOCK), disposal rows (UNUSABLE). */
@@ -183,7 +179,12 @@ export const stockSummarySchema = z.object({
 /** openapi `BatchResponseDTO` (BW8h1): every key of it, so a renamed or dropped backend key fails the typecheck. */
 const batchDtoShape = {
   id: z.string(),
+  farmId: z.string(),
   materialId: z.string(),
+  materialName: z.string(),
+  /** The unit's short name. */
+  unit: z.string(),
+  isSeedling: z.boolean(),
   /** The FIFO key; an opening batch is dated its import day and is first in FIFO by its source (Q171 a). */
   receivedOn: z.string(),
   /** `TRANSFER` (BR-57) and `FIELD` (an orphan field record back in stock, BR-41) are the mock's pending sources. */
@@ -193,28 +194,27 @@ const batchDtoShape = {
   docNo: z.string().nullable(),
   inStockMilli: z.number().int(),
   unusableMilli: z.number().int(),
-  unpriced: z.boolean(),
+  /** Left out with the price: whether a batch has one is money. */
+  unpriced: z.boolean().optional(),
   /** Qepik per whole unit; null when unpriced, left out without the finance read. */
   unitPrice: money,
   valueInStock: money,
+  /**
+   * AN-88: the document that took from this unpriced batch in a locked period (R-52); a late price for it is refused
+   * (423). `docNo` null = a document with no number (a disposal, a stocktake, a planting).
+   */
+  lockedBy: z.object({ docNo: z.string().nullable(), date: z.string() }).nullish(),
 } satisfies Record<keyof ApiSchemas['BatchResponseDTO'], z.ZodType>;
 
 /**
  * `GET /v1/materials/batches?farmId&materialId&unpriced` (openapi, BW8h1): no state filter, spent batches are listed
  * too (the readers keep the lines with stock, D-h5); the field-work complete modal reads the same endpoint with its own
- * subset (`stockBatchSchema` in features/field-work). The rest are the mock's BR-56 extras, absent on the backend.
+ * subset (`stockBatchSchema` in features/field-work).
  */
 export const materialBatchSchema = z.object({
   ...batchDtoShape,
-  materialName: z.string().optional(),
-  unit: z.string().optional(),
-  /** Price per whole unit in qepik after a late price (M-l); without it the batch's `unitPrice`. */
+  /** The mock's extra: the price per whole unit in qepik after a late price (M-l); without it the batch's `unitPrice`. */
   effectivePrice: money,
-  isSeedling: z.boolean().optional(),
-  /**
-   * AN-88: the work entry that spent this unpriced batch in a locked period (R-52); a late price for it is refused (423).
-   */
-  lockedBy: z.object({ docNo: z.string(), date: z.string() }).nullish(),
 });
 
 /**
@@ -225,7 +225,8 @@ export const priceOverrideResultSchema = z.array(
   z.object({
     id: z.string(),
     batchId: z.string(),
-    unitPrice: z.number().int(),
+    /** Left out for a reader without the money. */
+    unitPrice: z.number().int().optional(),
     createdAt: z.string(),
   } satisfies Record<keyof ApiSchemas['PriceOverrideResponseDTO'], z.ZodType>),
 );
@@ -238,28 +239,29 @@ const disposalDtoShape = {
   materialId: z.string(),
   quantityMilli: z.number().int(),
   reason: z.string(),
-  unpricedBatchCount: z.number().int(),
+  unpricedBatchCount: z.number().int().optional(),
   /** Each taken batch at its price; `valueOverride` wins (cmp M21); both left out without the finance read. */
   derivedValue: z.number().int().optional(),
   valueOverride: money,
   createdAt: z.string(),
+  /**
+   * Where the line came from (AN-166): MOVE a field record moved to unusable (its place is the reason), WRITE_OFF a
+   * Ziyan record («Ziyan — {reason} · {date} · anbar | sahə: {kvartal}», P:13866).
+   */
+  origin: z.enum(['MOVE', 'WRITE_OFF']),
+  /** The kvartal of a Ziyan from the field (AN-87, AN-166); null from stock. */
+  parcelName: z.string().nullable(),
+  /** The unit price a MOVE line shows («7 ₼/ədəd», P:2997); null for a Ziyan line, left out without the finance read. */
+  unitPrice: money,
 } satisfies Record<keyof ApiSchemas['DisposalResponseDTO'], z.ZodType>;
 
 /** `GET /v1/stock-disposals?farmId`; the line's material and unit come from its stock row. */
-export const disposalSchema = z.object({
-  ...disposalDtoShape,
-  /**
-   * Where the line came from (AN-166, inferred): MOVE a stock move to unusable (its place is the reason), WRITE_OFF a
-   * Ziyan record («Ziyan — {reason} · {date} · anbar | sahə: {kvartal}», P:13866).
-   */
-  origin: z.enum(['MOVE', 'WRITE_OFF']).default('MOVE'),
-  /** The kvartal of a Ziyan from the field (AN-87, AN-166); null from stock. */
-  parcelName: z.string().nullable().default(null),
-  /** The batch unit price a MOVE line shows («7 ₼/ədəd», P:2997); null for a Ziyan line («—»). AN-166. */
-  unitPrice: money.default(null),
-});
+export const disposalSchema = z.object(disposalDtoShape);
 
-/** openapi `PurchaseResponseDTO` (BW8h2): every key of it, so a renamed or dropped backend key fails the typecheck. */
+/**
+ * openapi `PurchaseResponseDTO` (BW8h2): every key of it, so a renamed or dropped backend key fails the typecheck. The
+ * optional keys are left out for a reader without the money.
+ */
 const purchaseDtoShape = {
   id: z.string(),
   createdAt: z.string(),
@@ -271,33 +273,35 @@ const purchaseDtoShape = {
   batchId: z.string(),
   quantityMilli: z.number().int(),
   /** Null on an unpriced «Köhnə qeyd». */
-  unitPrice: z.number().int().nullable(),
-  amount: z.number().int().nullable(),
+  unitPrice: money,
+  amount: money,
   kind: purchaseKindSchema,
   retro: z.boolean(),
-  payMethod: payMethodSchema.nullable(),
+  payMethod: payMethodSchema.nullish(),
   partyId: z.string().nullable(),
-  dueDate: z.string().nullable(),
-  assignedById: z.string().nullable(),
-  paidById: z.string().nullable(),
+  dueDate: z.string().nullish(),
+  assignedById: z.string().nullish(),
+  paidById: z.string().nullish(),
   /** The payer is a system user, not an employee (OQ2 §49 Y5). */
-  paidByUser: z.boolean(),
+  paidByUser: z.boolean().optional(),
   status: purchaseStatusSchema,
   voidReason: z.string().nullable(),
   voidedAt: z.string().nullable(),
+  /**
+   * The beh of a credit purchase, paid out of the kassa at once as an `ÖD-` receipt against this purchase's debt (owner
+   * Q548 a, BR-73, AN-83); null without one.
+   */
+  advance: z
+    .object({
+      amount: z.number().int().optional(),
+      paidById: z.string().optional(),
+      docNo: z.string(),
+    })
+    .nullable(),
 } satisfies Record<keyof ApiSchemas['PurchaseResponseDTO'], z.ZodType>;
 
 /** `POST /v1/purchases` answer and `GET /v1/purchases` row (PMt:40-41). */
-export const purchaseSchema = z.object({
-  ...purchaseDtoShape,
-  /**
-   * The beh of a credit purchase, paid out of the kassa at once as an `ÖD-` receipt against this purchase's debt: the
-   * mock's pending extra (owner Q548 a, BR-73, AN-83); absent on the backend.
-   */
-  advance: z
-    .object({ amount: z.number().int(), paidById: z.string(), docNo: z.string() })
-    .nullish(),
-});
+export const purchaseSchema = z.object(purchaseDtoShape);
 
 /**
  * `POST /v1/purchases/preview`: «Xərc», the kassa line and the overdraft box of the purchase drawer (C6, C7). NOT IN
@@ -359,7 +363,7 @@ export const stocktakeSchema: z.ZodType<ApiSchemas['StocktakeResponseDTO']> = z.
       countedMilli: z.number().int(),
       differenceMilli: z.number().int(),
       reason: z.string().nullable(),
-      unpricedBatchCount: z.number().int(),
+      unpricedBatchCount: z.number().int().optional(),
       shortfallValue: z.number().int().optional(),
     }),
   ),
@@ -491,7 +495,7 @@ export const stocktakeFormSchema = (systemMilli: number) =>
 /**
  * `POST /v1/imports/opening-stock` answer (openapi `ImportResultDTO`, BW8h3): the opening batches written (on a dry run:
  * the ones it would write) and the lines skipped, a material / quantity / price an opening batch already carries
- * (EXISTS) or an earlier line holds (REPEATED). Lines count in the CSV sent, the header is line 1.
+ * (EXISTS), an earlier line holds (REPEATED) or another orchard's «Bağ» names (OTHER_FARM). Lines count in the CSV sent, the header is line 1.
  */
 export const stockImportResultSchema = z.object({
   dryRun: z.boolean(),
@@ -500,7 +504,7 @@ export const stockImportResultSchema = z.object({
     z.object({
       line: z.number().int(),
       name: z.string(),
-      reason: z.enum(['EXISTS', 'REPEATED']),
+      reason: z.enum(['EXISTS', 'REPEATED', 'OTHER_FARM']),
     }),
   ),
   /**

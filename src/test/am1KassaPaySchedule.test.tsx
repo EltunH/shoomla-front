@@ -111,6 +111,7 @@ function seedEmployeeDebts(records: ReturnType<typeof owed>[]) {
         taxId: null,
         note: null,
         active: true,
+        source: 'USER',
         balance: null,
         createdAt: '2026-08-01T00:00:00.000Z',
         updatedAt: '2026-08-01T00:00:00.000Z',
@@ -255,8 +256,7 @@ describe('T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per cli
     expect(puts).toHaveLength(1);
   });
 
-  test('B1-10: a crew whose category has its own schedule shows that label; the click stores the period', async () => {
-    const puts = recordRequests('PUT', '/pay-period');
+  test('B1-10: a crew whose category has its own schedule comes with none (BE crew-balance.service.ts:66): no chip', async () => {
     server.use(
       http.get(`${v1}/balances/wages/categories`, () =>
         ok([
@@ -266,7 +266,7 @@ describe('T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per cli
             balance: 50_000,
             overdueDays: null,
             lastMovementDate: '2026-11-20',
-            schedule: { weekdays: [1, 5], nextDue: '2026-12-07' },
+            schedule: null,
             payPeriod: 'WEEKLY',
             openCount: 2,
             farmId: 'f1',
@@ -277,14 +277,8 @@ describe('T3 B1-8 .. B1-10, B1-13: the chip cycles the period, one write per cli
     const { user } = await openCash();
     const list = await openPayables(user);
     await list.findByText('Qonaqkənddən');
-    const chip = rowOf(list, 'Qonaqkənddən').getByRole('button', { name: TITLE });
-    expect(chip).toHaveTextContent('həftə: B.e, C. · növbəti 07.12.2026');
-    await user.click(chip);
-    expect(await screen.findByText('Qonaqkənddən — qrafik: 2 həftəlik')).toBeVisible();
-    expect(puts).toHaveLength(1);
-    expect(WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-qonaqkend')?.payPeriod).toBe(
-      'BIWEEKLY',
-    );
+    expect(rowOf(list, 'Qonaqkənddən').queryByRole('button', { name: TITLE })).toBeNull();
+    expect(rowOf(list, 'Qonaqkənddən').queryByText(/növbəti/)).toBeNull();
   });
 });
 

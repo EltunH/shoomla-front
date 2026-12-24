@@ -3,7 +3,7 @@
 // (a base material by its label, the unit's short from `unitId`, the category from the catalogue row, `hasBatches` /
 // `farmName` the mock's BR-56 / BR-05 extras); the batch read sends no `state` (D-h5, both callers) and the readers keep
 // the lines with stock; a batch parses exactly `BatchResponseDTO` (its label by `source`); a disposal parses exactly
-// `DisposalResponseDTO`; the summary, the field state and the orphan moves stay called on their pending routes and a
+// `DisposalResponseDTO`; the summary, the field state and the orphan moves stay called on their routes and a
 // failed one leaves «—» while the tab still renders.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
@@ -13,7 +13,6 @@ import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { materialsApi } from '@/features/materials/api/materialsApi';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -78,8 +77,12 @@ const notFound = (method: 'get' | 'post', path: string) =>
     ),
   );
 
-/** Stock lines exactly as the backend sends them (no category, hasBatches, farmName, joined names or unit text). */
+/** Stock lines exactly as the backend sends them (no joined names or unit text). */
 const stockDto = (patch: Partial<StockDto>): StockDto => ({
+  farmId: 'f1',
+  farmName: 'Quba Bağı',
+  hasBatches: true,
+  category: 'AGROCHEMICAL',
   materialId: 'mat-f1-topaz',
   name: 'Topaz 100 EC',
   systemKey: null,
@@ -98,6 +101,7 @@ const POST_LINE = stockDto({
   name: 'Trellis post',
   systemKey: 'TRELLIS_POST',
   unitId: 'unit-piece',
+  category: 'INVENTORY',
   inStockMilli: 1_465_000,
   unusableMilli: 35_000,
   unpricedBatchCount: 1,
@@ -105,6 +109,10 @@ const POST_LINE = stockDto({
 });
 const batchDto = (patch: Partial<BatchDto>): BatchDto => ({
   id: 'b-topaz-1',
+  farmId: 'f1',
+  materialName: 'Topaz 100 EC',
+  unit: 'L',
+  isSeedling: false,
   materialId: 'mat-f1-topaz',
   receivedOn: '2026-09-12',
   source: 'PURCHASE',
@@ -124,6 +132,8 @@ const disposalDto = (patch: Partial<DisposalDto> = {}): DisposalDto => ({
   materialId: 'mat-f1-post',
   quantityMilli: 35_000,
   reason: 'Yolda qırıldı',
+  origin: 'WRITE_OFF',
+  parcelName: null,
   unpricedBatchCount: 1,
   createdAt: '2026-04-20T08:00:00.000Z',
   ...patch,
@@ -204,8 +214,15 @@ describe('H1-1 .. H1-3: the stock read', () => {
     expect(rowOf('IN_STOCK', /^Topaz 100 EC Şamaxı Bağı/).text).toContain('Şamaxı Bağı');
   });
 
-  test('H1-2: without the farmName extra a row names its farm by the catalogue join', async () => {
-    serve('/materials/stock', [stockDto({ materialId: 'mat-f2-topaz', inStockMilli: 1_000 })]);
+  test('H1-2: a row names its farm by its own farmName', async () => {
+    serve('/materials/stock', [
+      stockDto({
+        materialId: 'mat-f2-topaz',
+        farmId: 'f2',
+        farmName: 'Şamaxı Bağı',
+        inStockMilli: 1_000,
+      }),
+    ]);
     serve('/materials/batches', [
       batchDto({ id: 'b-f2', materialId: 'mat-f2-topaz', inStockMilli: 1_000, docNo: 'MA-009' }),
     ]);
@@ -228,7 +245,7 @@ describe('H1-1 .. H1-3: the stock read', () => {
     expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
   });
 
-  test('H1-3: the direct reads send farmId=all; the rows are the DTO (name, unitId); drift #4 gone', async () => {
+  test('H1-3: the direct reads send farmId=all; the rows are the DTO (name, unitId)', async () => {
     const sezon = await get('teskilat@shoomla.az', '/materials/stock?farmId=all&limit=100');
     expect(sezon.status).toBe(200);
     // Gate BG1a G-18: both season orchards hold the base materials (seeded on every farm).
@@ -246,16 +263,11 @@ describe('H1-1 .. H1-3: the stock read', () => {
       'Quba Bağı',
       'Şamaxı Bağı',
     ]);
-    expect(
-      contractDrift.some(
-        (entry) => entry.op === 'GET /v1/materials/stock' && entry.kind === 'required',
-      ),
-    ).toBe(false);
   });
 });
 
 describe('H1-4 .. H1-5: «Anbarda» rows and categories', () => {
-  test('H1-4: without hasBatches a material at 0 is listed when the batch read has its spent batch; a never-received one is not', async () => {
+  test('H1-4: a material at 0 is listed when it ever had a batch (hasBatches); a never-received one is not', async () => {
     serve('/materials/stock', [
       stockDto({
         materialId: 'mat-f1-anchor',
@@ -268,6 +280,7 @@ describe('H1-4 .. H1-5: «Anbarda» rows and categories', () => {
       stockDto({
         materialId: 'mat-f1-glove',
         name: 'Əlcək',
+        hasBatches: false,
         unitId: 'unit-piece',
         inStockMilli: 0,
         valueInStock: 0,
@@ -302,11 +315,16 @@ describe('H1-4 .. H1-5: «Anbarda» rows and categories', () => {
     expect(groupOf('IN_STOCK').queryByRole('button', { name: /^Gripler/ })).toBeNull();
   });
 
-  test('H1-5: the category comes from the catalogue row; a material the catalogue lacks shows under «Hamısı» only', async () => {
+  test('H1-5: the category is on the line itself, for a material the catalogue lacks too', async () => {
     serve('/materials/stock', [
       POST_LINE,
       stockDto({}),
-      stockDto({ materialId: 'mat-gone', name: 'Köhnə məhlul', inStockMilli: 3_000 }),
+      stockDto({
+        materialId: 'mat-gone',
+        name: 'Köhnə məhlul',
+        category: 'SEEDLING',
+        inStockMilli: 3_000,
+      }),
     ]);
     serve('/materials/batches', [
       batchDto({ id: 'b-post', materialId: 'mat-f1-post', inStockMilli: 1_465_000 }),
@@ -452,14 +470,11 @@ describe('H1-6 .. H1-9: batch and disposal lines', () => {
   });
 });
 
-describe('H1-10 .. H1-13: the pending routes', () => {
-  test('H1-10: the summary is still read; its drift entry is pending (BR-56)', async () => {
+describe('H1-10 .. H1-13: the summary, the field state and the orphan moves', () => {
+  test('H1-10: the summary is still read (BR-56)', async () => {
     const summary = requestsOf('GET', /\/v1\/materials\/stock-summary$/);
     await openStock();
     expect(queryOf(summary[0]!)).toEqual({ farmId: 'f1' });
-    const entry = contractDrift.find((item) => item.op === 'GET /v1/materials/stock-summary');
-    expect(entry).toMatchObject({ slice: 'pending' });
-    expect(entry!.note).toContain('BR-56');
   });
 
   test('H1-11: a 404 on the summary leaves the cards «—» and hidden figures; the groups render', async () => {
@@ -475,7 +490,7 @@ describe('H1-10 .. H1-13: the pending routes', () => {
     expect(plain(card.textContent)).toMatch(/—$/);
   });
 
-  test('H1-12: the field read is still sent (pending BR-41); its 404 leaves the card «—», the stock groups render', async () => {
+  test('H1-12: the field read is still sent (BR-41); its 404 leaves the card «—», the stock groups render', async () => {
     const field = requestsOf('GET', /\/v1\/materials\/field$/);
     notFound('get', '/materials/field');
     await openStock();
@@ -486,19 +501,9 @@ describe('H1-10 .. H1-13: the pending routes', () => {
     expect(plain(card.textContent)).toMatch(/—$/);
     expect(groupOf('IN_FIELD').queryAllByRole('button')).toEqual([]);
     expect(rowOf('UNUSABLE', /^Parsinka/).text).toBeTruthy();
-    const entry = contractDrift.find((item) => item.op === 'GET /v1/materials/field');
-    expect(entry).toMatchObject({ slice: 'pending' });
-    expect(entry!.note).toContain('BR-41');
   });
 
   test('H1-13: an orphan return answered 404 toasts, moves nothing and keeps the dialog usable', async () => {
-    for (const action of ['return', 'write-off']) {
-      const entry = contractDrift.find(
-        (item) => item.op === `POST /v1/materials/field/{id}/${action}`,
-      );
-      expect(entry).toMatchObject({ slice: 'pending' });
-      expect(entry!.note).toContain('BR-41');
-    }
     notFound('post', '/materials/field/:id/:action');
     const before = db.fieldMaterials.find((item) => item.id === 'fm-4')!.quantityMilli;
     signInAs('sahib@shoomla.az');
@@ -558,6 +563,7 @@ describe('H1-14 .. H1-18: roles, other readers, figures, search', () => {
       stockDto({
         materialId: 'mat-f1-glove',
         name: 'Əlcək',
+        hasBatches: false,
         unitId: 'unit-piece',
         inStockMilli: 0,
       }),
@@ -690,7 +696,7 @@ describe('H1-14 .. H1-18: roles, other readers, figures, search', () => {
   });
 });
 
-describe('BW8h1 mock and drift', () => {
+describe('BW8h1 mock', () => {
   // OA6 (owner Q585 b): the mock row carries the material's own `category` too (BR-56).
   test('the mock stock row is the DTO plus hasBatches and category; the Operator gets no valueInStock key', async () => {
     const owner = await get('sahib@shoomla.az', '/materials/stock?farmId=f1&limit=100');
@@ -709,6 +715,8 @@ describe('BW8h1 mock and drift', () => {
         'valueInStock',
         'hasBatches',
         'category',
+        'farmId',
+        'farmName',
       ].sort(),
     );
     const operator = await get('operator@shoomla.az', '/materials/stock?farmId=f1&limit=100');
@@ -737,19 +745,5 @@ describe('BW8h1 mock and drift', () => {
     expect(operator.rows[0]).not.toHaveProperty('unitPrice');
     expect(operator.rows[0]).not.toHaveProperty('valueInStock');
     expect(operator.rows[0]).toMatchObject({ effectivePrice: null });
-  });
-
-  test('drift: #2 state and #4 farmId removed; #3, #5, #14, #15 pending', () => {
-    const at = (op: string, key?: string) =>
-      contractDrift.find((entry) => entry.op === op && entry.key === key);
-    expect(at('GET /v1/materials/batches', 'state')).toBeUndefined();
-    expect(at('GET /v1/materials/stock', 'farmId')).toBeUndefined();
-    for (const op of [
-      'GET /v1/materials/field',
-      'GET /v1/materials/stock-summary',
-      'POST /v1/materials/field/{id}/return',
-      'POST /v1/materials/field/{id}/write-off',
-    ])
-      expect(at(op)).toMatchObject({ slice: 'pending' });
   });
 });

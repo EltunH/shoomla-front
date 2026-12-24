@@ -260,6 +260,8 @@ function journalOrgRow(
     docNo: null,
     errorCode: null,
     rule: null,
+    names: {},
+    namesApproximate: false,
     orgId: org.id === 'org-1' ? 'org-main' : org.id,
   });
   org.auditEntries.unshift({

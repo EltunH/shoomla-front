@@ -117,7 +117,10 @@ test('G-4: a role without money gets neither the banner count nor the line unit 
   const summary = await materialsApi.summary(farmId);
   expect(summary.pricelessCount ?? null).toBeNull();
   const lines = await materialsApi.disposals(farmId);
-  expect(lines.find((item) => item.id === 'dsp-priced')?.unitPrice).toBeNull();
+  // Left out, not null (openapi `StockDisposalResponseDTO`, the money mask).
+  const priced = lines.find((item) => item.id === 'dsp-priced');
+  expect(priced).toBeDefined();
+  expect(priced?.unitPrice).toBeUndefined();
 });
 
 test('G-5: Yararsız lines run oldest first (P:7506-7516)', async () => {

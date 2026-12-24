@@ -22,9 +22,8 @@ async function send(email: string, method: string, path: string) {
   return response.status;
 }
 
-/** BW8b1: a per-farm catalogue DELETE carries `?farmId` (openapi, required); units and the categories route have none. */
-const deleteQuery = (path: string) =>
-  path === '/units' || path === '/product-categories' ? '' : '?farmId=f1';
+/** BW8b1: a per-farm catalogue DELETE carries `?farmId` (openapi, required); units have none. */
+const deleteQuery = (path: string) => (path === '/units' ? '' : '?farmId=f1');
 
 const PATHS = [
   '/units',

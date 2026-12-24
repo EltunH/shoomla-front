@@ -16,7 +16,7 @@ const GAP = 'gap-0.5 md:gap-1';
 const FIGURE = 'h-[11px] text-[9px] leading-[11px] font-bold whitespace-nowrap tnum';
 /** A bar: 44 % of the month, at most 14 px, rounded top (C:204-215). */
 const BAR = 'w-[44%] max-w-[14px] rounded-t-[3px]';
-/** A figure the backend does not give (the to-date net, AN-340). */
+/** A figure the backend does not give (the to-date net with no farm). */
 const NONE = '—';
 /** The svg's own units (C:102) and the bar scale (C:208, C:214). */
 const VIEW_W = 1200;

@@ -80,6 +80,8 @@ test('B-4: an all-owned orchard prints the backend 100 / 0 as given', async () =
           areaM2: 111_200,
           treeCount: 15_616,
           liveTreeCount: 15_446,
+          ownedAreaM2: 111_200,
+          leasedAreaM2: 0,
           orchardCount: 1,
           ownedPercent: 100,
           leasedPercent: 0,

@@ -5,14 +5,13 @@
 // by its id, a typed one by its text (one of the two, `saveReason` gone); every write of an open dialog carries one
 // `clientUuid`; refusals are read by rule (`3.5.5-loss-qty` `liveCount` / `room`, `3.5.5-loss-date`, `3.5.5-loss-rows`,
 // `3.10.5-fk`, `3.5.5-move`, `3.5.5-replant` `free` / `lossQty`, `3.5.5-replant-date`, `3.5.5-loss-filled`); the row-trees
-// and replant-check reads stay called (`pending`, BR-39 / AN-295) and their 404 leaves «—» with the form usable (BR-08);
+// and replant-check reads stay called (BR-39 / AN-295) and their 404 leaves «—» with the form usable (BR-08);
 // the void keeps its reason in the DELETE body (owner Q531 a, BR-42). A system reason is named by its row (D-f1).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { issueSession } from '@/mocks/session';
 import type { ApiSchemas } from '@/shared/api/contract';
@@ -155,8 +154,6 @@ const userReason = (id: string, name: string, active: boolean) => ({
   name,
   active,
 });
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
 
 /** The f1k1 «Tarixçə»: Fuji's open loss 150 @ 60-62 (free places 140) and Rozblov's 20 @ 10 (rows full). */
 async function openHistory() {
@@ -189,7 +186,7 @@ async function openVoid() {
 }
 
 describe('F3-1 .. F3-11 the loss', () => {
-  test('F3-1 a picked system reason: body exactly {clientUuid, farmId, qty, lossReasonId, lossDate}; no saveReason drift entry', async () => {
+  test('F3-1 a picked system reason: body exactly {clientUuid, farmId, qty, lossReasonId, lossDate}', async () => {
     const posts = sent('POST', /\/plantings\/e2\/losses$/);
     const { user, dialog } = await openLoss();
     await user.type(qtyInput(dialog), '5');
@@ -209,7 +206,6 @@ describe('F3-1 .. F3-11 the loss', () => {
       lossReasonId: 'lr-f1-dried_out',
       lossDate: today(),
     });
-    expect(driftOf('POST /v1/plantings/{id}/losses', 'saveReason')).toBeUndefined();
   });
 
   test('F3-2 a typed reason: {clientUuid, farmId, qty, reason, lossDate}; it joins the catalogue and the picker offers it', async () => {
@@ -306,7 +302,7 @@ describe('F3-1 .. F3-11 the loss', () => {
     expect(db.losses.filter((loss) => loss.id === (first.data.id as unknown))).toHaveLength(1);
   });
 
-  test('F3-7 rows «60-68»: GET row-trees ?farmId&fromRow&toRow still sent (re-tagged pending, BR-39); the live count shows', async () => {
+  test('F3-7 rows «60-68»: GET row-trees ?farmId&fromRow&toRow still sent (BR-39); the live count shows', async () => {
     const reads = sent('GET', /\/plantings\/e2\/row-trees$/);
     const { user, dialog } = await openLoss();
     await user.type(rowsInput(dialog), '60-68');
@@ -314,9 +310,6 @@ describe('F3-1 .. F3-11 the loss', () => {
       await within(dialog).findByText(/^Cərgə 60–68: bu əkmə qeydində hazırda ~\d/),
     ).toBeInTheDocument();
     expect(queryOf(reads.at(-1)!.url)).toEqual({ farmId: 'f1', fromRow: '60', toRow: '68' });
-    const entry = driftOf('GET /v1/plantings/{id}/row-trees');
-    expect(entry?.slice).toBe('pending');
-    expect(entry?.note).toMatch(/BR-39/);
   });
 
   test('F3-8 row-trees 404: the live count «—», the save goes with qty ≥ 1; 422 3.5.5-loss-qty room → the qty error names the room', async () => {
@@ -494,7 +487,7 @@ describe('F3-12, F3-13 the move', () => {
 });
 
 describe('F3-14 .. F3-16 replant and «yeri doldurulub»', () => {
-  test('F3-14 replant: replant-check still read (re-tagged pending, AN-295); body exactly {clientUuid, farmId, qty, plantDate}; 201 planting', async () => {
+  test('F3-14 replant: replant-check still read (AN-295); body exactly {clientUuid, farmId, qty, plantDate}; 201 planting', async () => {
     const checks = sent('GET', /\/losses\/ls-e2-1\/replant-check$/);
     const posts = sent('POST', /\/losses\/ls-e2-1\/replant$/);
     const { user, dialog } = await openReplant(0, 'Fuji');
@@ -505,9 +498,6 @@ describe('F3-14 .. F3-16 replant and «yeri doldurulub»', () => {
     await waitFor(() => expect(posts[0]?.body).not.toBeNull());
     expect(keysOf(posts[0]!.body)).toEqual(['clientUuid', 'farmId', 'plantDate', 'qty']);
     expect(posts[0]!.body).toMatchObject({ farmId: 'f1', qty: 140, plantDate: today() });
-    const entry = driftOf('GET /v1/plantings/{id}/losses/{id}/replant-check');
-    expect(entry?.slice).toBe('pending');
-    expect(entry?.note).toMatch(/AN-295/);
   });
 
   test('F3-15 replant-check 404: no block, «maksimum —», the save with qty ≥ 1; 422 3.5.5-replant free / lossQty → the qty error names the maximum', async () => {
@@ -631,7 +621,7 @@ describe('F3-14 .. F3-16 replant and «yeri doldurulub»', () => {
 });
 
 describe('F3-17, F3-18 the void and the land row detail', () => {
-  test('F3-17 the void: DELETE …/losses/{lossId}?farmId=f1 with the reason in the body (Q531 a); 200 loss DTO; the farmId drift entry gone', async () => {
+  test('F3-17 the void: DELETE …/losses/{lossId}?farmId=f1 with the reason in the body (Q531 a); 200 loss DTO', async () => {
     const deletes = sent('DELETE', /\/losses\/ls-e2-1$/);
     const { user, dialog } = await openVoid();
     await user.type(within(dialog).getByRole('textbox'), 'say səhv yazılıb');
@@ -640,7 +630,6 @@ describe('F3-17, F3-18 the void and the land row detail', () => {
     await waitFor(() => expect(deletes[0]?.body).not.toBeNull());
     expect(queryOf(deletes[0]!.url)).toEqual({ farmId: 'f1' });
     expect(deletes[0]!.body).toEqual({ reason: 'say səhv yazılıb' });
-    expect(driftOf('DELETE /v1/plantings/{id}/losses/{lossId}', 'farmId')).toBeUndefined();
 
     const direct = await send('/plantings/e3/losses/ls-e3-1?farmId=f1', {
       method: 'DELETE',

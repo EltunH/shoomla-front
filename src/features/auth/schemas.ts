@@ -29,7 +29,7 @@ const wireLevel = z.enum(['NONE', 'VIEW', 'FULL']).transform((level) => {
 });
 
 /**
- * The caller's rights on one farm (group RE5, AN-314, pending BR-13): its role there, a level per nav module (a module
+ * The caller's rights on one farm (group RE5, BR-13): its role there, a level per nav module (a module
  * the backend leaves out reads «Görmür») and the «əlavə icazə» toggles that are on, as `module.KEY`.
  */
 const farmPermissionSchema = z
@@ -55,11 +55,11 @@ export const currentUserSchema = z.object({
   name: z.string(),
   email: z.string(),
   /**
-   * A system role code (`roleSchema`) or the id of a role the Sahib created (group RE4, owner Q482 a; AN-310, AN-313);
-   * the first farm's role when they differ per farm: the rights come per farm from `permissions` (RE5).
+   * A system role code (`roleSchema`); for a role the Sahib created its base role, the created one is `customRole`
+   * (me-response.dto.ts:123-136). The rights come per farm from `permissions` (RE5).
    */
   role: z.string(),
-  /** A created role's name for the labels (AN-313, pending BR-11); absent for a system role. */
+  /** A created role's name for the labels (`customRole`, `currentUserOf`); absent for a system role. */
   roleName: z.string().optional(),
   /** openapi `MeResponseDTO.allFarms`: every farm of the organisation; `farmIds` is then empty (BW8d4). */
   allFarms: z.boolean(),
@@ -72,9 +72,8 @@ export const currentUserSchema = z.object({
    */
   periodLockDelegate: z.boolean(),
   /**
-   * The caller's levels and toggles per farm of `farms` (AN-314, pending BR-13); the app's nav, landing and write buttons
-   * read them (`accessOf`). Today's backend row arrives organisation-wide and is normalised into it (`currentUserOf`, FX1);
-   * left out: the role's defaults.
+   * The caller's levels and toggles per farm of `farms` (BR-13); the app's nav, landing and write buttons read them
+   * (`accessOf`); left out: the role's defaults.
    */
   permissions: z.array(farmPermissionSchema).optional(),
   /** Present only when the tenant app is opened via a Super Admin support session (BR-162). */
@@ -92,19 +91,12 @@ export const currentUserSchema = z.object({
 });
 
 /**
- * One cell of today's backend row (openapi `MePermissionResponseDTO`, FX1): plain strings, so a subject or an action the
- * app does not know is ignored, not a CONTRACT error.
+ * `/me` as it arrives (openapi `MeResponseDTO`): `permissions` always, one entry per farm of `farms`, and the created
+ * role the caller holds as `customRole`. `currentUserOf` turns it into `CurrentUser`.
  */
-const backendCellSchema = z.object({ subject: z.string(), actions: z.array(z.string()) });
-
-/**
- * `/me` as it arrives (FX1): `permissions` per farm (the shape the app asks for, BR-13) or today's backend row
- * (`{subject, actions}[]`, organisation-wide) with `customRole` (openapi `MeResponseDTO`, backend main cdf4568).
- * `currentUserOf` turns it into `CurrentUser`.
- */
-export const meResponseSchema = currentUserSchema.extend({
-  permissions: z.union([z.array(farmPermissionSchema), z.array(backendCellSchema)]).optional(),
-  customRole: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
+export const meResponseSchema = currentUserSchema.omit({ roleName: true }).extend({
+  permissions: z.array(farmPermissionSchema),
+  customRole: z.object({ id: z.string(), name: z.string() }).nullable(),
 });
 
 // Login and refresh return only the access token; the refresh token travels in an httpOnly cookie the frontend

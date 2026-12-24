@@ -1,7 +1,7 @@
 // Group BW8g, sub-slice BW8g4 (docs/inventory/drafts/bw8g-field-work-attendance.md «BW8g4», rows G4-1 .. G4-16): the
 // PHI mark, the water fact, the cancel, the machinery options, the journal import and the rights move to the backend
 // contract (api/openapi.json at 82533ed). The PHI lot is marked by `POST …/phi-resolution {farmId, reason}` and taken
-// back by `POST …/phi-reopen {farmId}` (the PUT / DELETE are gone); the import stays called (`pending`, BR-49); the
+// back by `POST …/phi-reopen {farmId}` (the PUT / DELETE are gone); the import stays called (BR-49); the
 // water fact moved inside the completion and `PUT …/water` is the Sahib / Menecer correction (FX2: owner Q538 b, Q30 b,
 // backend cdf4568); the machine and tank options are paged (`MachineOptionResponseDTO` + `GET /v1/machine-types`,
 // `FuelTankOptionResponseDTO`); the lake options (`GET /v1/lakes?active=true`) leave out an archived lake; a failed lake
@@ -10,8 +10,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
+import { TASK_TYPES } from '@/mocks/fieldWork';
 import { LAKES, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import type { ApiSchemas } from '@/shared/api/contract';
@@ -76,8 +76,12 @@ async function call(email: string, method: string, path: string, body?: unknown)
   return { status: response.status, json };
 }
 
-/** A completed harvest row exactly as the backend sends it (no task name, crew, staff or farm). */
+/** A completed harvest row as a write answers it (`WorkEntryResponseDTO`): no crew, staff or names. */
+const TASK_NAME = (id: string) => TASK_TYPES.find((item) => item.id === id)?.name ?? '';
 const rowDto = (patch: Partial<Row> = {}): Row => ({
+  farmId: 'f1',
+  imported: false,
+  importedCrew: null,
   id: 'we-dto-41',
   planId: 'wp-dto-41',
   docNo: 'Sİ-541',
@@ -85,6 +89,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   parcelId: 'f1k3',
   parcelNo: 3,
   taskTypeId: 'tt-f1-harvest',
+  taskName: TASK_NAME(patch.taskTypeId ?? 'tt-f1-harvest'),
   varietyId: null,
   varietyAreas: null,
   rowRanges: null,
@@ -100,6 +105,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   phiResolution: null,
   reiFlag: null,
   harvestDoneFlag: null,
+  agronomy: null,
   solutionMilli: null,
   tankCount: null,
   wageStatus: 'PAYABLE',
@@ -131,7 +137,14 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   ...patch,
 });
 const detailDto = (patch: Partial<Detail> = {}): Detail => ({
-  ...rowDto(),
+  ...rowDto(patch),
+  crew: [],
+  staffIds: [],
+  names: {},
+  createdBy: null,
+  completedBy: null,
+  fullSize: null,
+  financeRecords: [],
   planSize: 1,
   wageTotal: 4_000,
   workers: [],
@@ -490,10 +503,7 @@ describe('G4-1 .. G4-6 PHI mark', () => {
 // G4-7 and the lakes rows flipped in FX2 (owner Q538 b, Q587 a, Q30 b; backend cdf4568): `PUT …/water` is in the
 // contract with `waterHoursMilli` / `waterLakeId`, the fact goes inside the completion, the options are `GET /v1/lakes`.
 describe('G4-7 water fact (backend `PUT …/water`, Q30 b)', () => {
-  test('G4-7: the detail write is no drift any more; a 404 toasts and leaves the detail unchanged', async () => {
-    expect(
-      contractDrift.find((entry) => entry.op === 'PUT /v1/work-entries/{id}/water'),
-    ).toBeUndefined();
+  test('G4-7: the detail write; a 404 toasts and leaves the detail unchanged', async () => {
     const puts = bodiesOf('PUT', /\/work-entries\/we-13\/water$/);
     server.use(
       http.put(`${v1}/work-entries/:id/water`, () => errorOf(404, 'NOT_FOUND', 'not-found')),
@@ -812,11 +822,8 @@ describe('G4-10, G4-11 machinery options', () => {
   });
 });
 
-describe('G4-12 .. G4-16 import, rights, drift', () => {
-  test('G4-12: the journal import stays called (`pending` BR-49); a 404 dry run shows the error, nothing written', async () => {
-    expect(
-      contractDrift.find((entry) => entry.op === 'POST /v1/imports/work-entries'),
-    ).toMatchObject({ kind: 'route', slice: 'pending' });
+describe('G4-12 .. G4-16 import, rights', () => {
+  test('G4-12: the journal import is called (BR-49); a 404 dry run shows the error, nothing written', async () => {
     server.use(
       http.post(`${v1}/imports/work-entries`, () => errorOf(404, 'NOT_FOUND', 'not-found')),
     );
@@ -899,25 +906,5 @@ describe('G4-12 .. G4-16 import, rights, drift', () => {
       reason: 'Partiya ayrıca satıldı',
     });
     expect([mark.status, mark.json?.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
-  });
-
-  test('G4-16: after BW8g4 (and BW8g5, the attendance days `status`) no BW8g entry is left; import `pending`, water in the contract (FX2)', () => {
-    expect(
-      contractDrift
-        .filter((entry) => entry.slice === 'BW8g')
-        .map((entry) => `${entry.op} ${entry.key ?? ''}`.trim()),
-    ).toEqual([]);
-    expect(
-      contractDrift.filter(
-        (entry) => entry.op.includes('phi-resolution') || entry.op.includes('phi-reopen'),
-      ),
-    ).toEqual([]);
-    expect(contractDrift.find((entry) => entry.op === 'POST /v1/imports/work-entries')?.slice).toBe(
-      'pending',
-    );
-    // FX2: `PUT …/water` is in the backend contract (cdf4568) with the keys the app sends.
-    expect(
-      contractDrift.find((entry) => entry.op === 'PUT /v1/work-entries/{id}/water'),
-    ).toBeUndefined();
   });
 });

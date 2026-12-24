@@ -272,7 +272,11 @@ function ScheduleChip({
   const save = useSetCrewPayPeriodMutation();
   const inFlight = useInFlight();
   const text = t('finance.balances.scheduleChip', {
-    period: payScheduleLabel(t, schedule),
+    // The backend names the period and the next pay day; its weekday is the farm's pay weekday (wage_due_on_general).
+    period: payScheduleLabel(t, {
+      period: schedule.period,
+      weekday: new Date(schedule.nextDue).getUTCDay(),
+    }),
     date: formatDate(schedule.nextDue),
   });
   const current = row.payPeriod;

@@ -10,7 +10,7 @@ import {
   isRoleToggle,
   roleErrorText,
   showsSwitch,
-  roleUsedRefusal,
+  roleUsedCount,
   useDeleteRole,
   useRoleWrite,
   type CustomRole,
@@ -51,9 +51,7 @@ type RolePermissionsDialogProps = {
  * Q484 a); the shown levels and toggles are the backend's answer. Escape and an outside click keep it open (the
  * prototype has neither, live R4); × closes. A role the Sahib created ends with «Rolu sil» while no user holds it, else
  * the note with the API's count (P:4160-4167, Müzakirə 1d; group RE3, owner Q485 c: the system roles have neither); the
- * delete is confirmed first (owner rule: destructive actions confirm). FX3a: on today's backend (the organisation's
- * rows) a segment offers only the levels its cell allows (C9), only the toggles with a cell of their own show, and with
- * no user count «Rolu sil» shows and the refusal says the role is used without a number (BR-10d).
+ * delete is confirmed first (owner rule: destructive actions confirm).
  */
 export function RolePermissionsDialog({
   farmId,
@@ -77,7 +75,7 @@ export function RolePermissionsDialog({
     inFlight.run(() =>
       roleWrite.mutateAsync(write, {
         onSuccess: () => toast.success(t('registry.roles.saved')),
-        onError: (error) => toast.error(roleErrorText(error, t, row.mode === 'farm')),
+        onError: (error) => toast.error(roleErrorText(error, t, true)),
       }),
     );
   };
@@ -99,16 +97,11 @@ export function RolePermissionsDialog({
     try {
       await deleteRole.mutateAsync(role.id);
     } catch (error) {
-      // A user holds the role (P:10119 `if(used) return`, Müzakirə 1d): the ask closes; the refreshed count shows the
-      // note where the API sends one, else the prototype's text without a number (P:4163; BR-10d).
-      const used = roleUsedRefusal(error);
-      if (used) setAsking(false);
+      // A user holds the role (P:10119 `if(used) return`, Müzakirə 1d): the ask closes; the refreshed count shows the note.
+      const used = roleUsedCount(error);
+      if (used !== null) setAsking(false);
       toast.error(
-        !used
-          ? roleErrorText(error, t)
-          : used.count === null
-            ? t('registry.roles.usedNoteBare')
-            : t('registry.roles.usedNote', { count: used.count }),
+        used === null ? roleErrorText(error, t) : t('registry.roles.usedNote', { count: used }),
       );
       return;
     }
@@ -128,7 +121,7 @@ export function RolePermissionsDialog({
       description={farmName}
       footer={
         custom &&
-        (row.userCount !== null && row.userCount > 0 ? (
+        (row.userCount ? (
           // 11.5px #94a3b8, line-height 1.5 (P:4161) with the API's count (Müzakirə 1d).
           <p className="text-badge leading-normal text-subtle">
             {t('registry.roles.usedNote', { count: row.userCount })}
@@ -176,7 +169,7 @@ export function RolePermissionsDialog({
                 aria-label={label}
                 className="inline-flex flex-none overflow-hidden rounded-[9px] border border-border"
               >
-                {LEVELS.filter((level) => row.levels[module].includes(level)).map((level) => {
+                {LEVELS.map((level) => {
                   const busy = busyOn(`${module}:${level}`);
                   return (
                     <button

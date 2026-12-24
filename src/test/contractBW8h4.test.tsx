@@ -3,7 +3,7 @@
 // unit by `unitId`, the BR-55 counts as row extras), the create posts `CreateTaraTypeRequestDTO` with one `clientUuid`
 // per open form (a «+ Yeni vahid» writes the unit first, owner Q495 a; no `similarReason`, Q252 a), the edit and the
 // «Aktiv» toggle are a `PATCH` with `updatedAt`, the delete sends `farmId` and a reason (owner Q547 a) in the query and
-// reads 200 with the row or 422 `3.7.5-tara-type-used`. The type form checks stay on the pending preview (BR-08).
+// reads 200 with the row or 422 `3.7.5-tara-type-used`. The type form checks stay on the preview (BR-08).
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
@@ -11,7 +11,6 @@ import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { paged } from '@/mocks/respond';
@@ -787,22 +786,5 @@ describe('H4-16, H4-17: roles and the off type', () => {
     const type = dialog.getByRole('combobox', { name: /^Tara növü/ });
     await waitFor(() => expect(type).toHaveValue('tt-f2-box'));
     expect(within(type).getByRole('option', { selected: true })).toHaveTextContent('Plastik yeşik');
-  });
-});
-
-describe('BW8h4 drift', () => {
-  test('drift: #1, #10, #12, #25, #27 removed; #26 pending (BR-08); BW8h 15 → 9', () => {
-    const find = (op: string) => contractDrift.find((entry) => entry.op === op);
-    for (const op of [
-      'DELETE /v1/tara/types/{id}',
-      'GET /v1/tara/types',
-      'PATCH /v1/tara/types/{id}',
-      'POST /v1/tara/types',
-      'PUT /v1/tara/types/{id}',
-    ])
-      expect(find(op)).toBeUndefined();
-    expect(find('POST /v1/tara/types/preview')).toMatchObject({ slice: 'pending' });
-    expect(find('POST /v1/tara/types/preview')?.note).toContain('BR-08');
-    expect(contractDrift.filter((entry) => entry.slice === 'BW8h').length).toBeLessThanOrEqual(9);
   });
 });

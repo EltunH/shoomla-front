@@ -1,4 +1,4 @@
-import { materialCategory, readUnits, type Unit } from '@/features/registry';
+import { readUnits, type Unit } from '@/features/registry';
 import {
   apiAllPages,
   apiRequest,
@@ -34,7 +34,6 @@ import type {
   StocktakePreviewRequest,
   StocktakeRequest,
   CreateTransferRequest,
-  MaterialCategory,
   StockImportRequest,
   StockLineDto,
   TransferPreviewRequest,
@@ -60,44 +59,21 @@ export const emptyOn403 = (error: unknown): never[] => {
 };
 
 /** A stock row with its joins before the labels (`useStockQuery` names it in the UI language). */
-export type JoinedStockLine = Omit<StockLineDto, 'category'> & {
-  unitRow: Unit | null;
-  category: MaterialCategory | null;
-  /** The catalogue row's farm; null when the catalogue does not list the material. */
-  farmId: string | null;
-};
+export type JoinedStockLine = StockLineDto & { unitRow: Unit | null };
 
 /**
- * The stock rows with their joins (BW8h1): the unit row by `unitId` from the organisation's units, the category (when
- * the line has none) and the farm from the farms' catalogue rows (AN-79, D-h4; `farmIds` = the farm, or every farm
- * under «Bütün bağlar»).
+ * The stock rows with the unit row by `unitId` from the organisation's units (BW8h1); the category and the farm are the
+ * line's own (BE stock line, W25 T-25.2).
  */
-async function readStock(
-  farmId: FarmScope,
-  farmIds: readonly string[],
-  signal?: AbortSignal,
-): Promise<JoinedStockLine[]> {
-  const [rows, units, catalog] = await Promise.all([
+async function readStock(farmId: FarmScope, signal?: AbortSignal): Promise<JoinedStockLine[]> {
+  const [rows, units] = await Promise.all([
     apiAllPages('/materials/stock', stockRowSchema, farmScopeQuery(farmId), signal),
     readUnits(signal).catch(emptyOn403),
-    Promise.all(
-      farmIds.map((id) =>
-        apiAllPages('/materials/catalog', catalogMaterialSchema, { farmId: id }, signal),
-      ),
-    )
-      .then((lists) => lists.flat())
-      .catch(emptyOn403),
   ]);
-  return rows.map((row) => {
-    const material = catalog.find((item) => item.id === row.materialId);
-    return {
-      ...row,
-      unitRow: units.find((unit) => unit.id === row.unitId) ?? null,
-      // The line's own category first (BR-56, owner Q585 b), so a role without the catalogue read filters too.
-      category: row.category ?? (material ? materialCategory(material) : null),
-      farmId: material?.farmId ?? null,
-    };
-  });
+  return rows.map((row) => ({
+    ...row,
+    unitRow: units.find((unit) => unit.id === row.unitId) ?? null,
+  }));
 }
 
 export const materialKeys = {

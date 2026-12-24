@@ -32,7 +32,7 @@ export const agronomyKeys = {
   list: (farmId: string) => [...agronomyKeys.all, farmId, 'list'] as const,
   feed: (farmId: string) => [...agronomyKeys.all, farmId, 'feed'] as const,
   preparations: (farmId: string) => [...agronomyKeys.all, farmId, 'preparations'] as const,
-  targets: ['agronomy', 'targets'] as const,
+  targets: (farmId: string) => [...agronomyKeys.all, farmId, 'targets'] as const,
 };
 
 /** One orchard's recommendations and its counts; `lateCount` null while the backend does not send it (BR-127). */
@@ -94,10 +94,13 @@ async function feed(farmId: string, signal?: AbortSignal): Promise<WorkEntry[]> 
 const preparations = (farmId: string, signal?: AbortSignal) =>
   apiAllPages('/materials/catalog', preparationSchema, { farmId, isPreparation: 'true' }, signal);
 
-/** The organisation's targets (BR-135); the backend has no such route yet: its 404 is an empty list («Başqa» only). */
-async function targets(signal?: AbortSignal) {
+/** The orchard's targets (BR-135, agro-target.controller.ts:23-33); a 404 is an empty list («Başqa» only). */
+async function targets(farmId: string, signal?: AbortSignal) {
   try {
-    return await apiRequest('/agro-targets', z.array(agroTargetSchema), signalOption(signal));
+    return await apiRequest('/agro-targets', z.array(agroTargetSchema), {
+      query: { farmId },
+      ...signalOption(signal),
+    });
   } catch (error) {
     if (isApiError(error) && error.status === 404) return [];
     throw error;
@@ -175,7 +178,7 @@ export function useCreateAgroTask() {
     onSuccess: (_task, body) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: agronomyKeys.list(body.farmId) }),
-        queryClient.invalidateQueries({ queryKey: agronomyKeys.targets }),
+        queryClient.invalidateQueries({ queryKey: agronomyKeys.targets(body.farmId) }),
       ]),
     onSettled: (_task, _error, body) =>
       body.repeatOf &&
@@ -221,10 +224,10 @@ export function usePreparations(farmId: string) {
   });
 }
 
-export function useAgroTargets() {
+export function useAgroTargets(farmId: string) {
   return useQuery({
-    queryKey: agronomyKeys.targets,
-    queryFn: ({ signal }) => agronomyApi.targets(signal),
+    queryKey: agronomyKeys.targets(farmId),
+    queryFn: ({ signal }) => agronomyApi.targets(farmId, signal),
   });
 }
 

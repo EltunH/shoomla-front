@@ -4,14 +4,13 @@
 // journal row has no crew lines or staff); the body sends the flat piece keys (`pieceSplit`, `pieceRowRanges`,
 // `pieceTrees`), `reiReason`, never `fertigation` (owner Q537 a); a WATER line's `waterHoursMilli` / `waterLakeId` (FX2,
 // owner Q538 b, backend cdf4568); the refusals carry the backend's rule names and details (`3.6.5-piece-amount`, R-56, R-62,
-// R-30, R-36, R-07g, R-26, `3.6.5-crew`, 403 R-53, 409 HARD_CAP_RETRO); the preview stays called (`pending`, BR-08)
-// and a refused preview leaves «—»; the agronomy reason stays on the mock (Q541 b, `pending`).
+// R-30, R-36, R-07g, R-26, `3.6.5-crew`, 403 R-53, 409 HARD_CAP_RETRO); the preview stays called (BR-08)
+// and a refused preview leaves «—»; the agronomy reason stays on the mock (Q541 b).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { TASK_TYPES } from '@/mocks/fieldWork';
 import { issueSession } from '@/mocks/session';
@@ -32,7 +31,7 @@ type Body = Record<string, unknown>;
 type Row = ApiSchemas['WorkEntryResponseDTO'];
 type Detail = ApiSchemas['WorkEntryDetailResponseDTO'];
 
-/** openapi `CompleteWorkEntryRequestDTO` keys, and the mock's `agronomyReason` (Q541 b, `pending`). */
+/** openapi `CompleteWorkEntryRequestDTO` keys, and the mock's `agronomyReason` (Q541 b). */
 const COMPLETE_KEYS = [
   'farmId',
   'actualMilli',
@@ -190,7 +189,7 @@ async function submitWithReasons(user: ReturnType<typeof renderApp>['user'], dia
   }
   await submit(user, dialog);
 }
-/** The complete preview refused (404, `pending` BR-08): every gate comes from the backend's refusal. */
+/** The complete preview refused (404, BR-08): every gate comes from the backend's refusal. */
 const refusePreview = () =>
   server.use(
     http.post(`${v1}/work-entries/:id/complete-preview`, () =>
@@ -225,8 +224,12 @@ async function post(path: string, body: unknown, userId = 'u-owner') {
   };
 }
 
-/** A pending journal row exactly as the backend sends it: no task name, crew, staff or farm (BR-43, BR-48, BR-05). */
+/** A pending journal row as a write answers it (`WorkEntryResponseDTO`): no crew, staff or names. */
+const TASK_NAME = (id: string) => TASK_TYPES.find((item) => item.id === id)?.name ?? '';
 const rowDto = (patch: Partial<Row> = {}): Row => ({
+  farmId: 'f1',
+  imported: false,
+  importedCrew: null,
   id: 'we-dto-31',
   planId: 'wp-dto-31',
   docNo: 'Sİ-531',
@@ -234,6 +237,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   parcelId: 'f1k1',
   parcelNo: 1,
   taskTypeId: 'tt-f1-prune',
+  taskName: TASK_NAME(patch.taskTypeId ?? 'tt-f1-prune'),
   varietyId: null,
   varietyAreas: null,
   rowRanges: null,
@@ -249,6 +253,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   phiResolution: null,
   reiFlag: null,
   harvestDoneFlag: null,
+  agronomy: null,
   solutionMilli: null,
   tankCount: null,
   wageStatus: null,
@@ -280,7 +285,14 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   ...patch,
 });
 const detailDto = (patch: Partial<Detail> = {}): Detail => ({
-  ...rowDto(),
+  ...rowDto(patch),
+  crew: [],
+  staffIds: [],
+  names: {},
+  createdBy: null,
+  completedBy: null,
+  fullSize: null,
+  financeRecords: [],
   planSize: 1,
   wageTotal: 4_000,
   workers: [],
@@ -312,6 +324,8 @@ test('G3-1: «Tamamla» from a journal row reads the detail by id: its crew and 
   answerRowAndDetail(
     row,
     detailDto({
+      crew: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE', rate: 2_000, total: 4_000 }],
+      staffIds: [ELSEN],
       workers: [
         {
           lineNo: 1,
@@ -361,6 +375,7 @@ test('G3-1: a monthly-staff-only line (no day-paid crew in the detail) asks no w
     detailDto({
       wageShare: 0,
       wageTotal: 0,
+      staffIds: [ELSEN],
       workers: [
         { lineNo: 1, categoryId: null, employeeId: ELSEN, headcount: 1, gender: null, rate: null },
       ],
@@ -387,11 +402,8 @@ test('G3-1: the seeded line completes on the mock: the 200 detail parses, the ro
   expectContractKeys(bodies[0]);
 });
 
-test('G3-2: a refused complete preview (404) leaves «—», blocks nothing; the preview is `pending` BR-08', async () => {
+test('G3-2: a refused complete preview (404) leaves «—», blocks nothing (BR-08)', async () => {
   refusePreview();
-  expect(
-    contractDrift.find((entry) => entry.op === 'POST /v1/work-entries/{id}/complete-preview'),
-  ).toMatchObject({ kind: 'route', slice: 'pending' });
   const previews = recordRequests('POST', '/complete-preview');
   const { user } = await openJournal();
   const harvest = await openComplete(user, 'Sİ-012');
@@ -937,13 +949,7 @@ test('G3-18: the Operator completes a water line with its fact; a later write of
   );
 });
 
-test('G3-19: the agronomy reason stays on the mock (owner Q541 b): sent, a `pending` body entry (AN-75)', async () => {
-  expect(
-    contractDrift.find(
-      (entry) =>
-        entry.op === 'POST /v1/work-entries/{id}/complete' && entry.key === 'agronomyReason',
-    ),
-  ).toMatchObject({ kind: 'body', slice: 'pending' });
+test('G3-19: the agronomy reason is sent (owner Q541 b, AN-75)', async () => {
   const bodies = completeBodies();
   const { user } = await openJournal();
   const dialog = await openComplete(user, 'Sİ-031');
@@ -978,13 +984,4 @@ test('G3-20: 409 STALE_UPDATE toasts and closes; a double click sends one POST',
   expect(await screen.findByText(t('common.errors.stale'))).toBeInTheDocument();
   await waitFor(() => expect(dialog).not.toBeInTheDocument());
   expect(bodies).toHaveLength(1);
-});
-
-test('BW8g3 drift: the completion entries are gone, the preview and the agronomy reason are `pending`', () => {
-  const ops = contractDrift.filter(
-    (entry) => entry.slice === 'BW8g' && entry.op.includes('/complete'),
-  );
-  expect(ops).toEqual([]);
-  // BW8g4 removed four more (the PHI verbs gone, the import and the water write `pending`), BW8g5 the last one.
-  expect(contractDrift.filter((entry) => entry.slice === 'BW8g')).toHaveLength(0);
 });

@@ -1,8 +1,8 @@
 // Group RE (role editor, owner Q458 b, Müzakirə 2026-11-19 1a .. 1f), sub-slice RE4
 // (docs/inventory/drafts/registry-role-editor-re.md «RE4 - per-farm matrix, «başqa bağdan köçür», role of a user per
 // farm», rows RE4-1 .. RE4-18): a farm's matrix is its own (1b), «Başqa bağdan köçür» copies another farm's matrix
-// (1e; `POST /v1/roles/copy` `{sourceFarmId, farmId}`, AN-311, pending BR-12), a user holds a role per farm (1b, owner
-// Q486 a «Tövsiyəm»: «Bütün bağlar» one role, else a role per picked farm; `farmRoles` when they differ, AN-312, pending
+// (1e; `POST /v1/roles/copy` `{sourceFarmId, farmId}`, AN-311, BR-12), a user holds a role per farm (1b, owner
+// Q486 a «Tövsiyəm»: «Bütün bağlar» one role, else a role per picked farm; `farmRoles` when they differ, AN-312,
 // BR-11), the users table names the role of the header farm (Q487 a), the sign-in is refused only when the user's roles
 // see no module on any of its farms, with the prototype text (P:16727-16732, Q490 a; AN-313). Not in the prototype
 // (its matrix is organisation-wide and a user has one role, live L-4, P:16343): these rows follow the owner's answers.
@@ -13,7 +13,6 @@ import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useSessionStore } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { MOCK_PASSWORD, USERS } from '@/mocks/fixtures';
 import { roleCopyAudit, roleMatrixOf, type MockRoleLevel } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
@@ -87,7 +86,7 @@ async function userNamed(name: string) {
 
 /**
  * The Sahib edits a user through the users API; a created role in `role` goes as its base `role` + `customRoleId` (FX2,
- * backend cdf4568; the mock's base is Q588's default). The farm roles still name it by id (pending BR-11).
+ * backend cdf4568; the mock's base is Q588's default). The farm roles still name it by id (BR-11).
  */
 async function patchUser(name: string, body: Record<string, unknown>) {
   const user = await userNamed(name);
@@ -608,7 +607,10 @@ describe('RE4 sign-in by the farm roles (RE4-14, RE4-15)', () => {
     expect((await login('baxis@shoomla.az')).status).toBe(200);
     const me = await send('baxis@shoomla.az', 'GET', '/auth/me');
     expect(me.status).toBe(200);
-    expect(me.data).toMatchObject({ role: role.id, roleName: 'QA Rol' });
+    expect(me.data).toMatchObject({
+      role: 'VIEWER',
+      customRole: { id: role.id, name: 'QA Rol' },
+    });
     expect((me.data as { farms: { id: string }[] }).farms.map((farm) => farm.id)).toEqual(['f1']);
     // RE5 (AN-314): its data calls follow its levels: the matrix stays the Sahib's (403), its field work reads pass.
     expect((await send('baxis@shoomla.az', 'GET', '/roles?farmId=f1')).status).toBe(403);
@@ -622,7 +624,7 @@ describe('RE4 sign-in by the farm roles (RE4-14, RE4-15)', () => {
   });
 });
 
-describe('RE4 mock rules and contract (AN-311 .. AN-313; pending BR-11, BR-12)', () => {
+describe('RE4 mock rules and contract (AN-311 .. AN-313; BR-11, BR-12)', () => {
   test('copy: the Sahib only; both farms held; not the same farm; levels and toggles of every role but the Sahib', async () => {
     const menecer = await send('menecer@shoomla.az', 'POST', '/roles/copy', {
       sourceFarmId: 'f2',
@@ -705,22 +707,6 @@ describe('RE4 mock rules and contract (AN-311 .. AN-313; pending BR-11, BR-12)',
     await patchUser('Nigar Həsənova', { role: 'VIEWER' });
     expect('farmRoles' in (await userNamed('Nigar Həsənova'))).toBe(false);
     expect('farmRoles' in (await userNamed('Leyla Məmmədova'))).toBe(false);
-  });
-
-  test('the frontend-only keys and route are listed as pending drift (BR-11, BR-12)', () => {
-    const drift = contractDrift
-      .filter(
-        (entry) =>
-          entry.op === 'POST /v1/roles/copy' ||
-          ((entry.op === 'POST /v1/users' || entry.op === 'PATCH /v1/users/{id}') &&
-            entry.key === 'farmRoles'),
-      )
-      .map((entry) => `${entry.op} ${entry.kind} ${entry.slice}`);
-    expect(drift).toEqual([
-      'POST /v1/roles/copy route pending',
-      'POST /v1/users body pending',
-      'PATCH /v1/users/{id} body pending',
-    ]);
   });
 
   test('RE4-18: the new texts in az and en', () => {

@@ -4,15 +4,15 @@
 // leaves out empty `rowRanges` / `planText`, never `fertigation` (owner Q537 a), and the piece rates in ten-thousandths
 // of a manat with unit TASK / TREE; the refusals carry the backend's rule names and details (`3.6.5-N2`,
 // `3.6.5-day-over`, `3.6.5-piece-rate`, `3.6.5-crew`, `3.6.5-responsible`, `3.6.5-rows`, `3.6.5-variety`,
-// `3.6.5-driver`, R-17); the preview stays called (`pending`, BR-08) and a refused preview leaves «—».
+// `3.6.5-driver`, R-17); the preview stays called (BR-08) and a refused preview leaves «—».
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
+import { workPlanSchema } from '@/features/field-work/schemas';
 import { db } from '@/mocks/db';
-import { EMPLOYEES, staffNameOf } from '@/mocks/fieldWork';
+import { EMPLOYEES, staffNameOf, TASK_TYPES } from '@/mocks/fieldWork';
 import { issueSession } from '@/mocks/session';
 import type { ApiSchemas } from '@/shared/api/contract';
 import { env } from '@/shared/config/env';
@@ -220,7 +220,11 @@ const keysOk = (body: Body) => {
   }
 };
 
+const TASK_NAME = (id: string) => TASK_TYPES.find((item) => item.id === id)?.name ?? '';
 const rowDto = (patch: Partial<Row> = {}): Row => ({
+  farmId: 'f1',
+  imported: false,
+  importedCrew: null,
   id: 'we-dto-1',
   planId: 'wp-dto-1',
   docNo: 'Sİ-601',
@@ -228,6 +232,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   parcelId: 'f1k1',
   parcelNo: 1,
   taskTypeId: 'tt-f1-prune',
+  taskName: TASK_NAME(patch.taskTypeId ?? 'tt-f1-prune'),
   varietyId: null,
   varietyAreas: null,
   rowRanges: null,
@@ -243,6 +248,7 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   phiResolution: null,
   reiFlag: null,
   harvestDoneFlag: null,
+  agronomy: null,
   solutionMilli: null,
   tankCount: null,
   wageStatus: null,
@@ -575,7 +581,7 @@ test('G2-8 (Q537 a): no fertigation tick on a water line, the legacy task not of
   expect(refused.status).toBe(422);
 });
 
-test('G2-9: the preview answers 404: it is still sent (#8 pending, BR-08), the figures show «—», the plan saves', async () => {
+test('G2-9: the preview answers 404: it is still sent (BR-08), the figures show «—», the plan saves', async () => {
   const previews: string[] = [];
   const on = ({ request }: { request: Request }) => {
     if (new URL(request.url).pathname === '/v1/work-entries/preview') previews.push(request.url);
@@ -593,9 +599,6 @@ test('G2-9: the preview answers 404: it is still sent (#8 pending, BR-08), the f
   await pick(app.user, app.tasks()[0]!, 'Budama');
   await app.save();
   await closed();
-  expect(contractDrift.find((entry) => entry.op === 'POST /v1/work-entries/preview')?.slice).toBe(
-    'pending',
-  );
 });
 
 test('G2-10: no attendance for today on a farm that keeps it → 3.6.5-N2 businessDate → the «no record» text', async () => {
@@ -975,4 +978,9 @@ test('G2-18: «Yadda saxla» double click sends one POST', async () => {
   await closed();
   await waitFor(() => expect(bodies).toHaveLength(1));
   expect(bodies).toHaveLength(1);
+});
+
+test('a plan answer without `wageTotal` (a role without the money right, work-plan.converter.ts:35) parses as null', () => {
+  const { wageTotal: _hidden, ...plan } = planDto([rowDto()]);
+  expect(workPlanSchema.parse(plan).wageTotal).toBeNull();
 });

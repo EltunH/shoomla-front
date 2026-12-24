@@ -221,10 +221,10 @@ test('C-10 a key listed in contractDrift passes through to the handler', async (
 });
 
 test('C-11 a frontend-only route (not in the contract) passes through and is listed as route drift', async () => {
-  const route = contractDrift.find((entry) => entry.op === 'GET /v1/exports');
+  const route = contractDrift.find((entry) => entry.op === 'POST /v1/platform/auth/refresh');
   expect(route?.kind).toBe('route');
-  expect(route?.note).toMatch(/AN-\d+/);
-  const answer = await send('/exports?bw8aStray=1');
+  expect(route?.note).toMatch(/BR-178/);
+  const answer = await send('/platform/auth/refresh?bw8aStray=1', { method: 'POST' });
   expect(answer.status).not.toBe(422);
 });
 

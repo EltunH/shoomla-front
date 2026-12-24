@@ -3,7 +3,7 @@
 // (`text/csv` outside the envelope, the name in `Content-Disposition`, which its CORS exposes): the kvartal list is
 // `GET /v1/parcels/export?farmId` (LAND EXPORT); the lease register and the attendance days have their own routes too,
 // but the app has no lease register screen and keeps its monthly tabel sheet (owner Q571 b). Every other type stays on
-// the frontend route `GET /v1/exports?type=` (pending, BR-09), and the row count hint on `GET /v1/exports/preview`
+// the frontend route `GET /v1/exports?type=` (BR-09), and the row count hint on `GET /v1/exports/preview`
 // (owner rule «frontend logic first»: the hint stays; a refused count shows «—» and the file still downloads, D-j1).
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -12,7 +12,6 @@ import { exportsApi } from '@/features/exports/api/exportsApi';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
-import { contractDrift } from '@/mocks/contractDrift';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ApiError, configureApiAuth } from '@/shared/api';
@@ -189,7 +188,7 @@ test('J9-3 the file call keeps the bearer, refreshes once on 401 and turns a JSO
   expect(error).toMatchObject({ status: 403, code: 'FORBIDDEN_SCOPE' });
 });
 
-test('J9-4 the kvartal row count still comes from the pending preview; a refused count shows «—» and the file still downloads', async () => {
+test('J9-4 the kvartal row count comes from the preview; a refused count shows «—» and the file still downloads', async () => {
   const previews = sent(PREVIEW);
   let view = await openDrawer('sahib@shoomla.az');
   expect(
@@ -216,7 +215,7 @@ test('J9-4 the kvartal row count still comes from the pending preview; a refused
   expect(name).toBe(`agri-kvartal-siyahisi-${todayIso()}.csv`);
 });
 
-test('J9-5 «Tabel» keeps the monthly sheet on the pending /exports route (Q571 b); /attendance-days/export is not called', async () => {
+test('J9-5 «Tabel» keeps the monthly sheet on the /exports route (Q571 b); /attendance-days/export is not called', async () => {
   const files = sent(EXPORTS);
   const days = sent(/\/v1\/attendance-days\/export$/);
   const view = await openDrawer('sahib@shoomla.az', MODULE_PATHS.fieldWork);
@@ -229,13 +228,7 @@ test('J9-5 «Tabel» keeps the monthly sheet on the pending /exports route (Q571
   expect(name).toBe(`agri-davamiyyet-tabeli-${todayIso()}.csv`);
 });
 
-test('J9-6 fin, maya, mayaiz, ziyan, fw and anbar stay on /exports?type= (pending, BR-09, AN-115)', async () => {
-  for (const op of ['GET /v1/exports', 'GET /v1/exports/preview']) {
-    const entry = contractDrift.find((item) => item.op === op);
-    expect(entry?.slice, op).toBe('pending');
-    expect(entry?.note, op).toMatch(/AN-115/);
-    expect(entry?.note, op).toMatch(/BR-09$/);
-  }
+test('J9-6 fin, maya, mayaiz, ziyan, fw and anbar stay on /exports?type= (AN-115)', async () => {
   const files = sent(EXPORTS);
   for (const type of ['fin', 'maya', 'mayaiz', 'ziyan', 'fw', 'anbar']) {
     saved.length = 0;
@@ -315,7 +308,7 @@ test('J9-11 «Bütün bağlar» asks the kvartal file with farmId=all (BR-05) an
   expect(linesOf(text)).toHaveLength(8 + 1);
 });
 
-test('J9-12 the Ziyan export carries the journal filters to the pending route (category, q)', async () => {
+test('J9-12 the Ziyan export carries the journal filters to its route (category, q)', async () => {
   const files = sent(EXPORTS);
   const previews = sent(PREVIEW);
   signInAs('sahib@shoomla.az');

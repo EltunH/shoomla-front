@@ -66,6 +66,8 @@ const entry = (index: number) => ({
   docNo: null,
   errorCode: null,
   rule: null,
+  names: {},
+  namesApproximate: false,
 });
 
 function serveRows(count: number, meta: { total: number; totalCapped?: boolean }) {

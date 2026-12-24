@@ -1,7 +1,6 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { materialName, unitShort, unitStoredText } from '@/features/registry';
 import type {
   BatchFilters,
@@ -36,30 +35,25 @@ export function useCatalogQuery(farmId: string, enabled = true) {
 
 /**
  * The stock rows for the readers (BW8h1): a base material by its label, the unit by its short, following a language
- * switch through `select`; under «Bütün bağlar» each row names its farm (the BR-05 extra, else the catalogue's farm).
+ * switch through `select`; under «Bütün bağlar» each row names its farm.
  * `enabled: false` keeps a closed picker from reading (null is «Bütün bağlar», not «nothing»).
  */
 export function useStockQuery(farmId: string | null, enabled = true) {
   const { t } = useTranslation();
-  const { farms } = useCurrentUser();
   const select = useCallback(
     (rows: JoinedStockLine[]): StockRow[] =>
-      rows.map(({ name, unitRow, farmName, farmId: ownFarm, ...row }) => ({
+      rows.map(({ name, unitRow, farmName, ...row }) => ({
         ...row,
         materialName: materialName({ systemKey: row.systemKey, name }, t),
         unit: unitRow ? unitShort(unitRow, t) : '',
         storedUnit: unitRow ? unitStoredText(unitRow) : '',
-        farmId: farmId ?? ownFarm,
-        farmName: farmId
-          ? null
-          : (farmName ?? farms.find((farm) => farm.id === ownFarm)?.name ?? null),
+        farmName: farmId ? null : farmName,
       })),
-    [t, farms, farmId],
+    [t, farmId],
   );
   return useQuery({
     queryKey: materialKeys.stock(farmId),
-    queryFn: ({ signal }) =>
-      materialsApi.stockRows(farmId, farmId ? [farmId] : farms.map((farm) => farm.id), signal),
+    queryFn: ({ signal }) => materialsApi.stockRows(farmId, signal),
     select,
     enabled,
   });

@@ -2,7 +2,7 @@
 // farm reads move to the backend contract (api/openapi.json at 82533ed: `ParcelResponseDTO`, `FarmResponseDTO`). The
 // list is read once per orchard without `status` (the backend declares none) and split by the row's `status` (D-e3);
 // the values the backend does not send yet (BR-39: `rowLengthCm`, the live trees, the farm KPI figures, the detail
-// extras) stay mock extras and show «—» without them (owner Q494 a). The no-route reads stay called (`pending`), and
+// extras) stay mock extras and show «—» without them (owner Q494 a). The no-route reads stay called, and
 // the bearing-year route goes to BW8f (D-e1, owner Q527 a).
 import type { ReactNode } from 'react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
@@ -17,7 +17,6 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import type { Parcel } from '@/features/land';
 import type { parcelSchema } from '@/features/land/schemas';
 import { useActiveParcels, useArchivedParcels } from '@/features/plantings/hooks/useActiveParcels';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { apiError, page } from '@/mocks/respond';
@@ -47,6 +46,7 @@ const dtoOf = (parcel: Parcel): ParcelDto => ({
   updatedAt: parcel.updatedAt,
   farmId: parcel.farmId,
   productId: parcel.productId,
+  productName: parcel.productName ?? '',
   position: parcel.position ?? 1,
   rowSpacingCm: parcel.rowSpacingCm,
   treeSpacingCm: parcel.treeSpacingCm,
@@ -62,6 +62,10 @@ const dtoOf = (parcel: Parcel): ParcelDto => ({
   startPoint: parcel.startPoint,
   materialNote: parcel.materialNote,
   status: parcel.status,
+  archiveReason: null,
+  archivedAt: null,
+  archivedById: null,
+  archivedBy: null,
   rowCount: parcel.rowCount,
   areaM2: parcel.areaM2,
   treeCount: parcel.treeCount,
@@ -108,6 +112,9 @@ function serveFarmDto() {
         parcelCount: active.length,
         areaM2: active.reduce((sum, parcel) => sum + parcel.areaM2, 0),
         treeCount: active.reduce((sum, parcel) => sum + parcel.treeCount, 0),
+        liveTreeCount: 4_321,
+        ownedAreaM2: 60_000,
+        leasedAreaM2: active.reduce((sum, parcel) => sum + parcel.areaM2, 0) - 60_000,
       };
       return HttpResponse.json({ data });
     }),
@@ -193,10 +200,6 @@ describe('E1-1 .. E1-5 the parcel list', () => {
       expect(url.searchParams.get('limit')).toBe('100');
     }
     expectNoContractError(queryClient);
-    // Drift #2 is gone: the guard refuses a `status` on the list again.
-    expect(
-      contractDrift.some((entry) => entry.op === 'GET /v1/parcels' && entry.key === 'status'),
-    ).toBe(false);
   });
 
   test('E1-2 three ACTIVE and one ARCHIVED: the list shows the three, the archive the one, from one read', async () => {
@@ -326,12 +329,12 @@ describe('E1-6 .. E1-8 the parcel detail', () => {
 });
 
 describe('E1-9 .. E1-12 the farm figures and the group totals', () => {
-  test('E1-9 the KPI row from FarmResponseDTO only: kvartals and ha shown, «Bağ», trees and the tenure split «—»', async () => {
+  test('E1-9 the KPI row from FarmResponseDTO only: kvartals, ha and live trees shown, «Bağ» and the tenure split «—»', async () => {
     serveFarmDto();
     const { queryClient } = openLand();
     expect(await kpiValue('Kvartal')).toBe('4');
     expect(await kpiValue(t('land.kpi.orchards'))).toBe('—');
-    expect(await kpiValue(t('land.kpi.trees'))).toBe('—');
+    expect(await kpiValue(t('land.kpi.trees'))).toMatch(/^4\s321$/);
     expect(screen.getByText(t('land.kpi.hectares', { value: '11,1' }))).toBeInTheDocument();
     const tenure = screen.getByText(t('land.kpi.tenure')).parentElement!;
     expect(within(tenure).getByText('—')).toBeInTheDocument();
@@ -339,12 +342,12 @@ describe('E1-9 .. E1-12 the farm figures and the group totals', () => {
     expectNoContractError(queryClient);
   });
 
-  test('E1-10 the orchard summary without `liveTreeCount` reads «— ağac»', async () => {
+  test('E1-10 the orchard summary reads `liveTreeCount` of the farm', async () => {
     serveFarmDto();
     openLand(ALL_FARMS);
     expect(
       await screen.findAllByText(
-        t('land.orchardSummary', { count: 4, term: 'kvartal', area: '11,1', trees: '—' }),
+        t('land.orchardSummary', { count: 4, term: 'kvartal', area: '11,1', trees: '4 321' }),
       ),
     ).not.toHaveLength(0);
   });
@@ -378,7 +381,7 @@ describe('E1-9 .. E1-12 the farm figures and the group totals', () => {
   });
 });
 
-describe('E1-13 .. E1-15 the no-route reads stay called (pending)', () => {
+describe('E1-13 .. E1-15 the finder, row and timeline reads', () => {
   test('E1-13 the sort finder still asks `variety-finder`; a 404 shows its error, the list stays', async () => {
     const finder = reads('/v1/parcels/variety-finder');
     const { user } = openLand();
@@ -399,10 +402,6 @@ describe('E1-13 .. E1-15 the no-route reads stay called (pending)', () => {
     expect(within(await findTable()).getAllByRole('link', { name: /kvartal$/ })).toHaveLength(4);
     const picked = finder.find((url) => url.searchParams.get('variety') === 'Golden');
     expect(picked && keysOf(picked)).toEqual(['farmId', 'variety']);
-    expect(
-      contractDrift.find((entry) => entry.op === 'GET /v1/parcels/{id}' && entry.key === 'variety')
-        ?.slice,
-    ).toBe('pending');
   });
 
   test('E1-14 the rows card and the row card still ask their routes; 404s show their errors, the detail stays usable', async () => {
@@ -423,8 +422,6 @@ describe('E1-13 .. E1-15 the no-route reads stay called (pending)', () => {
     expect(await cell(t('land.detail.startPoint'))).toBe('Kənd tərəfi');
     expect(rowList.length).toBeGreaterThan(0);
     expect(row.length).toBeGreaterThan(0);
-    for (const op of ['GET /v1/parcels/{id}/row-list', 'GET /v1/parcels/{id}/rows/{id}'])
-      expect(contractDrift.find((entry) => entry.op === op)?.slice).toBe('pending');
   });
 
   test('E1-15 the timeline still asks its route; a 404 shows its error, the rest of the detail renders', async () => {
@@ -438,9 +435,6 @@ describe('E1-13 .. E1-15 the no-route reads stay called (pending)', () => {
     ).toBeInTheDocument();
     expect(await cell(t('land.detail.startPoint'))).toBe('Kənd tərəfi');
     expect(timeline.length).toBeGreaterThan(0);
-    expect(contractDrift.find((entry) => entry.op === 'GET /v1/parcels/{id}/timeline')?.slice).toBe(
-      'pending',
-    );
   });
 });
 
@@ -453,14 +447,16 @@ describe('E1-16 .. E1-18 scope, names and rights', () => {
     expect(keysOf(detail[0]!)).toEqual(['farmId']);
   });
 
-  test('E1-17 without `productName` the fruit comes from the products list; a deleted product «—»', async () => {
-    serveDtoList((row) => (row.id === 'f1k4' ? { ...row, productId: 'prd-gone' } : row));
+  test('E1-17 a listed product reads its current name; a deleted one the stored `productName` of the parcel', async () => {
+    serveDtoList((row) =>
+      row.id === 'f1k4' ? { ...row, productId: 'prd-gone', productName: 'Heyva' } : row,
+    );
     openLand();
     const table = await findTable();
     expect(
       await within(table).findByRole('columnheader', { name: /^Alma bağı/ }),
     ).toBeInTheDocument();
-    expect(within(table).getByRole('columnheader', { name: /^— bağı/ })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: /^Heyva bağı/ })).toBeInTheDocument();
   });
 
   test('E1-17 with the mock’s `productName` the fruit reads as before', async () => {
@@ -493,17 +489,4 @@ describe('E1-16 .. E1-18 scope, names and rights', () => {
       await screen.findByText(t('common.errors.forbidden'), { exact: false }),
     ).toBeInTheDocument();
   });
-});
-
-test('D-e1 the bearing-year route went to BW8f (BW8f4 removed it, owner Q535 a); the other modules’ routes are pending (owner Q527 a)', () => {
-  expect(
-    contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity'),
-  ).toBeUndefined();
-  // FX2: `GET /v1/lakes/options` is gone (the field work reads `GET /v1/lakes?active=true`, backend cdf4568).
-  for (const op of [
-    'GET /v1/parcels/{id}/field-materials',
-    'GET /v1/parcels/{id}/field-records',
-    'GET /v1/parcels/{id}/rows/{id}/materials',
-  ])
-    expect(contractDrift.find((entry) => entry.op === op)?.slice).toBe('pending');
 });

@@ -6,7 +6,7 @@ import { settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui';
 import { EXPENSE_MORE } from '../api/financeApi';
 import { useFinancePermissions } from '../permissions';
@@ -108,7 +108,7 @@ function ExpenseLine({
     formerNamesText(t, row.formerNames),
     persons(row, t),
     row.state === 'SETTLED' ? t('finance.expenses.settledNote') : null,
-    isPartial ? t('finance.expenses.partialNote', { amount: formatMoney(row.amount) }) : null,
+    isPartial ? t('finance.expenses.partialNote', { amount: moneyText(row.amount) }) : null,
   ]
     .filter(Boolean)
     .join(' · ');

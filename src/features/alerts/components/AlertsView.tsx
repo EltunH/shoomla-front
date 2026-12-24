@@ -218,7 +218,7 @@ function PeriodRow({
   const { t } = useTranslation();
   const save = useUpdateFarmSettingsMutation();
   const flight = useInFlight();
-  const pick = (days: number) => {
+  const pick = (days: (typeof PERIODS)[number]) => {
     if (!farmId || !updatedAt || days === value) return;
     const label = t(
       `registry.settings.windowOptions.${days}` as 'registry.settings.windowOptions.7',

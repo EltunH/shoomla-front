@@ -617,7 +617,7 @@ export function useMayaScope(farmId: string | null, withViews: boolean) {
         farmId: season.farmId,
         seasonId: season.id,
         productId: season.productId,
-        productName: productNames.get(season.productId) ?? season.productName ?? '—',
+        productName: productNames.get(season.productId) ?? season.productName,
         startOn: season.startOn,
         endOn: season.endOn,
         status: season.status,

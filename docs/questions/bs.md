@@ -1,0 +1,69 @@
+# Qərarlar və suallar: Phase BS (frontend-in hazır backend-ə uyğunlaşdırılması)
+
+Tarix: 2026-12-24. Sənin göstərişinlə iş cavab gözləmir: hər sualda «Tövsiyəm» qəbul olunur və onunla davam edilir.
+Dəyişmək istəsən, cavabını «Cavab:» sətrinə yaz. Plan: `docs/process/BACKEND_SYNC_PLAN.md`.
+
+### Q752 - Backend-in hansı versiyası əsas götürülür
+
+Fakt: `origin/main` `e6c1b287` (2026-12-23 21:43). Ondan yeni iki branch var, hələ `main`-ə birləşməyib: `final-fix-b`
+(6 düzəliş, 3 migration, son commit 2026-12-24 00:53) və `final-scenarios` (yalnız test). `openapi.json` `main` ilə
+`final-fix-b`-də eynidir.
+
+- a) `main` əsasdır; hər mərhələnin sonunda yenidən yoxlanır, `main` irəliləyibsə çəkilir və testlər təkrarlanır.
+- b) Birləşməmiş `final-fix-b` indidən götürülür.
+- Tövsiyəm: a. Səbəb: müqavilə eynidir, frontend kodu dəyişmir; birləşməmiş branch hələ dəyişə bilər.
+- Default: a
+
+Cavab:
+
+### Q753 - Mock data (MSW) nə olsun
+
+Fakt: unit testlər MSW üzərində işləyir; canlı yoxlama üçün real backend rejimi var (`npx vite --mode backend`).
+
+- a) Mock yalnız avtomatik testlərdə qalır və cavabları backend müqaviləsinə (`openapi.json`) qarşı yoxlanılır; işin
+  sonunda `npm run dev` real backend ilə açılır, mock rejimi ayrıca əmr olur.
+- b) Mock tam silinir, bütün testlər yalnız real backend ilə işləyir.
+- c) `npm run dev` əvvəlki kimi mock ilə açılır.
+- Tövsiyəm: a. Səbəb: b seçilsə, hər commit Docker və işləyən API tələb edər, mövcud testlər yenidən yazılmalı olar.
+- Default: a
+
+Cavab:
+
+### Q754 - İş zamanı backend-də xəta tapılsa
+
+- a) Backend koduna toxunulmur; xəta sübutu ilə `docs/backend/BACKEND_ISSUES-2026-12.md` faylına yazılır, frontend işi
+  davam edir.
+- b) Backend-də də düzəldilir.
+- Tövsiyəm: a. Səbəb: backend-də hazırda başqası işləyir (son commit bu gecə), paralel dəyişiklik toqquşar.
+- Default: a
+
+Cavab:
+
+### Q755 - Backend-də olmayan frontend funksiyası
+
+- a) Frontend-də qalır, backend üçün tələb yazılır (2026-11-30 qaydan).
+- b) Gizlədilir.
+- Tövsiyəm: a.
+- Default: a
+
+Cavab:
+
+### Q756 - Push
+
+- a) Yalnız `feat/backend-sync` branch-i GitHub-a göndərilir; `main`-ə birləşdirmə sənin baxışından sonra.
+- b) Sonda `main` də irəlilədilir.
+- Tövsiyəm: a.
+- Default: a
+
+Cavab:
+
+## İş zamanı verilən qərarlar
+
+Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.
+
+- 2026-12-24, mülkiyyət payı (öz torpağı / icarə faizi): faiz backend-in göndərdiyi `ownedAreaM2` və `leasedAreaM2` sahələrindən
+  ekranda göstərilir. Səbəb: backend DTO-su payı ekrana həvalə edir (`land/models/farm/farm-response.dto.ts:41-48`). Bu, «frontend
+  hesablamır» qaydasından istisnadır. Geri qaytarmaq: faizi «—» et, backend-dən hazır faiz istə.
+
+- 2026-12-24, dizayn (AI slop təmizliyi): ayrıca orkestrator, `design/no-slop` branch-i. 2026-12-20 «stil dondurulub» qaydası yalnız bu
+  branch-də qaldırılır. Köhnə versiya: `working-2026-12-24` tag-ı. Sənin baxışın olmadan birləşdirilmir.

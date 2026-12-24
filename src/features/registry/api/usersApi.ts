@@ -5,20 +5,11 @@ import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared
 import { useClientUuid } from './catalogApi';
 import { CUSTOM_ROLE_BASE, invalidateCustomRoles } from './rolesApi';
 
-/** The role on each scope farm when the roles differ per farm (group RE4, owner Q486 a; AN-312, pending BR-11). */
+/** The role on each scope farm when the roles differ per farm (group RE4, owner Q486 a; BR-11). */
 export type FarmRole = { farmId: string; role: string };
 
-/** BR-71 extras of the mock (Q494 a): the backend row has none of them yet. */
+/** Not in the backend contract: absent on its rows. */
 type UserExtras = {
-  /** Absent when the user has `role` on every farm of its scope. */
-  farmRoles?: FarmRole[] | undefined;
-  /** The linked İşçilər person and its orchard (AN-262, owner Q326 a). */
-  employee?: { id: string; farmId: string } | null | undefined;
-  /** The prototype's «Qeyd» (AN-261, owner Q519 b / Q353 a; pending BR-71). */
-  note?: string | null | undefined;
-  /** The R-53 flags per scope orchard (Q520 a; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4). */
-  cash?:
-    { farmId: string; farmName: string; canPayOut: boolean; canReceive: boolean }[] | undefined;
   /** The per-user rows per scope farm (Phase UPR, owner Q743 a / Q744 a / Q745 a; pending BR-185). */
   farmOverrides?: { farmId: string; hasOverride: boolean; roleChanged: boolean }[] | undefined;
 };
@@ -60,8 +51,11 @@ const userDtoSchema = z.object({
   inviteSentAt: z.string().nullish(),
   farmIds: z.array(z.string()).optional(),
   farmRoles: z.array(z.object({ farmId: z.string(), role: z.string() })).optional(),
-  employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
-  note: z.string().nullish(),
+  /** The linked İşçilər person and its orchard (owner Q326 a; BR-71). */
+  employee: z.object({ id: z.string(), farmId: z.string() }).nullable(),
+  /** The prototype's «Qeyd» (owner Q519 b; BR-71). */
+  note: z.string().nullable(),
+  /** The R-53 flags per scope orchard; none for a Sahib (always allowed). */
   cash: z
     .array(
       z.object({
@@ -102,18 +96,8 @@ export function scopeFarmsOf(
   }));
 }
 
-/**
- * `role` is then the first farm's (AN-312); the rights per farm come from `/me` `permissions` (RE5, AN-314). `note`:
- * the user note, `null` clears it (AN-261, pending BR-71, owner Q519 b).
- */
-type WithExtras = {
-  farmRoles?: FarmRole[];
-  note?: string | null;
-  /** The linked İşçilər person (owner Q622 a, pending BR-71); `null` takes the link away. */
-  employeeId?: string | null;
-};
-type CreateBody = ApiBody<'/v1/users', 'post'> & WithExtras;
-type UpdateBody = ApiBody<'/v1/users/{id}', 'patch'> & WithExtras;
+type CreateBody = ApiBody<'/v1/users', 'post'>;
+type UpdateBody = ApiBody<'/v1/users/{id}', 'patch'>;
 
 /** The user's role on a farm: its farm role, else `role` when the farm is in its scope, else null (owner Q487 a). */
 export function roleOnFarm(

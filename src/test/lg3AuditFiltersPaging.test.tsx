@@ -40,6 +40,8 @@ const entry = (index: number) => ({
   docNo: null,
   errorCode: null,
   rule: null,
+  names: {},
+  namesApproximate: false,
 });
 
 /**

@@ -1,11 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import { Receipt, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { useCurrentUser } from '@/features/auth';
-import { partyNamesQuery } from '@/features/registry';
-import { ALL_FARMS_ID, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, InfoTip, ListSkeleton, Modal } from '@/shared/ui';
@@ -46,8 +44,7 @@ type RowText = { typeName: string; unit: string; from: string; to: string };
 
 /**
  * The joins of the journal (H5-15): the type by id (a transfer into the farm by its receiving type), farms from the
- * session, a party by the BR-55 name, else from the farm's parties (switched-off ones too; read only when a row lacks
- * the name), else «—». The places by kind as the prototype writes them (P:11587).
+ * session, a party by the row's name. The places by kind as the prototype writes them (P:11587).
  */
 function useRowTexts(farmId: string | null, rows: TaraMoveRow[]) {
   const own = useTaraTypesQuery(farmId);
@@ -56,13 +53,8 @@ function useRowTexts(farmId: string | null, rows: TaraMoveRow[]) {
     !!own.data && !own.data.some((type) => type.id === row.typeId || type.id === row.toTypeId);
   const others = useTaraTypesQuery(null, farmId !== null && rows.some(isForeign));
   const { farms } = useCurrentUser();
-  const parties = useQuery({
-    ...partyNamesQuery(farmId ?? ALL_FARMS_ID),
-    enabled: rows.some((row) => row.partyId !== null && row.partyName === undefined),
-  });
   const farm = (id: string | null) => farms.find((item) => item.id === id)?.name ?? '—';
-  const party = (row: TaraMoveRow) =>
-    row.partyName ?? parties.data?.find((item) => item.id === row.partyId)?.name ?? '—';
+  const party = (row: TaraMoveRow) => row.partyName ?? '—';
   const settled = (query: typeof own) => query.data !== undefined || query.isError;
   return {
     isReady: settled(own) && (farmId === null || !rows.some(isForeign) || settled(others)),
@@ -105,15 +97,18 @@ const qtyText = (row: TaraMoveRow, unit: string) => {
  */
 function ReceiptDialog({
   row,
+  farmId,
   textOf,
   onClose,
 }: {
   row: TaraMoveRow;
+  /** The orchard it is read in; null = «Bütün bağlar», then the receipt's own. */
+  farmId: string | null;
   textOf: (row: TaraMoveRow) => RowText;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const receipt = useTaraReceiptQuery(row.id);
+  const receipt = useTaraReceiptQuery(row.id, farmId ?? row.farmId);
   const missing = isApiError(receipt.error) && receipt.error.status === 404;
   const data =
     receipt.data ?? (missing ? { ...row, value: null, moneyRecord: null, who: null } : undefined);
@@ -147,8 +142,8 @@ function ReceiptDialog({
               ][])),
           [t('materials.tara.receipt.from'), text.from],
           [t('materials.tara.receipt.to'), text.to],
-          ...(data.deposit
-            ? ([[t('materials.tara.receipt.deposit'), formatMoney(data.deposit)]] as [
+          ...(data.depositQepik
+            ? ([[t('materials.tara.receipt.deposit'), formatMoney(data.depositQepik)]] as [
                 string,
                 string,
               ][])
@@ -454,7 +449,7 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
                         {`${text.from} → ${text.to}`}
                       </td>
                       <td className="px-2 py-[10px] text-end text-badge font-bold text-machinery tnum">
-                        {row.deposit ? formatMoney(row.deposit) : '—'}
+                        {row.depositQepik ? formatMoney(row.depositQepik) : '—'}
                       </td>
                       <td
                         className="truncate px-2 py-[10px] pe-[18px] text-[11px] text-subtle"
@@ -483,7 +478,14 @@ export function TaraJournal({ farmId }: { farmId: string | null }) {
           )}
         </>
       )}
-      {opened && <ReceiptDialog row={opened} textOf={texts.of} onClose={() => setOpened(null)} />}
+      {opened && (
+        <ReceiptDialog
+          farmId={farmId}
+          row={opened}
+          textOf={texts.of}
+          onClose={() => setOpened(null)}
+        />
+      )}
     </section>
   );
 }

@@ -507,17 +507,15 @@ const STATE_KEY = {
   PAID: 'finance.salary.statePaid',
   SETTLED: 'finance.salary.stateSettled',
   OWED: 'finance.salary.stateOwed',
+  RETRO: 'finance.salary.stateRetro',
 } as const;
 
-/** The booked month's state: the pending key's (BR-69, AN-126) when sent, else an old record's own word or «—». */
+/** The booked month's state (BR-69, AN-126). */
 function stateText(booked: NonNullable<SalaryRow['booked']>, t: TFunction): string {
-  if (booked.state === undefined) return booked.retro ? t('finance.salary.stateRetro') : '—';
   if (booked.state === 'PARTIAL') {
-    return t('finance.salary.statePartial', { amount: formatMoney(booked.remaining ?? 0) });
+    return t('finance.salary.statePartial', { amount: formatMoney(booked.remaining) });
   }
-  return t(
-    STATE_KEY[booked.state === 'RETRO' ? 'PAID' : booked.state === 'VOID' ? 'OWED' : booked.state],
-  );
+  return t(STATE_KEY[booked.state === 'VOID' ? 'OWED' : booked.state]);
 }
 
 function SalaryRowItem({
@@ -558,7 +556,7 @@ function SalaryRowItem({
     target,
     targetDocNo,
   });
-  const previous = row.previous ?? [];
+  const { previous } = row;
   const previousTotal = previous.reduce((sum, item) => sum + item.remaining, 0);
   const first = previous[0];
   const remaining = booked?.remaining ?? 0;

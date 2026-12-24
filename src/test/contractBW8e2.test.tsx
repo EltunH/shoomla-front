@@ -13,7 +13,6 @@ import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore
 import { toFormValues, toTenureFields } from '@/features/land/parcelFields';
 import type { leaseScheduleSchema, parcelTenureSchema } from '@/features/land/schemas';
 import { wizardErrorOf } from '@/features/land/wizardErrors';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { STAMP, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -429,7 +428,6 @@ describe('E2-8 .. E2-10 the tenure write', () => {
     });
     expect([...patches[0]!.url.searchParams.keys()]).toEqual([]);
     expect(db.tenures.get('f1k2')?.leaseFee).toBe(13_000);
-    expect(contractDrift.some((entry) => entry.op === 'PATCH /v1/parcels/{id}/tenure')).toBe(false);
   });
 
   test.each([

@@ -5,7 +5,7 @@
 // logic first»: a split expense's total is the backend's (Q561 re-decided b, BR-79: no typed «Cəmi», `amount` left out
 // while the preview is missing); the Sərmayə object group and the expense links stay (Q562 b, BR-60); the beh and the
 // shipment reminder go inside the sale (Q563 b, BR-67); the tara lines too (Q564 b, BR-53); the previews, the other
-// income and the date fix stay on their pending routes (BR-08, BR-65, BR-58): a 404 shows «—» or names the write.
+// income and the date fix stay on their routes (BR-08, BR-65, BR-58): a 404 shows «—» or names the write.
 import {
   fireEvent,
   screen,
@@ -19,7 +19,6 @@ import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { addDaysIso } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { VARIETIES } from '@/mocks/plantings';
 import { env } from '@/shared/config/env';
@@ -35,13 +34,6 @@ const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
 const keysOf = (value: object) => Object.keys(value).toSorted();
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-function expectPending(note: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(note);
-}
 
 /** The JSON bodies of every request of this method and path, from now to the end of the test. */
 function bodiesOf(method: string, path: RegExp) {
@@ -278,7 +270,7 @@ describe('BW8j4 Məsrəf and Sərmayə writes', () => {
       assignedById: 'emp-f1-1',
       paidById: 'emp-f1-2',
     });
-    // The mock answers `FinEventResponseDTO` (the extras beside it are the pending BR-63 ones).
+    // The mock answers `FinEventResponseDTO` (the extras beside it are the BR-63 ones).
     expect(keysOf(answers[0]!)).toEqual(expect.arrayContaining(EVENT_DTO));
     expect(answers[0]).toMatchObject({ kind: 'EXPENSE', amount: 12_000, sourceModule: null });
     expect(
@@ -370,15 +362,8 @@ describe('BW8j4 Məsrəf and Sərmayə writes', () => {
     await view.user.click(save);
     await waitFor(() => expect(writes.count()).toBe(1));
     const [body] = await writes.all();
-    // Owner Q562 b: the group stays and is sent (pending BR-60).
+    // Owner Q562 b: the group stays and is sent (BR-60).
     expect(body).toMatchObject({ kind: 'CAPEX', objectGroup: 'ALL', amount: 50_000 });
-    expectPending(/BR-60/, 'POST /v1/finance/events', 'objectGroup');
-  });
-
-  test('J4-5', () => {
-    // Owner Q562 b: the load and lot links stay and are sent when filled (pending BR-60).
-    expectPending(/BR-60/, 'POST /v1/finance/events', 'shipmentIds');
-    expectPending(/BR-60/, 'POST /v1/finance/events', 'lotIds');
   });
 
   test('J4-6 the figures without the preview', async () => {
@@ -430,7 +415,6 @@ describe('BW8j4 Məsrəf and Sərmayə writes', () => {
     await waitFor(() => expect(writes.count()).toBe(3));
     const all = await writes.all();
     expect(all[2]).toMatchObject({ note: 'dəftərdən köçürmə', lateReason: 'dəftərdən köçürmə' });
-    expectPending(/BR-08/, 'POST /v1/finance/events/preview');
   });
 });
 
@@ -669,7 +653,7 @@ describe('BW8j4 sales', () => {
     await view.user.click(saleSave(drawer));
     await waitFor(() => expect(writes.count()).toBe(1));
     const [body] = await writes.all();
-    // Owner Q563 b: the beh rides inside the sale (pending BR-67), no second write.
+    // Owner Q563 b: the beh rides inside the sale (BR-67), no second write.
     expect(body).toMatchObject({
       payment: 'OWED',
       advance: { amount: 1_000, receivedById: 'emp-f1-1' },
@@ -677,7 +661,6 @@ describe('BW8j4 sales', () => {
     expect(body).not.toHaveProperty('receivedById');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(payments).toHaveLength(0);
-    expectPending(/BR-67/, 'POST /v1/finance/sales', 'advance');
   });
 
   test('J4-13', async () => {
@@ -699,7 +682,6 @@ describe('BW8j4 sales', () => {
     expect(body).toMatchObject({ shipReminderDays: 15 });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(reminders).toHaveLength(0);
-    expectPending(/BR-67/, 'POST /v1/finance/sales', 'shipReminderDays');
   });
 
   test('J4-14', async () => {
@@ -716,13 +698,12 @@ describe('BW8j4 sales', () => {
     await view.user.click(saleSave(drawer));
     await waitFor(() => expect(writes.count()).toBe(1));
     const [body] = await writes.all();
-    // Owner Q564 b: the tara lines ride inside the sale, one document (pending BR-53).
+    // Owner Q564 b: the tara lines ride inside the sale, one document (BR-53).
     expect(body!.taraLines).toEqual([{ typeId: 'tt-f1-box', quantityMilli: 2_000, returns: true }]);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(taraWrites).toHaveLength(0);
     // The tara journal holds the receipt the sale wrote.
     expect(db.taraMoves.some((move) => /Satış yükü ilə — GS-/.test(move.note))).toBe(true);
-    expectPending(/BR-53/, 'POST /v1/finance/sales', 'taraLines');
   });
 
   test('J4-15', async () => {
@@ -748,7 +729,6 @@ describe('BW8j4 sales', () => {
         t('finance.incomeForm.saved', { docNo: answers[0]!.docNo as string }),
       ),
     ).toBeVisible();
-    expectPending(/BR-08/, 'POST /v1/finance/sales/preview');
   });
 
   test('J4-16', async () => {
@@ -775,7 +755,6 @@ describe('BW8j4 sales', () => {
     await view.user.click(saleSave(drawer));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(writes).toHaveLength(2);
-    expectPending(/BR-65/, 'POST /v1/finance/other-income');
   });
 });
 
@@ -920,10 +899,9 @@ describe('BW8j4 voids and the date fix', () => {
     await view.user.click(
       dialog.getByRole('button', { name: t('finance.expenseDetail.editSave') }),
     );
-    // Still called (pending BR-58): the 404 is an error toast.
+    // Still called (BR-58): the 404 is an error toast.
     expect(await screen.findByText(t('common.errors.notFound'))).toBeVisible();
     expect(patches).toHaveLength(1);
-    expectPending(/BR-58/, 'PATCH /v1/finance/events/{id}/business-date');
   });
 
   test('J4-19', async () => {
@@ -1014,17 +992,4 @@ describe('BW8j4 voids and the date fix', () => {
       db.financeEvents.filter((item) => item.amount === 12_000 && item.status === 'CONFIRMED'),
     ).toHaveLength(1);
   });
-});
-
-test('BW8j4 drift', () => {
-  const j4 = contractDrift.filter(
-    (entry) =>
-      entry.slice === 'BW8j' &&
-      /^(POST \/v1\/finance\/(events|sales|other-income)|PATCH \/v1\/finance\/events)/.test(
-        entry.op,
-      ),
-  );
-  expect(j4).toEqual([]);
-  for (const key of ['dest', 'isExport', 'lotSource', 'lotTake', 'lotVariety'])
-    expect(driftOf('POST /v1/finance/sales', key)).toBeUndefined();
 });

@@ -51,7 +51,7 @@ test('figures: counter = base + hours of completed and partial rows; cost an hou
   expect(mtz.figures.counterMilli).toBe(mtz.baseHoursMilli + used);
   const { fuelValue, repairValue, otherValue } = mtz.figures;
   expect(mtz.figures.costPerHour).toBe(
-    Math.round(((fuelValue + repairValue + otherValue) * 1000) / used),
+    Math.round(((fuelValue! + repairValue! + otherValue!) * 1000) / used),
   );
   const idle = data!.find((item) => item.figures.usedMilli === 0)!;
   expect(idle.figures.costPerHour).toBeNull();
@@ -62,12 +62,12 @@ test('depreciation from July of the buy year by month, never above the price; nu
   const mtz = data!.find((item) => item.id === 'mc-f1-mtz82')!;
   const now = new Date();
   const months = (now.getFullYear() - mtz.buyYear!) * 12 + (now.getMonth() + 1 - 7);
-  const yearly = Math.round(mtz.buyPrice / mtz.lifeYears);
-  const accumulated = Math.min(mtz.buyPrice, Math.max(0, Math.round((yearly * months) / 12)));
+  const yearly = Math.round(mtz.buyPrice! / mtz.lifeYears);
+  const accumulated = Math.min(mtz.buyPrice!, Math.max(0, Math.round((yearly * months) / 12)));
   expect(mtz.figures.depreciation).toEqual({
     yearly,
     accumulated,
-    residual: mtz.buyPrice - accumulated,
+    residual: mtz.buyPrice! - accumulated,
   });
   expect(data!.find((item) => item.buyYear === null)!.figures.depreciation).toBeNull();
 });

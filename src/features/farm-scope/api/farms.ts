@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
 
-/** 201 `FarmResponseDTO` (api/openapi.json at 82533ed, BW8d5). */
+/** 201 `FarmResponseDTO` (api/openapi.json). */
 const farmResponseSchema: z.ZodType<ApiSchemas['FarmResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
@@ -13,6 +13,9 @@ const farmResponseSchema: z.ZodType<ApiSchemas['FarmResponseDTO']> = z.object({
   parcelCount: z.number().int(),
   areaM2: z.number(),
   treeCount: z.number().int(),
+  liveTreeCount: z.number().int(),
+  ownedAreaM2: z.number().int(),
+  leasedAreaM2: z.number().int(),
 });
 
 /**

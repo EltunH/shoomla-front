@@ -28,7 +28,7 @@ import {
 import { useStorageLotCloseMutation } from '../api/useFinanceMutations';
 import { useStorageLotQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
-import { costLineRow, lotLocationText, perKgText } from '../records';
+import { costLineRow, lotLocationText, moneyText, perKgText } from '../records';
 import type { ExpenseLinkState, StorageLotCard, StorageLotRow } from '../types';
 
 const COL = {
@@ -128,7 +128,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
           ? t('finance.lots.sourcePurchase', {
               party: purchase.partyName ?? '—',
               docNo: purchase.docNo,
-              amount: formatMoney(purchase.amount),
+              amount: moneyText(purchase.amount),
             })
           : t('finance.lots.sourcePurchaseMissing')
         : t('finance.lots.sourceOwn'),
@@ -389,8 +389,10 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
 function paymentText(lot: StorageLotCard, t: TFunction) {
   const purchase = lot.purchase;
   if (!purchase) return '';
+  // Left out for a reader without the money.
+  if (purchase.state === undefined) return '—';
   if (purchase.state === 'PAID' || purchase.state === 'RETRO' || purchase.state === 'VOID') {
-    return t('finance.lots.payCash', { amount: formatMoney(purchase.amount) });
+    return t('finance.lots.payCash', { amount: moneyText(purchase.amount) });
   }
   const due = purchase.dueDate
     ? t('finance.lots.payDue', { date: formatDate(purchase.dueDate) })

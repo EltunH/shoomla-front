@@ -1,10 +1,10 @@
 // Group BW8j, sub-slice BW8j1 (docs/inventory/drafts/bw8j-finance-exports.md «BW8j1», rows J1-1 .. J1-20): the kassa on
 // the backend contract (api/openapi.json at cdf4568). `GET /v1/accounts/cash` without a query (an array of boxes, names
 // from the session farms), the «Bütün bağlar» total from `GET /v1/dashboard/summary?farmId=all` (Q550 a), the cashbook
-// as `CashbookLineResponseDTO` pages with the kind chips live (pending `kind`, Q551 re-decided b, BR-63), cancels with
-// `{farmId, reason}`, the count void kept (pending `POST /v1/cash-counts/{id}/void`, Q552 re-decided b, BR-68), the cash
+// as `CashbookLineResponseDTO` pages with the kind chips live (`kind`, Q551 re-decided b, BR-63), cancels with
+// `{farmId, reason}`, the count void kept (`POST /v1/cash-counts/{id}/void`, Q552 re-decided b, BR-68), the cash
 // operation bodies with `partyId` (Q553 a), `paidById` / `receivedById` (system users from `/v1/users/cash-persons`)
-// and `debt` kept on a transfer (Q554 re-decided b, BR-62a); previews and the inter-farm read stay pending (BR-08, BR-62).
+// and `debt` kept on a transfer (Q554 re-decided b, BR-62a); previews and the inter-farm read stay called (BR-08, BR-62).
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
@@ -12,7 +12,6 @@ import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { ok } from '@/mocks/respond';
@@ -33,14 +32,6 @@ const keysOf = (body: object) => Object.keys(body).toSorted();
 /** A name that starts with this text (its regex characters escaped). */
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
 const OWNER = 'Elçin Şəfa';
-const driftOf = (op: string, key?: string) =>
-  contractDrift.find((entry) => entry.op === op && entry.key === key);
-/** A drift entry kept as `pending` with its backend request named (owner Q494 a). */
-function expectPending(request: RegExp, op: string, key?: string) {
-  const entry = driftOf(op, key);
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(request);
-}
 
 /** The JSON bodies of every request of this method and path, from now to the end of the test. */
 function bodiesOf(method: string, path: RegExp) {
@@ -83,8 +74,12 @@ const params = (url: string | undefined) => new URL(url ?? 'http://x/').searchPa
 type Line = {
   source: 'CASH_OPERATION' | 'FIN_EVENT' | 'PAYMENT' | 'CASH_COUNT';
   id: string;
+  farmId: string;
   docNo: string;
   businessDate: string;
+  status: 'CONFIRMED' | 'VOID';
+  assignedByName: string | null;
+  executedByName: string | null;
   what: string;
   direction: 'IN' | 'OUT';
   amount: number;
@@ -92,6 +87,10 @@ type Line = {
 };
 const line = (seed: Partial<Line> & Pick<Line, 'id' | 'docNo'>): Line => ({
   source: 'CASH_OPERATION',
+  farmId: 'f1',
+  status: 'CONFIRMED',
+  assignedByName: null,
+  executedByName: null,
   businessDate: '2026-10-01',
   what: 'CASH_IN',
   direction: 'IN',
@@ -169,7 +168,6 @@ describe('BW8j1 kassa boxes', () => {
     expect(screen.queryByText(t('finance.cash.balanceOf', { farm: 'Şamaxı Bağı' }))).toBeNull();
     expect(reads.length).toBeGreaterThan(0);
     for (const url of reads) expect(new URL(url).search).toBe('');
-    expect(driftOf('GET /v1/accounts/cash', 'farmId')).toBeUndefined();
   });
 
   test('J1-2', async () => {
@@ -239,7 +237,6 @@ describe('BW8j1 cashbook', () => {
   });
 
   test('J1-5', async () => {
-    expectPending(/BR-63/, 'GET /v1/accounts/cashbook', 'kind');
     const reads = recordRequests('GET', /\/v1\/accounts\/cashbook$/);
     const { user } = await openCash();
     const chip = screen.getByRole('button', { name: t('finance.cashbook.kinds.PURCHASE') });
@@ -302,7 +299,6 @@ describe('BW8j1 cashbook', () => {
   });
 
   test('J1-8', async () => {
-    expectPending(/BR-63/, 'GET /v1/accounts/cashbook/summary');
     const sums = recordRequests('GET', /\/v1\/accounts\/cashbook\/summary$/);
     missing('get', '/accounts/cashbook/summary');
     const { user } = await openCash();
@@ -399,7 +395,6 @@ describe('BW8j1 voids', () => {
   });
 
   test('J1-10', async () => {
-    expectPending(/BR-68/, 'POST /v1/cash-counts/{id}/void');
     const counted = await post('sahib@shoomla.az', '/cash-counts', {
       clientUuid: crypto.randomUUID(),
       farmId: 'f1',
@@ -433,7 +428,6 @@ describe('BW8j1 voids', () => {
 
 describe('BW8j1 cash operations', () => {
   test('J1-11', async () => {
-    expect(driftOf('POST /v1/cash-operations', 'executedById')).toBeUndefined();
     const writes = bodiesOf('POST', /\/v1\/cash-operations$/);
     const { user } = await openCash();
     const drawer = await openDrawer(user, 'CASH_IN');
@@ -513,7 +507,6 @@ describe('BW8j1 cash operations', () => {
   });
 
   test('J1-14', async () => {
-    expectPending(/BR-62a/, 'POST /v1/cash-operations', 'debt');
     const writes = bodiesOf('POST', /\/v1\/cash-operations$/);
     const { user } = await openCash();
     const drawer = await openDrawer(user, 'TRANSFER');
@@ -642,7 +635,6 @@ describe('BW8j1 cash operations', () => {
   });
 
   test('J1-16', async () => {
-    expectPending(/BR-08/, 'POST /v1/cash-operations/preview');
     missing('post', '/cash-operations/preview');
     server.use(
       http.post(`${v1}/cash-operations`, () =>
@@ -724,7 +716,6 @@ describe('BW8j1 cash operations', () => {
 
 describe('BW8j1 count, inter-farm, rights', () => {
   test('J1-17', async () => {
-    expectPending(/BR-08/, 'POST /v1/cash-counts/preview');
     missing('post', '/cash-counts/preview');
     const writes = bodiesOf('POST', /\/v1\/cash-counts$/);
     const { user } = await openCash();
@@ -757,7 +748,6 @@ describe('BW8j1 count, inter-farm, rights', () => {
   });
 
   test('J1-19', async () => {
-    expectPending(/BR-62/, 'GET /v1/inter-farm');
     missing('get', '/inter-farm');
     const { user } = await openCash();
     await user.click(

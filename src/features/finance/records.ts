@@ -122,7 +122,12 @@ export function spentKassa(error: unknown): SpentKassa | null {
 }
 
 /** A backend figure, or «—» when the backend does not send it (owner Q455 note). */
-export const moneyText = (value: number | null) => (value === null ? '—' : formatMoney(value));
+export const moneyText = (value: number | null | undefined) =>
+  value === null || value === undefined ? '—' : formatMoney(value);
+
+/** The signed amount of a kassa row; one the backend leaves out is «—» without a sign. */
+export const kassaMoney = (sign: '+' | '−', value: number | undefined) =>
+  value === undefined ? '—' : `${sign}${formatMoney(value)}`;
 
 /** A pending route's 404 (owner Q494 a): its figure or section shows «—», not an error. */
 export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
@@ -131,8 +136,8 @@ export const isPendingGone = (error: unknown) =>
   isApiError(error) && (error.status === 404 || error.status === 422);
 
 /** A per-kq figure (₼/kq × 10⁴) without its unit, or «—». */
-export const perKgText = (value: number | null) =>
-  value === null ? '—' : formatPerKg(value, { unit: false });
+export const perKgText = (value: number | null | undefined) =>
+  value === null || value === undefined ? '—' : formatPerKg(value, { unit: false });
 
 /** One cost part of a load or lot card as the prototype's table row (P:16005-16008, P:12259-12260). */
 export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
@@ -191,7 +196,7 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
           line.payment === 'OWED' && t('finance.shipments.card.owed'),
           line.payment === 'RETRO' && t('finance.shipments.card.retro'),
           line.sharePercent !== null &&
-            t('finance.shipments.card.recordTotal', { amount: formatMoney(line.recordAmount) }),
+            t('finance.shipments.card.recordTotal', { amount: moneyText(line.recordAmount) }),
         ]
           .filter(Boolean)
           .join(' · '),
@@ -199,10 +204,10 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
           line.sharePercent === null
             ? '100%'
             : t('finance.shipments.card.share', {
-                amount: formatMoney(line.recordAmount),
+                amount: moneyText(line.recordAmount),
                 percent: percentText(line.sharePercent),
               }),
-        amount: formatMoney(line.amount),
+        amount: moneyText(line.amount),
         perKg: perKgText(line.perKgE4),
       };
     case 'TARA':

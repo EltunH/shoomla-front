@@ -16,7 +16,11 @@ export default defineConfig({
     // `--mode backend` (.env.backend) sends the API calls to this origin, and this forwards them to the local real
     // backend: the auth calls go `credentials: 'include'`, which the backend's CORS refuses cross-origin (it sets no
     // Access-Control-Allow-Credentials). Same-origin needs no CORS. The mock mode never calls /v1 here (MSW).
-    proxy: { '/v1': 'http://localhost:5000' },
+    // The cookie routes are taken only from the API's APP_PUBLIC_URL (403 3.1-origin): the fixed Origin lets dev
+    // servers on other ports use the same local API (docs/process/REAL_BACKEND.md).
+    proxy: {
+      '/v1': { target: 'http://localhost:5000', headers: { Origin: 'http://localhost:5180' } },
+    },
   },
   // The manifest lets scripts/check-bundle.mjs tell the app chunks from the MSW mock chunks (owner Q500 a).
   build: {

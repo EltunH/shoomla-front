@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { Card, ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { CASHBOOK_SEARCH_MIN } from '../api/financeApi';
 import { useCashbookQuery, useCashbookSummaryQuery } from '../api/useFinanceQueries';
 import { cashbookVoidOf, useCashbookText } from '../cashbook';
 import { useFinancePermissions } from '../permissions';
-import { isMissingRoute } from '../records';
+import { isMissingRoute, kassaMoney, moneyText } from '../records';
 import type { CashbookKind, CashbookRow } from '../types';
 import { MovementDialog } from './MovementDialog';
 import { VoidMovementDialog } from './VoidMovementDialog';
@@ -64,9 +64,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const isSumMissing = sum.isError && isMissingRoute(sum.error);
   const rows = book.data?.items ?? [];
   const total = book.data?.meta.total ?? 0;
-  // The backend's row has no farm: the book's farm, or the mock's `farmId` under «Bütün bağlar» (BR-05).
-  const farmOf = (row: CashbookRow) => row.farmId ?? farmId;
-  const farmName = (row: CashbookRow) => farms.find((farm) => farm.id === farmOf(row))?.name ?? '—';
+  const farmName = (row: CashbookRow) => farms.find((farm) => farm.id === row.farmId)?.name ?? '—';
 
   return (
     <Card className="overflow-hidden">
@@ -139,7 +137,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
                 )
               : sum.data
                 ? t(kind === 'PAYMENT_IN' ? 'finance.cashbook.sumIn' : 'finance.cashbook.sumOut', {
-                    amount: formatMoney(sum.data.amount),
+                    amount: moneyText(sum.data.amount),
                     count: sum.data.count,
                   })
                 : ' '}
@@ -203,10 +201,10 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
       {open && (
         <MovementDialog row={open} farmName={farmName(open)} onClose={() => setOpen(null)} />
       )}
-      {voiding && farmOf(voiding) && (
+      {voiding && (
         <VoidMovementDialog
           row={voiding}
-          farmId={farmOf(voiding) ?? ''}
+          farmId={voiding.farmId}
           farmName={farmName(voiding)}
           onClose={() => setVoiding(null)}
         />
@@ -252,17 +250,17 @@ function CashbookLine({ row, farmName, onOpen, onVoid }: CashbookLineProps) {
           <div className="mt-0.5 text-[11px] text-danger-strong">
             {t('finance.cashbook.voidNote', {
               reason: row.voidReason ?? '',
-              amount: formatMoney(row.amount),
+              amount: moneyText(row.amount),
             })}
           </div>
         )}
       </td>
       <td className="px-3 py-[10px] text-label whitespace-nowrap text-muted">{farmName}</td>
       <td className="px-3 py-[10px] text-end text-body font-bold whitespace-nowrap text-brand-700 tnum">
-        {!isVoid && row.direction === 'IN' && row.amount > 0 && `+${formatMoney(row.amount)}`}
+        {!isVoid && row.direction === 'IN' && row.amount !== 0 && kassaMoney('+', row.amount)}
       </td>
       <td className="px-5 py-[10px] text-end text-body font-bold whitespace-nowrap text-danger tnum">
-        {!isVoid && row.direction === 'OUT' && row.amount > 0 && `−${formatMoney(row.amount)}`}
+        {!isVoid && row.direction === 'OUT' && row.amount !== 0 && kassaMoney('−', row.amount)}
         {onVoid && (
           <button
             type="button"

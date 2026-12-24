@@ -3,8 +3,8 @@
 // `UpdateFarmSettingsRequestDTO`, `SetSalaryStartRequestDTO`). The wage schedule is written as `wagePayPeriod` /
 // `wagePayWeekday`; a declared setting is never null (owner Q516 a: an empty field is a field error, no request); the
 // fuel tolerance is a whole number (Q517 a); the settings the backend does not store (terminology BR-06, wizard
-// defaults BR-07, tara / lot / below-norm days AN-269) are each sent alone in their row's PATCH with a `pending` drift
-// entry (Q515 a). Salary start: the same month again 200, another 409 DUPLICATE, outside the 36-month window 422
+// defaults BR-07, tara / lot / below-norm days AN-269) are each sent alone in their row's PATCH
+// (Q515 a). Salary start: the same month again 200, another 409 DUPLICATE, outside the 36-month window 422
 // (`farm-settings.service.ts:415-430`, :456-469).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n, { type ParseKeys } from 'i18next';
@@ -12,7 +12,6 @@ import { http, HttpResponse } from 'msw';
 import { farmSettingsFullSchema } from '@/features/farm-scope/api/farmSettings';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
-import { contractDrift } from '@/mocks/contractDrift';
 import { FARM_SETTINGS, STAMP, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
@@ -142,25 +141,7 @@ describe('D3-1 .. D3-3 declared settings on the wire', () => {
   });
 });
 
-describe('D3-4 .. D3-6 settings the backend does not store: alone in their PATCH, entries pending', () => {
-  const PENDING = [
-    'terminologyL2',
-    'terminologyL3',
-    'defaultStartPoint',
-    'defaultRowSpacingCm',
-    'taraWarnDays',
-    'lotWarnDays',
-    'belowNormWindowDays',
-  ];
-
-  test('D3-4 .. D3-6 every such key has a `pending` body entry; no BW8d entry is left on the settings PATCH', () => {
-    const entries = contractDrift.filter((entry) => entry.op === 'PATCH /v1/farm-settings');
-    expect(entries.map((entry) => [entry.key, entry.kind, entry.slice]).sort()).toEqual(
-      PENDING.map((key) => [key, 'body', 'pending']).sort(),
-    );
-    for (const entry of entries) expect(entry.note).toMatch(/BR-06|BR-07|AN-269/);
-  });
-
+describe('D3-4 .. D3-6 the settings of BR-06 / BR-07: alone in their PATCH', () => {
   test('D3-4 chip «Parsel» in Tənzimləmələr: {farmId, updatedAt, terminologyL2: Parsel} alone', async () => {
     const bodies = patches();
     await openSettings();

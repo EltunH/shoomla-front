@@ -188,48 +188,15 @@ export function tabelCsvRows(
   ];
 }
 
-type Gap = { categoryId: string; came: number; worked: number; difference: number };
+type Gap = ApiSchemas['DayCrewGapDTO'];
 type CrewCount = { categoryId: string; gender: 'MALE' | 'FEMALE' | null; count: number };
-type CrewRow = {
-  categoryId: string;
-  gender: 'MALE' | 'FEMALE' | null;
-  headDays: number;
-  earned: number;
-};
+type CrewRow = Required<ApiSchemas['DayWageAttendanceDTO']>;
 
 /**
- * The sheet's answer: openapi `AttendanceResponseDTO` plus the BR-47 extras (AN-60, AN-275): the record names; per
- * staff row the name, position, driver mark, came / unassigned days, the day calendar (`dayMarks`) and the line list
- * (`lines`); per day the attendance record (`came`), the unassigned staff and the idle / over gaps. `earned` is left
- * out for a role without the finance read (openapi `DayWageAttendanceDTO.earned?`).
+ * The sheet's answer: openapi `AttendanceResponseDTO`. `earned` is left out for a role without the finance read
+ * (`DayWageAttendanceDTO.earned?`).
  */
-export type AttendanceSheet = Omit<ApiSchemas['AttendanceResponseDTO'], 'staff' | 'days'> & {
-  names: Record<string, string>;
-  staff: (ApiSchemas['StaffAttendanceDTO'] & {
-    name: string;
-    position: string | null;
-    isDriver: boolean;
-    cameDays: number;
-    unassignedDays: number;
-    dayMarks: { day: string; came: boolean; worked: boolean }[];
-    lines: {
-      id: string;
-      farmId: string;
-      docNo: string;
-      businessDate: string;
-      taskTypeId: string;
-      taskName: string | null;
-      parcelId: string | null;
-      parcelNo: number | null;
-    }[];
-  })[];
-  days: (ApiSchemas['AttendanceDayDTO'] & {
-    came: { staffIds: string[]; crews: CrewCount[] } | null;
-    unassignedStaffIds: string[];
-    idle: Gap[];
-    over: Gap[];
-  })[];
-};
+export type AttendanceSheet = ApiSchemas['AttendanceResponseDTO'];
 
 const isDone = (entry: WorkEntry) => entry.status === 'COMPLETED' || entry.status === 'PARTIAL';
 
@@ -288,6 +255,9 @@ export function attendanceReport(
     );
   };
 
+  const farmOf = (categoryId: string) =>
+    WORKER_CATEGORIES.find((item) => item.id === categoryId)?.farmId ?? '';
+
   // Daily crews count once per plan and day (PF F-11: a fan-out over N parcels is one person-day).
   const plans = new Map<string, WorkEntry[]>();
   for (const entry of done) plans.set(entry.planId, [...(plans.get(entry.planId) ?? []), entry]);
@@ -313,6 +283,7 @@ export function attendanceReport(
         row.earned += parts[index] ?? 0;
       } else {
         crewRows.push({
+          farmId: farmOf(categoryId),
           categoryId,
           gender: line.gender,
           headDays: line.headcount,
@@ -349,6 +320,7 @@ export function attendanceReport(
       const allDays = [...new Set([...workedDays, ...cameDays])].sort();
       return {
         employeeId: person.id,
+        farmId: person.farmId,
         days: workedDays.size,
         entries: mine.length,
         name: staffName(person),
@@ -363,16 +335,23 @@ export function attendanceReport(
         })),
         lines: mine
           .sort((a, b) => b.businessDate.localeCompare(a.businessDate))
-          .map((entry) => ({
-            id: entry.id,
-            farmId: entry.farmId,
-            docNo: entry.docNo,
-            businessDate: entry.businessDate,
-            taskTypeId: entry.taskTypeId,
-            taskName: entry.taskName,
-            parcelId: entry.parcelId,
-            parcelNo: entry.parcelNo,
-          })),
+          // Only an imported line has no kvartal, and it names no person.
+          .flatMap(({ parcelId, ...entry }) =>
+            parcelId === null
+              ? []
+              : [
+                  {
+                    id: entry.id,
+                    farmId: entry.farmId,
+                    docNo: entry.docNo,
+                    businessDate: entry.businessDate,
+                    taskTypeId: entry.taskTypeId,
+                    taskName: entry.taskName,
+                    parcelId,
+                    parcelNo: entry.parcelNo,
+                  },
+                ],
+          ),
       };
     },
   );
@@ -413,7 +392,11 @@ export function attendanceReport(
     return {
       date,
       employeeIds: [...worked].sort(),
-      dayWage: workedCrews.map(({ count, ...crew }) => ({ ...crew, heads: count })),
+      dayWage: workedCrews.map(({ count, ...crew }) => ({
+        farmId: farmOf(crew.categoryId),
+        ...crew,
+        heads: count,
+      })),
       came: record ? { staffIds: record.staffIds, crews: cameCrews } : null,
       unassignedStaffIds: (record?.staffIds ?? []).filter((id) => !worked.has(id)),
       idle,

@@ -1,6 +1,5 @@
 import { platformApi } from '@/features/platform/api/platformApi';
 import { usePlatformAuthStore } from '@/features/platform/store/usePlatformAuthStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { MOCK_PASSWORD } from '@/mocks/fixtures';
 import { platformDb } from '@/mocks/platform';
@@ -163,25 +162,5 @@ describe('L-15 (d) BR-165 exports', () => {
     const lines = textOf(file.content).split('\r\n');
     expect(lines[0]).toBe('Tarix,Admin,Əməliyyat,Müştəri,Rejim,Detal,Səbəb');
     expect(lines[1]).toMatch(/^"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}","[^"]+","Panelə giriş",/);
-  });
-});
-
-describe('L-15 (e) contractDrift lists the platform routes openapi.json lacks', () => {
-  test.each([
-    'POST /v1/platform/auth/refresh',
-    'POST /v1/platform/auth/logout',
-    'GET /v1/platform/session',
-    'GET /v1/platform/statistics',
-    'GET /v1/platform/alerts',
-    'GET /v1/platform/exports',
-    'GET /v1/platform/organizations/{orgId}',
-    'PATCH /v1/platform/organizations/{orgId}',
-    'GET /v1/platform/organizations/{orgId}/payments',
-    'POST /v1/platform/organizations/{orgId}/payments',
-    'POST /v1/platform/organizations/{orgId}/payments/{paymentId}/void',
-    'GET /v1/platform/organizations/{orgId}/notes',
-    'POST /v1/platform/organizations/{orgId}/notes',
-  ])('%s', (op) => {
-    expect(contractDrift.find((e) => e.op === op && e.kind === 'route')).toBeTruthy();
   });
 });

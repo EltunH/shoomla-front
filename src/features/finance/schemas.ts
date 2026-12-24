@@ -17,7 +17,8 @@ export const cashBalanceSchema: z.ZodType<ApiSchemas['CashBalanceResponseDTO']> 
 
 /** «Ümumi kassa qalığı» of «Bütün bağlar»: `GET /v1/dashboard/summary?farmId=all` `cash` (owner Q550 a). */
 export const cashTotalSchema = z.object({
-  cash: z.number().int(),
+  /** Left out for a reader without the money. */
+  cash: z.number().int().optional(),
 }) satisfies z.ZodType<Pick<ApiSchemas['DashboardSummaryResponseDTO'], 'cash'>>;
 
 /** `GET /v1/users/cash-persons`: a system user a payer or receiver list offers (OQ2 §49 Y5). */
@@ -55,18 +56,19 @@ export const cashbookRowSchema = z.object({
   docNo: z.string(),
   businessDate: z.string(),
   what: z.string(),
-  direction: z.enum(['IN', 'OUT']),
-  /** Qepik. */
-  amount: z.number().int(),
+  /** Left out of a count row for a reader without the money (its side is the sign of the hidden difference). */
+  direction: z.enum(['IN', 'OUT']).optional(),
+  /** Qepik; left out for a reader without the money or, on a monthly salary's line, without the salaries read. */
+  amount: z.number().int().optional(),
   description: z.string(),
-  /** BR-05 extra of a `farmId=all` answer: the row's farm (the card's farm otherwise). */
-  farmId: z.string().optional(),
-  /** A void payment receipt stays struck in the book (D-22); the backend lists live rows only. */
-  status: z.enum(['CONFIRMED', 'VOID']).optional(),
+  /** The farm whose box moved. */
+  farmId: z.string(),
+  /** VOID: a void payment receipt or count stays struck in the book (D-22). */
+  status: z.enum(['CONFIRMED', 'VOID']),
   voidReason: z.string().nullish(),
   partyName: z.string().nullish(),
-  assignedByName: z.string().nullish(),
-  executedByName: z.string().nullish(),
+  assignedByName: z.string().nullable(),
+  executedByName: z.string().nullable(),
   note: z.string().nullish(),
   /**
    * The record a targeted payment receipt covers (P:9383-9388, audit M-5): its number, kind and content, total and
@@ -82,11 +84,11 @@ export const cashbookRowSchema = z.object({
       quantityGram: z.number().int().nullable(),
       quantityMilli: z.number().int().nullable(),
       unit: z.string().nullable(),
-      /** Qepik per kq (sale) or per unit (purchase). */
-      unitPrice: z.number().int().nullable(),
-      total: z.number().int(),
+      /** Qepik per kq (sale) or per unit (purchase); the money keys are left out for a reader without the money. */
+      unitPrice: z.number().int().nullable().optional(),
+      total: z.number().int().optional(),
       businessDate: z.string(),
-      remaining: z.number().int().nullable(),
+      remaining: z.number().int().nullable().optional(),
     })
     .nullable()
     .default(null),
@@ -99,9 +101,10 @@ export const cashbookRowSchema = z.object({
  * payment receipts the same filters show, summed, for the ÖD strip (P:2217, P:9360).
  */
 export const cashbookSummarySchema = z.object({
-  amount: z.number().int(),
+  /** Left out for a reader without the money. */
+  amount: z.number().int().optional(),
   count: z.number().int(),
-});
+}) satisfies z.ZodType<ApiSchemas['CashbookSummaryResponseDTO']>;
 
 /** Balance party kinds: registry party types plus wage debts per worker category (`/balances/wages`, W2). */
 /** WORKER is a day-wage crew (`/payments/wages`), EMPLOYEE one person on a monthly salary (AN-126). */
@@ -124,10 +127,10 @@ export const payScheduleSchema = z.union([
   z.object({ weekdays: z.array(z.number().int()) }),
   z.object({ period: payPeriodSchema, weekday: z.number().int() }),
 ]);
-/** R-38 worker pay schedule with the next pay day: NOT IN BACKEND YET as a balance field (AN-103), names (inferred). */
+/** openapi `WageCategoryScheduleDTO` (R-38): a crew's pay period and its next pay day; null = its own days (AN-103). */
 const scheduleSchema = z
-  .intersection(payScheduleSchema, z.object({ nextDue: z.string() }))
-  .nullable();
+  .object({ period: payPeriodSchema, nextDue: z.string() })
+  .nullable() satisfies z.ZodType<ApiSchemas['WageCategoryScheduleDTO'] | null>;
 
 /**
  * `GET /v1/inter-farm?farmId` (AN-102, inferred): NET debts per farm pair from kassa transfers with `debt` and material
@@ -189,8 +192,9 @@ export const damageSourceSchema = z.enum([
 ]) satisfies z.ZodType<PendingDamageSource>;
 type WithPendingSource<T> = Omit<T, 'source'> & { source: PendingDamageSource };
 
-/** `GET /v1/finance/damage-journal` row: ids only, no names and no farm (AN-192); the screen names them (D-j3). */
+/** `GET /v1/finance/damage-journal` row: ids only, no names (AN-192); the screen names them (D-j3). */
 export const damageJournalRowSchema = z.object({
+  farmId: z.string(),
   source: damageSourceSchema,
   category: writeOffCategorySchema,
   id: z.string(),
@@ -357,11 +361,12 @@ const costExpenseLineSchema = z.object({
   partyName: z.string().nullable(),
   businessDate: z.string(),
   payment: z.enum(['PAID', 'OWED', 'RETRO']),
-  recordAmount: z.number().int(),
+  /** The money keys are left out for a reader without the money. */
+  recordAmount: z.number().int().optional(),
   /** This load's weight share, one decimal, when the expense covers several loads; null = all of it. */
   sharePercent: z.number().nullable(),
-  amount: z.number().int(),
-  perKgE4: z.number().int(),
+  amount: z.number().int().optional(),
+  perKgE4: z.number().int().optional(),
 });
 
 /** One cost part of a load (P:16005-16008): production, a linked expense (its weight share), unreturned tara. */
@@ -393,6 +398,25 @@ const shipmentLineSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 
+/**
+ * The openapi cost line by the `kind` the backend sends (BE shipment-line-kind.enum, expense-line-response.dto.ts:6):
+ * its discriminator has no mapping, so the generated types name the DTO there instead of the enum value.
+ */
+type CostLineDto<Dto extends { kind: string }, Kind extends string> = Omit<Dto, 'kind'> & {
+  kind: Kind;
+};
+/** The money keys are left out without finance.SEE_MONEY, though openapi requires them. */
+type ExpenseLineDto = CostLineDto<
+  Omit<ApiSchemas['ExpenseLineResponseDTO'], 'recordAmount' | 'amount' | 'perKgE4'> &
+    Partial<Pick<ApiSchemas['ExpenseLineResponseDTO'], 'recordAmount' | 'amount' | 'perKgE4'>>,
+  'EXPENSE'
+>;
+type ShipmentLineDto =
+  | CostLineDto<ApiSchemas['ShipmentCardLotLineDTO'], 'LOT'>
+  | CostLineDto<ApiSchemas['ShipmentCardProductionLineDTO'], 'PRODUCTION'>
+  | CostLineDto<ApiSchemas['ShipmentCardTaraLineDTO'], 'TARA'>
+  | ExpenseLineDto;
+
 /** The figures a closing freezes (P:16031). Per-kq values are ₼/kq × 10⁴. */
 export const shipmentFiguresSchema = z.object({
   lines: z.array(shipmentLineSchema),
@@ -407,9 +431,8 @@ export const shipmentFiguresSchema = z.object({
 /**
  * openapi `GET /v1/finance/sales/{id}/card?farmId` `ShipmentCardResponseDTO` (P:3391-3426, logic P:12313-12334,
  * P:16000-16046): weight, revenue, the production and full cost, net, margin in basis points, the reminder and the
- * closing; close, reopen and the reminder answer it too. Read when the backend sends them (pending BR-61, owner rule
- * «frontend logic first»): the cost lines and per-kq figures, the Logistika category «+ Xərc əlavə et» starts with, and
- * the closer's name (AN-305).
+ * closing; close, reopen and the reminder answer it too. The cost lines come on an open card only: a closed one keeps
+ * its frozen figures without them.
  */
 export const shipmentCardSchema = z.object({
   saleId: z.string(),
@@ -428,15 +451,16 @@ export const shipmentCardSchema = z.object({
   reminderDays: z.number().int(),
   ageDays: z.number().int(),
   overdue: z.boolean(),
-}) satisfies z.ZodType<ApiSchemas['ShipmentCardResponseDTO']>;
-export const shipmentCardPendingSchema = shipmentCardSchema.extend({
   lines: z.array(shipmentLineSchema).optional(),
-  fullPerKgE4: z.number().int().nullable().optional(),
-  revenuePerKgE4: z.number().int().nullable().optional(),
-  netPerKgE4: z.number().int().nullable().optional(),
-  costCategoryId: z.string().nullable().optional(),
-  closedByName: z.string().nullable().optional(),
-});
+  fullPerKgE4: z.number().int().nullable(),
+  revenuePerKgE4: z.number().int().nullable(),
+  netPerKgE4: z.number().int().nullable(),
+  /** The farm's Logistika category «+ Xərc əlavə et» starts with. */
+  costCategoryId: z.string().nullable(),
+  closedByName: z.string().nullable(),
+}) satisfies z.ZodType<
+  Omit<ApiSchemas['ShipmentCardResponseDTO'], 'lines'> & { lines?: ShipmentLineDto[] }
+>;
 
 /**
  * `GET /v1/balances/summary?farmId`: section card totals and the receivable aging chips. NOT IN BACKEND YET
@@ -482,8 +506,7 @@ export type Aging = z.infer<typeof agingSchema>;
 
 /**
  * `GET /v1/balances?farmId&side` row (openapi `PartyBalanceListItemResponseDTO`, BW8j2): `balance` positive = the farm
- * owes. The mock adds pending extras the screens show when present: the row's farm under «Bütün bağlar» (BR-05), the
- * last movement and the open record count (AN-104, BR-62).
+ * owes. `overdueDays` and `dueToday` are left out for a reader without the money (they tell the balance's sign).
  */
 export const partyBalanceRowSchema = z.object({
   partyId: z.string(),
@@ -491,26 +514,29 @@ export const partyBalanceRowSchema = z.object({
   type: z.enum(['CUSTOMER', 'SUPPLIER', 'LANDOWNER']),
   balance: z.number().int(),
   aging: agingSchema.nullable(),
-  overdueDays: z.number().int().nullable(),
-  dueToday: z.boolean(),
-  farmId: z.string().optional(),
-  lastMovementDate: z.string().nullable().optional(),
-  openCount: z.number().int().optional(),
+  overdueDays: z.number().int().nullable().optional(),
+  dueToday: z.boolean().optional(),
+  farmId: z.string(),
+  lastMovementDate: z.string().nullable(),
+  openCount: z.number().int(),
 }) satisfies z.ZodType<ApiSchemas['PartyBalanceListItemResponseDTO']>;
 
-/** `GET /v1/balances/employees` row (openapi `EmployeeBalanceResponseDTO`): positive = the farm owes the salary. */
+/**
+ * `GET /v1/balances/employees` row (openapi `EmployeeBalanceResponseDTO`): positive = the farm owes the salary. Who and
+ * how much are left out for a reader without the farm's salaries (OQ2 §77.1).
+ */
 export const employeeBalanceRowSchema = z.object({
-  employeeId: z.string(),
-  name: z.string(),
-  surname: z.string().nullable(),
+  employeeId: z.string().optional(),
+  name: z.string().optional(),
+  surname: z.string().nullable().optional(),
   active: z.boolean(),
-  balance: z.number().int(),
-  farmId: z.string().optional(),
+  balance: z.number().int().optional(),
+  farmId: z.string(),
 }) satisfies z.ZodType<ApiSchemas['EmployeeBalanceResponseDTO']>;
 
 /**
- * `GET /v1/balances/wages/categories?farmId` (pending BR-78, owner Q556 re-decided b): a crew's open wages per day-labour
- * category, `balance` positive = the farm owes, with the pay schedule's next day (AN-103). NOT IN BACKEND YET.
+ * `GET /v1/balances/wages/categories?farmId` (openapi `WageCategoryBalanceResponseDTO`): a crew's open wages per
+ * day-labour category, `balance` positive = the farm owes, with the pay schedule's next day (AN-103).
  */
 export const crewBalanceRowSchema = z.object({
   categoryId: z.string(),
@@ -521,13 +547,13 @@ export const crewBalanceRowSchema = z.object({
   schedule: scheduleSchema,
   /**
    * The crew's pay period, its own override (owner Q707 a, AN-378, BR-149) or the farm's general one: what the
-   * «Verəcək» chip cycles from. NOT IN BACKEND YET (mock only).
+   * «Verəcək» chip cycles from.
    */
-  payPeriod: payPeriodSchema.optional(),
+  payPeriod: payPeriodSchema,
   /** Its open wage records («· N qeyd», P:9149). */
   openCount: z.number().int(),
-  farmId: z.string().optional(),
-});
+  farmId: z.string(),
+}) satisfies z.ZodType<ApiSchemas['WageCategoryBalanceResponseDTO']>;
 
 /** `GET /v1/balances/wages` row (openapi `WageDebtResponseDTO`) + the pending `categoryId`, `description` (BR-78). */
 export const wageDebtSchema = z.object({
@@ -576,10 +602,11 @@ export const payrollTodaySchema = z.object({
   employees: z.array(
     z.object({
       farmId: z.string(),
-      employeeId: z.string(),
-      name: z.string(),
-      surname: z.string().nullable(),
-      open: z.number().int(),
+      /** Who and how much are left out for a reader without the farm's salaries (OQ2 §77.1). */
+      employeeId: z.string().optional(),
+      name: z.string().optional(),
+      surname: z.string().nullable().optional(),
+      open: z.number().int().optional(),
       oldestDueOn: z.string(),
       overdueDays: z.number().int(),
       /** The unpaid salary months due, YYYY-MM oldest first (P:9257; AN-377, BR-148). NOT IN BACKEND YET. */
@@ -620,8 +647,8 @@ export const salaryPendingSchema = z.object({
   employeeCount: z.number().int(),
   amount: z.number().int().nullable(),
   dueOn: z.string().nullable(),
-  /** Pending extra (BR-62): days past `dueOn` («gecikib N gün», P:2074-2081); without it the due day is shown. */
-  overdueDays: z.number().int().optional(),
+  /** Days past `dueOn` («gecikib N gün», P:2074-2081); null when it is not past. */
+  overdueDays: z.number().int().nullable(),
 }) satisfies z.ZodType<ApiSchemas['SalaryPendingResponseDTO']>;
 export type SalaryPending = z.infer<typeof salaryPendingSchema>;
 
@@ -686,7 +713,7 @@ export const partyBalanceDetailSchema = z.object({
 
 /** `GET /v1/balances/employees/{employeeId}` (openapi `EmployeeBalanceDetailResponseDTO`): its owed salaries. */
 export const employeeBalanceDetailSchema = z.object({
-  employeeId: z.string(),
+  employeeId: z.string().optional(),
   salaries: z.array(
     z.object({
       id: z.string(),
@@ -716,7 +743,7 @@ export type BalanceRow = {
   overdueDays: number | null;
   openCount: number | null;
   schedule: z.infer<typeof scheduleSchema>;
-  /** A crew's pay period the «Verəcək» chip cycles from (Q707 a, mock only); absent elsewhere. */
+  /** A crew's pay period the «Verəcək» chip cycles from (Q707 a); absent elsewhere. */
   payPeriod?: z.infer<typeof payPeriodSchema>;
 };
 
@@ -779,23 +806,24 @@ export const paymentSchema = z.object({
   direction: paymentDirectionSchema,
   payee: z.enum(['PARTY', 'WAGE', 'EMPLOYEE']),
   partyId: z.string().nullable(),
-  employeeId: z.string().nullable(),
+  /** The optional keys are left out for a reader without the money or, on a salary, without the salaries read. */
+  employeeId: z.string().nullable().optional(),
   businessDate: z.string(),
-  amount: z.number().int(),
+  amount: z.number().int().optional(),
   assignedById: z.string().nullable(),
   paidById: z.string().nullable(),
   paidByUser: z.boolean(),
   receivedById: z.string().nullable(),
   receivedByUser: z.boolean(),
-  note: z.string().nullable(),
+  note: z.string().nullable().optional(),
   status: z.enum(['CONFIRMED', 'VOID']),
-  voidReason: z.string().nullable(),
+  voidReason: z.string().nullable().optional(),
   targets: z.array(
     z.object({
       seq: z.number().int(),
       eventId: z.string().nullable(),
       openingId: z.string().nullable(),
-      amount: z.number().int().nullable(),
+      amount: z.number().int().nullable().optional(),
     }),
   ),
 });
@@ -834,6 +862,8 @@ export const cashCountSchema: z.ZodType<ApiSchemas['CashCountResponseDTO']> = z.
   countedAmount: z.number().int(),
   difference: z.number().int(),
   reason: z.string().nullable(),
+  status: z.enum(['CONFIRMED', 'VOID']),
+  voidReason: z.string().nullable(),
 });
 
 export const cashOperationKindSchema = z.enum([
@@ -911,12 +941,13 @@ export const expensePreviewSchema = z.object({
 /** `KS-` operation as `POST /v1/cash-operations` / `/{id}/cancel` answer it (FN-3, FN-5); names (inferred). */
 /**
  * «+ İlkin qalıq» (audit F-1): a party debt from before the system, openapi `OpeningBalanceResponseDTO`: RECEIVABLE
- * the party owes us, PAYABLE we owe it. No party name (owner Q514 a: joined from the farm's parties, AN-288).
+ * the party owes us, PAYABLE we owe it.
  */
 export const openingBalanceSchema: z.ZodType<ApiSchemas['OpeningBalanceResponseDTO']> = z.object({
   id: z.string(),
   farmId: z.string(),
   partyId: z.string(),
+  partyName: z.string(),
   direction: z.enum(['RECEIVABLE', 'PAYABLE']),
   amount: z.number().int(),
   businessDate: z.string(),
@@ -955,7 +986,7 @@ const recordExtras = {
   remaining: z.number().int().optional(),
   partyOwed: z.number().int().nullable().optional(),
   partyType: balancePartyTypeSchema.nullable().optional(),
-  categoryName: z.string().optional(),
+  categoryName: z.string().nullable().optional(),
   partyName: z.string().nullable().optional(),
   description: z.string().optional(),
   assignedByName: z.string().nullable().optional(),
@@ -966,7 +997,10 @@ const recordExtras = {
   formerNames: z.array(z.string()).optional(),
 };
 
-/** One record of `GET /v1/finance/events` (openapi `FinEventResponseDTO`, the fields the screens read) + the extras. */
+/**
+ * One record of `GET /v1/finance/events` (openapi `FinEventResponseDTO`, the fields the screens read) + the extras. The
+ * optional keys of the DTO are left out for a reader without the money or, on a monthly salary, without the salaries.
+ */
 export const finEventSchema = z.object({
   id: z.string(),
   createdAt: z.string(),
@@ -976,7 +1010,7 @@ export const finEventSchema = z.object({
   businessDate: z.string(),
   categoryId: z.string().nullable(),
   partyId: z.string().nullable(),
-  amount: z.number().int(),
+  amount: z.number().int().optional(),
   payment: z.enum(['PAID', 'OWED', 'RETRO']),
   sourceModule: z.string().nullable(),
   sourceId: z.string().nullable(),
@@ -984,18 +1018,18 @@ export const finEventSchema = z.object({
   paidById: z.string().nullable(),
   receivedById: z.string().nullable(),
   varietyId: z.string().nullable(),
-  employeeId: z.string().nullable(),
+  employeeId: z.string().nullable().optional(),
   salaryMonth: z.string().nullable(),
   productName: z.string().nullable(),
   quantityGram: z.number().int().nullable(),
-  price: z.number().int().nullable(),
+  price: z.number().int().nullable().optional(),
   saleType: z.enum(['LOCAL', 'EXPORT']).nullable(),
   destCountry: z.string().nullable(),
   destMarket: z.string().nullable(),
   dueDate: z.string().nullable(),
-  note: z.string().nullable(),
+  note: z.string().nullable().optional(),
   status: z.enum(['CONFIRMED', 'VOID']),
-  voidReason: z.string().nullable(),
+  voidReason: z.string().nullable().optional(),
   machineId: z.string().nullable(),
   ...recordExtras,
 }) satisfies z.ZodType<
@@ -1252,8 +1286,7 @@ export const seasonIncomeSchema = z.object({
 
 /**
  * openapi `GET /v1/finance/maya?farmId&seasonId` (BW8j5, owner Q565 re-decided a): one season's cells, fruit and
- * varieties. The optional keys beside the DTO are read when present (pending BR-64, AN-135): the plantings sort table's
- * young harvest and the R-07g carry out / carry in of a variety.
+ * varieties, with the young harvest (the plantings sort table) and the R-07g carry out / carry in of a variety.
  */
 export const seasonMayaSchema = z.object({
   season: mayaSeasonSchema,
@@ -1276,7 +1309,7 @@ export const seasonMayaSchema = z.object({
     totalAmount: z.number().int(),
     costPerKgE4: z.number().int().nullable(),
     unpriced: z.boolean(),
-    youngHarvestGram: z.number().int().optional(),
+    youngHarvestGram: z.number().int(),
   }),
   varieties: z.array(
     z.object({
@@ -1287,9 +1320,9 @@ export const seasonMayaSchema = z.object({
       unpriced: z.boolean(),
       deviationBp: z.number().int().nullable(),
       deviates: z.boolean(),
-      youngHarvestGram: z.number().int().optional(),
-      deferredAmount: z.number().int().optional(),
-      carriedInAmount: z.number().int().optional(),
+      youngHarvestGram: z.number().int(),
+      deferredAmount: z.number().int(),
+      carriedInAmount: z.number().int(),
     }),
   ),
   youngCapitalAmount: z.number().int(),
@@ -1326,9 +1359,9 @@ export const mayaForecastSavedSchema = z.object({
 }) satisfies z.ZodType<ApiSchemas['ForecastResponseDTO']>;
 
 /**
- * openapi `GET /v1/finance/maya/explain` (BW8j5): one share of a record in the figure. The optional keys beside the DTO
- * are read when present (owner Q566 re-decided b, pending BR-64, AN-124): the record key and its amount in the figure,
- * its texts, the share's kvartal, variety and percent, the crew and material lines.
+ * openapi `GET /v1/finance/maya/explain` (BW8j5): one share of a record in the figure, the record key and its amount in
+ * the figure, its texts, the share's kvartal, variety and percent, the crew and material lines. The optional keys are
+ * left out of a monthly salary's line for a reader without the farm's salaries (OQ2 §77.1).
  */
 export const mayaShareSchema = z.object({
   source: z.enum(['EVENT', 'MATERIAL', 'FUEL', 'CARRY_IN', 'CARRY_OUT', 'TARA']),
@@ -1341,24 +1374,30 @@ export const mayaShareSchema = z.object({
   basis: z.enum(['VARIETY', 'PARCEL', 'FARM']),
   overNorm: z.boolean(),
   unpriced: z.boolean(),
-  amount: z.number().int(),
-  itemAmount: z.number().int(),
-  recordKey: z.string().optional(),
+  amount: z.number().int().optional(),
+  itemAmount: z.number().int().optional(),
+  recordKey: z.string(),
   recordAmount: z.number().int().optional(),
-  description: z.string().optional(),
+  /** The category's name now; null without a category. */
+  description: z.string().nullable(),
+  /** The same in English where the words are the server's; null where the text is data alone. */
+  descriptionEn: z.string().nullable(),
   partyName: z.string().nullable().optional(),
-  assignedByName: z.string().nullable().optional(),
-  paidByName: z.string().nullable().optional(),
-  farmId: z.string().optional(),
-  parcelId: z.string().optional(),
-  /** The kvartal's name as written (BR-22 pattern), read when its id is in no list here. */
-  parcelName: z.string().optional(),
-  varietyId: z.string().optional(),
-  sharePercent: z.number().optional(),
-  crew: z.array(z.string()).optional(),
-  materialText: z.string().nullable().optional(),
-  /** CARRY_IN / CARRY_OUT: the season the cost came from / goes to (Q708 a, pending BR-151, AN-380). */
-  carrySeasonId: z.string().nullable().optional(),
+  assignedByName: z.string().nullable(),
+  paidByName: z.string().nullable(),
+  farmId: z.string(),
+  /** The kvartal and the sort the figure was asked for; null for the season's figure. */
+  parcelId: z.string().nullable(),
+  /** The kvartal's name, read when its id is in no list here. */
+  parcelName: z.string().nullable(),
+  varietyId: z.string().nullable(),
+  /** One decimal; null when the record's amount in the figure is 0. */
+  sharePercent: z.number().nullable().optional(),
+  crew: z.array(z.string()),
+  crewEn: z.array(z.string()),
+  materialText: z.string().nullable(),
+  /** CARRY_IN / CARRY_OUT: the season the cost came from / goes to (Q708 a, BR-151, AN-380). */
+  carrySeasonId: z.string().nullable(),
 }) satisfies z.ZodType<ApiSchemas['MayaShareResponseDTO']>;
 
 /**
@@ -1387,13 +1426,13 @@ export const mayaShareMetaSchema = pageMetaSchema.extend({
   noHarvestCost: z.number().int().optional(),
 });
 
-/** openapi `GET /v1/finance/maya/categories` (BW8j5); `sharePercent` beside it is pending AN-304. */
+/** openapi `GET /v1/finance/maya/categories` (BW8j5); `sharePercent` null when the shares add up to 0. */
 export const mayaCategoriesSchema = z.array(
   z.object({
     source: z.enum(['EVENT', 'MATERIAL', 'FUEL', 'CARRY_IN', 'CARRY_OUT', 'TARA']),
     categoryId: z.string().nullable(),
     amount: z.number().int(),
-    sharePercent: z.number().optional(),
+    sharePercent: z.number().nullable(),
   }) satisfies z.ZodType<ApiSchemas['MayaCategoryResponseDTO']>,
 );
 
@@ -1506,8 +1545,7 @@ export const recordVarietySchema = z.object({
 /**
  * A row of `GET /v1/finance/salaries?farmId&month` (openapi `SalaryListItemResponseDTO`, BW8j7): the month's payroll by
  * name with the card salary (`salary`), the balance (positive = the farm owes; negative = an advance it holds) and the
- * month's `MW-` stamp (`booked`). Pending keys read when sent (owner rule «frontend logic first», BR-69b, AN-126): the
- * stamp's state, remainder and note, and the open salaries of earlier months (P:11858); without them «—».
+ * month's `MW-` stamp (`booked`: its state, remainder and note), and the open salaries of earlier months (P:11858).
  */
 const salaryStampSchema = z.object({
   eventId: z.string(),
@@ -1515,9 +1553,13 @@ const salaryStampSchema = z.object({
   amount: z.number().int(),
   retro: z.boolean(),
   businessDate: z.string(),
+  state: expenseStateSchema,
+  remaining: z.number().int(),
+  note: z.string().nullable(),
 }) satisfies z.ZodType<ApiSchemas['SalaryStampResponseDTO']>;
-const salaryListItemSchema = z.object({
+export const salaryRowSchema = z.object({
   employeeId: z.string(),
+  farmId: z.string(),
   name: z.string(),
   surname: z.string().nullable(),
   position: z.string().nullable(),
@@ -1528,26 +1570,15 @@ const salaryListItemSchema = z.object({
   workDays: z.number().int(),
   balance: z.number().int(),
   booked: salaryStampSchema.nullable(),
+  previous: z.array(
+    z.object({
+      eventId: z.string(),
+      docNo: z.string(),
+      month: z.string(),
+      remaining: z.number().int(),
+    }),
+  ),
 }) satisfies z.ZodType<ApiSchemas['SalaryListItemResponseDTO']>;
-export const salaryRowSchema = salaryListItemSchema.extend({
-  booked: salaryStampSchema
-    .extend({
-      state: expenseStateSchema.optional(),
-      remaining: z.number().int().optional(),
-      note: z.string().nullable().optional(),
-    })
-    .nullable(),
-  previous: z
-    .array(
-      z.object({
-        eventId: z.string(),
-        docNo: z.string(),
-        month: z.string(),
-        remaining: z.number().int(),
-      }),
-    )
-    .optional(),
-});
 /** The page's pending counts of the month («{n} hesablanıb, {m} qalır», BR-69b, AN-126); «—» without. */
 export const salaryMetaSchema = pageMetaSchema.extend({
   calculatedCount: z.number().int().optional(),
@@ -1631,11 +1662,11 @@ export const expenseDetailSchema = finEventSchema.extend({
         id: z.string(),
         docNo: z.string(),
         businessDate: z.string(),
-        amount: z.number().int(),
+        amount: z.number().int().optional(),
         farmName: z.string(),
         assignedByName: z.string().nullable(),
         executedByName: z.string().nullable(),
-        note: z.string().nullable(),
+        note: z.string().nullable().optional(),
         /** The sale's beh receipt (R-37). */
         isAdvance: z.boolean(),
       }),
@@ -1643,7 +1674,13 @@ export const expenseDetailSchema = finEventSchema.extend({
     .optional(),
   /** Stock taken from storage lots by the sale. */
   lotTakes: z
-    .array(z.object({ docNo: z.string(), sortName: z.string(), quantityGram: z.number().int() }))
+    .array(
+      z.object({
+        docNo: z.string(),
+        sortName: z.string().nullable(),
+        quantityGram: z.number().int(),
+      }),
+    )
     .optional(),
   createdByName: z.string().nullable().optional(),
   /** «TƏRƏFİN AÇILIŞI» of a labour row: crew lines of the source work entry; rate null = monthly or masked. */
@@ -1652,7 +1689,7 @@ export const expenseDetailSchema = finEventSchema.extend({
       z.object({
         name: z.string(),
         headcount: z.number().int(),
-        rate: z.number().int().nullable(),
+        rate: z.number().int().nullable().optional(),
         gender: z.enum(['MALE', 'FEMALE']).nullable(),
         /** Monthly staff of the line: «· aylıq maaşlı» instead of a rate (P:16076). */
         monthly: z.boolean().default(false),
@@ -1768,10 +1805,11 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
     .object({
       docNo: z.string(),
       partyName: z.string().nullable(),
-      amount: z.number().int(),
+      /** The money and the state are left out for a reader without the money. */
+      amount: z.number().int().optional(),
       /** Paid at the buy, or nisyə: owed / partly / fully settled (the record's state, R-24 FIFO). */
-      state: expenseStateSchema,
-      remaining: z.number().int().nullable(),
+      state: expenseStateSchema.optional(),
+      remaining: z.number().int().nullable().default(null),
       dueDate: z.string().nullable(),
     })
     .nullable(),
@@ -1783,10 +1821,10 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
       soldGram: z.number().int(),
       remainingGram: z.number().int(),
       /** Live variety cost price, or the purchase price, ₼/kq × 10⁴. */
-      rateE4: z.number().int().nullable(),
-      production: z.number().int().nullable(),
-      amount: z.number().int().nullable(),
-      costPerKgE4: z.number().int().nullable(),
+      rateE4: z.number().int().nullable().default(null),
+      production: z.number().int().nullable().default(null),
+      amount: z.number().int().nullable().default(null),
+      costPerKgE4: z.number().int().nullable().default(null),
     }),
   ),
   /** Linked expenses with this lot's weight share (same shape as a load card's expense line). */
@@ -1853,7 +1891,19 @@ export const purchaseLotSchema = z
         note: true,
       })
       .partial().shape,
-  ) satisfies z.ZodType<ApiSchemas['LotResponseDTO']>;
+  )
+  .extend({
+    // Left out of a write's answer, never null (the screen's own card keeps null for «—»).
+    location: storageLotCardSchema.shape.location.unwrap().optional(),
+    quantityGram: z.number().int().optional(),
+    soldGram: z.number().int().optional(),
+    remainingGram: z.number().int().optional(),
+    ageDays: z.number().int().optional(),
+    warnDays: z.number().int().optional(),
+    createdAt: z.iso.datetime({ offset: true }).optional(),
+  }) satisfies z.ZodType<
+  Omit<ApiSchemas['LotResponseDTO'], 'expenses'> & { expenses?: ExpenseLineDto[] }
+>;
 
 /**
  * `POST /v1/finance/storage-lots/preview` (P:12168-12206): the free remainder per own-harvest line (harvested − sold −

@@ -551,6 +551,9 @@ test('cashbook says how many older movements the backend has beyond this page', 
           {
             source: 'PAYMENT',
             id: 'x',
+            farmId: 'f1',
+            assignedByName: null,
+            executedByName: null,
             businessDate: '2026-10-01',
             what: 'PARTY',
             direction: 'OUT',
@@ -3211,7 +3214,7 @@ test('Maya mock: Xərc-izahat foots to the qəpik, and a variety figure equals t
     for (const share of shares) {
       const sum = shares
         .filter((item) => item.recordKey === share.recordKey)
-        .reduce((total, item) => total + item.amount, 0);
+        .reduce((total, item) => total + (item.amount ?? 0), 0);
       expect(sum).toBe(share.recordAmount);
     }
   }

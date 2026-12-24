@@ -622,7 +622,7 @@ export function wageRows(farmIds: string[], today: string) {
           ageBucket: bucketOf(open[0]?.businessDate ?? today, today),
           overdueDays: overdue.length > 0 ? Math.max(...overdue) : null,
           schedule: {
-            ...apiPayScheduleOf(category),
+            period: payPeriodOf(category),
             nextDue: nextDue ?? wageDueOf(today, category),
           },
           payPeriod: payPeriodOf(category),
@@ -1376,13 +1376,14 @@ function writeOffRows(farmIds: string[]): DamageRow[] {
     );
 }
 
-/** openapi `DamageJournalRowResponseDTO`: ids only, no names and no farm (AN-192). */
+/** openapi `DamageJournalRowResponseDTO`: ids only, no names (AN-192). */
 const damageRowDto = (
   row: DamageRow,
 ): Omit<ApiSchemas['DamageJournalRowResponseDTO'], 'source'> & { source: DamageSource } => ({
   source: row.source,
   category: row.category,
   id: row.id,
+  farmId: row.farmId,
   businessDate: row.businessDate,
   createdAt: row.createdAt,
   writtenBy: row.createdByName,
@@ -1608,6 +1609,8 @@ const countAnswer = (count: CashOperation) => ({
   countedAmount: count.countedAmount ?? 0,
   difference: count.amount,
   reason: count.note,
+  status: count.status,
+  voidReason: count.voidReason,
 });
 /** `CashOperationResponseDTO` (openapi): who paid or received is an employee or, `…ByUser`, a system user. */
 const cashOperationAnswer = (op: CashOperation) => {
@@ -3556,6 +3559,7 @@ function salaryRowDto(row: ReturnType<typeof salaryRows>[number], sheet: Attenda
   const { record } = row;
   return {
     employeeId: row.employeeId,
+    farmId: row.farmId,
     name: person?.name ?? row.name,
     surname: person?.surname ?? null,
     position: row.position,
@@ -3659,6 +3663,7 @@ function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
       taxId: null,
       note: null,
       active: true,
+      source: 'USER',
       balance: null,
       createdAt: stamp,
       updatedAt: stamp,
@@ -4374,8 +4379,7 @@ function seasonLines(season: MockSeason, query: URLSearchParams, withCategory: b
 
 /**
  * openapi `GET /v1/finance/maya/explain` (`MayaShareResponseDTO` page, BW8j5): one row per share, records newest
- * first. Beside the DTO the keys the record rows read when present (owner Q566 re-decided b, pending BR-64, AN-124):
- * the record key and its amount in the figure, the texts, the share's kvartal, variety and percent; `meta.recordCount`.
+ * first; the mock's words are data alone (no English of their own). `meta.recordCount` is the mock's.
  */
 function seasonShares(season: MockSeason, query: URLSearchParams) {
   const records = mayaRecords(seasonLines(season, query, true));
@@ -4396,6 +4400,7 @@ function seasonShares(season: MockSeason, query: URLSearchParams) {
       recordKey: record.key,
       recordAmount: record.amount,
       description: record.description,
+      descriptionEn: null,
       partyName: record.partyName,
       assignedByName: record.assignedByName,
       paidByName: record.paidByName,
@@ -4405,7 +4410,9 @@ function seasonShares(season: MockSeason, query: URLSearchParams) {
       varietyId: line.varietyId,
       sharePercent: line.sharePercent,
       crew: line.crew,
+      crewEn: line.crew,
       materialText: line.materialText,
+      carrySeasonId: null,
     })),
   );
   const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
@@ -5395,8 +5402,11 @@ const openingBody = z.object({
   note: z.string().max(2000).optional(),
 });
 const openingCancelBody = z.object({ farmId: z.string(), reason: z.string().max(200) });
-/** The answer: openapi `OpeningBalanceResponseDTO` (no party name, no `createdAt`). */
-const openingRow = ({ createdAt: _createdAt, ...row }: OpeningBalance) => row;
+/** The answer: openapi `OpeningBalanceResponseDTO` (no `createdAt`); a deleted party keeps its name (BR-80). */
+const openingRow = ({ createdAt: _createdAt, ...row }: OpeningBalance) => ({
+  ...row,
+  partyName: partyName(row.partyId) ?? db.deletedPartyNames.get(row.partyId),
+});
 
 /**
  * The date fix limits of a record (AN-108 extension, inferred), null when it takes none: every finance record that
@@ -6954,7 +6964,7 @@ export const financeHandlers = [
       query.get('q') ?? '',
     ).filter((item) => item.status !== 'VOID' && item.source === 'PAYMENT');
     return ok({
-      amount: rows.reduce((sum, item) => sum + item.amount, 0),
+      amount: rows.reduce((sum, item) => sum + (item.amount ?? 0), 0),
       count: rows.length,
     });
   }),
@@ -7154,8 +7164,8 @@ export const financeHandlers = [
     return pageOfRows(rows, params(request));
   }),
 
-  // Pending BR-78 (owner Q556 re-decided b): the crews' open wages per day-labour category, `balance` positive = the
-  // farm owes, with the schedule's next pay day (AN-103). NOT IN BACKEND YET.
+  // openapi `GET /v1/balances/wages/categories` (BR-78): the crews' open wages per day-labour category, `balance`
+  // positive = the farm owes, with the schedule's next pay day (AN-103).
   http.get(`${v1}/balances/wages/categories`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -7171,7 +7181,10 @@ export const financeHandlers = [
         balance: -crew.amount,
         overdueDays: crew.overdueDays,
         lastMovementDate: crew.lastMovementDate,
-        schedule: crew.schedule,
+        // openapi `WageCategoryScheduleDTO`: none on its own days (BE crew-balance.service.ts:66).
+        schedule: WORKER_CATEGORIES.find((item) => item.id === crew.partyId)?.schedule
+          ? null
+          : crew.schedule,
         payPeriod: crew.payPeriod,
         openCount: crew.items.filter((item) => item.kind === 'WAGE' && item.remaining < 0).length,
         farmId: crew.farmId,

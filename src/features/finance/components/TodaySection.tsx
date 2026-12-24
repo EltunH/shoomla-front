@@ -3,13 +3,14 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useWorkerCategoriesQuery } from '@/features/field-work';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatMoney } from '@/shared/lib/format';
 import { todayIso } from '@/features/plantings';
 import { ErrorState, InfoTip, ListSkeleton } from '@/shared/ui';
 import { useTodayQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
 import type { BalancePartyType, PaymentPayee } from '../types';
 import { payScheduleLabel } from '../payScheduleLabel';
+import { moneyText } from '../records';
 import { DueChip, PayButton, TypeChip } from './BalanceBits';
 import { PaymentDialog } from './PaymentDialog';
 import { SalaryDialog } from './SalaryDialog';
@@ -96,16 +97,9 @@ export function TodaySection({
                   <span className="inline-block rounded-[6px] bg-warning-soft px-[9px] py-[2px] text-[11px] font-semibold text-warning-strong">
                     {t('finance.balances.salaryChip')}
                   </span>
-                  {group.overdueDays !== undefined && <DueChip overdueDays={group.overdueDays} />}
-                  <span>
-                    {sub(
-                      farmOf(group.farmId),
-                      group.overdueDays === undefined && group.dueOn
-                        ? t('finance.balances.dueOn', { date: formatDate(group.dueOn) })
-                        : null,
-                      t('finance.balances.salarySub'),
-                    )}
-                  </span>
+                  {/* The read lists the due months only; null = due today, not past (BE aging.helper.ts:33). */}
+                  <DueChip overdueDays={group.overdueDays ?? 0} />
+                  <span>{sub(farmOf(group.farmId), t('finance.balances.salarySub'))}</span>
                 </div>
               </div>
               <span className="flex-none text-control font-bold text-warning-strong tnum">
@@ -147,10 +141,10 @@ export function TodaySection({
             </DueRow>
           ))}
           {payroll.employees.map((person) => {
-            const name = [person.name, person.surname].filter(Boolean).join(' ');
+            const name = [person.name, person.surname].filter(Boolean).join(' ') || '—';
             return (
               <DueRow
-                key={`${person.farmId}-${person.employeeId}`}
+                key={`${person.farmId}-${person.employeeId ?? 'hidden'}`}
                 name={name}
                 type="EMPLOYEE"
                 overdueDays={person.overdueDays}
@@ -160,16 +154,19 @@ export function TodaySection({
                 )}
                 amount={person.open}
               >
-                <PayButton
-                  payee={{
-                    partyId: person.employeeId,
-                    partyName: name,
-                    partyType: 'EMPLOYEE',
-                    farmId: person.farmId,
-                    direction: 'OUT',
-                    open: person.open,
-                  }}
-                />
+                {/* Who and how much are left out for a reader without the farm's salaries (OQ2 §77.1). */}
+                {person.employeeId !== undefined && person.open !== undefined && (
+                  <PayButton
+                    payee={{
+                      partyId: person.employeeId,
+                      partyName: name,
+                      partyType: 'EMPLOYEE',
+                      farmId: person.farmId,
+                      direction: 'OUT',
+                      open: person.open,
+                    }}
+                  />
+                )}
               </DueRow>
             );
           })}
@@ -308,7 +305,7 @@ function DueRow({
   type: BalancePartyType;
   overdueDays: number;
   sub: string;
-  amount: number;
+  amount: number | undefined;
   children?: ReactNode;
 }) {
   return (
@@ -321,7 +318,7 @@ function DueRow({
           {sub && <span>{sub}</span>}
         </div>
       </div>
-      <span className="flex-none text-control font-bold text-ink tnum">{formatMoney(amount)}</span>
+      <span className="flex-none text-control font-bold text-ink tnum">{moneyText(amount)}</span>
       {children}
     </div>
   );

@@ -352,9 +352,16 @@ export type StockFigures = {
  * (mock) A stored purchase. The finance mocks read this shape (D-h1, `isRetro`); `POST` / `GET /v1/purchases` answer it
  * as `PurchaseResponseDTO` (`purchaseView`, BW8h2).
  */
-export type PurchaseRecord = Omit<Purchase, 'retro' | 'paidByUser' | 'updatedAt'> & {
-  isRetro: boolean;
-};
+export type PurchaseRecord = Omit<
+  Purchase,
+  'retro' | 'paidByUser' | 'updatedAt' | 'advance' | MoneyKey
+> &
+  Required<Pick<Purchase, MoneyKey>> & {
+    isRetro: boolean;
+    /** The store keeps every key: the reader's money rights are the answer's. */
+    advance?: Required<NonNullable<Purchase['advance']>> | null;
+  };
+type MoneyKey = 'unitPrice' | 'amount' | 'payMethod' | 'dueDate' | 'assignedById' | 'paidById';
 
 function toPurchase(seed: PurchaseSeed, batchId: string, farmId: string): PurchaseRecord {
   const { pay } = seed;

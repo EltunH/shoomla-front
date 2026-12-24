@@ -3,15 +3,14 @@
 // (api/openapi.json at 82533ed: `SeasonResponseDTO` with `harvestDone[]`, `SeasonParcelResponseDTO`,
 // `UpdateSeasonParcelRequestDTO`, `POST /v1/seasons/{id}/varieties/{varietyId}/harvest-done` / `harvest-reopen`,
 // `CloseSeasonRequestDTO`, `ReopenSeasonRequestDTO`). The marks come from the season row and the bearing years from
-// `GET /v1/seasons/{id}/parcels` (owner Q534 a); the windows, «hazır N / M» and the young cost stay on the pending
+// `GET /v1/seasons/{id}/parcels` (owner Q534 a); the windows, «hazır N / M» and the young cost stay on the
 // status read; `PUT /parcels/{id}/maturity` is replaced by `PATCH /v1/seasons/{id}/parcels/{parcelId}` (owner Q535 a);
-// the close checks read stays (`pending`, BR-08, owner Q533 a) and a 422 R-07a-checks names the backend's checks.
+// the close checks read stays (BR-08, owner Q533 a) and a 422 R-07a-checks names the backend's checks.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
-import { contractDrift } from '@/mocks/contractDrift';
 import { issueSession } from '@/mocks/session';
 import type { ApiSchemas } from '@/shared/api/contract';
 import { env } from '@/shared/config/env';
@@ -101,17 +100,22 @@ const pageOf = (rows: unknown[]) =>
     meta: { page: 1, limit: 100, total: rows.length, totalCapped: false },
   });
 
-/** Seasons exactly as the backend sends them: no product name, no closed-by / at / reason, no suspect flag. */
+/** An open season exactly as the backend sends it. */
 const dto = (patch: Partial<ApiSchemas['SeasonResponseDTO']>): ApiSchemas['SeasonResponseDTO'] => ({
   id: 'sz-f1-alma',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   farmId: 'f1',
   productId: 'prd-f1-alma',
+  productName: 'Alma',
   startOn: '2026-01-01',
   endOn: null,
   status: 'OPEN',
   harvestDone: [],
+  closedBy: null,
+  closedAt: null,
+  closeReason: null,
+  denominatorSuspect: false,
   ...patch,
 });
 const answerSeasons = (rows: ApiSchemas['SeasonResponseDTO'][]) =>
@@ -148,8 +152,6 @@ async function parcelRows({ user, panel }: Opened) {
   return (label: string) => within(panel).getByText(`Alma · ${label}`).parentElement!;
 }
 
-const drift = (op: string) => contractDrift.find((entry) => entry.op === op);
-
 describe('F4-1 .. F4-4 the season rows', () => {
   test('F4-1 `GET /v1/seasons?farmId=f1&page=1&limit=100`; the mock answers every `SeasonResponseDTO` key', async () => {
     const reads = sent('GET', /\/v1\/seasons$/);
@@ -172,13 +174,13 @@ describe('F4-1 .. F4-4 the season rows', () => {
     expect(await sortRow(panel, 'Fuji')).toBeInTheDocument();
   });
 
-  test('F4-2 a season of a product the list no longer has shows «—»', async () => {
-    answerSeasons([dto({ id: 'sz-f1-gone', productId: 'prd-gone' })]);
+  test('F4-2 a season of a product the list no longer has shows the stored `productName`', async () => {
+    answerSeasons([dto({ id: 'sz-f1-gone', productId: 'prd-gone', productName: 'Heyva' })]);
     const { panel } = await openPanel();
-    expect(await within(panel).findByRole('button', { name: /Quba Bağı · —/ })).toBeVisible();
+    expect(await within(panel).findByRole('button', { name: /Quba Bağı · Heyva/ })).toBeVisible();
   });
 
-  test('F4-3 a closed season without who / when / why: dates, «—» for the missing parts, no reason line', async () => {
+  test('F4-3 a closed season with who / when / why null: dates, «—» for the missing parts, no reason line', async () => {
     answerSeasons([
       dto({}),
       dto({
@@ -281,9 +283,7 @@ describe('F4-5 .. F4-9 marks, windows, the status read', () => {
     expect(done.status).toBe(409);
   });
 
-  test('F4-8 the window still writes `PUT /farms/{farmId}/varieties/{id}/harvest-window` (pending, BR-39)', async () => {
-    expect(drift('PUT /v1/farms/{id}/varieties/{id}/harvest-window')?.slice).toBe('pending');
-    expect(drift('PUT /v1/farms/{id}/varieties/{id}/harvest-window')?.note).toMatch(/BR-39/);
+  test('F4-8 the window still writes `PUT /farms/{farmId}/varieties/{id}/harvest-window` (BR-39)', async () => {
     const puts = sent('PUT', /\/v1\/farms\/f1\/varieties\/var-f1-fuji\/harvest-window$/);
     const opened = await openPanel();
     const dialog = await openSort(opened, 'Fuji');
@@ -310,8 +310,6 @@ describe('F4-5 .. F4-9 marks, windows, the status read', () => {
     expect(screen.getAllByText(t('plantings.season.statusOpen')).length).toBeGreaterThan(0);
     const dialog = await openSort(opened, 'Fuji');
     expect(within(dialog).queryByText(/pəncərə bitib|pəncərədən kənar/)).toBeNull();
-    expect(drift('GET /v1/seasons/{id}/status')?.slice).toBe('pending');
-    expect(drift('GET /v1/seasons/{id}/status')?.note).toMatch(/BR-39/);
   });
 });
 
@@ -468,9 +466,7 @@ describe('F4-13 .. F4-17 close and reopen', () => {
   }
   const save = (dialog: HTMLElement) => within(dialog).getByRole('button', { name: c('submit') });
 
-  test('F4-13 «Sezonu bağla» still reads `GET /seasons/{id}/close-checks` (pending, BR-08); the six rows show', async () => {
-    expect(drift('GET /v1/seasons/{id}/close-checks')?.slice).toBe('pending');
-    expect(drift('GET /v1/seasons/{id}/close-checks')?.note).toMatch(/BR-08/);
+  test('F4-13 «Sezonu bağla» still reads `GET /seasons/{id}/close-checks` (BR-08); the six rows show', async () => {
     const reads = sent('GET', /\/v1\/seasons\/sz-f1-alma\/close-checks$/);
     const { dialog } = await openClose();
     await waitFor(() => expect(within(dialog).getAllByRole('listitem')).toHaveLength(6));
@@ -779,10 +775,4 @@ describe('F4-18, F4-19 rights and the maya read', () => {
       seasonId: 'sz-f1-alma',
     });
   });
-});
-
-test('drift: no BW8f entry left; the done and maturity routes are gone, the pending reads named', () => {
-  expect(contractDrift.filter((entry) => entry.slice === 'BW8f')).toEqual([]);
-  expect(drift('PUT /v1/seasons/{id}/varieties/{id}/done')).toBeUndefined();
-  expect(drift('PUT /v1/parcels/{id}/maturity')).toBeUndefined();
 });

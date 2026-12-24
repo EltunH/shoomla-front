@@ -56,36 +56,25 @@ export type CloseChecks = z.infer<typeof closeChecksSchema>;
 export type LifeStage = NonNullable<Planting['lifeStage']>;
 
 /**
- * A range as the API takes it (openapi `PlantingRowRangeDTO`: `treesPerRow` left out when not counted, never null) with
- * its «sort/tarix fərqləndir» overrides (AN-137, owner Q529 c): the mock makes one planting per variety, date and age; a
- * missing key = the base value. The real backend refuses the override keys (AN-296).
+ * A range as the API takes it (openapi `PlantingGroupRangeDTO`; `treesPerRow` left out when not counted) with its
+ * «sort/tarix fərqləndir» overrides (AN-137, owner Q529 c): the save makes one planting per variety, date and age; a
+ * missing key = the base value.
  */
-export type RowRangeInput = ApiSchemas['PlantingRowRangeDTO'] & {
-  varietyId?: string;
-  plantDate?: string;
-  treeAge?: number;
-};
-
-type CreatePlantingBody = ApiBody<'/v1/plantings', 'post'>;
-type UpdatePlantingBody = ApiBody<'/v1/plantings/{id}', 'patch'>;
+export type RowRangeInput = ApiSchemas['PlantingGroupRangeDTO'];
 
 /**
  * openapi `CreatePlantingRequestDTO`: `sectionIndex` and `lifespanYears` are optional and not nullable, so a whole-row
  * planting and the product's standard lifespan leave them out (BW8f2). NEW takes the saplings out of the orchard's stock
  * (P:13538-13540, AN-32); 409 STOCK_INSUFFICIENT when short.
  */
-export type CreatePlantingRequest = Omit<CreatePlantingBody, 'rowRanges'> & {
-  rowRanges: RowRangeInput[];
-};
+export type CreatePlantingRequest = ApiBody<'/v1/plantings', 'post'>;
 
 /**
  * openapi `UpdatePlantingRequestDTO`: `sectionIndex: null` makes it whole rows; a missing `lifespanYears` keeps the
  * planting's own (the prototype's cleared field on edit, P:13481). Optimistic lock: 409 STALE_UPDATE when the planting
  * changed since `updatedAt`.
  */
-export type UpdatePlantingRequest = Omit<UpdatePlantingBody, 'rowRanges'> & {
-  rowRanges?: RowRangeInput[];
-};
+export type UpdatePlantingRequest = ApiBody<'/v1/plantings/{id}', 'patch'>;
 
 export type PlantingPreview = z.infer<typeof plantingPreviewSchema>;
 

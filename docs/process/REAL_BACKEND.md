@@ -1,7 +1,7 @@
 # Running the frontend against the real backend (local)
 
 Owner 2026-12-03: live checks, own live runs, parity gates and e2e send and receive data through the real backend, not
-only the MSW mock. This page is the measured local recipe (2026-12-03, backend `main` at `cdf45683`). The backend's own
+only the MSW mock. This page is the measured local recipe (2026-12-24, backend `main` at `e6c1b287`). The backend's own
 recipe is its `README.md` «Run it locally»; the steps below follow it and add only what this machine needs.
 
 ## Ports and names
@@ -28,10 +28,13 @@ DATABASE_PORT=5433 docker compose up -d --wait postgres
 DATABASE_PORT=5433 yarn migration:run        # first time and after every backend pull
 yarn build                                   # the API and the bootstrap script run from dist/
 DATABASE_PORT=5433 yarn bootstrap:superadmin # first time only: the platform admin from the backend .env
-DATABASE_PORT=5433 APP_PUBLIC_URL=http://localhost:5180 BREVO_SMTP_HOST=127.0.0.1 BREVO_SMTP_PORT=9 node dist/main
+DATABASE_PORT=5433 APP_PUBLIC_URL=http://localhost:5180 AUTH_COOKIE_SECURE=false AUTH_THROTTLE_LIMIT=1000 \
+  BREVO_SMTP_HOST=127.0.0.1 BREVO_SMTP_PORT=9 node dist/main
 ```
 
 - `APP_PUBLIC_URL` is the origin of the invite / reset links the API writes (`/parol-teyin-et?token=…`).
+- `AUTH_COOKIE_SECURE=false`: plain-http development, the refresh cookie is `shoomla_refresh` without Secure (backend README
+  «Auth»). `AUTH_THROTTLE_LIMIT=1000`: live scripts sign in often (default 10 a minute); leave it out for a throttle test.
 - `BREVO_SMTP_HOST=127.0.0.1 BREVO_SMTP_PORT=9` stops real e-mail: the backend `.env` carries a working Brevo relay,
   and an invite would otherwise go out to the demo addresses. The API logs «Invitation … was not sent» and still
   creates the user (`user.service.ts` `deliverInvite`).
@@ -45,11 +48,9 @@ node scripts/parity/backend/seed-users.mjs   # first time on a fresh database: o
 ```
 
 `.env.backend` sets `VITE_API_MOCKING=false` (no MSW) and `VITE_API_BASE_URL=http://localhost:5180`: the app calls its
-own origin, and the `/v1` proxy in `vite.config.ts` forwards to `http://localhost:5000`. Why the proxy: the app sends
-login / refresh / logout with `credentials: 'include'` (the httpOnly refresh cookie, ADR 0004); the backend's CORS
-allows the `APP_PUBLIC_URL` origin but sends no `Access-Control-Allow-Credentials`, so the browser refused the login
-preflight cross-origin (measured: `scripts/parity/backend/smoke.mjs` before the proxy, «blocked by CORS policy … the
-value of the 'Access-Control-Allow-Credentials' header»). Same-origin needs no CORS. The mock mode never calls `/v1` on
+own origin, and the `/v1` proxy in `vite.config.ts` forwards to `http://localhost:5000`. Why the proxy: since
+2026-12 the backend takes login / refresh / logout only from the `APP_PUBLIC_URL` origin (403 `3.1-origin`), so the proxy
+sends that origin for every dev server, whatever its port. Same-origin needs no CORS. The mock mode never calls `/v1` on
 the dev server, so the proxy does not touch it.
 
 ## Users (created by `scripts/parity/backend/seed-users.mjs`)
@@ -106,20 +107,14 @@ rm docker/postgres/init/*.sh && git -c core.autocrlf=false checkout -- docker/po
 
 If the volume was already initialised with the broken scripts, reset it (`down -v`, above).
 
-## Known failures (smoke 2026-12-03, `scripts/parity/backend/out/smoke.txt`)
+## Smoke
 
-`node scripts/parity/backend/smoke.mjs > scripts/parity/backend/out/smoke.txt` logs in as the Owner, opens each built
-screen by client-side navigation and lists every API answer >= 400 and every contract (Zod) error. «works» means no
-refused call and no contract error **on an empty database**: the row shapes of filled lists are not tested yet.
+`node scripts/parity/backend/smoke.mjs > scripts/parity/backend/out/smoke.txt` logs in as the Owner, opens each built screen by
+client-side navigation and lists every API answer >= 400 and every contract (Zod) error. An empty farm proves little: row
+shapes appear only with data. The refusals of 2026-12-03 (missing routes, refused query keys, lost session on reload) were
+measured against `cdf45683`; at `e6c1b287` (2026-12-24) the session survives a reload and those routes answer.
 
-- **Session does not survive a reload**: the app refreshes with the cookie and an empty body; the backend wants
-  `{ refreshToken }` in the body (README «Auth: … No cookies»; `POST /v1/auth/refresh` → 422 VALIDATION
-  `refreshToken should not be empty`). After a reload the app is on `/login`. Same at app start (harmless there).
-- Route missing in the backend (404, or 422 «uuid is expected» where `/:id` caught the segment):
-  `GET /v1/parcels/groups`, `/v1/plantings/kpis`, `/v1/materials/stock-summary`, `/v1/materials/field`,
-  `/v1/finance/other-income`, `/v1/finance/summary`, `/v1/balances/wages/categories`, `/v1/balances/summary`,
-  `/v1/balances/today`, `/v1/finance/maya/overview`, `/v1/finance/capex-summary`, `/v1/finance/shipments`,
-  `/v1/finance/storage-lots`.
-- Query parameter refused (422 VALIDATION, «property X should not exist»): `GET /v1/plantings/parcel-summary`
-  (`page`, `limit`), `GET /v1/finance/events` (`group`), `GET /v1/alerts/summary` (`seen`).
-- `GET /v1/finance/income-summary` → 422 `seasonId must be a UUID` (the app sends only `farmId`; the backend requires `seasonId`).
+## Separate organisations for parallel runs
+
+`SHOOMLA_TRACK=a node scripts/parity/backend/seed-users.mjs` creates «Shoomla Demo A» with two farms and the users
+`sahib.a@shoomla.az`, `muhasib.a@` ... (any hex digit, password `demo1234`). One API and one database serve them all.

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { LONG_LIST_FIRST, EXPENSE_MORE } from '../api/financeApi';
 import {
@@ -183,7 +183,7 @@ function CapexRow({
           strike,
         )}
       >
-        {formatMoney(row.amount)}
+        {moneyText(row.amount)}
       </td>
       <ExpenseRowActions
         row={row}

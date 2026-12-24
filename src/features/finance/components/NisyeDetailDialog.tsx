@@ -108,7 +108,7 @@ function NisyeBody({ data }: { data: ExpenseDetail }) {
             .join(' · ')
         : null,
     ],
-    [t('finance.nisye.lines.total'), money(data.amount)],
+    [t('finance.nisye.lines.total'), moneyText(data.amount)],
     [
       t('finance.nisye.lines.advance'),
       data.advancePaid ? `${money(data.advancePaid)} — ${behDocs.join(', ')}` : null,
@@ -158,7 +158,7 @@ function NisyeBody({ data }: { data: ExpenseDetail }) {
               {[
                 payment.docNo,
                 formatDate(payment.businessDate),
-                money(payment.amount),
+                moneyText(payment.amount),
                 payment.isAdvance ? t('finance.nisye.beh') : null,
                 payment.executedByName
                   ? t('finance.nisye.receivedBy', { name: payment.executedByName })

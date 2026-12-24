@@ -298,7 +298,6 @@ describe('mock sale preview and save with tara lines', () => {
     varietyId: 'var-f1-fuji',
     quantityGram: 10_000,
     price: 200,
-    saleType: 'LOCAL' as const,
   };
   beforeEach(() => {
     signInAs('sahib@shoomla.az');
@@ -353,6 +352,7 @@ describe('mock sale preview and save with tara lines', () => {
     await expect(
       financeApi.createIncome({
         ...sale,
+        saleType: 'LOCAL',
         partyId: party.id,
         receivedById: 'emp-f1-1',
         clientUuid: crypto.randomUUID(),
@@ -368,6 +368,7 @@ describe('mock sale preview and save with tara lines', () => {
     const events = db.financeEvents.length;
     await financeApi.createIncome({
       ...sale,
+      saleType: 'LOCAL',
       partyId: party.id,
       receivedById: 'emp-f1-1',
       clientUuid: crypto.randomUUID(),
@@ -376,6 +377,7 @@ describe('mock sale preview and save with tara lines', () => {
     expect(db.financeEvents).toHaveLength(events + 1);
     await financeApi.createIncome({
       ...sale,
+      saleType: 'LOCAL',
       partyId: party.id,
       receivedById: 'emp-f1-1',
       clientUuid: crypto.randomUUID(),

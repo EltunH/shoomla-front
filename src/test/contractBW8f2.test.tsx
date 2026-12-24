@@ -1,16 +1,15 @@
 // Group BW8f, sub-slice BW8f2 (docs/inventory/drafts/bw8f-plantings.md «BW8f2», rows F2-1 .. F2-18): the planting
 // create, edit and delete move to the backend contract (api/openapi.json at 82533ed: `CreatePlantingRequestDTO`,
-// `UpdatePlantingRequestDTO`, `PlantingRowRangeDTO`, `DELETE /v1/plantings/{id}` 200 with the row). A create sends no
+// `UpdatePlantingRequestDTO`, `PlantingGroupRangeDTO`, `DELETE /v1/plantings/{id}` 200 with the row). A create sends no
 // optional key as null (the DTO's optional keys are not nullable); an edit sends `sectionIndex: null` for whole rows; the
 // R-15 refusal is read from its spans (`same`, `needCount`, `carveRefused`); refusals by rule (`3.5.5-rows`,
 // `3.5.5-section`, `3.5.5-loss-rows`, `3.5.5-loss-qty`, `3.5.5-move`, R-52); the preview and the delete check stay
-// called (`pending`, BR-08 / BR-36) and a missing delete check keeps «Sil» «tezliklə» (owner Q530 b).
+// called (BR-08 / BR-36) and a missing delete check keeps «Sil» «tezliklə» (owner Q530 b).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { apiError } from '@/mocks/respond';
@@ -42,7 +41,7 @@ type User = ReturnType<typeof renderApp>['user'];
 
 type CreateKey = keyof ApiSchemas['CreatePlantingRequestDTO'];
 type UpdateKey = keyof ApiSchemas['UpdatePlantingRequestDTO'];
-type RangeKey = keyof ApiSchemas['PlantingRowRangeDTO'];
+type RangeKey = keyof ApiSchemas['PlantingGroupRangeDTO'];
 
 /** Every JSON body of this method whose path matches, from now to the end of the test. */
 function bodies(method: string, path: RegExp) {
@@ -281,15 +280,11 @@ test('F2-4: without the toggle no range carries a sort, date or age key', async 
   expect(keysOf(rangesOf(sent[0])[0])).toEqual(['fromRow', 'toRow', 'treesPerRow']);
 });
 
-test('F2-5: the preview stays called; its drift entry is `pending` with BR-08 (AN-26)', async () => {
+test('F2-5: the preview is called (BR-08, AN-26)', async () => {
   const previews = urls('POST', /\/v1\/plantings\/preview$/);
   const { drawer } = await openSaveable();
   await waitFor(() => expect(previews.length).toBeGreaterThan(0));
   await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
-  const entry = contractDrift.find((item) => item.op === 'POST /v1/plantings/preview');
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(/BR-08/);
-  expect(entry?.note).toMatch(/AN-26/);
 });
 
 test('F2-6: a 404 preview leaves every figure «—» and the save usable; the backend refuses on save', async () => {
@@ -593,14 +588,11 @@ test('F2-15: 422 `3.5.5-loss-qty` names the lost trees and the trees left', asyn
 
 // --- delete -----------------------------------------------------------------------------------------------------------
 
-test('F2-16: «Sil» still reads the delete check (drift `pending`, BR-36) and shows the seasons note', async () => {
+test('F2-16: «Sil» still reads the delete check (BR-36) and shows the seasons note', async () => {
   const checks = urls('GET', /\/v1\/plantings\/e9\/delete-check$/);
   const { dialog } = await openDelete('f2k2', 'Üzüm · 2-ci parsel', /Bayanşirə/, 'f2');
   expect(await within(dialog).findByText(del('seasons', { count: 3 }))).toBeInTheDocument();
   expect(checks[0]?.searchParams.get('farmId')).toBe('f2');
-  const entry = contractDrift.find((item) => item.op === 'GET /v1/plantings/{id}/delete-check');
-  expect(entry?.slice).toBe('pending');
-  expect(entry?.note).toMatch(/BR-36/);
 });
 
 test('F2-17: a 404 delete check keeps «Sil» disabled with the «tezliklə» hint and sends no DELETE (Q530 b)', async () => {

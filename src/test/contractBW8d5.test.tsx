@@ -1,8 +1,8 @@
 // Group BW8d, sub-slice BW8d5 (docs/inventory/drafts/bw8d-farm-settings-users.md «BW8d5», rows D5-1 .. D5-13): the
 // «Yeni bağ» create and the Sərmayə «İlkin sərmayə» card move to the backend contract (api/openapi.json at 82533ed:
 // `CreateFarmRequestDTO` with `clientUuid`, 201 `FarmResponseDTO`; `GET / PUT /v1/farm-settings/initial-investment`
-// with the farm settings token, `InitialInvestmentResponseDTO`). The BW8j drift entry `PUT /v1/finance/initial-capital`
-// is removed (decision D-d2, owner Q522 a). An unwritten figure (`amount: null`) reads as 0 like the prototype (owner
+// with the farm settings token, `InitialInvestmentResponseDTO`).
+// (Decision D-d2, owner Q522 a.) An unwritten figure (`amount: null`) reads as 0 like the prototype (owner
 // Q521 a; P:10967 shows 0 as «yazılmayıb»). «Yeni bağ yarat» follows the backend rule: LAND CREATE (Sahib, Menecer,
 // BE rbac-matrix.ts:104, :195) and every farm (`allFarms`, BE farm.service.ts:76-78).
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
@@ -12,7 +12,6 @@ import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { contractRows } from '@/mocks/contract.gen';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { FARM_SETTINGS, FARMS, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -81,6 +80,9 @@ const FARM_DTO_KEYS = [
   'parcelCount',
   'areaM2',
   'treeCount',
+  'ownedAreaM2',
+  'leasedAreaM2',
+  'liveTreeCount',
 ].toSorted();
 const INVESTMENT_KEYS = ['farmId', 'amount', 'updatedAt'].toSorted();
 
@@ -368,12 +370,6 @@ describe('BW8d5 initial investment', () => {
     expect(keysOf(puts[0])).toEqual(declared('PUT', '/v1/farm-settings/initial-investment'));
     expect(old).toHaveLength(0);
     expect(db.initialCapital.get('f1')).toBe(5_000_000);
-  });
-
-  test('D5-8 the drift entry `PUT /v1/finance/initial-capital` is gone', () => {
-    expect(contractDrift.filter((entry) => entry.op === 'PUT /v1/finance/initial-capital')).toEqual(
-      [],
-    );
   });
 
   test('D5-8 (mock) a changed amount moves the settings token; the settings read shows the same one', async () => {

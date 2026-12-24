@@ -1,4 +1,3 @@
-import type { ApiSchemas } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { roleSchema } from './schemas';
 import type { TFunction } from 'i18next';
@@ -6,7 +5,7 @@ import type { CurrentUser, MeResponse, Role } from './types';
 
 // UX only: decides which nav items and write buttons are shown. The backend enforces every permission.
 // Group RE (owner Q458 b, Müzakirə 2026-11-19 1a .. 1f), RE5: the caller's level per module and its «əlavə icazə» toggles
-// come per farm from `/me` (`permissions`, AN-314, pending BR-13); a role the Sahib created has only those. The per-feature
+// come per farm from `/me` (`permissions`, BR-13); a role the Sahib created has only those. The per-feature
 // role lists stay as the backend's rules at the default levels (the Mühasib writes parties with Reyestr «Baxır», Q268 a,
 // Q301 a; the Menecer pays wages but writes no other finance record, AC-7; the Sahib's own actions): `allows` narrows them
 // where the Sahib lowered a level and widens them where it raised one (P:8586-8587).
@@ -20,7 +19,7 @@ const F = 'full';
 /**
  * The levels a new farm starts with (Müzakirə 1e; prototype `_rolePermDefault` P:7864-7869, the Menecer = owner Q3,
  * Q491 a), column order = MODULES order. The backend seeds them (BR-12); the app reads them only as the default the role
- * lists below were written for, and while `/me` sends no `permissions` (BR-13 open).
+ * lists below were written for.
  */
 const DEFAULT_LEVELS: Record<Role, readonly AccessLevel[]> = {
   OWNER: [F, F, F, F, F, F, F, F, F, F, F, F],
@@ -146,118 +145,13 @@ export function defaultAccess(role: string, farmId: string): FarmAccess {
   };
 }
 
-// FX1 (docs/inventory/drafts/fx1-me-permissions.md): today's backend sends one organisation-wide row,
-// `{subject, actions}[]` (openapi `MeResponseDTO`, backend main cdf4568); the app keeps its per-farm model (owner Q458 b,
-// «frontend logic first»; per-farm `/me` asked as BR-13) and gives every farm of `farms` the same entry.
-// A module's level from its subject's actions: a write (create / update / void) «Tam», `read` «Baxır», else «Görmür».
-// FX3a: the role editor writes the same subjects in the organisation's matrix.
-type Subject = ApiSchemas['PermissionSubject'];
-export const SUBJECT_OF: Record<ModuleId, Subject> = {
-  dashboard: 'dashboard',
-  orchards: 'land',
-  plantings: 'plantings',
-  fieldWork: 'field-work',
-  materials: 'materials',
-  finance: 'finance',
-  agronomy: 'agronomy',
-  irrigation: 'irrigation',
-  machinery: 'machinery',
-  registry: 'registry',
-  alerts: 'alerts',
-  audit: 'audit',
-};
-
-/**
- * The backend's code defaults (rbac-matrix.ts at cdf4568) whose level differs from `DEFAULT_LEVELS`. A cell at this
- * level reads as the app's default, so the role lists decide as they were written (the Menecer pays wages with Maliyyə
- * read in the backend, `finance:wage-payments`); a cell the Sahib changed reads as derived.
- */
-const BACKEND_DEFAULTS: Partial<Record<Role, Partial<Record<ModuleId, AccessLevel>>>> = {
-  OWNER: { dashboard: V, alerts: V, audit: V },
-  MANAGER: { dashboard: V, finance: V, agronomy: V, alerts: V, audit: V },
-  ACCOUNTANT: { plantings: V, fieldWork: V },
-};
-
-/**
- * Each toggle from its backend cell(s), every one needing the action; not anchored to the app's defaults, because the
- * backend refuses the action without it. Plan cancel is `field-work` VOID (work-entry.controller.ts:118-119); PHI and
- * the period lock are OWNER_ONLY cells (grant-rules.ts:63, :71); the Reyestr delete is the parties', the finance
- * categories' and the staff's (registry/permissions.ts).
- */
-export const TOGGLE_CELLS: Record<string, { subjects: readonly Subject[]; action: string }> = {
-  'orchards.DELETE': { subjects: ['land'], action: 'void' },
-  'plantings.DELETE': { subjects: ['plantings'], action: 'void' },
-  'fieldWork.SET_DAY_RATE': { subjects: ['field-work:wage-rates'], action: 'update' },
-  'fieldWork.CANCEL_PLAN': { subjects: ['field-work'], action: 'void' },
-  'fieldWork.RESOLVE_PHI': { subjects: ['field-work:phi-resolution'], action: 'update' },
-  'materials.DELETE': { subjects: ['materials'], action: 'void' },
-  'finance.SEE_MONEY': { subjects: ['finance'], action: 'read' },
-  'finance.LOCK_PERIOD': { subjects: ['settings:period-lock'], action: 'update' },
-  'finance.DELETE': { subjects: ['finance'], action: 'void' },
-  'registry.SET_SALARY': { subjects: ['finance:salary-amounts'], action: 'update' },
-  'registry.DELETE': {
-    subjects: ['registry:parties', 'registry:fin-categories', 'registry:employees'],
-    action: 'void',
-  },
-  // Not a role-editor toggle (not in TOGGLES): the lakes' archive / restore / delete right, the owner's by default and
-  // grantable in the backend (grant-rules.ts:105; owner Q590 IQ-13 «by the right»; gate BG4 G-2).
-  'irrigation.VOID_LAKES': { subjects: ['registry:lakes'], action: 'void' },
-};
-
-const WRITES: readonly string[] = ['create', 'update', 'void'];
-
-type FarmEntries = NonNullable<CurrentUser['permissions']>;
-type BackendRow = { subject: string; actions: string[] }[];
-
-/** A cell's level from its actions: a write «Tam», `read` «Baxır», else «Görmür» (FX1; the role editor's `null`, FX3a). */
-export const levelOfActions = (actions: readonly string[]): AccessLevel =>
-  actions.some((action) => WRITES.includes(action)) ? F : actions.includes('read') ? V : N;
-
-/** The backend row as the same entry on each farm; unknown subjects and actions are ignored. */
-function entriesOfRow(role: string, farmIds: readonly string[], row: BackendRow): FarmEntries {
-  const actionsOf = (subject: string) =>
-    row.find((cell) => cell.subject === subject)?.actions ?? [];
-  const modules = Object.fromEntries(
-    MODULES.map((module) => {
-      const level = levelOfActions(actionsOf(SUBJECT_OF[module]));
-      const own = defaultLevel(role, module);
-      const backendDefault =
-        (isSystemRole(role) ? BACKEND_DEFAULTS[role]?.[module] : undefined) ?? own;
-      return [module, level === backendDefault ? own : level];
-    }),
-  ) as Record<ModuleId, AccessLevel>;
-  const toggles = Object.keys(TOGGLE_CELLS).filter((toggle) => {
-    const cell = TOGGLE_CELLS[toggle];
-    return (
-      cell !== undefined &&
-      cell.subjects.every((subject) => actionsOf(subject).includes(cell.action))
-    );
-  });
-  return farmIds.map((farmId) => ({ farmId, role, modules, toggles }));
-}
-
-/** `/me` in the app's shape (FX1): the backend row spread over the farms, a custom role's name as `roleName`. */
-export function currentUserOf({ customRole, permissions, ...user }: MeResponse): CurrentUser {
-  const roleName = customRole?.name ?? user.roleName;
-  const first = permissions?.[0];
-  const entries =
-    first !== undefined && 'subject' in first
-      ? entriesOfRow(
-          user.role,
-          user.farms.map((farm) => farm.id),
-          permissions as BackendRow,
-        )
-      : (permissions as FarmEntries | undefined);
-  return {
-    ...user,
-    ...(roleName === undefined ? {} : { roleName }),
-    ...(entries === undefined ? {} : { permissions: entries }),
-  };
-}
+/** `/me` in the app's shape: the created role's name (`customRole`) as `roleName`. */
+export const currentUserOf = ({ customRole, ...user }: MeResponse): CurrentUser =>
+  customRole === null ? user : { ...user, roleName: customRole.name };
 
 /**
  * The rights a screen reads: the Sahib's on every farm (organisation-wide, Müzakirə 1c); else `/me` `permissions` of the
- * header farm, or of every farm under «Bütün bağlar» (null). Without `permissions` (BR-13 open) the role's defaults.
+ * header farm, or of every farm under «Bütün bağlar» (null). Without `permissions` the role's defaults.
  */
 export function accessOf(
   user: Pick<CurrentUser, 'role' | 'farms' | 'permissions'>,

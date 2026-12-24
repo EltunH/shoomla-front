@@ -9,7 +9,6 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { contractDrift } from '@/mocks/contractDrift';
 import { db } from '@/mocks/db';
 import { LAKES, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -580,15 +579,4 @@ describe('FX2-24, FX2-25 users: `customRoleId`', () => {
     const row = (await within(users).findByText('FX2 Nəfər')).closest('tr')!;
     expect(await within(row).findByText('FX2 Rol')).toBeInTheDocument();
   });
-});
-
-test('FX2-26: the drift the new contract satisfies is gone', () => {
-  const ops = contractDrift.map((entry) => entry.op);
-  for (const op of [
-    'POST /v1/custom-roles',
-    'DELETE /v1/custom-roles/{id}',
-    'PUT /v1/work-entries/{id}/water',
-    'GET /v1/lakes/options',
-  ])
-    expect(ops).not.toContain(op);
 });

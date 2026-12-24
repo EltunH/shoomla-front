@@ -473,11 +473,7 @@ describe('G-31: the four «Silə bilər» toggles take effect (Q580 a)', () => {
 
 describe('G-1 / G-2: the staff delete (B3, Q350 b)', () => {
   test('G-1: the warning counts every record that names the person, not only work lines', async () => {
-    const free = await send(
-      'sahib@shoomla.az',
-      'GET',
-      '/employees/emp-f2-3/delete-impact?farmId=f2',
-    );
+    const free = await send('sahib@shoomla.az', 'GET', '/employees/emp-f2-3/delete-impact');
     expect(free.data).toMatchObject({ linkedCount: 0, blocked: false });
     // A kassa operation that names Nərmin as «Tapşırıq verən» (she has no work line).
     db.cashOperations.push({
@@ -485,11 +481,7 @@ describe('G-1 / G-2: the staff delete (B3, Q350 b)', () => {
       id: 'qa-cash-g1',
       assignedById: 'emp-f2-3',
     });
-    const used = await send(
-      'sahib@shoomla.az',
-      'GET',
-      '/employees/emp-f2-3/delete-impact?farmId=f2',
-    );
+    const used = await send('sahib@shoomla.az', 'GET', '/employees/emp-f2-3/delete-impact');
     expect(used.data).toMatchObject({ linkedCount: 1, blocked: false });
   });
 

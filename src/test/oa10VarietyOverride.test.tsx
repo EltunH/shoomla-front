@@ -49,13 +49,12 @@ async function sourceOf(name: string, email?: string) {
   return row?.children[1]?.textContent;
 }
 
-/** `GET /v1/varieties` of f1 as the backend shape, with `overridesBase` as `flag` says (undefined = no key). */
-function varietiesWith(flag: (row: VarietyRecord) => boolean | undefined) {
+/** `GET /v1/varieties` of f1 as the backend shape, with `overridesBase` as `flag` says. */
+function varietiesWith(flag: (row: VarietyRecord) => boolean) {
   server.use(
     http.get(`${v1}/varieties`, ({ request }) => {
       if (new URL(request.url).searchParams.get('farmId') !== 'f1') return undefined;
       const rows = VARIETIES.filter((item) => item.farmId === 'f1').map((item) => {
-        const value = flag(item);
         return {
           id: item.id,
           createdAt: item.createdAt,
@@ -69,7 +68,7 @@ function varietiesWith(flag: (row: VarietyRecord) => boolean | undefined) {
           storageMonthsMax: item.storageMonthsMax,
           active: item.active,
           color: item.color,
-          ...(value === undefined ? {} : { overridesBase: value }),
+          overridesBase: flag(item),
         };
       });
       return paged(rows, request);
@@ -104,9 +103,9 @@ test('S10-3: a user sort reads «istifadəçi əlavəsi»', async () => {
   expect(await sourceOf('Qızıl Əhmədi')).toBe(t('registry.detail.sourceKind.USER'));
 });
 
-test('S10-4: the backend without the flag: «baza qeydi» even when the values differ (no frontend comparison)', async () => {
+test('S10-4: the backend flag false: «baza qeydi» even when the values differ (no frontend comparison)', async () => {
   sort('GOLDEN_DELICIOUS').ripening = 'SUMMER';
-  varietiesWith(() => undefined);
+  varietiesWith(() => false);
   expect(await sourceOf('Golden Delicious')).toBe(BASE);
 });
 

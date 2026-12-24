@@ -218,6 +218,8 @@ describe('BW8b3 varieties', () => {
       storageMonthsMin: low,
       storageMonthsMax: high,
       active: true,
+      color: null,
+      overridesBase: false,
     });
     // The backend orders by the stored (English) name.
     server.use(

@@ -247,7 +247,6 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         return t('materials.stock.line', { name: batch.docNo ?? '—', date });
     }
   };
-  const batchIds = new Set(batches.data.map((batch) => batch.materialId));
   const batchLines = (material: StockRow): StockLine[] =>
     batches.data
       .filter((batch) => batch.materialId === material.materialId && batch.inStockMilli > 0)
@@ -329,13 +328,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     .map((state) => {
       if (state === 'IN_FIELD') return { state, rows: fieldGroupRows().filter(matches) };
       const rows = stock.data
-        // «Anbarda» keeps a material at 0 that has had a batch, so a count can start (P:10282, owner Q399 a): the
-        // BR-56 extra, else a batch of it in the batch read (AN-276).
-        .filter((row) =>
-          state === 'IN_STOCK'
-            ? (row.hasBatches ?? batchIds.has(row.materialId))
-            : row.unusableMilli > 0,
-        )
+        // «Anbarda» keeps a material at 0 that has had a batch, so a count can start (P:10282, owner Q399 a).
+        .filter((row) => (state === 'IN_STOCK' ? row.hasBatches : row.unusableMilli > 0))
         // A row the catalogue does not name has no category: «Hamısı» only (AN-79).
         .filter((row) => !category || row.category === category)
         .map((row): StockMaterialRow => ({

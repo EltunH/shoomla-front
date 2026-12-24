@@ -43,8 +43,8 @@ describe('FF-4a crew text built in the app (FF-X-4, FF-d-5)', () => {
       staffIds: ['e1'],
       names: { c1: 'Həmyəlidən gələnlər', c2: 'Alətli işçi', e1: 'Elşən Quliyev' },
       crewText: null,
-      imported: undefined,
-      importedCrew: undefined,
+      imported: false,
+      importedCrew: null,
     };
     expect(crewTextOf(line, t)).toBe('Həmyəlidən gələnlər + Alətli işçi + Elşən Quliyev · 5 nəfər');
     expect(crewTextOf({ ...line, crew: [line.crew[0]!], staffIds: [] }, t)).toBe(

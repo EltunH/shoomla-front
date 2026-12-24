@@ -81,18 +81,6 @@ type RowLookups = Pick<
   FieldWorkLookups,
   'parcelName' | 'taskName' | 'taskType' | 'taskUnit' | 'taskUnitLabel' | 'varietyName'
 >;
-/**
- * A «Bütün bağlar» row whose orchard the answer does not name (the BR-05 extra absent, AN-297): its kvartal and task
- * «—», no catalogue read; the detail needs the orchard, so the row does not open.
- */
-const NO_FARM: RowLookups = {
-  parcelName: () => '—',
-  taskName: () => '—',
-  taskType: () => undefined,
-  taskUnit: () => null,
-  taskUnitLabel: () => null,
-  varietyName: () => '—',
-};
 
 /** Journal V1 (FIELD_WORK_SPEC 2.2, P:1321-1385): filters, counter, table in the server order (AN-50). */
 export function JournalCard({
@@ -108,16 +96,12 @@ export function JournalCard({
   const { t } = useTranslation();
   const terms = termVars(useTerm());
   const { filters, search } = view;
-  const rowLookups = (entry: WorkEntry): RowLookups =>
-    entry.farmId ? lookupsOf(entry.farmId) : NO_FARM;
-  const open = (entry: WorkEntry) => {
-    if (entry.farmId) onOpen(entry);
-  };
+  const rowLookups = (entry: WorkEntry): RowLookups => lookupsOf(entry.farmId);
   const setSearch = (value: string) => onView({ search: value });
   // Options: the distinct kvartal names of every line of the view, sorted (P:11009, `kvOptsSorted` P:7765-7766);
   // equal names of several orchards are one option that filters all of them (FW-01 G-4).
   const ofView = (entries: WorkEntry[] | undefined) =>
-    entries?.filter((entry) => !entry.farmId || farmIds.includes(entry.farmId));
+    entries?.filter((entry) => farmIds.includes(entry.farmId));
   const everyLine = useJournalQuery(farmId, EVERY_LINE);
   const idsByName = (ofView(everyLine.data) ?? []).reduce((names, entry) => {
     // An imported line without a kvartal («—», owner Q173 a) gives no option.
@@ -365,7 +349,7 @@ export function JournalCard({
                   return (
                     <tr
                       key={entry.id}
-                      onClick={() => open(entry)}
+                      onClick={() => onOpen(entry)}
                       className={cn(
                         'cursor-pointer border-t border-divider',
                         isPending && 'bg-pending-row',
@@ -435,7 +419,7 @@ export function JournalCard({
                             <PhiChip
                               farmId={entry.farmId}
                               phi={entry.phi}
-                              onOpen={stop(() => open(entry))}
+                              onOpen={stop(() => onOpen(entry))}
                             />
                           )}
                         </div>
@@ -462,7 +446,7 @@ export function JournalCard({
                           <span className="inline-flex w-[26px] flex-none justify-center">
                             <button
                               type="button"
-                              onClick={stop(() => open(entry))}
+                              onClick={stop(() => onOpen(entry))}
                               title={t('fieldWork.journal.view')}
                               aria-label={t('fieldWork.journal.viewEntry', { docNo: entry.docNo })}
                               className={cn(iconButton, 'border-view-border bg-selected text-view')}

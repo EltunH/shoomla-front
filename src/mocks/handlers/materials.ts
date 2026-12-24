@@ -132,11 +132,11 @@ function batchView(item: BatchRow, money: boolean, place: string) {
     docNo: isDocument ? item.docNo : null,
     inStockMilli: item.inStockMilli,
     unusableMilli: item.unusableMilli,
-    // Which batches lack a price is money: roles without finance read see none (gate G-4).
-    unpriced: money && item.unpriced,
-    // Money keys are left out without the finance read (openapi §4.5.1).
+    farmId: item.farmId,
+    // Money keys are left out without the finance read (openapi §4.5.1), which batches lack a price too (gate G-4).
     ...(money
       ? {
+          unpriced: item.unpriced,
           unitPrice: item.unitPrice,
           valueInStock:
             item.effectivePrice === null ? null : lineValue(item.inStockMilli, item.effectivePrice),
@@ -164,7 +164,7 @@ function purchaseView({ isRetro, advance, ...record }: PurchaseRecord): Purchase
     updatedAt: record.voidedAt ?? record.createdAt,
     retro: isRetro,
     paidByUser: false,
-    ...(advance ? { advance } : {}),
+    advance: advance ?? null,
   };
 }
 
@@ -870,15 +870,14 @@ export const materialsHandlers = [
   http.get(`${v1}/materials/stock`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
-    // `StockLineResponseDTO` (BW8h1) plus `hasBatches` (BR-56, AN-276), the material's `category` (BR-56, owner Q585 b)
-    // and `farmName` on `farmId=all` (BR-05).
+    // `StockLineResponseDTO` (BW8h1, W25 T-25.2).
     return paged(
       farmsOf(request).flatMap((farm) =>
         stockRows(farm.id, db.stockBatches).map((row) => {
           const material = materialOf(row.materialId);
           return {
+            farmId: farm.id,
             materialId: row.materialId,
             name: material ? materialApiName(material) : row.materialName,
             systemKey: material?.systemKey ?? null,
@@ -888,11 +887,12 @@ export const materialsHandlers = [
             unusableMilli: row.unusableMilli,
             minQuantityMilli: material?.minStockMilli ?? null,
             belowMinimum: row.belowMinimum,
-            unpricedBatchCount: row.unpricedBatchCount,
-            ...(money ? { valueInStock: row.valueInStock } : {}),
+            ...(money
+              ? { unpricedBatchCount: row.unpricedBatchCount, valueInStock: row.valueInStock }
+              : {}),
             hasBatches: row.hasBatches,
             category: row.category,
-            ...(isAllFarms ? { farmName: farm.name } : {}),
+            farmName: farm.name,
           };
         }),
       ),
@@ -1197,9 +1197,9 @@ export const materialsHandlers = [
           materialId: item.materialId,
           quantityMilli: item.quantityMilli,
           reason: item.reason,
-          unpricedBatchCount: item.value === null ? 1 : 0,
           ...(money
             ? {
+                unpricedBatchCount: item.value === null ? 1 : 0,
                 ...(item.value === null ? {} : { derivedValue: item.value }),
                 valueOverride: null,
               }
