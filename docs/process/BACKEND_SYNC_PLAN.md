@@ -163,4 +163,6 @@ Status: in_progress (own orchestrator session, worktree `Desktop\shoomla-bs\desi
 Status: pending
 
 - Fetch the backend again; if `main` moved: pull, migrate, vendor the contract, repeat the live runs.
+- Bundle: look at splitting the finance chunk, remove unused locale keys, then set `bundle-budget.json` back to measured + 0.1 KB
+  (865 / 253 KB is headroom for the parallel slices only).
 - Full `verify`, mock e2e, `e2e-backend`; push the branch; docs, wiki ingest, `progress.md`, report to the owner.
