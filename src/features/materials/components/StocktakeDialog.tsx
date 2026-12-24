@@ -33,7 +33,7 @@ const inputClasses = 'min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-
 
 /**
  * F2 «{material} — sayım» (MATERIALS_SPEC 3.2, P:6079-6110, logic P:14650-14686): one material of «Anbarda». The
- * difference text comes from the backend preview (AN-85, pending BR-08; «—» without it, the save never waits for it);
+ * difference text comes from the backend preview (AN-85; the save never waits for it);
  * the reason field opens when the typed count differs from the shown stock (owner Q43 a). The write
  * (`CreateStocktakeRequestDTO`, BW8h3) sends the stock the user saw; the server refuses it with 409 when the stock moved
  * meanwhile (PMt:45). A stocktake moves no money.
@@ -80,11 +80,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const line = isFresh
     ? preview.data?.lines.find((item) => item.materialId === row.materialId)
     : undefined;
-  // The preview route is not on the backend yet (BR-08): its 404 is «—», not an error.
-  const previewError =
-    isFresh && preview.isError && !(isApiError(preview.error) && preview.error.status === 404)
-      ? preview.error
-      : null;
+  const previewError = isFresh && preview.isError ? preview.error : null;
 
   const diffText = () => {
     if (!isCount) return t('materials.stocktake.diff.IDLE');
@@ -179,7 +175,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
             type="submit"
             form="material-stocktake"
             size="lg"
-            // The save never waits for the preview (BR-08): the backend checks the stock and the reason on save.
+            // The save never waits for the preview: the backend checks the stock and the reason on save.
             disabled={!isComplete}
             loading={inFlight.pending}
           >
@@ -254,6 +250,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
               <Input
                 {...control}
                 value={reason}
+                maxLength={200}
                 onChange={(event) => {
                   setReason(event.target.value);
                   setErrors({});

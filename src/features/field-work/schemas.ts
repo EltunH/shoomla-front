@@ -778,13 +778,20 @@ export const stockBatchSchema = z.object({
   /** Null = an imported opening batch, the oldest in FIFO (AN-200). */
   receivedOn: z.string().nullable(),
   inStockMilli: z.number().int(),
-  /** Effective price per unit in qepik (M-l); null when unpriced or masked for the role (§4.5.1). */
-  effectivePrice: z.number().int().nullable(),
-  unpriced: z.boolean(),
+  /** Price per unit in qepik, a late price included; null when unpriced, both keys left out without the money. */
+  unitPrice: hiddenMoneySchema,
+  unpriced: z.boolean().optional(),
   /** Saplings are spent only by a NEW planting, never by field work (prototype Task 15, M-o). */
   isSeedling: z.boolean(),
-  /** Store category (AN-79): fertigation lists and defaults to «gübrə-dərman» (P:14901, P:11030). */
-  category: z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']).nullable().default(null),
+});
+
+/**
+ * `GET /v1/materials/stock`: the store category of a material (AN-79), which a batch does not carry; fertigation lists and
+ * defaults to «gübrə-dərman» (P:14901, P:11030).
+ */
+export const stockCategorySchema = z.object({
+  materialId: z.string(),
+  category: z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']),
 });
 
 /** One material line of the dose check (R-36, PF F-k); the backend picks the check and every figure. */

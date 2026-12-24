@@ -141,8 +141,9 @@ export function MaterialsView() {
           <>
             {/* «İmport» (opening stock, P:271-273) on both segments (owner Q172 a), only where stock can be written: not
                 for the read roles, not in «Bütün bağlar» (owner Q161 b, Q162 a; the prototype shows it to every money
-                reader, P:17125). On a phone it keeps its width like «İxrac» (P:271). */}
-            {canPurchase && (
+                reader, P:17125); it writes prices, so not without the money either (the backend's 403). On a phone it
+                keeps its width like «İxrac» (P:271). */}
+            {canPurchase && permissions.seesMoney && (
               <Button
                 variant="secondary"
                 className="max-md:grow-0! max-md:basis-auto!"
@@ -309,7 +310,11 @@ export function MaterialsView() {
         />
       )}
       {isBuying && canPurchase && (
-        <PurchaseDrawer farmId={farmId} onClose={() => setIsBuying(false)} />
+        <PurchaseDrawer
+          farmId={farmId}
+          seesMoney={permissions.seesMoney}
+          onClose={() => setIsBuying(false)}
+        />
       )}
     </>
   );

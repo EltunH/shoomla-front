@@ -398,11 +398,11 @@ describe('H1-6 .. H1-9: batch and disposal lines', () => {
     expect(t('materials.stock.stocktakeLine', { date: '03.11.2026' })).toBe('Sayım · 03.11.2026');
   });
 
-  test('H1-8: the price is the effectivePrice extra, else unitPrice, «—» unpriced; the Operator gets no price and no error', async () => {
+  test('H1-8: the price is the `unitPrice` of the batch (a late one included), «—» unpriced', async () => {
     serve('/materials/stock', [stockDto({ inStockMilli: 3_000 })]);
     const rows = [
       batchDto({ id: 'b-1', docNo: 'MA-020', inStockMilli: 1_000 }),
-      { ...batchDto({ id: 'b-2', docNo: 'MA-021', inStockMilli: 1_000 }), effectivePrice: 5_000 },
+      batchDto({ id: 'b-2', docNo: 'MA-021', inStockMilli: 1_000, unitPrice: 5_000 }),
       batchDto({
         id: 'b-3',
         docNo: 'MA-022',
@@ -477,33 +477,21 @@ describe('H1-10 .. H1-13: the summary, the field state and the orphan moves', ()
     expect(queryOf(summary[0]!)).toEqual({ farmId: 'f1' });
   });
 
-  test('H1-11: a 404 on the summary leaves the cards «—» and hidden figures; the groups render', async () => {
-    notFound('get', '/materials/stock-summary');
-    await openStock();
-    expect(rowOf('IN_STOCK', /^Topaz 100 EC/).text).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expect(screen.queryByText(t('materials.stock.value'))).toBeNull();
-    expect(screen.queryByRole('button', { name: t('materials.stock.bulkPriceButton') })).toBeNull();
-    const card = screen.getByRole('button', {
-      name: new RegExp(t('materials.stock.states.IN_STOCK.description')),
-    });
-    expect(plain(card.textContent)).toMatch(/—$/);
-  });
+  // C1 (2026-12): both reads are on the backend, so a failure is the error state, no longer «—».
+  test.each(['/materials/stock-summary', '/materials/field'])(
+    'H1-11, H1-12: a failed %s read shows the error state with a retry',
+    async (path) => {
+      notFound('get', path);
+      const field = requestsOf('GET', /\/v1\/materials\/field$/);
+      signInAs('sahib@shoomla.az');
+      useFarmScopeStore.setState({ selection: 'f1' });
+      renderApp(MODULE_PATHS.materials);
+      expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+      expect(queryOf(field[0]!)).toEqual({ farmId: 'f1', page: '1', limit: '100' });
+    },
+  );
 
-  test('H1-12: the field read is still sent (BR-41); its 404 leaves the card «—», the stock groups render', async () => {
-    const field = requestsOf('GET', /\/v1\/materials\/field$/);
-    notFound('get', '/materials/field');
-    await openStock();
-    expect(queryOf(field[0]!)).toEqual({ farmId: 'f1', page: '1', limit: '100' });
-    const card = screen.getByRole('button', {
-      name: new RegExp(t('materials.stock.states.IN_FIELD.description')),
-    });
-    expect(plain(card.textContent)).toMatch(/—$/);
-    expect(groupOf('IN_FIELD').queryAllByRole('button')).toEqual([]);
-    expect(rowOf('UNUSABLE', /^Parsinka/).text).toBeTruthy();
-  });
-
-  test('H1-13: an orphan return answered 404 toasts, moves nothing and keeps the dialog usable', async () => {
+  test('H1-13: an orphan return answered 404 says the record changed, moves nothing and closes the dialog', async () => {
     notFound('post', '/materials/field/:id/:action');
     const before = db.fieldMaterials.find((item) => item.id === 'fm-4')!.quantityMilli;
     signInAs('sahib@shoomla.az');
@@ -520,9 +508,9 @@ describe('H1-10 .. H1-13: the summary, the field state and the orphan moves', ()
     );
     const confirm = dialog.getByRole('button', { name: t('materials.stock.orphan.returnConfirm') });
     await user.click(confirm);
-    expect(await screen.findByText(t('common.errors.notFound'))).toBeVisible();
+    expect(await screen.findByText(t('materials.stock.orphan.errors.changed'))).toBeVisible();
     expect(db.fieldMaterials.find((item) => item.id === 'fm-4')!.quantityMilli).toBe(before);
-    await waitFor(() => expect(confirm).toBeEnabled());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
 
@@ -723,7 +711,7 @@ describe('BW8h1 mock', () => {
     expect(operator.rows[0]).not.toHaveProperty('valueInStock');
   });
 
-  test('the mock batches: no state filter (spent batches listed), the DTO keys plus the BR-56 extras', async () => {
+  test('the mock batches: no state filter (spent batches listed), the DTO keys only', async () => {
     const { rows } = await get('sahib@shoomla.az', '/materials/batches?farmId=f2&limit=100');
     const anchor = rows.find((row) => row.id === 'bt-f2-anchor')!;
     expect(anchor).toMatchObject({ inStockMilli: 0, source: 'STOCKTAKE', docNo: null });
@@ -744,6 +732,7 @@ describe('BW8h1 mock', () => {
     const operator = await get('operator@shoomla.az', '/materials/batches?farmId=f1&limit=100');
     expect(operator.rows[0]).not.toHaveProperty('unitPrice');
     expect(operator.rows[0]).not.toHaveProperty('valueInStock');
-    expect(operator.rows[0]).toMatchObject({ effectivePrice: null });
+    for (const key of ['effectivePrice', 'category', 'place'])
+      expect(anchor).not.toHaveProperty(key);
   });
 });

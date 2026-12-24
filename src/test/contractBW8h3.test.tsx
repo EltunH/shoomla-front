@@ -362,7 +362,7 @@ describe('H3-1 .. H3-7: the stocktake', () => {
     });
   });
 
-  test('H3-6: the preview is still asked; its 404 shows «—», keeps the reason field and lets the save go', async () => {
+  test('H3-6: the preview is still asked; its failure shows as text, keeps the reason field and lets the save go', async () => {
     const previews = bodiesOf('POST', /\/v1\/stocktakes\/preview$/);
     server.use(
       http.post(`${v1}/stocktakes/preview`, () =>
@@ -376,8 +376,7 @@ describe('H3-1 .. H3-7: the stocktake', () => {
     await count('6');
     expect(reason()).not.toBeNull();
     await waitFor(() => expect(previews.count()).toBeGreaterThan(0));
-    await waitFor(() => expect(dialog.getByText('—')).toBeVisible());
-    expect(dialog.queryByText(t('common.errors.notFound'))).toBeNull();
+    expect(await dialog.findByText(t('common.errors.notFound'))).toBeVisible();
     const field = reason();
     if (!field) throw new Error('no reason field');
     fireEvent.change(field, { target: { value: 'dağılıb' } });
@@ -496,16 +495,15 @@ describe('H3-8, H3-9: the stock transfer', () => {
     expect(topazSystem()).toBe(2_500);
   });
 
-  test('H3-9: a 404 preview leaves value and debt «—» and the save on; a 404 write says it is not on the backend', async () => {
+  test('H3-9: a failed preview says so and leaves the save on; a refused write keeps the dialog', async () => {
     notFound('/stock-transfers/preview');
     notFound('/stock-transfers');
     const { dialog, submit, fill } = await openTransfer();
     await fill('5');
     await waitFor(() => expect(submit).toBeEnabled());
-    await waitFor(() => expect(dialog.getAllByText('—').length).toBeGreaterThanOrEqual(2));
-    expect(dialog.queryByText(t('common.errors.notFound'))).toBeNull();
+    expect(await dialog.findByText(t('common.errors.notFound'))).toBeVisible();
     fireEvent.click(submit);
-    expect(await screen.findByText(t('materials.transfer.errors.notOnBackend'))).toBeVisible();
+    await waitFor(() => expect(screen.getAllByText(t('common.errors.notFound'))).toHaveLength(2));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(topazSystem()).toBe(7_500);
   });
@@ -562,6 +560,7 @@ describe('H3-10 .. H3-16: the opening stock import', () => {
           dryRun: true,
           created: 2,
           skipped: [{ line: 3, name: 'Anker', reason: 'EXISTS' }],
+          matched: [],
         }),
       ),
     );

@@ -44,6 +44,7 @@ import type {
   finEventSchema,
   recordListMetaSchema,
   expenseStateSchema,
+  fieldMaterialSchema,
   expenseSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
@@ -201,12 +202,13 @@ export type WriteOffPreviewRequest = {
   materialId?: string;
   /** A kvartal's field material by name (with `parcelId`, AN-87). */
   fieldMaterial?: string;
+  unit?: z.infer<typeof fieldMaterialSchema>['unit'];
   quantityMilli?: number;
 };
 export type ManualWriteOffCategory = z.infer<typeof manualWriteOffCategorySchema>;
 /**
  * «+ Yeni qeyd»: a record by hand (`POST /v1/finance/damage-entries`), a store material (`POST /v1/stock-disposals`) or a
- * kvartal's field material (pending `POST /v1/finance/write-offs`, BR-41, the body as before BW8j8).
+ * kvartal's field material (`POST /v1/finance/write-offs`; its `unit` is the code).
  */
 export type WriteOffRequest =
   | { kind: 'entry'; body: ApiBody<'/v1/finance/damage-entries', 'post'> }
