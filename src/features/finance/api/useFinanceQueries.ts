@@ -59,7 +59,6 @@ import {
   expenseEventQuery,
   financeApi,
   financeKeys,
-  isMissingRead,
   pickBalances,
   saleEventQuery,
   type VoidCheckTarget,
@@ -192,21 +191,11 @@ export function useWriteOffSummaryQuery(farmId: string | null) {
   });
 }
 
-/**
- * Göndərmələr (pending BR-61); the last answer stays while a filter or the next page loads. A 404 / 422 is null: the
- * empty list with «—» stats (J6-1).
- */
+/** Göndərmələr; the last answer stays while a filter or the next page loads. */
 export function useShipmentsQuery(farmId: string | null, filters: ShipmentFilters, limit: number) {
   return useQuery({
     queryKey: financeKeys.shipments(farmId, filters, limit),
-    queryFn: async ({ signal }) => {
-      try {
-        return await financeApi.shipments(farmId, filters, limit, signal);
-      } catch (error) {
-        if (isMissingRead(error)) return null;
-        throw error;
-      }
-    },
+    queryFn: ({ signal }) => financeApi.shipments(farmId, filters, limit, signal),
     placeholderData: keepPreviousData,
   });
 }
@@ -224,16 +213,6 @@ export function usePurchaseLotsQuery(farmId: string | null) {
   return useQuery({
     queryKey: financeKeys.purchaseLots(farmId),
     queryFn: ({ signal }) => financeApi.purchaseLots(farmId, signal),
-  });
-}
-
-/** The purchase lots a sale of the sort can take from on that day (J6-17): read only while the sale preview is down. */
-export function useSaleLotsQuery(farmId: string, varietyId: string | null, on: string) {
-  return useQuery({
-    queryKey: [...financeKeys.purchaseLots(farmId), varietyId, on],
-    queryFn: varietyId
-      ? ({ signal }) => financeApi.purchaseLots(farmId, signal, { varietyId, on })
-      : skipToken,
   });
 }
 
@@ -262,30 +241,22 @@ const lotText = (row: StorageLotRow) =>
 
 /**
  * Saxlama lotları in one table by date (owner Q567 a): the purchase lots of `GET /v1/finance/lots` and the own-harvest
- * lots of the pending route (BR-59), whose 404 / 422 lists none and leaves the count line «—». The status chip and the
- * search go to the pending route and pick the purchase rows in the browser (no figure). The last answer stays while a
- * filter reloads.
+ * lots of `GET /v1/finance/storage-lots` with the counts over both. The status chip and the search go to the second and
+ * pick the purchase rows in the browser (no figure). The last answer stays while a filter reloads.
  */
 export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFilters) {
   const named = usePurchaseLotNames(farmId);
   const purchases = usePurchaseLotsQuery(farmId);
   const own = useQuery({
     queryKey: financeKeys.storageLots(farmId, filters),
-    queryFn: async ({ signal }) => {
-      try {
-        return await financeApi.storageLots(farmId, filters, signal);
-      } catch (error) {
-        if (isMissingRead(error)) return null;
-        throw error;
-      }
-    },
+    queryFn: ({ signal }) => financeApi.storageLots(farmId, filters, signal),
     placeholderData: keepPreviousData,
   });
   const q = filters.q.toLocaleLowerCase('az');
-  const data: { counts: StorageLotList['counts'] | null; rows: StorageLotRow[] } | undefined =
-    purchases.data && own.data !== undefined
+  const data: StorageLotList | undefined =
+    purchases.data && own.data
       ? {
-          counts: own.data?.counts ?? null,
+          counts: own.data.counts,
           rows: [
             ...purchases.data
               .map(named)
@@ -294,7 +265,7 @@ export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFi
                   (!filters.status || row.status === filters.status) &&
                   (!q || lotText(row).includes(q)),
               ),
-            ...(own.data?.rows ?? []),
+            ...own.data.rows,
           ].toSorted(
             (a, b) =>
               b.businessDate.localeCompare(a.businessDate) || b.docNo.localeCompare(a.docNo),
@@ -315,7 +286,7 @@ export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFi
   };
 }
 
-/** The own-lot form's products and sorts by id and the warning days (pending BR-59). */
+/** The own-lot form's products and sorts by id and the warning days. */
 export function useStorageLotOptionsQuery(farmId: string) {
   return useQuery({
     queryKey: financeKeys.storageLotOptions(farmId),
@@ -334,7 +305,7 @@ export function useStorageLotPreviewQuery(body: StorageLotPreviewRequest | null)
   });
 }
 
-/** A lot's card: a purchase lot `GET /v1/finance/lots/{id}?farmId`, an own-harvest lot the pending route (BR-59). */
+/** A lot's card: a purchase lot `GET /v1/finance/lots/{id}?farmId`, an own-harvest lot `/finance/storage-lots/{id}`. */
 export function useStorageLotQuery(lot: Pick<StorageLotRow, 'id' | 'farmId' | 'isPurchase'>) {
   const named = usePurchaseLotNames(lot.farmId);
   const purchase = useQuery({
@@ -524,19 +495,12 @@ export function useRecordNames(farmId: string | null) {
 type EventsAnswer = { items: FinEvent[]; meta: RecordListMeta };
 /** The pages the shown rows need: «Daha N göstər» past 100 reads the next page. */
 const pagesFor = (shown: number) => Math.max(1, Math.ceil(shown / RECORD_PAGE));
-/** The rows shown so far and the backend's counts; `exact`: the list's own total is the filters' match count. */
-function shownList<R>(
-  answer: EventsAnswer,
-  shown: number,
-  row: (event: FinEvent) => R,
-  exact: boolean,
-) {
+/** The rows shown so far and the backend's counts (`meta.sum`). */
+function shownList<R>(answer: EventsAnswer, shown: number, row: (event: FinEvent) => R) {
   return {
     items: answer.items.slice(0, shown).map(row),
     total: answer.meta.total,
-    groupTotal: answer.meta.groupTotal ?? null,
-    matchedTotal: answer.meta.matchedTotal ?? (exact ? answer.meta.total : null),
-    scopeTotal: answer.meta.scopeTotal ?? null,
+    ...answer.meta.sum,
   };
 }
 /** The real backend refuses a request with a pending key (422, `BE:src/app.module.ts:119-124`). */
@@ -559,13 +523,8 @@ export function useExpensesQuery(
   const select = useCallback(
     (answer: EventsAnswer | null): ExpenseList | null =>
       answer &&
-      shownList(
-        answer,
-        shown,
-        (event) => recordRow(event, names, farmName(event.farmId)),
-        group === 'ALL',
-      ),
-    [names, farmName, shown, group],
+      shownList(answer, shown, (event) => recordRow(event, names, farmName(event.farmId))),
+    [names, farmName, shown],
   );
   return useQuery({
     queryKey: financeKeys.expenses(farmId, kind, group, filters, pages),
@@ -779,7 +738,7 @@ export function useProductBalanceQuery(farmId: string | null) {
   };
 }
 
-/** The sales list, `shown` rows; search, channel and sort ride on pending keys (owner Q559 re-decided b, BR-63). */
+/** The sales list, `shown` rows; the backend lists other income in it too (a row without goods). */
 export function useSalesQuery(
   farmId: string | null,
   filters: SaleFilters,
@@ -790,7 +749,7 @@ export function useSalesQuery(
   const pages = pagesFor(shown);
   const select = useCallback(
     (answer: EventsAnswer): SaleList =>
-      shownList(answer, shown, (event) => saleRow(event, names, farmName(event.farmId)), true),
+      shownList(answer, shown, (event) => saleRow(event, names, farmName(event.farmId))),
     [names, farmName, shown],
   );
   return useQuery({
@@ -802,17 +761,13 @@ export function useSalesQuery(
   });
 }
 
-/** «Xidmət / Digər gəlir» (owner Q560 a, pending BR-65): null when the backend has no such read. */
+/** «Xidmət / Digər gəlir» (owner Q560 a). */
 export function useOtherIncomeQuery(farmId: string | null) {
   const { names, farmName } = useRecordNames(farmId);
   const select = useCallback(
-    (answer: EventsAnswer | null): SaleList | null =>
-      answer &&
-      shownList(
-        answer,
-        answer.items.length,
-        (event) => saleRow(event, names, farmName(event.farmId)),
-        true,
+    (answer: EventsAnswer): SaleList =>
+      shownList(answer, answer.items.length, (event) =>
+        saleRow(event, names, farmName(event.farmId)),
       ),
     [names, farmName],
   );

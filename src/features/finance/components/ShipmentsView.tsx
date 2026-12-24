@@ -9,7 +9,7 @@ import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
 import { SHIPMENT_PAGE } from '../api/financeApi';
 import { useShipmentsQuery } from '../api/useFinanceQueries';
-import { FILTER_CONTROL, percentText, signedMoney } from '../records';
+import { FILTER_CONTROL, moneyText, percentText, signedMoney } from '../records';
 import type { ShipmentRow, ShipmentStatus } from '../types';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 
@@ -27,8 +27,8 @@ const netClass = (value: number | null) =>
 
 /**
  * V6 «Göndərmələr» (FINANCE_SPEC 2.6, P:1834-1885, logic P:12296-12371): every sale with a weight is one load with its
- * full cost, net and margin (owner 01.10, N5). Tabs, season, search and paging go to the backend (AN-112, mocked);
- * stats and counts are its figures. A row opens the sale's record (F6); its load card and closing come in 17q-2.
+ * full cost, net and margin (owner 01.10, N5). Tabs, season, search and paging go to the backend;
+ * stats and counts are its figures, «—» for a reader without the money. A row opens the sale's record (F6); its load card and closing come in 17q-2.
  */
 export function ShipmentsView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -48,8 +48,6 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
   const limit = paging.key === filterKey ? paging.limit : SHIPMENT_PAGE;
   const shipments = useShipmentsQuery(farmId, filters, limit);
   const data = shipments.data;
-  // The backend has no list yet (pending BR-61): the empty list with «—» stats (J6-1).
-  const isMissing = data === null;
   const left = data ? data.stats.count - data.rows.length : 0;
 
   return (
@@ -62,28 +60,28 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
         <ErrorState error={shipments.error} onRetry={() => void shipments.refetch()} />
       )}
       {shipments.isPending && <ListSkeleton rows={4} />}
-      {(data || isMissing) && (
+      {data && (
         <div className="mt-[10px] mb-3 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[10px]">
           {[
             {
               label: t('finance.shipments.statCount'),
-              value: data ? String(data.stats.count) : '—',
+              value: String(data.stats.count),
               valueClass: 'text-ink',
               sub: '',
             },
             {
               label: t('finance.shipments.statRevenue'),
-              value: data ? formatMoney(data.stats.revenue) : '—',
+              value: moneyText(data.stats.revenue),
               valueClass: 'text-ink',
               sub: '',
             },
             {
               label: t('finance.shipments.statNet'),
-              value: data && data.stats.net !== null ? signedMoney(data.stats.net) : '—',
+              value: data.stats.net === null ? '—' : signedMoney(data.stats.net),
               // A dash stays green like the prototype (P:12369: the sum of no rows is 0).
-              valueClass: (data?.stats.net ?? 0) >= 0 ? 'text-brand-700' : 'text-danger',
+              valueClass: (data.stats.net ?? 0) >= 0 ? 'text-brand-700' : 'text-danger',
               sub:
-                data && data.stats.incompleteCount > 0
+                data.stats.incompleteCount !== null && data.stats.incompleteCount > 0
                   ? t('finance.shipments.statNetSub', {
                       complete: data.stats.completeCount,
                       incomplete: data.stats.incompleteCount,
@@ -121,7 +119,9 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
             )}
           >
             {t(`finance.shipments.tabs.${id}`)}
-            {data && ` · ${String(data.counts[COUNT_OF[id]])}`}
+            {data &&
+              data.counts[COUNT_OF[id]] !== null &&
+              ` · ${String(data.counts[COUNT_OF[id]])}`}
           </button>
         ))}
         <Select
@@ -198,9 +198,6 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
           )}
         </>
       )}
-      {isMissing && (
-        <p className="px-0.5 py-[14px] text-compact text-muted">{t('finance.shipments.empty')}</p>
-      )}
       {open && (
         <ExpenseDetailDialog
           row={{ id: open.id, docNo: open.docNo, categoryName: open.product, farmId }}
@@ -214,16 +211,19 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
 /** One load (P:1868-1876); the whole row opens it, the number is the keyboard's way in. */
 function ShipmentLine({ row, onOpen }: { row: ShipmentRow; onOpen: () => void }) {
   const { t } = useTranslation();
-  const isComplete = row.net !== null;
-  const full = isComplete
-    ? formatMoney(row.fullCost)
-    : row.fullCost > 0
+  // Hidden money says nothing about the cost: no «maya natamam» for it.
+  const isIncomplete = row.revenue !== null && row.net === null;
+  const full = !isIncomplete
+    ? moneyText(row.fullCost)
+    : row.fullCost !== null && row.fullCost > 0
       ? t('finance.shipments.fullPartial', { amount: formatMoney(row.fullCost) })
       : '—';
   return (
     <tr
       onClick={onOpen}
-      title={t(isComplete ? 'finance.shipments.rowTitle' : 'finance.shipments.rowTitleIncomplete')}
+      title={t(
+        isIncomplete ? 'finance.shipments.rowTitleIncomplete' : 'finance.shipments.rowTitle',
+      )}
       className="cursor-pointer border-t border-canvas hover:bg-canvas"
     >
       <td className="py-[9px] pe-2 ps-0.5 text-label whitespace-nowrap text-muted tnum">
@@ -243,18 +243,16 @@ function ShipmentLine({ row, onOpen }: { row: ShipmentRow; onOpen: () => void })
       <td className={cn(TD, 'text-end whitespace-nowrap')}>
         {formatWeight(row.quantityGram, { exactKg: true })}
       </td>
-      <td className={cn(TD, 'text-end whitespace-nowrap')}>{formatMoney(row.revenue)}</td>
+      <td className={cn(TD, 'text-end whitespace-nowrap')}>{moneyText(row.revenue)}</td>
       <td className={cn(TD, 'text-end font-semibold whitespace-nowrap text-warning')}>{full}</td>
       <td className="py-[9px] pe-0.5 ps-2 text-end whitespace-nowrap tnum">
         <span className={cn('block text-compact font-bold', netClass(row.net))}>
           {row.net === null ? '—' : signedMoney(row.net)}
         </span>
         <span className="block text-caption font-semibold text-subtle">
-          {row.marginPercent === null
-            ? t('finance.shipments.incomplete')
-            : t('finance.shipments.margin', {
-                percent: percentText(row.marginPercent),
-              })}
+          {row.marginPercent !== null
+            ? t('finance.shipments.margin', { percent: percentText(row.marginPercent) })
+            : isIncomplete && t('finance.shipments.incomplete')}
         </span>
       </td>
     </tr>

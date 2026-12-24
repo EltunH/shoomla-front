@@ -5060,7 +5060,11 @@
         "category": "Bu kateqoriya gəlir üçün deyil.",
         "party": "Müştəri silinib və ya aktiv deyil.",
         "noCashPermission": "Bu şəxsin kassaya pul qəbul etmə icazəsi yoxdur — icazəli şəxsi seçin.",
-        "dueReason": "Ödəniş tarixi keçib — səbəbi yazın (ən azı 5 simvol)."
+        "dueReason": "Ödəniş tarixi keçib — səbəbi yazın (ən azı 5 simvol).",
+        "zeroSum": "Məbləğ 0 çıxır — miqdarı və ya qiyməti artırın.",
+        "lotBackdate": "Lot {{date}} tarixində alınıb — ondan əvvəlki günün satışı bu lotdan götürə bilməz.",
+        "lotTakes": "Lotdan götürmə qəbul olunmadı — lot qalıqları yeniləndi, sətirləri yoxlayın.",
+        "taraMove": "Tara qəbzi qəbul olunmadı — gəlir də yazılmadı. Qəbzi yenidən açıb yoxlayın."
       },
       "advanceInvalid": "Beh məbləği düzgün deyil.",
       "lots": {
@@ -5085,14 +5089,14 @@
         "short": "Bu sort bağda əkilmir — bütün miqdar lotdan götürülməlidir: lotlarda {{sum}}, satış {{qty}}. Çatışmayan hissəni başqa lot sətri ilə əlavə edin və ya miqdarı azaldın.",
         "split": "Bölgü: lotdan {{sum}} + anbardan (bağdan birbaşa) {{rest}} — bir qeyddə qarışıq satış olar; anbar hissəsinin mayası sort-mayadan gəlir.",
         "help": "Satış bir neçə lotdan götürə bilər — hər sətir bir lotdur; cəm satış miqdarından ÇOX OLA BİLMƏZ, az olsa qalan hissə avtomatik anbardan (bağdan birbaşa) sayılır. Maya hər lotun öz ₼/kq-ı ilə hesablanır və partiya kartında «Lotdan» sətri kimi görünür.",
-        "removeTitle": "Sətri sil"
+        "removeTitle": "Sətri sil",
+        "more": "Yalnız ilk {{count}} açıq lot göstərilir."
       },
       "stockOverNonLot": "Anbar (lotsuz) hissəsi {{quantity}} bu sezonun qalığından {{over}} ÇOXDUR — yığım faktını yoxla. Qeydə mane olmur.",
       "stockOverWithLots": "Lot daxil bu satışla sezonda satılan cəmi yığımdan {{over}} ÇOXDUR (yığım qalığı {{left}}) — lotun mənbəyini və yığım faktını yoxla. Qeydə mane olmur.",
       "productLotOnly": "{{variety}} — {{product}} · alış lotu (bağda əkilmir)",
       "taraSaved": "Gəlir + tara qəbzi birgə yazıldı",
-      "taraDropped": "Tara qəbzi YAZILMADI — gəlir formundan imtina edildi.",
-      "otherIncomeMissing": "«Xidmət / Digər gəlir» hələ backend-də yazılmır — qeyd saxlanmadı."
+      "taraDropped": "Tara qəbzi YAZILMADI — gəlir formundan imtina edildi."
     },
     "salary": {
       "title": "{{month}} {{year}} maaşları",
@@ -5469,7 +5473,12 @@
       "stateCollect": "alınacaq (nisyə)",
       "stateCollected": "alınıb — ödənişlə bağlanıb",
       "statePartialIn": "qismən alınıb",
-      "statePaidIn": "ödənilib — nağd satış, kassaya girib"
+      "statePaidIn": "ödənilib — nağd satış, kassaya girib",
+      "editShipmentClosed": "Göndərmə sonlandırılıb — tarix dəyişmir. Əvvəl Sahib göndərməni yenidən açmalıdır.",
+      "editBeforeLot": "Satış {{date}} tarixində alınmış lotdan götürüb — tarix ondan əvvəl ola bilməz.",
+      "editAfterDue": "Yeni tarix gözlənilən ödəniş tarixindən ({{date}}) gec ola bilməz.",
+      "editTara": "Bu qeyd tara ilə yazılıb — tarixi ayrıca dəyişmir. Qeydi ləğv edib yenidən yazın.",
+      "editBeforeSeason": "Sezon {{date}} tarixində başlayıb — məhsul ondan əvvəl satıla bilməz."
     },
     "voidExpense": {
       "purchase": "Anbar alışı",
@@ -5493,7 +5502,10 @@
         "count": "Sayıma keç",
         "text": "{{docNo}} pul qeydi {{receiptId}} tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin."
       },
-      "partyDeleted": "Bu alışın təchizatçısı silinib — nisyə alış ləğv oluna bilməz."
+      "partyDeleted": "Bu alışın təchizatçısı silinib — nisyə alış ləğv oluna bilməz.",
+      "lot": "Lot alışı",
+      "lotSold": "Bu lotdan satış götürülüb — alış ləğv olunmur. Əvvəl həmin satışı ləğv edin.",
+      "lotClosed": "Lot yekunlaşdırılıb — alış ləğv olunmur. Əvvəl Sahib lot kartında onu yenidən açmalıdır."
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",
@@ -5559,7 +5571,7 @@
         "reminderText": "gün sonra açıq qalsa amber xəbərdarlıq",
         "age_one": "satışdan {{count}} gün keçib",
         "age_other": "satışdan {{count}} gün keçib",
-        "reminderMin": "Gün sayı 1 və ya daha çox olmalıdır.",
+        "reminderMin": "Gün sayı 1–3650 arası olmalıdır.",
         "reminderSaved_one": "Xatırlatma: {{count}} gün",
         "reminderSaved_other": "Xatırlatma: {{count}} gün",
         "close": "Göndərməni sonlandır",
@@ -5675,7 +5687,8 @@
       "closedDone": "{{docNo}} yekunlaşdı",
       "reopened": "{{docNo}} yenidən açıldı — avto-ziyan silindi",
       "reopenedPlain": "{{docNo}} yenidən açıldı",
-      "stale": "Lotun vəziyyəti dəyişib — kart yeniləndi."
+      "stale": "Lotun vəziyyəti dəyişib — kart yeniləndi.",
+      "void": "LƏĞV"
     },
     "lotForm": {
       "title": "Yeni saxlama lotu",
@@ -5737,7 +5750,15 @@
       "info": "Lot PULA TOXUNMUR — nə gəlir, nə xərc yazılır. Xərclər sonra Məsrəf formasında «Lota bağla» ilə yığılır; satış formasında «Lotdan götür» maya-nı satışa keçirir. Tara göndərişi ayrıca TA-qəbzlə gedir (Anbar → Tara). Qarışıq maşın (məs. alma + armud): hər məhsula AYRICA lot yarat — nəqliyyat xərcini Məsrəfdə HƏR İKİ lota bağla, çəkiyə görə avtomatik bölünür (R-41); mal növü lotda QARIŞMIR (izlənmə praktikası).",
       "cancel": "İmtina",
       "save": "Lotu yarat",
-      "saved": "{{docNo}} yaradıldı"
+      "saved": "{{docNo}} yaradıldı",
+      "warnRange": "1–366 gün arası tam ədəd yazın.",
+      "errors": {
+        "over": "Lot sərbəst qalıqdan çoxdur — səbəbi yazın (ən azı 5 hərf).",
+        "varietyOff": "Sort bu bağda aktiv deyil — başqasını seçin.",
+        "varietyNotGrown": "Sort bu bağda əkilmir — öz yığımı yalnız bağın sortundan ola bilər.",
+        "zeroSum": "Sətrin məbləği 0 çıxır — çəkini və ya qiyməti artırın.",
+        "dueDate": "Ödəniş tarixi alış tarixindən əvvəl ola bilməz."
+      }
     },
     "nisye": {
       "title": "{{docNo}} · açıq nisyə",

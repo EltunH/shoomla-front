@@ -21,7 +21,7 @@ import {
 import { useSetBusinessDateMutation, useSetPartyMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
-import { moneyText } from '../records';
+import { moneyText, refusalDate } from '../records';
 import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
@@ -313,17 +313,31 @@ function DateFix({
         ? t('finance.expenseDetail.editAfterPayment', { date: formatDate(latestAllowed) })
         : null;
 
-  // A payment that named the record meanwhile: the backend's 422 carries its date.
+  // What holds the record's day (BE event-date.service.ts): the refusal carries the day it cannot pass.
   const refusalText = (error: unknown) => {
-    if (!isApiError(error) || error.rule !== 'date-after-payment') return null;
-    const { details } = error;
-    const date =
-      typeof details === 'object' && details !== null && 'paymentDate' in details
-        ? details.paymentDate
-        : null;
-    return typeof date === 'string'
-      ? t('finance.expenseDetail.editAfterPayment', { date: formatDate(date) })
-      : null;
+    if (!isApiError(error)) return null;
+    const on = (key: string) => {
+      const date = refusalDate(error, key);
+      return date === null ? '—' : formatDate(date);
+    };
+    switch (error.rule) {
+      case 'date-after-payment':
+        return t('finance.expenseDetail.editAfterPayment', { date: on('paymentDate') });
+      case '3.8.5-shipment':
+        return t('finance.expenseDetail.editShipmentClosed');
+      case '3.8.5-lot-backdate':
+        return t('finance.expenseDetail.editBeforeLot', { date: on('lotOn') });
+      case '3.8.5-due':
+        return t('finance.expenseDetail.editAfterDue', { date: on('dueDate') });
+      case '3.8.5-tara-move':
+        return t('finance.expenseDetail.editTara');
+      case '3.8.5-season':
+        return t('finance.expenseDetail.editBeforeSeason', { date: on('startOn') });
+      case '3.0.9-3':
+        return t('finance.payment.errors.futureDate');
+      default:
+        return null;
+    }
   };
   const submit = () => {
     if (!isDirty || refusal) return;

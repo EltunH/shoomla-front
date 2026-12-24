@@ -2362,8 +2362,11 @@ test('Gəlir lists sales, other income apart, and the product balance with its a
   await openIncome();
   const table = await screen.findByRole('table');
   await within(table).findByText('Armud');
-  // Income without a product stays out of the table and has its own card.
-  expect(within(table).queryByText(/GS-006/)).toBeNull();
+  // Income without a product is in the backend's list too, with no product and no «Yerli», and has its own card.
+  const other = within(table)
+    .getAllByText(/GS-006/)[0]!
+    .closest('tr')!;
+  expect(other).not.toHaveTextContent(t('finance.income.channel.LOCAL'));
   expect(screen.getByText(t('finance.income.otherTitle'))).toBeVisible();
   expect(screen.getByText('Traktor xidməti')).toBeVisible();
   // Void sales stay listed.
@@ -2388,7 +2391,8 @@ test('Gəlir filters and sort go to the backend', async () => {
 
   const rows = () => within(table).getAllByRole('row').slice(1);
   await user.click(within(table).getByRole('button', { name: t('finance.expenses.colAmount') }));
-  await waitFor(() => expect(rows()[0]).toHaveTextContent('Armud'));
+  await waitFor(() => expect(rows()[0]).toHaveTextContent('Traktor xidməti'));
+  expect(rows()[1]).toHaveTextContent('Armud');
   await user.click(within(table).getByRole('button', { name: /Məbləğ/ }));
   await waitFor(() => expect(rows()[0]).toHaveTextContent('Üzüm — Mədrəsə'));
 }, 20_000);
@@ -2938,7 +2942,7 @@ async function seasonHead(farmIds: string[]) {
   );
   const costed = reads.flatMap((read) => read.varieties).filter((row) => row.costOfSold !== null);
   const cost = costed.reduce((sum, row) => sum + (row.costOfSold ?? 0), 0);
-  return { cost, margin: costed.reduce((sum, row) => sum + row.revenue, 0) - cost };
+  return { cost, margin: costed.reduce((sum, row) => sum + (row.revenue ?? 0), 0) - cost };
 }
 
 test('Q616 b + Q70 a: cost of sold and margin equal the season read; a fruit without harvest stays uncosted', async () => {

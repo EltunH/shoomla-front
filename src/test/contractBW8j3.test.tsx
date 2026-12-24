@@ -47,11 +47,22 @@ async function call(email: string, path: string) {
   return response.status;
 }
 
-const pageOf = (rows: unknown[], meta: Record<string, unknown> = {}) =>
-  HttpResponse.json({
+/** A page of a record list; the figures beside it ride in `meta.sum`. */
+const pageOf = (rows: unknown[], meta: Record<string, unknown> = {}) => {
+  const { groupTotal = 0, matchedTotal = rows.length, scopeTotal = rows.length, ...page } = meta;
+  return HttpResponse.json({
     data: rows,
-    meta: { requestId: 'r', page: 1, limit: 100, total: rows.length, totalCapped: false, ...meta },
+    meta: {
+      requestId: 'r',
+      page: 1,
+      limit: 100,
+      total: rows.length,
+      totalCapped: false,
+      sum: { groupTotal, matchedTotal, scopeTotal },
+      ...page,
+    },
   });
+};
 const missing = () =>
   HttpResponse.json(
     { error: { code: 'NOT_FOUND', message: 'Cannot GET', requestId: 'r' } },
@@ -63,7 +74,7 @@ const refused = () =>
     { status: 422 },
   );
 
-/** A `FinEventResponseDTO` (no frontend extras). */
+/** A `FinEventListRowResponseDTO`; its names are null, as for a record with ids no catalogue holds. */
 const dto = (seed: Record<string, unknown>) => ({
   id: 'ev-1',
   createdAt: '2026-11-20T08:00:00.000Z',
@@ -101,6 +112,16 @@ const dto = (seed: Record<string, unknown>) => ({
   voidReason: null,
   machineId: null,
   lines: [],
+  source: 'MANUAL',
+  state: seed.payment ?? 'PAID',
+  partyType: null,
+  categoryName: null,
+  description: '',
+  descriptionEn: null,
+  assignedByName: null,
+  paidByName: null,
+  product: null,
+  formerNames: [],
   ...seed,
 });
 /** `GET /v1/finance/events` answered with these rows for the kind. */
@@ -181,8 +202,20 @@ describe('BW8j3 Məsrəf list', () => {
 
   test('J3-3', async () => {
     events([
-      dto({ id: 'ev-ma', docNo: 'MA-901', sourceModule: 'materials', sourceId: 'pur-1' }),
-      dto({ id: 'ev-si', docNo: 'MS-950', sourceModule: 'field-work', sourceId: 'we-1' }),
+      dto({
+        id: 'ev-ma',
+        docNo: 'MA-901',
+        source: 'PURCHASE',
+        sourceModule: 'materials',
+        sourceId: 'pur-1',
+      }),
+      dto({
+        id: 'ev-si',
+        docNo: 'MS-950',
+        source: 'FIELD_WORK',
+        sourceModule: 'field-work',
+        sourceId: 'we-1',
+      }),
       dto({
         id: 'ev-mw',
         docNo: 'MW-901',
@@ -512,14 +545,10 @@ describe('BW8j3 Sərmayə, Gəlir', () => {
     ).toBeVisible();
   });
 
-  test('J3-14 missing', async () => {
+  test('J3-14 a failed read of the other income is an error, not an empty card', async () => {
     server.use(http.get(`${v1}/finance/other-income`, missing));
     openTab('income', 'baxis@shoomla.az');
-    await screen.findByRole('combobox', { name: t('finance.income.channelLabel') });
-    await waitFor(() =>
-      expect(screen.queryByRole('heading', { name: t('finance.income.otherTitle') })).toBeNull(),
-    );
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
   });
 });
 

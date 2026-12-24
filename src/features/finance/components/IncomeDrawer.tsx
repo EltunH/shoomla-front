@@ -1,12 +1,11 @@
 import type { TFunction } from 'i18next';
 import { CircleAlert, Plus, Scale, ShieldAlert, TriangleAlert, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useTerm, useWriteErrorText, type TermVars } from '@/features/farm-scope';
-import { isDecimal, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
+import { isDecimal, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { useProductName } from '@/features/land';
-import { useTaraTypesQuery } from '@/features/materials';
 import {
   distinctVarietyIds,
   todayIso,
@@ -20,7 +19,7 @@ import {
   useNewStaff,
   usePartyPickerQuery,
 } from '@/features/registry';
-import { isApiError, isFieldRefusal } from '@/shared/api';
+import { isApiError, isFieldRefusal, type ApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -35,6 +34,7 @@ import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
+  Callout,
   DialogClose,
   Drawer,
   Field,
@@ -46,14 +46,15 @@ import {
 } from '@/shared/ui';
 import { useCreateIncomeMutation } from '../api/useFinanceMutations';
 import {
+  useCashPayerOptions,
   useFinanceCategoriesQuery,
   useIncomePreviewQuery,
   useProductBalanceQuery,
   usePurchaseLotsQuery,
-  useSaleLotsQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
+import { isRefusal, moneyText, refusalDate } from '../records';
 import { isMoney } from '../schemas';
 import type {
   IncomePayment,
@@ -63,7 +64,7 @@ import type {
   SaleRequest,
   TaraIncomePending,
 } from '../types';
-import { isLotOk, lotStateFor, NO_LOTS, saleLotsOf, type LotState } from '../lotTake';
+import { isLotOk, lotStateFor, NO_LOTS, type LotState } from '../lotTake';
 import { IncomeLotBlock } from './IncomeLotBlock';
 import { RetroDateNote } from './MoneyFormNotes';
 
@@ -75,8 +76,14 @@ const GRAM_PER_KG = 1000;
 const MIN_DEST = 2;
 /** Reminder days when the field is empty or unreadable (P:15520). */
 const DEFAULT_SHIP_DAYS = 30;
+/** openapi `CreateSaleRequestDTO`: destination and product name, PHI reason, reminder days. */
+const MAX_DEST = 100;
+const MAX_TEXT = 200;
+const MAX_SHIP_DAYS = 3650;
 /** Fields only the preview can explain: on their 422 the form asks it again. */
-const PREVIEW_FIELDS = new Set(['phiReason', 'advance', 'lotTakes']);
+const PREVIEW_FIELDS = new Set(['phiReason', 'advance']);
+const LOT_BACKDATE = '3.8.5-lot-backdate';
+const ZERO_SUM = '3.8.5-sale';
 /** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{varietyId}` (`LotLineResponseDTO.varietyId`). */
 const LOT_ONLY = 'lot:';
 const lotVarietyOf = (key: string) =>
@@ -252,7 +259,8 @@ export function IncomeDrawer({
   const [advance, setAdvance] = useState('');
   const [receivedById, setReceivedById] = useState('');
   const [phiReason, setPhiReason] = useState('');
-  // Owner Q617 b (OC3): without a preview, a 422 `phiReason` opens the PHI box from `details` so the sale can be re-sent.
+  // Owner Q617 b (OC3): a sale refused for PHI the preview did not show (422 `phiReason`) opens the PHI box from
+  // `details` so the sale can be re-sent.
   const [phiRefusal, setPhiRefusal] = useState<PhiRefusal | null>(null);
   const [note, setNote] = useState(tara?.note ?? '');
   const [errors, setErrors] = useState<Errors>({});
@@ -264,7 +272,8 @@ export function IncomeDrawer({
 
   const categories = useFinanceCategoriesQuery(farmId, 'OTHER_INCOME');
   const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
-  const employees = useEmployeesQuery(farmId);
+  // R-53 «in» (P:15428, AN-116): the farm's cash list, who may take money into the kassa.
+  const receiverOptions = useCashPayerOptions(farmId, 'IN');
   const staff = useNewStaff();
   const parcels = useActiveParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
@@ -297,18 +306,7 @@ export function IncomeDrawer({
   const lotState = lotStateFor(lastLots, lots, gram);
   // The farm's tara types from the last answer for this farm; a line without one of them shows the first (P:15698).
   const [lastTara, setLastTara] = useState<IncomePreview['tara']>(null);
-  // No preview answer at all (the real backend's 404, AN-96): the farm's active types from the tara read, without a
-  // balance, so a line can still be typed and read «—» (gate BG5 G-31).
-  // The preview state of the last render (the preview is read below, from the lines these types make).
-  const [isPreviewDown, setIsPreviewDown] = useState(false);
-  const typeRead = useTaraTypesQuery(farmId, isTaraOn && lastTara === null && isPreviewDown);
-  const readTypes = (typeRead.data ?? [])
-    .filter((type) => type.active)
-    .map((type): { id: string; name: string; inFarmMilli?: number } => ({
-      id: type.id,
-      name: type.name,
-    }));
-  const taraTypes = lastTara?.types ?? readTypes;
+  const taraTypes = lastTara?.types ?? [];
   const shownTara = taraLines.map((line) => ({
     ...line,
     typeId: taraTypes.some((type) => type.id === line.typeId)
@@ -333,11 +331,14 @@ export function IncomeDrawer({
         ...(lotState.source ? { lotSource: lotState.source } : {}),
         ...(isTaraOn
           ? {
-              taraLines: shownTara.map((line) => ({
-                typeId: line.typeId,
-                quantityMilli: taraMilli(line.qty),
-                returns: line.returns,
-              })),
+              // A farm without a type has nothing to ask about: an empty type is a 422.
+              taraLines: shownTara
+                .filter((line) => line.typeId !== '')
+                .map((line) => ({
+                  typeId: line.typeId,
+                  quantityMilli: taraMilli(line.qty),
+                  returns: line.returns,
+                })),
             }
           : {}),
       }
@@ -357,37 +358,19 @@ export function IncomeDrawer({
   const preview = useIncomePreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
-  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
-  const isPreviewMissing = isFresh && preview.isError;
+  // Refused (4xx): the reason shows and the save stays shut.
+  const refusal = isFresh && isRefusal(preview.error) ? preview.error : null;
+  // No answer (a server error, no connection) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError && refusal === null;
   // The last answer stays while a figure is retyped, but another farm's balance never shows under this name.
   const shown = debounced?.farmId === farmId ? preview.data : undefined;
-  // J6-17 (BG6 G-34): without the preview the purchase lots holding the sort on the sale day, by the contract read; a
-  // grown sort asks own-or-lot, a lot-only sort starts on the first. Own lots need the pending routes (BR-59, BR-08).
-  // The state holds from one settled answer to the next, so a line the lots add (a new body, a new preview) keeps them.
-  const [isLotReadOn, setIsLotReadOn] = useState(false);
-  if (isFresh && preview.isError !== isLotReadOn) setIsLotReadOn(preview.isError);
-  const saleVarietyId =
-    isSale && isLotReadOn && productKey && !isOtherProduct ? (lotVarietyId ?? productKey) : null;
-  const saleLots = useSaleLotsQuery(farmId, saleVarietyId, date);
-  const readLots = useMemo(
-    () => saleLotsOf(saleLots.data, saleVarietyId, lotVarietyId !== null),
-    [saleLots.data, saleVarietyId, lotVarietyId],
-  );
   // Kept for the next render's body (React's «information from previous renders»): a lot-only sort's first line.
-  const answeredLots = shown?.lots ?? readLots;
-  // The read has no checks of the lines: one clear entry per sent line, the backend decides on save (D-j1).
-  const blockLots =
-    shown?.lots ??
-    (readLots && {
-      ...readLots,
-      lines: lotState.lines.filter((line) => line.lotId).map(() => ({ isOver: false })),
-    });
-  if (answeredLots !== lastLots) setLastLots(answeredLots);
+  const blockLots = shown?.lots ?? null;
+  if (blockLots !== lastLots) setLastLots(blockLots);
   const answeredTara = shown?.tara ?? null;
   // A failed answer for this farm keeps the last answered types (gate BG5 G-31): the lines stay, their figures «—».
-  const isFailedHere = isPreviewMissing && debounced?.farmId === farmId;
+  const isFailedHere = isFresh && preview.isError && debounced?.farmId === farmId;
   if (answeredTara !== lastTara && !isFailedHere) setLastTara(answeredTara);
-  if (isFailedHere !== isPreviewDown) setIsPreviewDown(isFailedHere);
   const stock = shown?.stock ?? null;
   const phi = shown?.phi ?? null;
   const needsPhi = phi !== null || phiRefusal !== null;
@@ -415,14 +398,18 @@ export function IncomeDrawer({
     !isAdvanceInvalid &&
     (!needsReceiver || receivedById !== '');
   const isNoteLong = note.trim().length > MAX_NOTE;
+  // As it is sent: an empty or unreadable field is the default.
+  const shipReminderDays = Math.max(
+    1,
+    Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
+  );
+  const isShipDaysLong = isShipDaysSet && shipReminderDays > MAX_SHIP_DAYS;
   const canSave =
     isReady &&
     !isNoteLong &&
+    !(isSale && isShipDaysLong) &&
     (!isDueLate || dueReason.trim().length >= MIN_REASON) &&
-    ((isPreviewMissing &&
-      (!isSale ||
-        (isLotOk(blockLots, lotState, lineGram) &&
-          (!needsPhi || phiReason.trim().length >= MIN_REASON)))) ||
+    ((isPreviewMissing && (!isSale || !needsPhi || phiReason.trim().length >= MIN_REASON)) ||
       (figures !== undefined &&
         !figures.dueBeforeSale &&
         !figures.advanceOver &&
@@ -442,10 +429,6 @@ export function IncomeDrawer({
 
   const toOptions = (people: { id: string; name: string }[]) =>
     people.map((person) => ({ value: person.id, label: person.name }));
-  // R-53 «in» (P:15428, AN-116): only the persons who may take money into the kassa.
-  const receiverOptions = toOptions(
-    (employees.data ?? []).filter((person) => person.active && person.canReceive),
-  );
   const customerOptions = toOptions(customers.data ?? []);
   // The tara party stays offered on its farm, also when it is no customer (P:11667).
   const taraParty = tara?.party;
@@ -530,6 +513,47 @@ export function IncomeDrawer({
           })
         : null;
 
+  /** The field a refusal of the preview or the save blames, with its text; null = none on this form. */
+  const fieldRefusal = (error: unknown): { field: keyof Errors; text: string } | null => {
+    if (!isFieldRefusal(error)) return null;
+    // A day to come names no field on a sale and other income.
+    if (error.rule === '3.0.9-3')
+      return { field: 'date', text: t('finance.payment.errors.futureDate') };
+    // A sort sold only from its lot, before the lot was bought (BE sale.service.ts:285); a line's lot blames `lotTakes`.
+    if (error.rule === LOT_BACKDATE && error.field === 'businessDate')
+      return { field: 'date', text: lotBackdateText(error) };
+    const field = error.field ? FORM_FIELD[error.field] : undefined;
+    if (!field) return null;
+    const text =
+      error.rule === 'R-53'
+        ? t('finance.incomeForm.errors.noCashPermission')
+        : error.rule === ZERO_SUM && field === 'quantity'
+          ? t('finance.incomeForm.errors.zeroSum')
+          : field === 'category'
+            ? t('finance.incomeForm.errors.category')
+            : field === 'party'
+              ? t('finance.incomeForm.errors.party')
+              : field === 'dest'
+                ? t('finance.incomeForm.destNeeded')
+                : field === 'due'
+                  ? t('finance.incomeForm.dueBeforeSale')
+                  : field === 'dueReason'
+                    ? t('finance.incomeForm.errors.dueReason')
+                    : field === 'note'
+                      ? t(isNoteLong ? 'validation.textTooLong' : 'validation.textRefused')
+                      : t('validation.required');
+    return { field, text };
+  };
+  const lotBackdateText = (error: ApiError) => {
+    const on = refusalDate(error, 'lotOn');
+    return t('finance.incomeForm.errors.lotBackdate', { date: on === null ? '—' : formatDate(on) });
+  };
+  const refusedField = refusal && fieldRefusal(refusal);
+  const shownErrors: Errors = {
+    ...(refusedField ? { [refusedField.field]: refusedField.text } : {}),
+    ...errors,
+  };
+
   const handleError = (error: Error) => {
     // The farm balance moved meanwhile (R-54): the fresh answer marks the line, the lines stay.
     if (isApiError(error) && error.field === 'taraLines') {
@@ -547,37 +571,28 @@ export function IncomeDrawer({
       setPhiRefusal(parsePhiRefusal(error.details));
       return;
     }
+    // A lot was sold or bought meanwhile: the reason in words, the fresh rests beside it.
+    if (isApiError(error) && error.field === 'lotTakes') {
+      void preview.refetch();
+      toast.error(
+        error.rule === LOT_BACKDATE
+          ? lotBackdateText(error)
+          : t('finance.incomeForm.errors.lotTakes'),
+      );
+      return;
+    }
+    if (isApiError(error) && error.field === 'taraMove') {
+      toast.error(t('finance.incomeForm.errors.taraMove'));
+      return;
+    }
     if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field) && !isPreviewMissing) {
       // The form was answered for an older state (another sale moved the batches): show the fresh gate.
       void preview.refetch();
       return;
     }
-    // The real backend has no other income yet (pending BR-65): the toast names it.
-    if (!isSale && isApiError(error) && error.status === 404) {
-      toast.error(t('finance.incomeForm.otherIncomeMissing'));
-      return;
-    }
-    const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isFieldRefusal(error) && field) {
-      const message =
-        error.rule === '3.0.9-3'
-          ? t('finance.payment.errors.futureDate')
-          : error.rule === 'R-53'
-            ? t('finance.incomeForm.errors.noCashPermission')
-            : field === 'category'
-              ? t('finance.incomeForm.errors.category')
-              : field === 'party'
-                ? t('finance.incomeForm.errors.party')
-                : field === 'dest'
-                  ? t('finance.incomeForm.destNeeded')
-                  : field === 'due'
-                    ? t('finance.incomeForm.dueBeforeSale')
-                    : field === 'dueReason'
-                      ? t('finance.incomeForm.errors.dueReason')
-                      : field === 'note'
-                        ? t(isNoteLong ? 'validation.textTooLong' : 'validation.textRefused')
-                        : t('validation.required');
-      setErrors({ [field]: message });
+    const refused = fieldRefusal(error);
+    if (refused) {
+      setErrors({ [refused.field]: refused.text });
       return;
     }
     toast.error(writeErrorText(error));
@@ -653,16 +668,8 @@ export function IncomeDrawer({
             .map((line) => ({ lotId: line.lotId, quantityGram: lineGram(line.qty) })),
         }
       : {}),
-    // Only a reminder the user set (Q614 default b, BG6 G-27; as Q594 b): the key is pending (BR-67), so an untouched
-    // field keeps every sale off it.
-    ...(isShipDaysSet
-      ? {
-          shipReminderDays: Math.max(
-            1,
-            Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
-          ),
-        }
-      : {}),
+    // Only a reminder the user set (Q614 default b, BG6 G-27; as Q594 b).
+    ...(isShipDaysSet ? { shipReminderDays } : {}),
     ...(isTaraOn
       ? {
           taraLines: shownTara.map((line) => ({
@@ -701,8 +708,8 @@ export function IncomeDrawer({
     });
   };
 
-  const money = (value: number | undefined) =>
-    value === undefined || value <= 0 ? '—' : formatMoney(value);
+  const money = (value: number | null | undefined) =>
+    value === null || value === undefined || value <= 0 ? '—' : formatMoney(value);
   const signed = (value: number) => `${value < 0 ? '−' : ''}${formatKg(Math.abs(value))}`;
 
   const phiBox = needsPhi && (
@@ -719,6 +726,7 @@ export function IncomeDrawer({
       </div>
       <Input
         aria-label={t('finance.incomeForm.phiReason')}
+        maxLength={MAX_TEXT}
         value={phiReason}
         onChange={(event) => setPhiReason(event.target.value)}
         placeholder={t('finance.incomeForm.phiReason')}
@@ -770,6 +778,7 @@ export function IncomeDrawer({
         noValidate
         className="flex flex-col gap-[15px] md:gap-[19px]"
       >
+        {refusal && !refusedField && <Callout tone="danger">{writeErrorText(refusal)}</Callout>}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('finance.expenseForm.farm')} size="compact">
             {(control) => (
@@ -803,7 +812,12 @@ export function IncomeDrawer({
               </Select>
             )}
           </Field>
-          <Field label={t('finance.expenseForm.date')} size="compact" required error={errors.date}>
+          <Field
+            label={t('finance.expenseForm.date')}
+            size="compact"
+            required
+            error={shownErrors.date}
+          >
             {(control) => (
               <div>
                 <Input
@@ -850,7 +864,7 @@ export function IncomeDrawer({
               label={t('finance.expenseForm.category')}
               size="compact"
               required
-              error={errors.category}
+              error={shownErrors.category}
             >
               {(control) => (
                 <Select
@@ -881,7 +895,7 @@ export function IncomeDrawer({
               label={t('finance.expenseForm.amount')}
               size="compact"
               required
-              error={errors.amount}
+              error={shownErrors.amount}
             >
               {(control) => (
                 <Input
@@ -907,7 +921,7 @@ export function IncomeDrawer({
               labelNote={t('finance.incomeForm.productHint')}
               size="compact"
               required
-              error={errors.product}
+              error={shownErrors.product}
             >
               {(control) => (
                 <div>
@@ -930,6 +944,7 @@ export function IncomeDrawer({
                   {isOtherProduct && (
                     <Input
                       aria-label={t('finance.incomeForm.productNamePlaceholder')}
+                      maxLength={MAX_TEXT}
                       value={productName}
                       onChange={(event) => setProductName(event.target.value)}
                       placeholder={t('finance.incomeForm.productNamePlaceholder')}
@@ -944,7 +959,7 @@ export function IncomeDrawer({
                 label={t('finance.incomeForm.quantity')}
                 size="compact"
                 required
-                error={errors.quantity}
+                error={shownErrors.quantity}
               >
                 {(control) => (
                   <Input
@@ -965,7 +980,7 @@ export function IncomeDrawer({
                 label={t('finance.incomeForm.price')}
                 size="compact"
                 required
-                error={errors.price}
+                error={shownErrors.price}
               >
                 {(control) => (
                   <Input
@@ -1086,7 +1101,7 @@ export function IncomeDrawer({
             labelNote={t('finance.incomeForm.customerHint')}
             size="compact"
             required
-            error={errors.party}
+            error={shownErrors.party}
           >
             {(control) => (
               <SearchSelect
@@ -1111,11 +1126,17 @@ export function IncomeDrawer({
 
         {isSale && isExport && (
           <div className="grid grid-cols-2 gap-3">
-            <Field label={t('finance.incomeForm.dest')} size="compact" required error={errors.dest}>
+            <Field
+              label={t('finance.incomeForm.dest')}
+              size="compact"
+              required
+              error={shownErrors.dest}
+            >
               {(control) => (
                 <div>
                   <Input
                     {...control}
+                    maxLength={MAX_DEST}
                     value={destCountry}
                     onChange={(event) => {
                       setDestCountry(event.target.value);
@@ -1124,7 +1145,7 @@ export function IncomeDrawer({
                     placeholder={t('finance.incomeForm.destPlaceholder')}
                     className={FORM_INPUT}
                   />
-                  {destCountry.trim().length < MIN_DEST && !errors.dest && (
+                  {destCountry.trim().length < MIN_DEST && !shownErrors.dest && (
                     <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-danger">
                       <CircleAlert aria-hidden className="size-3 flex-none" />
                       {t('finance.incomeForm.destNeeded')}
@@ -1141,6 +1162,7 @@ export function IncomeDrawer({
               {(control) => (
                 <Input
                   {...control}
+                  maxLength={MAX_DEST}
                   value={destMarket}
                   onChange={(event) => setDestMarket(event.target.value)}
                   placeholder={t('finance.incomeForm.marketPlaceholder')}
@@ -1179,7 +1201,7 @@ export function IncomeDrawer({
             <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
               {t('finance.cashOp.kassaOf', {
                 farm: user.farms.find((farm) => farm.id === farmId)?.name ?? '',
-                amount: shown ? formatMoney(shown.cashBalance) : isPreviewMissing ? '—' : '…',
+                amount: shown ? moneyText(shown.cashBalance) : isFailedHere ? '—' : '…',
               })}
             </div>
           </div>
@@ -1190,6 +1212,7 @@ export function IncomeDrawer({
             label={t('finance.incomeForm.shipDays')}
             labelNote={t('finance.incomeForm.shipDaysHint')}
             size="compact"
+            error={isShipDaysLong ? t('finance.shipments.card.reminderMin') : undefined}
           >
             {(control) => (
               <Input
@@ -1208,7 +1231,12 @@ export function IncomeDrawer({
         )}
 
         {isOwed && (
-          <Field label={t('finance.incomeForm.due')} size="compact" required error={errors.due}>
+          <Field
+            label={t('finance.incomeForm.due')}
+            size="compact"
+            required
+            error={shownErrors.due}
+          >
             {(control) => (
               <div>
                 <Input
@@ -1244,17 +1272,17 @@ export function IncomeDrawer({
                     </div>
                     <Input
                       aria-label={t('finance.incomeForm.dueReason')}
-                      aria-invalid={errors.dueReason ? true : undefined}
+                      aria-invalid={shownErrors.dueReason ? true : undefined}
                       value={dueReason}
                       onChange={(event) => setDueReason(event.target.value)}
                       placeholder={t('finance.incomeForm.dueReason')}
                       maxLength={120}
                       className={cn(FORM_INPUT, 'min-h-11 border-warning-ring')}
                     />
-                    {errors.dueReason && (
+                    {shownErrors.dueReason && (
                       <p className="flex items-center gap-1.5 text-badge font-semibold text-danger">
                         <CircleAlert aria-hidden className="size-3 flex-none" />
-                        {errors.dueReason}
+                        {shownErrors.dueReason}
                       </p>
                     )}
                   </div>
@@ -1292,7 +1320,7 @@ export function IncomeDrawer({
                 {shown?.advanceOver && (
                   <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
                     <CircleAlert aria-hidden className="size-3 flex-none" />
-                    {t('finance.incomeForm.advanceOver', { amount: formatMoney(shown.amount) })}
+                    {t('finance.incomeForm.advanceOver', { amount: moneyText(shown.amount) })}
                   </p>
                 )}
               </div>
@@ -1306,7 +1334,7 @@ export function IncomeDrawer({
             labelNote={t('finance.incomeForm.receivedByHint')}
             size="compact"
             required
-            error={errors.receivedBy}
+            error={shownErrors.receivedBy}
           >
             {(control) => (
               <div>
@@ -1371,7 +1399,7 @@ export function IncomeDrawer({
             </div>
             {isTaraOn && (
               <>
-                {(lastTara ?? typeRead.data) && taraTypes.length === 0 && (
+                {lastTara && taraTypes.length === 0 && (
                   <p className="mt-2 text-badge font-semibold text-warning">
                     {t('finance.incomeForm.taraNoTypes')}
                   </p>
@@ -1460,7 +1488,7 @@ export function IncomeDrawer({
                           (owner Q453 b, Q464 b, BR-08). */}
                       {!line.returns &&
                         line.typeId !== '' &&
-                        (answer && !answer.hasPrice ? (
+                        (answer?.hasPrice === false ? (
                           <p className="mt-1 text-caption font-semibold text-warning">
                             {t('finance.incomeForm.taraNoPrice')}
                           </p>
@@ -1496,7 +1524,7 @@ export function IncomeDrawer({
           label={t('finance.expenseForm.note')}
           labelNote={t('finance.expenseForm.noteHint')}
           size="compact"
-          error={errors.note ?? (isNoteLong ? t('validation.textTooLong') : undefined)}
+          error={shownErrors.note ?? (isNoteLong ? t('validation.textTooLong') : undefined)}
         >
           {(control) => (
             <Input

@@ -181,12 +181,18 @@ export function ExpenseRowActions({
   // Each void also needs its module's «Silə bilər» (owner Q580 a; BG1b G-31).
   const purchase = materialPermissions(settling(access));
   const canVoidPurchase = purchase.canWrite && purchase.canDelete && !isAllFarms;
+  // A purchase is voided on its own document: a material one in the stock, a lot and a tara record in Maliyyə; another
+  // module's (fuel) not here.
+  const ofPurchase =
+    row.sourceModule === 'materials'
+      ? canVoidPurchase && row.sourceId !== null
+      : (row.sourceModule === 'tara' || (row.sourceModule === 'lot' && row.sourceId !== null)) &&
+        canSettle &&
+        canDelete;
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&
-    (row.source === 'PURCHASE' && row.sourceModule !== 'tara'
-      ? canVoidPurchase && row.sourceId !== null
-      : canSettle && canDelete);
+    (row.source === 'PURCHASE' ? ofPurchase : canSettle && canDelete);
   // What is left is the mock's extra (BR-63): unknown (null) keeps «Ödə», the payment reads the open records.
   const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining !== 0;
   return (

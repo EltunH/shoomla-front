@@ -40,11 +40,16 @@ const COL = {
 };
 const SORT_COL = 'w-[86px] flex-none text-end';
 const HEAD = 'text-caption font-extrabold tracking-[.05em]';
+const CARD_STATUS = {
+  OPEN: 'finance.lots.openCard',
+  CLOSED: 'finance.lots.closed',
+  VOID: 'finance.lots.void',
+} as const;
 
 /**
  * Lot card «LT-n · {məhsul}» (FINANCE_SPEC 2.7, P:4250-4323, logic P:12238-12265): its facts, the per-variety
  * remainder and the live cost card (production + linked costs). A purchase lot is `GET /v1/finance/lots/{id}?farmId`, an
- * own-harvest lot the pending route (owner Q567 a, BR-59); a figure the backend does not send is «—». The Sahib closes
+ * own-harvest lot `/finance/storage-lots/{id}` (owner Q567 a); a figure the backend does not send is «—». The Sahib closes
  * and reopens it (17r-3a); «+ Xərc əlavə et» opens the Məsrəf drawer with the lot linked (17r-3b).
  */
 export function StorageLotDialog({
@@ -57,7 +62,7 @@ export function StorageLotDialog({
 }) {
   const { t } = useTranslation();
   const lot = useStorageLotQuery(row);
-  const isClosed = (lot.data ?? row).status === 'CLOSED';
+  const { status } = lot.data ?? row;
   return (
     <Modal
       open
@@ -87,10 +92,10 @@ export function StorageLotDialog({
         <span
           className={cn(
             'inline-block flex-none rounded-[7px] px-3 py-[3px] text-[11px] font-extrabold',
-            isClosed ? 'bg-divider text-ink-3' : 'bg-brand-100 text-brand-700',
+            status === 'OPEN' ? 'bg-brand-100 text-brand-700' : 'bg-divider text-ink-3',
           )}
         >
-          {t(isClosed ? 'finance.lots.closed' : 'finance.lots.openCard')}
+          {t(CARD_STATUS[status])}
         </span>
       }
       footer={
@@ -113,7 +118,8 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
   const { t } = useTranslation();
   const { canWrite } = useFinancePermissions();
   const navigate = useNavigate();
-  const isClosed = lot.status === 'CLOSED';
+  // Null = the money is hidden: a missing figure is then no missing harvest.
+  const isHidden = lot.isComplete === null;
   const kg = lot.quantityGram === null ? '—' : formatKg(lot.quantityGram);
   const weight = (gram: number | null) =>
     // `qtyKgStr` (P:12435): tons from 1 000 kq (owner OQ-15), sold and left keep two kq decimals below.
@@ -179,7 +185,9 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       }),
       detail:
         variety.rateE4 === null || variety.production === null
-          ? t('finance.shipments.card.productionMissing')
+          ? isHidden
+            ? formatKg(variety.quantityGram)
+            : t('finance.shipments.card.productionMissing')
           : t(lot.isPurchase ? 'finance.lots.lineDetailPurchase' : 'finance.lots.lineDetailOwn', {
               kg: formatKg(variety.quantityGram),
               rate: formatPerKg(variety.rateE4),
@@ -188,7 +196,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       amount: variety.production === null ? '—' : formatMoney(variety.production),
       perKg: perKgText(variety.rateE4),
     })),
-    ...lot.expenses.map((line) => costLineRow(line, kg, t)),
+    ...lot.expenses.map((line) => costLineRow(line, kg, t, isHidden)),
   ];
   const totals = [
     ...(several
@@ -197,7 +205,12 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
           label: t('finance.lots.totalVariety', { variety: variety.varietyName }),
           detail: t('finance.lots.totalVarietyDetail', {
             kg: formatKg(variety.quantityGram),
-            rate: variety.costPerKgE4 === null ? '?' : perKgText(variety.costPerKgE4),
+            rate:
+              variety.costPerKgE4 === null
+                ? isHidden
+                  ? '—'
+                  : '?'
+                : perKgText(variety.costPerKgE4),
           }),
           value: variety.amount === null ? '—' : formatMoney(variety.amount),
           perKg: perKgText(variety.costPerKgE4),
@@ -208,7 +221,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       key: 'full',
       label: t('finance.shipments.card.full'),
       detail:
-        (lot.isComplete
+        (lot.isComplete !== false
           ? t('finance.shipments.card.items', { count: rows.length })
           : t('finance.shipments.card.fullIncomplete')) +
         (several ? t('finance.lots.averageNote') : ''),
@@ -233,7 +246,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       tone: 'text-ink',
     },
   ];
-  const canAddCost = !isClosed && canWrite;
+  const canAddCost = lot.status === 'OPEN' && canWrite;
 
   return (
     <>
@@ -402,20 +415,24 @@ function paymentText(lot: StorageLotCard, t: TFunction) {
   }
   return (
     t(purchase.state === 'PARTIAL' ? 'finance.lots.payPartial' : 'finance.lots.payOwed', {
-      // What is left to pay is the backend's (BR-59); a purchase lot read alone does not send it.
-      amount: purchase.remaining === null ? '—' : formatMoney(purchase.remaining),
+      amount: moneyText(purchase.remaining),
     }) + due
   );
 }
 
 const REOPEN_REASON = 3;
+/** openapi `VoidFinanceRequestDTO.reason`. */
+const REOPEN_REASON_MAX = 200;
+/** A rest the backend closes without a loss row (BE storage-lot: 4 g a line). */
+const REST_GRAM = 4;
 
 /** «Yenidən aç (səbəblə)» / «Yekunlaşdır» (P:4317-4318), Sahib only (R-42), each through its confirm (P:4376-4410). */
 function LotActions({ lot }: { lot: StorageLotCard }) {
   const { t } = useTranslation();
   const { canCloseLot } = useFinancePermissions();
   const [asking, setAsking] = useState<'close' | 'reopen' | null>(null);
-  if (!canCloseLot) return null;
+  // The void of a bought lot takes its lot with it: nothing left to close.
+  if (!canCloseLot || lot.status === 'VOID') return null;
   const isClosed = lot.status === 'CLOSED';
   return (
     <>
@@ -452,7 +469,7 @@ function LotCloseDialog({
   const action = useStorageLotCloseMutation();
   const [reason, setReason] = useState('');
   const isReopen = mode === 'reopen';
-  const left = lot.varietyRows.filter((item) => item.remainingGram > 0);
+  const left = lot.varietyRows.filter((item) => item.remainingGram > REST_GRAM);
   const leftText = left
     .map((item) => `${item.varietyName} ${formatKg(item.remainingGram)}`)
     .join(' + ');
@@ -526,6 +543,7 @@ function LotCloseDialog({
           </label>
           <Input
             id="lot-reopen-reason"
+            maxLength={REOPEN_REASON_MAX}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('finance.lots.reasonPlaceholder')}
