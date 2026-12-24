@@ -17,7 +17,7 @@ import {
 
 // Chain 8, a recommendation carried out, by hand (BE = the backend repo):
 //   the kvartal is 10 rows × 100 m × 4 m = 0,4 ha; the label says 2 L/ha, the Aqronom asks for 2,5 L/ha on sort A alone
-//   the dose is checked on the whole kvartal, not on the sort's 0,24 ha (BE work-entry.repo.ts targetArea; BI-16)
+//   the dose is checked on the whole kvartal, not on the sort's 0,24 ha (BE work-entry.repo.ts targetArea; BI-20)
 //   used 1,2 L = 3 L/ha: +50 % of the label, over the orchard's ±20 % (BE field-work/utils/dose.helper.ts;
 //     agro-task-response.dto.ts:79 «the signed gap to the label»)
 //   sprayed today, the label waits 10 days: a harvest is safe from day 10 on; earlier it needs its reason

@@ -58,7 +58,7 @@ category q module` and names the rest in the text of `module`.
 - Expected: `EXPLAIN (ANALYZE, BUFFERS)` of the statement on a season's volume, as `CONVENTIONS.md` asks for finance reads.
 - Meanwhile: nothing in the frontend; the screens wait with their loading state.
 
-- **BI-16 - the dose of a job for one sort is checked on the whole kvartal** | kind: wrong figure | severity: medium
+- **BI-20 - the dose of a job for one sort is checked on the whole kvartal** | kind: wrong figure | severity: medium
 - Where: `field-work/services/work-completion-figures.service.ts:255` asks `targetArea(entry.parcelId, entry.rowRanges)`
   (`field-work/repos/work-entry.repo.ts:988-1010`: «its target rows, or the whole parcel»). A job planned for some sorts
   has `rowRanges: null`, and its `variety_areas`, kept since planning, are not read.
@@ -71,7 +71,8 @@ category q module` and names the rest in the text of `module`.
   the same way: it offers 10 rows for a job on 6. The cost price already splits by these areas
   (migration `1790388800000-SplitSeveralVarietyCosts`).
 - Searched for a decision: `test/field-work/work-complete-preview.spec.ts:495-591` covers PARCEL and ROWS, no job by sort;
-  `CONVENTIONS.md` and `sources/uploads/agri` for «R-36», «doza», «dose»: nothing about sorts.
+  `CONVENTIONS.md` and `sources/uploads/agri` for «R-36», «doza», «dose»: nothing about sorts
+  (`3.06-field-work.md:82`, rule 11, names the kvartal's area and the picked rows only).
 - Meanwhile: nothing in the frontend, it shows the area and the scope as answered; the scenario holds today's figure.
 
 ## Collected from the slice tables (2026-12-24)
