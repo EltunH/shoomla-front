@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
-import { catalogImportResultSchema, partyExportFileSchema, taskTypeRowSchema } from '../schemas';
+import { importResultSchema, partyExportFileSchema, taskTypeRowSchema } from '../schemas';
 import { orderTaskTypes, taskTypeName } from '../systemLabels';
 import type { TaskTypeFields, TaskTypeRow } from '../types';
 import { catalogApi, useInvalidateCatalog } from './catalogApi';
@@ -35,8 +35,7 @@ export const tasksSource = {
         }),
       );
     },
-    /** The orchard's hand norm × 1000, null clears (BR-29 `PUT /v1/task-types/{id}/norm`, owner Q494): not in the
-     * backend yet (contractDrift `pending`). */
+    /** The orchard's hand norm × 1000, null clears (BR-29 `PUT /v1/task-types/{id}/norm`, owner Q494). */
     setNorm: (id: string, farmId: string, normMilli: number | null) =>
       apiRequest(`${api.one(id)}/norm`, taskTypeRowSchema, {
         method: 'PUT',
@@ -46,14 +45,14 @@ export const tasksSource = {
 } as const;
 
 /**
- * BF1d (owner Q250 a): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/task-types` (BR-103, the
+ * BF1d (owner Q250 a): the catalogue file routes. `POST /v1/imports/task-types` (BR-103, the
  * materials import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b; a new
  * row's norm is the orchard's hand norm of BR-29) and `GET /v1/task-types/export` (BR-104, AN-9: the file the backend
  * builds; `farmId` null = «Bütün bağlar»).
  */
 export const taskFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/task-types', catalogImportResultSchema, {
+    apiRequest('/imports/task-types', importResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),
@@ -78,18 +77,9 @@ export function useSetTaskNorm() {
   });
 }
 
-/**
- * How a norm write failed: `refused` = the backend has no norm route yet (its 404, BR-29), `invalid` = a 422 on
- * `normMilli` (Q236 a), else undefined (the generic error).
- */
-export const normFailure = (error: unknown) =>
-  !isApiError(error)
-    ? undefined
-    : error.status === 404
-      ? 'refused'
-      : error.code === 'VALIDATION' && error.field === 'normMilli'
-        ? 'invalid'
-        : undefined;
+/** A 422 on `normMilli` (rule `3.10.5-norm`, Q236 a): the field's own text; any other failure is the generic error. */
+export const isNormInvalid = (error: unknown) =>
+  isApiError(error) && error.code === 'VALIDATION' && error.field === 'normMilli';
 
 /** A 422 of a task type write: its rule (`3.10.5-unit`, `3.10.5-work-group`, …) and the field it blames. */
 export const taskRefusal = (error: unknown) =>

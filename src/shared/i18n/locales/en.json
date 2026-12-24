@@ -854,26 +854,28 @@
     "importRowError": "«{{column}}»: {{message}}",
     "importFarm": "Orchard",
     "importSkip": {
-      "REPEATED": "repeated in the file",
       "OTHER_FARM": "another orchard"
     },
     "importRule": {
+      "NAME_EMPTY": "name is empty",
       "NAME_SHORT": "name empty or too short",
       "NAME_LONG": "name longer than 120 characters",
       "PHONE_INVALID": "phone is not valid: {{value}}",
       "NAME_TAKEN": "this name belongs to another party",
       "NAME_REPEATED": "name repeated in the file",
       "NOV_INVALID": "«Type» can only be Fiziki or Hüquqi: {{value}}",
-      "FARM_UNKNOWN": "no such orchard"
+      "FARM_UNKNOWN": "no such orchard",
+      "TEXT_LONG": "«{{label}}» is longer than 200 characters"
     },
     "importFormat": "The file is not the template — line {{line}}",
     "importTooLarge": "The file is too large (over 100 KB) — split it and import the parts one by one",
     "importTooManyRows": "The file has more than 20 000 rows — split it and import the parts one by one",
     "importDone": "Import: {{created}} new, {{skipped}} skipped",
-    "importInfo": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
+    "importInfo": "The rows go to «{{farm}}»; a row whose «Bağ» column names another orchard is skipped. Duplicate rule: a row whose name already exists on this orchard is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
     "export": "Export",
     "exportTitle": "Export this tab's list as CSV — the columns match the import template",
     "exportDone": "CSV downloaded — it matches the import format",
+    "exportCapped": "The file would hold more than {{cap}} rows — pick one orchard and export again.",
     "materialImport": {
       "fields": {
         "unit": "Unit",
@@ -1038,6 +1040,7 @@
           "none": "not used"
         },
         "duplicate": "A unit named «{{name}}» already exists.",
+        "nameLocked": "The name cannot change: work measured in this unit has a pending piece-paid row. Complete or cancel that work first.",
         "duplicateOff": "A unit named «{{name}}» already exists — if it is switched off, turn it on with the switch."
       },
       "primary": {
@@ -1087,6 +1090,7 @@
           "minStock": "Minimum stock",
           "minStockPlaceholder": "below this level Alerts get a signal — empty = not tracked",
           "seedlingUnit": "Seedlings are counted in pieces — the unit must be «Piece».",
+          "numberMax": "Enter at most {{max}}",
           "seedlingTaken": "This product already has a seedling material — one per product.",
           "unitLocked": "The unit cannot change: this material has batches (their quantities are in this unit)."
         },
@@ -1285,8 +1289,7 @@
           "byFarm": "{{farm}}: {{norm}}",
           "allFarmsNone": "— (pick an orchard — the norm is edited per orchard)",
           "observation": "— observation work (no quantity)",
-          "invalid": "The norm must be a number greater than 0 (e.g. 400 or 1.5).",
-          "refused": "The server does not accept a hand norm yet — the norm was not saved."
+          "invalid": "The norm must be a number greater than 0 (e.g. 400 or 1.5)."
         },
         "systemRow": "system record — not switched off",
         "detail": {
@@ -1315,7 +1318,8 @@
           "normPlaceholder": "e.g. 400 — when empty, the median of recent work is used",
           "unitLocked": "The unit cannot change: this task type has completed work (old facts, norm and pay are in this unit). Create a new task type if another unit is needed.",
           "workGroupError": "Not with this group: a chemical task needs material, water and chemical tasks need a unit.",
-          "waterFacts": "The group cannot change: this task type has completed work with water hours. Create a new task type if another group is needed."
+          "waterFacts": "The group cannot change: this task type has completed work with water hours. Create a new task type if another group is needed.",
+          "waterWage": "The group cannot change to irrigation: this task type has pending work with a wage. Complete or cancel that work first."
         },
         "duplicate": "A task type named «{{name}}» already exists — no new one was created.",
         "renameDuplicate": "A task type with this name already exists — the name was not changed.",

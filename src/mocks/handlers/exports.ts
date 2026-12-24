@@ -214,7 +214,7 @@ export const exportHandlers = [
           rowCount: Math.min(rowCount, AUDIT_FILE_CAP),
           rowCountCapped: rowCount > AUDIT_FILE_CAP,
         })
-      : ok({ rowCount });
+      : ok({ rowCount, rowCountCapped: false });
   }),
   // The file: CSV UTF-8 with a BOM, `;`, CRLF, every value quoted (P:14280-14281); the audit line is the backend's.
   http.get(`${v1}/exports`, async ({ request }) => {

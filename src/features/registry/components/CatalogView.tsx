@@ -4,6 +4,8 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { isArchived, settling, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { exportCapOf } from '@/shared/lib/exportCap';
+import { formatNumber } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Card, PageHeader, SearchInput, toast } from '@/shared/ui';
@@ -77,7 +79,14 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
         saveText(made.fileName, made.content);
         toast.success(t('registry.exportDone'));
       },
-      () => toast.error(t('exports.failed')),
+      (error: unknown) => {
+        const cap = exportCapOf(error);
+        toast.error(
+          cap === null
+            ? t('exports.failed')
+            : t('registry.exportCapped', { cap: formatNumber(cap) }),
+        );
+      },
     );
 
   return (

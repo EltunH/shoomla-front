@@ -1,12 +1,10 @@
 // Phase OA slice OA13 (owner Q542 re-decided b, Z-17 b, 2026-11-30; docs/inventory/drafts/oa-small-slices.md «OA13»,
-// rows S13-1 .. S13-18): the party import preview keeps the prototype's row rules (P:9485-9497) on top of the backend's
-// dry run: a 1-character name, a name over 120, a broken phone and a name another party type of the orchard holds are
-// XƏTA rows; one XƏTA row and «Yaz» writes nothing (Q160 b). BR-76 asks the backend for the same rules.
+// rows S13-1 .. S13-18): the party import's row rules (P:9485-9497): a 1-character name, a name over 120, a broken phone
+// and a name another party type of the orchard holds are XƏTA rows; one XƏTA row and «Yaz» writes nothing (Q160 b).
+// Sync A3 F7: the rules are the backend's (BR-76), the app words them by their code.
 import { fireEvent, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
-import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
-import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
 import type { PartyTabSegment } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -39,7 +37,7 @@ const saveButton = (dialog: HTMLElement) => within(dialog).getByRole('button', {
 const counts = (dialog: HTMLElement, text: string) =>
   within(dialog).findByText(text, {}, { timeout: 6000 });
 
-test("S13-1 .. S13-6: name 2 .. 120 (an empty name stays the backend's own refusal)", async () => {
+test('S13-1 .. S13-6: name 2 .. 120, an empty name in its own words; one text per broken cell', async () => {
   const { dialog, paste } = await openImport();
   paste(
     [
@@ -58,8 +56,8 @@ test("S13-1 .. S13-6: name 2 .. 120 (an empty name stays the backend's own refus
     '3 YENİ Ab',
     `4 XƏTA ${'N'.repeat(90)} — ${LONG}`,
     `5 YENİ ${'M'.repeat(90)}`,
-    `6 XƏTA ${'L'.repeat(90)} — ${LONG}; «Ad»: At most 200 characters`,
-    '7 XƏTA x — «Ad»: A party has a name',
+    `6 XƏTA ${'L'.repeat(90)} — ${LONG}`,
+    '7 XƏTA x — ad boşdur',
   ]);
   expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
   expect(saveButton(dialog)).toBeDisabled();
@@ -148,22 +146,6 @@ test("S13-12: on the landowners tab a customer's name is XƏTA", async () => {
   ]);
 });
 
-test("S13-15: the orchard's parties read fails: the preview's failure text, «Yaz» off", async () => {
-  server.use(
-    http.get(`${env.apiBaseUrl}/v1/parties`, ({ request }) =>
-      new URL(request.url).searchParams.has('type')
-        ? undefined
-        : HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
-    ),
-  );
-  const { dialog, paste } = await openImport();
-  paste('Ad\nOA13 Alıcı');
-  expect(
-    await within(dialog).findByText(/^Yoxlama alınmadı: /, {}, { timeout: 6000 }),
-  ).toBeVisible();
-  expect(saveButton(dialog)).toBeDisabled();
-});
-
 test('S13-19 (P:9487, Q610 a; gate BG1b G-50): a name an earlier line holds is XƏTA «faylda təkrar ad»', async () => {
   const { dialog, paste } = await openImport();
   paste(['Ad;Növ', 'F13 Yeni Alıcı;', 'Ab;', 'F13 Yeni Alıcı;', 'ab;'].join('\n'));
@@ -202,7 +184,7 @@ test('S13-21 (P:9494-9496, Q160 b; gate BG1b G-49): on a refused file an own-typ
   );
   await counts(dialog, '2 yeni · 1 dəyişiksiz (ötürülür) · 1 xəta');
   expect(rows(dialog)).toEqual([
-    '2 XƏTA x — «Ad»: A party has a name',
+    '2 XƏTA x — ad boşdur',
     '3 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC',
     '4 YENİ S21 Yeni Bir',
     '5 YENİ S21 Yeni İki',
@@ -214,6 +196,10 @@ test('S13-16: the English rule texts', async () => {
   onTestFinished(async () => {
     await i18n.changeLanguage('az');
   });
+  expect(t('registry.importRule.NAME_EMPTY')).toBe('name is empty');
+  expect(t('registry.importRule.TEXT_LONG', { label: 'Note' })).toBe(
+    '«Note» is longer than 200 characters',
+  );
   expect(t('registry.importRule.NAME_SHORT')).toBe('name empty or too short');
   expect(t('registry.importRule.NAME_LONG')).toBe('name longer than 120 characters');
   expect(t('registry.importRule.PHONE_INVALID', { value: '12' })).toBe('phone is not valid: 12');

@@ -281,7 +281,7 @@ describe('step 1: usage and delete (AN-243, Q269 a, Q282 a)', () => {
     const impact = (
       await send('muhasib@shoomla.az', 'GET', `/fin-categories/${sigorta.id}/delete-impact`)
     ).data;
-    expect(impact).toEqual({ linkedCount: 0, blocked: false });
+    expect(impact).toEqual({ linkedCount: 0 });
     const base = await byName('Kommunal');
     expect((await owner('DELETE', `/fin-categories/${base.id}?farmId=f1`)).status).toBe(422);
     expect(

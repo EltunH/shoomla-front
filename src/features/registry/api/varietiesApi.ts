@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import {
-  catalogImportResultSchema,
+  importResultSchema,
   partyExportFileSchema,
   productRowSchema,
   varietyRowSchema,
@@ -44,26 +44,23 @@ export const varietiesSource = {
         product: products.find((item) => item.id === variety.productId) ?? null,
       }));
     },
-    /**
-     * Plantings of the sort and their kvartals (AN-221, P:9879-9881). Not in the backend yet (BR-30): a 404 shows «—»
-     * (owner Q494 a).
-     */
+    /** Plantings of the sort and their kvartals (AN-221, P:9879-9881). */
     usage: (id: string, signal?: AbortSignal) =>
       apiRequest(`${api.one(id)}/usage`, varietyUsageSchema, signal ? { signal } : {}),
-    /** One colour per sort name for the organisation (AN-222, owner Q228 a); not in the backend yet (BR-34). */
+    /** One colour per sort name for the organisation (AN-222, owner Q228 a); a caller of every orchard only. */
     setColor: (id: string, color: string) =>
       apiRequest(`${api.one(id)}/color`, varietyRowSchema, { method: 'PUT', body: { color } }),
   },
 } as const;
 
 /**
- * BF1c (owner Q250 a, Q233 b): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/varieties` (BR-101, the
+ * BF1c (owner Q250 a, Q233 b): the catalogue file routes. `POST /v1/imports/varieties` (BR-101, the
  * materials import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b) and
  * `GET /v1/varieties/export` (BR-102, AN-9: the file the backend builds; `farmId` null = «Bütün bağlar»).
  */
 export const varietyFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/varieties', catalogImportResultSchema, {
+    apiRequest('/imports/varieties', importResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),

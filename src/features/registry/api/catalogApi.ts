@@ -33,7 +33,7 @@ export type WithClientUuid<F> = F & { clientUuid: string };
  * maximum), of one orchard on a per-orchard tab (`farmId`; null = the «Bütün bağlar» merge, `farmId=all`, AN-5, owner
  * Q446 a) or of the organisation (`scope` 'organisation': units, no `farmId` anywhere), create with its `clientUuid`, a
  * PATCH for fields or the active flag with the optimistic lock and the row's orchard, delete (`?farmId` on a per-orchard
- * row) and its impact (AN-204, not in the backend yet: BR-25). `F` = the form fields.
+ * row) and its impact (AN-204). `F` = the form fields.
  */
 export function catalogApi<R extends CatalogRow, F>(
   path: string,

@@ -22,7 +22,7 @@ const OWNER_CUSTOMERS =
   '\uFEFFAd;Növ;Telefon;Ünvan;VÖEN;Qeyd\r\nAraz Market ASC;Pərakəndə;012 345 67 89;Bakı;1409876543;sezon alıcısı\r\nXaçmaz Meyvə MMC;Topdan;070 111 22 33;Xaçmaz;;ixrac tərəfdaşı\r\n';
 const OWNER_SUPPLIERS =
   '\uFEFFAd;Növ;Telefon;Ünvan;VÖEN;Qeyd\r\nAqroKimya Servis MMC;Gübrə-dərman;050 123 45 67;Bakı, Nizami küç. 12;1401234567;əsas dərman təchizatçısı\r\nQuba Ting Bazası;Ting;055 987 65 43;Quba rayonu;;\r\n';
-const PARTY_FIELDS = ['Ad *', 'Növ', 'Telefon', 'Ünvan', 'VÖEN', 'Qeyd'];
+const PARTY_FIELDS = ['Ad *', 'Növ', 'Telefon', 'Ünvan', 'VÖEN', 'Qeyd', 'Bağ'];
 
 const saved: { name: string; text: string }[] = [];
 beforeEach(() => {
@@ -180,7 +180,7 @@ test('I-7 (Q164 a): the suppliers template is the owner file as it is', async ()
   expect(saved.find((item) => item.text)?.text).toBe(OWNER_SUPPLIERS);
 });
 
-test('B-27 (Q165 b): Torpaq sahibləri has its own import: title, five fields, header-line template', async () => {
+test('B-27 (Q165 b): Torpaq sahibləri has its own import: title, six fields, header-line template', async () => {
   const { dialog, user, paste } = await openImport('landowners');
   expect(dialog).toHaveAccessibleName('İmport — Torpaq sahibləri');
   await user.click(within(dialog).getByRole('button', { name: 'Nümunə şablon (CSV)' }));
@@ -194,6 +194,7 @@ test('B-27 (Q165 b): Torpaq sahibləri has its own import: title, five fields, h
     'Ünvan=— yoxdur',
     'VÖEN=— yoxdur',
     'Qeyd=Sütun 4 — Qeyd',
+    'Bağ=— yoxdur',
   ]);
 });
 
@@ -211,7 +212,7 @@ test('B-6, B-7: the switch on an empty box, a header line only, blank lines only
   expect(within(dialog).getByText(EMPTY)).toBeInTheDocument();
 });
 
-test('B-8, B-10, I-13, I-15: typed text maps at once: caption, six fields, named column options', async () => {
+test('B-8, B-10, I-13, I-15: typed text maps at once: caption, seven fields, named column options', async () => {
   const { dialog, box, user, paste } = await openImport();
   await user.type(box, 'Ad{Enter}Ab');
   expect(box).toHaveFocus();
@@ -223,6 +224,7 @@ test('B-8, B-10, I-13, I-15: typed text maps at once: caption, six fields, named
     'Ünvan=— yoxdur',
     'VÖEN=— yoxdur',
     'Qeyd=— yoxdur',
+    'Bağ=— yoxdur',
   ]);
   await paste(
     // Two XƏTA rows on the backend's rules (BW8c2, Q511 a): a customer «Növ» not Fiziki / Hüquqi (BR-28), no name.
@@ -236,6 +238,7 @@ test('B-8, B-10, I-13, I-15: typed text maps at once: caption, six fields, named
     'Ünvan=— yoxdur',
     'VÖEN=— yoxdur',
     'Qeyd=— yoxdur',
+    'Bağ=— yoxdur',
   ]);
   expect(options(dialog)).toEqual([
     '— yoxdur',
@@ -263,6 +266,7 @@ test('B-11, B-17: switch off: unnamed options and mapping by position; ragged ro
     'Ünvan=— yoxdur',
     'VÖEN=— yoxdur',
     'Qeyd=— yoxdur',
+    'Bağ=— yoxdur',
   ]);
   expect(options(dialog)).toEqual(['— yoxdur', 'Sütun 1', 'Sütun 2', 'Sütun 3']);
   await user.click(headerSwitch(dialog));
@@ -367,6 +371,7 @@ test('Q166 b: an .xlsx file: the first sheet goes into the box as tab text and m
     'Ünvan=— yoxdur',
     'VÖEN=Sütun 4 — VÖEN',
     'Qeyd=— yoxdur',
+    'Bağ=— yoxdur',
   ]);
 });
 

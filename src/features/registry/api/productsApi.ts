@@ -21,9 +21,8 @@ const categoriesApi = catalogApi<ProductCategory, ProductCategoryFields>(
 /**
  * The product categories of the chip strip and the product form (openapi `/v1/product-categories`, BW8b2), one orchard's
  * (owner Q223 b), or every held orchard's under «Bütün bağlar» (`farmId=all`, AN-5): the system rows first in the label
- * map's order, then the orchard's own by creation (AN-202). A known name returns the existing row (Q345 b). Rename and
- * delete are not in the backend yet (BR-33): the app keeps calling them, their 404 is the error toast / the plain
- * confirm (owner Q494 a). A write refreshes the product rows that name the category.
+ * map's order, then the orchard's own by creation (AN-202). A known name returns the existing row (Q345 b). A write
+ * refreshes the product rows that name the category.
  */
 export const productCategoriesSource = {
   segment: 'prodcat',
@@ -67,10 +66,7 @@ export const productsSource = {
         ),
       }));
     },
-    /**
-     * Kvartals of the product name in every orchard (AN-215, P:9906). Not in the backend yet (BR-30): a 404 shows «—»
-     * (owner Q494 a).
-     */
+    /** Kvartals of the product name in every orchard (AN-215, P:9906). */
     usage: (id: string, signal?: AbortSignal) =>
       apiRequest(`${api.one(id)}/usage`, productUsageSchema, signal ? { signal } : {}),
   },

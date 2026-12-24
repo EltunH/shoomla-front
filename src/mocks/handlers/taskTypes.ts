@@ -18,7 +18,17 @@ import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
 import { importUnit } from './materialsCatalog';
-import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
+import {
+  byLine,
+  csvRecords,
+  farmScopedRecords,
+  importBodyTooLarge,
+  importCapRefusal,
+  nameProblems,
+  rowsRefusal,
+  type ImportRowError,
+  type ImportSkip,
+} from './parties';
 
 // Mock of «Reyestr › Əməliyyatlar» as openapi `/v1/task-types` at 82533ed (BW8b4): DTOs `TaskTypeResponseDTO`,
 // `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
@@ -274,7 +284,12 @@ const writeNorm = (row: TaskTypeRecord, normMilli: number | null) =>
 // `sources/import-sablonlar/6-emeliyyat-novleri.csv`), the materials import's shape (BR-96).
 const IMPORT_HEADER = ['Ad', 'Vahid', 'Norma (adambaşı/gün)'] as const;
 /** The form's name limit (owner Q542 b: `NAME_MAX` 120). */
-const IMPORT_NAME_MAX = 120;
+/** The record field each template column fills, as the backend names it beside the column. */
+const IMPORT_FIELD: Record<string, string> = {
+  Ad: 'name',
+  Vahid: 'unitId',
+  'Norma (adambaşı/gün)': 'normMilli',
+};
 const importSchema = z.object({
   farmId: z.string().min(1),
   csv: z.string(),
@@ -351,7 +366,7 @@ function planTaskImport(
       ),
     };
   }
-  const errors: { line: number; column: string; message: string }[] = [...scope.errors];
+  const errors: ImportRowError[] = [...scope.errors];
   const rows: { line: number; name: string; unit: string | null; normMilli: number | null }[] = [];
   const seen = new Set<string>();
   for (const record of records.slice(1)) {
@@ -366,17 +381,20 @@ function planTaskImport(
     }
     const { line } = record;
     const [name = '', unitText = '', normText = ''] = record.cells.map((cell) => cell.trim());
-    const refuse = (column: string, message: string) => errors.push({ line, column, message });
-    if (name.length < 2) refuse('Ad', 'A task type has a name of at least 2 characters');
-    else if (name.length > IMPORT_NAME_MAX) refuse('Ad', `At most ${IMPORT_NAME_MAX} characters`);
-    else if (seen.has(nameKey(name))) refuse('Ad', 'An earlier line has the same name');
+    const refuse = (column: string, code: string, message: string) =>
+      errors.push({ line, column, code, field: IMPORT_FIELD[column] ?? '', message });
+    for (const { code, message } of nameProblems(name, seen.has(nameKey(name)))) {
+      refuse('Ad', code, message);
+    }
     seen.add(nameKey(name));
     const unit = importTaskUnit(unitText);
-    if (unit === undefined) refuse('Vahid', 'No active unit has this name (3.10.5-fk)');
+    if (unit === undefined)
+      refuse('Vahid', 'UNIT_INVALID', 'No active unit has this name (3.10.5-fk)');
     const normMilli = importNorm(normText);
-    if (normMilli === undefined) refuse('Norma (adambaşı/gün)', 'A number above 0 (BR-29)');
+    if (normMilli === undefined)
+      refuse('Norma (adambaşı/gün)', 'NUMBER_INVALID', 'A number above 0 (BR-29)');
     else if (unit === null && normMilli !== null) {
-      refuse('Norma (adambaşı/gün)', 'An observation task has no norm');
+      refuse('Norma (adambaşı/gün)', 'NUMBER_INVALID', 'An observation task has no norm');
     }
     if (
       errors.some((error) => error.line === line) ||
@@ -387,26 +405,15 @@ function planTaskImport(
     }
     rows.push({ line, name, unit, normMilli });
   }
-  const skipped: { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' }[] = [
-    ...scope.other,
-  ];
+  const skipped: ImportSkip[] = [...scope.other];
   const fresh = rows.filter((row) => {
     const exists = heldTask(farmId, row.name) !== undefined;
     if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
     return !exists;
   });
   // A refused file names its skipped lines too (BR-103), so the preview shows a held task DƏYİŞİKSİZ, not YENİ.
-  if (errors.length) {
-    return {
-      refusal: apiError(
-        422,
-        'VALIDATION',
-        `${errors.length} row(s) break a rule; nothing was written`,
-        { rule: 'IM-rows', details: { errors, skipped } },
-      ),
-    };
-  }
-  return { fresh, skipped };
+  if (errors.length) return { refusal: rowsRefusal(errors, skipped) };
+  return { fresh, skipped: byLine(skipped) };
 }
 
 /** «Vahid» as the list shows it (`taskUnitText`): the unit's az short, «müşahidə (kəmiyyətsiz)» for no unit. */
@@ -653,6 +660,6 @@ export const taskTypesHandlers = [
     if (denied) return denied;
     const current = findTask(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
-    return ok({ linkedCount: linesOf([current.id]).length, blocked: false });
+    return ok({ linkedCount: linesOf([current.id]).length });
   }),
 ];

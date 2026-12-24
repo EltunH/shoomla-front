@@ -854,26 +854,28 @@
     "importRowError": "«{{column}}»: {{message}}",
     "importFarm": "Bağ",
     "importSkip": {
-      "REPEATED": "faylda təkrar",
       "OTHER_FARM": "başqa bağ"
     },
     "importRule": {
+      "NAME_EMPTY": "ad boşdur",
       "NAME_SHORT": "ad boş və ya çox qısadır",
       "NAME_LONG": "ad 120 simvoldan uzundur",
       "PHONE_INVALID": "telefon düzgün deyil: {{value}}",
       "NAME_TAKEN": "bu ad başqa tərəfdə var",
       "NAME_REPEATED": "faylda təkrar ad",
       "NOV_INVALID": "«Növ» yalnız Fiziki və ya Hüquqi ola bilər: {{value}}",
-      "FARM_UNKNOWN": "bu bağ tapılmadı"
+      "FARM_UNKNOWN": "bu bağ tapılmadı",
+      "TEXT_LONG": "«{{label}}» 200 simvoldan uzundur"
     },
     "importFormat": "Fayl şablona uyğun deyil — sətir {{line}}",
     "importTooLarge": "Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin",
     "importTooManyRows": "Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin",
     "importDone": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
-    "importInfo": "Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
+    "importInfo": "Sətirlər «{{farm}}» bağına yazılır; faylın «Bağ» sütununda başqa bağ göstərilən sətir ötürülür. Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
     "export": "İxrac",
     "exportTitle": "Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur",
     "exportDone": "CSV yükləndi — import formatı ilə uyğundur",
+    "exportCapped": "Fayl {{cap}} sətirdən çox olardı — bir bağ seçib ixrac edin.",
     "materialImport": {
       "fields": {
         "unit": "Vahid",
@@ -1038,6 +1040,7 @@
           "none": "istifadə yoxdur"
         },
         "duplicate": "«{{name}}» adlı vahid artıq var.",
+        "nameLocked": "Ad dəyişmir: bu vahidlə ölçülən işdə işəmuzd haqqı olan gözləyən sətir var. Əvvəl o işi tamamlayın və ya ləğv edin.",
         "duplicateOff": "«{{name}}» adlı vahid artıq var — söndürülübsə açarla yandırın."
       },
       "primary": {
@@ -1087,6 +1090,7 @@
           "minStock": "Minimum anbar qalığı",
           "minStockPlaceholder": "bu həddən aşağı düşəndə Xəbərdarlıqlara siqnal — boş = izlənmir",
           "seedlingUnit": "Ting ədədlə sayılır — vahid «ədəd» olmalıdır.",
+          "numberMax": "Ən çox {{max}} yazın",
           "seedlingTaken": "Bu məhsulun ting materialı artıq var — hər məhsula bir ting.",
           "unitLocked": "Vahid dəyişdirilmir: bu materialın partiyaları var (miqdarlar bu vahiddədir)."
         },
@@ -1285,8 +1289,7 @@
           "byFarm": "{{farm}}: {{norm}}",
           "allFarmsNone": "— (bağ seçin — redaktə bağ-bağdır)",
           "observation": "— müşahidə işi (kəmiyyətsiz)",
-          "invalid": "Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).",
-          "refused": "Server hələ əl normasını qəbul etmir — norma yazılmadı."
+          "invalid": "Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."
         },
         "systemRow": "sistem qeydi — söndürülmür",
         "detail": {
@@ -1315,7 +1318,8 @@
           "normPlaceholder": "məs. 400 — boşdursa son işlərin medianı işləyir",
           "unitLocked": "Vahid dəyişdirilmir: bu növdə tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa vahid lazımdırsa, yeni iş növü yaradın.",
           "workGroupError": "Bu qrupla olmur: dərman-gübrə işi material tələb edir, suvarma və dərman-gübrə işinin vahidi olmalıdır.",
-          "waterFacts": "Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın."
+          "waterFacts": "Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.",
+          "waterWage": "Qrup suvarmaya dəyişmir: bu növdə haqqı yazılmış gözləyən iş var. Əvvəl o işi tamamlayın və ya ləğv edin."
         },
         "duplicate": "«{{name}}» adlı əməliyyat növü artıq var — yenisi yaradılmadı.",
         "renameDuplicate": "Bu adda əməliyyat növü artıq var — ad dəyişilmədi.",

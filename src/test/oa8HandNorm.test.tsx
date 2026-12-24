@@ -201,17 +201,16 @@ describe('the row input (writer on one orchard)', () => {
     expect(puts).toHaveLength(0);
   });
 
-  test('S8-8: the backend without the route (404): the refusal by name under the input; no second PUT', async () => {
+  test('S8-8 (sync A3 F2): a 404 (the task is gone) is the error toast like any failure; the typed text stays', async () => {
     server.use(http.put(`${v1}/task-types/:id/norm`, notFound));
     const puts = normPuts();
     const { user } = await openTasks();
     const input = await waitFor(() => normInput('Budama'));
     await user.type(input, '25');
     fireEvent.blur(input);
-    expect(await screen.findByText(t('registry.catalog.tasks.norm.refused'))).toBeInTheDocument();
+    expect(await screen.findByText(t('common.errors.notFound'))).toBeInTheDocument();
     expect(input).toHaveValue('25');
-    fireEvent.blur(input);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(input).toHaveAttribute('aria-invalid', 'false');
     expect(puts).toHaveLength(1);
   });
 
@@ -227,7 +226,6 @@ describe('the row input (writer on one orchard)', () => {
     fireEvent.blur(input);
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(input).toHaveValue('25');
-    expect(screen.queryByText(t('registry.catalog.tasks.norm.refused'))).toBeNull();
   });
 
   test('S8-10: a slow save keeps the input read-only and busy; one PUT', async () => {
@@ -358,7 +356,7 @@ describe('the task form', () => {
     expect(puts).toHaveLength(0);
   });
 
-  test('S8-18: an edit whose norm the backend refuses (404): the task saves, the refusal toast by name', async () => {
+  test('S8-18 (sync A3 F2): an edit whose norm write fails (404): the task saves, the error toast', async () => {
     server.use(http.put(`${v1}/task-types/:id/norm`, notFound));
     const puts = normPuts();
     const { user, dialog } = await openEdit('Kölgələmə toru');
@@ -366,7 +364,7 @@ describe('the task form', () => {
     await user.type(formNorm(dialog), '500');
     await user.click(within(dialog).getByRole('button', { name: t('common.actions.save') }));
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
-    expect(await screen.findByText(t('registry.catalog.tasks.norm.refused'))).toBeInTheDocument();
+    expect(await screen.findByText(t('common.errors.notFound'))).toBeInTheDocument();
     expect(puts).toHaveLength(1);
     expect(task('f1', 'Kölgələmə toru').norm).toBe(400);
   });
@@ -382,12 +380,11 @@ describe('the task form', () => {
     ).toBeInTheDocument();
   });
 
-  test('S8-22: the English refusal and error texts', async () => {
+  test('S8-22: the English error text', async () => {
     await i18n.changeLanguage('en');
     onTestFinished(async () => {
       await i18n.changeLanguage('az');
     });
-    expect(t('registry.catalog.tasks.norm.refused')).toMatch(/^The server/);
     expect(t('registry.catalog.tasks.norm.invalid')).toMatch(/greater than 0/);
   });
 });

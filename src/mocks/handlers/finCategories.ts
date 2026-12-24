@@ -296,7 +296,6 @@ export const finCategoriesHandlers = [
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');
     return ok({
       linkedCount: categoryUsage(current.id, current.farmId).recordCount,
-      blocked: false,
     });
   }),
 ];
