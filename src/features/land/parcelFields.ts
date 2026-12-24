@@ -84,7 +84,7 @@ export function toCreateFields(values: ParcelFormValues): CreateParcelFields {
 // ---- Step 4 trellis state (AN-128) ----
 
 export type IntervalInput = { from: string; to: string; per: string };
-/** One norm line of a row group, keyed `${group}.${key}`; only what the user changed. */
+/** One norm line of a row group, keyed `${group}.${key}` by its place in the form; only what the user changed. */
 export type TrellisLineInput = {
   isOff?: boolean;
   quantity?: string;
@@ -135,7 +135,7 @@ export const isPerRowOverLimit = (text: string) =>
  * Every step 4 number input of the shown row groups holds a number or nothing; otherwise the create stays grey
  * (input shape only, the quantities are the backend's, AN-128).
  */
-export function isTrellisInputValid(input: TrellisInput, groupCount: number) {
+export function isTrellisInputValid(input: TrellisInput, kept: readonly number[]) {
   const intervalsOk = (intervals: IntervalInput[] | undefined) =>
     (intervals ?? []).every((interval) =>
       [interval.from, interval.to, interval.per].every(isNumberText),
@@ -147,7 +147,7 @@ export function isTrellisInputValid(input: TrellisInput, groupCount: number) {
     !isPerRowOverLimit(input.cablesPerRow) &&
     Object.entries(input.lines).every(
       ([id, line]) =>
-        Number(id.split('.')[0]) >= groupCount ||
+        !kept.includes(Number(id.split('.')[0])) ||
         (isNumberText(line.quantity) && intervalsOk(line.intervals)),
     ) &&
     input.custom.every((line) => isNumberText(line.perRow) && intervalsOk(line.intervals))
@@ -164,26 +164,40 @@ const toIntervals = (intervals: IntervalInput[] | undefined): TrellisInterval[] 
     : null;
 
 /**
- * The row groups the backend keeps: a row count and a length, typed or derived from the trees (its `trellis.groups`,
- * which a line's `group` counts in).
+ * The places in the form of the row groups the backend keeps, in its order (`trellis.groups`, which a line's `group`
+ * counts in): a row count and a length, typed or derived from the trees.
  */
-export const keptGroupCount = (groups: ParcelFormValues['rowGroups']) =>
-  groups.filter(
-    (group) =>
-      positiveOrNull(group.rowCount, 1) !== null &&
-      (positiveOrNull(group.length, HUNDRED) ?? positiveOrNull(group.treesPerRow, 1)) !== null,
-  ).length;
+export const keptGroups = (groups: ParcelFormValues['rowGroups']) =>
+  groups.flatMap((group, index) =>
+    positiveOrNull(group.rowCount, 1) !== null &&
+    (positiveOrNull(group.length, HUNDRED) ?? positiveOrNull(group.treesPerRow, 1)) !== null
+      ? [index]
+      : [],
+  );
 
-/** `groupCount`: a changed line of a group removed since is left out; the backend answers it as invalid. */
-export function toTrellisRequest(input: TrellisInput, groupCount: number): TrellisRequest {
+/** A row group is removed from the form: its lines go with it, those of the later groups keep their group. */
+export const withoutGroup = (input: TrellisInput, removed: number): TrellisInput => ({
+  ...input,
+  lines: Object.fromEntries(
+    Object.entries(input.lines).flatMap(([id, line]) => {
+      const [group = '0', key = ''] = id.split('.');
+      const at = Number(group);
+      return at === removed ? [] : [[lineKey(at > removed ? at - 1 : at, key), line]];
+    }),
+  ),
+});
+
+/** `kept` (`keptGroups`): a changed line of a group not in it is left out; the backend answers it as invalid. */
+export function toTrellisRequest(input: TrellisInput, kept: readonly number[]): TrellisRequest {
   return {
     wireRows: truncOrNull(input.wireRows),
     cablesPerRow: truncOrNull(input.cablesPerRow),
     lines: Object.entries(input.lines).flatMap(([id, line]) => {
       const [group = '0', key = ''] = id.split('.');
-      if (Number(group) >= groupCount) return [];
+      const at = kept.indexOf(Number(group));
+      if (at < 0) return [];
       return {
-        group: Number(group),
+        group: at,
         key,
         isOff: line.isOff ?? false,
         // null = untouched (the norm counts); a cleared field counts 0 (P:13008).
@@ -225,7 +239,7 @@ export function toPreviewRequest(
       ? values.sections.map((section) => scaledOrNull(section.length, HUNDRED) ?? 0)
       : null,
     sectionGapCm: values.hasSections ? (scaledOrNull(values.sectionGap, HUNDRED) ?? 0) : 0,
-    trellis: trellis ? toTrellisRequest(trellis, keptGroupCount(values.rowGroups)) : null,
+    trellis: trellis ? toTrellisRequest(trellis, keptGroups(values.rowGroups)) : null,
   };
 }
 

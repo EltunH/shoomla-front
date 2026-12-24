@@ -6,7 +6,7 @@ import {
   useWriteTrellisMutation,
 } from '../api/useParcelMutations';
 import {
-  keptGroupCount,
+  keptGroups,
   toCreateFields,
   toParcelFields,
   toTenureFields,
@@ -80,7 +80,7 @@ export function useSaveParcel(
           body: {
             clientUuid: trellisUuid,
             farmId,
-            ...toTrellisRequest(trellis, keptGroupCount(values.rowGroups)),
+            ...toTrellisRequest(trellis, keptGroups(values.rowGroups)),
           },
         });
         return { ok: true, parcel: created };
