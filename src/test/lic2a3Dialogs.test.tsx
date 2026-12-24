@@ -351,3 +351,20 @@ describe('LIC2a3 — head meta line (A-23, A-24)', () => {
     );
   });
 });
+
+test('code review A2: a lost payment, then a corrected amount: another clientUuid', async () => {
+  server.use(
+    http.post(`${base}/organizations/org-1/payments`, () => apiError(500, 'INTERNAL', 'boom')),
+  );
+  const sent = bodies('post', '/organizations/org-1/payments');
+  const { ctx, dialog } = await openRecord('org-1');
+  for (const [index, value] of ['99', '99', '100'].entries()) {
+    fireEvent.change(field(dialog, /^M.bl../), { target: { value } });
+    await save(ctx, dialog);
+    await waitFor(() => expect(sent).toHaveLength(index + 1));
+    await within(dialog).findByRole('alert');
+  }
+  const keys = sent.map((body) => body.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

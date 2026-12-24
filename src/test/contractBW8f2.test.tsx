@@ -695,3 +695,20 @@ test('F2-18: 422 `3.5.5-move` and 423 R-52 on the delete give their texts', asyn
     t('common.errors.periodLocked', { farm: 'Şamaxı Bağı', date: formatDate('2026-10-31') }),
   );
 });
+
+test('code review A2: a lost answer, then corrected rows: another clientUuid', async () => {
+  server.use(http.post(`${v1}/plantings`, () => HttpResponse.error()));
+  const sent = bodies('POST', /\/v1\/plantings$/);
+  const { user, drawer } = await openFree();
+  await rows(user, drawer, '1', '2');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await rows(user, drawer, '1', '3');
+    // Past the drawer's 400 ms double-click lock (P:14786).
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await save(user, drawer);
+    await waitFor(() => expect(sent).toHaveLength(count));
+  }
+  const keys = sent.map((body) => body.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

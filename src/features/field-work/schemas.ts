@@ -178,7 +178,7 @@ export const fuelTankOptionSchema = fuelTankOptionDtoSchema.transform(({ leftMil
 const rowRangeSchema = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a, BR-22): the names of the catalogue rows a record points
+ * docs/API_NEEDS.md AN-280, owner Q450 a, BR-22: the names of the catalogue rows a record points
  * at (crew categories, monthly staff, sorts), by id, as the row was named when the record was written (R-25). A deleted row
  * is never listed again, so history reads its name here; the pickers read the live lists.
  */

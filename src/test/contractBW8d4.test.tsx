@@ -632,3 +632,23 @@ describe('D4-15 .. D4-19 account actions', () => {
     expect(detailsField(email.error?.details)).toBe('email');
   });
 });
+
+test('code review A2: a lost answer, then a corrected user: another clientUuid', async () => {
+  server.use(http.post(`${v1}/users`, () => HttpResponse.error()));
+  const posts = bodiesOf('POST', /\/v1\/users$/);
+  const opened = await openCreate();
+  await fillCreate(opened);
+  for (const count of [1, 2, 3]) {
+    await waitFor(() => expect(opened.save).toHaveProperty('disabled', false));
+    if (count === 3)
+      await opened.user.type(
+        screen.getByLabelText(t('registry.users.form.note'), { exact: false }),
+        'düzəliş',
+      );
+    await opened.user.click(opened.save);
+    await waitFor(() => expect(posts).toHaveLength(count));
+  }
+  const keys = posts.map((post) => post.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

@@ -8,6 +8,7 @@ export { PlatformLicencesView } from './components/PlatformLicencesView';
 export { PlatformLoginPage } from './components/PlatformLoginPage';
 export { PlatformOverviewView } from './components/PlatformOverviewView';
 export { PlatformSessionsView } from './components/PlatformSessionsView';
+export { dropTenantSession } from './lib/tenantSession';
 export { usePlatformAuthStore } from './store/usePlatformAuthStore';
 export type {
   OrgStatus,

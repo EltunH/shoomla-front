@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
+import { useSessionStore } from '@/features/auth';
 
 export const ALL_FARMS = 'all';
 
@@ -23,3 +24,13 @@ export const useFarmScopeStore = create<FarmScopeState>()(
     { name: 'farm-scope', enabled: import.meta.env.DEV },
   ),
 );
+
+// A support session goes from customer to customer in one tab (BR-162): each one starts without the last one's orchard.
+useSessionStore.subscribe((state, previous) => {
+  if (
+    state.sessionId !== previous.sessionId &&
+    (state.isPlatformEntry || previous.isPlatformEntry)
+  ) {
+    useFarmScopeStore.setState({ selection: null });
+  }
+});

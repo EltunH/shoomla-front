@@ -552,3 +552,19 @@ describe('RE3 mock rules (AN-310; BR-10)', () => {
     expect(t('registry.roles.usedNote', { count: 1, lng: 'en' })).toContain('1');
   });
 });
+
+test('code review A2: a lost role sent again keeps its clientUuid, a corrected one takes another', async () => {
+  server.use(http.post(`${v1}/custom-roles`, () => HttpResponse.error()));
+  const posts = bodiesOf('POST', ROLES_PATH);
+  const { field, save, user } = await openForm();
+  await user.type(field, 'QA Rol');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await user.type(field, ' 2');
+    await waitFor(() => expect(save.disabled).toBe(false));
+    await user.click(save);
+    await waitFor(() => expect(posts).toHaveLength(count));
+  }
+  const keys = posts.map((post) => post.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

@@ -207,6 +207,12 @@ export function RecommendationForm({
   // The planted sorts of the kvartal (as the plan drawer); none, or no plantings read (the Aqronom on the backend
   // today, AN-178): no Sort field.
   const planted = parcelId ? distinctVarietyIds(plantings.plantingsOf(parcelId)) : [];
+  // A chosen kvartal's sorts are not known until its plantings are read: the save waits, a sort is never lost silently.
+  const plantingsRead = parcelId === '' || (!plantings.isPending && plantings.error === null);
+  // The repeated recommendation's sorts that no longer grow there: listed until the person takes them out.
+  const goneSorts = plantingsRead ? varietyIds.filter((id) => !planted.includes(id)) : [];
+  const sortName = (id: string) =>
+    plantings.varietyName(id, repeatOf?.varieties.find((item) => item.id === id)?.name);
 
   // The validation line (map §6, P:11911-11915): rows without a name are ignored; a blank «Başqa» is no target; a name
   // of the list in any case is that list target (owner Q699 a).
@@ -214,7 +220,8 @@ export function RecommendationForm({
   const typed = target === OTHER ? other.trim() : target;
   const targetName =
     (targets.data ?? []).find((item) => nameKey(item.name) === nameKey(typed))?.name ?? typed;
-  const sorts = varietyIds.length > 0 && varietyIds.length < planted.length;
+  // Every planted sort is the whole kvartal.
+  const sorts = varietyIds.length > 0 && !planted.every((id) => varietyIds.includes(id));
   // The kvartal is optional: none is the whole orchard (owner Q688 b).
   const missing = [
     typed === '' && t('agronomy.form.missingPart.target'),
@@ -232,7 +239,12 @@ export function RecommendationForm({
       : null;
   // The backend refuses a day before the farm's today.
   const isDuePast = due !== '' && due < todayIso();
-  const isOk = problem === null && !isDuePast && named.every((row) => doseOf(row.dose) !== null);
+  const isOk =
+    problem === null &&
+    !isDuePast &&
+    plantingsRead &&
+    goneSorts.length === 0 &&
+    named.every((row) => doseOf(row.dose) !== null);
 
   const body: Omit<AgroTaskCreate, 'clientUuid'> = {
     farmId,
@@ -411,7 +423,11 @@ export function RecommendationForm({
       </div>
       {parcels.error && <ErrorState error={parcels.error} onRetry={() => void parcels.refetch()} />}
 
-      {planted.length > 0 && (
+      {parcelId !== '' && plantings.error && (
+        <ErrorState error={plantings.error} onRetry={plantings.retry} />
+      )}
+
+      {planted.length + goneSorts.length > 0 && (
         <div className="mt-3" {...openListProps(sortsOpen, () => setSortsOpen(false))}>
           <p id={sortLabelId} className={LABEL}>
             {t('agronomy.form.sorts')}
@@ -427,7 +443,7 @@ export function RecommendationForm({
             )}
           >
             {varietyIds.length
-              ? varietyIds.map((id) => plantings.varietyName(id)).join(', ')
+              ? varietyIds.map(sortName).join(', ')
               : t('agronomy.form.allSorts', term)}
           </button>
           {sortsOpen && (
@@ -446,7 +462,7 @@ export function RecommendationForm({
                   <span className="min-w-0 flex-1">{t('agronomy.form.allSorts', term)}</span>
                   {varietyIds.length === 0 && <Check aria-hidden className="size-[15px]" />}
                 </button>
-                {planted.map((id) => {
+                {[...planted, ...goneSorts].map((id) => {
                   const isOn = varietyIds.includes(id);
                   return (
                     <button
@@ -460,7 +476,7 @@ export function RecommendationForm({
                       }
                       className={pickRow(isOn)}
                     >
-                      <span className="min-w-0 flex-1">{plantings.varietyName(id)}</span>
+                      <span className="min-w-0 flex-1">{sortName(id)}</span>
                       {isOn && <Check aria-hidden className="size-[15px]" />}
                     </button>
                   );
@@ -477,8 +493,10 @@ export function RecommendationForm({
               </div>
             </div>
           )}
-          {refusalOf('varietyIds') && (
-            <p className="mt-1 text-label text-danger-strong">{refusalOf('varietyIds')}</p>
+          {(goneSorts.length > 0 || refusalOf('varietyIds')) && (
+            <p className="mt-1 text-label text-danger-strong">
+              {t('agronomy.form.sortsGone', term)}
+            </p>
           )}
         </div>
       )}

@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 // `GET /v1/alerts` rows and `/summary` (openapi `AlertResponseDTO` :53917, `AlertSummaryResponseDTO` :54535). The
-// backend derives every alert and sends no text: the app words the row from `code` and the figures. Extras the contract
-// lacks are optional, so today's backend parses and the text shows «—» where one is missing: the names (AN-326), the
-// figures of the texts (AN-327 .. AN-329), the seen key (BR-90) and the codes of BR-93 .. BR-95.
+// backend derives every alert and sends no text: the app words the row from `code` and the figures. The names
+// (AN-326), the figures of the texts (AN-327 .. AN-329) and the seen key (BR-90) are optional here: the text shows «—»
+// where the answer leaves one out (`lossAmount` without the money right).
 
 export const ALERT_CATEGORIES = [
   'FINANCE',

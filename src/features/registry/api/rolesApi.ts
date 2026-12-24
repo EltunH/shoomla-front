@@ -11,7 +11,7 @@ import {
   type ApiSchemas,
 } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
-import { useClientUuid } from './catalogApi';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 
 /** A role's level in one nav module: görmür / baxır (yalnız oxu) / tam (P:7878, P:10099-10103). */
 export const roleLevelSchema = z.enum(['NONE', 'VIEW', 'FULL']);
@@ -122,20 +122,23 @@ export const invalidateCustomRoles = (queryClient: ReturnType<typeof useQueryCli
 
 /**
  * «Yeni rol» `POST /v1/custom-roles` `{clientUuid, name}` → the role (P:16591-16592; `CreateCustomRoleRequestDTO`): one
- * `clientUuid` per open form, sent again by a retry. No `baseRole`: the role starts at «Görmür» on every farm (BR-10b,
+ * `clientUuid` per content, sent again by a retry. No `baseRole`: the role starts at «Görmür» on every farm (BR-10b,
  * Q482 a). A name the organisation has is 422 `3.10.5-unique`, the 21st role 422 `3.2.5-role-limit`.
  */
 export function useCreateRole() {
-  const uuid = useClientUuid();
+  const retryKey = useRetryKey();
   const invalidate = useInvalidateRoles();
   return useMutation({
     mutationFn: (name: string) =>
       apiRequest('/custom-roles', roleRefSchema, {
         method: 'POST',
-        body: { clientUuid: uuid.take(), name } satisfies ApiBody<'/v1/custom-roles', 'post'>,
+        body: { clientUuid: retryKey({ name }), name } satisfies ApiBody<
+          '/v1/custom-roles',
+          'post'
+        >,
       }),
     onSuccess: () => {
-      uuid.done();
+      retryKey.done();
       return invalidate();
     },
   });

@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { useRef } from 'react';
 import type { z } from 'zod';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { apiAllPages, apiCommand, apiRequest, farmScopeQuery } from '@/shared/api';
 import type { RegistryListSegment } from '@/shared/config/routes';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { catalogDeleteImpactSchema } from '../schemas';
 import type { CatalogRow, CatalogTab } from '../types';
 
@@ -97,31 +97,17 @@ export function useInvalidateCatalog({
     );
 }
 
-/**
- * The `clientUuid` of one open form (BW8b B1-2, B1-3): made at the first save, sent again by every retry of it, a new
- * one after a save went through (a form that stays open for the next row).
- */
-export function useClientUuid() {
-  const current = useRef<string | null>(null);
-  return {
-    take: () => (current.current ??= crypto.randomUUID()),
-    done: () => {
-      current.current = null;
-    },
-  };
-}
-
-/** A create with its retry key, then the refresh of the tab's reads. */
+/** A create with its retry key (BW8b B1-2, B1-3), then the refresh of the tab's reads. */
 export function useCreateWithUuid<B, T>(
   source: Pick<CatalogSource<CatalogRow, unknown>, 'segment' | 'invalidates'>,
   create: (body: WithClientUuid<B>) => Promise<T>,
 ) {
   const invalidate = useInvalidateCatalog(source);
-  const uuid = useClientUuid();
+  const retryKey = useRetryKey();
   return useMutation({
-    mutationFn: (body: B) => create({ ...body, clientUuid: uuid.take() }),
+    mutationFn: (body: B) => create({ ...body, clientUuid: retryKey(body) }),
     onSuccess: () => {
-      uuid.done();
+      retryKey.done();
       return invalidate();
     },
   });

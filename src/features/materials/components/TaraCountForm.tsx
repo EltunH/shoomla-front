@@ -5,6 +5,7 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, toScaled } from '@/features/field-work';
 import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -60,8 +61,8 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   // '' = no figure; a negative one counts as 0 (`nn`, P:11806); the backend takes it as typed.
   const totalMilli = total.trim() === '' ? null : Math.max(0, toScaled(total, MILLI)) || 0;
   const typed = useDebouncedBody({ totalMilli });
-  // One retry key per open form (openapi: the same `clientUuid` returns the count it wrote).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // openapi: the same `clientUuid` returns the count it wrote.
+  const retryKey = useRetryKey();
   const preview = useTaraCountPreviewQuery({ farmId, location, typeId, ...typed.debounced });
   const [lastAnswer, setLastAnswer] = useState<TaraCountPreview | undefined>();
   // A draft the backend refuses (422) keeps the form with its last answer and says why; any other failure is an error.
@@ -125,7 +126,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
       return;
     }
     const body = { farmId, location, typeId, totalMilli, reason: reason.trim() };
-    return save.mutateAsync({ body, clientUuid }).then(
+    return save.mutateAsync({ body, clientUuid: retryKey(body) }).then(
       (saved) => {
         const signed = `${saved.diffMilli > 0 ? '+' : ''}${taraRaw(saved.diffMilli)}`;
         toast.success(

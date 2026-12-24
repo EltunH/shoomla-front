@@ -11,6 +11,7 @@ import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
@@ -194,8 +195,8 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     // A kind without a deposit is refused with one: a field just hidden never waits for the typing.
     depositQepik: depositSent === null ? null : typed.debounced.depositQepik,
   };
-  // One retry key per open form (openapi: the same `clientUuid` returns the move it wrote).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // openapi: the same `clientUuid` returns the move it wrote.
+  const retryKey = useRetryKey();
   const preview = useTaraMovePreviewQuery(draft);
   // A draft the backend refuses (422) keeps the form with its last answer and says why; any other failure is an error.
   const refusal =
@@ -341,6 +342,8 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
           }
         : {}),
     };
+    // The type's price comes with the preview, not from the person: it may move between two clicks of one receipt.
+    const clientUuid = retryKey({ ...body, unitPrice: undefined });
     const homeFarm = homeLoc.slice(2);
     const noteValues = { qty: taraRaw(qtyMilli), name: data.type?.name ?? '' };
     // qaldı with the income toggle: nothing is written here; the Gəlir drawer writes the receipt with the income

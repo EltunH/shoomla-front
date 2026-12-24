@@ -66,10 +66,12 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       : {},
   );
   const [note, setNote] = useState(row?.note ?? '');
-  // The linked İşçilər person (owner Q622 a, Q326 a; pending BR-71): the backend keeps `employeeId` on the account.
+  // The linked İşçilər person (owner Q622 a, Q326 a, BR-71): the backend keeps `employeeId` on the account.
   const staff = useCatalogListQuery(staffSource, null);
   const [employeeId, setEmployeeId] = useState(row?.employee?.id ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
+  // The e-mail of this form's last failed create: its answer may have been lost after the account was stored.
+  const [failedLogin, setFailedLogin] = useState<string | null>(null);
   const dirty = useChanged(
     name.trim(),
     email.trim(),
@@ -115,7 +117,11 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     if (!canSave) return undefined;
     // One name, one person in the organisation (owner Q332 a): the backend has no such rule (AN-263), the list is here.
     const key = similarKey(name.trim());
-    if (users.data?.some((user) => user.id !== row?.id && similarKey(user.name) === key)) {
+    const login = email.trim().toLowerCase();
+    // The account this very form may have made does not count: the same save again returns it (`clientUuid`).
+    const isOwn = (user: UserRow) =>
+      row ? user.id === row.id : login === failedLogin && user.email.toLowerCase() === login;
+    if (users.data?.some((user) => !isOwn(user) && similarKey(user.name) === key)) {
       setErrors({ name: t('registry.users.form.nameTaken') });
       return undefined;
     }
@@ -150,7 +156,6 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
         },
       );
     }
-    const login = email.trim().toLowerCase();
     if (!EMAIL.test(login)) {
       setErrors({ email: t('registry.users.form.emailError') });
       return undefined;
@@ -167,7 +172,10 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
           else toast.warning(t('registry.users.toast.createdNoMail', { name: saved.name }));
           onClose();
         },
-        onError: handleError,
+        onError: (error) => {
+          setFailedLogin(login);
+          handleError(error);
+        },
       },
     );
   };

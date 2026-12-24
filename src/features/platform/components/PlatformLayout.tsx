@@ -20,6 +20,7 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, toast } from '@/shared/ui';
 import { platformApi, platformKeys } from '../api/platformApi';
 import { formatCountdown, sessionModeLabel } from '../lib/platformFormat';
+import { dropTenantSession, enterTenantSession } from '../lib/tenantSession';
 import type { PlatformLiveSession } from '../schemas';
 import { usePlatformAuthStore } from '../store/usePlatformAuthStore';
 import { useNowMs } from '../lib/useNowMs';
@@ -38,7 +39,6 @@ function LiveSessionBanner({
   const queryClient = useQueryClient();
   const entryToken = usePlatformAuthStore((s) => s.entryToken);
   const setEntryToken = usePlatformAuthStore((s) => s.setEntryToken);
-  const startTenantSession = useSessionStore((s) => s.startSession);
 
   const nowMs = useNowMs();
   const extend = useInFlight();
@@ -63,7 +63,7 @@ function LiveSessionBanner({
       toast.error(t('platform.session.noEntryToken'));
       return;
     }
-    startTenantSession(entryToken, { platformEntry: true });
+    enterTenantSession(queryClient, entryToken);
     void navigate(MODULE_PATHS.dashboard);
   }
 
@@ -140,7 +140,15 @@ function PlatformShell() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const endPlatformAuth = usePlatformAuthStore((s) => s.endSession);
+  const entryToken = usePlatformAuthStore((s) => s.entryToken);
   const logout = useInFlight();
+
+  // The Back button leaves the customer app with its session on; ended or run out here in the panel, it goes with
+  // everything read in it.
+  useEffect(() => {
+    if (entryToken === null && useSessionStore.getState().isPlatformEntry)
+      dropTenantSession(queryClient);
+  }, [entryToken, queryClient]);
 
   const meQuery = useQuery({
     queryKey: platformKeys.me,
@@ -177,8 +185,7 @@ function PlatformShell() {
       endPlatformAuth();
       // The org-entry tenant session ends with the panel (SA-30): no customer app left behind in this browser.
       if (useSessionStore.getState().isPlatformEntry) {
-        useSessionStore.getState().endSession();
-        queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'platform' });
+        dropTenantSession(queryClient);
       }
       queryClient.removeQueries({ queryKey: platformKeys.all });
       void navigate(PLATFORM_ROUTES.login, { replace: true });

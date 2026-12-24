@@ -662,3 +662,22 @@ describe('BW8c3 detail and delete', () => {
     expect(EMPLOYEES.filter((item) => item.name === 'Tofiq')).toHaveLength(1);
   });
 });
+
+test('code review A2: a lost answer, then a corrected person: another clientUuid', async () => {
+  server.use(http.post(`${v1}/employees`, () => HttpResponse.error()));
+  const posts = recordBodies('POST', /\/v1\/employees$/);
+  const { user, dialog } = await openCreate();
+  await user.type(field(dialog, /^Ad\b/), 'Rauf');
+  await user.type(field(dialog, /^Aylıq maaş \(₼\)/), '800');
+  await user.type(field(dialog, /^Ödəniş günləri/), '5');
+  const save = within(dialog).getByRole('button', { name: t('common.actions.add') });
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await user.type(field(dialog, /^Aylıq maaş \(₼\)/), '0');
+    await waitFor(() => expect(save).toHaveProperty('disabled', false));
+    await user.click(save);
+    await waitFor(() => expect(posts[count - 1]?.body).toBeTruthy());
+  }
+  const keys = posts.map((post) => post.body!.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

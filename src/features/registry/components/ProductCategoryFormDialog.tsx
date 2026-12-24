@@ -29,9 +29,8 @@ type ProductCategoryFormDialogProps = {
  * ≥ 2 (P:16430), the 420 card, no «Sil» (the chip × deletes). A new category belongs to the selected orchard (openapi
  * `CreateProductCategoryRequestDTO`, owner Q223 b). A name the orchard already has returns that category (openapi,
  * resolved Q345 b): the modal closes, its chip is picked, «{ad} artıq var — o seçildi»; a typed system label («Meyvə»)
- * is the same pick without a request (Q498 a, the backend compares the English name only). A rename is not in the
- * backend yet (BR-33): the app sends it, a 404 is the error toast; the mock still refuses a taken name (409 DUPLICATE),
- * kept on the field (Q215 a).
+ * is the same pick without a request (Q498 a, the backend compares the English name only). A rename (BR-33)
+ * onto a taken name is refused (422 `3.10.5-unique`), kept on the field (Q215 a).
  */
 export function ProductCategoryFormDialog({
   row,

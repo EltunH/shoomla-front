@@ -65,9 +65,13 @@ export async function restoreSession() {
   return refreshAccessToken().catch(() => false);
 }
 
-/** Calls `onSignedOut` when another tab signs out (the marker is written there). Returns the unsubscribe. */
+/**
+ * Calls `onSignedOut` when another tab signs out (the marker is written there). Returns the unsubscribe. A support
+ * session is the Super Admin's, not of the customer's cookie that ended: it goes on (BR-162).
+ */
 export function watchSignOutElsewhere(onSignedOut: () => void) {
   const listener = (event: StorageEvent) => {
+    if (useSessionStore.getState().isPlatformEntry) return;
     if (event.key === SIGNED_OUT_KEY && event.newValue !== null) onSignedOut();
   };
   window.addEventListener('storage', listener);

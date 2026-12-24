@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useSessionStore } from '@/features/auth';
 import type { PlantingFormValues } from '../types';
 
 /**
@@ -21,3 +22,14 @@ export const usePlantingDraftStore = create<{
     if (get().draft?.savedBy !== drawerId) set({ draft: { userId, values } });
   },
 }));
+
+// A support session goes from customer to customer in one tab (BR-162) under one user id, the administrator's: the
+// draft of one must not open in the next.
+useSessionStore.subscribe((state, previous) => {
+  if (
+    state.sessionId !== previous.sessionId &&
+    (state.isPlatformEntry || previous.isPlatformEntry)
+  ) {
+    usePlantingDraftStore.setState({ draft: null });
+  }
+});

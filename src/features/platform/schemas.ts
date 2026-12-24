@@ -117,7 +117,7 @@ export const platformFarmLimitResponseSchema = z.object({
 
 /**
  * The backend's product name of each crop code that is not a system product key (BR-181), so an unknown code never
- * shows raw; absent until the backend sends it.
+ * shows raw.
  */
 const cropNamesSchema = z.record(z.string(), z.string()).optional();
 

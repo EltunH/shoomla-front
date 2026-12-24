@@ -503,3 +503,19 @@ describe('BW8d5 initial investment', () => {
     expect(puts).toHaveLength(1);
   });
 });
+
+test('code review A2: a lost answer, then a corrected farm: another clientUuid', async () => {
+  server.use(http.post(`${v1}/farms`, () => HttpResponse.error()));
+  const posts = bodiesOf('POST', /\/v1\/farms$/);
+  const { user, name, region, save } = await openForm();
+  await user.type(name, 'Qəbələ Bağı');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await user.type(region, 'Qəbələ');
+    await waitFor(() => expect(save).toHaveProperty('disabled', false));
+    await user.click(save);
+    await waitFor(() => expect(posts).toHaveLength(count));
+  }
+  const keys = posts.map((post) => post.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

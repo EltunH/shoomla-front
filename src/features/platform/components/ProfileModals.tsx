@@ -2,6 +2,7 @@ import { useState, type SyntheticEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { invalidateLicenceReads, platformApi, platformKeys } from '../api/platformApi';
@@ -93,8 +94,8 @@ export function RecordPaymentDialog({
   const queryClient = useQueryClient();
   const submit = useInFlight();
 
-  // One clientUuid per open form: a retry after a failure sends the same one, a new form a new one (A-18, a20, a22).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // A retry after a failure sends the same key, a corrected transfer or a new form a new one (A-18, a20, a22).
+  const retryKey = useRetryKey();
   const [initial] = useState(() => ({
     paidOn: todayIso(),
     paidUntil: addMonthIso(org.licence.paidUntil ?? todayIso()),
@@ -137,17 +138,14 @@ export function RecordPaymentDialog({
     }
     submit.run(async () => {
       try {
-        await platformApi.recordPayment(org.id, {
-          clientUuid,
-          paidOn,
-          amount: toQepik(amount),
-          paidUntil,
-          reference: ref || null,
-        });
+        const body = { paidOn, amount: toQepik(amount), paidUntil, reference: ref || null };
+        await platformApi.recordPayment(org.id, { clientUuid: retryKey(body), ...body });
         await invalidateLicenceReads(queryClient, org.id);
         toast.success(t('platform.profile.payment.recorded'));
         onClose();
       } catch (err) {
+        // A payment stored with a lost answer shows behind the form before the next try.
+        void invalidateLicenceReads(queryClient, org.id);
         const field = isApiError(err)
           ? (err.details as { field?: unknown } | undefined)?.field
           : undefined;

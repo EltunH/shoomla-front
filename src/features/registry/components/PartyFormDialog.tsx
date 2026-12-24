@@ -3,6 +3,7 @@ import { useForm, useWatch, type UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { VALIDATION_KEYS, useFieldError } from '@/shared/i18n';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
@@ -15,7 +16,6 @@ import {
   Textarea,
   toast,
 } from '@/shared/ui';
-import { useClientUuid } from '../api/catalogApi';
 import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
 import { toFormValues, toPartyFields } from '../partyFields';
 import { NAME_MAX, NAME_MIN, PHONE_DROP, PHONE_MAX, partyFormSchema } from '../schemas';
@@ -80,8 +80,8 @@ export function PartyFormDialog({
   const fieldError = useFieldError();
   const create = useCreatePartyMutation(farmId);
   const update = useUpdatePartyMutation(farmId);
-  // One retry key per open form: a save sent again after a lost answer returns the row it made (openapi, BW8b B1-2).
-  const uuid = useClientUuid();
+  // A save sent again after a lost answer returns the row it made (openapi, BW8b B1-2).
+  const retryKey = useRetryKey();
   const inFlight = useInFlight();
   const form = useForm<PartyFormValues>({
     resolver: zodResolver(partyFormSchema),
@@ -97,7 +97,7 @@ export function PartyFormDialog({
   const typeLower = (of: PartyType) => t(`registry.form.typeLower.${of}`);
 
   const handleSuccess = (saved: Party) => {
-    uuid.done();
+    retryKey.done();
     toast.success(
       t(party ? 'registry.toast.updated' : 'registry.toast.created', { name: saved.name }),
     );
@@ -157,7 +157,8 @@ export function PartyFormDialog({
         callbacks,
       );
     }
-    return create.mutateAsync({ ...fields, clientUuid: uuid.take(), farmId, type }, callbacks);
+    const body = { ...fields, farmId, type };
+    return create.mutateAsync({ ...body, clientUuid: retryKey(body) }, callbacks);
   });
 
   const title = party ? t(`registry.form.editTitle.${type}`) : t(`registry.form.newTitle.${type}`);

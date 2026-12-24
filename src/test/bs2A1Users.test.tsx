@@ -290,3 +290,29 @@ describe('F8 the mock answers as the backend', () => {
     expect((await call('POST', '/users', body({}))).status).toBe(201);
   });
 });
+
+test('code review A2, A3: a user stored with a lost answer: «Əlavə et» again returns that account', async () => {
+  const keys: unknown[] = [];
+  server.use(
+    http.post(`${v1}/users`, async ({ request }) => {
+      keys.push(((await request.clone().json()) as { clientUuid: string }).clientUuid);
+      if (keys.length > 1) return undefined;
+      // The backend wrote the account, the answer was lost on the way.
+      await fetch(request.clone());
+      return HttpResponse.error();
+    }),
+  );
+  const { form, save, dialog } = await openNewUser('Lost Answer');
+  await save();
+  // The list behind the form has the account now.
+  expect(
+    await screen.findByRole('button', { name: /^Redaktə et: Lost Answer$/, hidden: true }),
+  ).toBeTruthy();
+  await waitFor(() =>
+    expect(form.getByRole('button', { name: /^(Yadda saxla|Əlavə et)/ })).toBeEnabled(),
+  );
+  await save();
+  await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  expect(new Set(keys).size).toBe(1);
+  expect(USERS.filter((item) => item.name === 'Lost Answer')).toHaveLength(1);
+});

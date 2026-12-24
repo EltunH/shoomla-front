@@ -743,3 +743,20 @@ describe('H4-16, H4-17: roles and the off type', () => {
     expect(within(type).getByRole('option', { selected: true })).toHaveTextContent('Plastik yeşik');
   });
 });
+
+test('code review A2: a lost answer, then a corrected tara type: another clientUuid', async () => {
+  server.use(http.post(`${v1}/tara-types`, () => HttpResponse.error()));
+  const posts = bodiesOf('POST', /\/v1\/tara-types$/);
+  const { user } = await openTara();
+  const form = await openNew(user);
+  await user.type(nameBox(form), 'Plastik qutu');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await user.type(price(form), '3');
+    await waitFor(() => expect(save(form)).toBeEnabled());
+    await user.click(save(form));
+    await waitFor(() => expect(posts.count()).toBe(count));
+  }
+  const keys = (await posts.all()).map((body) => body.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

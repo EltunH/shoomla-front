@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { isSystemRole, roleSchema, type Role } from '@/features/auth';
 import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
-import { useClientUuid } from './catalogApi';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { CUSTOM_ROLE_BASE, invalidateCustomRoles, type CustomRole } from './rolesApi';
 
 /** The role on each scope farm when the roles differ per farm (group RE4, owner Q486 a; BR-11). */
@@ -140,17 +140,17 @@ function useUsersMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
   });
 }
 
-/** «Yeni istifadəçi»: one `clientUuid` per open form, sent again by a retry (openapi: the same account answers). */
+/** «Yeni istifadəçi»: one `clientUuid` per content, sent again by a retry (openapi: the same account answers). */
 export function useCreateUser() {
-  const uuid = useClientUuid();
+  const retryKey = useRetryKey();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: Omit<CreateBody, 'clientUuid'>) =>
       apiRequest('/users', userRowSchema, {
         method: 'POST',
-        body: { ...body, clientUuid: uuid.take() } satisfies CreateBody,
+        body: { ...body, clientUuid: retryKey(body) } satisfies CreateBody,
       }),
-    onSuccess: () => uuid.done(),
+    onSuccess: () => retryKey.done(),
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: usersKeys.all }),

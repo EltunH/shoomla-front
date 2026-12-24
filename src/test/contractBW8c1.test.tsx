@@ -734,3 +734,19 @@ describe('BW8c1 balance, detail, delete', () => {
     ).toBe(403);
   });
 });
+
+test('code review A2: a lost answer, then a corrected party: another clientUuid', async () => {
+  server.use(http.post(`${v1}/parties`, () => HttpResponse.error()));
+  const posts = recordBodies('POST', LIST_PATH);
+  const { user, name, add } = await openNew('customers');
+  await user.type(name, 'Araz MMC');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await user.type(name, ' 2');
+    await waitFor(() => expect(add).toBeEnabled());
+    await user.click(add);
+    await waitFor(() => expect(posts[count - 1]?.body).toBeTruthy());
+  }
+  const keys = posts.map((post) => post.body!.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});

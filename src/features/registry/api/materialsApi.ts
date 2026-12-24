@@ -58,7 +58,7 @@ export const materialFileApi = {
 };
 
 /**
- * The tara type a new inventory name looks like (owner Q252 a: a warning, no reason; not in the backend yet, BR-08: a
+ * The tara type a new inventory name looks like (owner Q252 a: a warning, no reason; BR-08: a
  * failed read shows nothing, owner Q494 a); off while `enabled` is false.
  */
 export function useMaterialPreview(

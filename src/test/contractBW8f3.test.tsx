@@ -753,3 +753,37 @@ describe('F3-17, F3-18 the void and the land row detail', () => {
     expect(fold(within(replant).getByText(/150/).textContent)).toContain('Dried out');
   });
 });
+
+test('code review A2: a lost loss, then a corrected count: another clientUuid', async () => {
+  server.use(http.post(`${v1}/plantings/:id/losses`, () => HttpResponse.error()));
+  const posts = sent('POST', /\/plantings\/e2\/losses$/);
+  const { user, dialog } = await openLoss();
+  await typeIn(user, qtyInput(dialog), '5');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await typeIn(user, qtyInput(dialog), '6');
+    await saveLoss(user, dialog);
+    await waitFor(() => expect(posts[count - 1]?.body).toBeTruthy());
+  }
+  const keys = posts.map((item) => item.body!.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});
+
+test('code review A2: a lost replant sent again keeps its clientUuid, a corrected one takes another', async () => {
+  server.use(http.post(`${v1}/plantings/:id/losses/:lossId/replant`, () => HttpResponse.error()));
+  const posts = sent('POST', /\/losses\/ls-e2-1\/replant$/);
+  const { user, dialog } = await openReplant(0, 'Fuji');
+  await waitFor(() => expect(replantSave(dialog)).toBeEnabled());
+  await typeIn(user, replantQty(dialog), '20');
+  for (const count of [1, 2, 3]) {
+    if (count === 3) await typeIn(user, replantQty(dialog), '21');
+    // Past the dialog's 400 ms double-click lock.
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await waitFor(() => expect(replantSave(dialog)).toBeEnabled());
+    await user.click(replantSave(dialog));
+    await waitFor(() => expect(posts[count - 1]?.body).toBeTruthy());
+  }
+  const keys = posts.map((item) => item.body!.clientUuid);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});
