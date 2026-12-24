@@ -39,6 +39,10 @@ export const NO_FILTER: JournalFilter = {
   lakeId: '',
 };
 
+/** `q` takes 2 .. 100 characters, else a 422 (BE `IrrigationJournalFilterDTO`): one letter is no filter yet. */
+export const SEARCH_MAX = 100;
+export const searchOf = (text: string) => (text.trim().length < 2 ? '' : text.trim());
+
 export const isFiltered = (filter: JournalFilter) => Object.values(filter).some(Boolean);
 
 /** The schedules' filters (P:2378-2381): search, product, dates; the kvartal and lake filters are the journal's. */
@@ -53,8 +57,7 @@ export type PlanFilter = ReturnType<typeof planFilterOf>;
 /** The segments «Aktiv» · «Bitmiş» · «Hamısı» (P:2382) as the backend's `status`. */
 export type PlanSegment = 'ACTIVE' | 'FINISHED' | 'ALL';
 
-// `q` is not in the backend yet (BR-81, AN-315; drift `pending`): the screen sends it, the mock answers it.
-type FilterQuery = ApiQuery<'/v1/irrigation/journal/summary', 'get'> & { q?: string };
+type FilterQuery = ApiQuery<'/v1/irrigation/journal/summary', 'get'>;
 export type CreateLogBody = ApiBody<'/v1/irrigation/logs', 'post'>;
 type CancelBody = ApiBody<'/v1/irrigation/logs/{id}/cancel', 'post'>;
 export type CreatePlanBody = ApiBody<'/v1/irrigation/plans', 'post'>;
@@ -102,7 +105,7 @@ export const irrigationApi = {
     apiRequest('/irrigation/logs', logSchema, { method: 'POST', body }),
   cancelLog: (logId: string, body: CancelBody) =>
     apiRequest(`/irrigation/logs/${id(logId)}/cancel`, logSchema, { method: 'POST', body }),
-  // Every page: the prototype lists all the schedules (no pager, P:2402). `q` is not in the backend (AN-315).
+  // Every page: the prototype lists all the schedules (no pager, P:2402).
   plans: (farmId: string | null, segment: PlanSegment, filter: PlanFilter, signal?: AbortSignal) =>
     apiAllPages(
       '/irrigation/plans',

@@ -2,15 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { lakeSchema, landKeys } from '@/features/land';
 import { apiRequest, farmScopeQuery, signalOption, type ApiBody } from '@/shared/api';
-import { lakeWaterSchema, type LakeSource } from '../schemas';
+import { lakeWaterSchema } from '../schemas';
 import { irrigationKeys } from './irrigationApi';
 
 // «Göllər» (IR3): the lakes are the land catalogue (`/v1/lakes`, read through `lakesQueryOptions`); the module adds their
-// water (`/v1/irrigation/lakes`) and the writes. `sources` and `parcelIds` are not in the backend yet (AN-320, AN-321,
-// BR-81; drift `pending`): the screen sends them, the mock answers them.
-type Pending = { sources: LakeSource[]; parcelIds: string[] };
-export type CreateLakeBody = ApiBody<'/v1/lakes', 'post'> & Pending;
-export type UpdateLakeBody = ApiBody<'/v1/lakes/{id}', 'patch'> & Partial<Pending>;
+// water (`/v1/irrigation/lakes`) and the writes.
+export type CreateLakeBody = ApiBody<'/v1/lakes', 'post'>;
+export type UpdateLakeBody = ApiBody<'/v1/lakes/{id}', 'patch'>;
 
 const id = (value: string) => encodeURIComponent(value);
 

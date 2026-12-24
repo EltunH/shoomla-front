@@ -117,6 +117,7 @@ export function useFieldWorkLookups(farmId: string) {
     plantedVarieties,
     varietyName: plantings.varietyName,
     isPending: queries.some((query) => query.isPending) || parcels.isPending || plantings.isPending,
+    refetchEmployees: () => void employees.refetch(),
     error: queries.find((query) => query.isError)?.error ?? parcels.error ?? plantings.error,
     retry: () => {
       for (const query of queries) if (query.isError) void query.refetch();

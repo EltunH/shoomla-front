@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Select, toast } from '@/shared/ui';
 import { useCreatePlanMutation, type CreatePlanBody } from '../api/irrigationApi';
 import { hoursMilliOf } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
+import { useRetryKey } from '../hooks/useRetryKey';
+import { refusalKey } from '../refusal';
 
 /** The form's values as typed (P:10432 `irF`): «Yeni qrafik» opens it empty, «Təkrarla» prefilled (P:10354). */
 export type PlanDraft = {
@@ -44,8 +46,7 @@ export function PlanForm({
   const create = useCreatePlanMutation();
   const inFlight = useInFlight();
   const panel = useRef<HTMLElement>(null);
-  // One retry key per open form (3.0.5): a repeated send returns the schedule it created.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [values, setValues] = useState(draft);
   const [tried, setTried] = useState(false);
   const set = (next: Partial<PlanDraft>) => setValues((current) => ({ ...current, ...next }));
@@ -87,8 +88,7 @@ export function PlanForm({
       return;
     }
     const note = values.note.trim();
-    const body: CreatePlanBody = {
-      clientUuid,
+    const body: Omit<CreatePlanBody, 'clientUuid'> = {
       farmId,
       parcelId,
       everyDays: every,
@@ -98,18 +98,21 @@ export function PlanForm({
       ...(note && { note }),
     };
     inFlight.run(() =>
-      create.mutateAsync(body, {
-        onSuccess: () => {
-          toast.success(t('irrigation.plans.form.saved'));
-          onClose();
+      create.mutateAsync(
+        { ...body, clientUuid: retryKey(body) },
+        {
+          onSuccess: () => {
+            toast.success(t('irrigation.plans.form.saved'));
+            onClose();
+          },
+          onError: (failure) =>
+            toast.error(
+              isApiError(failure) && failure.rule === '3.18-plan-days'
+                ? t('irrigation.plans.form.errors.end')
+                : t(refusalKey(failure), vars),
+            ),
         },
-        onError: (failure) =>
-          toast.error(
-            isApiError(failure) && failure.rule === '3.18-plan-days'
-              ? t('irrigation.plans.form.errors.end')
-              : t(errorMessageKey(failure)),
-          ),
-      }),
+      ),
     );
   };
 

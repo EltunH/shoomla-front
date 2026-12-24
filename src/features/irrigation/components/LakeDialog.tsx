@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { fromScaled, MILLI } from '@/features/field-work';
 import { lakesQueryOptions, type Lake } from '@/features/land';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
+import { formatNumber } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
@@ -19,12 +20,17 @@ import {
 } from '../api/lakesApi';
 import { CM_PER_M, metresText, scaledOf, typedNumber, volumeText } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
+import { useRetryKey } from '../hooks/useRetryKey';
+import { refusalKey } from '../refusal';
 import { LAKE_SOURCES, LAKE_STATUSES, type LakeSource } from '../schemas';
 import { LakeRemoveDialog } from './LakeRemoveDialog';
 
 /** Backend `LAKE_LIMIT` (land.constant.ts): a 200-character name, a 500-character note. */
 const NAME_MAX = 200;
 const NOTE_MAX = 500;
+/** `LAKE_LIMIT`: 10^9 m³ in thousandths, a side of 10 km in centimetres. */
+const VOLUME_MAX_MILLI = 1_000_000_000_000;
+const SIDE_MAX_CM = 1_000_000;
 /** P:10457 `lkOk`: a name of two characters at least. */
 const NAME_MIN = 2;
 
@@ -106,6 +112,9 @@ function Group({ label, hint, children }: { label: string; hint?: string; childr
 const toggle = <T,>(list: readonly T[], item: T) =>
   list.includes(item) ? list.filter((value) => value !== item) : [...list, item];
 
+const sameSet = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((item) => b.includes(item));
+
 type LakeDialogProps = {
   farmId: string;
   /** null: «Yeni göl». */
@@ -131,8 +140,7 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
   const update = useUpdateLakeMutation();
   const refresh = useLakesRefresh();
   const inFlight = useInFlight();
-  // One retry key per open dialog (3.0.5): a repeated send returns the lake it created.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [draft, setDraft] = useState(() => draftOf(lake, served));
   const [isRemoveOpen, setRemoveOpen] = useState(false);
   const set = (next: Partial<Draft>) => setDraft((current) => ({ ...current, ...next }));
@@ -193,7 +201,7 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
       toast.error(t('irrigation.lakes.form.duplicate'));
       return;
     }
-    toast.error(t(errorMessageKey(error)));
+    toast.error(t(refusalKey(error), vars));
     // 409: changed meanwhile; 404: deleted. The cards show the lake as it is now.
     if (isApiError(error) && (error.status === 404 || error.status === 409)) {
       onClose();
@@ -213,16 +221,32 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
       );
       return;
     }
+    // The limits of the way that is sent; the product of the sides is the backend's to refuse.
+    const over =
+      draft.mode === 'volume'
+        ? volumeMilli !== null && volumeMilli > VOLUME_MAX_MILLI && 'volume'
+        : (['width', 'length', 'depth'] as const).find(
+            (_, index) => (dims[index] ?? 0) > SIDE_MAX_CM,
+          );
+    if (over) {
+      toast.error(
+        t('irrigation.lakes.form.tooLarge', {
+          field: t(`irrigation.lakes.form.fields.${over}`),
+          max:
+            over === 'volume'
+              ? `${volumeText(VOLUME_MAX_MILLI)} ${t('irrigation.lakes.form.unit')}`
+              : `${formatNumber(SIDE_MAX_CM / CM_PER_M)} m`,
+        }),
+      );
+      return;
+    }
     const note = draft.note.trim();
-    const pending = {
-      sources: draft.sources,
-      parcelIds: parcels
-        .filter((parcel) => draft.parcelIds.includes(parcel.id))
-        .map(({ id }) => id),
-    };
+    const { sources } = draft;
+    const parcelIds = parcels
+      .filter((parcel) => draft.parcelIds.includes(parcel.id))
+      .map(({ id }) => id);
     if (lake === null) {
-      const body: CreateLakeBody = {
-        clientUuid,
+      const body: Omit<CreateLakeBody, 'clientUuid'> = {
         farmId,
         name,
         status: draft.status,
@@ -230,10 +254,14 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
           ? volumeMilli !== null && { volumeMilli }
           : dimensions !== null && { dimensions }),
         ...(note && { note }),
-        ...pending,
+        sources,
+        parcelIds,
       };
       inFlight.run(() =>
-        create.mutateAsync(body, { onSuccess: () => onSaved('created'), onError }),
+        create.mutateAsync(
+          { ...body, clientUuid: retryKey(body) },
+          { onSuccess: () => onSaved('created'), onError },
+        ),
       );
       return;
     }
@@ -245,7 +273,10 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
       // A typed volume replaces the dimensions, the dimensions replace a typed volume; null clears (UpdateLakeRequestDTO).
       ...(draft.mode === 'volume' ? { volumeMilli } : { dimensions }),
       note,
-      ...pending,
+      sources,
+      // Only when a chip changed: the ticked ones are what the lake waters (bound to it, a fact drew from it, served), and
+      // a sent list replaces the served set whole; left out, the backend keeps it (b4.md F-6b, R-7).
+      ...(!sameSet(draft.parcelIds, served) && { parcelIds }),
     };
     inFlight.run(() =>
       update.mutateAsync(

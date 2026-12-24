@@ -3068,6 +3068,11 @@
       "personDays": "{{count}} adam-gün",
       "noGender": "cins seçilməyib",
       "crewTwice": "Bu kateqoriya və cins artıq başqa sətirdədir — say bir sətirdə yazılır.",
+      "crewNotDaily": "Bu kateqoriya günəmuzd deyil — günəmuzd kateqoriya seçin.",
+      "crewGone": "Bu kateqoriya artıq aktiv deyil — başqasını seçin və ya sətri silin.",
+      "staffGone": "Bu işçilər artıq aktiv deyil. Günü saxlamaq üçün onları çıxarın:",
+      "staffGoneRemove": "Çıxar: {{name}}",
+      "staffRefused": "Seçilmiş işçilərdən biri artıq aktiv deyil — onu çıxarıb yenidən saxlayın.",
       "crewCount": "{{name}} × {{count}}",
       "dayTitle": "Günlük tabel",
       "dayEmpty": "Bu ay tamamlanmış iş qeydi yoxdur.",
@@ -3243,6 +3248,14 @@
       "confirm": "Ləğv et",
       "done": "Suvarma qeydi ləğv edildi"
     },
+    "refused": {
+      "parcel": "Seçilmiş {{term}} artıq aktiv deyil — başqasını seçin.",
+      "lake": "Seçilmiş göl artıq aktiv deyil — başqasını seçin.",
+      "served": "Seçilmiş yerlərdən ({{term}}) biri artıq yoxdur — pəncərəni yenidən açıb seçin.",
+      "person": "Məsul şəxs bu bağda aktiv deyil — başqasını seçin.",
+      "future": "Bağın vaxtı ilə bu tarix hələ gəlməyib.",
+      "volume": "Gölün həcmi çox böyükdür — ölçüləri yoxlayın."
+    },
     "plans": {
       "add": "Yeni qrafik",
       "list": "Suvarma qrafikləri",
@@ -3386,6 +3399,7 @@
         "created": "Göl əlavə edildi",
         "updated": "Göl yeniləndi",
         "badNumber": "«{{field}}» sahəsində rəqəm anlaşılmadı və ya mənfidir: «{{raw}}».",
+        "tooLarge": "«{{field}}» çox böyükdür: ən çoxu {{max}}.",
         "fields": {
           "volume": "Həcm",
           "width": "En",

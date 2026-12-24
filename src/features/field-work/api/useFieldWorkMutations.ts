@@ -154,18 +154,22 @@ export function usePhiResolutionMutation(farmId: string) {
   });
 }
 
-/** An attendance write changes the day records, the monthly sheet and the plan's day-over check (gate FW-12 G-2). */
+/**
+ * An attendance write changes the day records, the monthly sheet, the plan's day-over check (gate FW-12 G-2) and the
+ * days of the salary list (`attendanceDays`).
+ */
 function useInvalidateAttendance(farmId: string) {
   const queryClient = useQueryClient();
   return () =>
-    Promise.all(
+    Promise.all([
       // The «Bütün bağlar» tab reads this orchard's days too (FW-01b).
-      [farmId, ALL_FARMS_KEY].flatMap((key) =>
+      ...[farmId, ALL_FARMS_KEY].flatMap((key) =>
         (['attendance-days', 'attendance-report', 'plan-preview'] as const).map((name) =>
           queryClient.invalidateQueries({ queryKey: [...fieldWorkKeys.farm(key), name] }),
         ),
       ),
-    );
+      queryClient.invalidateQueries({ queryKey: financeKeys.all }),
+    ]);
 }
 
 export function useSaveAttendanceMutation(farmId: string) {

@@ -70,9 +70,8 @@ const ALL_ROLES: readonly Role[] = [
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const LAKE_READERS: readonly Role[] = [...READERS, 'OPERATOR'];
-// LAKES: Owner every letter, Manager / Operator R C U; the archive, restore and delete need VOID (rbac-matrix.ts:157-250).
+// LAKES: Owner every letter, Manager / Operator R C U; the archive, restore and delete need VOID (farm-cells.ts:231).
 const LAKE_WRITERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
-const LAKE_VOIDERS: readonly Role[] = ['OWNER'];
 
 /** The lake as `LakeResponseDTO` (keys absent on a seed = null / ACTIVE / no `sources`). */
 const lakeDto = (lake: LakeSeed) => ({
@@ -100,7 +99,8 @@ const lakeDimensions = z.object({
   lengthCm: z.number().int().min(1).max(1_000_000),
   depthCm: z.number().int().min(1).max(1_000_000),
 });
-const lakeVolume = z.number().int().min(1).max(1_000_000_000_000);
+const LAKE_VOLUME_MAX = 1_000_000_000_000;
+const lakeVolume = z.number().int().min(1).max(LAKE_VOLUME_MAX);
 const lakeSource = z.enum(['CANAL', 'WELL', 'RAIN', 'PUMP_FROM_LAKE']);
 const lakeCreateBody = z.object({
   clientUuid: z.string().min(1),
@@ -147,11 +147,14 @@ const volumeOf = (
       }
     : { volumeMilli, dimensions: null };
 
-/** AN-321: the served kvartals the write names, the farm's own only. */
-const servedOf = (farmId: string, parcelIds: readonly string[]) =>
-  parcelIds.filter((id) =>
-    db.parcels.some((parcel) => parcel.id === id && parcel.farmId === farmId),
-  );
+/** AN-321: the served kvartals are the lake's farm's own, an archived one too (lake.service.ts `replaceServed`). */
+const servedRefusal = (farmId: string, parcelIds: readonly string[] = []) =>
+  parcelIds.every((id) => db.parcels.some((parcel) => parcel.id === id && parcel.farmId === farmId))
+    ? null
+    : apiError(422, 'VALIDATION', 'parcelIds must name live parcels of the lake’s farm', {
+        rule: '3.10.5-fk',
+        details: { field: 'parcelIds' },
+      });
 
 /** A lake name the farm already has (any case, archived lakes too) or a volume with dimensions. */
 function lakeWriteRefusal(
@@ -163,6 +166,12 @@ function lakeWriteRefusal(
 ) {
   if (volumeMilli && dimensions) {
     return apiError(422, 'VALIDATION', 'Type the volume or give the dimensions, not both', {
+      rule: '3.3.5-lake-volume',
+      details: { field: 'dimensions' },
+    });
+  }
+  if (dimensions && (volumeOf(null, dimensions).volumeMilli ?? 0) > LAKE_VOLUME_MAX) {
+    return apiError(422, 'VALIDATION', 'The dimensions give a volume above the bound', {
       rule: '3.3.5-lake-volume',
       details: { field: 'dimensions' },
     });
@@ -1105,7 +1114,7 @@ export const landHandlers = [
   }),
 
   // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses. The answer is
-  // `LakeResponseDTO` (BW8e4; the W12 card keys, backend `cdf4568`) and `sources` (AN-320, pending); by name, as the
+  // `LakeResponseDTO` (BW8e4; the W12 card keys, backend `cdf4568`) and `sources` (AN-320); by name, as the
   // backend; `active` filters by the mock's `archived` (a switched-off lake), left out = every lake. The Operator reads
   // them for the water fact (`registry:lakes` READ, B §3.4).
   http.get(`${v1}/lakes`, async ({ request }) => {
@@ -1126,8 +1135,8 @@ export const landHandlers = [
 
   // IR3 «Göllər» writes (backend lake.service.ts): one live name per farm (3.10.5-unique, any case), a typed volume or
   // the dimensions (3.3.5-lake-volume), the lock on `updatedAt` (409), `active` false / true = archive with a reason /
-  // restore, LAKES VOID (the owner); the delete refuses a lake a parcel draws on (R-33 `parcelCount`) or with water facts
-  // (R-33 `factCount`). `sources` and `parcelIds` are the pending AN-320 / AN-321 keys.
+  // restore, LAKES VOID (the VOID_LAKES toggle); the delete refuses a lake a parcel draws on (R-33 `parcelCount`) or with water facts
+  // (R-33 `factCount`). `parcelIds` sent replaces the served set whole; left out, it is kept.
   http.post(`${v1}/lakes`, async ({ request }) => {
     const denied = await guard(request, LAKE_WRITERS);
     if (denied) return denied;
@@ -1144,6 +1153,8 @@ export const landHandlers = [
       body.dimensions,
     );
     if (refused) return refused;
+    const unserved = servedRefusal(body.farmId, body.parcelIds);
+    if (unserved) return unserved;
     const lake: LakeSeed = {
       id: `lake-${crypto.randomUUID()}`,
       farmId: body.farmId,
@@ -1153,7 +1164,7 @@ export const landHandlers = [
       ...volumeOf(body.volumeMilli ?? null, body.dimensions ?? null),
       note: body.note || null,
       sources: body.sources ?? [],
-      parcelIds: servedOf(body.farmId, body.parcelIds ?? []),
+      parcelIds: body.parcelIds ?? [],
       updatedAt: new Date().toISOString(),
     };
     LAKES.push(lake);
@@ -1172,7 +1183,7 @@ export const landHandlers = [
     const archives = body.active === false && !lake.archived;
     const restores = body.active === true && lake.archived === true;
     if (archives || restores) {
-      const voidDenied = await guard(request, LAKE_VOIDERS);
+      const voidDenied = deleteRefusal(request, 'irrigation.VOID_LAKES');
       if (voidDenied) return voidDenied;
     }
     if (archives && body.archiveReason === undefined) {
@@ -1194,6 +1205,8 @@ export const landHandlers = [
       body.dimensions,
     );
     if (refused) return refused;
+    const unserved = servedRefusal(lake.farmId, body.parcelIds);
+    if (unserved) return unserved;
     if (body.name !== undefined) lake.name = body.name;
     if (body.source !== undefined) lake.source = body.source || null;
     if (body.status !== undefined) lake.status = body.status;
@@ -1202,7 +1215,7 @@ export const landHandlers = [
     if (body.dimensions !== undefined && !body.volumeMilli)
       Object.assign(lake, volumeOf(null, body.dimensions));
     if (body.sources !== undefined) lake.sources = body.sources;
-    if (body.parcelIds !== undefined) lake.parcelIds = servedOf(lake.farmId, body.parcelIds);
+    if (body.parcelIds !== undefined) lake.parcelIds = body.parcelIds;
     if (archives) {
       Object.assign(lake, {
         archived: true,
@@ -1224,7 +1237,9 @@ export const landHandlers = [
   }),
 
   http.delete(`${v1}/lakes/:id`, async ({ request, params }) => {
-    const denied = await guard(request, LAKE_VOIDERS);
+    // The lakes cell that updates and the toggle (farm-cells.ts:231).
+    const denied =
+      (await guard(request, LAKE_WRITERS)) ?? deleteRefusal(request, 'irrigation.VOID_LAKES');
     if (denied) return denied;
     const farmId = farmIdOf(request);
     const index = LAKES.findIndex((lake) => lake.id === params.id && lake.farmId === farmId);

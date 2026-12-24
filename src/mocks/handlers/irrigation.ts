@@ -13,7 +13,7 @@ import { askedFarmId, guard, userFromRequest } from '../session';
 // «Suvarma & Göllər» reads and log writes of the mock backend (IR1), as backend `main` cdf4568 answers them
 // (`src/modules/irrigation/`): the journal over one definition of a water fact (`irrigation_facts`: a live log, a
 // completed work line with water hours; migration 1790395300000), its sums, the lakes' hours, the log create / cancel.
-// `q` (text search) is not in the backend (BR-81, AN-315): the mock answers it so the screen can be built against it.
+// `q` (text search, AN-315) takes 2 .. 100 characters.
 
 const v1 = `${env.apiBaseUrl}/v1`;
 // IRRIGATION R C U VOID for Owner / Manager / Operator, R for Agronomist / Viewer, none for the Accountant
@@ -146,6 +146,14 @@ function factsOf(farmIds: readonly string[]): Fact[] {
   return [...logs, ...works];
 }
 
+/** `q` is 2 .. 100 characters (`IrrigationJournalFilterDTO`, the schedules' list too): anything else is a 422. */
+function searchRefusal(request: Request) {
+  const q = new URL(request.url).searchParams.get('q')?.trim();
+  return q === undefined || (q.length >= 2 && q.length <= 100)
+    ? null
+    : apiError(422, 'VALIDATION', 'q must be 2 to 100 characters');
+}
+
 /** The farms a read covers: the asked one, or every farm of the caller («Bütün bağlar», `farmId=all`). */
 const farmsOf = (request: Request) => {
   const farmId = askedFarmId(request);
@@ -187,7 +195,8 @@ function logAnswer(log: IrrigationLogRecord) {
         fact.day === log.irrigatedOn,
     )
     .map((fact) => ({ source: fact.source, docNo: fact.docNo, hoursMilli: fact.hoursMilli }));
-  return { ...log, sameDay };
+  const { responsibleName: _responsibleName, ...row } = log;
+  return { ...row, sameDay };
 }
 
 const refused = (rule: string, message: string, details: Record<string, unknown>) =>
@@ -323,7 +332,8 @@ const planHandlers = [
 
   http.get(`${v1}/irrigation/plans`, async ({ request }) => {
     const denied = await guard(request, READERS);
-    if (denied) return denied;
+    const wrong = denied ?? searchRefusal(request);
+    if (wrong) return wrong;
     const farmIds = farmsOf(request);
     const params = new URL(request.url).searchParams;
     const status = params.get('status') ?? 'ACTIVE';
@@ -455,7 +465,8 @@ export const irrigationHandlers = [
   // `GET /v1/irrigation/journal/summary` before the list's `:id`-free path (MSW matches in order; both are literal).
   http.get(`${v1}/irrigation/journal/summary`, async ({ request }) => {
     const denied = await guard(request, READERS);
-    if (denied) return denied;
+    const wrong = denied ?? searchRefusal(request);
+    if (wrong) return wrong;
     const facts = factsOf(farmsOf(request)).filter(isFact);
     const day = today();
     const yearStart = `${day.slice(0, 4)}-01-01`;
@@ -471,7 +482,8 @@ export const irrigationHandlers = [
 
   http.get(`${v1}/irrigation/journal`, async ({ request }) => {
     const denied = await guard(request, READERS);
-    if (denied) return denied;
+    const wrong = denied ?? searchRefusal(request);
+    if (wrong) return wrong;
     const rows = factsOf(farmsOf(request))
       .filter(matches(request))
       // Day ↓, id ↑ (irrigation-fact.repo.ts page).
@@ -500,11 +512,13 @@ export const irrigationHandlers = [
               (fact) => fact.lakeId === lake.id && fact.day >= yearStart && fact.day <= day,
             ),
           ).hoursMilli,
-          // Bound to it, a fact drew from it, or (AN-321, pending) named on the lake as served.
+          // Bound to it, a fact drew from it, or named on the lake as served (AN-321); an archived kvartal is left out
+          // (irrigation-fact.repo.ts:355-372).
           parcelIds: db.parcels
             .filter(
               (parcel) =>
                 parcel.farmId === lake.farmId &&
+                parcel.status === 'ACTIVE' &&
                 (parcel.lakeId === lake.id ||
                   lake.parcelIds?.includes(parcel.id) === true ||
                   facts.some((fact) => fact.lakeId === lake.id && fact.parcelId === parcel.id)),

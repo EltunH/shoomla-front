@@ -6,7 +6,13 @@ import { termVars, useTerm } from '@/features/farm-scope';
 import { allParcelsQueryOptions, productsQueryOptions } from '@/features/land';
 import { productName } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
-import { isFiltered, NO_FILTER, planFilterOf, type JournalFilter } from '../api/irrigationApi';
+import {
+  isFiltered,
+  NO_FILTER,
+  planFilterOf,
+  SEARCH_MAX,
+  type JournalFilter,
+} from '../api/irrigationApi';
 import { useFarmLookups } from '../hooks/useFarmLookups';
 
 type JournalFiltersProps = {
@@ -120,6 +126,7 @@ export function JournalFilters({
         />
         <input
           type="search"
+          maxLength={SEARCH_MAX}
           value={filter.q}
           onChange={(event) => onChange({ q: event.target.value })}
           placeholder={t('irrigation.filters.search', vars)}

@@ -1,6 +1,7 @@
 import { ChevronRight, ClipboardPen, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, InfoTip, ListSkeleton, Modal } from '@/shared/ui';
@@ -49,6 +50,7 @@ export function AttendanceView({
   onOpenEntry,
 }: AttendanceViewProps) {
   const { t } = useTranslation();
+  const { farms } = useCurrentUser();
   // The today card farm `attFarm` (P:14554): the header farm, under «Bütün bağlar» the first in scope. The dialog and
   // its «Bağ» select are not offered there (owner Q407 b, OQ-2 c; P:1228-1232, P:14615).
   const attFarm = farmId ?? farmIds[0] ?? '';
@@ -75,8 +77,14 @@ export function AttendanceView({
   const report = useAttendanceReportQuery(farmId, month);
   // The sheet names its staff and categories itself, deleted ones too (owner Q450 a, AN-280).
   const named = report.data?.names;
-  const label = (categoryId: string) =>
-    firstKnown(scopeLookups.map((item) => item.categoryName(categoryId, named)));
+  // A category is its own orchard's: under «Bütün bağlar» two of one name are two rows, so the name carries the orchard.
+  const label = (categoryId: string) => {
+    const name = firstKnown(scopeLookups.map((item) => item.categoryName(categoryId, named)));
+    if (farmId !== null) return name;
+    const owner = farmIds.find((_, index) => scopeLookups[index]?.category(categoryId));
+    const farm = farms.find((item) => item.id === owner)?.name;
+    return farm ? `${name} (${farm})` : name;
+  };
   const personName = (id: string) =>
     firstKnown(scopeLookups.map((item) => item.personName(id, named)));
   const staffName = (row: StaffRow) => row.name;
@@ -255,6 +263,10 @@ function ReportCards({
     const [x, y] = [label(a), label(b)];
     return x < y ? -1 : x > y ? 1 : 0;
   };
+  // The answer has the days oldest first and the people by name; the sheet shows the newest day (P:14624) and the most
+  // days worked (P:14540) first.
+  const days = report.days.toSorted((a, b) => b.day.localeCompare(a.day));
+  const staff = report.staff.toSorted((a, b) => b.workDays - a.workDays);
   // Day-wage rows by the prototype key «{who}|{gender}» (P:14543).
   const crewRows = report.crews.toSorted((a, b) => {
     const key = (row: (typeof report.crews)[number]) =>
@@ -271,7 +283,7 @@ function ReportCards({
         {report.staff.length === 0 && (
           <p className="text-compact text-muted">{t('fieldWork.plan.noStaff')}</p>
         )}
-        {report.staff.map((row) => (
+        {staff.map((row) => (
           <button
             key={row.staffId}
             type="button"
@@ -344,7 +356,7 @@ function ReportCards({
         {report.days.length === 0 && (
           <p className="text-compact text-muted">{t('fieldWork.attendance.dayEmpty')}</p>
         )}
-        {report.days.map((row) => {
+        {days.map((row) => {
           const unassigned = [
             row.unassignedStaffIds.length > 0 &&
               t('fieldWork.attendance.unassignedStaff', { names: names(row.unassignedStaffIds) }),

@@ -4,6 +4,7 @@ import { ErrorState, ListSkeleton } from '@/shared/ui';
 import {
   isFiltered,
   NO_FILTER,
+  searchOf,
   useJournalQuery,
   useJournalSummaryQuery,
   type JournalFilter,
@@ -42,7 +43,7 @@ export function JournalTab({
 }: JournalTabProps) {
   const { t } = useTranslation();
   // The search goes to the backend after a pause; the field shows every key at once.
-  const q = useDebouncedValue(filter.q, 300);
+  const q = searchOf(useDebouncedValue(filter.q, 300));
   const asked = { ...filter, q };
   const filtered = isFiltered(asked);
   // The year line does not follow the filters (P:10438): the summary without them.

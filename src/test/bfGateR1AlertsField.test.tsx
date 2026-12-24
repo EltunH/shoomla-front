@@ -96,7 +96,7 @@ describe('G-15: «N cərgə sortsuz» per kvartal from the rows card read (P:147
 
 describe('G-16: the attendance rows from the attendance records (P:14648-14650, P:14672-14673)', () => {
   test('attendance_pending: the PENDING records of `/attendance-days`, the oldest day and its writer', async () => {
-    const days = await get<{ day: string; status: string; updatedByName: string }[]>(
+    const days = await get<{ day: string; status: string }[]>(
       '/attendance-days?farmId=f1&limit=100',
     );
     const pending = days
@@ -107,7 +107,9 @@ describe('G-16: the attendance rows from the attendance records (P:14648-14650, 
       expect.objectContaining({
         businessDate: pending[0]!.day,
         count: pending.length,
-        userName: pending[0]!.updatedByName,
+        userName: db.attendanceDays.find(
+          (item) => item.farmId === 'f1' && item.status === 'PENDING',
+        )!.updatedByName,
       }),
     ]);
   });
