@@ -136,3 +136,32 @@ discriminator mapping.
 - Pattern for the BS4 review, found in A2, C2, C5: a hidden or unread value that a form sends back as null or 0. Search every PATCH / PUT
   body for it.
 - BS5, field work: PHI refusal of a late spraying, a deleted kvartal or driver, a wage of 0 ₼, the task type of a job deleted (R-9).
+
+## Hand-overs of waves 3 and 4 (2026-12-24, orchestrator)
+
+For BS4 (review):
+
+- Values that only the mock sends (as `belowNorm` totals, B5b): search every optional schema field and check whether the
+  backend sends it; one that it does not send is filed as a request and leaves the shared mock.
+- `answers-report.mjs` names the test files of each difference now: one file alone is mostly that test's made-up answer
+  (`landListSorts`, `landLiveTreesLf2`, `landDetailCellsA`, `land`, `txfTermSort`, `contractBW8j1`), several are the mock.
+- `src/mocks/handlers/dashboard.ts` still wraps the old `/dashboard/summary` of `handlers/finance.ts` (A4).
+- The text «TA-001 pul qeydi TA-001 tara qəbzinə bağlı idi» repeats itself on the real backend (one number for both).
+
+For BS5 (scenarios), not seen live by the slices:
+
+- Custom roles in attendance, irrigation and lakes (B4); «today» of the browser against the farm's time zone.
+- C3: locked period, archived orchard, PHI, export sale from the form, sale with tara left, over 100 open lots.
+- A4: 390 px, English, `namesApproximate`. A3: export over 50 000 rows, line break in a party's note in the file.
+- A5: work plan form in a support session, expired link, export limit, 429, refused invitations.
+- B5b: R-53 at the fuel purchase, 390 px. C4a: the texts of `3.8.5-source`, `3.9.5-employee`, `3.8.5-salary`.
+
+For BS6 (security):
+
+- «Çıxış» of the platform admin ends all sessions of that admin and a running support session: compare with the backend's
+  own spec. No live script presses it.
+
+Backend requests to file from the tables: «Bağ» column in `parties/export?farmId=all` (A3 R1), `responsible.id` as a name
+in the audit catalogue (A4), preview of a tank count (B5b R-1), `belowNorm` totals (B3 R-11), a person who left stays on a
+corrected day (B4 R-10), `repeatOfId` typed wrongly in openapi (B5a), money keys required in openapi but left out without
+`SEE_MONEY` (C3, C4a).
