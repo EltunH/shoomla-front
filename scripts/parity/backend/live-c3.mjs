@@ -88,6 +88,7 @@ const plan = await post('/work-entries', {
 const entry = (plan.entries ?? (Array.isArray(plan) ? plan : [plan]))[0];
 await must('POST', `/work-entries/${entry.id}/complete`, {
   farmId: F.id, harvest: [{ varietyId: grown.id, quantityGram: 1_000_000 }], wageStatus: 'PAYABLE', assignedById: A.id,
+  belowNormReason: 'live-c3: fewer trees than the runs before',
 });
 await post('/cash-operations', { op: 'CASH_IN', businessDate: day(), amount: 100_000, receivedById: user.id, note: `C3 ${TAG}` });
 

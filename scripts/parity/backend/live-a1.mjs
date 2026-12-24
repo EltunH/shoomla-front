@@ -388,6 +388,8 @@ try {
   await refused.login(email);
   check('7.5 its sign-in: the deactivated text', await refused.sees(t('auth.deactivated')));
   await refused.context.close();
+  // Reads younger than the app's staleTime come from memory: wait it out, so the next screen asks the server.
+  await sleep(30000 + 2_000);
   await visitor.go('/finance?tab=cash');
   await visitor.page.waitForURL(/\/login/, { timeout: 15_000 }).catch(() => undefined);
   check('7.6 its open tab goes to sign-in', visitor.page.url().includes('/login'), visitor.page.url());

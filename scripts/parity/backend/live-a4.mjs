@@ -148,7 +148,7 @@ try {
     const debts = region(t('dashboard.debts.title'));
     const years = region(t('dashboard.year.title'));
     await debts.waitFor();
-    const value = async (root, label) => minus(await root.getByRole('link', { name: new RegExp(`^${label}`) }).locator('[data-value]').first().textContent());
+    const value = async (root, label) => minus(await root.locator('a, div').filter({ has: page.locator('[data-value]'), hasText: new RegExp(`^${label}`) }).last().locator('[data-value]').first().textContent());
     const tip = async (root, index) => {
       await root.getByRole('button', { name: t('common.explain') }).nth(index).click();
       const text = minus(await page.getByRole('dialog').textContent());

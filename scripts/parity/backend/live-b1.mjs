@@ -45,7 +45,7 @@ const must = ({ status, data, error }, what) => {
 };
 
 const owner = caller(await login('sahib'));
-const farm = must(await owner('GET', '/farms'), 'farms').find((item) => item.name === 'Demo Bağı');
+const farm = must(await owner('GET', '/farms?limit=100'), 'farms').find((item) => item.name === 'Demo Bağı');
 const F = `farmId=${farm.id}`;
 let landowner = must(await owner('GET', `/parties?${F}&type=LANDOWNER&limit=5`), 'parties')[0];
 landowner ??= must(

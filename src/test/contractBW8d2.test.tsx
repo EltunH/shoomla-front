@@ -260,7 +260,15 @@ describe('Z-20 rows 1-11: the delegate moves the lock forward', () => {
   test('T-10 the grant taken away meanwhile: 403 → the forbidden toast; /auth/me re-read, the modal turns read-only', async () => {
     seed('u-acc');
     const { dialog, user } = await openLock('muhasib@shoomla.az');
-    (ACCOUNTS['u-acc'] as unknown as Record<string, unknown>).periodLockDelegate = false;
+    // Taken away as the save leaves: earlier, the 403 of the day's preview would turn the modal read-only first.
+    const takeAway = ({ request }: { request: Request }) => {
+      if (request.method === 'PUT' && request.url.endsWith('/lock-date/forward'))
+        (ACCOUNTS['u-acc'] as unknown as Record<string, unknown>).periodLockDelegate = false;
+    };
+    server.events.on('request:start', takeAway);
+    onTestFinished(() => {
+      server.events.removeListener('request:start', takeAway);
+    });
     typeDay(dialog, '2026-10-31');
     await user.click(saveOf(dialog));
     expect(await screen.findByText(t('common.errors.forbidden'))).toBeVisible();
