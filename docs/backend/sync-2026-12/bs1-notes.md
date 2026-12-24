@@ -198,3 +198,22 @@ Not reached by the reviewer: value wording of the audit (`change.ts`, `value.ts`
 
 Not reached: `EntryDetailDialog`, `StockView`, `FuelMoveDetail`, `JournalImportDialog`, `SeasonsPanel`; whether each `.optional()` key
 of land, plantings, field work and materials is required in the DTO.
+
+## BS4 review, part C (finance), 2026-12-24
+
+Range `c502dd91..08ca05c4`. All given to a fix agent on `bs/c`, 11 only as a request.
+
+| #   | Kind | Finding                                                                                                                |
+| --- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1   | bug  | The void of a paid debt tells the person to write a reverse cash operation: false money, and the record stays blocked  |
+| 2   | bug  | A cash count whose kassa changed meanwhile is refused and the screen says nothing                                      |
+| 3   | risk | A third decimal of a price is rounded silently in the lot, fuel and material purchase                                  |
+| 4   | risk | A payment can leave with the amount of the whole debt right after one record is picked                                 |
+| 5   | risk | A debt partly covered by a general advance cannot be voided on screen, the backend allows it                           |
+| 6   | risk | The loss form asks for a description of stock material and never sends it                                              |
+| 7-9 | nit  | Two void refusals in general words; four forms keep the save open under a refusal; `overReason` after a failed preview |
+| 10  | nit  | Two caches not refreshed after a void; five untrue comments                                                            |
+| 11  | q    | A count's reason can be stored for another difference than the one seen (request to the backend)                       |
+
+Not reached: export files, `MayaExplain`, `MayaAttention`, `MovementDialog`, income and capital cards, shipment and lot lists,
+`TaraCountForm`, `TaraTypeForm`, `TransferDialog`, `BulkPriceDialog`, `StocktakeDialog`. For the cross-module reviewer.
