@@ -204,6 +204,16 @@ test('carve: a section on whole-row rows is split at save, blue (P:13412-13413)'
   await waitFor(() => expect(banners(drawer)).toEqual([`info: ${c('carve', { rows: '1–5' })}`]));
 });
 
+test('carveRefused: a loss on the whole-row record names the rows and shuts the save (BS7)', async () => {
+  const { user, drawer } = await openHeader();
+  await pick(user, drawer, d('variety'), 'Gala');
+  await user.selectOptions(field(drawer, d('scope')), '1');
+  await range(user, drawer, 0, '60', '65');
+  await waitFor(() =>
+    expect(banners(drawer)).toEqual([`danger: ${c('carveRefused', { rows: '60–62' })}`]),
+  );
+});
+
 test('clip, mix, and free rows: no banner on free rows (P:13331-13335, P:13414-13417)', async () => {
   const { user, drawer } = await openHeader();
   await toF2k4(user, drawer);

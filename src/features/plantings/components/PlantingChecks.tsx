@@ -155,7 +155,12 @@ export function PlantingChecks({
           <p>{c('overTail')}</p>
         </Banner>
       )}
-      {checks.carve.length > 0 && (
+      {checks.carveRefused.length > 0 && (
+        <Banner tone="danger" icon={OctagonAlert}>
+          <p>{c('carveRefused', { rows: formatRowList(checks.carveRefused) })}</p>
+        </Banner>
+      )}
+      {checks.carveRefused.length === 0 && checks.carve.length > 0 && (
         <Banner tone="info" icon={Split}>
           <p>{c('carve', { rows: formatRowList(checks.carve) })}</p>
         </Banner>

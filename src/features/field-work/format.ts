@@ -87,6 +87,9 @@ export const formatFigure = (milli: number, unit: string | null, digits: 1 | 2 =
 /** «1–10, 15»: the row ranges of a line. */
 export const formatRows = (rowRanges: WorkEntry['rowRanges']) => formatRowRanges(rowRanges ?? []);
 
+/** The most one quantity may be, in thousandths or grams (BE quantity.constant.ts:13). */
+export const QUANTITY_MAX = 1_000_000_000_000;
+
 /** Typed decimal («2,5») to the API's integer scale: manat -> qepik (100), quantity -> milli (1000), kq -> gram. */
 export function toScaled(value: string, scale: number): number {
   return Math.round(Number(value.trim().replace(',', '.')) * scale);

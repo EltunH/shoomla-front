@@ -17684,7 +17684,7 @@
             "name": "unpriced",
             "required": false,
             "in": "query",
-            "description": "true: only unpriced batches, used up or not — the bulk-pricing list (№19); false: only priced ones. Sent at all by a caller without finance.SEE_MONEY on every farm answered: 422 VALIDATION rule 3.7.5-unpriced, details.field unpriced (W18 H-9, OQ2 §58).",
+            "description": "true: only unpriced batches, used up or not — the bulk-pricing list (№19); false: only priced ones. Material written off straight from the field (never in the store) is in neither: it has no price to be given. Sent at all by a caller without finance.SEE_MONEY on every farm answered: 422 VALIDATION rule 3.7.5-unpriced, details.field unpriced (W18 H-9, OQ2 §58).",
             "schema": {
               "type": "boolean"
             }
@@ -18288,7 +18288,7 @@
         ]
       },
       "post": {
-        "description": "One step: for each material the warehouse quantity the counter saw and what was counted. If a quantity has moved since it was read, the count is refused (409 STALE_UPDATE) — count again. A differing line needs a reason of at least three letters. Shortfall leaves the oldest batches (its value is the «Sayım fərqi» loss), surplus goes into the oldest batch — or a new unpriced one when the material has none. Every line is kept and journalled, agreeing ones too; no money moves. Dated today. Sending the same clientUuid again returns the stocktake it recorded.",
+        "description": "One step: for each material the warehouse quantity the counter saw and what was counted. If a quantity has moved since it was read, the count is refused (409 STALE_UPDATE) — count again. A differing line needs a reason of at least three letters. Shortfall leaves the oldest batches (its value is the «Sayım fərqi» loss), surplus goes into the oldest batch — or a new unpriced one when none of the material was ever in the store (what was written off straight from the field does not count). A surplus that takes its priced batch’s whole intake past 100 000 000 000 qəpik is 422 3.0.9-2 {field: countedMilli, materialId, max}. Every line is kept and journalled, agreeing ones too; no money moves. Dated today. Sending the same clientUuid again returns the stocktake it recorded.",
         "operationId": "StocktakeController_create",
         "parameters": [],
         "requestBody": {
@@ -18409,7 +18409,7 @@
     },
     "/v1/stocktakes/preview": {
       "post": {
-        "description": "The save’s body without clientUuid and the lines’ reason (sent: 422 VALIDATION); 1 … 500 lines. One line per line sent, in order: systemMilli = what the warehouse holds now (the save refuses a line whose sent systemMilli differs with 409 STALE_UPDATE — W25-19), differenceMilli = |countedMilli − that|, direction EQUAL / SHORTAGE / SURPLUS — what the save moves (nothing, the shortfall out oldest first, the surplus in). The figures are against the live stock, not the systemMilli sent. The save’s line refusals answer as the save’s: a material twice 422 3.7.5-stocktake, one not live in the farm 422 3.10.5-fk {field: materialId, materialId}; a farm the organisation does not have 404. Not checked (the save still refuses them): the period lock, the reason of a differing line (R-12). Writes, locks, numbers and journals nothing; no money (quantities only). Who: materials CREATE on the farm. An archived farm answers.",
+        "description": "The save’s body without clientUuid and the lines’ reason (sent: 422 VALIDATION); 1 … 500 lines. One line per line sent, in order: systemMilli = what the warehouse holds now (the save refuses a line whose sent systemMilli differs with 409 STALE_UPDATE — W25-19), differenceMilli = |countedMilli − that|, direction EQUAL / SHORTAGE / SURPLUS — what the save moves (nothing, the shortfall out oldest first, the surplus in). The figures are against the live stock, not the systemMilli sent. The save’s line refusals answer as the save’s: a material twice 422 3.7.5-stocktake, one not live in the farm 422 3.10.5-fk {field: materialId, materialId}, a surplus past the value range 422 3.0.9-2 {field: countedMilli, materialId, max} (not told without the farm’s «Pul görmək»: it would give the price away); a farm the organisation does not have 404. Not checked (the save still refuses them): the period lock, the reason of a differing line (R-12). Writes, locks, numbers and journals nothing; no money (quantities only). Who: materials CREATE on the farm. An archived farm answers.",
         "operationId": "StocktakeController_preview",
         "parameters": [],
         "requestBody": {
@@ -20680,7 +20680,7 @@
     },
     "/v1/tara-moves/counts": {
       "post": {
-        "description": "Owner and manager. Dated the farm’s today (423 R-52 when it is closed). No difference writes nothing (422 3.7.5-tara-count-same); a difference says why (422 R-12). A surplus is a new value batch at the type’s price (0 when it has none); a shortfall leaves the farm’s batches oldest first.",
+        "description": "Owner and manager. Dated the farm’s today (423 R-52 when it is closed). No difference writes nothing (422 3.7.5-tara-count-same) unless the place is to be counted again (recountDue in GET /v1/tara/balances); a difference says why (422 R-12). A surplus is a new value batch at the type’s price (0 when it has none); a shortfall leaves the farm’s batches oldest first.",
         "operationId": "TaraMoveController_count",
         "parameters": [],
         "requestBody": {
@@ -21023,7 +21023,7 @@
     },
     "/v1/tara/counts/preview": {
       "post": {
-        "description": "Body: farmId (the form’s farm), location — f:{farmId} (that farm’s store: the save’s farmId) or p:{partyId} (a party of farmId: the save’s partyId), any other form 422 VALIDATION {field: location} — typeId, totalMilli (the save’s countedMilli and bounds; null while empty); any other key 422. A farm the location names is checked as POST /v1/tara-moves/counts checks its farmId: out of the caller’s scope or without the materials CREATE cell there 403, unknown 404. The save’s refusals: a party not a live, active customer or supplier of farmId 422 3.10.5-fk {field: partyId}; a type not live in the place’s farm 422 3.10.5-fk {field: typeId}, inactive 422 3.7.5-tara-inactive. systemMilli is what the save compares, diffMilli = totalMilli − systemMilli exactly: 0 exactly when the save answers 422 3.7.5-tara-count-same. Not looked at (the save still refuses them): the period lock, a later movement of the type (3.7.5-tara-backdate), the reason (R-12). places and types at most 1 000 rows each list (W25-24). Money: types[].price and type.price left out without «Pul görmək» on the place’s farm. Writes, locks and journals nothing. Who: materials CREATE on farmId. An archived farm answers.",
+        "description": "Body: farmId (the form’s farm), location — f:{farmId} (that farm’s store: the save’s farmId) or p:{partyId} (a party of farmId: the save’s partyId), any other form 422 VALIDATION {field: location} — typeId, totalMilli (the save’s countedMilli and bounds; null while empty); any other key 422. A farm the location names is checked as POST /v1/tara-moves/counts checks its farmId: out of the caller’s scope or without the materials CREATE cell there 403, unknown 404. The save’s refusals: a party not a live, active customer or supplier of farmId 422 3.10.5-fk {field: partyId}; a type not live in the place’s farm 422 3.10.5-fk {field: typeId}, inactive 422 3.7.5-tara-inactive. systemMilli is what the save compares, diffMilli = totalMilli − systemMilli exactly: 0 exactly when the save answers 422 3.7.5-tara-count-same, unless recountDue (the save writes it then). Not looked at (the save still refuses them): the period lock, a later movement of the type (3.7.5-tara-backdate), the reason (R-12). places and types at most 1 000 rows each list (W25-24). Money: types[].price and type.price left out without «Pul görmək» on the place’s farm. Writes, locks and journals nothing. Who: materials CREATE on farmId. An archived farm answers.",
         "operationId": "TaraController_countPreview",
         "parameters": [],
         "requestBody": {
@@ -21346,7 +21346,7 @@
     },
     "/v1/tara/balances": {
       "get": {
-        "description": "Every role that reads the warehouse. Derived from the TA- movements, never stored; zero balances are left out. By type name, the store first, then the parties by name. Thousandths of the type’s unit. farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each row carries its farmId; total counts those farms only). A type is one farm’s: no row sums farms.",
+        "description": "Every role that reads the warehouse. Derived from the TA- movements, never stored; zero balances are left out, except a place that is to be counted again (recountDue) and, for a reader told the deposit, a party whose deposit is open. By type name, the store first, then the parties by name. Thousandths of the type’s unit. farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each row carries its farmId; total counts those farms only). A type is one farm’s: no row sums farms.",
         "operationId": "TaraController_balances",
         "parameters": [
           {
@@ -24893,7 +24893,7 @@
     },
     "/v1/finance/events/{id}/cancel": {
       "post": {
-        "description": "A typed expense or capital spend is voided with its reason and stays in the list; a paid one’s money is back in the farm’s cash at once. A paid sale’s money leaves the farm’s cash again, so a cash that has spent it answers 409 OVERDRAFT (R-01; a day from its date to today closing below zero: 409 HARD_CAP_RETRO, OQ2 §49 Z-06). The tara a sale went out with (taraLines, W32 BR-53) comes back with it: its movements leave the balances, the journal and the season’s cost as if never written; where the customer has given some of it back since: 409 STOCK_INSUFFICIENT 3.7.5-tara-stock {field: taraLines, typeId, partyId, shortMilli}, the sale stands. An event written by its source (a purchase, a work row) is voided with that source (422) — except a TA- tara purchase’s capital spend (OQ2 §49 W6-1, P:16312): its money is voided here and the tara receipt, its batch and the count stay (a wrong count is put right by a count). A debt a live payment names by name waits for that payment’s void (423 LOCKED). An unpaid event that is not an old record, of a deleted party, is not voided: 422 3.8.5-party (owner §38) — answered after 409 and 423. Already void: 409 STALE_UPDATE. A paid sale’s void by a caller without finance.SEE_MONEY on the farm: 403 FORBIDDEN_SCOPE, journalled, before anything but the 404 (W18 H-6, OQ2 §58.1). The journal row (fin_event_voided) carries the record’s kind next to its status: {field: kind, old: K, new: K} (BR-121).",
+        "description": "A typed expense or capital spend is voided with its reason and stays in the list; a paid one’s money is back in the farm’s cash at once. A paid sale’s money leaves the farm’s cash again, so a cash that has spent it answers 409 OVERDRAFT (R-01; a day from its date to today closing below zero: 409 HARD_CAP_RETRO, OQ2 §49 Z-06). The tara a sale went out with (taraLines, W32 BR-53) comes back with it: its movements leave the balances, the journal and the season’s cost as if never written; where the customer would hold less than nothing without it (some was given back, lost or counted since): 409 STOCK_INSUFFICIENT 3.7.5-tara-stock {field: taraLines, typeId, partyId, shortMilli}, the sale stands — sending shortMilli again (POST /v1/tara-moves/ships) lets it go. A place counted after the sale reads recountDue in GET /v1/tara/balances until its next count. A sale that took from a lot closed since is 409 STALE_UPDATE lot-closed {lotId, docNo}, and so is a spend linked to a closed lot; a spend linked to a closed load 409 ship-closed {saleId, docNo} — reopen it first. An event written by its source (a purchase, a work row) is voided with that source (422) — except a TA- tara purchase’s capital spend (OQ2 §49 W6-1, P:16312): its money is voided here and the tara receipt, its batch and the count stay (a wrong count is put right by a count). A debt a live payment names by name waits for that payment’s void (423 LOCKED). An unpaid event that is not an old record, of a deleted party, is not voided: 422 3.8.5-party (owner §38) — answered after 409 and 423. Already void: 409 STALE_UPDATE. A paid sale’s void by a caller without finance.SEE_MONEY on the farm: 403 FORBIDDEN_SCOPE, journalled, before anything but the 404 (W18 H-6, OQ2 §58.1). The journal row (fin_event_voided) carries the record’s kind next to its status: {field: kind, old: K, new: K} (BR-121).",
         "operationId": "FinEventController_cancel",
         "parameters": [
           {
@@ -28095,7 +28095,7 @@
     },
     "/v1/balances/{partyId}": {
       "get": {
-        "description": "BR-78: the id of a day-paid worker category of the farm answers the crew’s card — type WORKER, payables its open shares of the wages, oldest first (100, payablesMore), receivables empty, advance what makes up the advance it holds; a deleted category too. Each debt with how much the payments have covered: the debts a payment names first, then oldest first, the opening at the head (R-24, derived).",
+        "description": "BR-78: the id of a day-paid worker category of the farm answers the crew’s card — type WORKER, payables its open shares of the wages, oldest first (100, payablesMore; none, false for a caller without finance.SEE_MONEY — a line alone would say the crew is owed), receivables empty, advance what makes up the advance it holds; a deleted category too. Each debt with how much the payments have covered: the debts a payment names first, then oldest first, the opening at the head (R-24, derived).",
         "operationId": "BalanceController_one",
         "parameters": [
           {
@@ -29334,7 +29334,7 @@
     },
     "/v1/finance/lots": {
       "get": {
-        "description": "Each with its lines: bought, sold by confirmed sales, left, and the storage lot’s live figures (W32 BR-59). With varietyId, only the lots that hold some of it left (the sale form’s choice, P:15567); with on, only the lots bought by that day (a back-dated sale’s form). farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each lot carries its farmId; total counts those farms only).",
+        "description": "Each with its lines: bought, sold by confirmed sales, left, and the storage lot’s live figures (W32 BR-59). With varietyId, only the open lots that hold some of it left (the sale form’s choice, P:15567); with on, only the lots bought by that day (a back-dated sale’s form). farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each lot carries its farmId; total counts those farms only).",
         "operationId": "LotController_list",
         "parameters": [
           {
@@ -35921,7 +35921,7 @@
     },
     "/v1/attendance-days/{day}/approve": {
       "post": {
-        "description": "A past day written by anyone but the owner waits as PENDING; the owner confirms it. A day with no record answers 404; one already confirmed 409 STALE_UPDATE. Journalled.",
+        "description": "A past day written by anyone but the owner waits as PENDING; the owner confirms it. Needs the updatedAt the owner read: a day rewritten since answers 409 STALE_UPDATE and keeps waiting. A day with no record answers 404; one already confirmed 409 STALE_UPDATE. Journalled.",
         "operationId": "AttendanceDayController_approve",
         "parameters": [
           {
@@ -35940,7 +35940,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CatalogueFarmQueryDTO"
+                "$ref": "#/components/schemas/ApproveAttendanceDayRequestDTO"
               }
             }
           }
@@ -52194,7 +52194,7 @@
           },
           "rowGroups": {
             "maxItems": 100,
-            "description": "Every group of the form, also one not started; may be empty.",
+            "description": "Every group of the form, also one not started; may be empty. At most 10000 rows over all the groups (422).",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ParcelPreviewRowGroupDTO"
@@ -52632,6 +52632,7 @@
           "rowGroups": {
             "minItems": 1,
             "maxItems": 100,
+            "description": "At most 10000 rows over all the groups (422).",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ParcelRowGroupDTO"
@@ -53631,7 +53632,7 @@
           "rowGroups": {
             "minItems": 1,
             "maxItems": 100,
-            "description": "Replaces every group.",
+            "description": "Replaces every group. At most 10000 rows over all the groups (422).",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ParcelRowGroupDTO"
@@ -58019,7 +58020,14 @@
             }
           },
           "carve": {
-            "description": "A section planting over rows a whole-row planting holds, the section otherwise empty: the save carves it — or refuses (409 details.carveRefused), which this does not mirror.",
+            "description": "A section planting over rows a whole-row planting holds, the section otherwise empty: the save carves it, but for the rows of carveRefused.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "carveRefused": {
+            "description": "The carve rows the save refuses: the whole-row planting has a typed count or a loss there (or a loss naming no row), two stand on the row, or another section is planted (409 OVERLAP_CONFLICT details.carveRefused); or a tree move or a replant made it (422 3.5.5-move, 3.5.5-replant). One such row refuses the whole save.",
             "type": "array",
             "items": {
               "type": "number"
@@ -58046,6 +58054,7 @@
           "add",
           "overCap",
           "carve",
+          "carveRefused",
           "clip",
           "capped"
         ]
@@ -61432,7 +61441,7 @@
           },
           "unpriced": {
             "type": "boolean",
-            "description": "The batch has no price (R-08, №19). Left out with the price (W18 H-9, OQ2 §58): whether a batch has a price is money."
+            "description": "The batch has no price (R-08, №19) and can be given one; false for material written off straight from the field (source FIELD, never in the store: unitPrice stays null). Left out with the price (W18 H-9, OQ2 §58): whether a batch has a price is money."
           },
           "unitPrice": {
             "oneOf": [
@@ -63952,7 +63961,11 @@
                 "type": "null"
               }
             ],
-            "description": "totalMilli − systemMilli, exact; 0 exactly when the save answers 422 3.7.5-tara-count-same; null without a total."
+            "description": "totalMilli − systemMilli, exact; 0 exactly when the save answers 422 3.7.5-tara-count-same — unless recountDue, when the save writes it; null without a total."
+          },
+          "recountDue": {
+            "type": "boolean",
+            "description": "The place is to be counted again (GET /v1/tara/balances recountDue): a count that finds no difference is written too, and needs no reason."
           }
         },
         "required": [
@@ -63960,7 +63973,8 @@
           "types",
           "type",
           "systemMilli",
-          "diffMilli"
+          "diffMilli",
+          "recountDue"
         ]
       },
       "TaraCountPreviewRequestDTO": {
@@ -64533,6 +64547,10 @@
             "format": "int64",
             "description": "W25 T-25.9 (BR-55): the place’s total over all its rows of the read (every page; by typeId, that type’s) — the store of the row’s farm, or the party. Thousandths; the app groups the rows by place and adds nothing."
           },
+          "recountDue": {
+            "type": "boolean",
+            "description": "The place is to be counted again: a sale was voided after a count had counted its tara, so what the void brought back may be in the figure twice. false after the next count of the type there (POST /v1/tara-moves/counts), one that finds no difference too."
+          },
           "sourceFarms": {
             "description": "W25 T-25.9 (BR-55, BR-05): party rows only — the names of the farms whose tara the party holds in the read, by name (one farm: its name). Left out on a store row.",
             "type": "array",
@@ -64550,7 +64568,7 @@
                 "type": "null"
               }
             ],
-            "description": "W25 T-25.9 (BR-50, W20-5): party rows only — the party’s open deposit in qəpik (Σ ship − Σ return deposits over every kassa farm; a sale’s never counts), the figure a return over it is told in 422 3.7.5-tara-deposit `openDeposit`; null at 0. Money (04 §4.5.1): left out without «Pul görmək» on every farm read, and left out when a share of it is on a farm out of the caller’s scope or one where it does not see money. Left out on a store row."
+            "description": "W25 T-25.9 (BR-50, W20-5): party rows only — the party’s open deposit in qəpik (Σ ship − Σ return deposits over every kassa farm; a sale’s never counts), the figure a return over it is told in 422 3.7.5-tara-deposit `openDeposit`; null at 0. A party that holds nothing keeps one row (balanceMilli 0) while it is open. Money (04 §4.5.1): left out without «Pul görmək» on every farm read, and left out when a share of it is on a farm out of the caller’s scope or one where it does not see money. Left out on a store row."
           },
           "ageDays": {
             "oneOf": [
@@ -64561,7 +64579,7 @@
                 "type": "null"
               }
             ],
-            "description": "W25 T-25.17 (BR-52): party rows only — the oldest open batch’s age in whole days to the type’s farm’s today (its timezone); null when that day is ahead of it. A party row’s balance is always its open batches’ sum, so a row has one. Left out on a store row."
+            "description": "W25 T-25.17 (BR-52): party rows only — the oldest open batch’s age in whole days to the type’s farm’s today (its timezone); null when that day is ahead of it, and on a row of balance 0. Left out on a store row."
           },
           "isWarn": {
             "type": "boolean",
@@ -64606,7 +64624,8 @@
           "partyId",
           "partyName",
           "balanceMilli",
-          "placeTotalMilli"
+          "placeTotalMilli",
+          "recountDue"
         ]
       },
       "TaraSummaryResponseDTO": {
@@ -65384,6 +65403,7 @@
           },
           "note": {
             "type": "string",
+            "maxLength": 200,
             "description": "Required, three letters at least, on CASH_OUT: what the money went to outside the expense books."
           }
         },
@@ -68513,7 +68533,8 @@
             }
           },
           "note": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           },
           "lateReason": {
             "type": "string",
@@ -70912,7 +70933,12 @@
           "opening": {
             "type": "integer",
             "format": "int64",
-            "description": "The opening part: −balance − (paidOut − refunded − owed) — positive when the opening was the party’s debt to the farm, negative when it was the farm’s."
+            "description": "The opening part, from the opening records alone — positive when the opening was the party’s debt to the farm, negative when it was the farm’s."
+          },
+          "creditIncome": {
+            "type": "integer",
+            "format": "int64",
+            "description": "What the party owes for income on credit (other income, a sale) — the card’s salesTotal; its receivables list it. A debt of the party’s, no part of the advance: with nothing held beside it, advance is null."
           },
           "records": {
             "description": "The owed records, newest first (on one day the later booked first), at most 100 (more); the sums are over all.",
@@ -70934,6 +70960,7 @@
           "owed",
           "owedCount",
           "opening",
+          "creditIncome",
           "records",
           "more"
         ]
@@ -71247,7 +71274,7 @@
                 "type": "null"
               }
             ],
-            "description": "W26 T-26.22 (BR-62, DOC:6008-6018): set only when the party is not a customer and its balance is below zero — it holds the farm’s advance; null otherwise. All money: left out for a caller without finance.SEE_MONEY."
+            "description": "W26 T-26.22 (BR-62, DOC:6008-6018): set only when the party is not a customer and its balance is below zero by more than its income on credit — it holds the farm’s advance; null otherwise. All money: left out for a caller without finance.SEE_MONEY."
           }
         },
         "required": [
@@ -71372,7 +71399,7 @@
           "seasonId": {
             "type": "string",
             "format": "uuid",
-            "description": "The season of the crop sold (owner §34 Q4 a): a season of the farm for the variety’s product, begun by businessDate. Left out: the oldest season of the variety with stock left (harvest − sales), else the season of the sale’s day, else none. Not for productName."
+            "description": "The season of the crop sold (owner §34 Q4 a): a season of the farm for the variety’s product, begun by businessDate. Left out: the oldest season of the variety with stock left (harvest − sales), else the season of the sale’s day, else none. With own-harvest lots in lotTakes their season is the default, and naming another is 422 3.8.5-season {field: seasonId, lotSeasonId}. Not for productName."
           },
           "quantityGram": {
             "type": "integer",
@@ -71460,7 +71487,7 @@
             "description": "W21 BR-67: the shipment reminder’s days, set with the sale (as PUT /v1/finance/sales/{id}/reminder; journalled in sale_recorded). Left out: the default (30). Kept silently on a sale the reminder does not watch (an old record, a product-name sale, or one whose cost is not known) — the PUT’s 422 3.8.5-shipment-unwatched is not this write’s."
           },
           "lotTakes": {
-            "description": "OQ2 §49 Y10, W32 BR-59: what the sale takes from the farm’s open lots of its variety, bought or own harvest — each lot once, each take within what its line has left (409 STOCK_INSUFFICIENT), together at most quantityGram (422 3.8.5-lot); the rest is the farm’s own crop (a mixed sale). Goods from purchased lots belong to no season and pass no PHI check (P:15640) and cost what was paid for them; own crop — own lots and the rest — is sold from seasonId (or the default season) and is checked for PHI. A sale wholly from purchased lots has no season (seasonId 422). A variety that grows nowhere on the farm and has an open purchased lot with some left is sold wholly from lots (422 3.8.5-lot, P:15571). A refused take names details.field «lotTakes» and details.index. Variety sales only.",
+            "description": "OQ2 §49 Y10, W32 BR-59: what the sale takes from the farm’s open lots of its variety, bought or own harvest — each lot once, each take within what its line has left (409 STOCK_INSUFFICIENT), together at most quantityGram (422 3.8.5-lot); the rest is the farm’s own crop (a mixed sale). Goods from purchased lots belong to no season and pass no PHI check (P:15640) and cost what was paid for them; own crop — own lots and the rest — is sold from the own lots’ season (without one, from seasonId or the default season) and is checked for PHI; own lots of two seasons are 422 3.8.5-season {field: lotTakes}. A sale wholly from purchased lots has no season (seasonId 422). A variety that grows nowhere on the farm and has an open purchased lot with some left is sold wholly from lots (422 3.8.5-lot, P:15571). A refused take names details.field «lotTakes» and details.index. Variety sales only.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SaleLotTakeDTO"
@@ -80465,6 +80492,7 @@
             "format": "int64",
             "minimum": 1,
             "example": 1250000,
+            "maximum": 1000000000000,
             "description": "Grams: 1 250 kg is 1250000."
           }
         },
@@ -82177,6 +82205,7 @@
           },
           "planText": {
             "type": "string",
+            "maxLength": 200,
             "description": "The plan in words; a plan has no quantity (⚡SRS-v2 #6)."
           },
           "varietyId": {
@@ -83394,6 +83423,7 @@
           },
           "note": {
             "type": "string",
+            "maxLength": 200,
             "description": "The evening note; an observation’s finding, required there."
           },
           "outcome": {
@@ -83742,7 +83772,8 @@
             }
           },
           "note": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           },
           "updatedAt": {
             "format": "date-time",
@@ -83754,6 +83785,25 @@
           "farmId",
           "staffIds",
           "crews"
+        ]
+      },
+      "ApproveAttendanceDayRequestDTO": {
+        "type": "object",
+        "properties": {
+          "farmId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A row of any other farm answers 404."
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The day’s updatedAt the owner read (3.0.4). A day rewritten since answers 409 STALE_UPDATE and keeps waiting."
+          }
+        },
+        "required": [
+          "farmId",
+          "updatedAt"
         ]
       },
       "MachineHistorySumResponseDTO": {

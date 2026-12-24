@@ -879,7 +879,7 @@ export const contractRows: readonly ContractRow[] = [
   ['GET', '/v1/attendance-days', 'page limit farmId from to', 'farmId', 100, null],
   ['GET', '/v1/attendance-days/export', 'farmId month', 'farmId month', null, null],
   ['PUT', '/v1/attendance-days/{day}', '', '', null, 'farmId staffIds crews note updatedAt'],
-  ['POST', '/v1/attendance-days/{day}/approve', '', '', null, 'farmId'],
+  ['POST', '/v1/attendance-days/{day}/approve', '', '', null, 'farmId updatedAt'],
   ['GET', '/v1/machines/{id}/work-entries', 'page limit farmId from to', 'farmId', 100, null],
   [
     'POST',

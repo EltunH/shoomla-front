@@ -82,6 +82,10 @@ export function PartyBalanceDialog({
       t('finance.partyBalance.advance.opening'),
       adv.opening !== 0 ? formatMoney(adv.opening) : null,
     ],
+    [
+      t('finance.partyBalance.advance.creditIncome'),
+      adv.creditIncome > 0 ? formatMoney(adv.creditIncome) : null,
+    ],
     [t('finance.partyBalance.advance.left'), formatMoney(party.amount)],
     [
       t('finance.partyBalance.advance.lastMove'),

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fromScaled, toScaled, QEPIK_PER_MANAT } from '@/features/field-work';
+import { fromScaled, toScaled, QEPIK_PER_MANAT, QUANTITY_MAX } from '@/features/field-work';
 import { errorMessageKey } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -9,7 +9,7 @@ import { formatMoney, formatPerKg } from '@/shared/lib/format';
 import { ConfirmDialog, LoadingLabel, toast } from '@/shared/ui';
 import { useSaveMayaForecastMutation } from '../api/useFinanceMutations';
 import { useMayaForecastPreviewQuery } from '../api/useFinanceQueries';
-import { isMoney } from '../schemas';
+import { isMoney, isOverAmount } from '../schemas';
 import type { MayaParcel } from '../types';
 
 const GRAM_PER_TON = 1_000_000;
@@ -48,8 +48,9 @@ export function ForecastCells({
   const [isClearing, setIsClearing] = useState(false);
   const tons = (draft.tons ?? savedTons).trim();
   const price = (draft.price ?? savedPrice).trim();
-  const isTonsBad = tons !== '' && !TONS.test(tons);
-  const isPriceBad = price !== '' && !isMoney(price);
+  const isTonsBad =
+    tons !== '' && (!TONS.test(tons) || toScaled(tons, GRAM_PER_TON) > QUANTITY_MAX);
+  const isPriceBad = price !== '' && (!isMoney(price) || isOverAmount(price));
   const expectedGram = tons && !isTonsBad ? toScaled(tons, GRAM_PER_TON) : 0;
   // A zero price is no price (P:12052): the tons still save and the cell asks for one.
   const priceQepik = (price && !isPriceBad && toScaled(price, QEPIK_PER_MANAT)) || null;

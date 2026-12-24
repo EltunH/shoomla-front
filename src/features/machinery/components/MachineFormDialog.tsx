@@ -69,6 +69,9 @@ type Draft = Record<MilliField, string> & {
 };
 type ErrorKey = keyof Draft;
 
+/** The most a buy price may be, in qəpik (BE money.constant.ts:8). */
+const PRICE_MAX = 100_000_000_000;
+
 /** The backend's `details.field` → the form field it names. */
 const FIELD_OF: Record<string, ErrorKey> = {
   name: 'name',
@@ -195,8 +198,10 @@ export function MachineFormDialog({
 
   const name = draft.name.trim();
   const price = draft.buyPrice.trim();
+  const isPriceOver = toScaled(price, QEPIK_PER_MANAT) > PRICE_MAX;
   const isReady =
-    isEdit || (name.length >= NAME_MIN && isDecimal(price) && toScaled(price, 100) > 0);
+    isEdit ||
+    (name.length >= NAME_MIN && isDecimal(price) && toScaled(price, 100) > 0 && !isPriceOver);
 
   const addType = () => {
     const typed = draft.newType.trim();
@@ -363,7 +368,7 @@ export function MachineFormDialog({
       label={t(`machinery.form.${field}`)}
       size="compact"
       required={required}
-      error={errors[field]}
+      error={field === 'buyPrice' && isPriceOver ? t('validation.overLimit') : errors[field]}
     >
       {(control) => (
         <Input

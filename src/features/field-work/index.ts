@@ -14,6 +14,7 @@ export {
   headsOf,
   MILLI,
   QEPIK_PER_MANAT,
+  QUANTITY_MAX,
   toRowRanges,
   toScaled,
 } from './format';

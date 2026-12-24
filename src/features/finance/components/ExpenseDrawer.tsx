@@ -56,7 +56,7 @@ import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import { useFinancePermissions } from '../permissions';
 import { isRefusal, moneyText, retroText } from '../records';
-import { isMoney, MAX_RECORD_AMOUNT } from '../schemas';
+import { isMoney, isOverAmount } from '../schemas';
 import type {
   ExpenseLink,
   ExpenseLineRequest,
@@ -328,7 +328,7 @@ export function ExpenseDrawer({
   const [lateAskedFor, setLateAskedFor] = useState<string | null>(null);
   const isLate = late.length > 0 || lateAskedFor === lateKey;
   const isReasonShort = isLate && note.trim().length < MIN_REASON;
-  const isReasonLong = isLate && note.trim().length > MAX_REASON;
+  const isReasonLong = note.trim().length > MAX_REASON;
   // Errors by position belong to the answer of these very lines: a stale one could name another kvartal's rows.
   const lineError = (key: string) => {
     const index = pickedLines.findIndex((line) => line.key === key);
@@ -341,9 +341,9 @@ export function ExpenseDrawer({
     !isSplit ||
     (pickedLines.length === lines.length &&
       previewLines.every((line) => line.amount > 0) &&
+      !lines.some((line) => isOverAmount(line.amount)) &&
       lines.every((line) => rangesOf(line) !== null));
-  const isOverLimit =
-    !isSplit && isMoney(amount) && toScaled(amount, QEPIK_PER_MANAT) > MAX_RECORD_AMOUNT;
+  const isOverLimit = !isSplit && isOverAmount(amount);
   const isComplete =
     !isOverLimit &&
     farmId !== '' &&
@@ -904,6 +904,11 @@ export function ExpenseDrawer({
                       />
                     )}
                   </div>
+                  {isOverAmount(line.amount) && (
+                    <p className="text-badge font-semibold text-danger">
+                      {t('validation.overLimit')}
+                    </p>
+                  )}
                   {(problem?.rowsInvalid || rangesOf(line) === null) && (
                     <p className="text-badge font-semibold text-danger">
                       {t('finance.expenseForm.rowsInvalid', terms)}

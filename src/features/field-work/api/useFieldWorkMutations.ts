@@ -186,7 +186,8 @@ export function useSaveAttendanceMutation(farmId: string) {
 export function useApproveAttendanceMutation(farmId: string) {
   const invalidate = useInvalidateAttendance(farmId);
   return useMutation({
-    mutationFn: (day: string) => fieldWorkApi.approveAttendanceDay(day, farmId),
+    mutationFn: ({ day, updatedAt }: { day: string; updatedAt: string }) =>
+      fieldWorkApi.approveAttendanceDay(day, farmId, updatedAt),
     onSettled: refreshAfter(invalidate),
   });
 }

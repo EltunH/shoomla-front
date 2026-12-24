@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isDecimal, MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { isDecimal, MILLI, QEPIK_PER_MANAT, QUANTITY_MAX, toScaled } from '@/features/field-work';
 import type { ApiSchemas } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
@@ -418,6 +418,9 @@ export const transferSchema = z.object({
 
 /** A typed decimal still above zero at the API scale: «0,0004» L is 0 milli and would go out as 0. */
 export const isQuantity = (value: string) => isDecimal(value) && toScaled(value, MILLI) > 0;
+/** A typed quantity within what the backend stores. */
+export const isQuantityWithin = (value: string) =>
+  !isDecimal(value) || toScaled(value, MILLI) <= QUANTITY_MAX;
 /** A price in whole qepik (as finance `isMoney`): a third decimal is an error, not rounded. */
 export const isPrice = (value: string) =>
   /^\d+([.,]\d{1,2})?$/.test(value.trim()) && toScaled(value, QEPIK_PER_MANAT) > 0;
@@ -447,7 +450,10 @@ export const purchasePaySchema = z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT', 'RET
 export const purchaseFormSchema = z
   .object({
     materialId: z.string().min(1, { error: VALIDATION_KEYS.required }),
-    quantity: z.string().refine(isQuantity, { error: VALIDATION_KEYS.positiveNumber }),
+    quantity: z
+      .string()
+      .refine(isQuantity, { error: VALIDATION_KEYS.positiveNumber })
+      .refine(isQuantityWithin, { error: VALIDATION_KEYS.overLimit }),
     /** Manat per whole unit as typed; required unless «Köhnə qeyd» (Q44). */
     price: z.string(),
     kind: purchaseKindSchema,
@@ -488,7 +494,10 @@ export const purchaseFormSchema = z
 export const stocktakeFormSchema = (systemMilli: number) =>
   z
     .object({
-      counted: z.string().refine(isDecimal, { error: VALIDATION_KEYS.nonNegativeNumber }),
+      counted: z
+        .string()
+        .refine(isDecimal, { error: VALIDATION_KEYS.nonNegativeNumber })
+        .refine(isQuantityWithin, { error: VALIDATION_KEYS.overLimit }),
       reason: z.string(),
     })
     .superRefine((values, context) => {

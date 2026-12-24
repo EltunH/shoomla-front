@@ -106,6 +106,10 @@ export function wizardErrorOf(error: unknown, hasSections = true): WizardError {
   if (error.code === 'LOCKED') return { kind: 'step', step: 1, messageKey: 'land.errors.locked' };
   if (error.code !== 'VALIDATION') return { kind: 'other' };
   if (error.rule === 'R-29') return { kind: 'step', step: 1, messageKey: 'land.errors.rowLength' };
+  // The smaller kvartal leaves a planting no row, and its works still name it (BE parcel-impact.service.ts).
+  if (error.rule === '3.5.5-work') {
+    return { kind: 'step', step: 1, messageKey: 'land.errors.rowsWork' };
+  }
   if (error.rule === '3.3.5-sections') {
     return { kind: 'step', step: 2, messageKey: 'land.errors.sections' };
   }

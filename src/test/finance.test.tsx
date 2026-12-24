@@ -4586,6 +4586,43 @@ test('F1 G-4: a sale due today shows the date only (P:12827)', async () => {
   expect(dialog.queryByText(/BU GÜN ödəniş günü/)).toBeNull();
 });
 
+// BS7 item 4: paidOut − refunded − owed + opening + creditIncome = the advance; the opening is the opening record alone.
+test('BS7: a supplier with our advance and an unpaid credit income names both', async () => {
+  const sale = db.financeEvents.find((item) => item.docNo === 'GS-002')!;
+  db.financeEvents.push({
+    ...sale,
+    id: 'ev-bs7',
+    docNo: 'GS-907',
+    partyId: 'pty-s-03',
+    amount: 30_000,
+  });
+  db.payments.push(
+    receipt({
+      docNo: 'ÖD-001',
+      partyId: 'pty-s-03',
+      direction: 'OUT',
+      amount: 200_000,
+      businessDate: '2026-10-01',
+      targets: [],
+    }),
+  );
+  const { user } = await openCash();
+  await user.click(
+    await screen.findByRole('button', {
+      name: new RegExp(`^${t('finance.balances.receivableExternal')}`),
+    }),
+  );
+  await user.click(
+    await screen.findByRole('button', {
+      name: t('finance.balances.details', { party: 'Box Pak MMC' }),
+    }),
+  );
+  const dialog = within(await screen.findByRole('dialog', { name: 'Box Pak MMC' }));
+  expect(await dialog.findByText(`${money(110_000)} avans qalığı`)).toBeVisible();
+  expect(nisyeLine(dialog, t('finance.partyBalance.advance.creditIncome'))).toBe(money(30_000));
+  expect(dialog.queryByText(t('finance.partyBalance.advance.opening'))).toBeNull();
+});
+
 // F3 (audit M-4; map wiki/prototype/Finance Kassa Logic.md §6): a supplier holding our advance shows the advance version.
 test('F3: a supplier with our advance shows how it is made up and what it covered (P:12802-12817)', async () => {
   db.payments.push(

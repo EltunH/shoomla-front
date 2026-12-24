@@ -56,6 +56,9 @@ import {
   toRowRanges,
   toScaled,
 } from '../format';
+
+/** openapi `PlanEntryDTO.planText` maxLength. */
+const PLAN_TEXT_MAX = 200;
 import { useFieldWorkLookups, type FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { isDecimal, planFormSchema } from '../schemas';
 import type { PlanDayOver, PlanFormValues, PlanRequest, TaskType, WorkPlan } from '../types';
@@ -132,7 +135,7 @@ const planDefaults = (
               lookups?.taskTypes.find((item) => item.systemKey === prefill.taskKey)?.id) ||
             '',
           varietyIds: prefill.varietyIds,
-          planText: prefill.planText,
+          planText: prefill.planText.slice(0, PLAN_TEXT_MAX),
         }
       : emptyLine(lookups?.parcels[0]?.id ?? ''),
   ],
@@ -1501,6 +1504,7 @@ export function PlanDrawer({ farmId: entryFarmId, prefill, onClose }: PlanDrawer
                     )}
                     <Input
                       {...form.register(`lines.${index}.planText`)}
+                      maxLength={PLAN_TEXT_MAX}
                       aria-label={t('fieldWork.plan.planText')}
                       placeholder={t(
                         taskType?.unit === null

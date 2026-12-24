@@ -1930,7 +1930,8 @@
       "geometryAmount": "With this size the yearly lease amount gets larger than the system can hold — lower the size or the lease fee.",
       "position": "This place no longer exists — choose the place again.",
       "lake": "This lake is no longer active — choose another one.",
-      "rowGroups": "Check the row groups: each needs a row count and a length (or trees per row); a length can be at most 10,000 m and the rows at most 10,000 together."
+      "rowGroups": "Check the row groups: each needs a row count and a length (or trees per row); a length can be at most 10,000 m and the rows at most 10,000 together.",
+      "rowsWork": "Without these rows a planting would have none left, but work entries are recorded on it — keep the rows or cancel those works first."
     },
     "rowsCount": "{{value}} rows",
     "treesCount": "{{value}} trees",
@@ -2323,7 +2324,8 @@
         "varietyOff": "This variety is inactive or belongs to another product — pick one from the list.",
         "movedSplit": "This planting came from a move — it cannot be split into several varieties, dates or ages.",
         "replantSplit": "This planting fills a loss’s place — it cannot be split into several varieties, dates or ages.",
-        "lossDate": "The planting date cannot be after a loss of this planting ({{date}})."
+        "lossDate": "The planting date cannot be after a loss of this planting ({{date}}).",
+        "replantDate": "This planting fills a loss’s place — its date cannot be before that loss ({{date}})."
       },
       "calcTitle": "Live calculation",
       "calcSuffix": "— from the {{Term}} geometry",
@@ -2374,7 +2376,8 @@
         "overTail": "Not blocked — pollinator/trial trees are planted BETWEEN the existing trees. If wrong, fix the count; if trees were removed, record the loss first.",
         "carve": "Row {{rows}} is currently in a whole-row record. On save it is split automatically: the chosen {{Term3}} moves to the new variety, the other {{Term3}} parts keep the old one (goes to history).",
         "clip": "Row {{rows}} does not reach the chosen {{Term3}} (short row) — a planting cannot be written to a {{Term3}} that does not exist. Remove these rows from the range.",
-        "capped": "The list is long — only the first 1000 rows are shown."
+        "capped": "The list is long — only the first 1000 rows are shown.",
+        "carveRefused": "Rows {{rows}}: the whole-row record here cannot be split for this {{Term3}} — it carries a recorded tree count, a loss, a move or a replant, or another {{Term3}} is planted. Leave these rows out or edit that record first."
       }
     },
     "lossDialog": {
@@ -3097,7 +3100,8 @@
       "savedEmpty": "Empty day saved — nobody came on {{date}}",
       "correction": "Changed — saving writes a CORRECTION of the {{date}} record (goes to the audit).",
       "shown": "This date's record is shown — {{who}} · {{when}}{{approved}}. Nothing is written unless you change it.",
-      "shownApproved": " · approved: {{who}}"
+      "shownApproved": " · approved: {{who}}",
+      "approveStale": "This day was rewritten after you opened it — the new record is shown now. Check it and approve again."
     },
     "dose": {
       "title": "DOSE CHECK",
@@ -3697,7 +3701,8 @@
         "saved": "Count written — difference {{diff}}",
         "savedLoss": "Count written — difference {{diff}} · booked as a loss",
         "reasonRefused": "There is a difference — write its reason (3 characters at least)",
-        "backdate": "This tara type has a receipt dated after today: the count was not saved."
+        "backdate": "This tara type has a receipt dated after today: the count was not saved.",
+        "recount": "This place must be counted again: a sale was voided after the count. Save the count even without a difference."
       },
       "newType": "Tara type",
       "intro": "Every move is a receipt («New tara receipt», top right) — a correction is a reverse receipt; in a count you write the total, the system finds the difference.",
@@ -3809,7 +3814,9 @@
         "moreBatches_one": "+ {{count}} more batch (in the receipt journal)",
         "moreBatches_other": "+ {{count}} more batches (in the receipt journal)",
         "return": "Return",
-        "returnTitle": "Return receipt"
+        "returnTitle": "Return receipt",
+        "recount": "count again",
+        "recountWhy": "A sale was voided after the count — the tara it brought back may be counted twice. Write a new count."
       },
       "places": {
         "title": "{{name}} — where and how many",
@@ -4607,7 +4614,8 @@
           "PART": "partly covered",
           "OPEN": "open"
         },
-        "info": "We paid the supplier MORE than we owed — the difference is our advance (Receivable). A new credit purchase is taken from this advance automatically (oldest first), so it does not show under Payables. Click a record for its full detail."
+        "info": "We paid the supplier MORE than we owed — the difference is our advance (Receivable). A new credit purchase is taken from this advance automatically (oldest first), so it does not show under Payables. Click a record for its full detail.",
+        "creditIncome": "Credit income (the party owes us)"
       }
     },
     "payment": {
@@ -5066,7 +5074,8 @@
         "zeroSum": "The amount comes to 0 — raise the quantity or the price.",
         "lotBackdate": "The lot was bought on {{date}} — a sale of an earlier day cannot take from it.",
         "lotTakes": "The lot lines were refused — the lot remainders are refreshed, check the lines.",
-        "taraMove": "The tara receipt was refused, so the income was not saved either. Open the receipt again and check it."
+        "taraMove": "The tara receipt was refused, so the income was not saved either. Open the receipt again and check it.",
+        "lotSeason": "A sale goes to its lot’s season, and the lots picked are not of one season — write a separate sale for each season’s lot."
       },
       "advanceInvalid": "The advance amount is not valid.",
       "lots": {
@@ -5520,7 +5529,10 @@
       "fuelBlock": "Fuel from this purchase has been used — the purchase cannot be voided.",
       "bySource": "Another document wrote this record — it is voided on that document.",
       "employeeDeleted": "The employee of this record was deleted — the record cannot be voided.",
-      "notMonthly": "This salary cannot be voided: its month could not be booked again, because the employee is not on a monthly salary now or moved to one later."
+      "notMonthly": "This salary cannot be voided: its month could not be booked again, because the employee is not on a monthly salary now or moved to one later.",
+      "lotClosedNamed": "Lot {{docNo}} is closed — this record cannot be voided. The Owner must reopen it on the lot card first.",
+      "shipClosedNamed": "Shipment {{docNo}} is closed — this record cannot be voided. The Owner must reopen it on the shipment card first.",
+      "taraShort": "The customer no longer holds {{count}} of this sale’s tara — the sale cannot be voided. Send that number to the customer again in Tara, then void the sale."
     },
     "shipments": {
       "title": "Shipments — load cost",

@@ -23,7 +23,7 @@ const MONEY_KEYS = new Set(
   expectedRevenue forecastCostPerKgE4 itemAmount seasonCost sharedAmount unassignedAmount
   wagesOpen youngCapitalAmount deviates incomplete costKnown initialCapital grandTotal
   partyTotal receivableExternal payableExternal receivableInterFarm payableInterFarm
-  payableNoParty salesTotal paymentsIn advance partyOwed groupTotal advancePaid targetedPaid
+  payableNoParty salesTotal paymentsIn advance creditIncome partyOwed groupTotal advancePaid targetedPaid
   generalPaid recordAmount perKgE4 noHarvestCost sharePercent deferredAmount carriedInAmount
   averagePrice salePrice marginE4 costMinE4 costMaxE4 rateE4 fullPerKgE4 revenuePerKgE4
   netPerKgE4 marginPercent completeCount incompleteCount production remainderValue isComplete

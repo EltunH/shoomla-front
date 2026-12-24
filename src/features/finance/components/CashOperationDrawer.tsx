@@ -33,7 +33,7 @@ import {
 import { FORM_INPUT } from '../formInput';
 import { useFinancePermissions } from '../permissions';
 import { isRefusal, moneyText, retroText } from '../records';
-import { isMoney } from '../schemas';
+import { isMoney, isOverAmount } from '../schemas';
 import type {
   CashOperationKind,
   CashOperationPreviewRequest,
@@ -48,6 +48,8 @@ const BLIND_OPS: CashOperationKind[] = ['CASH_IN'];
 const OUT_OPS: readonly CashOperationKind[] = ['TRANSFER', 'OWNER_WITHDRAWAL', 'CASH_OUT'];
 /** The reason a cash out needs (S9:90, P:15728). */
 const MIN_NOTE = 3;
+/** openapi `CreateCashOperationRequestDTO.note` maxLength. */
+const MAX_NOTE = 200;
 
 const inputClasses = FORM_INPUT;
 const BOX =
@@ -142,6 +144,8 @@ export function CashOperationDrawer({
   const isOut = OUT_OPS.includes(op);
   const isIn = op === 'CASH_IN';
   const isNoteShort = op === 'CASH_OUT' && note.trim().length < MIN_NOTE;
+  const isNoteLong = note.trim().length > MAX_NOTE;
+  const isOverLimit = isOverAmount(amount);
 
   const nameOf = (id: string) => user.farms.find((farm) => farm.id === id)?.name ?? '';
   /** «…» only while the boxes are read; a balance the reader may not see, or a failed read, is «—». */
@@ -232,6 +236,8 @@ export function CashOperationDrawer({
     date !== '' &&
     (!isTransfer || (counterFarmId !== '' && counterFarmId !== farmId)) &&
     !isNoteShort &&
+    !isNoteLong &&
+    !isOverLimit &&
     personsOk;
 
   const touch = () => setErrors({});
@@ -554,7 +560,7 @@ export function CashOperationDrawer({
             label={t('finance.payment.amount')}
             size="compact"
             required
-            error={shownErrors.amount}
+            error={isOverLimit ? t('validation.overLimit') : shownErrors.amount}
           >
             {(control) => (
               <Input
@@ -607,7 +613,11 @@ export function CashOperationDrawer({
           label={t('finance.payment.note')}
           labelHint={t('finance.cashOp.noteHint')}
           size="compact"
-          error={shownErrors.note ?? (isNoteShort ? t('finance.cashOp.noteNeeded') : undefined)}
+          error={
+            isNoteLong
+              ? t('validation.textTooLong')
+              : (shownErrors.note ?? (isNoteShort ? t('finance.cashOp.noteNeeded') : undefined))
+          }
         >
           {(control) => (
             <Input

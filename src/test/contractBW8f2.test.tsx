@@ -274,6 +274,7 @@ test.each([
   ['3.5.5-move', { field: 'rowRanges' }, 'errors.movedSplit'],
   ['3.5.5-replant', { field: 'rowRanges' }, 'errors.replantSplit'],
   ['3.5.5-loss-date', { field: 'plantDate', lossDate: '2026-07-22' }, 'errors.lossDate'],
+  ['3.5.5-replant-date', { field: 'plantDate', lossDate: '2026-07-22' }, 'errors.replantDate'],
   ['3.10.5-fk', { field: 'rowRanges[0].varietyId' }, 'errors.varietyOff'],
   ['3.10.5-fk', { field: 'varietyId' }, 'errors.varietyOff'],
   ['3.10.5-fk', { field: 'parcelId' }, 'errors.archived'],

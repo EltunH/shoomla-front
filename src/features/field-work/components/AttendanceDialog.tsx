@@ -40,6 +40,8 @@ type AttendanceDialogProps = {
 const NOTE_MAX = 200;
 /** The crew line a refusal names (`details.field` `crews[i]` / `crews[i].categoryId`). */
 const CREW_FIELD = /^crews\[(\d+)\]/;
+/** The backend's rule of a day rewritten after it was read (BE rule.constant.ts:4). */
+const REWRITTEN = '3.0.4-1';
 
 const control =
   'min-h-0 rounded-control px-[10px] py-2 text-compact pointer-coarse:min-h-11 pointer-coarse:text-[16px]';
@@ -256,18 +258,38 @@ export function AttendanceDialog({
     ),
   );
 
+  /** The approver sees the rewritten day before approving it: the ticks and rows are the fresh record's, the note stays. */
+  const showFresh = async (freshDay: string) => {
+    const fresh = (await other.refetch()).data?.find((item) => item.day === freshDay);
+    if (!fresh || form.getValues('day') !== freshDay) return;
+    form.reset({ ...toValues(freshDay, fresh), note: form.getValues('note') });
+    setBaseVersion(fresh.updatedAt);
+    setTouched(false);
+  };
+
   // «Təsdiqlə» inside the banner, whatever its state: #16a34a, radius 8, 7px 14px, 12px / 700 (P:1238-1240).
-  const approveButton = (approveDay: string) => (
+  const approveButton = (shownDay: AttendanceDay) => (
     <Button
       size="sm"
       className="flex-none rounded-[8px] px-[14px] py-[7px] text-[12px] font-bold"
       loading={approveOnce.pending}
       onClick={() =>
         approveOnce.run(() =>
-          approve.mutateAsync(approveDay, {
-            onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
-            onError: (error) => toast.error(writeErrorText(error)),
-          }),
+          approve.mutateAsync(
+            // The version the form shows, not a newer one read behind it.
+            { day: shownDay.day, updatedAt: baseVersion ?? shownDay.updatedAt },
+            {
+              onSuccess: () => toast.success(t('fieldWork.attendance.approved')),
+              onError: (error) => {
+                if (isApiError(error) && error.rule === REWRITTEN) {
+                  toast.error(t('fieldWork.attendance.approveStale'));
+                  void showFresh(shownDay.day);
+                  return;
+                }
+                toast.error(writeErrorText(error));
+              },
+            },
+          ),
         )
       }
     >
@@ -370,7 +392,7 @@ export function AttendanceDialog({
                   to: formatDate(today),
                 })}
             </span>
-            {canApprove && record?.status === 'PENDING' && approveButton(record.day)}
+            {canApprove && record?.status === 'PENDING' && approveButton(record)}
           </div>
         )}
         {/* Banners in the prototype's order (P:14602-14604): outside › pending › correction › the record shown. */}
@@ -406,7 +428,7 @@ export function AttendanceDialog({
                 },
               )}
             </span>
-            {canApprove && approveButton(record.day)}
+            {canApprove && approveButton(record)}
           </div>
         )}
 

@@ -42,6 +42,9 @@ import { useQuickParty } from '../hooks/useQuickParty';
 import { useFinancePermissions } from '../permissions';
 import { isRefusal, moneyText, retroText } from '../records';
 import { isMoney, MAX_RECORD_AMOUNT } from '../schemas';
+
+/** openapi `CreateFinEventRequestDTO.note` maxLength. */
+const MAX_NOTE = 200;
 import type { ExpensePreviewRequest, ExpenseRequest } from '../types';
 import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
 
@@ -152,6 +155,7 @@ export function CapexDrawer({
   const cashBalance = debounced?.farmId === farmId ? preview.data?.cashBalance : undefined;
   const needsPayer = payment === 'PAID';
   const isOverLimit = qepik > MAX_RECORD_AMOUNT;
+  const isNoteLong = note.trim().length > MAX_NOTE;
   const canSave =
     refusal === null &&
     farmId !== '' &&
@@ -159,6 +163,7 @@ export function CapexDrawer({
     categoryId !== '' &&
     qepik > 0 &&
     !isOverLimit &&
+    !isNoteLong &&
     (payment !== 'OWED' || partyId !== '') &&
     assignedById !== '' &&
     (!needsPayer || paidById !== '') &&
@@ -610,6 +615,7 @@ export function CapexDrawer({
           label={t('finance.expenseForm.note')}
           labelNote={t('finance.expenseForm.noteHint')}
           size="compact"
+          error={isNoteLong ? t('validation.textTooLong') : undefined}
         >
           {(control) => (
             <Input

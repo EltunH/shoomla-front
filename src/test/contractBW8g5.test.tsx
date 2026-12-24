@@ -195,7 +195,11 @@ describe('G5-1 .. G5-5 the day rows', () => {
       within(dialog).getByRole('button', { name: t('fieldWork.attendance.approve') }),
     );
     expect(await screen.findByText(t('fieldWork.attendance.approved'))).toBeInTheDocument();
-    await waitFor(() => expect(approves.map((item) => item.body)).toEqual([{ farmId: 'f1' }]));
+    await waitFor(() =>
+      expect(approves.map((item) => item.body)).toEqual([
+        { farmId: 'f1', updatedAt: db.attendanceDays[0]!.updatedAt },
+      ]),
+    );
     expect(approves[0]!.url.pathname).toBe(`/v1/attendance-days/${old}/approve`);
   });
 
@@ -412,7 +416,11 @@ describe('G5-11, G5-12 approval', () => {
       within(dialog).getByRole('button', { name: t('fieldWork.attendance.approve') }),
     );
     expect(await screen.findByText(t('fieldWork.attendance.approved'))).toBeInTheDocument();
-    await waitFor(() => expect(approves.map((item) => item.body)).toEqual([{ farmId: 'f1' }]));
+    await waitFor(() =>
+      expect(approves.map((item) => item.body)).toEqual([
+        { farmId: 'f1', updatedAt: db.attendanceDays[0]!.updatedAt },
+      ]),
+    );
     const read = await call(
       'sahib@shoomla.az',
       'GET',
@@ -431,6 +439,7 @@ describe('G5-11, G5-12 approval', () => {
     const approve = within(dialog).getByRole('button', { name: t('fieldWork.attendance.approve') });
     const first = await call('sahib@shoomla.az', 'POST', `/attendance-days/${day}/approve`, {
       farmId: 'f1',
+      updatedAt: db.attendanceDays[0]!.updatedAt,
     });
     expect(first.status).toBe(200);
     await user.click(approve);

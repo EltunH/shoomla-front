@@ -225,6 +225,8 @@ export const plantingPreviewSchema = z.object({
         }),
       ),
       carve: z.array(z.number().int()),
+      /** The carve rows the save refuses (BE planting-preview-response.dto.ts:121-126): one of them shuts the save. */
+      carveRefused: z.array(z.number().int()).default([]),
       clip: z.array(z.number().int()),
       /** A list above was cut at 1000 rows. */
       capped: z.boolean().default(false),

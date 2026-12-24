@@ -10,7 +10,10 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useStocktakeMutation } from '../api/useMaterialsMutations';
 import { useStocktakePreviewQuery } from '../api/useMaterialsQueries';
-import { stocktakeFormSchema } from '../schemas';
+import { isQuantityWithin, stocktakeFormSchema } from '../schemas';
+
+/** The value of the counted quantity is past what a record may be (BE stocktake, `max` in the details). */
+const isValueOver = (error: unknown) => isApiError(error) && error.rule === '3.0.9-2';
 import { rawQuantity } from '../format';
 import type { StockRow, StocktakeDirection, StocktakePreviewRequest } from '../types';
 
@@ -53,6 +56,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const [staleFor, setStaleFor] = useState<string | null>(null);
 
   const isCount = isDecimal(counted);
+  const isOverLimit = !isQuantityWithin(counted);
   const countedMilli = isCount ? toScaled(counted, MILLI) : 0;
   const differs = isCount && countedMilli !== row.inStockMilli;
   // Save grey until a count, and a reason of 3+ when it differs (`mcCanSave`, P:14657).
@@ -61,7 +65,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const debouncedCounted = useDebouncedValue(counted, 300);
   const previewBody = useMemo(
     (): StocktakePreviewRequest | null =>
-      isDecimal(debouncedCounted)
+      isDecimal(debouncedCounted) && isQuantityWithin(debouncedCounted)
         ? {
             farmId,
             lines: [
@@ -84,7 +88,10 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
 
   const diffText = () => {
     if (!isCount) return t('materials.stocktake.diff.IDLE');
-    if (previewError) return t(errorMessageKey(previewError));
+    if (isOverLimit) return t('validation.overLimit');
+    // A surplus whose value is past the limit (422 on the preview and the save).
+    if (previewError)
+      return t(isValueOver(previewError) ? 'validation.overLimit' : errorMessageKey(previewError));
     if (!line) return '—';
     return t(`materials.stocktake.diff.${line.direction}`, {
       qty: rawQuantity(line.differenceMilli, row.unit),
@@ -105,7 +112,9 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
     const field =
       isApiError(error) && error.code === 'VALIDATION' ? error.field?.split('.').at(-1) : undefined;
     if (field === 'countedMilli') {
-      setErrors({ counted: t('validation.nonNegativeNumber') });
+      setErrors({
+        counted: t(isValueOver(error) ? 'validation.overLimit' : 'validation.nonNegativeNumber'),
+      });
       return;
     }
     toast.error(writeErrorText(error));

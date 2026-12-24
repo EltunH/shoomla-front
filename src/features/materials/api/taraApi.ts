@@ -85,7 +85,8 @@ const batchSchema = z.object({
 
 /**
  * `GET /v1/tara/balances?farmId[&typeId]` (openapi `TaraBalanceResponseDTO`, BW8h5): one row per type and place, by type
- * name, the store (`partyId` null) first, then the parties by name; zero balances left out. Party rows only: the farms
+ * name, the store (`partyId` null) first, then the parties by name; a balance of 0 comes only while the place is to be
+ * counted again or the party's deposit is open. Party rows only: the farms
  * whose tara it holds (`sourceFarms`), the age per type (`ageDays`, `isWarn`, `batchCount`, `batches`) and per place
  * (`placeAgeDays`, `placeAgeTypeCount`, `placeIsWarn`), and `deposit` (the open deposit, money roles).
  */
@@ -108,6 +109,8 @@ const balanceRowSchema = z.object({
   placeIsWarn: z.boolean().optional(),
   deposit: z.number().int().nullable().optional(),
   placeTotalMilli: z.number().int(),
+  /** A sale was voided after a count had counted its tara: the place is to be counted again, also at 0. */
+  recountDue: z.boolean(),
 }) satisfies z.ZodType<ApiSchemas['TaraBalanceResponseDTO']>;
 export type TaraBalanceRow = z.infer<typeof balanceRowSchema>;
 
@@ -133,6 +136,7 @@ export type TaraPlace = {
     qtyMilli: number;
     ageDays: number | null;
     isWarn: boolean;
+    recountDue: boolean;
     batchCount: number;
     batches: z.infer<typeof batchSchema>[];
   }[];
@@ -170,6 +174,7 @@ export function groupTaraPlaces(
       qtyMilli: row.balanceMilli,
       ageDays: row.ageDays ?? null,
       isWarn: row.isWarn ?? false,
+      recountDue: row.recountDue,
       batchCount: row.batchCount ?? 0,
       batches: row.batches ?? [],
     });
@@ -609,6 +614,8 @@ const countPreviewSchema = z.object({
   type: moveTypeSchema.nullable(),
   systemMilli: z.number().int(),
   diffMilli: z.number().int().nullable(),
+  /** The place is to be counted again: a count without a difference is written too, without a reason. */
+  recountDue: z.boolean(),
 });
 export type TaraCountPreview = z.infer<typeof countPreviewSchema>;
 export type TaraCountDraft = {

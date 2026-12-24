@@ -1098,7 +1098,8 @@ export const materialsHandlers = [
         receivedOn: todayIso(),
         inStockMilli: 0,
         effectivePrice: price,
-        unpriced: price === null,
+        // Never in the store, so it has no price to be given (BE stock-ledger.repo.ts `batchEverInStore`).
+        unpriced: false,
         isSeedling: false,
         docNo: row.location,
         unitPrice: price,
