@@ -233,3 +233,24 @@ Range `c502dd91..08ca05c4`. Fixes go to `bs/a` after the parts A and B are commi
 
 Left open by this reviewer and given to part E: rights line by line, units and shared types, error codes of the journal import,
 `IncomeView`, `IncomeLotBlock`, `LotLinks`, `ShipmentLinks`, the rest of `SeasonsPanel` and `MayaExplain`.
+
+## BS4 review, part E (rights line by line, units), 2026-12-24
+
+About 55 rights compared, 8 differ; 30 of 36 shared field names compared, one differs. No factor lost or applied twice, no
+date shift, no unknown enum value found. Fixes go to `bs/a` together with part D.
+
+| #   | Kind | Finding                                                                                                                                                                                                 |
+| --- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | bug  | Finance lowered to «Baxır»: `canReadSalaries` (`finance/permissions.ts:25`) stays open, the salaries read answers 403 and the whole «Bu gün» block fails (`financeApi.ts:683`; `farm-cells.ts:106-112`) |
+| 2   | bug  | A custom or raised role with field work «Tam» gets the water fact form and a 403 (`field-work/permissions.ts:32`; `work-entry.service.ts:419-421` wants the system role Owner or Manager)               |
+| 3   | risk | Without the money right six kinds of void are offered and refused (`ExpenseTable.tsx:194-197`, `IncomeCards.tsx:262-263`, `CashbookCard.tsx:50-55`); a plain paid expense may be voided                 |
+| 4   | risk | «Bütün bağlara eyni» of the lock sends farms without the right, and the backend refuses all (`PeriodLockDialog.tsx:282-299`; `farm-settings.service.ts:314`)                                            |
+| 5   | risk | Completion for a role without Materials: the material part is empty without a word (`CompleteDialog.tsx:208, 1437`)                                                                                     |
+| 6   | risk | The Agronomist sees «—» for the machine of a job: request `machineName` on the work row (the app reads it already, `schemas.ts:343, 613`)                                                               |
+| 7   | nit  | Delete and void of machines and fuel hidden from a role with Machinery «Tam» (`FuelTab.tsx:45`, `MachineCard.tsx:102`, `ExpenseTable.tsx:190`)                                                          |
+| 8   | nit  | `irrigation.VOID_LAKES` with field work «Görmür»: the app hides it, the backend reads the stored level                                                                                                  |
+| 9   | nit  | The backend's mark 9999 («more than the whole solution») is shown as «+9999%» (`AgronomyCard.tsx:160`, `CompleteDialog.tsx:748`)                                                                        |
+
+Open question for the fixer: the void of a transfer between two farms needs the right on both (`cash-operation.service.ts:278-283`),
+the button looks at the chosen farm only (`CashbookCard.tsx:50-55`). Not compared: `everyDays`, `overdueDays`, `phiDays`,
+`reiHandDays`, `reiMachineDays`, `remainingDays`; the backend side of `sharePercent` and of a sale's `unitPrice`.
