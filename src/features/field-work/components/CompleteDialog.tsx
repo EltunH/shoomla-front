@@ -2074,7 +2074,13 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
           doneNames={doneIds.map((id) => lookups.varietyName(id))}
           windowNames={windowIds.map((id) => lookups.varietyName(id))}
           needsDoneReason={needsDoneReason}
-          lateSeason={lateSeason}
+          lateSeason={
+            // The closed season is the kvartal's product's; its stored name is English (BR-24).
+            lateSeason && {
+              ...lateSeason,
+              productName: lookups.parcelProductName(entry.parcelId, lateSeason.productName),
+            }
+          }
           isLate={isLateGated}
         />
 
