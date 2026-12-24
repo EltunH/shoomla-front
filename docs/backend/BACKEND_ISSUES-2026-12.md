@@ -3,7 +3,7 @@
 Backend `main` at `e6c1b287`, checked again at `509b7def` (58 commits, slice BS7, 2026-12-24). Of the entries one half of BI-19
 is closed; every other entry is open (its files are unchanged in `git diff e6c1b287..509b7def`, or the changed lines do not
 touch it). No request below was answered by these commits: the only new keys are `updatedAt` (approve), `recountDue`,
-`carveRefused` and `creditIncome`. New: BI-21. The frontend side does not change the backend (owner question Q754). One entry per issue:
+`carveRefused` and `creditIncome`. The frontend side does not change the backend (owner question Q754). One entry per issue:
 
 - **BI-n - title** | kind: bug / contract differs from code / request | severity
 - Where: backend file:line; operation.
@@ -60,14 +60,6 @@ category q module` and names the rest in the text of `module`.
 - Slice C5 also saw `POST /v1/finance/events` take 3-4 s with other test runs on the machine; not measured alone.
 - Expected: `EXPLAIN (ANALYZE, BUFFERS)` of the statement on a season's volume, as `CONVENTIONS.md` asks for finance reads.
 - Meanwhile: nothing in the frontend; the screens wait with their loading state.
-
-- **BI-21 - the preview names a carve refusal, the save answers with another rule** | kind: contract differs from code | severity: low
-- Where: `plantings/services/planting-preview.service.ts` (`checks.carveRefused`) and `POST /v1/plantings`.
-- Request (`scripts/parity/backend/live-bs7.mjs`, step 3): a section on rows 1-2 of a kvartal whose whole-row planting has a
-  recorded loss. Answers: the preview 200 with `carveRefused: [1]`; the save 409 `R-15`, not a rule that names the loss.
-- Expected: a rule or details that tell the loss from an overlap. Low: the form does not send such a save.
-- Also: `POST /finance/sales` with the season of another product answers 422 `3.8.5-season` with `{field: seasonId}` alone;
-  `lotSeasonId` comes only for another season of the same sort.
 
 - **BI-20 - the dose of a job for one sort is checked on the whole kvartal** | kind: wrong figure | severity: medium
 - Where: `field-work/services/work-completion-figures.service.ts:255` asks `targetArea(entry.parcelId, entry.rowRanges)`
