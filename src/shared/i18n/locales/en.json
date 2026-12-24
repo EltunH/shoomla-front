@@ -1,6 +1,5 @@
 {
   "common": {
-    "appName": "Shoomla",
     "explain": "Explanation",
     "actions": {
       "save": "Save",
@@ -13,15 +12,12 @@
       "retry": "Try again",
       "clear": "Clear",
       "loadMore": "Show more",
-      "newRecord": "New record",
       "reload": "Reload page",
       "open": "Open"
     },
     "states": {
       "loading": "Loading…",
-      "errorTitle": "Could not load data",
-      "errorText": "Check the connection and try again.",
-      "noResults": "No results found."
+      "errorTitle": "Could not load data"
     },
     "status": {
       "active": "Active",
@@ -60,7 +56,6 @@
       "title": "Page not found",
       "back": "Back to the home page"
     },
-    "comingSoon": "This module will be built in a later phase.",
     "soon": "Coming soon"
   },
   "validation": {
@@ -162,7 +157,6 @@
     },
     "moduleDenied": "This module is not open to your role.",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu",
     "allFarms": "All orchards",
     "allFarmsKind": "Organisation",
     "farmKind": "Orchard",
@@ -359,7 +353,6 @@
         "farm": "{{farm}}: {{text}}"
       }
     },
-    "title": "Registry",
     "subtitle": "Registry · {{count}} records",
     "sectionSelect": "Section",
     "groups": {
@@ -746,8 +739,6 @@
     },
     "balance": {
       "none": "— no movements",
-      "receivable": "Receivable",
-      "payable": "Payable",
       "linkReceivable": "Go to Kassa & Balances — Receivable",
       "linkPayable": "Go to Kassa & Balances — Payable",
       "link": "Go to Kassa & Balances"
@@ -1281,8 +1272,7 @@
           "on": "needed",
           "off": "not needed",
           "toggleOn": "Needed",
-          "toggleOff": "Not needed",
-          "label": "Material need: {{name}}"
+          "toggleOff": "Not needed"
         },
         "norm": {
           "label": "Norm — per person/day: {{name}}",
@@ -1666,7 +1656,6 @@
       "size": "Size",
       "sizeValue": "{{area}} ha · {{trees}} trees · {{rows}} rows",
       "sizeValueCapacity": "{{area}} ha · {{trees}} trees · capacity ≈{{capacity}} · {{rows}} rows",
-      "division": "Division",
       "noSections": "No {{Term3}} split",
       "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
       "gapValue": " · gap {{gap}} m",
@@ -2038,7 +2027,6 @@
     },
     "season": {
       "open": "{{farm}} · {{product}} · {{start}} → open",
-      "closed": "{{farm}} · {{product}} · {{start}} → {{end}}",
       "statusOpen": "open",
       "statusClosed": "closed",
       "manage": "Manage ›",
@@ -3015,7 +3003,6 @@
       "atCompletion": "At completion",
       "n2": {
         "over": "«{{category}}» — this job lists {{need}} people, but the {{day}} attendance shows {{came}}. Absent people cannot be assigned — fix the attendance first (Attendance sheet).",
-        "dayOver": "«{{category}}» — {{day}} totals {{sum}} person-days, attendance shows {{came}} people. If the same person worked two jobs — write the reason in the form.",
         "staff": "{{name}} — not in the {{day}} attendance; absent people cannot be assigned. Fix the attendance record first.",
         "noRecord": "No attendance for {{day}} — first write «today's arrivals» in Field work → Attendance sheet (a job is tied to who came).",
         "dayOverItem": "«{{category}}» — {{day}}: {{used}} person-days are already written, this job {{need}}, attendance shows {{came}} people. If the same person worked two jobs — write the reason in the form."
@@ -4280,11 +4267,8 @@
       "scheduleHint": "Worker pay schedule: Registry → Day-wage categories → edit the category → «Pay schedule».",
       "late": "{{count}} days late",
       "dueToday": "today",
-      "dueOn": "due {{date}}",
       "records": "{{count}} records",
-      "nisyeRecords": "{{count}} credit records",
       "partyOwes": "total debt {{amount}}",
-      "partyDue": "total receivable {{amount}}",
       "scheduleOf": "schedule: {{schedule}}",
       "generalSchedule": "General pay schedule",
       "periods": {
@@ -4584,7 +4568,6 @@
       "stockNoRight": "Writing off a store material needs the write right in Materials. Pick a {{Term}} to write off its field material."
     },
     "partyBalance": {
-      "loading": "Loading…",
       "sub": "Receivable — a party that owes us · what the open balance is made of",
       "amount": "{{amount}} current debt",
       "customer": "Customer",
@@ -7858,7 +7841,6 @@
         "action": "Action",
         "customer": "Customer",
         "mode": "Mode",
-        "reason": "Reason",
         "detail": "Detail"
       },
       "detail": {
