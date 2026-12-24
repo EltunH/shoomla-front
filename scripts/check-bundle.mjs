@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { loadEnv } from 'vite';
 import { appFiles } from './bundle-split.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -42,6 +43,9 @@ for (const c of chunks)
   if (c.gz > budget.chunkGzipKB)
     failures.push(`chunk ${c.file}: ${c.gz} KB > ${budget.chunkGzipKB} KB`);
 if (total > budget.totalGzipKB) failures.push(`app JS: ${total} KB > ${budget.totalGzipKB} KB`);
+// A build for the real backend carries no demo data or demo sign-ins (BS6 F-2).
+if (mock > 0 && loadEnv('production', root).VITE_API_MOCKING !== 'true')
+  failures.push(`mock JS: ${mock} KB in a build without VITE_API_MOCKING=true`);
 if (mock > budget.mockGzipKB) failures.push(`mock JS: ${mock} KB > ${budget.mockGzipKB} KB`);
 
 const summary = `entry ${entryGz}/${budget.entryGzipKB} KB, largest ${chunks[0].file} ${chunks[0].gz}/${budget.chunkGzipKB} KB, app ${total}/${budget.totalGzipKB} KB, mock ${mock}/${budget.mockGzipKB} KB (gzip)`;

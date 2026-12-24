@@ -1,6 +1,5 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { env } from '@/shared/config/env';
 import { initI18n, useLanguageStore } from '@/shared/i18n';
 import '@fontsource-variable/inter';
 import '@/app/styles.css';
@@ -9,7 +8,8 @@ async function start() {
   await initI18n(useLanguageStore.getState().language);
 
   // The mock backend must be listening before the first request, or the app would hit a missing API.
-  if (env.isApiMocking) {
+  // Read here and not from `env`: Vite puts the value in at build time, so a build for the real backend drops the mock.
+  if (import.meta.env.VITE_API_MOCKING === 'true') {
     const { worker } = await import('@/mocks/browser');
     await worker.start({ onUnhandledFrame: 'bypass' });
   }

@@ -16,5 +16,4 @@ if (!parsed.success) {
 
 export const env = {
   apiBaseUrl: parsed.data.VITE_API_BASE_URL.replace(/\/$/, ''),
-  isApiMocking: parsed.data.VITE_API_MOCKING,
 } as const;
