@@ -9,7 +9,7 @@ import { isApiError, isFieldRefusal } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
-import { checkedKassa, moneyText, spentKassa, type SpentKassa } from '../records';
+import { checkedKassa, moneyText, refusalDetail, spentKassa, type SpentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
 import { useVoidCheckQuery } from '../api/useFinanceQueries';
 import type { ExpenseRow } from '../types';
@@ -32,12 +32,20 @@ const PARTY_DELETED = '3.8.5-party';
 /** A record its own document wrote, and one whose employee was deleted (BE fin-event.service.ts cancel). */
 const BY_SOURCE = '3.8.5-source';
 const EMPLOYEE_DELETED = '3.9.5-employee';
+/** A salary whose month could not be booked again: its employee is not, or was not yet, paid by the month. */
+const NOT_MONTHLY = '3.8.5-payroll';
 
 /** The refusals with a text of their own, by the backend's rule. */
 const OWN_TEXT: Partial<
   Record<
     string,
-    'shipmentClosed' | 'partyDeleted' | 'lotSold' | 'lotClosed' | 'bySource' | 'employeeDeleted'
+    | 'shipmentClosed'
+    | 'partyDeleted'
+    | 'lotSold'
+    | 'lotClosed'
+    | 'bySource'
+    | 'employeeDeleted'
+    | 'notMonthly'
   >
 > = {
   [SHIPMENT_CLOSED]: 'shipmentClosed',
@@ -46,23 +54,26 @@ const OWN_TEXT: Partial<
   [LOT_CLOSED]: 'lotClosed',
   [BY_SOURCE]: 'bySource',
   [EMPLOYEE_DELETED]: 'employeeDeleted',
+  [NOT_MONTHLY]: 'notMonthly',
 };
 
-/** Blocks the backend answers with 423 (S8:199, PMt:41): payments on the debt, or a touched purchase batch. */
-type Block = 'PAID' | 'BATCH';
+/** Blocks the backend answers with 423 (S8:199, PMt:41): a payment that names the debt, or a touched purchase batch. */
+type Block = { kind: 'PAID'; docNo: string | null } | { kind: 'BATCH' };
 
 function blockOf(error: unknown): Block | null {
   if (!isApiError(error) || error.code !== 'LOCKED') return null;
-  if (error.rule === '3.9.5-named') return 'PAID';
-  if (error.rule === 'R-13') return 'BATCH';
+  if (error.rule === '3.9.5-named')
+    return { kind: 'PAID', docNo: refusalDetail(error, 'paymentDocNo') };
+  if (error.rule === 'R-13') return { kind: 'BATCH' };
   return null;
 }
 
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a Məsrəf row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16060-16110): a typed-in or
  * salary event or a tara purchase's money (`/finance/events/{id}/cancel`), a material purchase (`/purchases/{id}/void`,
- * Q45 a), a fuel one (`/fuel-moves/{id}/void`) or a bought lot (`/finance/lots/{id}/cancel`). A debt that payments already closed in part is blocked before the save, from the row's state (P:16077); the
- * backend's 423 says the same and a touched batch (R-13).
+ * Q45 a), a fuel one (`/fuel-moves/{id}/void`) or a bought lot (`/finance/lots/{id}/cancel`). Only a payment that names
+ * the debt holds it (423 `3.9.5-named`, with its number): a share of a general payment becomes the party's advance. A
+ * touched batch is the other 423 (R-13).
  */
 export function VoidExpenseDialog({
   row,
@@ -78,20 +89,15 @@ export function VoidExpenseDialog({
   const writeErrorText = useWriteErrorText();
   const cancel = useVoidExpenseMutation();
   const [reason, setReason] = useState('');
-  const [answered, setAnswered] = useState<Block | null>(null);
+  const [block, setBlock] = useState<Block | null>(null);
   const [spentAnswer, setSpent] = useState<SpentKassa | null>(null);
-  // A sale paid in cash takes its money back out: checked when the dialog opens (audit M-18, pending BR-150).
+  // A sale paid in cash takes its money back out: checked when the dialog opens (audit M-18).
   const isChecked = row.kind === 'INCOME' && row.source !== 'PURCHASE' && row.state === 'PAID';
   const check = useVoidCheckQuery(
     isChecked ? { kind: 'finance/events', id: row.id, farmId: row.farmId } : null,
   );
   const spent = spentAnswer ?? checkedKassa(check.data?.block);
   const isChecking = isChecked && check.isPending;
-  // A debt payments already touched cannot go: the payment would stay with nothing to close (P:16077). A sale can: its
-  // FIFO share becomes the customer's advance (F-S3), only a named payment answers 423.
-  const block: Block | null =
-    answered ??
-    (row.kind !== 'INCOME' && (row.state === 'PARTIAL' || row.state === 'SETTLED') ? 'PAID' : null);
   const trimmed = reason.trim();
   // The backend's 422 on `reason` lands on the field (Q572 a); a new reason clears it.
   const [isRefused, setIsRefused] = useState(false);
@@ -117,7 +123,7 @@ export function VoidExpenseDialog({
       (error: unknown) => {
         const found = blockOf(error);
         if (found) {
-          setAnswered(found);
+          setBlock(found);
           return;
         }
         const kassa = spentKassa(error);
@@ -254,13 +260,15 @@ export function VoidExpenseDialog({
         )}
         {block && (
           <Callout tone="danger" className="text-label">
-            {t(
-              block === 'PAID'
-                ? 'finance.voidExpense.paidBlock'
-                : row.sourceModule === 'fuel'
-                  ? 'finance.voidExpense.fuelBlock'
-                  : 'finance.voidExpense.batchBlock',
-            )}
+            {block.kind === 'BATCH'
+              ? t(
+                  row.sourceModule === 'fuel'
+                    ? 'finance.voidExpense.fuelBlock'
+                    : 'finance.voidExpense.batchBlock',
+                )
+              : block.docNo === null
+                ? t('finance.voidExpense.paidBlockNoNumber')
+                : t('finance.voidExpense.paidBlock', { docNo: block.docNo })}
           </Callout>
         )}
       </div>

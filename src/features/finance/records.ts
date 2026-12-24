@@ -147,8 +147,8 @@ const RATE_LIMITED = 429;
 export const isRefusal = (error: unknown): error is ApiError =>
   isApiError(error) && error.status >= 400 && error.status < 500 && error.status !== RATE_LIMITED;
 
-/** A date of a refusal's `details`, null when the answer has none. */
-export function refusalDate(error: ApiError, key: string): string | null {
+/** A text (a date, a document number) of a refusal's `details`, null when the answer has none. */
+export function refusalDetail(error: ApiError, key: string): string | null {
   const { details } = error;
   const value: unknown =
     typeof details === 'object' && details !== null ? Reflect.get(details, key) : null;

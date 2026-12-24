@@ -8,6 +8,7 @@ import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { Button, DialogClose, Input, Modal, toast } from '@/shared/ui';
 import { useCreateCashCountMutation } from '../api/useFinanceMutations';
 import { useCashCountPreviewQuery } from '../api/useFinanceQueries';
@@ -47,8 +48,7 @@ export function CashCountDialog({
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
-  // A new body is a new write: a retried key would get the first answer back (idempotency, S0:133).
-  const [clientUuid, setClientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const typed = amount.replace(/\s/g, '');
   const hasAmount = isMoney(typed);
   const counted = hasAmount ? toScaled(typed, QEPIK_PER_MANAT) : undefined;
@@ -98,7 +98,8 @@ export function CashCountDialog({
         farmId,
         countedAmount: counted,
         ...((noPreview ? trimmed !== '' : difference !== 0) ? { reason: trimmed } : {}),
-        clientUuid,
+        // What was typed: once the first count is written the difference is 0 and the reason no longer goes.
+        clientUuid: retryKey({ farmId, countedAmount: counted, reason: trimmed }),
       },
       {
         onSuccess: (result) => {
@@ -113,7 +114,8 @@ export function CashCountDialog({
           onClose();
         },
         onError: (error) => {
-          // A difference without its reason (422 `3.9.5-count` on `reason`): the field says so.
+          // The kassa moved since the preview (422 `3.9.5-count` on `reason`): the mutation read the new difference, which
+          // opens the field; it says why.
           if (isFieldRefusal(error) && error.field === 'reason') {
             setReasonError(t('finance.count.reasonNeeded'));
             return;
@@ -180,7 +182,7 @@ export function CashCountDialog({
             value={amount}
             onChange={(event) => {
               setAmount(event.target.value);
-              setClientUuid(crypto.randomUUID());
+              setReasonError(null);
             }}
             placeholder={t('finance.count.countedPlaceholder')}
             className={cn(CONTROL, 'tnum')}
@@ -216,7 +218,6 @@ export function CashCountDialog({
             onChange={(event) => {
               setReason(event.target.value);
               setReasonError(null);
-              setClientUuid(crypto.randomUUID());
             }}
             placeholder={t('finance.count.reasonPlaceholder')}
             className={CONTROL}

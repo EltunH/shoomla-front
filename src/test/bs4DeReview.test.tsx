@@ -105,35 +105,38 @@ describe('D1: an old shortage does not shut the completion', () => {
 });
 
 describe('D2: «Toplu qiymət» drops no typed price', () => {
-  test.each(['1 200', '2,5₼', '0,004'])(
-    '«%s» is an error on its field, nothing is sent',
-    async (wrong) => {
-      const sent = bodiesOf('POST', /\/price-overrides$/);
-      const { user } = open(MODULE_PATHS.materials);
-      await user.click(
-        await screen.findByRole('button', { name: t('materials.stock.bulkPriceButton') }),
-      );
-      const dialog = within(
-        await screen.findByRole('dialog', { name: t('materials.bulkPrice.title') }),
-      );
-      const inputs = await dialog.findAllByRole('textbox');
-      const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
-      // The last batch is not a locked one in the seed.
-      fireEvent.change(inputs.at(-1)!, { target: { value: '3' } });
-      fireEvent.change(inputs.at(0)!, { target: { value: wrong } });
-      await user.click(save);
-      expect(await dialog.findByText(t('materials.bulkPrice.priceInvalid'))).toBeVisible();
-      expect(inputs.at(0)).toBeInvalid();
-      expect(inputs.at(-1)).toBeValid();
-      expect(sent).toHaveLength(0);
-      // Emptied, the row is left out and the other price goes.
-      fireEvent.change(inputs.at(0)!, { target: { value: '' } });
-      expect(dialog.queryByText(t('materials.bulkPrice.priceInvalid'))).toBeNull();
-      await user.click(save);
-      await waitFor(() => expect(sent).toHaveLength(1));
-      expect(sent[0]!.items).toEqual([expect.objectContaining({ unitPrice: 300 })]);
-    },
-  );
+  test.each([
+    ['1 200', 'materials.bulkPrice.priceInvalid'],
+    ['2,5₼', 'materials.bulkPrice.priceInvalid'],
+    ['0', 'materials.bulkPrice.priceInvalid'],
+    ['0,004', 'validation.moneyDecimals'],
+  ] as const)('«%s» is an error on its field, nothing is sent', async (wrong, text) => {
+    const sent = bodiesOf('POST', /\/price-overrides$/);
+    const { user } = open(MODULE_PATHS.materials);
+    await user.click(
+      await screen.findByRole('button', { name: t('materials.stock.bulkPriceButton') }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('materials.bulkPrice.title') }),
+    );
+    const inputs = await dialog.findAllByRole('textbox');
+    const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
+    // The last batch is not a locked one in the seed.
+    fireEvent.change(inputs.at(-1)!, { target: { value: '3' } });
+    fireEvent.change(inputs.at(0)!, { target: { value: wrong } });
+    await user.click(save);
+    expect(save).toBeDisabled();
+    expect(await dialog.findByText(t(text))).toBeVisible();
+    expect(inputs.at(0)).toBeInvalid();
+    expect(inputs.at(-1)).toBeValid();
+    expect(sent).toHaveLength(0);
+    // Emptied, the row is left out and the other price goes.
+    fireEvent.change(inputs.at(0)!, { target: { value: '' } });
+    expect(dialog.queryByText(t(text))).toBeNull();
+    await user.click(save);
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]!.items).toEqual([expect.objectContaining({ unitPrice: 300 })]);
+  });
 });
 
 describe('D3 .. D5: links and reads only with the right', () => {

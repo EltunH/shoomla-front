@@ -2804,13 +2804,6 @@ function expenseMatch(query: URLSearchParams) {
   };
 }
 
-/** What payments closed of an owed record (targeted or FIFO); 0 for a paid, retro or void one. */
-function paymentCovered(id: string, farmId: string) {
-  const row = expenseRows([farmId]).find((item) => item.id === id);
-  if (!row || (row.state !== 'PARTIAL' && row.state !== 'SETTLED')) return 0;
-  return row.amount - row.remaining;
-}
-
 /** Sale fields of a `kind INCOME` row (PSl:25, AN-93, AN-98): names (inferred). */
 const saleRow = (row: ExpenseMockRow) => {
   const event = db.financeEvents.find((item) => item.id === row.id);
@@ -5572,11 +5565,21 @@ const shipReminderBody = shipCloseBody.extend({ days: z.number().int() });
 const shipReopenBody = shipCloseBody.extend({ reason: z.string() });
 
 /**
- * A debt with payments on it is not voided directly (P:16077): the payment would stay with no record. The backend's
- * `3.9.5-named` is the named-payment case; the FIFO share is the prototype's block, kept here (AN-93).
+ * A debt a live payment names waits for that payment's void (BE named-debt.helper.ts); one the payments cover only
+ * oldest first may go, its share becomes an advance.
  */
-const paymentBlock = (covered: number) =>
-  apiError(423, 'LOCKED', 'Record has payments', { rule: '3.9.5-named', details: { covered } });
+const paymentBlock = (id: string) => {
+  const [docNo] = db.payments
+    .filter((payment) => payment.status !== 'VOID' && payment.targets.includes(id))
+    .map((payment) => payment.docNo)
+    .toSorted();
+  return docNo
+    ? apiError(423, 'LOCKED', 'A payment names this debt', {
+        rule: '3.9.5-named',
+        details: { paymentDocNo: docNo },
+      })
+    : null;
+};
 
 const OPENING_REASON = 3;
 // openapi `CreateOpeningBalanceRequestDTO` (note optional, not nullable, at most 2000) and `VoidFinanceRequestDTO`.
@@ -6365,12 +6368,8 @@ export const financeHandlers = [
     // Taking back cash income must not push a day of the kassa below zero (C14, P:16078; Z-06).
     const short = eventShortfall(event);
     if (short) return shortfallError(short);
-    const covered = paymentCovered(event.id, event.farmId);
-    // A sale's FIFO share turns into the customer's advance (F-S3, P:16070); only a named payment holds it (S8:199).
-    const isHeld =
-      event.kind !== 'INCOME' ||
-      db.payments.some((item) => item.status !== 'VOID' && item.targets.includes(event.id));
-    if (covered > 0 && isHeld) return paymentBlock(covered);
+    const named = paymentBlock(event.id);
+    if (named) return named;
     if (isLocked(event.farmId, event.businessDate))
       return locked([event.farmId], event.businessDate);
     // Owner Q628 a: a sale and its tara are one document (BR-53): the void takes its TA- moves back in the same write,
@@ -6427,8 +6426,8 @@ export const financeHandlers = [
     if (batch && batch.inStockMilli !== purchase.quantityMilli) {
       return apiError(423, 'LOCKED', 'Batch has movements', { rule: 'R-13' });
     }
-    const covered = paymentCovered(purchase.id, purchase.farmId);
-    if (covered > 0) return paymentBlock(covered);
+    const named = paymentBlock(purchase.id);
+    if (named) return named;
     if (isLocked(purchase.farmId, purchase.businessDate))
       return locked([purchase.farmId], purchase.businessDate);
     // The batch the purchase received leaves the stock with it (PMt:41).
@@ -8116,8 +8115,8 @@ export const financeHandlers = [
       return apiError(409, 'STALE_UPDATE', 'Lot is closed', { rule: 'lot-closed' });
     if (lot.lines.some((line) => lotTakenGram(lot.id, line.varietyName) > 0))
       return apiError(423, 'LOCKED', 'A sale holds some of this lot', { rule: '3.8.5-lot' });
-    const covered = paymentCovered(event.id, event.farmId);
-    if (covered > 0) return paymentBlock(covered);
+    const named = paymentBlock(event.id);
+    if (named) return named;
     if (isLocked(lot.farmId, lot.businessDate)) return locked([lot.farmId], lot.businessDate);
     lot.status = 'VOID';
     db.financeEvents = db.financeEvents.map((item) =>

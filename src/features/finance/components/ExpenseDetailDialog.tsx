@@ -22,7 +22,7 @@ import {
 import { useSetBusinessDateMutation, useSetPartyMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
-import { moneyText, refusalDate, retroText } from '../records';
+import { moneyText, refusalDetail, retroText } from '../records';
 import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
@@ -330,7 +330,7 @@ function DateFix({
   const refusalText = (error: unknown) => {
     if (!isApiError(error)) return null;
     const on = (key: string) => {
-      const date = refusalDate(error, key);
+      const date = refusalDetail(error, key);
       return date === null ? '—' : formatDate(date);
     };
     switch (error.rule) {

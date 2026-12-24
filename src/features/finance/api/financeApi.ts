@@ -258,9 +258,7 @@ export const financeKeys = {
 };
 
 /**
- * The record list filters on the wire (openapi `FinEventListQueryDTO` + the pending keys, owner rule «frontend logic
- * first»): the declared keys where they say the same thing, the pending ones else (BR-63; the real backend refuses a
- * request with one, `BE:src/app.module.ts:119-124`).
+ * The record list filters on the wire (openapi `FinEventListQueryDTO`); the backend takes every key below.
  */
 type EventQuery = Omit<
   ApiQuery<'/v1/finance/events', 'get'>,
@@ -277,7 +275,7 @@ type EventQuery = Omit<
   order?: 'asc' | 'desc';
 };
 
-/** A state chip: «Ləğv» and «Köhnə qeyd» are the DTO's `status` / `payment`; the rest need the pending `state`. */
+/** A state chip: «Ləğv» and «Köhnə qeyd» are the DTO's `status` / `payment`; the rest go as `state`. */
 const stateQuery = (state: ExpenseState | null): EventQuery =>
   state === 'VOID'
     ? { status: 'VOID' }
@@ -412,7 +410,7 @@ export const financeApi = {
       query: { farmId: ALL_FARMS_ID } satisfies ApiQuery<'/v1/dashboard/summary', 'get'>,
       ...signalOption(signal),
     }),
-  /** The newest page; `q` from 2 letters (openapi minLength 2); `kind` is pending (owner Q551 re-decided b, BR-63). */
+  /** The newest page; `q` from 2 letters (openapi minLength 2); `kind` one of the eight (owner Q551 re-decided b). */
   cashbook: (farmId: FarmScope, filters: CashbookFilters, signal?: AbortSignal) =>
     apiPage('/accounts/cashbook', cashbookRowSchema, {
       query: {
@@ -1264,7 +1262,7 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
-  /** Pending (BR-150, AN-379): the cash check of a void of money that came in, before the save; nothing written. */
+  /** The cash check of a void of money that came in, before the save; nothing written. */
   voidCheck: (target: VoidCheckTarget, signal?: AbortSignal) =>
     apiRequest(`/${target.kind}/${encodeURIComponent(target.id)}/void-check`, voidCheckSchema, {
       query: { farmId: target.farmId },

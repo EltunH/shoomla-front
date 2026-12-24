@@ -21,6 +21,7 @@ import {
 } from '@/features/registry';
 import { isApiError, isFieldRefusal, type ApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import {
   formatDate,
@@ -54,7 +55,7 @@ import {
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
-import { isRefusal, moneyText, refusalDate } from '../records';
+import { isRefusal, moneyText, refusalDetail } from '../records';
 import { isMoney } from '../schemas';
 import type {
   IncomePayment,
@@ -234,7 +235,7 @@ export function IncomeDrawer({
   const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
   const save = useCreateIncomeMutation();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [isSale, setIsSale] = useState(!tara);
   const [farmId, setFarmId] = useState(tara?.farmId ?? activeFarmId);
   // The form orchard's term (owner Q128): the PHI warning names it.
@@ -406,6 +407,7 @@ export function IncomeDrawer({
   const isShipDaysLong = isShipDaysSet && shipReminderDays > MAX_SHIP_DAYS;
   const canSave =
     isReady &&
+    refusal === null &&
     !isNoteLong &&
     !(isSale && isShipDaysLong) &&
     (!isDueLate || dueReason.trim().length >= MIN_REASON) &&
@@ -545,7 +547,7 @@ export function IncomeDrawer({
     return { field, text };
   };
   const lotBackdateText = (error: ApiError) => {
-    const on = refusalDate(error, 'lotOn');
+    const on = refusalDetail(error, 'lotOn');
     return t('finance.incomeForm.errors.lotBackdate', { date: on === null ? '—' : formatDate(on) });
   };
   const refusedField = refusal && fieldRefusal(refusal);
@@ -635,8 +637,7 @@ export function IncomeDrawer({
     onClose();
   };
   /** openapi `CreateSaleRequestDTO` and the keys kept inside the sale (owner Q563 b BR-67, Q564 b BR-53). */
-  const saleBody = (): SaleRequest => ({
-    clientUuid,
+  const saleBody = (): Omit<SaleRequest, 'clientUuid'> => ({
     farmId,
     businessDate: date,
     payment,
@@ -682,30 +683,41 @@ export function IncomeDrawer({
   });
   const submit = () => {
     if (!canSave || !previewBody) return;
-    const body: SaleRequest | IncomeRequest = isSale
+    const content: Omit<SaleRequest, 'clientUuid'> | Omit<IncomeRequest, 'clientUuid'> = isSale
       ? saleBody()
       : {
           ...previewBody,
           categoryId,
           amount: otherAmount,
           partyId,
-          clientUuid,
           ...(isDueLate ? { dueLateReason: dueReason.trim() } : {}),
           ...(needsReceiver ? { receivedById } : {}),
           ...(note.trim() ? { note: note.trim() } : {}),
           ...(tara ? { taraMove: tara.move } : {}),
         };
-    return save.mutateAsync(body, {
-      onSuccess: (record) => {
-        toast.success(
-          tara
-            ? t('finance.incomeForm.taraSaved')
-            : t('finance.incomeForm.saved', { docNo: record.docNo }),
-        );
-        onClose();
-      },
-      onError: handleError,
+    // The key is of what was typed. A sale that was written but whose answer was lost changes the next preview: other
+    // automatic lot rows, a PHI or late reason asked. The repeat is still the same sale.
+    const clientUuid = retryKey({
+      ...content,
+      phiReason: undefined,
+      dueLateReason: undefined,
+      lotTakes: isSale ? lots : undefined,
+      taraLines: isSale && isTaraOn ? taraLines : undefined,
     });
+    return save.mutateAsync(
+      { ...content, clientUuid },
+      {
+        onSuccess: (record) => {
+          toast.success(
+            tara
+              ? t('finance.incomeForm.taraSaved')
+              : t('finance.incomeForm.saved', { docNo: record.docNo }),
+          );
+          onClose();
+        },
+        onError: handleError,
+      },
+    );
   };
 
   const money = (value: number | null | undefined) =>

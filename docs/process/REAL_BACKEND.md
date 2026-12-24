@@ -121,6 +121,19 @@ client-side navigation and lists every API answer >= 400 and every contract (Zod
 shapes appear only with data. The refusals of 2026-12-03 (missing routes, refused query keys, lost session on reload) were
 measured against `cdf45683`; at `e6c1b287` (2026-12-24) the session survives a reload and those routes answer.
 
+## Scenario tests (cross-module chains through the UI)
+
+`e2e-backend/` holds Playwright chains on the real API: a season, the money, the people. Each makes its own orchard, works
+out its figures by hand and archives the orchard at the end. They are not part of `npm run verify` or `npm run e2e`.
+
+```bash
+npx vite --mode backend --port 5180 --strictPort   # in another terminal
+npm run e2e:backend                                # all; `npm run e2e:backend -- season` for one
+```
+
+`SHOOMLA_APP` = the app's address (default `http://localhost:5180`), `SHOOMLA_API` = the API's (default
+`http://localhost:5000`), `SHOOMLA_TRACK` = the organisation of the users (default `b`).
+
 ## Separate organisations for parallel runs
 
 `SHOOMLA_TRACK=a node scripts/parity/backend/seed-users.mjs` creates «Shoomla Demo A» with two farms and the users

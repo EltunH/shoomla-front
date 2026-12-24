@@ -16,6 +16,7 @@ import {
 } from '@/features/registry';
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -85,7 +86,7 @@ export function CapexDrawer({
   const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [farmId, setFarmId] = useState(activeFarmId);
   const [date, setDate] = useState(todayIso());
   const [categoryId, setCategoryId] = useState('');
@@ -152,6 +153,7 @@ export function CapexDrawer({
   const needsPayer = payment === 'PAID';
   const isOverLimit = qepik > MAX_RECORD_AMOUNT;
   const canSave =
+    refusal === null &&
     farmId !== '' &&
     date !== '' &&
     categoryId !== '' &&
@@ -279,7 +281,7 @@ export function CapexDrawer({
   const submit = () => {
     if (!canSave) return;
     setRefusedFor(null);
-    const body: ExpenseRequest = {
+    const content: Omit<ExpenseRequest, 'clientUuid'> = {
       kind: 'CAPEX',
       farmId,
       businessDate: date,
@@ -287,20 +289,22 @@ export function CapexDrawer({
       // The typed amount (a Sərmayə is never split by lines here).
       amount: qepik,
       payment,
-      clientUuid,
       assignedById,
       ...objectFields(),
       ...(partyId ? { partyId } : {}),
       ...(needsPayer ? { paidById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
-    return save.mutateAsync(body, {
-      onSuccess: (record) => {
-        toast.success(t('finance.capexForm.saved', { docNo: record.docNo }));
-        onClose();
+    return save.mutateAsync(
+      { ...content, clientUuid: retryKey(content) },
+      {
+        onSuccess: (record) => {
+          toast.success(t('finance.capexForm.saved', { docNo: record.docNo }));
+          onClose();
+        },
+        onError: handleError,
       },
-      onError: handleError,
-    });
+    );
   };
 
   const personPicker = (

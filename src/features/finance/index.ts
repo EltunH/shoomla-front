@@ -2,6 +2,7 @@ export { financeKeys } from './api/financeApi';
 export { FinanceView } from './components/FinanceView';
 export {
   cashbookKindSchema,
+  isMoney,
   manualWriteOffCategorySchema,
   writeOffCategorySchema,
 } from './schemas';

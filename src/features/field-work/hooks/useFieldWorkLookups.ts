@@ -35,13 +35,23 @@ export function useFieldWorkLookups(farmId: string) {
       label: parcelLabel(parcel),
     });
   };
+  /** The product of the kvartal as the lists name it; `stored` (the backend's name) when the kvartal is not listed. */
+  const parcelProductName = (parcelId: string | null, stored: string) => {
+    const parcel = parcels.parcels.find((item) => item.id === parcelId);
+    return parcel ? productName(parcel.productId, stored) : stored;
+  };
   const taskType = (id: string) => taskTypes.data?.find((item) => item.id === id);
   /**
-   * The line's task name: as written (R-25, owner Q249 a; the mock's BR-43 extra), else the task types list (a base
-   * row by its label), else «—» for a task deleted since (BW8e E1-17 pattern).
+   * The line's task name: as written (R-25, owner Q249 a; the mock's BR-43 extra), but by its label when that is
+   * the English name the backend keeps a base row with (BR-24); else the task types list, else «—» for a task deleted
+   * since (BW8e E1-17 pattern).
    */
-  const taskName = (entry: { taskTypeId: string; taskName: string | null }) =>
-    entry.taskName ?? taskType(entry.taskTypeId)?.name ?? '—';
+  const taskName = (entry: { taskTypeId: string; taskName: string | null }) => {
+    const type = taskType(entry.taskTypeId);
+    return type && entry.taskName === type.storedName
+      ? type.name
+      : (entry.taskName ?? type?.name ?? '—');
+  };
   /**
    * The line's unit as stored (the rules compare it, never a label): its task's, or the one stored on the line once the
    * task was deleted (AN-280).
@@ -119,6 +129,7 @@ export function useFieldWorkLookups(farmId: string) {
     personName,
     responsibleName,
     parcelName,
+    parcelProductName,
     plantedVarieties,
     varietyName: plantings.varietyName,
     isPending: queries.some((query) => query.isPending) || parcels.isPending || plantings.isPending,

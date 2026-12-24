@@ -26,7 +26,8 @@ import { financeApi, financeKeys } from './financeApi';
 /**
  * A payment or its void moves the kassa, the cashbook and the payee's balance: every finance read changes, and so does
  * the registry's party balance (AN-2). Also after a 409 (the kassa or the receipt moved meanwhile), a 404 (the
- * record is gone) or a 422 on a load or lot closed meanwhile, so the screen shows the live state.
+ * record is gone) or a 422 on a load or lot closed meanwhile, or on a count whose kassa moved (`3.9.5-count`), so the
+ * screen shows the live state.
  */
 function useFinanceRefresh() {
   const queryClient = useQueryClient();
@@ -36,7 +37,8 @@ function useFinanceRefresh() {
       (error.status === 409 ||
         error.status === 404 ||
         error.rule === 'ship-closed' ||
-        error.rule === 'lot-closed'))
+        error.rule === 'lot-closed' ||
+        error.rule === '3.9.5-count'))
       ? Promise.all([
           queryClient.invalidateQueries({ queryKey: financeKeys.all }),
           !error && queryClient.invalidateQueries({ queryKey: partyKeys.all }),
@@ -367,6 +369,14 @@ export function useVoidExpenseMutation() {
             // The tank gets its litres back.
             queryKey: row.sourceModule === 'fuel' ? queryRoots.machinery : materialKeys.all,
           }),
+        // A sale's tara comes back with its void; a kvartal's expense leaves the cost price the plantings show. The row
+        // names neither, so every such void reads them again.
+        !error &&
+          row.kind === 'INCOME' &&
+          queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+        !error &&
+          row.kind === 'EXPENSE' &&
+          queryClient.invalidateQueries({ queryKey: plantingKeys.farm(row.farmId) }),
       ]),
   });
 }

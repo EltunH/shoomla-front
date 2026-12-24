@@ -223,13 +223,19 @@ export function useFillLossMutation(farmId: string) {
 }
 
 export function useCloseSeasonMutation(farmId: string) {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
     mutationFn: ({ season, body }: { season: Season; body: Omit<CloseSeasonRequest, 'farmId'> }) =>
       plantingsApi.closeSeason(season.id, { ...body, farmId }),
     // The Maya of that orchard · product goes back to its open season (P:7313).
-    onSuccess: (_data, { season }) =>
-      useMayaSeasonViewStore.getState().clearKey(`${season.farmId}|${season.productId}`),
+    onSuccess: (_data, { season }) => {
+      useMayaSeasonViewStore.getState().clearKey(`${season.farmId}|${season.productId}`);
+      // The open dialog's checks: a closed season answers them 409, so the refresh below must not ask them again.
+      queryClient.removeQueries({
+        queryKey: [...plantingKeys.farm(farmId), 'close-checks', season.id],
+      });
+    },
     // Closing or reopening moves records between seasons, so the maya of both changes: the whole farm is read again;
     // not after the expected 422 R-07a-checks warnings or a 423.
     onSettled: refreshAfterWrite(invalidate),

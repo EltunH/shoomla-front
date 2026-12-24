@@ -48,9 +48,14 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   // Retry key per set of prices: a lost answer resent does not price twice; other prices are a new request.
   const [idempotencyKeys] = useState(() => new Map<string, string>());
   const rows = batches.data ?? [];
-  const priced = rows.filter((batch) => (prices[batch.id] ?? '').trim() !== '');
-  // The batches whose typed price was refused at the save; a price typed again clears its own.
-  const [invalid, setInvalid] = useState<readonly string[]>([]);
+  const priced = rows.filter((batch) => isPrice(prices[batch.id] ?? ''));
+
+  // One unreadable price (a space, a third decimal, 0) holds the save: its row would be left out unsaid.
+  const isBad = (batch: MaterialBatch) => {
+    const price = prices[batch.id]?.trim() ?? '';
+    return price !== '' && !isPrice(price);
+  };
+  const hasBad = rows.some(isBad);
 
   const farmName = farms.find((farm) => farm.id === farmId)?.name ?? '';
   const stockRow = (batch: MaterialBatch) =>
@@ -76,9 +81,6 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   // One request at a time (owner rule 2026-11-09).
   const inFlight = useInFlight();
   const submit = () => {
-    const unread = priced.filter((batch) => !isPrice(prices[batch.id] ?? '')).map(({ id }) => id);
-    setInvalid(unread);
-    if (unread.length > 0) return;
     const locked = priced.filter((batch) => batch.lockedBy);
     if (locked.length > 0) {
       lockedToast(locked);
@@ -161,7 +163,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
             size="lg"
             onClick={() => inFlight.run(submit)}
             // Grey until one price is typed (`priceFixSaveN`, P:16811).
-            disabled={priced.length === 0}
+            disabled={priced.length === 0 || hasBad}
             loading={inFlight.pending}
           >
             {t('materials.bulkPrice.save')}
@@ -180,7 +182,6 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
         {rows.map((batch) => {
           const lock = lockText(batch);
           const unit = unitOf(batch);
-          const isInvalid = invalid.includes(batch.id);
           return (
             <li
               key={batch.id}
@@ -210,24 +211,27 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                   docNo: batch.docNo ?? storePlace,
                 })}
                 value={prices[batch.id] ?? ''}
-                aria-invalid={isInvalid}
-                aria-describedby={isInvalid ? `price-error-${batch.id}` : undefined}
-                onChange={(event) => {
-                  setPrices((current) => ({ ...current, [batch.id]: event.target.value }));
-                  setInvalid((current) => current.filter((id) => id !== batch.id));
-                }}
+                aria-invalid={isBad(batch)}
+                aria-describedby={isBad(batch) ? `price-error-${batch.id}` : undefined}
+                onChange={(event) =>
+                  setPrices((current) => ({ ...current, [batch.id]: event.target.value }))
+                }
                 className="tnum w-[92px] flex-none rounded-[8px] border border-border bg-surface px-[9px] py-2 text-end text-[12.5px] text-ink outline-none focus-visible:border-brand-400 aria-invalid:border-danger pointer-coarse:text-[16px]"
               />
               <span className="w-14 flex-none text-[11px] text-subtle">
                 {t('materials.bulkPrice.unit', { unit })}
               </span>
-              {isInvalid && (
+              {isBad(batch) && (
                 <p
                   id={`price-error-${batch.id}`}
                   role="alert"
                   className="w-full text-end text-[11px] font-semibold text-danger"
                 >
-                  {t('materials.bulkPrice.priceInvalid')}
+                  {t(
+                    /[.,]\d{3}/.test(prices[batch.id] ?? '')
+                      ? 'validation.moneyDecimals'
+                      : 'materials.bulkPrice.priceInvalid',
+                  )}
                 </p>
               )}
             </li>

@@ -34,8 +34,8 @@ const TH = 'py-[10px] text-[11px] font-semibold text-subtle uppercase';
 
 /**
  * «Kassa hərəkətləri» (FINANCE_SPEC 2.3 item 7, P:2166-2187): the one journal of every cash movement of the farm,
- * newest first. Search goes to the backend from 2 letters (`q`), the kind chips send `kind` (pending, owner Q551
- * re-decided b, BR-63); the rows, the count and the «older» line are the backend's answer. Row click opens the
+ * newest first. Search goes to the backend from 2 letters (`q`), the kind chips send `kind` (owner Q551
+ * re-decided b); the rows, the count and the «older» line are the backend's answer. Row click opens the
  * movement detail.
  */
 export function CashbookCard({ farmId }: { farmId: string | null }) {

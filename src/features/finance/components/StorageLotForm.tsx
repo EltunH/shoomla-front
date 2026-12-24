@@ -14,6 +14,7 @@ import { useProductsQuery } from '@/features/land';
 import { todayIso, useVarietiesQuery } from '@/features/plantings';
 import { useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatKg, formatWeight } from '@/shared/lib/format';
@@ -41,6 +42,7 @@ import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import { useFinancePermissions } from '../permissions';
 import { isRefusal, moneyText } from '../records';
+import { isMoney } from '../schemas';
 import type {
   PurchaseLotRequest,
   StorageLotPreview,
@@ -63,7 +65,7 @@ type Option = { value: string; label: string };
 /** Typed kg as grams (three decimals), 0 when not a number. */
 const gramOf = (value: string) => (isDecimal(value) ? toScaled(value, MILLI) : 0);
 /** Typed ₼/kq as qəpik, 0 when not a number. */
-const priceOf = (value: string) => (isDecimal(value) ? toScaled(value, QEPIK_PER_MANAT) : 0);
+const priceOf = (value: string) => (isMoney(value) ? toScaled(value, QEPIK_PER_MANAT) : 0);
 
 /**
  * «Yeni saxlama lotu» (FINANCE_SPEC 2.7, P:4180-4248, logic P:12149-12216): an own-harvest batch or bought trade goods
@@ -92,7 +94,7 @@ export function StorageLotForm({
   const user = useCurrentUser();
   const writeErrorText = useWriteErrorText();
   const save = useCreateStorageLotMutation();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [isPurchase, setIsPurchase] = useState(false);
   const [date, setDate] = useState(todayIso());
   const [farmId, setFarmId] = useState(activeFarmId);
@@ -167,6 +169,7 @@ export function StorageLotForm({
           ...(isPurchase ? { payment } : {}),
         }
       : null;
+  const previewJson = JSON.stringify(previewBody);
   const { debounced, isCurrent } = useDebouncedBody(previewBody);
   const preview = useStorageLotPreviewQuery(debounced);
   // Only the answer of this very form: a kept answer of another farm, product or line order would mislead.
@@ -179,7 +182,9 @@ export function StorageLotForm({
   const isFuture = date > todayIso();
   const picked = lines.map((line) => line.varietyId).filter(Boolean);
   const hasDuplicate = new Set(picked).size !== picked.length;
-  const needsReason = figures?.isOver ?? false;
+  // Without the preview the save's own 422 asks the reason, for the form it was sent with.
+  const [overAskedFor, setOverAskedFor] = useState<string | null>(null);
+  const needsReason = isPreviewMissing ? overAskedFor === previewJson : (figures?.isOver ?? false);
   const warn = Number(warnText);
   // A whole number of days (R-45); a purchase without the orchard default (its read missing) may leave it to the backend.
   const isWarnOk =
@@ -195,6 +200,7 @@ export function StorageLotForm({
       (payment === 'OWED' ? dueDate !== '' : paidById !== '') &&
       (isPreviewMissing || figures?.purchase?.overdraft === null));
   const canSave =
+    refusal === null &&
     !isFuture &&
     product !== '' &&
     linesOk &&
@@ -260,8 +266,7 @@ export function StorageLotForm({
     const lot = isPurchase
       ? {
           isPurchase: true as const,
-          body: {
-            clientUuid,
+          content: {
             farmId,
             businessDate: date,
             productId: product,
@@ -273,12 +278,11 @@ export function StorageLotForm({
             ...withNote,
             ...(isExternal ? { location: outside } : {}),
             ...(warnText !== '' && warn !== defaultWarn ? { warnDays: warn } : {}),
-          } satisfies PurchaseLotRequest,
+          } satisfies Omit<PurchaseLotRequest, 'clientUuid'>,
         }
       : {
           isPurchase: false as const,
-          body: {
-            clientUuid,
+          content: {
             farmId,
             businessDate: date,
             productId: product,
@@ -287,9 +291,14 @@ export function StorageLotForm({
             warnDays: warn,
             ...withNote,
             ...(needsReason ? { overReason: overReason.trim() } : {}),
-          } satisfies StorageLotRequest,
+          } satisfies Omit<StorageLotRequest, 'clientUuid'>,
         };
-    return save.mutateAsync(lot, {
+    // The key is of what was typed: the reason over the harvest is asked by the preview, which a written lot changes.
+    const clientUuid = retryKey({ ...lot.content, isPurchase, overReason: undefined });
+    const request = lot.isPurchase
+      ? { isPurchase: true as const, body: { ...lot.content, clientUuid } }
+      : { isPurchase: false as const, body: { ...lot.content, clientUuid } };
+    return save.mutateAsync(request, {
       onSuccess: (created) => {
         toast.success(t('finance.lotForm.saved', { docNo: created.docNo }));
         onCreated({
@@ -302,7 +311,10 @@ export function StorageLotForm({
       },
       onError: (error) => {
         // The harvest or the stock moved meanwhile: the fresh answer asks the reason.
-        if (isApiError(error) && error.field === 'overReason') void preview.refetch();
+        if (isApiError(error) && error.field === 'overReason') {
+          setOverAskedFor(previewJson);
+          void preview.refetch();
+        }
         toast.error(refusalText(error));
       },
     });
@@ -611,6 +623,7 @@ function LotLines({
       {lines.map((line, index) => {
         const stock = figures?.lines.find((item) => item.index === picked.indexOf(line));
         const kg = gramOf(line.kg);
+        const isPriceBad = isPurchase && line.price.trim() !== '' && !isMoney(line.price);
         return (
           <div key={line.key} className="mb-2">
             <div className="flex items-center gap-2">
@@ -640,6 +653,7 @@ function LotLines({
                   inputMode="decimal"
                   aria-label={t('finance.lotForm.linePrice', { n: index + 1 })}
                   placeholder={t('finance.lotForm.pricePlaceholder')}
+                  aria-invalid={isPriceBad}
                   className={cn(LINE_INPUT, 'w-[92px] flex-none tnum')}
                 />
               )}
@@ -655,6 +669,11 @@ function LotLines({
                 </button>
               )}
             </div>
+            {isPriceBad && (
+              <p role="alert" className="mt-1 text-label text-danger">
+                {t('validation.moneyDecimals')}
+              </p>
+            )}
             {stock?.freeGram !== null && stock?.freeGram !== undefined && (
               <p
                 className={cn(

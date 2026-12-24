@@ -186,7 +186,13 @@ export function CloseSeasonDialog({
   // The checks are asked for the end date only when it can be one: the backend refuses a date out of its range (422
   // R-07a), and only the late sales read the date, so without one the other checks stay (map §3, P:14495).
   const isInRange = isIsoDate(endOn) && endOn >= season.startOn && endOn <= todayIso();
-  const dated = useCloseChecksQuery(farmId, season.id, isInRange ? endOn : null);
+  // Not from the close on: a closed season answers its checks 409 (the mutation drops the read ones).
+  const dated = useCloseChecksQuery(
+    farmId,
+    season.id,
+    isInRange ? endOn : null,
+    !close.isPending && !close.isSuccess,
+  );
   // The farm's day may be behind this device's: its refusal names the range, and the checks are asked without a date.
   const readRange = isInRange ? refusedRangeOf(dated.error) : null;
   const undated = useCloseChecksQuery(farmId, season.id, null, readRange !== null);

@@ -237,7 +237,12 @@ describe('fix 4, 5: the write-off form', () => {
   });
 
   test('the texts stop at the backend’s limits', async () => {
-    const { dialog } = await openForm();
+    const { user, dialog } = await openForm();
+    // Store material has no description; every other loss has.
+    await user.selectOptions(
+      dialog.getByRole('combobox', { name: t('finance.writeOffForm.category') }),
+      'OTHER',
+    );
     expect(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ })).toHaveAttribute(
       'maxlength',
       '500',
