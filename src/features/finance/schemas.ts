@@ -8,11 +8,11 @@ import { hiddenMoneySchema, pageMetaSchema, type ApiSchemas } from '@/shared/api
  * `GET /v1/accounts/cash` (openapi, no query): the cash box of every farm the user covers, derived from records (FN-c).
  * No name: the screens name the farm from the session (BW8j1).
  */
-export const cashBalanceSchema: z.ZodType<ApiSchemas['CashBalanceResponseDTO']> = z.object({
+export const cashBalanceSchema = z.object({
   farmId: z.string(),
-  balance: z.number().int(),
+  balance: hiddenMoneySchema,
   /** The box's last count (OQ2 §49 Y13); null when it was never counted. */
-  lastCount: z.object({ businessDate: z.string(), difference: z.number().int() }).nullable(),
+  lastCount: z.object({ businessDate: z.string(), difference: hiddenMoneySchema }).nullable(),
 });
 
 /** «Ümumi kassa qalığı» of «Bütün bağlar»: `GET /v1/dashboard/summary?farmId=all` `cash` (owner Q550 a). */
@@ -844,6 +844,9 @@ export function isMoney(value: string) {
   return MONEY.test(value.trim());
 }
 
+/** The most a record or the initial investment may be, in qepik (openapi: 1 000 000 000 ₼). */
+export const MAX_RECORD_AMOUNT = 100_000_000_000;
+
 /** Payment modal fields: typed decimals and ids; the backend decides the rest. */
 export const paymentFormSchema = z.object({
   amount: z.string().refine((value) => isMoney(value) && Number(value.replace(',', '.')) > 0),
@@ -884,9 +887,8 @@ export const cashOperationKindSchema = z.enum([
   'OPENING',
 ]);
 
-/** `POST /v1/cash-operations/preview` answer: the source kassa and R-01 (AN-96, inferred). */
+/** `POST /v1/cash-operations/preview` answer: R-01; the balance on the form is `/accounts/cash`. */
 export const cashOperationPreviewSchema = z.object({
-  cashBalance: z.number().int(),
   overdraft: z.object({ balance: z.number().int() }).nullable(),
 });
 
@@ -896,9 +898,16 @@ export const cashOperationPreviewSchema = z.object({
  * seasons the date falls in (R-07f gate), and per-line row errors (R-05).
  */
 export const expensePreviewSchema = z.object({
-  total: z.number().int(),
-  cashBalance: z.number().int(),
-  overdraft: z.object({ balance: z.number().int(), shortfall: z.number().int() }).nullable(),
+  total: hiddenMoneySchema,
+  cashBalance: hiddenMoneySchema,
+  /** BALANCE: the kassa now is short; PAST_DATE: a day since the date is, `balance` is that day's closing. */
+  overdraft: z
+    .object({
+      kind: z.enum(['BALANCE', 'PAST_DATE']),
+      balance: z.number().int(),
+      shortfall: z.number().int(),
+    })
+    .nullable(),
   lateSeasons: z.array(
     z.object({ productName: z.string(), startOn: z.string(), endOn: z.string() }),
   ),
@@ -921,8 +930,8 @@ export const expensePreviewSchema = z.object({
         partyName: z.string().nullable(),
         quantityGram: z.number().int(),
         /** One decimal. */
-        sharePercent: z.number(),
-        amount: z.number().int(),
+        sharePercent: z.number().nullable().default(null),
+        amount: hiddenMoneySchema,
         /** A closed load takes no new expense (P:15665). */
         isClosed: z.boolean(),
       }),
@@ -939,8 +948,8 @@ export const expensePreviewSchema = z.object({
         product: z.string(),
         quantityGram: z.number().int(),
         /** One decimal. */
-        sharePercent: z.number(),
-        amount: z.number().int(),
+        sharePercent: z.number().nullable().default(null),
+        amount: hiddenMoneySchema,
         /** A closed («YEKUN») lot takes no new expense (R-42, P:15650). */
         isClosed: z.boolean(),
       }),
@@ -953,13 +962,13 @@ export const expensePreviewSchema = z.object({
  * «+ İlkin qalıq» (audit F-1): a party debt from before the system, openapi `OpeningBalanceResponseDTO`: RECEIVABLE
  * the party owes us, PAYABLE we owe it.
  */
-export const openingBalanceSchema: z.ZodType<ApiSchemas['OpeningBalanceResponseDTO']> = z.object({
+export const openingBalanceSchema = z.object({
   id: z.string(),
   farmId: z.string(),
   partyId: z.string(),
   partyName: z.string(),
   direction: z.enum(['RECEIVABLE', 'PAYABLE']),
-  amount: z.number().int(),
+  amount: hiddenMoneySchema,
   businessDate: z.string(),
   note: z.string().nullable(),
   status: z.enum(['CONFIRMED', 'VOID']),
@@ -971,10 +980,9 @@ export const cashOperationSchema = z.object({
   id: z.string(),
   docNo: z.string(),
   op: cashOperationKindSchema,
-  amount: z.number().int(),
   status: z.enum(['CONFIRMED', 'VOID']),
 }) satisfies z.ZodType<
-  Pick<ApiSchemas['CashOperationResponseDTO'], 'id' | 'docNo' | 'op' | 'amount' | 'status'>
+  Pick<ApiSchemas['CashOperationResponseDTO'], 'id' | 'docNo' | 'op' | 'status'>
 >;
 
 /**
@@ -1074,9 +1082,9 @@ export const expenseSummarySchema = z.object({
  * cəmi» (P:10816).
  */
 export const capexSummarySchema = z.object({
-  total: z.number().int(),
-  initialCapital: z.number().int(),
-  grandTotal: z.number().int(),
+  total: hiddenMoneySchema,
+  initialCapital: hiddenMoneySchema,
+  grandTotal: hiddenMoneySchema,
   categories: z.array(z.object({ name: z.string(), ids: z.string() })),
 });
 
@@ -1748,11 +1756,6 @@ export const expenseDetailSchema = finEventSchema.extend({
    * takes its party once, `PATCH /v1/finance/events/{id}/party`. Absent = no.
    */
   partyFix: z.boolean().optional(),
-  /**
-   * NOT IN BACKEND YET (AN-384, BR-155, audit M-12): the expense a fuel purchase wrote (`POST /v1/fuel-moves/purchases`),
-   * the stock that reaches the maya when it is used (R-46, P:16057). Absent = no «Təsvir» line.
-   */
-  fuelStock: z.boolean().nullable().optional(),
 });
 
 /**

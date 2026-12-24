@@ -180,9 +180,10 @@ export function FinanceView() {
         <CashView
           key={view}
           farmId={farmId}
-          canCount={permissions.canWrite}
+          // Without the money the backend takes no count and no cash out of the box.
+          canCount={permissions.canWrite && permissions.seesMoney}
           onReturn={
-            permissions.canSettle
+            permissions.canSettle && permissions.seesMoney
               ? (pair) => setDrawer({ kind: 'cash', returnOf: pair })
               : undefined
           }

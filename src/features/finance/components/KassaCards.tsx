@@ -2,6 +2,7 @@ import { Calculator } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { InfoTip } from '@/shared/ui';
+import { moneyText } from '../records';
 import type { CashBalance } from '../types';
 
 const CARD = 'rounded-card-sm border border-border bg-surface px-[18px] py-4';
@@ -16,9 +17,11 @@ function useLastCountText() {
     if (!count) return t('finance.cash.notCounted');
     const { difference } = count;
     const result =
-      difference === 0
-        ? t('finance.cash.countMatched')
-        : `${difference > 0 ? '+' : '−'}${formatMoney(Math.abs(difference))}`;
+      difference === null
+        ? '—'
+        : difference === 0
+          ? t('finance.cash.countMatched')
+          : `${difference > 0 ? '+' : '−'}${formatMoney(Math.abs(difference))}`;
     return t('finance.cash.lastCount', { date: formatDate(count.businessDate), result });
   };
 }
@@ -59,7 +62,7 @@ export function KassaCards({
             <InfoTip>{t('finance.cash.balanceHint')}</InfoTip>
           </div>
           <div className="mt-[6px] text-[20px] font-bold text-ink tnum">
-            {card.box ? formatMoney(card.box.balance) : '—'}
+            {moneyText(card.box?.balance)}
           </div>
           <div className="mt-[10px] flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-[10px]">
             <span className="text-badge text-muted">

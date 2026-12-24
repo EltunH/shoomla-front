@@ -46,13 +46,16 @@ import {
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import {
+  useCashPayerOptions,
   useExpensePreviewQuery,
   useFinanceCategoriesQuery,
   useStorageLotsQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
-import { isMoney } from '../schemas';
+import { useFinancePermissions } from '../permissions';
+import { isRefusal, moneyText, retroText } from '../records';
+import { isMoney, MAX_RECORD_AMOUNT } from '../schemas';
 import type {
   ExpenseLink,
   ExpenseLineRequest,
@@ -74,6 +77,7 @@ const MachineFormDialog = lazy(() =>
 const PAYMENTS: ExpensePayment[] = ['PAID', 'OWED', 'RETRO'];
 /** The reason a record in a closed season needs (prototype `xcLateBad`, P:15663). */
 const MIN_REASON = 3;
+const MAX_REASON = 200;
 /** The split line controls (P:5869-5878): 12.5px, 9px 10px. */
 const LINE_INPUT =
   'min-h-0 rounded-control px-[10px] py-[9px] text-compact pointer-coarse:min-h-11';
@@ -181,7 +185,11 @@ export function ExpenseDrawer({
   const [isSplit, setIsSplit] = useState(false);
   const [amount, setAmount] = useState('');
   const [lines, setLines] = useState<Line[]>(() => [newLine()]);
-  const [payment, setPayment] = useState<ExpensePayment>('PAID');
+  // A writer without the money records a debt or an old record: the backend refuses them a paid one (403).
+  const { seesMoney } = useFinancePermissions();
+  const payments = seesMoney ? PAYMENTS : PAYMENTS.filter((item) => item !== 'PAID');
+  const [pickedPayment, setPayment] = useState<ExpensePayment>('PAID');
+  const payment = !seesMoney && pickedPayment === 'PAID' ? 'OWED' : pickedPayment;
   const [assignedById, setAssignedById] = useState('');
   const [paidById, setPaidById] = useState('');
   // A machine card's «Xərc yaz» picks the machine (TX2-22).
@@ -223,7 +231,8 @@ export function ExpenseDrawer({
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
-  const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
+  // The save's 409 (the kassa moved, or a day after the date goes below zero), for the body it was sent with.
+  const [refusedFor, setRefusedFor] = useState<{ json: string; text: string } | null>(null);
 
   const categories = useFinanceCategoriesQuery(farmId, 'EXPENSE');
   const pickCategory = (id: string) => {
@@ -295,8 +304,10 @@ export function ExpenseDrawer({
   const preview = useExpensePreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
-  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
-  const isPreviewMissing = isFresh && preview.isError;
+  // Refused (4xx): the reason shows and the save stays shut.
+  const refusal = isFresh && isRefusal(preview.error) ? preview.error : null;
+  // No answer (a server error, no connection) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError && refusal === null;
   // The last answer stays on screen while the next one is asked; the save waits for a fresh one.
   const shown = preview.data;
   // Never another farm's balance under this name.
@@ -316,6 +327,7 @@ export function ExpenseDrawer({
   const [lateAskedFor, setLateAskedFor] = useState<string | null>(null);
   const isLate = late.length > 0 || lateAskedFor === lateKey;
   const isReasonShort = isLate && note.trim().length < MIN_REASON;
+  const isReasonLong = isLate && note.trim().length > MAX_REASON;
   // Errors by position belong to the answer of these very lines: a stale one could name another kvartal's rows.
   const lineError = (key: string) => {
     const index = pickedLines.findIndex((line) => line.key === key);
@@ -329,7 +341,10 @@ export function ExpenseDrawer({
     (pickedLines.length === lines.length &&
       previewLines.every((line) => line.amount > 0) &&
       lines.every((line) => rangesOf(line) !== null));
+  const isOverLimit =
+    !isSplit && isMoney(amount) && toScaled(amount, QEPIK_PER_MANAT) > MAX_RECORD_AMOUNT;
   const isComplete =
+    !isOverLimit &&
     farmId !== '' &&
     date !== '' &&
     pickedCategory !== '' &&
@@ -349,9 +364,11 @@ export function ExpenseDrawer({
     (figures.lots.length < lotIds.length || figures.lots.some((item) => item.isClosed));
   const canSave =
     isComplete &&
+    !isReasonLong &&
     (isPreviewMissing ||
       (figures !== undefined &&
-        figures.total > 0 &&
+        // Hidden from a reader without the money.
+        (figures.total === null || figures.total > 0) &&
         figures.lineErrors.length === 0 &&
         !isLoadMissing &&
         !isLotBad &&
@@ -369,8 +386,8 @@ export function ExpenseDrawer({
       .filter((person) => person.active)
       .map((person) => ({ value: person.id, label: person.name }));
   const personOptions = toOptions(employees.data ?? []);
-  // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15954); the flag is the backend's (AN-91).
-  const payerOptions = toOptions((employees.data ?? []).filter((person) => person.canPayOut));
+  // «Ödəyən» is the farm's cash list: people with the grant and the system users (R-53, P:15954).
+  const payerOptions = useCashPayerOptions(needsPayer ? farmId : '');
   // Rent is booked as a Məsrəf to the landowner (owner 19.10, P:15583): suppliers and landowners of the farm.
   const partyOptions = [...(suppliers.data ?? []), ...(landowners.data ?? [])].map((party) => ({
     value: party.id,
@@ -427,47 +444,65 @@ export function ExpenseDrawer({
     touch();
   }
 
+  /** The field a refusal of the preview or the save blames, with its text; null = none on this form. */
+  const fieldRefusal = (error: unknown): { field: keyof Errors; text: string } | null => {
+    if (!isFieldRefusal(error)) return null;
+    // A day to come names no field.
+    if (error.rule === '3.0.9-3')
+      return { field: 'date', text: t('finance.payment.errors.futureDate') };
+    const field = error.field ? FORM_FIELD[error.field] : undefined;
+    if (!field) return null;
+    const text =
+      error.rule === 'R-53'
+        ? t('finance.expenseForm.errors.noCashPermission')
+        : field === 'category'
+          ? t('finance.expenseForm.errors.category')
+          : field === 'party'
+            ? error.rule
+              ? t('finance.expenseForm.errors.party')
+              : t('finance.expenseForm.partyNeeded')
+            : field === 'lines'
+              ? t('finance.expenseForm.errors.lines', terms)
+              : field === 'machine'
+                ? t('finance.expenseForm.errors.machine')
+                : field === 'shipments'
+                  ? t(
+                      error.rule === 'ship-closed'
+                        ? 'finance.expenseForm.shipClosed'
+                        : 'finance.expenseForm.shipLink',
+                    )
+                  : field === 'lots'
+                    ? t(
+                        error.rule === 'lot-closed'
+                          ? 'finance.expenseForm.lotClosed'
+                          : 'finance.expenseForm.lotLink',
+                      )
+                    : field === 'note'
+                      ? t('finance.expenseForm.lateNeeded')
+                      : field === 'amount'
+                        ? t('validation.positiveNumber')
+                        : t('validation.required');
+    return { field, text };
+  };
+  const refusedField = refusal && fieldRefusal(refusal);
+  const shownErrors: Errors = {
+    ...(refusedField ? { [refusedField.field]: refusedField.text } : {}),
+    ...errors,
+  };
+
   const handleError = (error: Error) => {
-    if (isApiError(error) && error.code === 'OVERDRAFT') {
-      setOverdraftFor(previewJson);
+    const retro = retroText(t, error);
+    if (retro !== null || (isApiError(error) && error.code === 'OVERDRAFT')) {
+      setRefusedFor({
+        json: previewJson,
+        text: retro ?? t('finance.payment.errors.overdraftSaved'),
+      });
       return;
     }
-    const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isFieldRefusal(error) && field) {
-      if (error.field === 'lateReason') setLateAskedFor(lateKey);
-      const message =
-        error.rule === '3.0.9-3'
-          ? t('finance.payment.errors.futureDate')
-          : error.rule === 'R-53'
-            ? t('finance.expenseForm.errors.noCashPermission')
-            : field === 'category'
-              ? t('finance.expenseForm.errors.category')
-              : field === 'party'
-                ? error.rule
-                  ? t('finance.expenseForm.errors.party')
-                  : t('finance.expenseForm.partyNeeded')
-                : field === 'lines'
-                  ? t('finance.expenseForm.errors.lines', terms)
-                  : field === 'machine'
-                    ? t('finance.expenseForm.errors.machine')
-                    : field === 'shipments'
-                      ? t(
-                          error.rule === 'ship-closed'
-                            ? 'finance.expenseForm.shipClosed'
-                            : 'finance.expenseForm.shipLink',
-                        )
-                      : field === 'lots'
-                        ? t(
-                            error.rule === 'lot-closed'
-                              ? 'finance.expenseForm.lotClosed'
-                              : 'finance.expenseForm.lotLink',
-                          )
-                        : field === 'note'
-                          ? t('finance.expenseForm.lateNeeded')
-                          : field === 'amount'
-                            ? t('validation.positiveNumber')
-                            : t('validation.required');
-      setErrors({ [field]: message });
+    const blamed = fieldRefusal(error);
+    if (blamed) {
+      if (isApiError(error) && error.field === 'lateReason') setLateAskedFor(lateKey);
+      setErrors({ [blamed.field]: blamed.text });
       return;
     }
     toast.error(writeErrorText(error));
@@ -505,7 +540,7 @@ export function ExpenseDrawer({
       toast.error(t('finance.expenseForm.lateNeeded'));
       return;
     }
-    setOverdraftFor(null);
+    setRefusedFor(null);
     // A split's total is the backend's (C13; owner Q561 re-decided b): the preview's Σ, else left out and the backend
     // sums the lines (pending BR-79). A whole-farm expense is the typed amount.
     const total = isSplit ? figures?.total : toScaled(amount, QEPIK_PER_MANAT);
@@ -514,7 +549,7 @@ export function ExpenseDrawer({
       farmId,
       businessDate: date,
       categoryId: pickedCategory,
-      ...(total === undefined ? {} : { amount: total }),
+      ...(total === undefined || total === null ? {} : { amount: total }),
       payment,
       clientUuid,
       ...(partyId ? { partyId } : {}),
@@ -611,9 +646,8 @@ export function ExpenseDrawer({
         // The prototype's blocks sit 15px apart on a phone and 19px from 768px up (measured, as the kassa drawer).
         className="flex flex-col gap-[15px] md:gap-[19px]"
       >
-        {overdraftFor === previewJson && (
-          <Callout tone="danger">{t('finance.payment.errors.overdraftSaved')}</Callout>
-        )}
+        {refusedFor?.json === previewJson && <Callout tone="danger">{refusedFor.text}</Callout>}
+        {refusal && !refusedField && <Callout tone="danger">{writeErrorText(refusal)}</Callout>}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('finance.expenseForm.farm')} size="compact">
             {(control) => (
@@ -644,7 +678,12 @@ export function ExpenseDrawer({
               </Select>
             )}
           </Field>
-          <Field label={t('finance.expenseForm.date')} size="compact" required error={errors.date}>
+          <Field
+            label={t('finance.expenseForm.date')}
+            size="compact"
+            required
+            error={shownErrors.date}
+          >
             {(control) => (
               <div>
                 <Input
@@ -669,7 +708,7 @@ export function ExpenseDrawer({
             labelNote={t('finance.expenseForm.categoryHint')}
             size="compact"
             required
-            error={errors.category}
+            error={shownErrors.category}
           >
             {(control) => (
               <SearchSelect
@@ -699,7 +738,7 @@ export function ExpenseDrawer({
             label={t('finance.expenseForm.party')}
             labelNote={t('finance.expenseForm.partyHint')}
             size="compact"
-            error={errors.party}
+            error={shownErrors.party}
           >
             {(control) => (
               <SearchSelect
@@ -756,7 +795,7 @@ export function ExpenseDrawer({
             label={t('finance.expenseForm.amount')}
             size="compact"
             required
-            error={errors.amount}
+            error={shownErrors.amount ?? (isOverLimit ? t('validation.overLimit') : undefined)}
           >
             {(control) => (
               <Input
@@ -776,7 +815,7 @@ export function ExpenseDrawer({
         )}
         {isSplit && (
           <div className="flex flex-col gap-[10px]">
-            {errors.lines && <Callout tone="danger">{errors.lines}</Callout>}
+            {shownErrors.lines && <Callout tone="danger">{shownErrors.lines}</Callout>}
             {lines.map((line, index) => {
               const n = index + 1;
               const problem = lineError(line.key);
@@ -893,7 +932,7 @@ export function ExpenseDrawer({
                 aria-busy={!isFresh}
               >
                 {/* Nothing typed yet is «—», like `finMoneyStr` (P:15561). */}
-                {shown && shown.total > 0 ? formatMoney(shown.total) : '—'}
+                {shown?.total ? formatMoney(shown.total) : '—'}
               </span>
             </div>
           </div>
@@ -905,7 +944,8 @@ export function ExpenseDrawer({
             ids={shipmentIds}
             shares={shown?.shipments}
             error={
-              errors.shipments ?? (isLoadMissing ? t('finance.expenseForm.shipLink') : undefined)
+              shownErrors.shipments ??
+              (isLoadMissing ? t('finance.expenseForm.shipLink') : undefined)
             }
             onChange={(ids) => {
               linkShipments(ids);
@@ -921,7 +961,7 @@ export function ExpenseDrawer({
             openAnswered={lotsAnswered}
             shares={shown?.lots}
             isBad={isLotBad}
-            error={errors.lots}
+            error={shownErrors.lots}
             onChange={(ids) => {
               linkLots(ids);
               touch();
@@ -959,7 +999,7 @@ export function ExpenseDrawer({
           <div>
             <span className={FORM_LABEL}>{t('finance.expenseForm.payment')}</span>
             <div className="flex gap-2">
-              {PAYMENTS.map((item) => (
+              {payments.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -984,11 +1024,9 @@ export function ExpenseDrawer({
               {t('finance.cashOp.kassaOf', {
                 farm: farmName(farmId),
                 amount:
-                  cashBalance !== undefined
-                    ? formatMoney(cashBalance)
-                    : isPreviewMissing
-                      ? '—'
-                      : '…',
+                  cashBalance === undefined && !(isFresh && preview.isError)
+                    ? '…'
+                    : moneyText(cashBalance),
               })}
             </div>
           </div>
@@ -1001,7 +1039,7 @@ export function ExpenseDrawer({
                 label={t('finance.cashOp.assignedBy')}
                 size="compact"
                 required
-                error={errors.assignedById}
+                error={shownErrors.assignedById}
               >
                 {(control) => personPicker(personOptions, assignedById, setAssignedById, control)}
               </Field>
@@ -1010,7 +1048,7 @@ export function ExpenseDrawer({
                   label={t('finance.payment.paidBy')}
                   size="compact"
                   required
-                  error={errors.paidById}
+                  error={shownErrors.paidById}
                 >
                   {(control) => personPicker(payerOptions, paidById, setPaidById, control, false)}
                 </Field>
@@ -1027,7 +1065,7 @@ export function ExpenseDrawer({
             label={t('finance.expenseForm.machine')}
             labelNote={t('finance.expenseForm.machineHint')}
             size="compact"
-            error={errors.machine}
+            error={shownErrors.machine}
           >
             {(control) => (
               <Select
@@ -1083,7 +1121,7 @@ export function ExpenseDrawer({
           label={t('finance.expenseForm.note')}
           labelNote={t('finance.expenseForm.noteHint')}
           size="compact"
-          error={errors.note}
+          error={shownErrors.note ?? (isReasonLong ? t('validation.textTooLong') : undefined)}
         >
           {(control) => (
             <Input

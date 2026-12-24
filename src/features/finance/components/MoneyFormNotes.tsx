@@ -46,7 +46,12 @@ export function OverdraftBox({
       <OctagonAlert aria-hidden className="mt-px size-[15px] flex-none text-danger" />
       <div className="min-w-0">
         <p className="text-label leading-normal font-semibold text-danger-strong">
-          {t('finance.expenseForm.overdraft', { amount: formatMoney(overdraft.balance) })}
+          {t(
+            overdraft.kind === 'PAST_DATE'
+              ? 'finance.expenseForm.overdraftPast'
+              : 'finance.expenseForm.overdraft',
+            { amount: formatMoney(overdraft.balance) },
+          )}
         </p>
         <button
           type="button"

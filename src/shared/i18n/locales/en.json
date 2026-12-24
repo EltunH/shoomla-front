@@ -4162,8 +4162,6 @@
       "sumIn_other": "Total received: +{{amount}} · {{count}} receipts",
       "sumOut_one": "Total paid: −{{amount}} · {{count}} receipt",
       "sumOut_other": "Total paid: −{{amount}} · {{count}} receipts",
-      "sumInUnknown": "Total received: —",
-      "sumOutUnknown": "Total paid: —",
       "whats": {
         "OPENING": "Opening balance",
         "CASH_IN": "Cash in",
@@ -4644,7 +4642,9 @@
         "target": "A picked record is no longer open — the list is refreshed, pick again.",
         "overWage": "A manager cannot pay more than the wage debt — lower the amount.",
         "overEmployee": "A manager cannot pay an employee more than is owed — only the owner or the accountant gives an advance. Lower the amount.",
-        "overdraftSaved": "The cash balance changed meanwhile — the payment is over it."
+        "overdraftSaved": "The cash balance changed meanwhile — the payment is over it.",
+        "retroDay": "With this record the cash box would close {{day}} at {{closing}} — first bring cash in on that day or before it.",
+        "retroDayNoFigure": "With this record the cash box would go below zero on {{day}} — first bring cash in on that day or before it."
       }
     },
     "voidPayment": {
@@ -4891,7 +4891,8 @@
       "lotHint": "This cost goes to the LOT’s full cost — it does NOT enter the variety cost (never counted twice), so no {{Term}} split either. When the lot is sold, the cost moves to the sale. «Link to a shipment» is HIDDEN — one cost cannot go on a lot and a shipment both (R-41a).",
       "lotSplit": "Split by WEIGHT: {{split}}",
       "lotEntry": "Link to a lot",
-      "lotEntryHint": "— to a storage lot’s cost (optional; NOT together with a shipment link)"
+      "lotEntryHint": "— to a storage lot’s cost (optional; NOT together with a shipment link)",
+      "overdraftPast": "On a day between the picked date and today the cash box does not cover this amount ({{amount}} that day) — the cash payment is BLOCKED, the box cannot go below zero. Correct the date, pick «To pay (debt)», or first record cash in on that date."
     },
     "income": {
       "summaryTitle": "Sales summary (confirmed)",
@@ -5458,7 +5459,9 @@
       "editBeforeLot": "The sale took from a lot bought on {{date}} — it cannot be dated before that.",
       "editAfterDue": "The new date cannot be after the due date ({{date}}).",
       "editTara": "This record was written with tara, so its date cannot be moved. Void it and record it again.",
-      "editBeforeSeason": "The season began on {{date}} — its crop cannot be sold before that."
+      "editBeforeSeason": "The season began on {{date}} — its crop cannot be sold before that.",
+      "editLate": "The date falls in a CLOSED season — the archived cost price will change. Give the reason",
+      "editSalary": "A salary record cannot be dated after the month it is for."
     },
     "voidExpense": {
       "purchase": "Stock purchase",
@@ -5485,7 +5488,11 @@
       "partyDeleted": "The supplier of this purchase was deleted — a credit purchase cannot be voided.",
       "lot": "Lot purchase",
       "lotSold": "A sale took from this lot, so the purchase cannot be voided. Void that sale first.",
-      "lotClosed": "The lot is closed, so the purchase cannot be voided. The Owner has to reopen it on the lot card first."
+      "lotClosed": "The lot is closed, so the purchase cannot be voided. The Owner has to reopen it on the lot card first.",
+      "fuel": "Fuel purchase",
+      "fuelBlock": "Fuel from this purchase has been used — the purchase cannot be voided.",
+      "bySource": "Another document wrote this record — it is voided on that document.",
+      "employeeDeleted": "The employee of this record was deleted — the record cannot be voided."
     },
     "shipments": {
       "title": "Shipments — load cost",

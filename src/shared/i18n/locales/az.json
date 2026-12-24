@@ -4162,8 +4162,6 @@
       "sumIn_other": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
       "sumOut_one": "Cəmi verilən: −{{amount}} · {{count}} qəbz",
       "sumOut_other": "Cəmi verilən: −{{amount}} · {{count}} qəbz",
-      "sumInUnknown": "Cəmi alınan: —",
-      "sumOutUnknown": "Cəmi verilən: —",
       "whats": {
         "OPENING": "Açılış qalığı",
         "CASH_IN": "Mədaxil",
@@ -4644,7 +4642,9 @@
         "target": "Seçilmiş qeyd artıq açıq deyil — siyahı yeniləndi, yenidən seçin.",
         "overWage": "Menecer əmək borcundan artıq ödəyə bilməz — məbləği azaldın.",
         "overEmployee": "Menecer işçiyə borcdan artıq ödəyə bilməz — avansı yalnız Sahib və Mühasib verir. Məbləği azaldın.",
-        "overdraftSaved": "Kassa qalığı bu arada dəyişib — ödəniş qalıqdan artıqdır."
+        "overdraftSaved": "Kassa qalığı bu arada dəyişib — ödəniş qalıqdan artıqdır.",
+        "retroDay": "Bu yazı ilə {{day}} günü kassa {{closing}} qalıqla bağlanar — əvvəl həmin günə və ya ondan əvvələ pul gətirin.",
+        "retroDayNoFigure": "Bu yazı ilə {{day}} günü kassa mənfiyə düşər — əvvəl həmin günə və ya ondan əvvələ pul gətirin."
       }
     },
     "voidPayment": {
@@ -4891,7 +4891,8 @@
       "lotHint": "Bu xərc LOTUN tam mayasına düşür — SORT-MAYAYA GİRMİR (ikiqat sayılmır); ona görə {{term}} bölgüsü də yoxdur. Lot satılanda maya satışa keçir. «Göndərməyə bağla» seçimi GİZLƏDİLDİ — eyni xərc həm lota, həm göndərməyə bağlana bilməz (R-41a).",
       "lotSplit": "Bölgü ÇƏKİYƏ görə: {{split}}",
       "lotEntry": "Lota bağla",
-      "lotEntryHint": "— saxlama lotunun mayasına (istəyə bağlı; göndərmə bağlantısı ilə birgə OLMAZ)"
+      "lotEntryHint": "— saxlama lotunun mayasına (istəyə bağlı; göndərmə bağlantısı ilə birgə OLMAZ)",
+      "overdraftPast": "Seçilmiş tarixdən bu günə qədər bir günün kassa qalığı bu məbləği örtmür (həmin gün {{amount}}) — nağd ödəniş BLOKLANIB, kassa mənfiyə düşə bilməz. Tarixi düzəldin, «Veriləcək (borc)» seçin və ya əvvəl həmin tarixə mədaxil yazın."
     },
     "income": {
       "summaryTitle": "Satış xülasəsi (təsdiqlənmiş)",
@@ -5458,7 +5459,9 @@
       "editBeforeLot": "Satış {{date}} tarixində alınmış lotdan götürüb — tarix ondan əvvəl ola bilməz.",
       "editAfterDue": "Yeni tarix gözlənilən ödəniş tarixindən ({{date}}) gec ola bilməz.",
       "editTara": "Bu qeyd tara ilə yazılıb — tarixi ayrıca dəyişmir. Qeydi ləğv edib yenidən yazın.",
-      "editBeforeSeason": "Sezon {{date}} tarixində başlayıb — məhsul ondan əvvəl satıla bilməz."
+      "editBeforeSeason": "Sezon {{date}} tarixində başlayıb — məhsul ondan əvvəl satıla bilməz.",
+      "editLate": "Tarix BAĞLI sezona düşür — arxivdəki maya dəyişəcək. Səbəb yazın",
+      "editSalary": "Maaş qeydinin tarixi aid olduğu aydan sonra ola bilməz."
     },
     "voidExpense": {
       "purchase": "Anbar alışı",
@@ -5485,7 +5488,11 @@
       "partyDeleted": "Bu alışın təchizatçısı silinib — nisyə alış ləğv oluna bilməz.",
       "lot": "Lot alışı",
       "lotSold": "Bu lotdan satış götürülüb — alış ləğv olunmur. Əvvəl həmin satışı ləğv edin.",
-      "lotClosed": "Lot yekunlaşdırılıb — alış ləğv olunmur. Əvvəl Sahib lot kartında onu yenidən açmalıdır."
+      "lotClosed": "Lot yekunlaşdırılıb — alış ləğv olunmur. Əvvəl Sahib lot kartında onu yenidən açmalıdır.",
+      "fuel": "Yanacaq alışı",
+      "fuelBlock": "Bu alışın yanacağından istifadə olunub — alış ləğv olunmur.",
+      "bySource": "Bu qeydi başqa sənəd yaradıb — o, öz sənədində ləğv olunur.",
+      "employeeDeleted": "Bu qeydin işçisi silinib — qeyd ləğv oluna bilməz."
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",

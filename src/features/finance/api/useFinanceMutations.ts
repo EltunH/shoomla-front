@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { materialKeys } from '@/features/materials';
 import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
-import { isApiError } from '@/shared/api';
+import { isApiError, queryRoots, type ApiBody } from '@/shared/api';
 import type {
   PurchaseLotRequest,
   StorageLotRequest,
@@ -301,13 +301,9 @@ export function useSetBusinessDateMutation() {
   return useMutation({
     mutationFn: ({
       id,
-      farmId,
-      businessDate,
-    }: {
-      id: string;
-      farmId: string;
-      businessDate: string;
-    }) => financeApi.setBusinessDate(id, farmId, businessDate),
+      ...body
+    }: { id: string } & ApiBody<'/v1/finance/events/{id}/business-date', 'patch'>) =>
+      financeApi.setBusinessDate(id, body),
     // The answer is the detail: the open dialog shows the new date before the refetch lands.
     onSuccess: (detail, { id }) => queryClient.setQueryData(financeKeys.expenseDetail(id), detail),
     onSettled: (_data, error, { id }) =>
@@ -346,7 +342,7 @@ export function useSetPartyMutation() {
 
 /**
  * F7 from a Məsrəf row: a typed-in or salary event goes to `/finance/events/{id}/cancel`, a purchase row to the void of
- * its own document: a material purchase (its batch leaves the stock too, so the materials reads refresh) or a lot.
+ * its own document: a material or fuel purchase (its stock goes too, so those reads refresh) or a lot.
  */
 export function useVoidExpenseMutation() {
   const refresh = useFinanceRefresh();
@@ -362,6 +358,8 @@ export function useVoidExpenseMutation() {
       // The document behind the row is voided; the table offers no × for another module or without the document.
       if (row.sourceId && row.sourceModule === 'lot')
         return financeApi.cancelPurchaseLot(row.sourceId, body);
+      if (row.sourceId && row.sourceModule === 'fuel')
+        return financeApi.voidFuelPurchase(row.sourceId, body);
       if (row.sourceId && row.sourceModule === 'materials')
         return financeApi.voidPurchase(row.sourceId, body);
       throw new Error(`No void for a purchase of ${String(row.sourceModule)}`);
@@ -372,7 +370,10 @@ export function useVoidExpenseMutation() {
         !error &&
           row.source === 'PURCHASE' &&
           row.sourceModule !== 'lot' &&
-          queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+          queryClient.invalidateQueries({
+            // The tank gets its litres back.
+            queryKey: row.sourceModule === 'fuel' ? queryRoots.machinery : materialKeys.all,
+          }),
       ]),
   });
 }

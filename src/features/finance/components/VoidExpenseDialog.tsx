@@ -29,6 +29,24 @@ const LOT_CLOSED = 'lot-closed';
 
 /** A purchase on credit whose supplier was deleted since: its debt cannot be moved back. */
 const PARTY_DELETED = '3.8.5-party';
+/** A record its own document wrote, and one whose employee was deleted (BE fin-event.service.ts cancel). */
+const BY_SOURCE = '3.8.5-source';
+const EMPLOYEE_DELETED = '3.9.5-employee';
+
+/** The refusals with a text of their own, by the backend's rule. */
+const OWN_TEXT: Partial<
+  Record<
+    string,
+    'shipmentClosed' | 'partyDeleted' | 'lotSold' | 'lotClosed' | 'bySource' | 'employeeDeleted'
+  >
+> = {
+  [SHIPMENT_CLOSED]: 'shipmentClosed',
+  [PARTY_DELETED]: 'partyDeleted',
+  [LOT_SOLD]: 'lotSold',
+  [LOT_CLOSED]: 'lotClosed',
+  [BY_SOURCE]: 'bySource',
+  [EMPLOYEE_DELETED]: 'employeeDeleted',
+};
 
 /** Blocks the backend answers with 423 (S8:199, PMt:41): payments on the debt, or a touched purchase batch. */
 type Block = 'PAID' | 'BATCH';
@@ -43,7 +61,7 @@ function blockOf(error: unknown): Block | null {
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a Məsrəf row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16060-16110): a typed-in or
  * salary event or a tara purchase's money (`/finance/events/{id}/cancel`), a material purchase (`/purchases/{id}/void`,
- * Q45 a) or a bought lot (`/finance/lots/{id}/cancel`). A debt that payments already closed in part is blocked before the save, from the row's state (P:16077); the
+ * Q45 a), a fuel one (`/fuel-moves/{id}/void`) or a bought lot (`/finance/lots/{id}/cancel`). A debt that payments already closed in part is blocked before the save, from the row's state (P:16077); the
  * backend's 423 says the same and a touched batch (R-13).
  */
 export function VoidExpenseDialog({
@@ -115,15 +133,7 @@ export function VoidExpenseDialog({
         // Its tara moved since (owner Q628 a / Q630 a: 409 STOCK_INSUFFICIENT on `taraLines`): the return comes first.
         const own =
           isApiError(error) &&
-          (error.rule === SHIPMENT_CLOSED
-            ? 'shipmentClosed'
-            : error.rule === PARTY_DELETED
-              ? 'partyDeleted'
-              : error.rule === LOT_SOLD
-                ? 'lotSold'
-                : error.rule === LOT_CLOSED
-                  ? 'lotClosed'
-                  : error.field === 'taraLines' && 'taraMoved');
+          (OWN_TEXT[error.rule ?? ''] ?? (error.field === 'taraLines' && 'taraMoved'));
         toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
         // A second void (409 STALE_UPDATE) has nothing left to do here.
         if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
@@ -179,7 +189,9 @@ export function VoidExpenseDialog({
               ? t(
                   row.sourceModule === 'lot'
                     ? 'finance.voidExpense.lot'
-                    : 'finance.voidExpense.purchase',
+                    : row.sourceModule === 'fuel'
+                      ? 'finance.voidExpense.fuel'
+                      : 'finance.voidExpense.purchase',
                 )
               : t(`finance.voidExpense.kind.${row.kind}`),
             isPurchase ? row.description : null,
@@ -243,7 +255,11 @@ export function VoidExpenseDialog({
         {block && (
           <Callout tone="danger" className="text-label">
             {t(
-              block === 'PAID' ? 'finance.voidExpense.paidBlock' : 'finance.voidExpense.batchBlock',
+              block === 'PAID'
+                ? 'finance.voidExpense.paidBlock'
+                : row.sourceModule === 'fuel'
+                  ? 'finance.voidExpense.fuelBlock'
+                  : 'finance.voidExpense.batchBlock',
             )}
           </Callout>
         )}

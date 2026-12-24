@@ -17,7 +17,6 @@ import {
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
-import { formatMoney } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
@@ -32,10 +31,16 @@ import {
   toast,
 } from '@/shared/ui';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
-import { useExpensePreviewQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
+import {
+  useCashPayerOptions,
+  useExpensePreviewQuery,
+  useFinanceCategoriesQuery,
+} from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
-import { isMoney } from '../schemas';
+import { useFinancePermissions } from '../permissions';
+import { isRefusal, moneyText, retroText } from '../records';
+import { isMoney, MAX_RECORD_AMOUNT } from '../schemas';
 import type { ExpensePreviewRequest, ExpenseRequest } from '../types';
 import { OverdraftBox, RetroDateNote, type TopUp } from './MoneyFormNotes';
 
@@ -87,14 +92,19 @@ export function CapexDrawer({
   const [object, setObject] = useState('');
   const [partyId, setPartyId] = useState('');
   const [amount, setAmount] = useState('');
-  const [payment, setPayment] = useState<(typeof PAYMENTS)[number]>('PAID');
+  // A writer without the money records a debt only: the backend refuses them a paid one (403).
+  const { seesMoney } = useFinancePermissions();
+  const payments = seesMoney ? PAYMENTS : PAYMENTS.filter((item) => item !== 'PAID');
+  const [pickedPayment, setPayment] = useState<(typeof PAYMENTS)[number]>('PAID');
+  const payment = seesMoney ? pickedPayment : 'OWED';
   const [assignedById, setAssignedById] = useState('');
   const [paidById, setPaidById] = useState('');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
-  const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
+  // The save's 409 (the kassa moved, or a day after the date goes below zero), for the body it was sent with.
+  const [refusedFor, setRefusedFor] = useState<{ json: string; text: string } | null>(null);
 
   const categories = useFinanceCategoriesQuery(farmId, 'CAPEX');
   const pickCategory = (id: string) => {
@@ -132,17 +142,21 @@ export function CapexDrawer({
   const preview = useExpensePreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
-  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
-  const isPreviewMissing = isFresh && preview.isError;
+  // Refused (4xx): the reason shows and the save stays shut.
+  const refusal = isFresh && isRefusal(preview.error) ? preview.error : null;
+  // No answer (a server error, no connection) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError && refusal === null;
   const overdraft = figures?.overdraft ?? null;
   // The last answer stays while an amount is retyped, but another farm's balance never shows under this name.
   const cashBalance = debounced?.farmId === farmId ? preview.data?.cashBalance : undefined;
   const needsPayer = payment === 'PAID';
+  const isOverLimit = qepik > MAX_RECORD_AMOUNT;
   const canSave =
     farmId !== '' &&
     date !== '' &&
     categoryId !== '' &&
     qepik > 0 &&
+    !isOverLimit &&
     (payment !== 'OWED' || partyId !== '') &&
     assignedById !== '' &&
     (!needsPayer || paidById !== '') &&
@@ -154,8 +168,8 @@ export function CapexDrawer({
     people.map((person) => ({ value: person.id, label: person.name }));
   const active = (employees.data ?? []).filter((person) => person.active);
   const personOptions = toOptions(active);
-  // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15954); the flag is the backend's (AN-91).
-  const payerOptions = toOptions(active.filter((person) => person.canPayOut));
+  // «Ödəyən» is the farm's cash list: people with the grant and the system users (R-53, P:15954).
+  const payerOptions = useCashPayerOptions(needsPayer ? farmId : '');
   const partyOptions = (suppliers.data ?? []).map((party) => ({
     value: party.id,
     label: party.name,
@@ -193,28 +207,46 @@ export function CapexDrawer({
     })),
   ];
 
+  /** The field a refusal of the preview or the save blames, with its text; null = none on this form. */
+  const fieldRefusal = (error: unknown): { field: keyof Errors; text: string } | null => {
+    if (!isFieldRefusal(error)) return null;
+    // A day to come names no field.
+    if (error.rule === '3.0.9-3')
+      return { field: 'date', text: t('finance.payment.errors.futureDate') };
+    const field = error.field ? FORM_FIELD[error.field] : undefined;
+    if (!field) return null;
+    const text =
+      error.rule === 'R-53'
+        ? t('finance.expenseForm.errors.noCashPermission')
+        : field === 'category'
+          ? t('finance.capexForm.errors.category')
+          : field === 'party'
+            ? error.rule
+              ? t('finance.expenseForm.errors.party')
+              : t('finance.expenseForm.partyNeeded')
+            : field === 'amount'
+              ? t('validation.positiveNumber')
+              : t('validation.required');
+    return { field, text };
+  };
+  const refusedField = refusal && fieldRefusal(refusal);
+  const shownErrors: Errors = {
+    ...(refusedField ? { [refusedField.field]: refusedField.text } : {}),
+    ...errors,
+  };
+
   const handleError = (error: Error) => {
-    if (isApiError(error) && error.code === 'OVERDRAFT') {
-      setOverdraftFor(previewJson);
+    const retro = retroText(t, error);
+    if (retro !== null || (isApiError(error) && error.code === 'OVERDRAFT')) {
+      setRefusedFor({
+        json: previewJson,
+        text: retro ?? t('finance.payment.errors.overdraftSaved'),
+      });
       return;
     }
-    const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isFieldRefusal(error) && field) {
-      const message =
-        error.rule === '3.0.9-3'
-          ? t('finance.payment.errors.futureDate')
-          : error.rule === 'R-53'
-            ? t('finance.expenseForm.errors.noCashPermission')
-            : field === 'category'
-              ? t('finance.capexForm.errors.category')
-              : field === 'party'
-                ? error.rule
-                  ? t('finance.expenseForm.errors.party')
-                  : t('finance.expenseForm.partyNeeded')
-                : field === 'amount'
-                  ? t('validation.positiveNumber')
-                  : t('validation.required');
-      setErrors({ [field]: message });
+    const blamed = fieldRefusal(error);
+    if (blamed) {
+      setErrors({ [blamed.field]: blamed.text });
       return;
     }
     toast.error(writeErrorText(error));
@@ -246,7 +278,7 @@ export function CapexDrawer({
   );
   const submit = () => {
     if (!canSave) return;
-    setOverdraftFor(null);
+    setRefusedFor(null);
     const body: ExpenseRequest = {
       kind: 'CAPEX',
       farmId,
@@ -345,9 +377,8 @@ export function CapexDrawer({
         noValidate
         className="flex flex-col gap-[15px] md:gap-[19px]"
       >
-        {overdraftFor === previewJson && (
-          <Callout tone="danger">{t('finance.payment.errors.overdraftSaved')}</Callout>
-        )}
+        {refusedFor?.json === previewJson && <Callout tone="danger">{refusedFor.text}</Callout>}
+        {refusal && !refusedField && <Callout tone="danger">{writeErrorText(refusal)}</Callout>}
         <div className="flex items-start gap-[9px] rounded-[10px] border border-view-border bg-selected px-[13px] py-[11px]">
           <Info aria-hidden className="mt-px size-[15px] flex-none text-view" />
           <p className="text-label leading-[1.55] text-view-ink">
@@ -386,7 +417,12 @@ export function CapexDrawer({
               </Select>
             )}
           </Field>
-          <Field label={t('finance.expenseForm.date')} size="compact" required error={errors.date}>
+          <Field
+            label={t('finance.expenseForm.date')}
+            size="compact"
+            required
+            error={shownErrors.date}
+          >
             {(control) => (
               <div>
                 <Input
@@ -411,7 +447,7 @@ export function CapexDrawer({
             labelNote={t('finance.expenseForm.categoryHint')}
             size="compact"
             required
-            error={errors.category}
+            error={shownErrors.category}
           >
             {(control) => (
               <SearchSelect
@@ -457,7 +493,7 @@ export function CapexDrawer({
             label={t('finance.expenseForm.party')}
             labelNote={t('finance.expenseForm.partyHint')}
             size="compact"
-            error={errors.party}
+            error={shownErrors.party}
           >
             {(control) => (
               <SearchSelect
@@ -482,7 +518,7 @@ export function CapexDrawer({
             label={t('finance.expenseForm.amount')}
             size="compact"
             required
-            error={errors.amount}
+            error={shownErrors.amount ?? (isOverLimit ? t('validation.overLimit') : undefined)}
           >
             {(control) => (
               <Input
@@ -505,7 +541,7 @@ export function CapexDrawer({
           <div>
             <span className={FORM_LABEL}>{t('finance.expenseForm.payment')}</span>
             <div className="flex flex-wrap gap-2">
-              {PAYMENTS.map((item) => (
+              {payments.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -530,11 +566,9 @@ export function CapexDrawer({
               {t('finance.cashOp.kassaOf', {
                 farm: farmName(farmId),
                 amount:
-                  cashBalance !== undefined
-                    ? formatMoney(cashBalance)
-                    : isPreviewMissing
-                      ? '—'
-                      : '…',
+                  cashBalance === undefined && !(isFresh && preview.isError)
+                    ? '…'
+                    : moneyText(cashBalance),
               })}
             </div>
           </div>
@@ -545,7 +579,7 @@ export function CapexDrawer({
             label={t('finance.cashOp.assignedBy')}
             size="compact"
             required
-            error={errors.assignedById}
+            error={shownErrors.assignedById}
           >
             {(control) => personPicker(personOptions, assignedById, setAssignedById, control)}
           </Field>
@@ -554,7 +588,7 @@ export function CapexDrawer({
               label={t('finance.payment.paidBy')}
               size="compact"
               required
-              error={errors.paidById}
+              error={shownErrors.paidById}
             >
               {(control) => personPicker(payerOptions, paidById, setPaidById, control, false)}
             </Field>

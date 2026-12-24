@@ -321,7 +321,7 @@ describe('BW8j4 Məsrəf and Sərmayə writes', () => {
   test('J4-3', async () => {
     const writes = bodiesOf('POST', /\/v1\/finance\/events$/);
     const answers = answersOf('POST', /\/v1\/finance\/events$/);
-    server.use(http.post(`${v1}/finance/events/preview`, missing));
+    server.use(http.post(`${v1}/finance/events/preview`, () => refuse(500, 'INTERNAL')));
     const view = await expenseDrawer();
     const { drawer } = view;
     await split(view, drawer, '');
@@ -370,7 +370,7 @@ describe('BW8j4 Məsrəf and Sərmayə writes', () => {
 
   test('J4-6 the figures without the preview', async () => {
     const writes = bodiesOf('POST', /\/v1\/finance\/events$/);
-    server.use(http.post(`${v1}/finance/events/preview`, missing));
+    server.use(http.post(`${v1}/finance/events/preview`, () => refuse(500, 'INTERNAL')));
     const view = await expenseDrawer();
     const { drawer } = view;
     // A 404 is no figure: the kassa «—», no error box, the save goes (D-j1).

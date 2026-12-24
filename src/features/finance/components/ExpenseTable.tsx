@@ -2,7 +2,7 @@ import { Eye, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { settling } from '@/features/auth';
+import { isOwner, settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { cn } from '@/shared/lib/cn';
@@ -181,14 +181,16 @@ export function ExpenseRowActions({
   // Each void also needs its module's «Silə bilər» (owner Q580 a; BG1b G-31).
   const purchase = materialPermissions(settling(access));
   const canVoidPurchase = purchase.canWrite && purchase.canDelete && !isAllFarms;
-  // A purchase is voided on its own document: a material one in the stock, a lot and a tara record in Maliyyə; another
-  // module's (fuel) not here.
+  // A purchase is voided on its own document: a material one in the stock, a lot and a tara record in Maliyyə, a fuel one
+  // by the Sahib only (BE MACHINERY VOID).
   const ofPurchase =
     row.sourceModule === 'materials'
       ? canVoidPurchase && row.sourceId !== null
-      : (row.sourceModule === 'tara' || (row.sourceModule === 'lot' && row.sourceId !== null)) &&
-        canSettle &&
-        canDelete;
+      : row.sourceModule === 'fuel'
+        ? isOwner(access) && canSettle && row.sourceId !== null
+        : (row.sourceModule === 'tara' || (row.sourceModule === 'lot' && row.sourceId !== null)) &&
+          canSettle &&
+          canDelete;
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&

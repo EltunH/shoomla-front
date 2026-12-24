@@ -371,7 +371,7 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, onClose }: Props) 
           <p className="tnum text-[12.5px] font-semibold text-[#334155]">
             {t('machinery.fuel.purchase.kassa', {
               farm: farmName,
-              balance: kassa ? formatMoney(kassa.balance) : '—',
+              balance: typeof kassa?.balance === 'number' ? formatMoney(kassa.balance) : '—',
             })}
           </p>
         )}

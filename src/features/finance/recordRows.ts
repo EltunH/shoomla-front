@@ -44,20 +44,24 @@ export function recordNames(lists: RecordNameLists[], t: TFunction): RecordNames
 }
 
 /**
- * Where a record comes from (`sourceModule`, BE finance.constant.ts `FIN_SOURCE`): a material purchase `MA-`, a work
- * line `Sİ-`; a salary `MW-` names its employee and month. Another source (fuel, tara, lot) is voided at its source too.
+ * Where a record comes from: the lists send `source`, the detail only `sourceModule` (BE finance.constant.ts
+ * `FIN_SOURCE`): a work line `Sİ-`, else a purchase (material, fuel, tara, lot); a salary `MW-` names its month.
  */
 function sourceOf(event: FinEvent): ExpenseSource {
   if (event.source) return event.source;
   if (event.kind === 'INCOME') return 'SALE';
-  if (event.sourceModule === 'materials') return 'PURCHASE';
-  if (event.sourceModule !== null) return 'FIELD_WORK';
+  if (event.sourceModule !== null)
+    return event.sourceModule === 'field-work' ? 'FIELD_WORK' : 'PURCHASE';
   return event.employeeId !== null && event.salaryMonth !== null ? 'SALARY' : 'MANUAL';
 }
 
-/** The mock's state (BR-63); without it the DTO's `status` and `payment` (PARTIAL / SETTLED need what is open). */
-const stateOf = (event: FinEvent): ExpenseState =>
-  event.state ?? (event.status === 'VOID' ? 'VOID' : event.payment);
+/** The lists send `state`; the detail its `status`, `payment` and, on a debt, what is paid and what is left. */
+function stateOf(event: FinEvent & { paid?: number | undefined }): ExpenseState {
+  if (event.state) return event.state;
+  if (event.status === 'VOID') return 'VOID';
+  if (event.payment !== 'OWED' || !event.paid) return event.payment;
+  return event.remaining === 0 ? 'SETTLED' : 'PARTIAL';
+}
 
 /** A joined name, else the stored text the mock keeps (BR-22), else null. */
 const nameOf = (map: Map<string, string>, id: string | null, stored?: string | null) =>
@@ -241,5 +245,6 @@ export function recordDetail(
     dateFix: raw.dateFix ?? null,
     updatedAt: raw.updatedAt ?? null,
     partyFix: raw.partyFix === true,
+    fuelStock: raw.sourceModule === 'fuel',
   };
 }
