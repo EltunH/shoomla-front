@@ -80,6 +80,8 @@
     "passwordTooShort": "Ən azı 8 simvol yazın",
     "passwordMismatch": "Parollar uyğun gəlmir",
     "textTooLong": "Ən çox 200 simvol yazın",
+    "overLimit": "Bu rəqəm icazə verilən həddən böyükdür — kiçildin",
+    "rowsLimit": "Cərgələrin cəmi 10 000-dən çox ola bilməz",
     "textRefused": "Mətn qəbul olunmadı — yoxlayıb dəyişin"
   },
   "auth": {
@@ -1770,8 +1772,7 @@
         "workEntries": "{{n}} iş qeydi",
         "materials": "{{n}} material",
         "financeRecords": "{{n}} maliyyə qeydi"
-      },
-      "noLinks": "Bağlı qeydlərin sayı alınmadı, ona görə {{term}} silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib və Menecer edə bilər."
+      }
     },
     "wizard": {
       "newTitle": "Yeni {{term}}",
@@ -1928,12 +1929,11 @@
       "product": "Bu meyvə bu bağda aktiv deyil — başqasını seçin.",
       "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin.",
       "owner": "Bu torpaq sahibi artıq aktiv deyil — başqasını seçin.",
-      "shareLeaseMoney": "Server hələ «İcarə (pai)» üçün haqq və ödəniş qrafikini qəbul etmir — hələlik haqqı boş saxlayın.",
       "leaseAmount": "Bu məbləğ sistemin saxlaya biləcəyindən böyükdür — haqqı və ya müqavilə sahəsini azaldın.",
       "geometryAmount": "Bu ölçü ilə illik icarə məbləği sistemin saxlaya biləcəyindən böyük olur — ölçünü və ya icarə haqqını azaldın.",
       "position": "Bu yer artıq yoxdur — yeri yenidən seçin.",
       "lake": "Bu göl artıq aktiv deyil — başqasını seçin.",
-      "rowLengthRequired": "Server hələ uzunluğu boş cərgə qrupunu qəbul etmir — hələlik hər qrupa uzunluq yazın."
+      "rowGroups": "Cərgə qruplarını yoxlayın: hər qrupda cərgə sayı və uzunluq (və ya cərgədəki ağac sayı) olmalıdır, uzunluq 10 000 m-dən, cərgələrin cəmi 10 000-dən çox ola bilməz."
     },
     "rowsCount": "{{value}} cərgə",
     "treesCount": "{{value}} ağac",
@@ -2014,7 +2014,8 @@
       "note": "Bu {{term}} üçün bağlı qeyd yoxdur, ona görə tam silinir.",
       "confirm": "Sil",
       "done": "{{name}} silindi.",
-      "fuel": "{{Term}} silinmədi: yanacaq verilmiş, hələ tamamlanmamış iş qeydi var ({{docs}}). Əvvəl o işi tamamlayın."
+      "fuel": "{{Term}} silinmədi: yanacaq verilmiş, hələ tamamlanmamış iş qeydi var ({{docs}}). Əvvəl o işi tamamlayın.",
+      "fuelNoDocs": "{{Term}} silinmədi: yanacaq verilmiş, hələ tamamlanmamış iş qeydi var. Əvvəl o işi tamamlayın."
     }
   },
   "plantings": {
@@ -2103,6 +2104,7 @@
       "done": "Sezon bağlandı",
       "endBeforeStart": "Son tarix sezon başlanğıcından ({{start}}) əvvəl ola bilməz.",
       "endInFuture": "Gələcək tarixlə sezonu bağlamaq olmaz.",
+      "endAfterFarmDay": "Son tarix bağın bu günündən ({{today}}) sonra ola bilməz.",
       "endEmpty": "Son tarixi seçin.",
       "checksLoading": "Yoxlanılır…",
       "warningsTitle": "Yadda saxlayanda bu bəndlər tapıldı — səbəb yazın:",
@@ -2136,7 +2138,8 @@
       "cancel": "Ləğv",
       "submit": "Yenidən aç",
       "done": "Sezon yenidən açıldı",
-      "blocked": "Sezonu yenidən açmaq olmur — növbəti sezona satış yazılıb və ya siyahı köhnəlib. Siyahını yeniləyin."
+      "notLast": "Yalnız son bağlanmış sezon yenidən açılır — siyahı köhnəlib, yeniləyin.",
+      "hasSales": "Növbəti sezona satış yazılıb — sezonu yenidən açmaq olmur."
     },
     "sortDialog": {
       "title": "{{product}} · {{variety}}",
@@ -2321,7 +2324,10 @@
         "section": "Seçilmiş {{term3}} bu {{term}} üçün yoxdur — {{term3}} seçimini yeniləyin.",
         "lossRows": "Cərgə {{rows}}: bu əkmənin itkiləri bu cərgələrdədir — onları əkmədən çıxarmaq olmaz.",
         "lossQty": "Bu əkmədə {{lost}} ağac itki yazılıb, yeni cərgələrdə isə {{trees}} ağac qalır — itkilər ağaclardan çox ola bilməz.",
-        "rangeOverrides": "Aralıq üzrə fərqli sort / tarix hələ backend-də yoxdur — «sort/tarix fərqləndir» seçimini söndürüb hər sortu ayrıca yazın."
+        "varietyOff": "Bu sort aktiv deyil və ya başqa məhsul üçündür — siyahıdan seçin.",
+        "movedSplit": "Bu əkmə köçürmədən yaranıb — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
+        "replantSplit": "Bu əkmə itkinin yerinə əkilib — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
+        "lossDate": "Əkim tarixi bu əkmənin itki tarixindən ({{date}}) sonra ola bilməz."
       },
       "calcTitle": "Canlı hesablama",
       "calcSuffix": "— {{term}} həndəsəsindən",
@@ -2371,7 +2377,8 @@
         "overLine": "mövcud {{live}} + yeni {{added}} = {{sum}} — nominal tutum ~{{capacity}}-dən artıqdır",
         "overTail": "Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin.",
         "carve": "Cərgə {{rows}} hazırda bütöv-cərgə qeydindədir. Yadda saxlayanda avtomatik bölünəcək: seçdiyiniz {{term3}} hissəsi yeni sorta keçir, qalan {{term3}} hissələri köhnə sortda qalır (tarixçəyə düşür).",
-        "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın."
+        "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın.",
+        "capped": "Siyahı uzundur — yalnız ilk 1000 cərgə göstərilir."
       }
     },
     "lossDialog": {
@@ -2418,7 +2425,8 @@
       "moveInfo": "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə {{term}} üzrə xərc orada qalır; köçürmədən sonrakı xərc yeni {{term}} üzrə yazılır.",
       "section": "{{ordinal}} {{term3}}",
       "reasonOff": "Bu səbəb söndürülüb — Reyestrdə yandırın və ya siyahıdan seçin.",
-      "rangeUnknown": "Cərgə {{rows}}: bu əkmə qeydində hazırda — ağac (say backend-də hələ yoxdur; yadda saxlayanda yoxlanılır).",
+      "targetOff": "Bu {{term}} arxivdədir və ya başqa məhsul üçündür — siyahıdan başqasını seçin.",
+      "moveBeforeLoss": "Ağaclar itkinin yerinə köçür — tarix həmin itkidən ({{date}}) əvvəl ola bilməz.",
       "moveSame": "Bu sort hədəf cərgələrdə artıq var — ağaclar ora yalnız onun açıq itkisinin yerinə köçə bilər.",
       "moveRoom": "Hədəf cərgələrdə {{free}} ağaclıq boş yer var."
     },
@@ -2440,6 +2448,7 @@
       "parcel": "{{product}} bağı · {{label}}",
       "seasons": "{{count}} mövsüm qeydi bu əkməyə bağlıdır — tarixçəsi ilə birlikdə siyahıdan çıxacaq.",
       "blocked": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var ({{docs}}) — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
+      "blockedCount": "Bu əkmədən sonra bu {{term}} üzrə {{count}} iş qeydi var — əkmə silinmir: maya, yığım və iş tarixçəsi əkməsiz qalardı. {{Term}} qeydini arxivə keçirin (Bağlar & Torpaq → {{term}} → Sil → «Arxivə göndər») — hesabatda qalır.",
       "audit": "Silinmə Audit jurnalına yazılır.",
       "confirm": "Sil",
       "done": "Yadda saxlanıldı",
@@ -3524,7 +3533,14 @@
         "lossNote": "Pul hərəkəti yoxdur — alış xərci vaxtında yazılıb; bu qeyd itkini sənədləşdirir (jurnal + audit). Material salamatdırsa bunun əvəzinə «anbara qaytar» istifadə edin.",
         "lossConfirm": "Ziyan yaz",
         "lossSaved": "Ziyan yazıldı — {{qty}} «Yararsız» qrupuna köçdü.",
-        "cancel": "İmtina"
+        "cancel": "İmtina",
+        "valueHidden": "Ziyanın dəyəri sizə gizlidir.",
+        "errors": {
+          "unknown": "Serverdən cavab alınmadı — əməliyyat yazılmış ola bilər. Siyahı yeniləndi: nəticəni orada yoxlayın, yalnız sonra təkrar edin.",
+          "changed": "Bu qeyd bu arada dəyişib — heç nə yazılmadı. Siyahı yeniləndi.",
+          "noMaterial": "Bağın kataloqunda bu adda və vahiddə aktiv material yoxdur — əvvəl Reyestr → Materiallar-da əlavə edin.",
+          "quantity": "Miqdar sahədə qalandan çoxdur — siyahı yeniləndi, miqdarı düzəldin."
+        }
       }
     },
     "purchaseForm": {
@@ -3560,7 +3576,7 @@
       "cost": "Xərc (miqdar × qiymət)",
       "kassa": "{{farm}} kassası · qalıq {{balance}} — qiymətli alış seçilmiş təsnifata (Sərmayə/Məsrəf) düşür; nisyə → təchizatçı verəcəyi",
       "overdraft": "{{farm}} kassasında qalıq {{balance}} — bundan artıq nağd/köçürmə alış olmaz. Nisyə seçin və ya əvvəlcə bağlararası köçürmə edin.",
-      "overdraftPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — bu tarixlə {{amount}} nağd alış kassanı mənfiyə salır (R-01). Köhnə alışdırsa ödənişi «Köhnə qeyd» seçin, və ya tarixi düzəldin.",
+      "overdraftPastDate": "{{farm}} kassası {{date}} tarixindən sonrakı bir günü {{balance}} qalıqla bağlayıb — bu tarixlə {{amount}} nağd alış həmin günün qalığını mənfiyə salır (R-01). Köhnə alışdırsa ödənişi «Köhnə qeyd» seçin, və ya tarixi düzəldin.",
       "created": "Alış yazıldı — {{docNo}}",
       "errors": {
         "supplier": "Nisyə alışda təchizatçı adı məcburidir — borc onun adına yazılır.",
@@ -3572,9 +3588,11 @@
         "advanceOverBalance": "{{farm}} kassasında qalıq {{balance}} — beh bundan çox ola bilməz.",
         "advanceInvalid": "Beh 0-dan böyük və alış məbləğindən az olmalıdır.",
         "noCashPermission": "Bu şəxsin kassadan ödəmə icazəsi yoxdur — icazəli şəxsi seçin.",
-        "advanceOverPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — beh bundan çox ola bilməz (R-01).",
+        "advanceOverPastDate": "{{farm}} kassası {{date}} tarixindən sonrakı bir günü {{balance}} qalıqla bağlayıb — beh həmin günün qalığını mənfiyə salır (R-01).",
         "overdraftAdvance": "Kassada beh üçün kifayət qədər qalıq yoxdur (R-01) — kassa dəyişib; behi azaldın.",
-        "hardCapRetro": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — «Nisyə» və ya «Köhnə qeyd» seçin, ya da tarixi düzəldin."
+        "hardCapRetro": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — «Nisyə» və ya «Köhnə qeyd» seçin, ya da tarixi düzəldin.",
+        "amountZero": "Alışın məbləği 1 qəpikdən azdır — miqdarı və ya qiyməti düzəldin.",
+        "amountTooBig": "Alışın məbləği sistemin saxlaya biləcəyindən böyükdür — miqdarı və ya qiyməti düzəldin."
       },
       "noMaterial": "Uyğun material tapılmadı.",
       "noPerson": "Tapılmadı.",
@@ -3597,10 +3615,12 @@
       "save": "Qiymətləri yadda saxla",
       "saved": "{{count}} qeydə qiymət verildi",
       "lockedError": "Dövr bağlıdır — {{list}} bağlı dövrdə sərf olunub; qiymət o dövrün mayasını dəyişərdi. Əvvəl kilidi açın, qiyməti yazın, sonra yenidən bağlayın. Heç nə yazılmadı.",
-      "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
+      "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə alınıb və ya sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
       "priceTooBig": "Bu qiymət sistemin saxlaya biləcəyindən böyükdür",
       "lateReason": "Gecikmə səbəbi",
-      "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı."
+      "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı.",
+      "priceTooSmall": "Bu qiymətlə partiyanın dəyəri 1 qəpikdən azdır — qiyməti artırın. Heç nə yazılmadı.",
+      "pricedMeanwhile": "Partiyalardan birinə bu arada qiymət verilib və ya alışı ləğv olunub — heç nə yazılmadı. Siyahı yeniləndi."
     },
     "stocktake": {
       "title": "{{name}} — sayım",
@@ -3646,7 +3666,8 @@
         "noDiff": "Fərq yoxdur — qəbz yazılmadı.",
         "saved": "Sayım yazıldı — fərq {{diff}}",
         "savedLoss": "Sayım yazıldı — fərq {{diff}} · ziyana düşdü",
-        "reasonRefused": "Fərq var — səbəbini yazın (ən azı 3 hərf)"
+        "reasonRefused": "Fərq var — səbəbini yazın (ən azı 3 hərf)",
+        "backdate": "Bu tara növünün bu gündən sonrakı tarixlə hərəkəti var — sayım yazılmadı."
       },
       "newType": "Tara növü",
       "intro": "Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.",
@@ -3675,7 +3696,8 @@
         "hint": "Qiymət × say ÷ ömür hər ay bu bağın mayasına düşür (tara amortizasiyası); itki/sayım əskiyi ziyana gedir. İlkin qalıq pul hərəkəti yaratmır. Birdəfəlik sərf (bant, klips, künclük, karton) bura YOX — Materiallar kataloquna yazılır. Dövriyyədə olan (alıcıya gedib-qayıdan) yeşik → Tara; satılan və ya istehlak olunan → İnventar.",
         "save": "Yadda saxla",
         "created": "{{name}} əlavə olundu",
-        "updated": "{{name}} yeniləndi"
+        "updated": "{{name}} yeniləndi",
+        "unitTaken": "Bu adda vahid artıq var — siyahıdan seçin."
       },
       "needFarm": "Əvvəl bağ seçin — tara növləri bağa məxsusdur («Bütün bağlar» yalnız baxışdır).",
       "empty": {
@@ -3786,7 +3808,7 @@
         "clear": "Filtri təmizlə",
         "none": "Qəbz yoxdur.",
         "noMatch": "Filtrə uyğun qəbz tapılmadı.",
-        "searchRefused": "Mətnlə axtarış hələ serverdə yoxdur — axtarışı təmizləyin; növ, tara və tarix süzgəcləri işləyir.",
+        "searchRefused": "Axtarış üçün ən azı 2, ən çoxu 100 hərf yazın.",
         "return": "Qaytarma",
         "columns": {
           "doc": "SƏNƏD",
@@ -3885,12 +3907,10 @@
           "payer": "Ödəyəni seçin (nağd çıxış)",
           "overServer": "Balans çatmır — {{place}}",
           "backdate": "Bu tarixdən sonra bu tara növünün hərəkəti var — daha gec tarix seçin",
-          "inactive": "Bu tara növü deaktivdir — yeni hərəkət yazılmır"
-        },
-        "refused": {
-          "deposit": "Depozit hələ backend-də yoxdur — depozitsiz yazın",
-          "toFarm": "Tərəfdən başqa bağa qaytarma hələ backend-də yoxdur — sahib bağa qaytarın",
-          "purchase": "Yazılan cəm məbləğ və pul qeydisiz alış hələ backend-də yoxdur — növün qiyməti ilə, pul qeydi ilə yazın"
+          "inactive": "Bu tara növü deaktivdir — yeni hərəkət yazılmır",
+          "futureDate": "Tarix bu gündən sonra ola bilməz",
+          "pastDay": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — məbləği azaldın və ya tarixi düzəldin.",
+          "otherUnit": "«Hara» bağındakı eyni adlı tara növünün vahidi başqadır və ya vahid deaktivdir — əvvəl vahidi düzəldin."
         }
       },
       "money": {
@@ -3946,9 +3966,9 @@
       "savedDebt": "Transfer edildi — {{amount}} borc yazıldı",
       "errors": {
         "quantity": "Miqdar 0-dan böyük olmalı və mövcud qalıqdan çox olmamalıdır.",
-        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin.",
-        "notOnBackend": "Anbarlararası köçürmə hələ backend-də yoxdur"
-      }
+        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin."
+      },
+      "debtHidden": "Dəyər və bağlararası borc sizə gizlidir — qiymətli partiyalar üzrə borc yenə yazılır."
     },
     "parcelField": {
       "head": "Sahədəki materiallar · {{n}} qeyd",
@@ -3972,7 +3992,8 @@
       "pick": "Seçin",
       "pickMode": "Seçin: ziyan, yoxsa maya.",
       "mayaConfirm": "Mayaya yaz",
-      "mayaSaved": "Yararsız yazıldı — dəyər {{place}} mayasına düşdü."
+      "mayaSaved": "Yararsız yazıldı — dəyər {{place}} mayasına düşdü.",
+      "mayaSavedNoValue": "Yararsız yazıldı — normal köhnəlmə kimi (mayaya məbləğ yazılmadı)."
     },
     "rowShare": {
       "caption": "Materiallar",
@@ -3981,7 +4002,8 @@
       "range": "cərgə {{from}}–{{to}}: {{qty}}",
       "info": "Pay təxminidir (≈): {{term}} qeydi cərgələrə uzunluğa görə bölünür, Anker/Gripler cərgə sayına. Cərgə-cərgə ayrıca material qeydi aparılmır — gübrə/dərman sərfinin tarixi",
       "link": "Sahə işləri jurnalındadır"
-    }
+    },
+    "moneyHidden": "gizlidir"
   },
   "finance": {
     "export": "İxrac",
@@ -5434,7 +5456,8 @@
         "ok": "Aydındır",
         "count": "Sayıma keç",
         "text": "{{docNo}} pul qeydi {{receiptId}} tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin."
-      }
+      },
+      "partyDeleted": "Bu alışın təchizatçısı silinib — nisyə alış ləğv oluna bilməz."
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",

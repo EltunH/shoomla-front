@@ -5,6 +5,7 @@ import { ALL_FARMS } from '@/features/farm-scope';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 
 // S3 F1a2 (inventory docs/inventory/drafts/land-term-list-f1a2.md, owner Q128 / Q134 a / Q140 a): the land list,
 // detail, row card, sort finder, impact dialog and plantings season card texts carry the orchard's own terms with no
@@ -60,6 +61,7 @@ test('I-2: «Bütün bağlar» names the base term', async () => {
 });
 
 test('I-5, I-6: the Şamaxı detail without sections reads «Blok bölgüsü yoxdur · 115 m»', async () => {
+  serveRequestedParcelKeys();
   open(ROUTES.parcel('f2k2'));
   expect(await screen.findByText('Blok bölgüsü yoxdur · 115 m')).toBeInTheDocument();
   expect(document.body.textContent).not.toMatch(/Seksiyasız|Bölgüsüz/);
@@ -146,6 +148,7 @@ test('I-12 .. I-15: the season card of Quba with the free term «Sahə Lotu»', 
 });
 
 test('en: the Şamaxı detail reads «No Blok split», the add button «Add Parsel»', async () => {
+  serveRequestedParcelKeys();
   await i18n.changeLanguage('en');
   try {
     open(ROUTES.parcel('f2k2'));

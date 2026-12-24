@@ -6,7 +6,7 @@ import { roleLabelOf, useCurrentUser } from '@/features/auth';
 import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useLakesQuery, useProductsQuery } from '@/features/land/api/useLandQueries';
 import { TEXT_MAX } from '@/features/land/schemas';
-import type { Parcel, ParcelFormValues, ParcelPreview } from '@/features/land/types';
+import type { Parcel, ParcelFormValues, ParcelPreview, ParcelTenure } from '@/features/land/types';
 import { useFieldError } from '@/shared/i18n';
 import { formatDateTime, formatNumber } from '@/shared/lib/format';
 import { Field, FormSearchSelect, Input, Select } from '@/shared/ui';
@@ -14,6 +14,10 @@ import { LeasePanel, OwnerField, TenureSelect } from './TenureFields';
 
 type StepPlaceProps = {
   form: UseFormReturn<ParcelFormValues>;
+  /** The writer sees money on the form's orchard: the lease shows its fee and schedule. */
+  seesMoney: boolean;
+  /** The stored tenure on an edit. */
+  tenure: ParcelTenure | null;
   /** null = create. */
   parcel: Parcel | null;
   /** «Alma bağı · 5-ci kvartal». */
@@ -29,7 +33,15 @@ const IRRIGATIONS = ['DRIP', 'TANK', 'CANAL'] as const;
  * landowner, start point, lease terms, position, water source, profile stamp. Figures (density, position) come from
  * the backend preview (AN-15, AN-127).
  */
-export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepPlaceProps) {
+export function StepPlace({
+  form,
+  seesMoney,
+  tenure,
+  parcel,
+  placeLabel,
+  farmName,
+  preview,
+}: StepPlaceProps) {
   const { t } = useTranslation();
   const vars = termVars(useTerm());
   const fieldError = useFieldError();
@@ -179,7 +191,7 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
         </span>
         <span className="text-[11.5px] text-muted">{t('land.wizard.densityNote')}</span>
       </div>
-      <OwnerField form={form} />
+      <OwnerField form={form} tenure={tenure} />
       <Field
         label={t('land.wizard.startPoint')}
         labelHint={t('land.wizard.startPointHint')}
@@ -196,7 +208,7 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
           />
         )}
       </Field>
-      <LeasePanel form={form} />
+      <LeasePanel form={form} seesMoney={seesMoney} />
       {!isEdit && positionCount > 0 && (
         <Field
           label={t('land.wizard.position')}

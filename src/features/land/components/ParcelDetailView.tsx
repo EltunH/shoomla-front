@@ -11,9 +11,9 @@ import {
   useTerm,
 } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
-import { isApiError } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
+import { Button, Callout, Card, ErrorState, ListSkeleton, toast } from '@/shared/ui';
 import { landApi } from '../api/landApi';
 import { useParcelQuery, useParcelTenureQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
@@ -33,7 +33,7 @@ import { EmptySectionChips, ParcelRowList } from './ParcelRowList';
 import { ParcelWizard } from './ParcelWizard';
 import { SortFinder } from './SortFinder';
 
-type Dialog = 'none' | 'edit' | { links: ParcelLinks | null };
+type Dialog = 'none' | 'edit' | { links: ParcelLinks };
 
 // Detail card actions (prototype L499-501): 12px, 8px 13px, 8px radius, 13px icons.
 const ACTION = 'gap-1.5 rounded-lg px-[13px] py-2';
@@ -170,15 +170,14 @@ function ParcelDetail({
   const navigate = useNavigate();
   // «Sil» (delete or archive) also needs Bağlar & Torpaq «Silə bilər» (owner Q580 a; BG1b G-31).
   const { canDelete } = landPermissions(useAccess());
-  // «Sil» reads the linked records first (AN-17, P:13225-13231): busy meanwhile. A failed read (NOT IN BACKEND YET,
-  // BR-35) opens the archive form: the backend's delete takes the plantings with it, so no hard delete without the
-  // counts (owner Q524 a, §46).
+  // «Sil» reads the linked records first (AN-17, P:13225-13231): busy meanwhile. Nothing opens without the counts:
+  // the backend's delete takes the plantings with it (owner Q524 a, §46).
   const linksRead = useInFlight();
   const openDelete = () =>
     linksRead.run(() =>
       landApi.links(parcel.farmId, parcel.id).then(
         (links) => setDialog({ links }),
-        () => setDialog({ links: null }),
+        (error: unknown) => toast.error(t(errorMessageKey(error))),
       ),
     );
   // The orchard's words and fruit names may still be on their way (a kvartal URL under «Bütün bağlar»): wait, so

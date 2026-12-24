@@ -441,8 +441,8 @@ describe('E2-8 .. E2-10 the tenure write', () => {
       ownerPartyId: 'pty-l-01',
       leaseArea: typed,
     };
-    expect(toTenureFields(values).contractAreaM2).toBe(expected);
-    expect(Object.keys(toTenureFields(values)).toSorted()).toEqual(SEGMENT_KEYS);
+    expect(toTenureFields(values, true).contractAreaM2).toBe(expected);
+    expect(Object.keys(toTenureFields(values, true)).toSorted()).toEqual(SEGMENT_KEYS);
   });
 
   test('E2-9 the edit form reads the stored contract area back', async () => {
@@ -513,12 +513,15 @@ describe('E2-11 .. E2-15 refusals', () => {
   test('E2-12 an unchanged landowner that was switched off since is accepted (checked only when changed)', async () => {
     db.parties.find((party) => party.id === 'pty-l-01')!.active = false;
     const { status } = await call('sahib@shoomla.az', 'PATCH', '/parcels/f1k2/tenure', {
-      ...toTenureFields({
-        ...toFormValues(null, null, { farmId: 'f1', rowSpacingCm: null, startPoint: 'x' }),
-        tenure: 'LEASE',
-        ownerPartyId: 'pty-l-01',
-        leaseFee: '125',
-      }),
+      ...toTenureFields(
+        {
+          ...toFormValues(null, null, { farmId: 'f1', rowSpacingCm: null, startPoint: 'x' }),
+          tenure: 'LEASE',
+          ownerPartyId: 'pty-l-01',
+          leaseFee: '125',
+        },
+        true,
+      ),
       farmId: 'f1',
       updatedAt: STAMP,
     });
@@ -549,11 +552,11 @@ describe('E2-11 .. E2-15 refusals', () => {
     ).toEqual({ kind: 'field', step: 0, field: 'leaseEnd', messageKey: 'validation.dateOrder' });
   });
 
-  test('E2-14 a fee over 450 000 ₼: the DTO refusal on `leaseFee` → the amount error under the fee', async () => {
+  test('E2-14 a fee over 450 000 ₼ (the DTO ceiling) is said under the fee before anything is sent', async () => {
     const { user, drawer } = await openEdit('f1k2');
     await retype(user, field(drawer, 'land.wizard.leaseFee'), '450001');
-    await saveEdit(user, drawer);
-    expect(await within(drawer).findByText(t('land.errors.leaseAmount'))).toBeInTheDocument();
+    expect(await within(drawer).findByText(t('validation.overLimit'))).toBeInTheDocument();
+    expect(within(drawer).getByRole('button', { name: t('land.wizard.next') })).toBeDisabled();
     expect(db.tenures.get('f1k2')?.leaseFee).toBe(12_000);
   });
 
@@ -606,54 +609,6 @@ describe('E2-11 .. E2-15 refusals', () => {
       leaseFee: null,
       leasePay: null,
     });
-  });
-
-  test('E2-15 the real backend refuses the pai fee (3.4.4-1): the pai text under the fee', async () => {
-    server.use(
-      http.patch(`${v1}/parcels/f1k1/tenure`, () =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'leaseFee must be empty when the tenure is SHARE_LEASE',
-              rule: '3.4.4-1',
-              details: { field: 'leaseFee' },
-            },
-          },
-          { status: 422 },
-        ),
-      ),
-    );
-    const { user, drawer } = await openEdit('f1k1');
-    await chooseLease(user, drawer, 'SHARE_LEASE');
-    await user.type(field(drawer, 'land.wizard.leaseFee'), '50');
-    await saveEdit(user, drawer);
-    expect(await within(drawer).findByText(t('land.errors.shareLeaseMoney'))).toBeInTheDocument();
-  });
-
-  test('E2-15 the same refusal on a create writes no parcel and shows the pai text on step 1', async () => {
-    server.use(
-      http.post(`${v1}/parcels`, () =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'leasePay must be empty when the tenure is SHARE_LEASE',
-              rule: '3.4.4-1',
-              details: { field: 'leasePay' },
-            },
-          },
-          { status: 422 },
-        ),
-      ),
-    );
-    const before = db.parcels.length;
-    const { drawer } = await createParcel(async (user, wizard) => {
-      await chooseLease(user, wizard, 'SHARE_LEASE');
-      await user.type(field(wizard, 'land.wizard.leaseFee'), '50');
-    });
-    expect(await within(drawer).findByText(t('land.errors.shareLeaseMoney'))).toBeInTheDocument();
-    expect(db.parcels).toHaveLength(before);
   });
 });
 

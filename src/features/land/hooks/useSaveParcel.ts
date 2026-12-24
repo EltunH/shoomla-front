@@ -6,6 +6,7 @@ import {
   useWriteTrellisMutation,
 } from '../api/useParcelMutations';
 import {
+  keptGroups,
   toCreateFields,
   toParcelFields,
   toTenureFields,
@@ -34,7 +35,13 @@ export type SaveResult =
  * has its own endpoint and lock token (LAND_SPEC L-19). After a partial failure the next attempt uses the saved parcel's
  * new `updatedAt`, so a retry does not run into its own 409.
  */
-export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: ParcelTenure | null) {
+export function useSaveParcel(
+  farmId: string,
+  parcel: Parcel | null,
+  tenure: ParcelTenure | null,
+  /** The writer sees money on this orchard; else the lease goes without its fee and schedule. */
+  seesMoney: boolean,
+) {
   const create = useCreateParcelMutation(farmId);
   const writeTrellis = useWriteTrellisMutation(farmId);
   const update = useUpdateParcelMutation(farmId);
@@ -50,7 +57,7 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
     trellis: TrellisInput | null,
     applyImpact = false,
   ): Promise<SaveResult> => {
-    const tenureFields = toTenureFields(values);
+    const tenureFields = toTenureFields(values, seesMoney);
     if (!latest.parcel) {
       let created: Parcel;
       try {
@@ -70,7 +77,11 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
       try {
         await writeTrellis.mutateAsync({
           parcelId: created.id,
-          body: { clientUuid: trellisUuid, farmId, ...toTrellisRequest(trellis) },
+          body: {
+            clientUuid: trellisUuid,
+            farmId,
+            ...toTrellisRequest(trellis, keptGroups(values.rowGroups)),
+          },
         });
         return { ok: true, parcel: created };
       } catch {

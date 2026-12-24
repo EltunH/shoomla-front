@@ -1,5 +1,5 @@
 // FINAL-2026-12 FF-c-4 (docs/inventory/drafts/ff-frontend-fixes.md FF-c4): the mock follows the document where the app
-// does not read the difference (DELETE parcel 409, the loss void reason, `lifePercent`, the late sales).
+// does not read the difference (DELETE parcel 409, the loss void reason, the late sales).
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -48,17 +48,6 @@ test('the loss void needs a reason of 5 .. 200: without one 422 `details.field: 
     { field: 'reason' },
   ]);
   expect((await send('DELETE', path, { reason: 'x'.repeat(201) })).status).toBe(422);
-});
-
-test('`lifePercent` is null without a lifespan', async () => {
-  const record = db.plantings.find((item) => item.parcelId.startsWith('f1'))!;
-  record.lifespanYears = null;
-  record.lifespanDefault = null;
-  const rows = (await send('GET', '/plantings?farmId=f1&page=1&limit=100')).data as {
-    id: string;
-    lifePercent: number | null;
-  }[];
-  expect(rows.find((row) => row.id === record.id)?.lifePercent).toBeNull();
 });
 
 test('late sales count the lot-free sales only', async () => {

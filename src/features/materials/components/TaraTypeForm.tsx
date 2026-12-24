@@ -43,8 +43,10 @@ const NEW_UNIT = '__new';
 /** The tara units of the prototype, in its order: ədəd, dəst, kq, litr, metr (P:11714). */
 const TARA_UNIT_KEYS: readonly string[] = ['PIECE', 'SET', 'KILOGRAM', 'LITRE', 'METRE'];
 const QEPIK = 100;
-/** openapi `lifeYears` 1 .. 50. */
+/** openapi `lifeYears` 1 .. 50, `name` 2 .. 120, `note` .. 200, a unit's name 2 .. 200. */
 const LIFE_MAX = 50;
+const NAME_MAX = 120;
+const TEXT_MAX = 200;
 const fold = (text: string) => text.trim().toLocaleLowerCase('az');
 
 type Props = {
@@ -58,9 +60,10 @@ type Props = {
 /**
  * The type form «Yeni tara növü · {farm}» / «Tara növü — redaktə · {farm}» (P:6332-6382, map `Materials Tara Modals
  * Logic.md` §6) on `POST` / `PATCH /v1/tara-types` (BW8h4). The units are «Reyestr › Vahidlər» by id; a «+ Yeni vahid»
- * is written first (`POST /v1/units`, owner Q495 a; only for a caller who covers every farm, D20), one equal to a listed
- * unit except for case takes the listed one (owner Q95 a). The pending preview (BR-08) warns of a duplicate and of a
- * similar inventory material (a warning only, owner Q252 a); the save never waits for it: the backend refuses on save.
+ * goes with the new type (`newUnit`, one transaction), before an edit (`POST /v1/units`; owner Q495 a; only for a caller
+ * who covers every farm, D20), one equal to a listed unit except for case takes the listed one (owner Q95 a). The preview
+ * warns of a duplicate and of a similar inventory material (a warning only, owner Q252 a); the save never waits for it:
+ * the backend refuses on save.
  */
 export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const { t } = useTranslation();
@@ -76,6 +79,8 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   // null = the default: the row's own unit, a new type's PIECE (P:11709 «ədəd») once the units are read.
   const [picked, setPicked] = useState<string | null>(type?.unitId ?? null);
   const [newUnit, setNewUnit] = useState('');
+  // Without the money the backend leaves the stored price out: the field says so, and an untouched one sends no price.
+  const isPriceHidden = type !== null && type.price === undefined;
   // The prototype puts the stored price back as typed text (P:11492).
   const [price, setPrice] = useState(type?.price == null ? '' : String(type.price / QEPIK));
   const [note, setNote] = useState(type?.note ?? '');
@@ -116,7 +121,9 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const showsInit = !type?.hasReceipts;
   const initMilli = showsInit && init.trim() !== '' ? toScaled(init, MILLI) || 0 : 0;
   const priceQepik = price.trim() === '' ? null : toScaled(price, QEPIK) || 0;
-  const needsPrice = initMilli > 0 && !(priceQepik !== null && priceQepik > 0);
+  const hasPrice = priceQepik !== null && priceQepik > 0;
+  // A hidden price may be there: the backend decides.
+  const needsPrice = initMilli > 0 && !hasPrice && !isPriceHidden;
   const duplicate = isFresh && !!data?.duplicate;
   // Only for the typed name: an answer for an earlier name does not warn (the save does not wait for it).
   const similar = isFresh && !data?.duplicate ? (data?.similarMaterial ?? null) : null;
@@ -125,7 +132,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
     unit !== '' &&
     name.trim().length >= 2 &&
     !duplicate &&
-    (!isNewUnit || newUnit.trim().length >= 1) &&
+    (!isNewUnit || newUnit.trim().length >= 2) &&
     !needsPrice &&
     initMilli >= 0;
   const save = useSaveTaraType();
@@ -133,9 +140,9 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   // A mouse or trackpad (owner Q96 b): only then does a field take the focus by itself.
   const finePointer = window.matchMedia('(pointer: fine)').matches;
 
-  /** The unit id to save: a listed one, the typed new one equal to a listed one (Q95 a), or a new unit written first. */
-  const unitToSave = async (): Promise<string | null> => {
-    if (!isNewUnit) return unit;
+  /** The unit to save: a listed one, the typed one equal to a listed one (Q95 a), or a new one; null = refused. */
+  const unitToSave = async () => {
+    if (!isNewUnit) return { unitId: unit };
     const typedUnit = newUnit.trim();
     const match = listed.find((item) =>
       [unitOption(item, t), unitName(item, t), unitShort(item, t), item.name, item.shortName].some(
@@ -144,13 +151,16 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
     );
     if (match) {
       setPicked(match.id);
-      return match.id;
+      return { unitId: match.id };
     }
+    const row = { name: typedUnit, shortName: typedUnit };
+    if (!type) return { newUnit: row };
+    // An edit takes a unit by id only: it is written first.
     try {
-      const created = await createUnit.mutateAsync({ name: typedUnit, shortName: typedUnit });
+      const created = await createUnit.mutateAsync(row);
       // The select holds the written unit: a refused type leaves it (owner Q495 a).
       setPicked(created.id);
-      return created.id;
+      return { unitId: created.id };
     } catch (error) {
       toast.error(t(errorMessageKey(error)));
       return null;
@@ -159,6 +169,10 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
 
   const refused = (failure: unknown) => {
     if (isApiError(failure)) {
+      if (failure.field?.startsWith('newUnit')) {
+        setUnitError(t('materials.tara.typeForm.unitTaken'));
+        return;
+      }
       if (failure.code === 'DUPLICATE' || failure.rule === '3.10.5-unique') {
         setNameError(t('materials.tara.typeForm.duplicate'));
         return;
@@ -185,16 +199,15 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
       setLifeError(t('materials.tara.typeForm.lifeRange'));
       return;
     }
-    const unitId = await unitToSave();
-    if (unitId === null) return;
+    const unitKeys = await unitToSave();
+    if (unitKeys === null) return;
     const fields = {
       farmId,
       name: name.trim(),
-      unitId,
+      ...unitKeys,
       ...(lifeYears === undefined ? {} : { lifeYears }),
       ...(initMilli > 0 ? { openingMilli: initMilli } : {}),
     };
-    const hasPrice = priceQepik !== null && priceQepik > 0;
     const trimmedNote = note.trim();
     const body: CreateTaraTypeRequest = {
       clientUuid,
@@ -210,7 +223,8 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
               body: {
                 ...fields,
                 updatedAt: type.updatedAt,
-                price: hasPrice ? priceQepik : null,
+                // null erases the stored price (tara-type.service.ts:194): a hidden one is never sent as null.
+                ...(isPriceHidden && !hasPrice ? {} : { price: hasPrice ? priceQepik : null }),
                 note: trimmedNote || null,
               },
             }
@@ -291,6 +305,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                   autoFocus={finePointer}
                   className={CONTROL}
                   placeholder={t('materials.tara.typeForm.namePlaceholder')}
+                  maxLength={NAME_MAX}
                   value={name}
                   onChange={(event) => {
                     setName(event.target.value);
@@ -341,8 +356,12 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                     controlSize="compact"
                     className="mt-1.5 px-[11px] py-2 text-[12.5px]"
                     placeholder={t('materials.tara.typeForm.unitNewPlaceholder')}
+                    maxLength={TEXT_MAX}
                     value={newUnit}
-                    onChange={(event) => setNewUnit(event.target.value)}
+                    onChange={(event) => {
+                      setNewUnit(event.target.value);
+                      setUnitError(undefined);
+                    }}
                   />
                   <p className="mt-[3px] text-[10px] text-subtle">
                     {t('materials.tara.typeForm.unitNewHint')}
@@ -357,7 +376,11 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                   type="number"
                   min={0}
                   className={cn(CONTROL, 'tnum')}
-                  placeholder={t('materials.tara.typeForm.optional')}
+                  placeholder={
+                    isPriceHidden
+                      ? t('materials.moneyHidden')
+                      : t('materials.tara.typeForm.optional')
+                  }
                   value={price}
                   onChange={(event) => {
                     setPrice(event.target.value);
@@ -416,6 +439,7 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
                   {...control}
                   className={CONTROL}
                   placeholder={t('materials.tara.typeForm.optional')}
+                  maxLength={TEXT_MAX}
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
                 />

@@ -36,7 +36,7 @@ import {
   varietyFinder,
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
-import { askedFarmId, deleteRefusal, guard, userFromRequest } from '../session';
+import { askedFarmId, deleteRefusal, guard, toggleOnRequest, userFromRequest } from '../session';
 import {
   geometryAmountViolation,
   segmentOf,
@@ -46,7 +46,6 @@ import {
 } from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
-import { nameKey } from '../names';
 
 /** `CreateFarmRequestDTO` (BW8d5): `location?` not nullable. */
 const farmCreateSchema = z.object({
@@ -217,7 +216,7 @@ const trellisBody = z.object({
     }),
   ),
 });
-const nullableCm = z.number().int().min(0).nullable();
+const nullableSize = (max: number) => z.number().int().min(1).max(max).nullable();
 /** Every number of a preview a safe integer (the contract's `int()` figures). */
 const holdsFigures = (value: unknown): boolean =>
   typeof value === 'number'
@@ -228,10 +227,14 @@ const previewBody = z.object({
   productId: z.string(),
   parcelId: z.string().nullable(),
   position: z.number().int().nullable(),
-  rowSpacingCm: nullableCm,
-  treeSpacingCm: nullableCm,
+  rowSpacingCm: nullableSize(10_000),
+  treeSpacingCm: nullableSize(10_000),
   rowGroups: z.array(
-    z.object({ rowCount: nullableCm, lengthCm: nullableCm, treesPerRow: nullableCm }),
+    z.object({
+      rowCount: nullableSize(10_000),
+      lengthCm: nullableSize(1_000_000),
+      treesPerRow: nullableSize(100_000),
+    }),
   ),
   sectionLengthsCm: z.array(z.number().int().min(0)).nullable(),
   sectionGapCm: z.number().int().min(0),
@@ -309,13 +312,10 @@ const siblingsOf = (farmId: string, productId: string) =>
   db.parcels.filter((parcel) => parcel.farmId === farmId && parcel.productId === productId);
 
 // AN-24: the list and card carry the tenure type, which the real backend only has on /tenure.
-const withTenure = (parcel: Parcel): Parcel => ({
-  ...parcel,
+const tenureKeys = (parcel: Parcel) => ({
   groupSectionCounts: groupSectionCounts(parcel),
   tenure: tenureCard(parcel.id).tenure,
 });
-
-const CM2_PER_HA = 100_000_000;
 
 /** The open season of the parcel's fruit: its first day, null without one. */
 const seasonStartOf = (parcel: Parcel) =>
@@ -356,8 +356,7 @@ function seasonWater(parcel: Parcel) {
 }
 
 /**
- * What the backend adds to the single parcel read for the detail cells (S3 B15a): density (AN-127, the preview's
- * formula), the bearing year (AN-44) and the lakes that water it (AN-180: its own lake and every lake listing it,
+ * What the backend adds to the single parcel read for the detail cells (S3 B15a): the bearing year (AN-44) and the lakes that water it (AN-180: its own lake and every lake listing it,
  * archived ones left out, each name once, P:10695-10697). «Bu sezon su» is its own read (`seasonWater`).
  */
 function parcelDetail(parcel: Parcel) {
@@ -367,10 +366,6 @@ function parcelDetail(parcel: Parcel) {
   ).sort((a, b) => Number(b.id === parcel.lakeId) - Number(a.id === parcel.lakeId));
   const names = [...new Set(lakes.map((lake) => lake.name))];
   return {
-    densityPerHa:
-      parcel.rowSpacingCm > 0 && parcel.treeSpacingCm > 0
-        ? Math.round(CM2_PER_HA / (parcel.rowSpacingCm * parcel.treeSpacingCm))
-        : null,
     matureFrom: maturityOf(
       parcel.id,
       db.plantings,
@@ -422,6 +417,14 @@ function addHistory(
   db.parcelHistory.set(parcelId, [entry, ...(db.parcelHistory.get(parcelId) ?? [])]);
 }
 
+/** BR-40: a group's length that cannot be derived is named (`rowGroups.{i}.lengthCm`, BE parcel.service.ts). */
+const noLength = (groups: readonly GroupBody[]) =>
+  apiError(422, 'VALIDATION', 'A row group needs a length or trees per row', {
+    details: {
+      field: `rowGroups.${String(groups.findIndex((group) => !group.lengthCm && !group.treesPerRow))}.lengthCm`,
+    },
+  });
+
 const farmIdOf = askedFarmId;
 const pageParams = (request: Request) => {
   const params = new URL(request.url).searchParams;
@@ -437,6 +440,34 @@ function paged(rows: unknown[], request: Request) {
   return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
 }
 
+/**
+ * `ParcelResponseDTO` of a stored parcel: the archive keys always there, no `rowLengthCm` / capacity flag (request R-2 of
+ * slice B1); `treesPerRow` null when not recorded.
+ */
+function parcelDto<T extends Parcel>(parcel: T) {
+  const {
+    rowLengthCm: _length,
+    isBelowCapacity: _flag,
+    createdBy: _by,
+    groupSectionCounts: _sections,
+    ...row
+  } = parcel;
+  return {
+    ...row,
+    productName: parcel.productName ?? null,
+    rowGroups: parcel.rowGroups.map((group) => ({
+      ...group,
+      treesPerRow: group.treesPerRow ?? null,
+    })),
+    archiveReason: parcel.archiveReason ?? null,
+    archivedAt: parcel.archivedAt ?? null,
+    archivedBy: parcel.archivedBy ?? null,
+    archivedById: parcel.archivedBy
+      ? (USERS.find((user) => user.name === parcel.archivedBy)?.id ?? null)
+      : null,
+  };
+}
+
 /** Live trees and the capacity flag of a parcel (AN-274). */
 const treeFigures = (parcel: Parcel) => treeFiguresOf(parcel, db.plantings, db.losses);
 const liveTreesOf = (parcels: Parcel[]) =>
@@ -449,9 +480,6 @@ function rollupOf(farmIds: string[]) {
   const ownedM2 = active
     .filter((parcel) => tenureCard(parcel.id).tenure === 'OWNED')
     .reduce((sum, parcel) => sum + parcel.areaM2, 0);
-  // Prototype split (P:10855-10856): owned area over all area, whole percent. No area = no split (BR-186; the
-  // prototype's 0 % / 100 % claimed a lease that does not exist), the card reads «—».
-  const ownedPercent = areaM2 === 0 ? undefined : Math.round((ownedM2 / areaM2) * 100);
   return {
     parcelCount: active.length,
     areaM2,
@@ -459,10 +487,6 @@ function rollupOf(farmIds: string[]) {
     liveTreeCount: liveTreesOf(active),
     ownedAreaM2: ownedM2,
     leasedAreaM2: areaM2 - ownedM2,
-    // Orchards with at least one active parcel (`bagIdsL`, P:10596).
-    orchardCount: new Set(active.map((parcel) => parcel.farmId)).size,
-    ownedPercent,
-    leasedPercent: ownedPercent === undefined ? undefined : 100 - ownedPercent,
   };
 }
 
@@ -587,14 +611,6 @@ export function kvartalCsv(
 }
 
 export const landHandlers = [
-  // Before `/farms/:id`, so «rollup» is not read as a farm id. Totals over every orchard of the user («Bütün
-  // bağlar», AN-22).
-  http.get(`${v1}/farms/rollup`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    return ok(rollupOf(userFromRequest(request)?.farms.map((farm) => farm.id) ?? []));
-  }),
-
   http.get(`${v1}/farms/:id`, async ({ request, params }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -603,21 +619,13 @@ export const landHandlers = [
       (candidate) => candidate.id === params.id,
     );
     if (!farm) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    // `FarmResponseDTO` + the KPI figures the backend does not send yet (BR-39 extras, AN-158, BW8e1).
-    const { orchardCount, ownedPercent, leasedPercent } = rollupOf([farm.id]);
-    return ok({
-      ...farmView(farm, null),
-      orchardCount,
-      ownedPercent,
-      leasedPercent,
-    });
+    return ok(farmView(farm, null));
   }),
 
   // «Yeni bağ» (3.03-land.md:39 S M, U3 a user who holds every orchard; AN-155), as BE farm.service.ts:66-115 (BW8d5):
   // a caller without every farm 403 `FORBIDDEN_SCOPE`; the same `clientUuid` again returns the farm it created, even
   // with the limit full by now; the organisation's farm limit a 422 `R-51` `details.farmLimit` (3.03:136; mock limits in
-  // FARM_LIMITS); a used name in the organisation a 422 on `name` (mock only, AN-155 addition, owner Q435 a: the
-  // prototype creates a second «Quba Bağı», P:8641-8646). Every user of the organisation who holds all orchards gets it.
+  // FARM_LIMITS). The backend has no used-name rule (request R-4 of slice B1).
   http.post(`${v1}/farms`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -636,12 +644,6 @@ export const landHandlers = [
     );
     // A retry carries the same body, so the same location.
     if (earlier) return ok(farmView(earlier, body.data.location?.trim() || null), 201);
-    // The backend name key (case and İ/I/ı only, Q451 b, Q435 a): «Quba Bagi» next to «Quba Bağı» is a new name.
-    if (orgFarms.some((farm) => nameKey(farm.name) === nameKey(name))) {
-      return apiError(422, 'VALIDATION', 'Farm name already exists', {
-        details: { field: 'name' },
-      });
-    }
     const limit = FARM_LIMITS[ACCOUNTS[creator.id]?.orgId ?? ''] ?? 1;
     if (orgFarms.filter((farm) => farm.status === 'ACTIVE').length >= limit) {
       return apiError(422, 'VALIDATION', 'Farm limit reached', {
@@ -670,9 +672,10 @@ export const landHandlers = [
     // The list item also carries its live sorts and variety band (AN-41, AN-19, AN-40); the card read does not.
     return paged(
       rows.map((parcel) => ({
-        ...withTenure(parcel),
+        ...parcelDto(parcel),
+        ...tenureKeys(parcel),
         ...parcelVarietyOverlay(parcel, db.plantings, db.losses),
-        ...treeFigures(parcel),
+        liveTreeCount: treeFigures(parcel).liveTreeCount,
       })),
       request,
     );
@@ -693,6 +696,7 @@ export const landHandlers = [
         .filter(({ parcels }) => parcels.length > 0)
         .map(({ productId, parcels }) => ({
           productId,
+          productName: PRODUCTS.find((product) => product.id === productId)?.name ?? '',
           parcelCount: parcels.length,
           areaM2: parcels.reduce((sum, parcel) => sum + parcel.areaM2, 0),
           treeCount: parcels.reduce((sum, parcel) => sum + parcel.treeCount, 0),
@@ -736,7 +740,13 @@ export const landHandlers = [
         ? db.parcels.find((item) => item.id === params.id && own.includes(item.farmId))
         : findParcel(params.id, farmId);
     return parcel
-      ? ok({ ...withTenure(parcel), ...parcelDetail(parcel), ...treeFigures(parcel) })
+      ? ok({
+          ...parcelDto(parcel),
+          ...tenureKeys(parcel),
+          ...parcelDetail(parcel),
+          createdBy: parcel.createdBy ?? null,
+          liveTreeCount: treeFigures(parcel).liveTreeCount,
+        })
       : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
@@ -783,9 +793,7 @@ export const landHandlers = [
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
-    const group = timelineGroupSchema.safeParse(
-      new URL(request.url).searchParams.get('group') ?? 'ALL',
-    );
+    const group = timelineGroupSchema.safeParse(new URL(request.url).searchParams.get('group'));
     if (!group.success) return apiError(422, 'VALIDATION', 'Unknown group');
     const { page: pageNumber, limit } = pageParams(request);
     return ok(parcelTimeline(parcel, group.data, pageNumber, limit));
@@ -819,7 +827,7 @@ export const landHandlers = [
     const existing = db.parcels.find(
       (parcel) => parcel.id === db.createdByClient.get(body.data.clientUuid),
     );
-    if (existing) return ok(existing, 201); // idempotent retry
+    if (existing) return ok(parcelDto(existing), 201); // idempotent retry
     const product = PRODUCTS.find((p) => p.id === body.data.productId);
     if (product?.farmId !== body.data.farmId) {
       return apiError(422, 'VALIDATION', 'Unknown product', {
@@ -832,8 +840,7 @@ export const landHandlers = [
       body.data.lakeId === undefined ? null : lakeRefusal(body.data.lakeId, body.data.farmId);
     if (lake) return lake;
     const rowGroups = withLengths(body.data.rowGroups, body.data.treeSpacingCm);
-    if (!rowGroups)
-      return apiError(422, 'VALIDATION', 'A row group needs a length or trees per row');
+    if (!rowGroups) return noLength(body.data.rowGroups);
     const { clientUuid, tenure, position: asked, ...sent } = body.data;
     const fields = {
       ...sent,
@@ -847,6 +854,13 @@ export const landHandlers = [
 
     // A tenure refusal writes no parcel (the backend rolls the create back, tenure.service.ts:105-110).
     const segment = tenure ? segmentOf(tenure) : null;
+    if (
+      segment &&
+      (segment.leaseFee !== null || segment.leasePay !== null) &&
+      !toggleOnRequest(request, 'finance.SEE_MONEY', [body.data.farmId])
+    ) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+    }
     if (segment) {
       const tenureError = tenureViolation(segment, body.data.farmId);
       if (tenureError) return tenureError;
@@ -889,7 +903,7 @@ export const landHandlers = [
       db.tenures.set(created.id, { ...segment, updatedAt: now });
     }
     addHistory(created.id, 'CREATED', request, createdNote(created));
-    return ok(created, 201);
+    return ok(parcelDto(created), 201);
   }),
 
   // BR-41 (owner Q526 a, AN-128; frontend path): wizard step 4 of a created parcel, its trellis lines become stock
@@ -906,10 +920,7 @@ export const landHandlers = [
     const written = db.createdByClient.get(clientUuid);
     if (written !== undefined) {
       const ids = written.split(',');
-      return ok(
-        db.fieldMaterials.filter((item) => ids.includes(item.id)),
-        201,
-      );
+      return ok({ records: ids.filter((id) => id !== '').length }, 201);
     }
     const groups = parcel.rowGroups.map((group) => ({
       ...group,
@@ -932,7 +943,7 @@ export const landHandlers = [
     }));
     db.fieldMaterials.push(...records);
     db.createdByClient.set(clientUuid, records.map((record) => record.id).join(','));
-    return ok(records, 201);
+    return ok({ records: records.length }, 201);
   }),
 
   // AN-17 (inferred): the linked-record counts behind «Sil».
@@ -988,7 +999,7 @@ export const landHandlers = [
     db.parcels = db.parcels.filter((item) => item.id !== parcel.id);
     db.fieldMaterials = db.fieldMaterials.filter((item) => item.parcelId !== parcel.id);
     db.tenures.delete(parcel.id);
-    return ok(parcel);
+    return ok(parcelDto(parcel));
   }),
 
   http.patch(`${v1}/parcels/:id`, async ({ request, params }) => {
@@ -1038,8 +1049,7 @@ export const landHandlers = [
     const rowGroups = groups
       ? withLengths(groups, changes.treeSpacingCm ?? current.treeSpacingCm)
       : current.rowGroups;
-    if (!rowGroups)
-      return apiError(422, 'VALIDATION', 'A row group needs a length or trees per row');
+    if (!rowGroups) return noLength(groups ?? []);
     // A lake is checked only when it changes: a kept lake switched off since stays (BE parcel.service.ts:258-259).
     if (changes.lakeId && changes.lakeId !== current.lakeId) {
       const lake = lakeRefusal(changes.lakeId, farmId);
@@ -1091,7 +1101,7 @@ export const landHandlers = [
       request,
       action === 'UPDATED' ? editNote(current, next) : null,
     );
-    return ok(next);
+    return ok(parcelDto(next));
   }),
 
   // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses. The answer is

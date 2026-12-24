@@ -7,16 +7,16 @@ import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { lossReasonName, useLossReasonPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
+import { formatDate, formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/shared/ui';
-import { isNoRoute } from '../api/plantingsApi';
+import { Button, DialogClose, ErrorState, Field, Input, Modal, Select, toast } from '@/shared/ui';
 import { useRowTreesQuery } from '../api/usePlantingQueries';
 import { useAddLossMutation, useMovePlantingMutation } from '../api/usePlantingMutations';
 import { formatRowRanges, todayIso } from '../format';
-import { lossFormSchema, ROW_SPAN } from '../schemas';
+import { lossFormSchema, REASON_MAX, ROW_SPAN } from '../schemas';
 import type { LossFormValues, Planting } from '../types';
 
 const CUSTOM = '__custom';
@@ -26,7 +26,7 @@ type LossDialogProps = {
   planting: Planting;
   parcel: Parcel;
   varietyName: string;
-  /** Other active parcels of the farm: where trees can move to (P:13615). */
+  /** Other active parcels of the farm growing the planting's product: where trees can move to (P:13615). */
   moveTargets: Parcel[];
   onClose: () => void;
 };
@@ -107,6 +107,7 @@ export function LossDialog({
   const choice = reasonChoice || firstReason;
   const isCustom = choice === CUSTOM;
   const reason = (isCustom ? values.reason : choice).trim();
+  const isReasonOk = reason.length >= 3 && reason.length <= REASON_MAX;
   // Every value against the one it opened with (owner Q717 a, Q722 a): the segment buttons and the reason picker set
   // values RHF does not mark; the catalogue's first reason picked is the start one.
   const isChanged = useChanged(
@@ -129,9 +130,6 @@ export function LossDialog({
     );
   const isRowBad = values.rows.trim() !== '' && !isOnPlanting;
   const rowTrees = useRowTreesQuery(farmId, planting.id, isOnPlanting ? span : null);
-  // A read the backend lacks (AN-19, BR-39): its 404 leaves the count «—» and the save open; the backend checks the rows'
-  // room on save (3.5.5-loss-qty `room`).
-  const isRowTreesMissing = rowTrees.isError && isNoRoute(rowTrees.error);
   const rowLive = isOnPlanting ? rowTrees.data?.liveTrees : undefined;
   const max = rowLive === undefined ? planting.liveCount : Math.min(planting.liveCount, rowLive);
   const qty = /^\d+$/.test(values.qty.trim()) ? Number(values.qty) : 0;
@@ -149,9 +147,9 @@ export function LossDialog({
     qty > 0 &&
     qty <= max &&
     !isRowBad &&
-    (!isOnPlanting || rowTrees.isSuccess || isRowTreesMissing) &&
+    (!isOnPlanting || rowTrees.isSuccess) &&
     !isDateBad &&
-    (isMove ? target !== undefined && targetSpan !== null && !isTargetRowsBad : reason.length >= 3);
+    (isMove ? target !== undefined && targetSpan !== null && !isTargetRowsBad : isReasonOk);
   // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
 
@@ -159,7 +157,7 @@ export function LossDialog({
   // refusal is read by rule and shown on the field (BW8f3).
   const fieldOf = (
     error: unknown,
-  ): ['qty' | 'lossDate' | 'rows' | 'reason' | 'targetRows', string] | null => {
+  ): ['qty' | 'lossDate' | 'rows' | 'reason' | 'targetParcelId' | 'targetRows', string] | null => {
     if (!isApiError(error)) return null;
     const details = (error.details ?? {}) as Record<string, unknown>;
     switch (error.rule) {
@@ -177,7 +175,18 @@ export function LossDialog({
       // A switched-off reason, picked meanwhile or typed by its name (Q272).
       case '3.10.5-fk':
         return isMove ? null : ['reason', t('plantings.lossDialog.reasonOff')];
+      // A move into a loss's place lies on or after that loss (backend `fills.lossDate`).
+      case '3.5.5-replant-date':
+        return typeof details.lossDate === 'string'
+          ? [
+              'lossDate',
+              t('plantings.lossDialog.moveBeforeLoss', { date: formatDate(details.lossDate) }),
+            ]
+          : null;
       case '3.5.5-move':
+        // Archived or given another product since the list was read.
+        if (details.field === 'targetParcelId')
+          return ['targetParcelId', t('plantings.lossDialog.targetOff', terms)];
         if (details.field === 'targetFromRow' || details.field === 'targetToRow')
           return ['targetRows', t('plantings.lossDialog.targetRowsBad', terms)];
         return details.field === 'qty' && typeof details.free === 'number'
@@ -263,21 +272,19 @@ export function LossDialog({
     ],
   ] as const;
   const rangeInfo =
-    span && isOnPlanting && isRowTreesMissing
-      ? t('plantings.lossDialog.rangeUnknown', { rows: spanText(span) })
-      : span && isOnPlanting && rowLive !== undefined
-        ? t(
-            span.fromRow === span.toRow
-              ? 'plantings.lossDialog.rangeOne'
-              : 'plantings.lossDialog.rangeMany',
-            {
-              rows: spanText(span),
-              live: formatNumber(rowLive),
-              from: span.fromRow,
-              to: span.toRow,
-            },
-          ) + (rowTrees.data?.sharedWithOther ? t('plantings.lossDialog.rangeShared') : '')
-        : '';
+    span && isOnPlanting && rowLive !== undefined
+      ? t(
+          span.fromRow === span.toRow
+            ? 'plantings.lossDialog.rangeOne'
+            : 'plantings.lossDialog.rangeMany',
+          {
+            rows: spanText(span),
+            live: formatNumber(rowLive),
+            from: span.fromRow,
+            to: span.toRow,
+          },
+        ) + (rowTrees.data?.sharedWithOther ? t('plantings.lossDialog.rangeShared') : '')
+      : '';
   const setMode = (mode: LossFormValues['mode']) =>
     form.setValue('mode', mode, { shouldValidate: form.formState.isSubmitted });
 
@@ -398,7 +405,11 @@ export function LossDialog({
         {isMove && (
           <>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] gap-3">
-              <Field label={t('plantings.lossDialog.target', terms)} required>
+              <Field
+                label={t('plantings.lossDialog.target', terms)}
+                required
+                error={form.formState.errors.targetParcelId?.message}
+              >
                 {(control) => (
                   <Select {...control} {...form.register('targetParcelId')}>
                     <option value="">{t('plantings.lossDialog.targetPlaceholder', terms)}</option>
@@ -486,9 +497,11 @@ export function LossDialog({
                 placeholder={t('plantings.lossDialog.otherReasonPlaceholder')}
               />
             )}
-            {isCustom && reason.length > 0 && reason.length < 3 && (
+            {isCustom && reason.length > 0 && !isReasonOk && (
               <p role="alert" className="text-badge font-semibold text-danger">
-                {t('validation.reasonTooShort')}
+                {t(
+                  reason.length < 3 ? VALIDATION_KEYS.reasonTooShort : VALIDATION_KEYS.textTooLong,
+                )}
               </p>
             )}
           </>
@@ -518,6 +531,9 @@ export function LossDialog({
             />
           </p>
         </div>
+        {isOnPlanting && rowTrees.isError && (
+          <ErrorState error={rowTrees.error} onRetry={() => void rowTrees.refetch()} />
+        )}
         {rangeInfo && (
           <p className="text-badge leading-normal font-semibold text-info tnum">{rangeInfo}</p>
         )}

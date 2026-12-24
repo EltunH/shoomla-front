@@ -3,6 +3,7 @@ import i18n from 'i18next';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 import { recordRequests, slowDoubleClick } from './requests';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
@@ -184,6 +185,7 @@ test('I-10: a lifespan of «0» or «2.5» is refused at once and keeps the save
 });
 
 test('I-11, I-12: the geometry box names the longest row; with no kvartal 0 m (P:5127, P:7226)', async () => {
+  serveRequestedParcelKeys();
   const { user, drawer } = await openHeader();
   expect(geometry(drawer)).toBe(
     d('geometry', { length: '210', rowSpacing: '2,2', treeSpacing: '3' }),
@@ -355,7 +357,7 @@ test('I-9: on edit with the product missing from the list the placeholder keeps 
   expect(lifespan(drawer).getAttribute('placeholder')).toMatch(/25/);
 });
 
-test('I-14: a failed preview read of an older form does not turn the save on while the new one waits', async () => {
+test('I-14: a failed preview read never turns the save on (B2 F-6)', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/plantings/preview`, () =>
       HttpResponse.json({ error: { code: 'UNAVAILABLE', message: 'down' } }, { status: 503 }),
@@ -364,8 +366,11 @@ test('I-14: a failed preview read of an older form does not turn the save on whi
   const { user, drawer } = await openHeader();
   await pick(user, drawer, d('variety'), 'Gala');
   await rows(user, drawer, '1', '2');
-  await waitFor(() => expect(saveButton(drawer)).toBeEnabled(), { timeout: 8000 });
-  await user.type(within(drawer).getAllByLabelText(d('toRow'))[0]!, '0');
+  await within(drawer).findByRole(
+    'button',
+    { name: i18n.t('common.actions.retry') },
+    { timeout: 8000 },
+  );
   expect(saveButton(drawer)).toBeDisabled();
 }, 15_000);
 

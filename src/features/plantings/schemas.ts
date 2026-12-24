@@ -138,9 +138,9 @@ export const plantingSeasonSchema = z.object({
   harvestGram: z.number().int(),
   /** Tons per hectare × 10 (one decimal). */
   yieldPerHaE1: z.number().int().nullable(),
-  incomeQepik: z.number().int().nullable(),
-  /** Margin from the season's maya; null with `marginState` saying why. */
-  marginQepik: z.number().int().nullable(),
+  incomeQepik: hiddenMoneySchema,
+  /** Margin from the season's maya; null with `marginState` saying why, or VALUE when it is hidden. */
+  marginQepik: hiddenMoneySchema,
   marginState: z.enum(['VALUE', 'NO_COST', 'PENDING']),
 });
 
@@ -226,19 +226,31 @@ export const plantingPreviewSchema = z.object({
       ),
       carve: z.array(z.number().int()),
       clip: z.array(z.number().int()),
+      /** A list above was cut at 1000 rows. */
+      capped: z.boolean().default(false),
     })
     .nullable()
     .default(null),
 });
 
+const blockingWorkShape = {
+  /** Work entries on the parcel on or after the plant date: a delete is refused (422 3.5.5-work) while any exists. */
+  workEntryCount: z.number().int(),
+};
+const blockingEntriesSchema = z.array(z.object({ id: z.string(), docNo: z.string() }));
+
 /** GET /v1/plantings/{id}/delete-check: what blocks or follows a delete (AN-39, P:13553-13565). */
 export const deleteCheckSchema = z.object({
-  /**
-   * Work entries on the parcel after the plant date, newest first (the dialog names the first three, P:13561-13563): a
-   * delete is refused while any exists.
-   */
-  workEntries: z.array(z.object({ id: z.string(), docNo: z.string() })),
+  ...blockingWorkShape,
+  /** The entries, newest first (the dialog names the first three, P:13561-13563); null without field-work READ. */
+  workEntries: blockingEntriesSchema.nullable(),
   seasonCount: z.number().int(),
+});
+
+/** `details` of the DELETE's 422 3.5.5-work; the entries only to a caller who reads field work. */
+export const deleteRefusalSchema = z.object({
+  ...blockingWorkShape,
+  workEntries: blockingEntriesSchema.nullish(),
 });
 
 /**
@@ -324,8 +336,8 @@ export const seasonParcelSchema: z.ZodType<ApiSchemas['SeasonParcelResponseDTO']
 });
 
 /**
- * GET /v1/seasons/{id}/status (pending, BR-39, AN-141; owner Q534 a): what the backend does not send yet of an open
- * season, the varieties' windows and warnings, «hazır N / M» and the young parcels' cost. (inferred) shape.
+ * GET /v1/seasons/{id}/status (AN-141; owner Q534 a): an open season's varieties with their windows and warnings, «hazır
+ * N / M» and the young parcels' cost.
  */
 export const seasonStatusDetailSchema = z.object({
   readyToClose: z.boolean(),
@@ -405,6 +417,16 @@ export const closeChecksSchema = z.object({
 
 const isWhole = (value: string) => /^\d+$/.test(value);
 
+// The backend's own limits (openapi `CreatePlantingRequestDTO`, `PlantingGroupRangeDTO` and the reasons).
+export const REASON_MAX = 200;
+export const VARIETY_NAME_MAX = 200;
+export const YEARS_MAX = 1000;
+export const TREES_PER_ROW_MAX = 100_000;
+export const RANGES_MAX = 100;
+
+/** A whole number, or nothing typed, within the backend's limit. */
+const within = (max: number) => (value: string) => !isWhole(value) || Number(value) <= max;
+
 const positiveWhole = z
   .string()
   .trim()
@@ -424,6 +446,12 @@ const optionalWhole = z
   .trim()
   .refine((value) => value === '' || isWhole(value), { error: VALIDATION_KEYS.nonNegativeWhole });
 
+const optionalYears = optionalWhole.refine(within(YEARS_MAX), { error: VALIDATION_KEYS.overLimit });
+
+const varietyNameText = z.string().refine((value) => value.trim().length <= VARIETY_NAME_MAX, {
+  error: VALIDATION_KEYS.textTooLong,
+});
+
 /** «Digər sort…» in the variety picker (prototype `__custom`, P:13282): the variety is typed by name. */
 export const CUSTOM_VARIETY = '__custom';
 
@@ -440,7 +468,7 @@ export const plantingFormSchema = z
     productId: z.string(),
     varietyId: z.string().min(1, { error: VALIDATION_KEYS.required }),
     /** The typed name when `varietyId` is «Digər sort…» (P:5016-5018), trimmed on save (P:13284). */
-    customVarietyName: z.string(),
+    customVarietyName: varietyNameText,
     ranges: z
       .array(
         z
@@ -448,13 +476,15 @@ export const plantingFormSchema = z
             // Owner OQ-34 a (P:13320-13325): an empty range is skipped, one side typed is that row, 0 a row = automatic.
             fromRow: optionalPositiveWhole,
             toRow: optionalPositiveWhole,
-            treesPerRow: optionalWhole,
+            treesPerRow: optionalWhole.refine(within(TREES_PER_ROW_MAX), {
+              error: VALIDATION_KEYS.overLimit,
+            }),
             /** «sort/tarix fərqləndir» (P:5039-5048): this range has its own sort, date or age; '' = the base one. */
             diff: z.boolean(),
             varietyId: z.string(),
-            customVarietyName: z.string(),
+            customVarietyName: varietyNameText,
             plantDate: z.string(),
-            treeAge: optionalWhole,
+            treeAge: optionalYears,
           })
           .refine(
             (range) =>
@@ -473,6 +503,7 @@ export const plantingFormSchema = z
           ),
       )
       .min(1)
+      .max(RANGES_MAX)
       .superRefine((ranges, context) => {
         // Nothing to save when every range is empty (P:13427 `plantSelRows.length > 0`).
         if (ranges.some((range) => range.fromRow.trim() || range.toRow.trim())) return;
@@ -484,8 +515,10 @@ export const plantingFormSchema = z
       }),
     plantDate: z.string().min(1, { error: VALIDATION_KEYS.required }),
     /** Empty = 0 (P:13459 `parseInt(v) || 0`). */
-    treeAge: optionalWhole,
-    lifespanYears: optionalPositiveWhole,
+    treeAge: optionalYears,
+    lifespanYears: optionalPositiveWhole.refine(within(YEARS_MAX), {
+      error: VALIDATION_KEYS.overLimit,
+    }),
   })
   .refine(
     (values) => values.varietyId !== CUSTOM_VARIETY || values.customVarietyName.trim() !== '',
@@ -495,7 +528,11 @@ export const plantingFormSchema = z
     },
   );
 
-const reason = z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort });
+const reason = z
+  .string()
+  .trim()
+  .min(3, { error: VALIDATION_KEYS.reasonTooShort })
+  .max(REASON_MAX, { error: VALIDATION_KEYS.textTooLong });
 
 /** F7 close (P:987-1009). The reason is required only after the backend answers with warnings (R-07a-checks). */
 export const closeSeasonFormSchema = z.object({

@@ -3,7 +3,6 @@ import {
   apiCommand,
   apiRequest,
   farmScopeQuery,
-  isApiError,
   queryRoots,
   signalOption,
 } from '@/shared/api';
@@ -43,13 +42,6 @@ import type {
 } from '../types';
 
 const id = (value: string) => encodeURIComponent(value);
-
-/**
- * A failed read of a route the backend does not have yet (BR-39: the parcel summary, the KPIs, the season history):
- * 404, or 422 where the backend's id pipe meets the word in `/plantings/{id}` (BW8f1). The reader shows «—».
- */
-export const isNoRoute = (error: unknown) =>
-  isApiError(error) && (error.status === 404 || error.status === 422);
 
 export const plantingKeys = {
   all: queryRoots.plantings,
@@ -134,7 +126,7 @@ export const plantingsApi = {
   /** openapi `GET /v1/seasons/{id}/parcels`: the kvartals of the season with their bearing years (Z-09 b). */
   seasonParcels: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiAllPages(`/seasons/${id(seasonId)}/parcels`, seasonParcelSchema, { farmId }, signal),
-  /** Windows, «hazır N / M» and the young cost (pending, BR-39, AN-141): a 404 leaves them out (owner Q534 a). */
+  /** Windows, «hazır N / M» and the young cost of an open season (AN-141). */
   seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiRequest(`/seasons/${id(seasonId)}/status`, seasonStatusDetailSchema, {
       query: { farmId },
@@ -198,7 +190,7 @@ export const plantingsApi = {
     }),
   /**
    * Void a wrong loss (3.05): the live count comes back, its Ziyan row goes (P:13661-13664); 200 with the loss. The
-   * reason rides in the body until the backend reads one (AN-38, BR-42, owner Q531 a).
+   * reason (5..200) rides in the body (AN-38, BR-42, owner Q531 a).
    */
   voidLoss: (plantingId: string, lossId: string, farmId: string, body: VoidLossRequest) =>
     apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}`, plantingLossSchema, {

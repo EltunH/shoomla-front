@@ -1,8 +1,8 @@
 import { Archive, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTerm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { useTerm, useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -13,7 +13,10 @@ import type { Parcel, ParcelLinks } from '../types';
 
 const LINK_KINDS = ['plantings', 'workEntries', 'materials', 'financeRecords'] as const;
 
-/** 422 `3.3.5-fuel` (BE parcel.service.ts:314): the document numbers of the fuel issued to a pending work row. */
+/**
+ * 422 `3.3.5-fuel` (BE parcel.service.ts): the document numbers of the fuel issued to a pending work row; none for a role
+ * that may not read them (the backend then sends only counts).
+ */
 function fuelDocsOf(error: unknown) {
   if (!isApiError(error) || error.rule !== '3.3.5-fuel') return null;
   const { details } = error;
@@ -29,11 +32,8 @@ type DeleteParcelDialogProps = {
   /** «{product} bağı · {label}» (P:13224). */
   name: string;
   farmName: string;
-  /**
-   * The backend's linked-record counts read when «Sil» was clicked (AN-17); null when that read failed (NOT IN BACKEND
-   * YET, BR-35): then only the archive is offered (owner Q524 a, §46).
-   */
-  links: ParcelLinks | null;
+  /** The backend's linked-record counts read when «Sil» was clicked (AN-17). */
+  links: ParcelLinks;
   onClose: () => void;
   /** After a hard delete: the kvartal is gone, the page goes to the list. */
   onDeleted: () => void;
@@ -59,12 +59,13 @@ export function DeleteParcelDialog({
   const term = { term: level2.toLocaleLowerCase('az'), Term: level2 };
   const update = useUpdateParcelMutation(parcel.farmId);
   const remove = useDeleteParcelMutation(parcel.farmId);
+  const writeErrorText = useWriteErrorText();
   const reasonId = useId();
   const [counts, setCounts] = useState(links);
   const [reason, setReason] = useState('');
   // One request at a time (owner rule 2026-11-09); the dialog stays until the answer.
   const inFlight = useInFlight();
-  const isArchive = counts === null || LINK_KINDS.some((kind) => counts[kind] > 0);
+  const isArchive = LINK_KINDS.some((kind) => counts[kind] > 0);
   const isReasonOk = reason.trim().length >= 3;
 
   // The promise, not per-call callbacks: the refetched ARCHIVED parcel unmounts the detail and this dialog before the
@@ -78,7 +79,7 @@ export function DeleteParcelDialog({
       .mutateAsync({ parcel, body: { status: 'ARCHIVED', archiveReason: reason.trim() } })
       .then(
         () => toast.success(t('land.archive.done', { name })),
-        (error: unknown) => toast.error(t(errorMessageKey(error))),
+        (error: unknown) => toast.error(writeErrorText(error)),
       );
   };
   const hardDelete = () =>
@@ -88,8 +89,7 @@ export function DeleteParcelDialog({
         onDeleted();
       },
       (error: unknown) => {
-        // A record was linked meanwhile: the mock answers with the counts (BR-35 extra), the dialog becomes the archive
-        // form.
+        // A record was linked meanwhile (rule 3.3.5-linked, with the counts): the dialog becomes the archive form.
         const fresh =
           isApiError(error) && error.status === 409
             ? parcelLinksSchema.safeParse(error.details)
@@ -97,8 +97,12 @@ export function DeleteParcelDialog({
         const fuelDocs = fuelDocsOf(error);
         if (fresh?.success) setCounts(fresh.data);
         else if (fuelDocs)
-          toast.error(t('land.delete.fuel', { ...term, docs: fuelDocs.join(', ') }));
-        else toast.error(t(errorMessageKey(error)));
+          toast.error(
+            fuelDocs.length > 0
+              ? t('land.delete.fuel', { ...term, docs: fuelDocs.join(', ') })
+              : t('land.delete.fuelNoDocs', term),
+          );
+        else toast.error(writeErrorText(error));
       },
     );
 
@@ -169,16 +173,12 @@ export function DeleteParcelDialog({
             data-testid="archive-links"
             className="rounded-control border border-caution-border bg-caution-tint px-3 py-[9px] text-compact leading-normal text-caution-ink"
           >
-            {counts === null
-              ? t('land.archive.noLinks', term)
-              : t('land.archive.links', {
-                  ...term,
-                  parts: LINK_KINDS.filter((kind) => counts[kind] > 0)
-                    .map((kind) =>
-                      t(`land.archive.parts.${kind}`, { n: formatNumber(counts[kind]) }),
-                    )
-                    .join(' · '),
-                })}
+            {t('land.archive.links', {
+              ...term,
+              parts: LINK_KINDS.filter((kind) => counts[kind] > 0)
+                .map((kind) => t(`land.archive.parts.${kind}`, { n: formatNumber(counts[kind]) }))
+                .join(' · '),
+            })}
           </p>
           <label
             htmlFor={reasonId}

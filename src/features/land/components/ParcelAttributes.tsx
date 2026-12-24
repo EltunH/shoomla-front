@@ -305,7 +305,10 @@ export function ParcelAttributes({
         // 13px under the block above, a 1px rule and 12px inside (P:602; land note gate G-1).
         <div data-row-groups className="-mt-px border-t border-divider pt-3">
           <p className="mb-1.5 text-[11px] text-subtle">
-            {t('land.detail.rowGroups', { term3: level3.toLocaleLowerCase('az') })}
+            {t('land.detail.rowGroups', {
+              Term3: level3,
+              term3: level3.toLocaleLowerCase('az'),
+            })}
           </p>
           <ul className="flex flex-wrap gap-[7px]">
             {parcel.rowGroups.map((group, index) => (

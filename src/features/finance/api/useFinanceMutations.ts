@@ -355,7 +355,10 @@ export function useVoidExpenseMutation() {
     mutationFn: ({ row, reason }: { row: ExpenseRow; reason: string }) => {
       // The record's own farm (D-j2): a purchase is voided in its orchard too (OQ-2 c).
       const body = { farmId: row.farmId, reason };
-      if (row.source !== 'PURCHASE') return financeApi.cancelEvent(row.id, body);
+      // A tara purchase has no void of its own: its money record is voided, the receipt stays (P:16312; BE
+      // fin-event.service.ts:336).
+      if (row.source !== 'PURCHASE' || row.sourceModule === 'tara')
+        return financeApi.cancelEvent(row.id, body);
       // The table offers no × on a purchase row without its source.
       if (!row.sourceId) throw new Error('Purchase row without its purchase');
       return financeApi.voidPurchase(row.sourceId, body);

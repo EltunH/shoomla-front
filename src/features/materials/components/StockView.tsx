@@ -38,6 +38,8 @@ import type {
   StockSummary,
 } from '../types';
 import { BulkPriceDialog } from './BulkPriceDialog';
+import { placeText } from '../format';
+import { transferTargets } from '../permissions';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 import { MachineMirror } from './MachineMirror';
 import { useStockViewStore } from '../store/useStockViewStore';
@@ -161,8 +163,9 @@ type StockViewProps = {
  * lines to their material by id and filters what is shown.
  */
 export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
-  const { t } = useTranslation();
-  const { farms } = useCurrentUser();
+  const { t, i18n } = useTranslation();
+  const currentUser = useCurrentUser();
+  const { farms } = currentUser;
   // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128 / Q137 a).
   const terms = termVars(useTerm(farmId ?? undefined));
   const [isPricing, setIsPricing] = useState(false);
@@ -194,9 +197,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const setStateFilter = (next: State | null) => setView({ stateFilter: next });
   const setSearch = (next: string) => setView({ search: next });
 
-  // The backend reads; the summary and the field state have no backend route yet (BR-56, BR-41): their failure leaves
-  // «—» and the rest of the tab renders (BW8h1, owner Q455 note).
-  const queries = [stock, batches, disposals];
+  const queries = [summary, stock, batches, disposals, field];
   const failed = queries.find((query) => query.isError);
   if (failed) {
     return (
@@ -206,18 +207,18 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       />
     );
   }
-  if (!stock.data || !batches.data || !disposals.data || summary.isPending || field.isPending) {
+  if (!summary.data || !stock.data || !batches.data || !disposals.data || !field.data) {
     return <ListSkeleton rows={6} />;
   }
 
-  const figures = summary.data ?? null;
-  const fieldData = field.data ?? [];
-  const categoryFigures = figures?.categories.find((item) => item.category === category);
-  // A picked category the summary has no figures for shows no counts, never the farm total; a failed field read leaves
-  // its count «—».
-  const summaryCounts = category ? (categoryFigures?.states ?? null) : (figures?.states ?? null);
-  const stateCounts =
-    summaryCounts && field.isError ? { ...summaryCounts, IN_FIELD: null } : summaryCounts;
+  const figures = summary.data;
+  const fieldData = field.data;
+  // The machine cards need the machinery read; without it the kept pick of another role or farm opens no mirror.
+  const { machines } = figures;
+  const shownMachine = machines ? machine : null;
+  const categoryFigures = figures.categories.find((item) => item.category === category);
+  // A picked category the summary has no figures for shows no counts, never the farm total.
+  const stateCounts = category ? (categoryFigures?.states ?? null) : figures.states;
   const showsFieldState = !category || !NO_FIELD_STATE.includes(category);
 
   const priceText = (price: number | null | undefined, unit?: string) => {
@@ -253,8 +254,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       .map((batch) => ({
         id: batch.id,
         label: batchLabel(batch, material),
-        // The late price (the BR-56 extra) when sent, else the batch's own; «—» unpriced.
-        price: priceText(batch.effectivePrice ?? batch.unitPrice, material.unit),
+        price: priceText(batch.unitPrice, material.unit),
         qty: formatQuantity(batch.inStockMilli, material.unit),
         // The search reads the record's place too, «{orchard} anbarı» (P:10282, AN-277), in the app language (FF-X-4).
         match: storePlace(material),
@@ -306,7 +306,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
           isOrphan: row.isOrphan,
           lines: row.places.map((place, index) => ({
             id: `${row.id}|${String(index)}`,
-            label: place.location,
+            label: placeText(place, i18n.language),
             price: priceText(place.unitPrice ?? null, row.unit),
             qty: formatQuantity(place.quantityMilli, row.unit),
             ...(place.isOrphan
@@ -315,7 +315,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                     recordId: place.recordId,
                     name: row.name,
                     unit: row.unit,
-                    location: place.location,
+                    location: placeText(place, i18n.language),
                     quantityMilli: place.quantityMilli,
                     lossValue: place.lossValue ?? null,
                   },
@@ -349,9 +349,9 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
   // The search chip «N qeyd» and the search-time head counts are the backend's (owner Q398 b, AN-78 / AN-80; gate BG5
   // G-1): the stock read has no search count yet, so neither shows. Without a search the summary's counts.
-  const unpricedCount = figures?.unpricedBatchCount ?? 0;
+  const unpricedCount = figures.unpricedBatchCount ?? 0;
   // The banner counts the field too (P:11941-11943, AN-172); a backend without it falls back to the strip's count.
-  const pricelessCount = figures?.pricelessCount ?? unpricedCount;
+  const pricelessCount = figures.pricelessCount ?? unpricedCount;
   const stockById = new Map(stock.data.map((row) => [row.materialId, row]));
   const counting = countOpenedOn
     ? (stockById.get(countOpenedOn.materialId) ?? countOpenedOn)
@@ -362,7 +362,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     const material = stockById.get(row.id);
     return (
       <>
-        {farms.length > 1 &&
+        {farmId !== null &&
+          transferTargets(currentUser, farmId).length > 0 &&
           material?.category !== 'SEEDLING' &&
           (material?.inStockMilli ?? 0) > 0 && (
             <button
@@ -392,7 +393,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     <>
       <div className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
         {CATEGORIES.map(({ id, icon, accent }) => {
-          const item = figures?.categories.find((entry) => entry.category === id);
+          const item = figures.categories.find((entry) => entry.category === id);
           const value = item?.valueInStock;
           const isActive = category === id;
           return (
@@ -414,13 +415,10 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                     {t(`materials.stock.categories.${id}.label`)}
                   </span>
                   <span className="block text-caption text-subtle">
-                    {/* No summary (BR-56): the description without a count. */}
-                    {figures
-                      ? t('materials.stock.recordsOf', {
-                          count: item?.count ?? 0,
-                          description: t(`materials.stock.categories.${id}.description`),
-                        })
-                      : t(`materials.stock.categories.${id}.description`)}
+                    {t('materials.stock.recordsOf', {
+                      count: item?.count ?? 0,
+                      description: t(`materials.stock.categories.${id}.description`),
+                    })}
                   </span>
                 </span>
               </span>
@@ -430,10 +428,10 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             </button>
           );
         })}
-        {MACHINE_CARDS.map(({ id, icon, accent }) => {
-          const item = figures?.machines.find((entry) => entry.class === id);
+        {(machines ? MACHINE_CARDS : []).map(({ id, icon, accent }) => {
+          const item = machines?.find((entry) => entry.class === id);
           const total = item?.purchaseTotal;
-          const isActive = machine === id;
+          const isActive = shownMachine === id;
           return (
             // P:11121: the card picks the mirror (again: off) and clears the state card filter.
             <button
@@ -454,12 +452,10 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                     {t(`materials.stock.categories.${id}.label`)}
                   </span>
                   <span className="block text-caption text-subtle">
-                    {figures
-                      ? t('materials.stock.machinesOf', {
-                          count: item?.count ?? 0,
-                          description: t(`materials.stock.categories.${id}.description`),
-                        })
-                      : t(`materials.stock.categories.${id}.description`)}
+                    {t('materials.stock.machinesOf', {
+                      count: item?.count ?? 0,
+                      description: t(`materials.stock.categories.${id}.description`),
+                    })}
                   </span>
                 </span>
               </span>
@@ -471,11 +467,11 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         })}
       </div>
 
-      {machine ? (
-        <MachineMirror farmId={farmId} machineClass={machine} />
+      {shownMachine ? (
+        <MachineMirror farmId={farmId} machineClass={shownMachine} />
       ) : (
         <>
-          {figures?.valueInStock !== null && figures?.valueInStock !== undefined && (
+          {figures.valueInStock !== null && figures.valueInStock !== undefined && (
             <div className="mb-[14px] flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-4 py-3">
               <Banknote aria-hidden className="size-4 shrink-0 text-brand-600" />
               <span className="text-body font-bold text-ink">{t('materials.stock.value')}</span>

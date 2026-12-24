@@ -2,12 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Package } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatQuantity } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { materialKeys, materialsApi } from '../api/materialsApi';
 import { useParcelFieldStore } from '../store/useParcelFieldStore';
+import { placeText } from '../format';
+import { materialPermissions } from '../permissions';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 
 // Row buttons (P:593-594): 36 high, 8px radius, 6px 12px, 12px / 600.
@@ -17,7 +20,8 @@ const ROW_BUTTON =
 /**
  * Kvartal detail «Sahədəki materiallar · N qeyd» (P:584-600, P:10707-10713, audit LND-06): one row per stored record
  * of the kvartal (AN-182), «Anbara qaytar» back to the orchard's stock. Mounted by the page layer into the land detail.
- * The buttons follow the land write rule (`canWrite`: a writer inside one orchard); every reader sees the list.
+ * The buttons follow the land write rule (`canWrite`: a writer inside one orchard) and the materials one; every reader
+ * sees the list.
  */
 export function ParcelFieldMaterials({
   farmId,
@@ -33,13 +37,15 @@ export function ParcelFieldMaterials({
   kvartalName: string;
   canWrite: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The move is a materials write (MATERIALS CREATE), beside the land rule of the card.
+  const canMove = materialPermissions(accessOf(useCurrentUser(), farmId)).canWrite && canWrite;
   // The parcel's own orchard term, also under «Bütün bağlar» (owner Q128).
   const terms = termVars(useTerm(farmId));
   const { open, toggle } = useParcelFieldStore();
   const [moving, setMoving] = useState<{
     action: 'RETURN' | 'WRITE_OFF';
-    record: FieldOrphan;
+    record: FieldOrphan & { locationEn: string };
   } | null>(null);
   const query = useQuery({
     queryKey: materialKeys.parcelField(farmId, parcelId),
@@ -95,7 +101,7 @@ export function ParcelFieldMaterials({
                       : t('materials.parcelField.rows', { from: record.fromRow, to: record.toRow })}
                   </div>
                 </div>
-                {canWrite && (
+                {canMove && (
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -128,7 +134,7 @@ export function ParcelFieldMaterials({
           kvartalName={kvartalName}
           action={moving.action}
           source="PARCEL"
-          orphan={moving.record}
+          orphan={{ ...moving.record, location: placeText(moving.record, i18n.language) }}
           onClose={() => setMoving(null)}
         />
       )}

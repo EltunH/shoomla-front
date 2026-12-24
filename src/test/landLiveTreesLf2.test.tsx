@@ -14,6 +14,7 @@ import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 
 vi.setConfig({ testTimeout: 20_000 });
 const t = i18n.t.bind(i18n);
@@ -40,11 +41,13 @@ const parcelsOf = async (farmId: string) =>
   );
 const parcelRow = (id: string) => db.parcels.find((parcel) => parcel.id === id)!;
 
+// The capacity flag is asked of the backend (request R-2 of slice B1); the screens show it when it comes.
+beforeEach(serveRequestedParcelKeys);
+
 describe('LF2 mock backend (AN-274)', () => {
-  test('the farm rollup, the org rollup and the group totals carry the live count; the capacity stays', async () => {
+  test('the farm rollup and the group totals carry the live count; the capacity stays', async () => {
     expect(await api('/farms/f1')).toMatchObject({ treeCount: 15_616, liveTreeCount: 15_446 });
     expect(await api('/farms/f2')).toMatchObject({ treeCount: 27_672, liveTreeCount: 26_422 });
-    expect(await api('/farms/rollup')).toMatchObject({ liveTreeCount: 41_868 });
     expect(await api('/parcels/groups?farmId=f1')).toEqual([
       expect.objectContaining({
         productId: 'prd-f1-alma',
@@ -187,10 +190,10 @@ describe('LF2 land list (L-1 .. L-8, Q394 b)', () => {
     expect(card('2-ci kvartal')).not.toHaveTextContent('tutum');
   });
 
-  test('L-14: «Bütün bağlar» sums the live trees over every orchard', async () => {
+  test('L-14: «Bütün bağlar» gives the live trees per orchard, no sum of its own', async () => {
     open('sahib@shoomla.az', 'all');
     const trees = await kpi('Ümumi ağac');
-    await waitFor(() => expect(within(trees).getByText('41 868')).toBeInTheDocument());
+    await waitFor(() => expect(within(trees).getByText('—')).toBeInTheDocument());
     const table = await screen.findByRole('table');
     expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
     expect(within(table).getByText('4 parsel · 9,6 ha · 26 422 ağac')).toBeInTheDocument();

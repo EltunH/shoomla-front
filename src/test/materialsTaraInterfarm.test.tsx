@@ -47,7 +47,7 @@ async function openReturn(user: UserEvent, name: string) {
   const row = (await block()).getByText(name).closest('li')!;
   await user.click(within(row).getByRole('button', { name: 'Qaytar' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi' }));
-  await dialog.findByTestId('tara-balance');
+  await dialog.findByRole('combobox', { name: /^Tara növü/ });
   return dialog;
 }
 type Form = Awaited<ReturnType<typeof openReturn>>;

@@ -5,8 +5,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate, formatDateLong, formatNumber } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, DialogClose, Input, Modal, Skeleton, toast } from '@/shared/ui';
-import { isNoRoute } from '../api/plantingsApi';
+import { Button, DialogClose, ErrorState, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { isLossFilled, useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
 import { useReplantCheckQuery } from '../api/usePlantingQueries';
 import { lossRows, todayIso } from '../format';
@@ -28,8 +27,7 @@ type ReplantDialogProps = {
  * Replant F5 (PLANTINGS_SPEC 3.5, map wiki/prototype/Plantings Loss Replant Logic.md §2, P:6638-6670): the free places
  * come from the backend on open (AN-31), so the dialog opens blocked when nothing is free (P:6647) and otherwise caps the
  * count at min(loss, free) with live errors; the save stays grey until the count and the date hold (P:13667-13688).
- * The check is a read the backend lacks (AN-295, BR-39): its 404 leaves «maksimum —» and the form usable; the backend
- * checks on save (`planting.service.ts:601-620`: 3.5.5-replant `free` / `lossQty`, 3.5.5-replant-date) (BW8f3).
+ * The backend checks again on save (`planting.service.ts:601-620`: 3.5.5-replant `free` / `lossQty`, 3.5.5-replant-date) (BW8f3).
  */
 export function ReplantDialog({
   farmId,
@@ -40,18 +38,16 @@ export function ReplantDialog({
 }: ReplantDialogProps) {
   const { t } = useTranslation();
   const check = useReplantCheckQuery(farmId, loss.plantingId, loss.id);
-  const isCheckMissing = check.isError && isNoRoute(check.error);
   const replant = useReplantMutation(farmId);
   const fill = useFillLossMutation(farmId);
   const reasonOf = useLossReasonText(farmId);
   // The retry key of this open dialog (openapi `clientUuid`): a lost answer's retry returns the planting it made.
   const [clientUuid] = useState(() => crypto.randomUUID());
-  // `free: 0` on save still blocks: the rows filled up after the check was read (or no check was read).
+  // `free: 0` on save still blocks: the rows filled up after the check was read.
   const [isLateBlocked, setLateBlocked] = useState(false);
   // The backend's refusal on save under the fields: the maximum it names, or the date window.
   const [saveError, setSaveError] = useState<string | null>(null);
   const isBlocked = isLateBlocked || check.data?.blocked === true;
-  // null: no check read (404), the backend checks on save.
   const max = check.data ? check.data.maxTrees : null;
   const isFreeShort = check.data !== undefined && check.data.freeTrees < loss.qty;
   const [qty, setQty] = useState<string | null>(null);
@@ -70,7 +66,7 @@ export function ReplantDialog({
   const isQtyOver = isQtyGiven && max !== null && qtyNumber > max;
   const isDateBad = plantDate !== '' && plantDate > todayIso();
   const canSave =
-    (check.isSuccess || isCheckMissing) &&
+    check.isSuccess &&
     !isBlocked &&
     isQtyGiven &&
     !isQtyOver &&
@@ -207,11 +203,7 @@ export function ReplantDialog({
         })}
       </p>
       {check.isPending && <Skeleton className="h-16" />}
-      {check.isError && !isCheckMissing && (
-        <p role="alert" className="text-label text-danger-strong">
-          {t(errorMessageKey(check.error))}
-        </p>
-      )}
+      {check.isError && <ErrorState error={check.error} onRetry={() => void check.refetch()} />}
       {isBlocked && (
         <div className="flex items-start gap-2 rounded-callout border border-warning-border bg-warning-tint px-3 py-[10px]">
           <Info aria-hidden className="mt-px size-[14px] flex-none text-warning" />
@@ -220,7 +212,7 @@ export function ReplantDialog({
           </span>
         </div>
       )}
-      {(check.isSuccess || isCheckMissing) && !isBlocked && (
+      {check.isSuccess && !isBlocked && (
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-2 gap-3">
             <label className={LABEL}>

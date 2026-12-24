@@ -74,6 +74,7 @@ export function recordRow(event: FinEvent, names: RecordNames, farmName: string)
     docNo: event.docNo || null,
     source: sourceOf(event),
     sourceId: event.sourceId,
+    sourceModule: event.sourceModule,
     businessDate: event.businessDate,
     categoryName: nameOf(names.categories, event.categoryId, event.categoryName) ?? '—',
     partyId: event.partyId,

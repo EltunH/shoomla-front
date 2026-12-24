@@ -1,7 +1,6 @@
 import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 import type { Parcel } from '@/features/land';
 import type {
-  LifeStage,
   ParcelPlantingSummary,
   PlantingKpis,
   Planting,
@@ -911,17 +910,15 @@ const plantedIn = (
   treesInRow(parcel, row, record.sectionIndex);
 
 /** The farm's year (the browser's year stands in for Asia/Baku, as for `today`). */
-const thisYear = () => new Date().getFullYear();
 
-// Productive life stage of a tree age (P:8848-8851).
-function lifeStageOf(age: number): LifeStage {
-  if (age < 4) return 'YOUNG';
-  if (age <= 6) return 'RISING';
-  if (age <= 18) return 'PEAK';
-  return 'DECLINING';
-}
+/** A planting as the backend sends it: without the four figures it does not have (b2.md R-1). */
+type SentPlanting = Omit<Planting, 'lossOnlyCount' | 'currentAge' | 'lifeStage' | 'lifePercent'>;
 
-export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossRecord[]): Planting {
+export function withCounts(
+  record: PlantingRecord,
+  parcel: Parcel,
+  losses: LossRecord[],
+): SentPlanting {
   const treeCount = grossTrees(record, parcel);
   const own = losses.filter((loss) => loss.plantingId === record.id);
   const sum = (items: LossRecord[]) => items.reduce((total, loss) => total + loss.qty, 0);
@@ -929,9 +926,6 @@ export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossR
   const lostCount = sum(own);
   const movedCount = sum(own.filter((loss) => loss.movedToPlantingId !== null));
   const rows = rowsOf(record.rowRanges);
-  const currentAge = thisYear() - Number(record.plantDate.slice(0, 4));
-  // `lifespanYears` or the product's standard; null without one (FINAL BR-39 `lifePercent`; FF-c-4).
-  const lifespan = record.lifespanYears ?? record.lifespanDefault ?? null;
   // Row length × row spacing, cm²; 10 000 cm² = 1 m².
   const areaCm2 = rows.reduce(
     (total, row) => total + lengthInRow(parcel, row, record.sectionIndex) * parcel.rowSpacingCm,
@@ -952,11 +946,7 @@ export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossR
     treeCount,
     lostCount,
     movedCount,
-    lossOnlyCount: lostCount - movedCount,
     liveCount: treeCount - lostCount,
-    currentAge,
-    lifeStage: lifeStageOf(currentAge),
-    lifePercent: lifespan ? Math.min(100, Math.round((currentAge / lifespan) * 100)) : null,
     areaM2: Math.round(areaCm2 / 10_000),
     rowsCount: rows.length,
   };
@@ -1239,7 +1229,11 @@ export function parcelRowDetail(
       );
       if (!record || loss.fromRow === null) return [];
       if (row < loss.fromRow || row > (loss.toRow ?? loss.fromRow)) return [];
-      return [{ ...loss, varietyName: writtenSortOf(record), who: null }];
+      const sent: Partial<LossRecord> = { ...loss };
+      delete sent.lossReasonId;
+      delete sent.movedToPlantingId;
+      delete sent.updatedAt;
+      return [{ ...sent, varietyName: writtenSortOf(record), who: null }];
     }),
   };
 }
@@ -1317,7 +1311,7 @@ export function maturityOf(
 
 export function parcelSummary(
   parcel: Parcel,
-  plantings: Planting[],
+  plantings: SentPlanting[],
   records: PlantingRecord[],
   overrides: Map<string, number>,
   seasonYear: number,
@@ -1539,21 +1533,18 @@ export function seasonStatus(
     );
     return {
       parcelId: parcel.id,
-      plantYear: maturity.plantYear,
-      maturity: maturity.maturity,
-      matureFrom: maturity.matureFrom,
-      matureSource: maturity.matureSource,
+      isYoung,
       youngCostQepik: isYoung ? (YOUNG_COST_QEPIK[parcel.id] ?? 0) : 0,
       youngHarvestGram: isYoung ? harvestKg * 1000 : 0,
     };
   });
-  const young = parcelRows.filter((row) => row.maturity === 'YOUNG');
+  const young = parcelRows.filter((row) => row.isYoung);
   return {
     readyToClose: rows.length > 0 && doneCount === rows.length,
     doneCount,
     varietyCount: rows.length,
-    varieties: rows,
-    parcels: parcelRows,
+    varieties: rows.map(({ doneOn: _doneOn, ...row }) => row),
+    parcels: parcelRows.map(({ isYoung: _isYoung, ...row }) => row),
     youngCount: young.length,
     youngCostQepik: young.reduce((total, row) => total + row.youngCostQepik, 0),
   };
@@ -1587,7 +1578,7 @@ const PLANTING_SEASONS: Record<string, SeasonSeed[]> = {
 
 export const seasonCountOf = (plantingId: string) => PLANTING_SEASONS[plantingId]?.length ?? 0;
 
-export function plantingSeasons(planting: Planting): PlantingSeason[] {
+export function plantingSeasons(planting: SentPlanting): PlantingSeason[] {
   return (PLANTING_SEASONS[planting.id] ?? []).map((item) => ({
     year: item.year,
     status: item.done ? 'DONE' : 'ONGOING',

@@ -213,7 +213,7 @@ test('B-14: «Bütün bağlar» reads the sorts of every orchard once, with `far
   ]);
   expect(asked).toEqual(['?farmId=all']);
   // Above the KPI row, as under one orchard.
-  expect(before(root, await screen.findByTestId('tenure-own'))).toBe(true);
+  expect(before(root, await screen.findByText(i18n.t('land.kpi.tenure')))).toBe(true);
 });
 
 test('B-15: «Bütün bağlar» hits carry the orchard name (Q111 a), each in its orchard’s word', async () => {

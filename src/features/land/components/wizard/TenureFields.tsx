@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { TEXT_MAX } from '@/features/land/schemas';
-import type { ParcelFormValues, TenureType } from '@/features/land/types';
+import type { ParcelFormValues, ParcelTenure, TenureType } from '@/features/land/types';
 import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { useFieldError } from '@/shared/i18n';
 import { Field, Input, Select } from '@/shared/ui';
@@ -39,7 +39,7 @@ export function TenureSelect({ form }: FormProps) {
  * «Torpaq sahibi» from the Registry landowners, with «+ Yeni torpaq sahibi…» opening the Registry form; the new owner
  * is picked (P:13069). Required on both leases, hidden on owned land (owner OQ-8 a).
  */
-export function OwnerField({ form }: FormProps) {
+export function OwnerField({ form, tenure: stored }: FormProps & { tenure: ParcelTenure | null }) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const farmId = useWatch({ control: form.control, name: 'farmId' });
@@ -79,6 +79,13 @@ export function OwnerField({ form }: FormProps) {
             }}
           >
             <option value="">{t('land.wizard.ownerPlaceholder')}</option>
+            {/* The stored owner stays on show when the list lacks it: switched off since, or no registry read (403). */}
+            {stored?.ownerPartyId &&
+              stored.ownerName &&
+              !landowners.isPending &&
+              !landowners.data?.some((party) => party.id === stored.ownerPartyId) && (
+                <option value={stored.ownerPartyId}>{stored.ownerName}</option>
+              )}
             {landowners.data?.map((party) => (
               <option key={party.id} value={party.id}>
                 {party.name}
@@ -106,9 +113,10 @@ export function OwnerField({ form }: FormProps) {
 
 /**
  * «İcarə şərtləri» on both leases: fee, contract area, schedule, dates in a grey box with the title inside
- * (P:5427-5439). A share lease keeps the fee and schedule too (owner OQ-8 a; the backend refuses them there, AN-129).
+ * (P:5427-5439). A share lease keeps the fee and schedule too (owner OQ-8 a, AN-129). Without «Pul məbləğlərini görür» both
+ * are left out: the backend hides them and refuses them in the write.
  */
-export function LeasePanel({ form }: FormProps) {
+export function LeasePanel({ form, seesMoney }: FormProps & { seesMoney: boolean }) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const tenure = useWatch({ control: form.control, name: 'tenure' });
@@ -126,18 +134,20 @@ export function LeasePanel({ form }: FormProps) {
       </p>
       {/* Two columns on every width, like the prototype (P:5430). */}
       <div className="grid grid-cols-2 gap-[10px]">
-        <SmallField label={t('land.wizard.leaseFee')} error={fieldError(errors.leaseFee)}>
-          {(id) => (
-            <Input
-              id={id}
-              {...form.register('leaseFee')}
-              aria-invalid={Boolean(errors.leaseFee)}
-              inputMode="decimal"
-              placeholder={t('land.wizard.leaseFeePlaceholder')}
-              className={PANEL_INPUT}
-            />
-          )}
-        </SmallField>
+        {seesMoney && (
+          <SmallField label={t('land.wizard.leaseFee')} error={fieldError(errors.leaseFee)}>
+            {(id) => (
+              <Input
+                id={id}
+                {...form.register('leaseFee')}
+                aria-invalid={Boolean(errors.leaseFee)}
+                inputMode="decimal"
+                placeholder={t('land.wizard.leaseFeePlaceholder')}
+                className={PANEL_INPUT}
+              />
+            )}
+          </SmallField>
+        )}
         <SmallField label={t('land.wizard.leaseArea')} error={fieldError(errors.leaseArea)}>
           {(id) => (
             <Input
@@ -150,14 +160,16 @@ export function LeasePanel({ form }: FormProps) {
             />
           )}
         </SmallField>
-        <SmallField label={t('land.wizard.leasePay')}>
-          {(id) => (
-            <Select id={id} {...form.register('leasePay')} className={`${PANEL_INPUT} px-2`}>
-              <option value="ANNUAL">{t('land.tenure.pay.ANNUAL')}</option>
-              <option value="QUARTERLY">{t('land.tenure.pay.QUARTERLY')}</option>
-            </Select>
-          )}
-        </SmallField>
+        {seesMoney && (
+          <SmallField label={t('land.wizard.leasePay')}>
+            {(id) => (
+              <Select id={id} {...form.register('leasePay')} className={`${PANEL_INPUT} px-2`}>
+                <option value="ANNUAL">{t('land.tenure.pay.ANNUAL')}</option>
+                <option value="QUARTERLY">{t('land.tenure.pay.QUARTERLY')}</option>
+              </Select>
+            )}
+          </SmallField>
+        )}
         <SmallField label={t('land.wizard.leaseStart')}>
           {(id) => (
             <Input

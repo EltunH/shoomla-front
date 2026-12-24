@@ -33,3 +33,10 @@ export const rowRuns = (rows: { fromRow: number; toRow: number }[]) =>
   rows
     .map(({ fromRow, toRow }) => (fromRow === toRow ? String(fromRow) : `${fromRow}–${toRow}`))
     .join(', ');
+
+/** A text the backend sends in both languages: the English one in the English UI, when it came. */
+export const inLanguage = <T extends string | null>(
+  language: string,
+  az: T,
+  en: string | null | undefined,
+): T | string => (language === 'en' && en ? en : az);

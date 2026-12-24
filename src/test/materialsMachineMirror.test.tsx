@@ -139,11 +139,10 @@ test('I-13: a role without money sees the same rows', async () => {
   expect(await box.findByText('Traktor · Trl-45 · Quba Bağı')).toBeVisible();
 });
 
-test('TX1: the Operator (no MACHINERY read, BE 403 on /v1/machines) names the rows from /machines/options, no model', async () => {
-  const { user } = await openStock('operator@shoomla.az');
-  await user.click(card('Texnika'));
-  const box = within(await mirror());
-  expect(await box.findAllByText('Traktor · Quba Bağı')).toHaveLength(2);
+// C1 (2026-12): the summary leaves `machines` out for a caller without the machinery read, so there is no card to open.
+test('TX1: the Operator (no MACHINERY read) gets no machine cards', async () => {
+  await openStock('operator@shoomla.az');
+  expect(screen.queryByRole('button', { name: /^Texnika.*reyestrə keçid/ })).toBeNull();
 });
 
 test('I-15: the list read fails → an error with retry', async () => {

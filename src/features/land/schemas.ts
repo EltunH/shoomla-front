@@ -22,7 +22,7 @@ export const parcelSchema = z.object({
   farmId: z.string(),
   productId: z.string(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a): the product's name when the parcel was written (R-25);
+   * AN-280, owner Q450 a: the product's name when the parcel was written (R-25);
    * a deleted product is no longer listed, so the readers show this one after a delete; while the product is listed they
    * show its current name (owner Q463 b). (inferred)
    */
@@ -43,35 +43,37 @@ export const parcelSchema = z.object({
   /** Derived: geometric capacity, recorded treesPerRow overriding; NOT planted trees (LAND_SPEC L-5). */
   treeCount: z.number().int(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-13, AN-274): list and single parcel reads, the planted live trees
-   * (plantings minus losses and moves, P:7979-7981) and whether they are under the capacity (live < round(capacity ×
-   * 0.98), P:10680; owner Q394 b shows «tutum ≈N» then). (inferred)
+   * The planted live trees (plantings minus losses and moves, P:7979-7981; AN-274).
    */
   liveTreeCount: z.number().int().optional(),
+  /**
+   * NOT IN BACKEND YET (request R-2 of slice B1): the live trees are under the capacity (live < round(capacity × 0.98),
+   * P:10680; owner Q394 b shows «tutum ≈N» then).
+   */
   isBelowCapacity: z.boolean().optional(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-14): total rows; the frontend must not sum rowGroups itself. */
+  /** Total rows (AN-14); the frontend must not sum rowGroups itself. */
   rowCount: z.number().int(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-138, BR-39): the longest row, cm (prototype `rowLenOf`, P:7226); a mock
-   * extra, absent = «—» (owner Q494 a, BW8e1).
+   * NOT IN BACKEND YET (request R-2 of slice B1; AN-138): the longest row, cm (prototype `rowLenOf`, P:7226); absent =
+   * «—» (owner Q494 a).
    */
   rowLengthCm: z.number().int().optional(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-153): sections each row group's length spans (`clipSegs`, P:7231), in
+   * AN-153: sections each row group's length spans (`clipSegs`, P:7231), in
    * `rowGroups` order; null without sections.
    */
   groupSectionCounts: z.array(z.number().int()).nullable().default(null),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-24): tenure type for the list's Mülkiyyət column. */
+  /** Tenure type for the list's Mülkiyyət column (AN-24); left out without the land read. */
   tenure: tenureTypeSchema.optional(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-41): list only, names of the sorts that still have live trees, in planting
+   * AN-41: list only, names of the sorts that still have live trees, in planting
    * record order (creation order; owner Q101 open, default a), each once (prototype `kvSortsL`, P:10595). (inferred)
    */
   liveVarieties: z.array(z.string()).optional(),
   /** BR-22: the system key of each `liveVarieties` name (same order), null for a user sort (FF-b-4). */
   liveVarietySystemKeys: z.array(z.string().nullable()).optional(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-19, AN-40): list only, the variety band: runs of rows of one sort colour in
+   * AN-19, AN-40: list only, the variety band: runs of rows of one sort colour in
    * row order, `color` null = no planting (P:10869-10871). (inferred)
    */
   varietyBand: z
@@ -84,53 +86,35 @@ export const parcelSchema = z.object({
     )
     .optional(),
   /**
-   * NOT IN BACKEND YET, single parcel read only (S3 B15a, inferred names): trees per ha from the spacings, null when a
-   * spacing is 0 (AN-127); the first productive year, the Sahib's override or the earliest planting year + 2, null
+   * Single parcel read only. `densityPerHa` (trees per ha from the spacings, null when a spacing is 0, AN-127) is NOT IN
+   * BACKEND YET (request R-2 of slice B1; only the preview has it), absent = «—». The first productive year, the Sahib's override or the earliest planting year + 2, null
    * without a planting (AN-44); the names of the lakes that water the parcel, archived ones left out (AN-180). «Bu
    * sezon su» is the irrigation read `seasonWaterSchema` (backend `cdf4568`, C 2.11).
    */
   densityPerHa: z.number().int().nullable().optional(),
-  /** NOT IN BACKEND YET (AN-17, inferred): when, by whom and why an archived parcel was archived (P:865-866). */
+  /** AN-17: when, by whom and why an archived parcel was archived (P:865-866). */
   archivedAt: z.string().nullish(),
   archivedBy: z.string().nullish(),
   archiveReason: z.string().nullish(),
   matureFrom: z.number().int().nullable().optional(),
   waterSources: z.array(z.string()).optional(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-132): who created the parcel; null for old records. (inferred) */
+  /** AN-132: who created the parcel; null for old records. (inferred) */
   createdBy: z.object({ name: z.string(), at: z.string() }).nullish(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
-/**
- * The KPI figures the backend does not send yet (BR-39): mock extras, absent = «—» (owner Q494 a, BW8e1). Orchards in
- * scope with an active parcel, KPI «Bağ» (AN-158); the owned share of the active area and every other tenure (lease,
- * share lease, none), whole percent (AN-158).
- */
-type RollupExtras = {
-  orchardCount?: number | undefined;
-  ownedPercent?: number | undefined;
-  leasedPercent?: number | undefined;
-};
-const rollupFigures = {
-  parcelCount: z.number().int(),
-  areaM2: z.number().int(),
-  treeCount: z.number().int(),
-  liveTreeCount: z.number().int().optional(),
-  orchardCount: z.number().int().optional(),
-  ownedPercent: z.number().int().optional(),
-  leasedPercent: z.number().int().optional(),
-};
-
-/** GET /v1/farms/{id}: openapi `FarmResponseDTO` (rollups over the active parcels) + the BR-39 extras (BW8e1). */
-export const farmRollupSchema: z.ZodType<ApiSchemas['FarmResponseDTO'] & RollupExtras> = z.object({
+/** GET /v1/farms/{id}: openapi `FarmResponseDTO` (rollups over the active parcels). */
+export const farmRollupSchema: z.ZodType<ApiSchemas['FarmResponseDTO']> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
   name: z.string(),
   location: z.string().nullable(),
   status: z.enum(['ACTIVE', 'ARCHIVED']),
-  ...rollupFigures,
+  parcelCount: z.number().int(),
+  areaM2: z.number().int(),
+  treeCount: z.number().int(),
   /** Planted live trees of the active parcels (AN-13, AN-274). */
   liveTreeCount: z.number().int(),
   /** The active area by tenure, m²; the two add up to `areaM2`. */
@@ -138,11 +122,8 @@ export const farmRollupSchema: z.ZodType<ApiSchemas['FarmResponseDTO'] & RollupE
   leasedAreaM2: z.number().int(),
 });
 
-/** GET /v1/farms/rollup: the same figures over every orchard of the user. NOT IN BACKEND YET (AN-22, BR-39). */
-export const orgRollupSchema = z.object(rollupFigures);
-
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-22): GET /v1/parcels/groups?farmId= - totals of the active parcels per
+ * GET /v1/parcels/groups?farmId= - totals of the active parcels per
  * fruit group, over every parcel of the group (not one page); same RBAC as the parcel list (owner LND-27). (inferred)
  */
 export const parcelGroupTotalsSchema = z.object({
@@ -150,12 +131,12 @@ export const parcelGroupTotalsSchema = z.object({
   parcelCount: z.number().int(),
   areaM2: z.number().int(),
   treeCount: z.number().int(),
-  /** NOT IN BACKEND YET (AN-274): planted live trees of the group. (inferred) */
+  /** Planted live trees of the group (AN-274). */
   liveTreeCount: z.number().int(),
 });
 
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-19, AN-40): `GET /v1/parcels/variety-finder?farmId&variety`, the land sort
+ * `GET /v1/parcels/variety-finder?farmId&variety`, the land sort
  * finder. `varieties`: the live sorts of every parcel of the orchard (archived included), first-seen order, one per
  * name; `hits` (`[]` without `variety`): one item per parcel whose rows hold the sort, `rows` merged runs ascending,
  * `rowCount` the number of rows (never summed by the app). (inferred)
@@ -175,11 +156,13 @@ export const varietyFinderSchema = z.object({
   ),
 });
 
-/** GET /v1/parcels/{id}/rows: one item per row group (`fromRow…toRow`); field names (inferred) beyond those. */
+/** GET /v1/parcels/{id}/rows: one item per row group (`fromRow…toRow`). */
 export const parcelRowGroupSchema = z.object({
   fromRow: z.number().int(),
   toRow: z.number().int(),
   lengthCm: z.number().int(),
+  /** The length with the gaps between the sections: what the area counts. */
+  landLengthCm: z.number().int(),
   treesPerRow: z.number().int(),
   /** true = trees per row recorded by the user, false = geometric estimate. */
   recorded: z.boolean(),
@@ -269,9 +252,8 @@ export const parcelRowDetailSchema = z.object({
 
 /**
  * GET /v1/parcels/{id}/links (AN-17, inferred, mocked): the records that keep a kvartal from a hard delete (P:13225-13229).
- * All zero: «Sil» deletes; else it archives with a reason. NOT IN BACKEND YET (BR-35): without the counts only the archive
- * is offered (owner Q524 a, §46), the backend's DELETE cascades the plantings. The mock's 409 `LOCKED` with the same
- * counts on DELETE is a BR-35 extra.
+ * All zero: «Sil» deletes; else it archives with a reason. A DELETE that meets a record linked since is a 409 rule
+ * `3.3.5-linked` with the same counts.
  */
 export const parcelLinksSchema = z.object({
   plantings: z.number().int(),
@@ -302,15 +284,16 @@ const timelineBase = {
 const timelineRows = z.array(z.object({ fromRow: z.number().int(), toRow: z.number().int() }));
 
 /**
- * One event of `GET /v1/parcels/{id}/timeline` (AN-183, NOT IN BACKEND YET, mocked in MSW; inferred names). The
+ * One event of `GET /v1/parcels/{id}/timeline` (AN-183). The
  * backend builds, orders and counts the events; the app formats them (P:10724-10732).
  */
 export const timelineItemSchema = z.discriminatedUnion('kind', [
   z.object({
     ...timelineBase,
     kind: z.enum(['STRUCTURE_CREATED', 'STRUCTURE_UPDATED']),
-    /** AN-133 change note. */
+    /** AN-133 change note, Azerbaijani and English. */
     note: z.string().nullable(),
+    noteEn: z.string().nullish(),
   }),
   z.object({
     ...timelineBase,
@@ -348,6 +331,7 @@ export const timelineItemSchema = z.discriminatedUnion('kind', [
     noMaterialReason: z.string().nullable(),
     /** The entry's stored crew text (`w.crew`, P:10730-10732; AN-190), '' with none. */
     crewText: z.string(),
+    crewTextEn: z.string().optional(),
     materials: z.array(
       z.object({ name: z.string(), quantityMilli: z.number().int(), unit: z.string() }),
     ),
@@ -376,7 +360,7 @@ export const productSchema = z.object({
   /** Default productive life in years (PLANTINGS_SPEC 6 `GET /v1/products`); null = none set. */
   lifespanYears: z.number().int().nullable(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-136, AN-214): switched off in «Reyestr › Məhsullar». A picker leaves it
+   * AN-136, AN-214: switched off in «Reyestr › Məhsullar». A picker leaves it
    * out (P:7957-7959); a record that holds it keeps its name.
    */
   active: z.boolean(),
@@ -420,7 +404,7 @@ export const seasonWaterSchema = z.object({
   hoursMilli: z.number().int(),
 }) satisfies z.ZodType<ApiSchemas['SeasonWaterDTO']>;
 
-// ---- Wizard preview: POST /v1/parcels/preview. NOT IN BACKEND YET (docs/API_NEEDS.md AN-15, AN-127, AN-128). ----
+// ---- Wizard preview: POST /v1/parcels/preview (AN-15, AN-127, AN-128). ----
 // Every figure the wizard shows while typing comes from here; the frontend only formats it. Names (inferred).
 
 export const materialUnitSchema = z.enum(['PIECE', 'METRE', 'KG', 'LITRE', 'SET']);
@@ -433,6 +417,7 @@ const trellisIntervalPreviewSchema = z.object({
 const trellisLinePreviewSchema = z.object({
   key: z.string(),
   name: z.string(),
+  nameEn: z.string().optional(),
   unit: materialUnitSchema,
   isOn: z.boolean(),
   /** Norm quantity for the whole group, the input's value until the user types another. */
@@ -468,7 +453,12 @@ export const trellisPreviewSchema = z.object({
   ),
   custom: z.array(trellisCustomPreviewSchema),
   totals: z.array(
-    z.object({ name: z.string(), unit: materialUnitSchema, quantityMilli: z.number().int() }),
+    z.object({
+      name: z.string(),
+      nameEn: z.string().optional(),
+      unit: materialUnitSchema,
+      quantityMilli: z.number().int(),
+    }),
   ),
   /** false = an interval or a custom row range is wrong; the create is refused. */
   isValid: z.boolean(),
@@ -555,6 +545,19 @@ export const parcelImpactSchema = z.object({
 
 export const TEXT_MAX = 200; // backend provisional limit for every text (PL:48)
 export const ARRAY_MAX = 100; // backend cap for row groups and sections (PL:38)
+/**
+ * The backend's size limits (`PARCEL_LIMIT`, `TENURE_LIMIT`, `TRELLIS_LIMIT`), in the units typed. `rows` is also the cap
+ * of a kvartal's groups together (backend branch `final-fix-b`).
+ */
+export const PARCEL_LIMIT = {
+  rows: 10_000,
+  treesPerRow: 100_000,
+  lengthM: 10_000,
+  spacingM: 100,
+  leaseFee: 450_000,
+  perRowCount: 100,
+  customRowsText: 50,
+} as const;
 
 /** Digits with one optional decimal comma or point («2,2», «15», «0.5»): no sign, exponent, hex or «Infinity». */
 const DECIMAL_TEXT = /^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/;
@@ -565,35 +568,46 @@ export const parseDecimal = (text: string) => {
   return DECIMAL_TEXT.test(trimmed) ? Number(trimmed.replace(',', '.')) : Number.NaN;
 };
 
-/** Positive decimal in metres typed with a comma or a point («2,2» = 2.2). Kept as text for the input. */
-const metres = z
-  .string()
-  .trim()
-  .min(1, { error: VALIDATION_KEYS.required })
-  .refine((value) => parseDecimal(value) > 0, { error: VALIDATION_KEYS.positiveNumber });
+/** Typed metres hold at least one whole centimetre. */
+const isPositiveMetres = (value: string) => Math.round(parseDecimal(value) * 100) >= 1;
+const isUpTo = (max: number) => (value: string) => !(parseDecimal(value) > max);
 
-/** Optional metres that may be 0 (the gap between sections). */
-const optionalMetres = z
-  .string()
-  .trim()
-  .refine((value) => value === '' || parseDecimal(value) >= 0, {
-    error: VALIDATION_KEYS.nonNegativeNumber,
-  });
+/** Positive decimal in metres typed with a comma or a point («2,2» = 2.2). Kept as text for the input. */
+const metres = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, { error: VALIDATION_KEYS.required })
+    .refine(isPositiveMetres, { error: VALIDATION_KEYS.positiveNumber })
+    .refine(isUpTo(max), { error: VALIDATION_KEYS.overLimit });
+
+/** An optional decimal that may be 0 (the gap between sections, the lease figures). */
+const optionalDecimal = (max = Infinity) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => value === '' || parseDecimal(value) >= 0, {
+      error: VALIDATION_KEYS.nonNegativeNumber,
+    })
+    .refine(isUpTo(max), { error: VALIDATION_KEYS.overLimit });
 
 /** Optional metres above 0 (a row length left empty is derived by the backend, AN-21). */
 const optionalPositiveMetres = z
   .string()
   .trim()
-  .refine((value) => value === '' || parseDecimal(value) > 0, {
+  .refine((value) => value === '' || isPositiveMetres(value), {
     error: VALIDATION_KEYS.positiveNumber,
-  });
+  })
+  .refine(isUpTo(PARCEL_LIMIT.lengthM), { error: VALIDATION_KEYS.overLimit });
 
-const optionalWholeNumber = z
-  .string()
-  .trim()
-  .refine((value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1), {
-    error: VALIDATION_KEYS.positiveWhole,
-  });
+const optionalWholeNumber = (max: number) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1), {
+      error: VALIDATION_KEYS.positiveWhole,
+    })
+    .refine(isUpTo(max), { error: VALIDATION_KEYS.overLimit });
 
 /** A row group the user has not started; it is left out of the parcel (prototype drops it, P:12941). */
 export const isEmptyGroup = (group: { rowCount: string; treesPerRow: string; length: string }) =>
@@ -606,16 +620,16 @@ export const parcelFormSchema = z
     productId: z.string().min(1, { error: VALIDATION_KEYS.required }),
     /** Position in the fruit group on create; '' = append (P:5442). */
     position: z.string(),
-    rowSpacing: metres,
-    treeSpacing: metres,
+    rowSpacing: metres(PARCEL_LIMIT.spacingM),
+    treeSpacing: metres(PARCEL_LIMIT.spacingM),
     irrigation: z.union([irrigationSchema, z.literal('')]),
     startPoint: z.string().trim().min(1, { error: VALIDATION_KEYS.startPoint }).max(TEXT_MAX),
     lakeId: z.string(),
     rowGroups: z
       .array(
         z.object({
-          rowCount: optionalWholeNumber,
-          treesPerRow: optionalWholeNumber,
+          rowCount: optionalWholeNumber(PARCEL_LIMIT.rows),
+          treesPerRow: optionalWholeNumber(PARCEL_LIMIT.treesPerRow),
           length: optionalPositiveMetres,
         }),
       )
@@ -624,7 +638,7 @@ export const parcelFormSchema = z
     hasSections: z.boolean(),
     // Checked only when the parcel is divided (below), so hidden inputs never block saving.
     sections: z.array(z.object({ length: z.string() })).max(ARRAY_MAX),
-    sectionGap: optionalMetres,
+    sectionGap: optionalDecimal(PARCEL_LIMIT.spacingM),
     materialNote: z.string().trim().max(TEXT_MAX),
     // Tenure (step 1): all four kinds are offered (owner Z-21.1 a, BW5).
     tenure: tenureTypeSchema,
@@ -642,9 +656,17 @@ export const parcelFormSchema = z
     if (values.ownerPartyId === '') {
       ctx.addIssue({ code: 'custom', path: ['ownerPartyId'], message: VALIDATION_KEYS.required });
     }
-    for (const field of ['leaseFee', 'leaseArea'] as const) {
-      if (optionalMetres.safeParse(values[field]).success) continue;
-      ctx.addIssue({ code: 'custom', path: [field], message: VALIDATION_KEYS.nonNegativeNumber });
+    for (const [field, max] of [
+      ['leaseFee', PARCEL_LIMIT.leaseFee],
+      ['leaseArea', Infinity],
+    ] as const) {
+      const result = optionalDecimal(max).safeParse(values[field]);
+      if (result.success) continue;
+      ctx.addIssue({
+        code: 'custom',
+        path: [field],
+        message: result.error.issues[0]?.message ?? VALIDATION_KEYS.nonNegativeNumber,
+      });
     }
     if (values.leaseStart && values.leaseEnd && values.leaseStart > values.leaseEnd) {
       ctx.addIssue({ code: 'custom', path: ['leaseEnd'], message: VALIDATION_KEYS.dateOrder });
@@ -669,6 +691,17 @@ export const parcelFormSchema = z
         });
       }
     });
+    const counts = values.rowGroups.map((group) => Number(group.rowCount) || 0);
+    if (
+      Math.max(...counts) <= PARCEL_LIMIT.rows &&
+      counts.reduce((sum, count) => sum + count, 0) > PARCEL_LIMIT.rows
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rowGroups', counts.findLastIndex((count) => count > 0), 'rowCount'],
+        message: VALIDATION_KEYS.rowsLimit,
+      });
+    }
     if (values.rowGroups.every(isEmptyGroup)) {
       ctx.addIssue({ code: 'custom', path: ['rowGroups'], message: VALIDATION_KEYS.required });
     }
@@ -676,7 +709,7 @@ export const parcelFormSchema = z
   .superRefine((values, ctx) => {
     if (!values.hasSections) return;
     values.sections.forEach((section, index) => {
-      const result = metres.safeParse(section.length);
+      const result = metres(PARCEL_LIMIT.lengthM).safeParse(section.length);
       if (result.success) return;
       ctx.addIssue({
         code: 'custom',

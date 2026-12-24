@@ -2,18 +2,17 @@ import { z } from 'zod';
 import {
   apiAllPages,
   apiCommand,
-  apiPage,
   apiRequest,
   farmScopeQuery,
   queryRoots,
   signalOption,
+  type Page,
 } from '@/shared/api';
 import {
   farmRollupSchema,
   parcelGroupTotalsSchema,
   lakeSchema,
   leaseScheduleSchema,
-  orgRollupSchema,
   parcelTimelineSchema,
   parcelPreviewSchema,
   parcelLinksSchema,
@@ -28,13 +27,13 @@ import {
 import type {
   CreateParcelRequest,
   ParcelPreviewRequest,
+  Product,
   TimelineGroup,
   TrellisWriteRequest,
   UpdateParcelRequest,
   UpdateTenureRequest,
 } from '../types';
 
-const LIST_LIMIT = 100; // backend maximum page size (CONVENTIONS K-10)
 export const TIMELINE_PAGE_SIZE = 15; // prototype shows 15 timeline rows per step (P:10735)
 
 const id = (value: string) => encodeURIComponent(value);
@@ -46,7 +45,6 @@ export const landKeys = {
   rollup: (farmId: string) => [...landKeys.farm(farmId), 'rollup'] as const,
   /** Reads over every orchard («Bütün bağlar»); `*org` is no farm id. A parcel write of any orchard refreshes them. */
   org: () => [...landKeys.all, '*org'] as const,
-  orgRollup: () => [...landKeys.org(), 'rollup'] as const,
   /** A parcel read without its orchard: the kvartal detail under «Bütün bağlar» (AN-22). */
   orgParcels: () => [...landKeys.org(), 'parcel'] as const,
   orgParcel: (parcelId: string) => [...landKeys.orgParcels(), parcelId] as const,
@@ -98,9 +96,6 @@ export const landKeys = {
 export const landApi = {
   rollup: (farmId: string, signal?: AbortSignal) =>
     apiRequest(`/farms/${id(farmId)}`, farmRollupSchema, signalOption(signal)),
-  /** KPI row of «Bütün bağlar» (AN-22). NOT IN BACKEND YET, mocked in MSW. */
-  orgRollup: (signal?: AbortSignal) =>
-    apiRequest('/farms/rollup', orgRollupSchema, signalOption(signal)),
   groupTotals: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/parcels/groups', z.array(parcelGroupTotalsSchema), {
       query: { farmId },
@@ -108,7 +103,7 @@ export const landApi = {
     }),
   /**
    * Sort finder (AN-19): the orchard's sorts, and the hits of `variety` when one is picked; `farmId` null: over every
-   * orchard of the user («Bütün bağlar», AN-22). Mocked in MSW.
+   * orchard of the user («Bütün bağlar», AN-22).
    */
   varietyFinder: (farmId: string | null, variety: string | null, signal?: AbortSignal) =>
     apiRequest('/parcels/variety-finder', varietyFinderSchema, {
@@ -121,25 +116,25 @@ export const landApi = {
    */
   allParcels: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/parcels', parcelSchema, { farmId }, signal),
-  /** `farmId` null: any orchard of the user («Bütün bağlar», AN-22). NOT IN BACKEND YET, mocked in MSW. */
+  /** `farmId` null: any orchard of the user («Bütün bağlar», AN-22). */
   parcel: (farmId: string | null, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** Rows card, one line per row (AN-19). NOT IN BACKEND YET, mocked in MSW. */
+  /** Rows card, one line per row (AN-19). */
   rowList: (farmId: string, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}/row-list`, parcelRowListSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),
-  /** Row card «Cərgə N» (AN-188). NOT IN BACKEND YET, mocked in MSW. */
+  /** Row card «Cərgə N» (AN-188). */
   row: (farmId: string, parcelId: string, row: number, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}/rows/${String(row)}`, parcelRowDetailSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),
-  /** Merged kvartal timeline (AN-183). NOT IN BACKEND YET, mocked in MSW. */
+  /** Merged kvartal timeline (AN-183). */
   timeline: (
     farmId: string,
     parcelId: string,
@@ -152,11 +147,12 @@ export const landApi = {
       ...signalOption(signal),
     }),
   // Live and switched-off products; a deleted one is no longer listed, records keep its name (AN-280, owner Q450 a).
-  products: (farmId: string, signal?: AbortSignal) =>
-    apiPage('/products', productSchema, {
-      query: { farmId, limit: LIST_LIMIT },
-      ...signalOption(signal),
-    }),
+  // Every page, answered as one page: the readers of other modules take its `items`.
+  products: async (farmId: string, signal?: AbortSignal): Promise<Page<Product>> => {
+    const items = await apiAllPages('/products', productSchema, { farmId }, signal);
+    const { length } = items;
+    return { items, meta: { page: 1, limit: length, total: length, totalCapped: false } };
+  },
   /** Every page (BW8e4); `activeOnly` asks `active=true` (R-25), else switched-off lakes are listed too. */
   lakes: (farmId: string, activeOnly: boolean, signal?: AbortSignal) =>
     apiAllPages('/lakes', lakeSchema, { farmId, ...(activeOnly && { active: 'true' }) }, signal),
@@ -178,7 +174,7 @@ export const landApi = {
     }),
   updateTenure: (parcelId: string, body: UpdateTenureRequest) =>
     apiRequest(`/parcels/${id(parcelId)}/tenure`, parcelTenureSchema, { method: 'PATCH', body }),
-  /** Wizard figures while typing (AN-15). NOT IN BACKEND YET, mocked in MSW. */
+  /** Wizard figures while typing (AN-15). */
   preview: (body: ParcelPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/parcels/preview', parcelPreviewSchema, {
       method: 'POST',
@@ -187,12 +183,12 @@ export const landApi = {
     }),
   create: (body: CreateParcelRequest) =>
     apiRequest('/parcels', parcelSchema, { method: 'POST', body }),
-  /** Wizard step 4 after the create (owner Q526 a). NOT IN BACKEND YET (BR-41, AN-128), mocked in MSW. */
+  /** Wizard step 4 after the create (owner Q526 a). */
   writeTrellis: (parcelId: string, body: TrellisWriteRequest) =>
     apiCommand(`/parcels/${id(parcelId)}/trellis`, { method: 'POST', body }),
   update: (parcelId: string, body: UpdateParcelRequest) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, { method: 'PATCH', body }),
-  /** The linked records that decide delete or archive (AN-17). NOT IN BACKEND YET (BR-35), mocked in MSW. */
+  /** The linked records that decide delete or archive (AN-17). */
   links: (farmId: string, parcelId: string) =>
     apiRequest(`/parcels/${id(parcelId)}/links`, parcelLinksSchema, { query: { farmId } }),
   /**

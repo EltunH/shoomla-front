@@ -22,6 +22,7 @@ import {
   machineTypeSchema,
   planPreviewSchema,
   stockBatchSchema,
+  stockCategorySchema,
   taskTypeSchema,
   workEntrySchema,
   workerCategorySchema,
@@ -169,9 +170,21 @@ export const fieldWorkApi = {
     apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
   employees: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/employees', employeeSchema, { farmId }, signal),
-  /** The farm's batches (openapi, no state filter: spent ones too, BW8h1 D-h5); the readers keep those with stock. */
-  stockBatches: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/materials/batches', stockBatchSchema, { farmId }, signal),
+  /**
+   * The farm's batches (openapi, no state filter: spent ones too, BW8h1 D-h5), each with its material's store category
+   * from the stock rows; the readers keep those with stock.
+   */
+  stockBatches: async (farmId: string, signal?: AbortSignal) => {
+    const [batches, stock] = await Promise.all([
+      apiAllPages('/materials/batches', stockBatchSchema, { farmId }, signal),
+      apiAllPages('/materials/stock', stockCategorySchema, { farmId }, signal),
+    ]);
+    const categories = new Map(stock.map((row) => [row.materialId, row.category]));
+    return batches.map((batch) => ({
+      ...batch,
+      category: categories.get(batch.materialId) ?? null,
+    }));
+  },
   /**
    * The machinery options (openapi, paged, BW8g4): the machines with their type row joined by `typeId` from the farm's
    * machine types (a system type's label by `systemKey`; an unlisted type null, «—»).

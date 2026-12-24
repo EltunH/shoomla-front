@@ -1,5 +1,6 @@
 import type { Parcel } from '@/features/land';
 import { db } from './db';
+import { toEnglish } from './english';
 import { entryCrewText, TASK_TYPES } from './fieldWork';
 import { VARIETIES } from './plantings';
 
@@ -26,7 +27,14 @@ function events(parcel: Parcel): Event[] {
     list.push({
       key: row.at,
       group: 'STRUCTURE',
-      item: { id: row.id, kind, date: row.at, who: row.actorName, note: row.note ?? null },
+      item: {
+        id: row.id,
+        kind,
+        date: row.at,
+        who: row.actorName,
+        note: row.note ?? null,
+        noteEn: row.note ? toEnglish(row.note) : null,
+      },
     });
   }
   const plantings = db.plantings.filter((item) => item.parcelId === parcel.id);
@@ -98,6 +106,7 @@ function events(parcel: Parcel): Event[] {
         note: entry.note,
         noMaterialReason: entry.noMaterialReason,
         crewText: entryCrewText(entry),
+        crewTextEn: toEnglish(entryCrewText(entry)),
         materials: entry.materials
           .filter((line) => line.quantityMilli > 0)
           .map(({ materialName, quantityMilli, unit }) => ({

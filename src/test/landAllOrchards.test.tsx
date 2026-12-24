@@ -31,13 +31,11 @@ const groupRow = (table: HTMLElement, name: string, index = 0) => {
   return row;
 };
 
-test('B-1: the KPI row is the organisation rollup; a writer sees the view-only notice and no create button', async () => {
+test('B-1: the KPI row reads «—» (the backend has no figures over every orchard); a writer sees the view-only notice and no create button', async () => {
   openAll('sahib@shoomla.az');
-  expect(await screen.findByText('Mülkiyyət 36% · İcarə 64%')).toBeInTheDocument();
-  expect(await kpiValue('Bağ')).toBe('2');
-  expect(await kpiValue('Kvartal')).toBe('8');
-  expect(screen.getByText('20,7 ha')).toBeInTheDocument();
-  expect(screen.getByTestId('tenure-own')).toHaveStyle({ width: '36%' });
+  expect(await kpiValue('Bağ')).toBe('—');
+  expect(await kpiValue('Kvartal')).toBe('—');
+  expect(screen.queryByTestId('tenure-own')).not.toBeInTheDocument();
   expect(
     screen.getByText(
       t('land.allFarmsViewOnly', {
@@ -84,22 +82,20 @@ test('B-12: a row links to its kvartal', async () => {
   expect(links[0]).toHaveAttribute('href', '/orchards/f2k1');
 });
 
-test('B-4: an orchard whose kvartals are all archived has no section and is not counted', async () => {
+test('B-4: an orchard whose kvartals are all archived has no section', async () => {
   for (const parcel of db.parcels) if (parcel.farmId === 'f2') parcel.status = 'ARCHIVED';
   openAll('sahib@shoomla.az');
   const table = await findTable();
   expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
   expect(within(table).getAllByRole('rowheader')).toHaveLength(1);
-  expect(await kpiValue('Bağ')).toBe('1');
 });
 
-test('B-5: no kvartal in any orchard: zeros, the header row, no empty-orchard card', async () => {
+test('B-5: no kvartal in any orchard: «—», the header row, no empty-orchard card', async () => {
   openAll('bos@shoomla.az');
-  // No area: the split reads «—» (BR-186).
   expect(
     await within((await screen.findByText(t('land.kpi.tenure'))).parentElement!).findByText('—'),
   ).toBeInTheDocument();
-  expect(await kpiValue('Bağ')).toBe('0');
+  expect(await kpiValue('Bağ')).toBe('—');
   const table = await findTable();
   expect(within(table).getAllByRole('row')).toHaveLength(1);
   expect(screen.queryByText(t('land.empty.title', { term: 'kvartal' }))).not.toBeInTheDocument();
@@ -177,8 +173,7 @@ test('B-11: the lakes card lists the lakes of every orchard', async () => {
 
 test('B-14: a view role gets the read-only banner, not the all-orchards notice', async () => {
   openAll('baxis@shoomla.az');
-  expect(await screen.findByText('Mülkiyyət 36% · İcarə 64%')).toBeInTheDocument();
-  expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
+  expect(await screen.findByText(t('common.readOnlyRole'))).toBeInTheDocument();
   expect(
     screen.queryByText(
       t('land.allFarmsViewOnly', {
@@ -225,23 +220,11 @@ test('B-16: one orchard list fails: the ledger shows the error and a retry reads
   expect(await within(await findTable()).findByText('Şamaxı Bağı')).toBeInTheDocument();
 });
 
-test('B-17: the organisation rollup fails: the KPI row shows the error, the ledger stays', async () => {
-  server.use(
-    http.get(`${v1}/farms/rollup`, () =>
-      HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 }),
-    ),
-  );
+test('B-20: a kvartal archived under one orchard is gone from the «Bütün bağlar» ledger at once', async () => {
   openAll('sahib@shoomla.az');
-  expect(await within(await findTable()).findByText('Şamaxı Bağı')).toBeInTheDocument();
   expect(
-    await screen.findByRole('button', { name: t('common.actions.retry') }),
+    await within(await findTable()).findByText('4 kvartal · 11,1 ha · 15 446 ağac'),
   ).toBeInTheDocument();
-  expect(screen.queryByText(t('land.kpi.tenure'))).not.toBeInTheDocument();
-});
-
-test('B-20: a kvartal archived under one orchard is gone from the organisation figures at once', async () => {
-  openAll('sahib@shoomla.az');
-  expect(await kpiValue('Kvartal')).toBe('8');
   useFarmScopeStore.setState({ selection: 'f1' });
   await userEvent.click(await screen.findByRole('link', { name: '2-ci kvartal' }));
   await userEvent.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
@@ -250,7 +233,7 @@ test('B-20: a kvartal archived under one orchard is gone from the organisation f
   await userEvent.click(within(dialog).getByRole('button', { name: /arxiv|Sil/i }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   useFarmScopeStore.setState({ selection: 'all' });
-  await waitFor(async () => expect(await kpiValue('Kvartal')).toBe('7'));
+  expect(await within(await findTable()).findByText(/^3 kvartal · .* ağac$/)).toBeInTheDocument();
 });
 
 // The kvartal URL under «Bütün bağlar» (gate G-1) is the detail itself since B13b: src/test/landAllDetail.test.tsx.
@@ -333,7 +316,7 @@ test('G-9: while the fruit names of one orchard are still on their way the ledge
     }),
   );
   openAll('sahib@shoomla.az');
-  expect(await screen.findByText('Mülkiyyət 36% · İcarə 64%')).toBeInTheDocument();
+  expect(await screen.findByText(t('land.kpi.tenure'))).toBeInTheDocument();
   await waitFor(() => expect(db.parcels.length).toBeGreaterThan(0));
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(screen.queryByText('— bağı')).not.toBeInTheDocument();

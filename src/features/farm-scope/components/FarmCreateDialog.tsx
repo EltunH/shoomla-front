@@ -12,11 +12,12 @@ import { useSelectedFarm } from '../hooks/useSelectedFarm';
 import { useFarmScopeStore } from '../store/useFarmScopeStore';
 
 const NAME_MIN = 2;
+const TEXT_MAX = 200; // backend limit of the name and the place
 
 /**
  * «Yeni bağ» (P:6819-6837, P:8636-8646): the name (2 trimmed characters) and an optional region. A save selects the new
- * orchard and opens Bağlar & Torpaq on its empty state. The full farm limit (422 `R-51`, owner Q425 a) and the mock's
- * used name (AN-155, Q435 a) stay in the form; any other refusal (403 `FORBIDDEN_SCOPE`) is a toast. The licence counter is Phase SA (owner N1 a, Q427).
+ * orchard and opens Bağlar & Torpaq on its empty state. The full farm limit (422 `R-51`, owner Q425 a) and a used
+ * name (owner Q435 a; 422 `3.10.5-unique`, a rule the backend does not have yet: request R-4 of slice B1) stay in the form; any other refusal (403 `FORBIDDEN_SCOPE`) is a toast. The licence counter is Phase SA (owner N1 a, Q427).
  */
 export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
           onError: (error) => {
             if (isApiError(error) && error.code === 'VALIDATION' && error.rule === 'R-51') {
               setLimitError(true);
-            } else if (isApiError(error) && error.code === 'VALIDATION' && error.field === 'name') {
+            } else if (isApiError(error) && error.rule === '3.10.5-unique') {
               setNameError(t('shell.farmCreate.duplicate'));
             } else {
               toast.error(t(errorMessageKey(error)));
@@ -117,6 +118,7 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
                 setNameError(null);
                 setLimitError(false);
               }}
+              maxLength={TEXT_MAX}
               placeholder={t('shell.farmCreate.namePlaceholder')}
             />
           )}
@@ -132,6 +134,7 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
               {...control}
               value={region}
               onChange={(event) => setRegion(event.target.value)}
+              maxLength={TEXT_MAX}
               placeholder={t('shell.farmCreate.regionPlaceholder')}
             />
           )}

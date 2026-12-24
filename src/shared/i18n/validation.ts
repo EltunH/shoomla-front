@@ -19,6 +19,8 @@ export const VALIDATION_KEYS = {
   passwordMismatch: 'validation.passwordMismatch',
   textTooLong: 'validation.textTooLong',
   textRefused: 'validation.textRefused',
+  overLimit: 'validation.overLimit',
+  rowsLimit: 'validation.rowsLimit',
 } as const satisfies Record<string, ParseKeys>;
 
 export type ValidationKey = (typeof VALIDATION_KEYS)[keyof typeof VALIDATION_KEYS];

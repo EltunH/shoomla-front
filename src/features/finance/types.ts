@@ -44,6 +44,7 @@ import type {
   finEventSchema,
   recordListMetaSchema,
   expenseStateSchema,
+  fieldMaterialSchema,
   expenseSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
@@ -201,12 +202,13 @@ export type WriteOffPreviewRequest = {
   materialId?: string;
   /** A kvartal's field material by name (with `parcelId`, AN-87). */
   fieldMaterial?: string;
+  unit?: z.infer<typeof fieldMaterialSchema>['unit'];
   quantityMilli?: number;
 };
 export type ManualWriteOffCategory = z.infer<typeof manualWriteOffCategorySchema>;
 /**
  * «+ Yeni qeyd»: a record by hand (`POST /v1/finance/damage-entries`), a store material (`POST /v1/stock-disposals`) or a
- * kvartal's field material (pending `POST /v1/finance/write-offs`, BR-41, the body as before BW8j8).
+ * kvartal's field material (`POST /v1/finance/write-offs`; its `unit` is the code).
  */
 export type WriteOffRequest =
   | { kind: 'entry'; body: ApiBody<'/v1/finance/damage-entries', 'post'> }
@@ -401,6 +403,8 @@ export type ExpenseRow = {
   source: ExpenseSource;
   /** The purchase or work entry behind an auto row (`sourceId`, S8:26); its void goes there. */
   sourceId: string | null;
+  /** The backend module of that document: a tara purchase (`tara`) is voided on the record itself. */
+  sourceModule: string | null;
   businessDate: string;
   categoryName: string;
   /** A registry party, or the worker category of a labour row (`partyType` WORKER). */
@@ -476,7 +480,8 @@ export type MayaFruit = {
   farmName: string;
   productName: string;
   harvestGram: number;
-  cost: number;
+  /** null = hidden (no «Pul məbləğlərini görür»). */
+  cost: number | null;
   costPerKgE4: number | null;
   salePrice: number | null;
   marginE4: number | null;
@@ -485,7 +490,7 @@ export type MayaFruit = {
     id: string;
     name: string;
     harvestGram: number;
-    cost: number;
+    cost: number | null;
     costPerKgE4: number | null;
     salePrice: number | null;
     marginE4: number | null;
@@ -512,15 +517,16 @@ export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram' | '
     id: string;
     name: string;
     harvestGram: number;
-    direct: number;
-    share: number;
+    /** The four amounts are null when hidden (no «Pul məbləğlərini görür»). */
+    direct: number | null;
+    share: number | null;
     /**
      * Net of `deferred` (direct + share − deferred, P:12176-12178); the kvartal `cost`, its maya range and the fruit card
      * figures are net too (P:12179, P:12207, P:12276), the Xərc-izahat stays gross (P:12682-12683).
      */
-    total: number;
+    total: number | null;
     /** R-07g: cost carried to the next season; 0 when none. */
-    deferred: number;
+    deferred: number | null;
     costPerKgE4: number | null;
   }[];
   /** Cost on it and no harvest yet («məhsulsuz»): only cells without a variety. */

@@ -156,7 +156,15 @@ test('N-10 (B-9): a double click on «Bağı yarat» sends one request', async (
   expect(seen).toHaveLength(1);
 });
 
-test('N-11: a used name («quba bağı») is refused under the field; the form stays', async () => {
+test('N-11: a used name («quba bağı») refused by the backend is said under the field; the form stays', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/farms`, () =>
+      HttpResponse.json(
+        { error: { code: 'VALIDATION', message: 'used', rule: '3.10.5-unique' } },
+        { status: 422 },
+      ),
+    ),
+  );
   const { user, dialog, name, save } = await openForm();
   await user.type(name, 'quba bağı');
   await user.click(save);
@@ -174,7 +182,15 @@ test('N-11b, B-17 (Q451 b, Q435 a; gate BG2 G-1): a look-alike («Quba Bagi») g
   expect(await screen.findByText(t('shell.farmCreate.saved'))).toBeInTheDocument();
 });
 
-test('N-11c, B-18: the same name under the backend key («QUBA BAĞI») is refused; no look-alike note', async () => {
+test('N-11c, B-18: the same name under the backend key («QUBA BAĞI») refused; no look-alike note', async () => {
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/farms`, () =>
+      HttpResponse.json(
+        { error: { code: 'VALIDATION', message: 'used', rule: '3.10.5-unique' } },
+        { status: 422 },
+      ),
+    ),
+  );
   const { user, dialog, name, save } = await openForm();
   await user.type(name, 'QUBA BAĞI');
   expect(within(dialog).queryByRole('status')).not.toBeInTheDocument();

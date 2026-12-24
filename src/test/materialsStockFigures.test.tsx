@@ -123,7 +123,8 @@ test('G-4: a role without money gets neither the banner count nor the line unit 
   expect(priced?.unitPrice).toBeUndefined();
 });
 
-test('G-5: Yararsız lines run oldest first (P:7506-7516)', async () => {
+// C1 (2026-12): the backend's order (disposal.repo.ts), not the prototype's.
+test('G-5: Yararsız lines run newest first', async () => {
   const seed = db.disposals.find((item) => item.id === 'dsp-1')!;
   db.disposals.push({ ...seed, id: 'dsp-late', reason: 'Gec', businessDate: '2026-09-01' });
   const { user } = await openStock();
@@ -131,5 +132,5 @@ test('G-5: Yararsız lines run oldest first (P:7506-7516)', async () => {
   await user.click(unusable.getByRole('button', { name: /Parsinka \(stolba\)/ }));
   const first = unusable.getByText('Yolda qırıldı');
   const late = unusable.getByText('Gec');
-  expect(first.compareDocumentPosition(late) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(late.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

@@ -1,4 +1,4 @@
-import { allowsOn, toggleOn, type Role, type ToggleId } from '@/features/auth';
+import { allowsOn, canSee, toggleOn, type Role, type ToggleId } from '@/features/auth';
 import { ALL_FARMS_ID } from '@/shared/api';
 import type { ModuleId } from '@/shared/config/routes';
 import { apiError } from './respond';
@@ -332,6 +332,13 @@ export function toggleOnRequest(request: Request, toggle: ToggleId, farmIds?: re
   const farm = seen?.farmId ?? askedFarmId(request);
   const covered = farmIds ?? (farm ? [farm] : (seen?.farmIds ?? user.farms.map((item) => item.id)));
   return covered.length > 0 && covered.every((id) => toggleOn(accessOn(user, id), toggle));
+}
+
+/** Whether the caller reads the module on the request's farm. */
+export function seesModule(request: Request, module: ModuleId) {
+  const user = accountFromRequest(request);
+  const farm = settled.get(request)?.farmId ?? askedFarmId(request);
+  return user !== null && farm != null && canSee([accessOn(user, farm)], module);
 }
 
 /**

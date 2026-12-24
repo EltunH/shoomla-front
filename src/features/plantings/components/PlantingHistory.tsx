@@ -11,7 +11,7 @@ import {
   formatTons,
 } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
-import { isNoRoute, plantingKeys, plantingsApi } from '../api/plantingsApi';
+import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { usePlantingCardQuery } from '../api/usePlantingQueries';
 import { lossRows } from '../format';
 import type { Planting, PlantingLoss, PlantingSeason } from '../types';
@@ -23,8 +23,11 @@ type ReplantHandler = ((loss: PlantingLoss) => void) | undefined;
 function SeasonCard({ season }: { season: PlantingSeason }) {
   const { t } = useTranslation();
   const margin =
-    season.marginState === 'VALUE' && season.marginQepik !== null
-      ? formatMoney(season.marginQepik)
+    season.marginState === 'VALUE'
+      ? // VALUE without the amount: the reader may not see money.
+        season.marginQepik === null
+        ? '—'
+        : formatMoney(season.marginQepik)
       : t(
           season.marginState === 'NO_COST'
             ? 'plantings.history.noCost'
@@ -177,9 +180,8 @@ export function PlantingHistory({
     })),
   });
   if (seasons.some((query) => query.isPending)) return <Skeleton className="h-16" />;
-  // The season history is a read the backend lacks (AN-134, BR-39): its 404 / 422 is no history; another failure shows
-  // its error above the loss lines, which stay (BW8f1).
-  const failed = seasons.find((query) => query.isError && !isNoRoute(query.error));
+  // A failed season history shows its error above the loss lines, which stay (BW8f1).
+  const failed = seasons.find((query) => query.isError);
   const error = failed && <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />;
 
   // `lostCount` adds the moves too (backend), so a planting with only a move is listed.

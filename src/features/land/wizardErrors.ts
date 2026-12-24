@@ -71,9 +71,9 @@ const GEOMETRY_FIELDS = new Map<string, keyof ParcelFormValues>([
 ]);
 
 /**
- * The tenure refusals (`parcel-tenure.helper.ts`, `tenure.service.ts`): each on its field with the app's own text. A
- * share lease's fee or pay (3.4.4-1, owner OQ-8 a / Q523 a, BR-38) is shown under the fee; a fee or contract area past
- * what the backend can hold (its DTO ceiling or 3.4.5-amount) under that field. null = not a tenure refusal.
+ * The tenure refusals (`parcel-tenure.helper.ts`, `tenure.service.ts`): each on its field with the app's own text; a fee or
+ * contract area past what the backend can hold (its DTO ceiling or 3.4.5-amount) under that field. null = not a tenure
+ * refusal.
  */
 function tenureErrorOf(error: ApiError): WizardError | null {
   const field = formFieldOf(error.field);
@@ -87,9 +87,6 @@ function tenureErrorOf(error: ApiError): WizardError | null {
   if (error.rule === '3.10.5-fk' && field === 'ownerPartyId') return at(field, 'land.errors.owner');
   if (error.rule === '3.4.5-owner') return at('ownerPartyId', VALIDATION_KEYS.required);
   if (error.rule === '3.4.5-period') return at('leaseEnd', VALIDATION_KEYS.dateOrder);
-  if (error.rule === '3.4.4-1' && (field === 'leaseFee' || field === 'leasePay')) {
-    return at('leaseFee', 'land.errors.shareLeaseMoney');
-  }
   if (error.rule === '3.4.5-amount') return at(field, 'land.errors.leaseAmount');
   const isDtoRefusal = error.rule === undefined && Array.isArray(error.details);
   if (isDtoRefusal && (field === 'leaseFee' || field === 'leaseArea')) {
@@ -104,6 +101,8 @@ function tenureErrorOf(error: ApiError): WizardError | null {
  */
 export function wizardErrorOf(error: unknown, hasSections = true): WizardError {
   if (!isApiError(error)) return { kind: 'other' };
+  // A closed period (R-52) is the caller's dated text, not «touches planted rows».
+  if (error.code === 'LOCKED' && error.rule === 'R-52') return { kind: 'other' };
   if (error.code === 'LOCKED') return { kind: 'step', step: 1, messageKey: 'land.errors.locked' };
   if (error.code !== 'VALIDATION') return { kind: 'other' };
   if (error.rule === 'R-29') return { kind: 'step', step: 1, messageKey: 'land.errors.rowLength' };
@@ -121,10 +120,10 @@ export function wizardErrorOf(error: unknown, hasSections = true): WizardError {
   if (error.rule === '3.10.5-fk' && error.field === 'lakeId') {
     return { kind: 'field', step: 0, field: 'lakeId', messageKey: 'land.errors.lake' };
   }
-  // A DTO refusal of the groups names only `rowGroups` (BE app.module.ts:51-57): the empty length the app leaves to
-  // the backend (BR-40) is what it can refuse there.
-  if (error.rule === undefined && error.field === 'rowGroups') {
-    return { kind: 'step', step: 1, messageKey: 'land.errors.rowLengthRequired' };
+  // The groups as a whole (a DTO refusal names only `rowGroups`, BE app-validation.pipe.ts) or one group's length the
+  // backend cannot derive from the trees (`rowGroups.{i}.lengthCm`, BE parcel.service.ts, BR-40).
+  if (error.rule === undefined && /^rowGroups(\.|$)/.test(error.field ?? '')) {
+    return { kind: 'step', step: 1, messageKey: 'land.errors.rowGroups' };
   }
   // A size change past the contract's yearly sum (bx1-c:79): the owner's Q656 a text on that size field, on its step;
   // the groups and the sections have no message of their own, so the step's callout says it (as R-29, 3.3.5-sections);

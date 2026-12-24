@@ -103,7 +103,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
           onClose();
         },
         onError: (error) => {
-          // 423 R-52: a batch was spent in a locked period after the list was read; the list re-reads with the flag.
+          // 423 R-52: a batch was received (`lockedBy` does not tell that) or spent in a locked period.
           if (isApiError(error) && error.code === 'LOCKED') {
             toast.error(t('materials.bulkPrice.lockedNow'));
             return;
@@ -113,10 +113,17 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
             setLateReason((current) => current ?? { text: '' });
             return;
           }
-          // 3.0.9-2: a price past what the line can hold (bx1-c:83; the range is not in openapi, AN-331); the dialog
-          // stays open (owner Q655 a).
+          // 3.0.9-2: the line's value out of its range; `max` comes only with a value over it, else it is below one
+          // qəpik. The dialog stays open (owner Q655 a).
           if (isApiError(error) && error.rule === '3.0.9-2') {
-            toast.error(t('materials.bulkPrice.priceTooBig'));
+            const isOver =
+              typeof error.details === 'object' && error.details !== null && 'max' in error.details;
+            toast.error(t(`materials.bulkPrice.${isOver ? 'priceTooBig' : 'priceTooSmall'}`));
+            return;
+          }
+          // 3.7.5-price: a batch was priced (or voided) after the list was read; the mutation reads it again.
+          if (isApiError(error) && error.rule === '3.7.5-price') {
+            toast.error(t('materials.bulkPrice.pricedMeanwhile'));
             return;
           }
           toast.error(t(errorMessageKey(error)));

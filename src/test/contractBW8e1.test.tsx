@@ -26,6 +26,7 @@ import type { ApiSchemas } from '@/shared/api/contract';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { serveRequestedParcelKeys } from './requestedParcelKeys';
 import { server } from './server';
 import { BASE_TERMS } from './terms';
 
@@ -95,11 +96,10 @@ function serveDetail(id: string, body: object) {
   );
 }
 
-/** `GET /v1/farms/{id}` answers exactly `FarmResponseDTO`; «rollup» falls through to the mock. */
+/** `GET /v1/farms/{id}` answers exactly `FarmResponseDTO`. */
 function serveFarmDto() {
   server.use(
     http.get(`${v1}/farms/:id`, ({ params }) => {
-      if (params.id === 'rollup') return undefined;
       const farm = USERS.flatMap((user) => user.farms).find((item) => item.id === params.id)!;
       const active = db.parcels.filter((p) => p.farmId === farm.id && p.status === 'ACTIVE');
       const data: FarmDto = {
@@ -262,7 +262,8 @@ describe('E1-1 .. E1-5 the parcel list', () => {
     expect(card).toHaveTextContent(/·\s*—/);
   });
 
-  test('E1-5 the same row with the mock extras reads as before', async () => {
+  test('E1-5 the same row with the requested keys reads as before', async () => {
+    serveRequestedParcelKeys();
     openLand();
     const table = await findTable();
     await within(table).findAllByRole('link', { name: '1-ci kvartal' });
@@ -329,16 +330,17 @@ describe('E1-6 .. E1-8 the parcel detail', () => {
 });
 
 describe('E1-9 .. E1-12 the farm figures and the group totals', () => {
-  test('E1-9 the KPI row from FarmResponseDTO only: kvartals, ha and live trees shown, «Bağ» and the tenure split «—»', async () => {
+  test('E1-9 the KPI row from FarmResponseDTO only: kvartals, ha and live trees shown, «Bağ» and the split read from them', async () => {
     serveFarmDto();
     const { queryClient } = openLand();
     expect(await kpiValue('Kvartal')).toBe('4');
-    expect(await kpiValue(t('land.kpi.orchards'))).toBe('—');
+    expect(await kpiValue(t('land.kpi.orchards'))).toBe('1');
     expect(await kpiValue(t('land.kpi.trees'))).toMatch(/^4\s321$/);
     expect(screen.getByText(t('land.kpi.hectares', { value: '11,1' }))).toBeInTheDocument();
     const tenure = screen.getByText(t('land.kpi.tenure')).parentElement!;
-    expect(within(tenure).getByText('—')).toBeInTheDocument();
-    expect(screen.queryByTestId('tenure-own')).not.toBeInTheDocument();
+    expect(
+      within(tenure).getByText(t('land.kpi.tenureSplit', { owned: 54, leased: 46 })),
+    ).toBeInTheDocument();
     expectNoContractError(queryClient);
   });
 
@@ -350,21 +352,6 @@ describe('E1-9 .. E1-12 the farm figures and the group totals', () => {
         t('land.orchardSummary', { count: 4, term: 'kvartal', area: '11,1', trees: '4 321' }),
       ),
     ).not.toHaveLength(0);
-  });
-
-  test('E1-11 «Bütün bağlar»: `/farms/rollup` still read; a 404 leaves the KPI cells «—» and the list renders', async () => {
-    const rollup = reads('/v1/farms/rollup');
-    server.use(
-      http.get(`${v1}/farms/rollup`, () =>
-        apiError(404, 'NOT_FOUND', 'Cannot GET /v1/farms/rollup'),
-      ),
-    );
-    openLand(ALL_FARMS);
-    expect(await within(await findTable()).findByText('Şamaxı Bağı')).toBeInTheDocument();
-    expect(await kpiValue('Kvartal')).toBe('—');
-    expect(await kpiValue(t('land.kpi.orchards'))).toBe('—');
-    expect(await kpiValue(t('land.kpi.trees'))).toBe('—');
-    expect(rollup.length).toBeGreaterThan(0);
   });
 
   test('E1-12 `/parcels/groups?farmId=f1` still read; on failure the group header totals read «—»', async () => {

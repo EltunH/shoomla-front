@@ -22,7 +22,7 @@ import {
   useTerm,
 } from '@/features/farm-scope';
 import { Button, Callout, ErrorState, ListSkeleton, PageHeader, Skeleton } from '@/shared/ui';
-import { isNoRoute, plantingKeys, plantingsApi } from '../api/plantingsApi';
+import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { useParcelSummaryQuery } from '../api/usePlantingQueries';
 import { matchesParcelSearch } from '../format';
 import { usePlantingDrawer } from '../hooks/usePlantingDrawer';
@@ -141,8 +141,7 @@ function OrchardPlantings({
           onSearch={setSearch}
           className={selected ? 'max-md:hidden' : undefined}
         >
-          {/* The summary is a read the backend lacks (BR-39): its 404 / 422 leaves the cells «—» (BW8f1). */}
-          {summary.isError && !isNoRoute(summary.error) && (
+          {summary.isError && (
             <div className="p-4">
               <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
             </div>
@@ -189,9 +188,12 @@ function OrchardPlantings({
           planting={lossFor}
           parcel={selected}
           varietyName={data.plantingName(lossFor)}
-          // Archived parcels take no new trees (P:13615, backend R-f).
+          // Archived parcels take no new trees (P:13615, backend R-f); a parcel of another product refuses the sort.
           moveTargets={data.parcels.filter(
-            (parcel) => parcel.id !== selected.id && parcel.status === 'ACTIVE',
+            (parcel) =>
+              parcel.id !== selected.id &&
+              parcel.status === 'ACTIVE' &&
+              parcel.productId === lossFor.productId,
           )}
           onClose={() => setLossFor(null)}
         />
@@ -256,7 +258,7 @@ function FarmGroups({
   return (
     <>
       {/* Once per orchard, on its first group (gate G-2). */}
-      {showSummaryError && summary.isError && !isNoRoute(summary.error) && (
+      {showSummaryError && summary.isError && (
         <div className="p-4">
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         </div>

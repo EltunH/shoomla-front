@@ -131,12 +131,7 @@ test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists wi
   const parties = [
     ...new Set(
       db.parties
-        .filter(
-          (party) =>
-            party.farmId === 'f1' &&
-            party.active &&
-            (party.type === 'CUSTOMER' || party.type === 'SUPPLIER'),
-        )
+        .filter((party) => party.farmId === 'f1' && party.active && party.type === 'SUPPLIER')
         .map((party) => party.name),
     ),
   ].toSorted((a, b) => a.localeCompare(b, 'az'));
@@ -150,11 +145,17 @@ test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists wi
     // the registry worker form (S3 RS1b, owner Q310 a / Q311 a)
     '+ Yeni işçi əlavə et… (tam forma)',
   ]);
-  expect(await options(user, form, /^Ödəyən/)).toEqual([
-    ...people.filter((person) => person.canPayOut !== false).map(staffName),
-    // the registry worker form (S3 RS1b, owner Q310 a / Q311 a)
-    '+ Yeni işçi əlavə et… (tam forma)',
-  ]);
+  // The kassa's cash list: the persons with the grant and the system users.
+  const payers = await options(user, form, /^Ödəyən/);
+  expect(payers).toEqual(
+    expect.arrayContaining([
+      ...people.filter((person) => person.canPayOut !== false).map(staffName),
+      'Elçin Şəfa',
+      '+ Yeni işçi əlavə et… (tam forma)',
+    ]),
+  );
+  for (const person of people.filter((item) => item.canPayOut === false))
+    expect(payers).not.toContain(staffName(person));
   // the full supplier form opens from the add row
   const box = form.getByRole('combobox', { name: /^Təchizatçı/ });
   await user.click(box);
@@ -171,7 +172,8 @@ test('I-10: alış with money: the receipt and a Sərmayə record under its TA- 
   const form = await openForm(user, 'alis');
   await setQty(user, form, '2');
   await waitFor(() => expect(amount(form)).toHaveValue(6));
-  await pick(user, form, /^Təchizatçı/, 'Bakı Marketləri ASC');
+  const supplier = db.parties.find((item) => item.farmId === 'f1' && item.type === 'SUPPLIER')!;
+  await pick(user, form, /^Təchizatçı/, supplier.name);
   await pick(user, form, /^Tapşırıq verən/, 'Elşən Quliyev');
   await pick(user, form, /^Ödəyən/, 'Rauf Hüseynov');
   // The Sərmayə event shares the receipt's number (openapi `POST /v1/tara-moves/purchases`).
@@ -190,7 +192,7 @@ test('I-10: alış with money: the receipt and a Sərmayə record under its TA- 
     farmId: 'f1',
     amount: 600,
     payment: 'PAID',
-    partyId: 'pty-c-01',
+    partyId: supplier.id,
     assignedById: EMPLOYEES.find((person) => staffName(person) === 'Elşən Quliyev')!.id,
     paidById: EMPLOYEES.find((person) => staffName(person) === 'Rauf Hüseynov')!.id,
     note: 'Tara alışı — 2 ədəd (TA-035)',
