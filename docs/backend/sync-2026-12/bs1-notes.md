@@ -91,3 +91,27 @@ discriminator mapping.
   `/finance/capex-summary` (C4), `/finance/maya/overview` (C5). Hidden is «—» or «gizli», never 0.
 - A4: A1 says the dashboard asks no money route without the right any more; confirm it at the BS3 merge with
   `live-c1.mjs` and drop its two allowed 403s then.
+- B3: `POST /v1/imports/work-entries` exists (`field-work/controllers/work-import.controller.ts:25`); `fieldWork/schemas.ts:1351`
+  still says «NOT IN BACKEND YET». Connect it on the real shape.
+- A3: search the whole `src/modules` before writing «no such route»; the comments «NOT IN BACKEND YET» in
+  `registry/api/{workers,varieties,tasks,materials}Api.ts` are old, the routes exist.
+- B1 left: hand-typed row numbers of the wizard's material step count over the whole kvartal and do not follow a removed
+  group (the user corrects them).
+
+## Orchestrator decisions for wave 3 (2026-12-24)
+
+- C3 owns the `meta.sum` change of `finance/schemas.ts` for its own lists; C4 (same track, next) does the rest the same way.
+- The void of an expense row picks its address by the document: tara = C2, lot = C3, fuel = C4. No branch may fall through to
+  `/purchases/{id}/void`.
+- C3: a preview answered 4xx never opens the save.
+- C4: the backend imports employees and opening balances, the app has no button (owner question Q758, default: not added).
+- B3: F-4 / F-5 are money (a Manager without the money right picks «Verildi» and a debt is written): `worker-deep`, live check with
+  the written payment read back. The mock is corrected before F-1, F-2 and F-13.
+- C4 (C3 for the lot rows): the mock answer of `POST /finance/events/{id}/cancel` differs from the contract in 30 places (C2);
+  the backend sends no `taraReceiptId` on it, the app opens the count dialog by `sourceModule: 'tara'`: drop the mock's key.
+- BS5 scenarios, not reachable live in the slices: failed preview of a planting, refusals of a tree move and a replanting, reopening a
+  season with sales (423), deleting a party with an open tara deposit or a fuel debt, R-52 texts with a real lock date, a network
+  error and 429 during refresh.
+- BS4 review, C2: another farm's place picked in a tara form takes the same-named type, else the first one (`TaraReceiptForm.tsx:130`,
+  `TaraCountForm.tsx:231`). Judge whether a silently picked other type can be saved by mistake; an empty choice is safer.
+- BS5, tara: closed period (423), archived farm, `HARD_CAP_RETRO`, `R-28`, credit purchase.

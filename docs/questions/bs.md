@@ -70,6 +70,41 @@ test `test/materials/tara-deposits.spec.ts:239`). Bu gün Menecer aldığı depo
 
 Cavab:
 
+### Q758 - İşçilərin və açılış balanslarının fayldan importu
+
+Fakt: backend-də hər iki import var (`POST /v1/imports/employees`, `POST /v1/imports/opening-balances`), proqramda düyməsi yoxdur.
+
+- a) İndi əlavə edilmir.
+- b) Reyestrdə «İmport» düyməsi əlavə olunur (mövcud import pəncərəsi ilə).
+- Tövsiyəm: a. Səbəb: bu işin məqsədi mövcud ekranları backend-ə uyğunlaşdırmaqdır; yeni ekran ayrıca iş olsun.
+- Default: a
+
+Cavab:
+
+### Q759 - Məhsulun standart ömrü və maşın xərci sinfi formada
+
+Fakt: backend məhsulun standart ömrünü (`lifespanYears`) və maliyyə kateqoriyasının maşın xərci sinfini saxlayır, formada bu sahələr
+yoxdur.
+
+- a) İndi əlavə edilmir.
+- b) Formalara əlavə olunur.
+- Tövsiyəm: a (Q758 ilə eyni səbəb).
+- Default: a
+
+Cavab:
+
+### Q760 - Saxlanmış planın redaktəsi / kopyası və bitmiş işin ləğvi
+
+Fakt: backend-də bunların route-u yoxdur, proqramda da ekranı yoxdur (`docs/backend/sync-2026-12/b3.md`). Bu gün planı dəyişmək üçün onu
+ləğv edib yenisini yazmaq lazımdır.
+
+- a) İndi əlavə edilmir.
+- b) Backend-dən istənilir, sonra ekran qurulur.
+- Tövsiyəm: a. Səbəb: iki tərəfdə də yeni funksiyadır, bu işin hədəfi deyil.
+- Default: a
+
+Cavab:
+
 ## İş zamanı verilən qərarlar
 
 Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçün nə etmək lazımdır.

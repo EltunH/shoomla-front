@@ -80,7 +80,8 @@ Three agents in the main tree, disjoint files, no commits by agents. Fix the 118
 
 ### BS2 - Module by module, against the running backend
 
-Status: in_progress (wave 1: A1 committed `74a3929a`, B1 and C1 before commit; wave 2: A2, B2, C2 tables done)
+Status: in_progress (wave 1 done: A1 `74a3929a`, B1 `a97b67cc` + `36d44348`, C1 `436ba5d3`; wave 2: A2, B2, C2 in code and live run;
+wave 3: A3, B3, C3 tables done)
 
 Three worktrees with their own `node_modules`, one branch and one organisation each. Slices of a track run one after
 another, tracks in parallel.
@@ -109,7 +110,8 @@ Exit of a slice: no `CONTRACT` console error, no unexpected 4xx / 5xx, every wri
 
 ### BS3 - Merge
 
-Status: pending
+Status: in_progress. Wave 1 (`a4004556`, without `36d44348`): vitest 5665 / 5665 in 408 files, lint, i18n, guards, build and bundle
+green (app 841.9 / 845 KB, finance 241.7 / 245 KB); live-a1, live-b1, live-c1 passed on the merged code.
 
 After every wave merge the three tracks into `feat/backend-sync`: typecheck, lint, i18n, guards, full vitest, build,
 smoke on the real backend. A conflict is solved by the backend fact, never by «take ours».
