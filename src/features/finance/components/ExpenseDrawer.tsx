@@ -44,6 +44,7 @@ import {
   toast,
 } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { useCreateExpenseMutation } from '../api/useFinanceMutations';
 import {
   useCashPayerOptions,
@@ -174,7 +175,7 @@ export function ExpenseDrawer({
   const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [farmId, setFarmId] = useState(link?.farmId ?? activeFarmId);
   const [date, setDate] = useState(todayIso());
   // null = the backend's first category, like the prototype's «Əməliyyat» default (P:16436).
@@ -364,6 +365,7 @@ export function ExpenseDrawer({
     (figures.lots.length < lotIds.length || figures.lots.some((item) => item.isClosed));
   const canSave =
     isComplete &&
+    refusal === null &&
     !isReasonLong &&
     (isPreviewMissing ||
       (figures !== undefined &&
@@ -544,14 +546,13 @@ export function ExpenseDrawer({
     // A split's total is the backend's (C13; owner Q561 re-decided b): the preview's Σ, else left out and the backend
     // sums the lines (pending BR-79). A whole-farm expense is the typed amount.
     const total = isSplit ? figures?.total : toScaled(amount, QEPIK_PER_MANAT);
-    const body: ExpenseRequest = {
+    const content: Omit<ExpenseRequest, 'clientUuid'> = {
       kind: 'EXPENSE',
       farmId,
       businessDate: date,
       categoryId: pickedCategory,
       ...(total === undefined || total === null ? {} : { amount: total }),
       payment,
-      clientUuid,
       ...(partyId ? { partyId } : {}),
       ...(isSplit ? { lines: previewLines } : {}),
       ...(needsAssigned ? { assignedById } : {}),
@@ -562,13 +563,23 @@ export function ExpenseDrawer({
       ...(isShipment ? { shipmentIds } : {}),
       ...(isLot ? { lotIds } : {}),
     };
-    return save.mutateAsync(body, {
-      onSuccess: (record) => {
-        toast.success(t('finance.expenseForm.saved', { docNo: record.docNo }));
-        onClose();
-      },
-      onError: handleError,
+    // The key is of what was typed: a split's total and the late season come from the preview, which may change between
+    // two identical clicks (the late reason is the note).
+    const clientUuid = retryKey({
+      ...content,
+      amount: isSplit ? undefined : content.amount,
+      lateReason: undefined,
     });
+    return save.mutateAsync(
+      { ...content, clientUuid },
+      {
+        onSuccess: (record) => {
+          toast.success(t('finance.expenseForm.saved', { docNo: record.docNo }));
+          onClose();
+        },
+        onError: handleError,
+      },
+    );
   };
 
   const personPicker = (

@@ -31,7 +31,7 @@ import {
   usePaymentPreviewQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
-import { isRefusal, moneyText, refusalDate, retroText } from '../records';
+import { isRefusal, moneyText, refusalDetail, retroText } from '../records';
 import { isMoney, paymentFormSchema } from '../schemas';
 import type {
   PaymentFormValues,
@@ -170,6 +170,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
     setHeadDocNo(undefined);
+    // The old amount belongs to the old picks: empty until the new ones' figures fill it.
+    change({ amount: '' });
     setFillPending(true);
   };
 
@@ -185,7 +187,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     }
     // The day: a past one the kassa would close below zero, one before a debt it names, or one to come (no field named).
     const retro = retroText(t, error);
-    const debtDate = isApiError(error) ? refusalDate(error, 'debtDate') : null;
+    const debtDate = isApiError(error) ? refusalDetail(error, 'debtDate') : null;
     if (retro || debtDate) {
       setErrors({
         date: retro ?? t('finance.payment.errors.dateEarly', { date: formatDate(debtDate ?? '') }),
@@ -204,7 +206,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
           ? t('finance.expenseForm.errors.noCashPermission')
           : error.rule === 'B10'
             ? t('finance.payment.errors.dateEarly', {
-                date: formatDate(refusalDate(error, 'minDate') ?? minDate ?? values.date),
+                date: formatDate(refusalDetail(error, 'minDate') ?? minDate ?? values.date),
               })
             : error.rule === '3.0.9-3'
               ? t('finance.payment.errors.futureDate')
@@ -234,7 +236,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
   const submit = () => {
-    if (!isComplete || overdraft || isDateEarly || refusal) return;
+    if (!isComplete || !isFresh || overdraft || isDateEarly || refusal) return;
     setOverdraftFor(null);
     const common = {
       farmId: payee.farmId,
@@ -342,9 +344,15 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
             type="submit"
             form="finance-payment"
             size="lg"
-            // An overdraft or a refusal of the preview blocks; without an answer the backend's 409 decides (D-j1).
+            // An overdraft or a refusal of the preview blocks, as does one still asked: its figures belong to other picks.
+            // A failed one does not (D-j1): the backend's 409 decides, and the form warns of an overpay.
             disabled={
-              !isComplete || overdraft !== null || refusal !== null || isDateEarly || save.isPending
+              !isComplete ||
+              !isFresh ||
+              overdraft !== null ||
+              refusal !== null ||
+              isDateEarly ||
+              save.isPending
             }
             loading={inFlight.pending}
           >
@@ -421,6 +429,11 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
               </p>
             )}
           </div>
+        )}
+        {isFresh && preview.isError && !refusal && (
+          <Callout tone="warning" className="text-label font-semibold">
+            {t('finance.payment.noFigures')}
+          </Callout>
         )}
         {figures && figures.overpay !== null && figures.overpay > 0 && (
           <Callout tone="warning" className="text-label font-semibold">

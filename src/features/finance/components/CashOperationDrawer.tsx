@@ -22,6 +22,7 @@ import {
   toast,
 } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { useCreateCashOperationMutation } from '../api/useFinanceMutations';
 import {
   useCashAccountsQuery,
@@ -108,7 +109,7 @@ export function CashOperationDrawer({
   const save = useCreateCashOperationMutation();
   const accounts = useCashAccountsQuery();
   const opening = useHasOpeningQuery(activeFarmId);
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const { seesMoney } = useFinancePermissions();
   const firstOp: CashOperationKind = seesMoney ? 'TRANSFER' : 'CASH_IN';
   const [op, setOp] = useState<CashOperationKind>(initial?.op ?? firstOp);
@@ -301,12 +302,11 @@ export function CashOperationDrawer({
     if (!isComplete || overdraft || refusal || !farmId) return;
     setRefusedFor(null);
     const hasParty = (op === 'CASH_IN' || op === 'CASH_OUT') && partyId !== '';
-    const body: CashOperationRequest = {
+    const content: Omit<CashOperationRequest, 'clientUuid'> = {
       op,
       farmId,
       amount: toScaled(amount, QEPIK_PER_MANAT),
       businessDate: date,
-      clientUuid,
       // Q594 b: `debt` only with the switch on; the real backend takes a transfer without it today (BR-62a).
       ...(isTransfer && counterFarmId ? { counterFarmId, ...(debt ? { debt } : {}) } : {}),
       ...(hasParty ? { partyId } : {}),
@@ -314,13 +314,16 @@ export function CashOperationDrawer({
       ...(isIn ? { receivedById: executedById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
-    return save.mutateAsync(body, {
-      onSuccess: (operation) => {
-        toast.success(t('finance.cashOp.saved', { docNo: operation.docNo }));
-        onClose();
+    return save.mutateAsync(
+      { ...content, clientUuid: retryKey(content) },
+      {
+        onSuccess: (operation) => {
+          toast.success(t('finance.cashOp.saved', { docNo: operation.docNo }));
+          onClose();
+        },
+        onError: handleError,
       },
-      onError: handleError,
-    });
+    );
   };
 
   const farmSelect = (

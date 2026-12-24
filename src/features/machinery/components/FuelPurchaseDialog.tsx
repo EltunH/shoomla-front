@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
-import { useCashPayerOptions, useQuickParty } from '@/features/finance';
+import { isMoney, useCashPayerOptions, useQuickParty } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { PartyFormDialog, useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { isApiError } from '@/shared/api';
@@ -99,7 +99,8 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, seesMoney, onClose
   const errors = form.formState.errors;
   const isCredit = values.pay === 'CREDIT';
   const litresMilli = scaled(values.litres, MILLI);
-  const unitPrice = scaled(values.price, QEPIK_PER_MANAT);
+  const isPriceBad = values.price.trim() !== '' && !isMoney(values.price);
+  const unitPrice = isPriceBad ? null : scaled(values.price, QEPIK_PER_MANAT);
 
   // «Ödəyən» starts on the caller when the farm's cash list has them (P:11347, R-53).
   const payerSet = useRef(false);
@@ -274,7 +275,12 @@ export function FuelPurchaseDialog({ farmId, farmName, tanks, seesMoney, onClose
               />
             )}
           </Field>
-          <Field label={t('machinery.fuel.purchase.price')} required size="compact">
+          <Field
+            label={t('machinery.fuel.purchase.price')}
+            required
+            size="compact"
+            error={isPriceBad ? t('validation.moneyDecimals') : undefined}
+          >
             {(control) => (
               <Input
                 {...control}

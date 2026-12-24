@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
-import { useCashPayerOptions, useQuickParty } from '@/features/finance';
+import { isMoney, useCashPayerOptions, useQuickParty } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import {
   MaterialFormDialog,
@@ -67,6 +67,9 @@ const RULE_FIELD: Record<string, keyof PurchaseFormValues> = {
   'R-28': 'dueDate',
   '3.0.9-3': 'date',
 };
+
+/** A typed sum that is not one in whole qepik: a third decimal is an error, not rounded. */
+const isMoneyBad = (value: string) => value.trim() !== '' && !isMoney(value);
 
 /** The form field a refusal blames. */
 const blamedField = (error: ApiError) =>
@@ -409,7 +412,13 @@ export function PurchaseDrawer({ farmId, seesMoney, onClose }: PurchaseDrawerPro
           <Field
             label={t('materials.purchaseForm.price')}
             size="compact"
-            error={previewField === 'price' ? previewText : fieldError(errors.price)}
+            error={
+              isMoneyBad(values.price)
+                ? t('validation.moneyDecimals')
+                : previewField === 'price'
+                  ? previewText
+                  : fieldError(errors.price)
+            }
           >
             {(control) => (
               <Input
@@ -527,24 +536,26 @@ export function PurchaseDrawer({ farmId, seesMoney, onClose }: PurchaseDrawerPro
                 showOptional
                 hint={t('materials.purchaseForm.advanceHint')}
                 error={
-                  advanceIssue === 'OVER_AMOUNT'
-                    ? t('materials.purchaseForm.errors.advanceOverAmount', {
-                        amount: formatMoney(figures?.amount ?? 0),
-                      })
-                    : overdraft?.kind === 'PAST_DATE'
-                      ? t('materials.purchaseForm.errors.advanceOverPastDate', {
-                          farm: farmName,
-                          date: formatDate(values.date),
-                          balance: moneyText(overdraft.balance),
+                  isMoneyBad(values.advance)
+                    ? t('validation.moneyDecimals')
+                    : advanceIssue === 'OVER_AMOUNT'
+                      ? t('materials.purchaseForm.errors.advanceOverAmount', {
+                          amount: formatMoney(figures?.amount ?? 0),
                         })
-                      : overdraft
-                        ? t('materials.purchaseForm.errors.advanceOverBalance', {
+                      : overdraft?.kind === 'PAST_DATE'
+                        ? t('materials.purchaseForm.errors.advanceOverPastDate', {
                             farm: farmName,
+                            date: formatDate(values.date),
                             balance: moneyText(overdraft.balance),
                           })
-                        : values.advance.trim() !== '' && !isPrice(values.advance)
-                          ? t('materials.purchaseForm.errors.advanceInvalid')
-                          : fieldError(errors.advance)
+                        : overdraft
+                          ? t('materials.purchaseForm.errors.advanceOverBalance', {
+                              farm: farmName,
+                              balance: moneyText(overdraft.balance),
+                            })
+                          : values.advance.trim() !== '' && !isPrice(values.advance)
+                            ? t('materials.purchaseForm.errors.advanceInvalid')
+                            : fieldError(errors.advance)
                 }
               >
                 {(control) => (

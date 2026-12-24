@@ -89,7 +89,7 @@ async function sweep() {
   };
   for (const x of (await list('/payments')).filter((y) => live(y) && parties.has(y.partyId))) await drop(`/payments/${x.id}/cancel`);
   for (const kind of ['EXPENSE', 'CAPEX', 'INCOME'])
-    for (const x of (await list(`/finance/events?kind=${kind}`)).filter((y) => live(y) && parties.has(y.partyId)))
+    for (const x of (await list(`/finance/events?status=CONFIRMED&kind=${kind}`)).filter((y) => live(y) && parties.has(y.partyId)))
       await drop(
         x.sourceModule === 'lot' ? `/finance/lots/${x.sourceId}/cancel` : x.sourceModule === 'fuel' ? `/fuel-moves/${x.sourceId}/void` : `/finance/events/${x.id}/cancel`,
       );
@@ -104,7 +104,7 @@ const debt = async () => (await must('GET', `/balances?${at}&limit=100`)).find((
 const spent = async () => (await must('GET', `/finance/summary?${at}&kind=EXPENSE&year=all`)).total;
 const capital = async () => (await must('GET', `/finance/capex-summary?${at}`)).total;
 const all = async () => ({ kassa: await kassa(), debt: Math.abs(await debt()), spent: await spent(), capital: await capital() });
-const events = (kind) => must('GET', `/finance/events?${at}&kind=${kind}&limit=100`);
+const events = (kind) => must('GET', `/finance/events?status=CONFIRMED&${at}&kind=${kind}&limit=100`);
 const newest = async (kind, find) => (await events(kind)).find(find);
 const event = (id) => must('GET', `/finance/events/${id}?${at}`);
 const start = await all();
@@ -258,19 +258,18 @@ try {
     const card = async () => plain(await O.dialog.innerText());
     check('the card: partly paid, the rest', (await card()).includes(fi.expenseDetail.statePartial) && (await card()).includes('30 ₼'), await card());
     await O.page.reload();
+    expected = [[423, '/cancel']];
+    await voidRowBlocked(owed.docNo, owed.pays[0].docNo);
     expected = [];
-    await voidRowBlocked(owed.docNo);
     owed.pays.push(await pay(3_000));
     await openCard(O, owed.docNo);
     check('the card: paid off', (await card()).includes(fi.expenseDetail.stateSettled), await card());
     await O.page.reload();
     for (const item of owed.pays) await cancel(`/payments/${item.id}/cancel`);
   });
-  async function voidRowBlocked(docNo) {
-    await O.tab('opex');
-    await O.page.getByLabel(fi.expenses.searchLabel).fill(docNo);
-    await rowButton(O, 'voidOf', docNo).click();
-    await O.see('a partly paid debt is not voided', fi.voidExpense.paidBlock);
+  async function voidRowBlocked(docNo, paymentDocNo) {
+    await voidRow(O, 'opex', docNo);
+    await O.see('a debt a payment names is not voided', put(fi.voidExpense.paidBlock, { docNo: paymentDocNo }));
     await O.page.reload();
   }
   let retro;

@@ -418,7 +418,9 @@ export const transferSchema = z.object({
 
 /** A typed decimal still above zero at the API scale: «0,0004» L is 0 milli and would go out as 0. */
 export const isQuantity = (value: string) => isDecimal(value) && toScaled(value, MILLI) > 0;
-export const isPrice = (value: string) => isDecimal(value) && toScaled(value, QEPIK_PER_MANAT) > 0;
+/** A price in whole qepik (as finance `isMoney`): a third decimal is an error, not rounded. */
+export const isPrice = (value: string) =>
+  /^\d+([.,]\d{1,2})?$/.test(value.trim()) && toScaled(value, QEPIK_PER_MANAT) > 0;
 
 /**
  * F4 transfer modal (MATERIALS_SPEC 3.4): which fields are required (P:15270-15273). Whether the quantity fits the

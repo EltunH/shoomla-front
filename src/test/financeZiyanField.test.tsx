@@ -109,8 +109,11 @@ test('I-11: a stock pick is dropped when a kvartal is chosen (app decision Q77)'
   await user.click(material);
   const first = (await within(material.parentElement!).findAllByRole('option'))[0]!;
   await user.click(first);
-  expect(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ })).not.toHaveValue('');
+  expect(material).not.toHaveValue('');
+  // Store material asks no description: the backend has no key for it (c5.md, request 6).
+  expect(dialog.queryByRole('textbox', { name: /^Nə zərər gördü/ })).toBeNull();
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
+  expect(dialog.getByRole('combobox', { name: /^Material/ })).toHaveValue('');
   expect(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ })).toHaveValue('');
   expect(dialog.getByRole('button', { name: 'Qeyd et' })).toBeDisabled();
 });

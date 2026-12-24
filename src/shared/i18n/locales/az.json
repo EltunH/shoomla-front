@@ -82,7 +82,8 @@
     "textTooLong": "Ən çox 200 simvol yazın",
     "overLimit": "Bu rəqəm icazə verilən həddən böyükdür — kiçildin",
     "rowsLimit": "Cərgələrin cəmi 10 000-dən çox ola bilməz",
-    "textRefused": "Mətn qəbul olunmadı — yoxlayıb dəyişin"
+    "textRefused": "Mətn qəbul olunmadı — yoxlayıb dəyişin",
+    "moneyDecimals": "Məbləği qəpiyə qədər yazın: vergüldən sonra ən çox 2 rəqəm (məs. 2,25)"
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
@@ -4630,6 +4631,7 @@
         "inRefund": "Tərəfin sizə borcu (avans / artıq ödəniş): {{amount}} — bu məbləği kassaya GERİ alırsınız.",
         "record": "Qeydin qalığı: {{amount}} — bu ödəniş məhz {{docNo}} qeydinə bağlanır; qismən ödəniş mümkündür."
       },
+      "noFigures": "Qalıq borc yüklənmədi — məbləği özünüz yoxlayın. Borcdan artıq yazılan hissə tərəfin balansına avans kimi düşəcək.",
       "breakdown": {
         "title": "Bu borc hansı qeydlərdən ibarətdir — açıq qalıqlar",
         "picked": "Seçilib",
@@ -4691,6 +4693,7 @@
       "confirm": "Ləğv et",
       "done": "{{docNo}} ləğv olundu",
       "payeeGone": "Bu ödənişin tərəfi silinib — ödəniş ləğv edilə bilməz.",
+      "employeeGone": "Bu ödənişin işçisi silinib — ödəniş ləğv edilə bilməz.",
       "button": "{{docNo}} ödənişini ləğv et",
       "buttonTitle": "Ödənişi ləğv et",
       "metaOp": "{{docNo}} · Kassa · {{amount}}",
@@ -5500,7 +5503,8 @@
     "voidExpense": {
       "purchase": "Anbar alışı",
       "done": "{{docNo}} ləğv olundu",
-      "paidBlock": "Bu borca artıq ödəniş edilib (tam və ya qismən) — qeydi birbaşa ləğv etmək olmaz: ödəniş ortada qalar, tərəf balansı süni artıya düşər, kassadan çıxan pul isə geri qayıtmaz. Səhv ödənişi düzəltmək üçün Kassa & Balanslarda əks əməliyyat yazın, sonra qeydi ləğv edin.",
+      "paidBlock": "Bu qeyd {{docNo}} ödənişinə bağlıdır. Əvvəl Kassa & Balanslarda, «Kassa hərəkətləri» siyahısında {{docNo}} ödənişini ləğv edin, sonra bu qeydi ləğv edin.",
+      "paidBlockNoNumber": "Bu qeyd bir ödənişə bağlıdır. Əvvəl Kassa & Balanslarda, «Kassa hərəkətləri» siyahısında həmin ödənişi ləğv edin, sonra bu qeydi ləğv edin.",
       "batchBlock": "Bu alışdan sahəyə götürmə olub — partiya toxunulub, birbaşa ləğv olunmur. Əvvəl bağlı iş qeydlərini ləğv edin (material anbara qayıtsın), sonra alışı ləğv edin.",
       "kind": {
         "EXPENSE": "Məsrəf",
@@ -5526,7 +5530,8 @@
       "fuel": "Yanacaq alışı",
       "fuelBlock": "Bu alışın yanacağından istifadə olunub — alış ləğv olunmur.",
       "bySource": "Bu qeydi başqa sənəd yaradıb — o, öz sənədində ləğv olunur.",
-      "employeeDeleted": "Bu qeydin işçisi silinib — qeyd ləğv oluna bilməz."
+      "employeeDeleted": "Bu qeydin işçisi silinib — qeyd ləğv oluna bilməz.",
+      "notMonthly": "Bu maaş ləğv olunmur: həmin ay yenidən hesablana bilməz, çünki işçi indi aylıq maaşda deyil və ya aylıq maaşa sonradan keçib."
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",
