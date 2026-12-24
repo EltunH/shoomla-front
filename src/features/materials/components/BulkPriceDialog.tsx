@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { isMoney } from '@/features/finance';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -49,6 +50,13 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const [idempotencyKeys] = useState(() => new Map<string, string>());
   const rows = batches.data ?? [];
   const priced = rows.filter((batch) => isPrice(prices[batch.id] ?? ''));
+
+  // One unreadable price holds the save: its row would be left out unsaid.
+  const isBad = (batch: MaterialBatch) => {
+    const price = prices[batch.id]?.trim() ?? '';
+    return price !== '' && !isMoney(price);
+  };
+  const hasBad = rows.some(isBad);
 
   const farmName = farms.find((farm) => farm.id === farmId)?.name ?? '';
   const stockRow = (batch: MaterialBatch) =>
@@ -156,7 +164,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
             size="lg"
             onClick={() => inFlight.run(submit)}
             // Grey until one price is typed (`priceFixSaveN`, P:16811).
-            disabled={priced.length === 0}
+            disabled={priced.length === 0 || hasBad}
             loading={inFlight.pending}
           >
             {t('materials.bulkPrice.save')}
@@ -204,6 +212,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                   docNo: batch.docNo ?? storePlace,
                 })}
                 value={prices[batch.id] ?? ''}
+                aria-invalid={isBad(batch)}
                 onChange={(event) =>
                   setPrices((current) => ({ ...current, [batch.id]: event.target.value }))
                 }
@@ -216,6 +225,11 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
           );
         })}
       </ul>
+      {hasBad && (
+        <p role="alert" className="mt-2 text-label text-danger">
+          {t('validation.moneyDecimals')}
+        </p>
+      )}
       {lateReason && (
         <div className="mt-[14px]">
           <Field

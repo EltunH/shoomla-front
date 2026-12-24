@@ -126,6 +126,8 @@ export function WriteOffRecordDialog({
   };
   // A kvartal picked: the loss is taken from its field material, keyed by name and unit (P:13824-13830).
   const isField = isMaterial && parcelId !== '';
+  // A store disposal has no key for the description (request in c5.md): the form does not ask a text that would be lost.
+  const isStock = isMaterial && !isField;
   const canTakeStock = materialPermissions(accessOf(user, farmId)).canWrite;
   const needsStockRight = isMaterial && !isField && !canTakeStock;
   const stock = useStockQuery(farmId, isMaterial && !isField && canTakeStock);
@@ -205,7 +207,7 @@ export function WriteOffRecordDialog({
 
   const canSave =
     date !== '' &&
-    description.trim().length >= MIN_DESCRIPTION &&
+    (isStock || description.trim().length >= MIN_DESCRIPTION) &&
     reason.trim().length >= MIN_REASON &&
     isQuantityValid &&
     isValueValid &&
@@ -620,18 +622,20 @@ export function WriteOffRecordDialog({
           {t('finance.writeOffForm.journalOnly')}
         </p>
       )}
-      <Field label={t('finance.writeOffForm.description')} size="compact" required>
-        {(control) => (
-          <Input
-            {...control}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            maxLength={MAX_DESCRIPTION}
-            placeholder={t('finance.writeOffForm.descriptionPlaceholder')}
-            className={cn(CONTROL, 'mb-3')}
-          />
-        )}
-      </Field>
+      {!isStock && (
+        <Field label={t('finance.writeOffForm.description')} size="compact" required>
+          {(control) => (
+            <Input
+              {...control}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={MAX_DESCRIPTION}
+              placeholder={t('finance.writeOffForm.descriptionPlaceholder')}
+              className={cn(CONTROL, 'mb-3')}
+            />
+          )}
+        </Field>
+      )}
       <div className="mb-3 grid grid-cols-3 gap-3">
         <Field label={t('finance.writeOffForm.quantity')} size="compact">
           {(control) => (

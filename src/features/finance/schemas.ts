@@ -633,9 +633,9 @@ export const payrollTodaySchema = z.object({
       open: z.number().int().optional(),
       oldestDueOn: z.string(),
       overdueDays: z.number().int(),
-      /** The unpaid salary months due, YYYY-MM oldest first (P:9257; AN-377, BR-148). NOT IN BACKEND YET. */
+      /** The unpaid salary months due, YYYY-MM oldest first (P:9257; AN-377). */
       months: z.array(z.string()).optional(),
-      /** Its other open records due (P:9257 «+ k qeyd»; AN-377, BR-148). NOT IN BACKEND YET. */
+      /** Its other open records due (P:9257 «+ k qeyd»; AN-377). */
       otherCount: z.number().int().optional(),
     }),
   ),
@@ -1459,7 +1459,7 @@ export const mayaShareSchema = z.object({
 }) satisfies z.ZodType<ApiSchemas['MayaShareResponseDTO']>;
 
 /**
- * Pending `GET /v1/{payments | cash-operations | finance/events}/{id}/void-check?farmId` (audit M-18, BR-150, AN-379):
+ * `GET /v1/{payments | cash-operations | finance/events}/{id}/void-check?farmId` (audit M-18, BR-150, AN-379):
  * the 409 a void of money that came in would answer (`cash-balance.service.ts:46-56`), read before the save; null when
  * the void goes through.
  */

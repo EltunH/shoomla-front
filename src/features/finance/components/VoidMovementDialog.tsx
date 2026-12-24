@@ -22,14 +22,16 @@ const MIN_REASON = 3;
 const MAX_REASON = 200;
 /** The backend's rule for a payment whose party was deleted (owner §38, openapi `POST /v1/payments/{id}/cancel`). */
 const PAYEE_GONE = '3.9.5-payee';
+/** The same for one to a deleted employee (BE payment.service.ts cancel). */
+const EMPLOYEE_GONE = '3.9.5-employee';
 
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a cashbook row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16069-16110): an `ÖD-`
  * receipt (`POST /v1/payments/{id}/cancel`; it stays struck in the book), a `KS-` operation (Q53 a,
  * `POST /v1/cash-operations/{id}/cancel`; a transfer goes from both kassas) or a count (owner Q552 re-decided b,
- * pending `POST /v1/cash-counts/{id}/void`, BR-68), each with `{farmId, reason}` (D-j2). The kassa and balance effects
+ * `POST /v1/cash-counts/{id}/void`), each with `{farmId, reason}` (D-j2). The kassa and balance effects
  * go back. Money in (a received payment; an opening, cash in or transfer, whose receiver loses it) is checked when the
- * dialog opens (audit M-18, pending `void-check`, BR-150): spent cash blocks «Ləğv et» with the prototype's red text
+ * dialog opens (audit M-18, `void-check`): spent cash blocks «Ləğv et» with the prototype's red text
  * before the save; the 409 OVERDRAFT / HARD_CAP_RETRO of the save stays the guard (a failed check, cash spent meanwhile).
  */
 export function VoidMovementDialog({
@@ -105,11 +107,14 @@ export function VoidMovementDialog({
             setIsOutOfScope(true);
             return;
           }
-          // A deleted party's payment is not voided (owner §38): 422 `3.9.5-payee`.
+          // A deleted party's or employee's payment is not voided (owner §38).
+          const rule = isApiError(error) ? error.rule : undefined;
           toast.error(
-            isApiError(error) && error.rule === PAYEE_GONE
+            rule === PAYEE_GONE
               ? t('finance.voidPayment.payeeGone')
-              : writeErrorText(error),
+              : rule === EMPLOYEE_GONE
+                ? t('finance.voidPayment.employeeGone')
+                : writeErrorText(error),
           );
           // A second void (409 STALE_UPDATE) has nothing left to do here.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();

@@ -1669,19 +1669,18 @@ test('Məsrəf void: reason required, the record stays struck; a paid-on debt is
     expect(rowOf('MS-001').getByText(t('finance.expenses.states.VOID'))).toBeVisible(),
   );
 
-  // MS-004 has a FIFO share of the Yara payment: the block shows before the save.
+  // MS-004 has only a FIFO share of the Yara payment, which names no record: the void is open, as in the backend.
   await user.click(
     screen.getByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-004' }) }),
   );
-  const blocked = within(
+  const covered = within(
     await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
   );
-  expect(blocked.getByText(t('finance.voidExpense.paidBlock'))).toBeVisible();
   await user.type(
-    blocked.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
+    covered.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
     'səhv',
   );
-  expect(blocked.getByRole('button', { name: t('finance.voidPayment.confirm') })).toBeDisabled();
+  expect(covered.getByRole('button', { name: t('finance.voidPayment.confirm') })).toBeEnabled();
 });
 
 test('Məsrəf roles: Baxış sees one list without actions; Mühasib voids events, not purchases', async () => {

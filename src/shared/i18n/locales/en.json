@@ -82,7 +82,8 @@
     "textTooLong": "Enter at most 200 characters",
     "overLimit": "This number is over the allowed limit — make it smaller",
     "rowsLimit": "The rows cannot add up to more than 10,000",
-    "textRefused": "The text was not accepted — check and change it"
+    "textRefused": "The text was not accepted — check and change it",
+    "moneyDecimals": "Write the amount to the qepik: at most 2 digits after the decimal point (e.g. 2.25)"
   },
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
@@ -4630,6 +4631,7 @@
         "inRefund": "The party owes you (advance / overpayment): {{amount}} — you take this amount BACK into the cash box.",
         "record": "Left on the record: {{amount}} — this payment closes exactly {{docNo}}; a partial payment is possible."
       },
+      "noFigures": "The open debt did not load — check the amount yourself. Any part over the debt goes to the party's balance as an advance.",
       "breakdown": {
         "title": "Which records make up this debt — open remainders",
         "picked": "Picked",
@@ -4691,6 +4693,7 @@
       "confirm": "Void",
       "done": "{{docNo}} voided",
       "payeeGone": "This payment's party was deleted — the payment cannot be voided.",
+      "employeeGone": "This payment's employee was deleted — the payment cannot be voided.",
       "button": "Void payment {{docNo}}",
       "buttonTitle": "Void the payment",
       "metaOp": "{{docNo}} · Cash box · {{amount}}",
@@ -5500,7 +5503,8 @@
     "voidExpense": {
       "purchase": "Stock purchase",
       "done": "{{docNo}} voided",
-      "paidBlock": "This debt already has payments (full or partial) — the record cannot be voided directly: the payment would be left over, the party balance would turn falsely positive and the cash paid out would not come back. To fix a wrong payment, record the reverse in Cash & Balances, then void the record.",
+      "paidBlock": "Payment {{docNo}} is tied to this record. Void {{docNo}} in the cash movements of Cash & Balances first, then void this record.",
+      "paidBlockNoNumber": "A payment is tied to this record. Void that payment in the cash movements of Cash & Balances first, then void this record.",
       "batchBlock": "Stock from this purchase was taken to the field — the batch is touched and cannot be voided directly. Void the linked work records first (so the material returns to stock), then void the purchase.",
       "kind": {
         "EXPENSE": "Expense",
@@ -5526,7 +5530,8 @@
       "fuel": "Fuel purchase",
       "fuelBlock": "Fuel from this purchase has been used — the purchase cannot be voided.",
       "bySource": "Another document wrote this record — it is voided on that document.",
-      "employeeDeleted": "The employee of this record was deleted — the record cannot be voided."
+      "employeeDeleted": "The employee of this record was deleted — the record cannot be voided.",
+      "notMonthly": "This salary cannot be voided: its month could not be booked again, because the employee is not on a monthly salary now or moved to one later."
     },
     "shipments": {
       "title": "Shipments — load cost",
