@@ -10,7 +10,8 @@ import { z } from 'zod';
 import { Button, Callout, Field, Input, toast } from '@/shared/ui';
 import { useLoginMutation } from '../api/useLoginMutation';
 import { roleLabelOf } from '../permissions';
-import { authStateOf, loginFormSchema } from '../schemas';
+import { authStateOf, loginFormSchema, suspendedReason } from '../schemas';
+import { useSessionStore } from '../store/useSessionStore';
 import type { CurrentUser, LoginForm as LoginFormValues } from '../types';
 
 type LoginFormProps = {
@@ -30,15 +31,6 @@ function loginErrorKey(error: unknown) {
   return errorMessageKey(error);
 }
 
-const suspendedSchema = z.object({ reason: z.string().nullable().optional() });
-
-function suspendedReason(error: unknown): string | null | undefined {
-  if (!isApiError(error) || error.code !== 'FORBIDDEN_SCOPE' || error.rule !== '3.1-suspended') {
-    return undefined;
-  }
-  return suspendedSchema.safeParse(error.details).data?.reason ?? null;
-}
-
 const noModuleSchema = z.object({
   roles: z.array(z.object({ role: z.string(), name: z.string().nullable() })),
 });
@@ -56,6 +48,8 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const login = useLoginMutation();
+  // The session that brought the user here was refused by its refresh; a new try shows its own answer.
+  const ended = useSessionStore((state) => state.suspended);
   const state = authStateOf(useLocation().state);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -99,10 +93,9 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
           {t('auth.loginTitle')}
         </h1>
       </div>
-      {login.isError &&
-        !noModuleRoles(login.error) &&
+      {(login.isError ? !noModuleRoles(login.error) : login.isIdle && ended) &&
         (() => {
-          const reason = suspendedReason(login.error);
+          const reason = login.isError ? suspendedReason(login.error) : ended?.reason;
           if (reason !== undefined) {
             return (
               <div

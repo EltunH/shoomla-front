@@ -38,10 +38,10 @@ type Debt = {
  * `GET /v1/dashboard/summary` (the hero's read: one query, one retry), the «bağlararası» lines from the pending
  * `/balances/summary` (owner Q665 c). The prototype cards are `div`s Tab never reaches; here they are links (DS1-18).
  */
-export function DebtsYearRow({ farmId }: { farmId: string | null }) {
+export function DebtsYearRow({ farmId, seesMoney }: { farmId: string | null; seesMoney: boolean }) {
   const { t } = useTranslation();
   const summary = useDashboardSummaryQuery(farmId);
-  const interFarm = useInterFarmDebtsQuery(farmId);
+  const interFarm = useInterFarmDebtsQuery(farmId, seesMoney);
 
   if (summary.isError)
     return (

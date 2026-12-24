@@ -145,32 +145,6 @@ describe('OA11: the note on the create (Q519 b)', () => {
     expect(posts[0]).toMatchObject({ note: ` ${'q'.repeat(499)}`.trim() });
   });
 
-  test('S11-9: the backend refusing `note` shows under «Qeyd»; the dialog and the text stay', async () => {
-    server.use(
-      http.post(`${v1}/users`, () =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'Validation failed',
-              requestId: 'r',
-              details: [{ field: 'note', constraints: ['property note should not exist'] }],
-            },
-          },
-          { status: 422 },
-        ),
-      ),
-    );
-    const { user, note, save, dialog } = await openCreate();
-    await user.type(note, 'Kassaya baxır');
-    await user.click(save);
-    expect(
-      await within(dialog).findByText(t('registry.users.form.noteRefused')),
-    ).toBeInTheDocument();
-    expect(note.value).toBe('Kassaya baxır');
-    await waitFor(() => expect(save).toBeEnabled());
-  });
-
   test('S11-11: a failed save keeps the dialog and the note', async () => {
     server.use(
       http.post(`${v1}/users`, () =>

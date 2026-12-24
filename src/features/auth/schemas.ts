@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isApiError } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
@@ -132,6 +133,16 @@ export const setPasswordFormSchema = z
     path: ['confirm'],
     error: VALIDATION_KEYS.passwordMismatch,
   });
+
+const suspendedSchema = z.object({ reason: z.string().nullable().optional() });
+
+/** The reason of a 403 `3.1-suspended` (login and refresh alike; null: none kept); undefined for any other error. */
+export function suspendedReason(error: unknown): string | null | undefined {
+  if (!isApiError(error) || error.code !== 'FORBIDDEN_SCOPE' || error.rule !== '3.1-suspended') {
+    return undefined;
+  }
+  return suspendedSchema.safeParse(error.details).data?.reason ?? null;
+}
 
 /**
  * The router state the login and forgot screens hand each other: the redirect origin (`from`, RequireAuth) and the

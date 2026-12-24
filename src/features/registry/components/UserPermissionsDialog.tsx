@@ -1,5 +1,6 @@
 import { Fragment, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isApiError } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime } from '@/shared/lib/format';
@@ -21,6 +22,7 @@ import {
   isRoleToggle,
   roleErrorText,
   showsSwitch,
+  toggleLock,
   useRoleLabel,
   useRolesQuery,
   type RoleLevel,
@@ -164,6 +166,9 @@ export function UserPermissionsDialog({
 
   const body = () => {
     if (query.isPending) return <ListSkeleton />;
+    // The backend has no such route yet (BR-185).
+    if (isApiError(query.error) && query.error.status === 404)
+      return <p className="text-body text-muted">{t('registry.userPermissions.notAvailable')}</p>;
     if (query.isError)
       return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
     if (!draft) return null;
@@ -224,7 +229,7 @@ export function UserPermissionsDialog({
                 <div className="flex flex-col gap-2 border-b border-canvas py-2 ps-4 last:-mb-4">
                   {toggles.map((toggle) => {
                     const name = t(`registry.roles.toggles.${toggle.key}`);
-                    const locked = toggle.requiresFull && current !== 'FULL';
+                    const locked = toggleLock(toggle, current);
                     return (
                       <label
                         key={toggle.key}
@@ -240,14 +245,14 @@ export function UserPermissionsDialog({
                           </span>
                           {locked && (
                             <span className="text-badge font-normal text-muted">
-                              {t('registry.roles.needsFull')}
+                              {t(`registry.roles.${locked}`)}
                             </span>
                           )}
                         </span>
                         <Switch
                           checked={toggle.on}
                           label={`${label}: ${name}`}
-                          disabled={inFlight.pending || locked}
+                          disabled={inFlight.pending || locked !== null}
                           onCheckedChange={(on) => flip(module, toggle.key, on)}
                         />
                       </label>

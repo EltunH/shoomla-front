@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isSystemRole, roleSchema, type Role } from '@/features/auth';
 import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
 import { useClientUuid } from './catalogApi';
-import { CUSTOM_ROLE_BASE, invalidateCustomRoles } from './rolesApi';
+import { CUSTOM_ROLE_BASE, invalidateCustomRoles, type CustomRole } from './rolesApi';
 
 /** The role on each scope farm when the roles differ per farm (group RE4, owner Q486 a; BR-11). */
 export type FarmRole = { farmId: string; role: string };
@@ -16,14 +16,18 @@ type UserExtras = {
 
 /**
  * The role keys of a user write (openapi `role` + `customRoleId`, backend `cdf4568`, A C5): a created role is its base
- * role and its id; a system role alone, with `customRoleId: null` when the user held a created role before (`held`), so
- * a system role of the same base takes it away too.
+ * role (`created`: 422 `3.2.5-custom-role` for another one) and its id; a system role alone, with `customRoleId: null`
+ * when the user held a created role before (`held`), so a system role of the same base takes it away too.
  */
 export function roleFields(
   role: string,
   held?: string,
+  created: readonly CustomRole[] = [],
 ): { role: Role; customRoleId?: string | null } {
-  if (!isSystemRole(role)) return { role: CUSTOM_ROLE_BASE, customRoleId: role };
+  if (!isSystemRole(role)) {
+    const base = created.find((item) => item.id === role)?.baseRole ?? CUSTOM_ROLE_BASE;
+    return { role: base, customRoleId: role };
+  }
   return held !== undefined && !isSystemRole(held) ? { role, customRoleId: null } : { role };
 }
 

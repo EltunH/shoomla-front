@@ -596,7 +596,9 @@
         "activated": "{{name}} activated",
         "unlocked": "{{name}} — unlocked",
         "resetSent": "A password reset link was sent to {{email}}",
-        "inviteSent": "The invite link was sent again to {{email}}"
+        "inviteSent": "The invite link was sent again to {{email}}",
+        "createdNoMail": "{{name}} was added, but the invitation e-mail was not sent. Open the user and press “Send the invite again”.",
+        "inviteNotSent": "The invitation e-mail to {{email}} was not sent. Try again a little later."
       },
       "form": {
         "newTitle": "New user",
@@ -612,7 +614,6 @@
         "notePlaceholder": "free note",
         "employee": "Staff person",
         "employeeNone": "— not linked",
-        "noteRefused": "The server does not accept a user note yet — leave the note empty for now.",
         "emailError": "The e-mail is not valid — it is the sign-in key, e.g. name@agroshefa.az",
         "emailTaken": "An account cannot be created with this e-mail — enter another e-mail.",
         "nameTaken": "A user with this name already exists — make the name distinct.",
@@ -620,7 +621,8 @@
         "reset": "Send a reset link",
         "unlock": "Unlock",
         "resend": "Send the invite again",
-        "farmRole": "{{farm}} — role"
+        "farmRole": "{{farm}} — role",
+        "employeeRefused": "This person cannot be linked: they are inactive or already linked to another account."
       }
     },
     "userPermissions": {
@@ -641,7 +643,8 @@
       "resetText": "The personal permissions on {{farm}} are removed and the user works with the «{{role}}» role's permissions again.",
       "resetCancel": "Cancel",
       "saved": "Personal permissions saved",
-      "resetDone": "Reset to the role's permissions"
+      "resetDone": "Reset to the role's permissions",
+      "notAvailable": "Individual permissions are not on the server yet. For now the user works with the permissions of their role."
     },
     "roles": {
       "card": "Role – permission matrix",
@@ -673,6 +676,7 @@
         "DELETE": "Can delete"
       },
       "needsFull": "Opens at the Full level",
+      "needsView": "Opens at the View or Full level",
       "nameLabel": "Role name",
       "namePlaceholder": "e.g. Storekeeper",
       "duplicate": "A role named «{{name}}» already exists.",

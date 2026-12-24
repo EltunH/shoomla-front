@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
+import { similarKey } from '@/shared/lib/nameKeys';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Checkbox, Field, Input, Select, Textarea, toast } from '@/shared/ui';
@@ -15,6 +16,7 @@ import {
   roleFields,
   roleOnFarm,
   useUserAction,
+  useUsersQuery,
   type UserAction,
   type UserRow,
 } from '../api/usersApi';
@@ -28,20 +30,19 @@ const NOTE_MAX = 500;
 /** A real e-mail shape (owner Q332 a): a pure input check; the backend's format and uniqueness decide. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-type FieldErrors = { name?: string; email?: string; note?: string };
+type FieldErrors = { name?: string; email?: string; employeeId?: string };
 
 /**
  * «Yeni istifadəçi» / «Redaktə — istifadəçi» (P:16343, P:16331-16332, P:16478-16480, P:16585-16590) on the catalogue
  * form frame. The backend's rules: name, e-mail (create only, not in the PATCH, 3.02-users.md:64), one of the six
  * roles with none preselected (Q331 a, 04-rollar-rbac.md:197), «Bütün bağlar» xor ≥ 1 orchard (Q325 a, :93), sent as
  * openapi `scope`. A real e-mail format; a taken e-mail answers rule `3.2.5-email` with no field and a generic text
- * that names no account (:91); the DTO's own e-mail check answers `details[{field: 'email'}]`; a taken name is the
- * mock's AN-263 extra (Q332 a). The roles the Sahib created follow the system roles, «Sahib» last (P:16331, live R13;
- * group RE3, owner Q482 a). Without «Bütün bağlar» each picked orchard has its own role (group RE4, Müzakirə 1b, owner
- * Q486 a), sent as `farmRoles` when they differ (AN-312). The note (AN-261, owner Q519 b / Q353 a, pending BR-71) is
- * sent trimmed when it has text, `null` when an edit clears a stored one; the backend's refusal of the key shows under
- * the field. The edit carries the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend
- * invite. No delete (:80).
+ * that names no account (:91); the DTO's own e-mail check answers `details[{field: 'email'}]`; a name another
+ * user has is refused here (Q332 a; the backend has no name rule, AN-263). The roles the Sahib created follow the system
+ * roles, «Sahib» last (P:16331, live R13; group RE3, owner Q482 a). Without «Bütün bağlar» each picked orchard has its own role (group RE4, Müzakirə 1b, owner
+ * Q486 a), sent as `farmRoles` when they differ (AN-312). The note (AN-261, owner Q519 b / Q353 a, BR-71) is
+ * sent trimmed when it has text, `null` when an edit clears a stored one. The edit carries the account actions of the
+ * backend flow (Q323 b, :123): reset link, unlock, resend invite. No delete (:80).
  */
 export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -49,6 +50,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   const create = useCreateUser();
   const update = useUpdateUser();
   const custom = useCustomRolesQuery();
+  const users = useUsersQuery();
   const [name, setName] = useState(row?.name ?? '');
   const [email, setEmail] = useState(row?.email ?? '');
   const [role, setRole] = useState(row?.role ?? '');
@@ -101,17 +103,22 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       setErrors({ email: t('registry.users.form.emailTaken') });
     else if (error.code === 'VALIDATION' && error.field === 'email')
       setErrors({ email: t('registry.users.form.emailError') });
-    else if (error.rule === '3.2.5-name') setErrors({ name: t('registry.users.form.nameTaken') });
+    // A person deactivated or linked to another account meanwhile: the field, no rule (BE user.service.ts:847-857).
+    else if (error.code === 'VALIDATION' && error.field === 'employeeId')
+      setErrors({ employeeId: t('registry.users.form.employeeRefused') });
     // The organisation's account mails of 24 hours are used up (openapi:24389, owner Q653 a): no account created.
     else if (error.rule === '3.2.5-mail-limit') toast.error(t('registry.users.errors.mailLimit'));
-    // A backend without the note (BR-71) refuses the key by name (DTO whitelist, BE app.module.ts:51-57).
-    else if (error.code === 'VALIDATION' && error.field === 'note')
-      setErrors({ note: t('registry.users.form.noteRefused') });
     else toast.error(t(errorMessageKey(error)));
   };
 
   const submit = () => {
     if (!canSave) return undefined;
+    // One name, one person in the organisation (owner Q332 a): the backend has no such rule (AN-263), the list is here.
+    const key = similarKey(name.trim());
+    if (users.data?.some((user) => user.id !== row?.id && similarKey(user.name) === key)) {
+      setErrors({ name: t('registry.users.form.nameTaken') });
+      return undefined;
+    }
     const roles = picked.map((item) => item.role);
     // The note only with text; an edit that empties a stored note clears it (BR-71).
     const noteText = note.trim();
@@ -122,10 +129,10 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312). A created role goes out as
     // its base `role` + `customRoleId` (`roleFields`, backend `cdf4568`).
     const fields = allFarms
-      ? { name: name.trim(), ...roleFields(role, row?.role), scope: { allFarms } }
+      ? { name: name.trim(), ...roleFields(role, row?.role, custom.data), scope: { allFarms } }
       : {
           name: name.trim(),
-          ...roleFields(roles[0] ?? '', row?.role),
+          ...roleFields(roles[0] ?? '', row?.role, custom.data),
           scope: { allFarms, farmIds: picked.map((item) => item.farm.id) },
           ...(new Set(roles).size > 1
             ? { farmRoles: picked.map((item) => ({ farmId: item.farm.id, role: item.role })) }
@@ -152,9 +159,12 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       { ...fields, ...noteField, ...personField, email: login },
       {
         onSuccess: (saved) => {
-          toast.success(
-            t('registry.users.toast.created', { name: saved.name, email: saved.email }),
-          );
+          // The account stands without its invite when the mail failed (BE user.service.ts:276-288): no `inviteSentAt`.
+          if (saved.inviteSentAt)
+            toast.success(
+              t('registry.users.toast.created', { name: saved.name, email: saved.email }),
+            );
+          else toast.warning(t('registry.users.toast.createdNoMail', { name: saved.name }));
           onClose();
         },
         onError: handleError,
@@ -279,12 +289,15 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
             )}
           </Field>
         ))}
-      <Field label={t('registry.users.form.employee')} showOptional>
+      <Field label={t('registry.users.form.employee')} showOptional error={errors.employeeId}>
         {(control) => (
           <Select
             {...control}
             value={employeeId}
-            onChange={(event) => setEmployeeId(event.target.value)}
+            onChange={(event) => {
+              setEmployeeId(event.target.value);
+              setErrors((current) => ({ ...current, employeeId: undefined }));
+            }}
           >
             <option value="">{t('registry.users.form.employeeNone')}</option>
             {staff.data
@@ -297,7 +310,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
           </Select>
         )}
       </Field>
-      <Field label={t('registry.users.form.note')} showOptional error={errors.note}>
+      <Field label={t('registry.users.form.note')} showOptional>
         {(control) => (
           <Textarea
             {...control}
@@ -305,10 +318,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
             value={note}
             maxLength={NOTE_MAX}
             placeholder={t('registry.users.form.notePlaceholder')}
-            onChange={(event) => {
-              setNote(event.target.value);
-              setErrors((current) => ({ ...current, note: undefined }));
-            }}
+            onChange={(event) => setNote(event.target.value)}
           />
         )}
       </Field>
@@ -345,7 +355,12 @@ function AccountActions({ row }: { row: UserRow }) {
       action.mutateAsync(
         { id: row.id, action: name },
         {
-          onSuccess: () => toast.success(done),
+          onSuccess: (saved) => {
+            // A failed invite mail answers 200 with the old `inviteSentAt` (BE user.service.ts:424-429).
+            if (name === 'resend-invite' && saved.inviteSentAt === row.inviteSentAt)
+              toast.error(t('registry.users.toast.inviteNotSent', { email: row.email }));
+            else toast.success(done);
+          },
           onError: (error) => toast.error(t(actionErrorKey(error))),
         },
       ),
