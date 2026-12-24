@@ -132,6 +132,10 @@ npx vite --mode backend --port 5180 --strictPort   # in another terminal
 npm run e2e:backend                                # all; `npm run e2e:backend -- season` for one
 ```
 
+`roles`, `session` and `platform` run on the filled orchard «Demo Bağı» instead and make their own users, roles and customer; the
+customer cannot be deleted and stays suspended. `platform` reads the administrator from the backend's `.env` and waits while
+another run is inside a support session.
+
 `SHOOMLA_APP` = the app's address (default `http://localhost:5180`), `SHOOMLA_API` = the API's (default
 `http://localhost:5000`), `SHOOMLA_TRACK` = the organisation of the users (default `b`).
 

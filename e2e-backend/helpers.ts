@@ -5,11 +5,11 @@ import az from '../src/shared/i18n/locales/az.json' with { type: 'json' };
 
 export { az };
 
-const API = `${process.env.SHOOMLA_API ?? 'http://localhost:5000'}/v1`;
+export const API = `${process.env.SHOOMLA_API ?? 'http://localhost:5000'}/v1`;
 // The cookie routes answer only the backend's APP_PUBLIC_URL origin (docs/process/REAL_BACKEND.md).
-const ORIGIN = 'http://localhost:5180';
+export const ORIGIN = 'http://localhost:5180';
 /** The seeded organisation (seed-users.mjs, SHOOMLA_TRACK): `sahib.b@shoomla.az` ... */
-const TRACK = process.env.SHOOMLA_TRACK ?? 'b';
+export const TRACK = process.env.SHOOMLA_TRACK ?? 'b';
 
 /** Makes the names of one run unique. */
 export const TAG = Date.now().toString(36).slice(-5);

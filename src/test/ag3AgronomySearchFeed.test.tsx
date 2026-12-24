@@ -352,6 +352,26 @@ describe('AG3 observation feed', () => {
     expect(screen.queryByRole('region', { name: FEED })).not.toBeInTheDocument();
   });
 
+  test('BS5: a role that does not see «Sahə işləri» asks for no observation line', async () => {
+    server.use(
+      http.get(`${v1}/auth/me`, async ({ request }) => {
+        if (request.headers.has('x-inner')) return undefined;
+        const headers = new Headers(request.headers);
+        headers.set('x-inner', '1');
+        const json = (await (await fetch(request.url, { headers })).json()) as {
+          data: { permissions: { modules: Record<string, string> }[] };
+        };
+        for (const { modules } of json.data.permissions) modules.fieldWork = 'NONE';
+        return HttpResponse.json(json);
+      }),
+    );
+    const reads = recordRequests('GET', '/work-entries');
+    open([rec('AQ-001')], 'baxis@shoomla.az');
+    await screen.findByText('AQ-001');
+    await hits('AQ-001', ['AQ-001']);
+    expect(reads).toEqual([]);
+  });
+
   test.each(['aqronom@shoomla.az', 'baxis@shoomla.az'])(
     'T8 B3-21: %s sees the feed and searches',
     async (email) => {

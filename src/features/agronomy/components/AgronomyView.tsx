@@ -2,7 +2,7 @@ import { Leaf, Search } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { accessOf, useCurrentUser } from '@/features/auth';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { fieldWorkPermissions } from '@/features/field-work';
 import { nameKey } from '@/shared/lib/nameKeys';
@@ -186,7 +186,8 @@ export function AgronomyView() {
           </ul>
         </>
       )}
-      <ObservationFeed farmIds={farmIds} />
+      {/* Its rows are field-work records: only of the orchards where the role sees that module. */}
+      <ObservationFeed farmIds={farmIds.filter((id) => canSee(accessOf(user, id), 'fieldWork'))} />
     </div>
   );
 }
