@@ -163,7 +163,7 @@ Status: in_progress (worktree `Desktop\shoomla-bs\unslop`, branch `design/unslop
 
 ### BS7 - Close
 
-Status: in_progress. Backend taken to `509b7def` (58 commits, 4 migrations, backup
+Status: complete (pushed `ad9f3650` through the full pre-push hook: vitest 6044 / 6044, mock e2e 48 / 48). Backend taken to `509b7def` (58 commits, 4 migrations, backup
 `2026-12-24-before-509b7def.sql`); adaptation on `bs/c`. `npm run dev` opens the real backend, `npm run dev:mock` the demo
 (Q753). Unused locale keys removed (`a7e0ff86`): 0.3 KB only.
 

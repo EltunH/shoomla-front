@@ -62,3 +62,23 @@
   (2026-12-05: CF1F builder `cat > /dev/null`; I ran a no-op `cat > /dev/null` myself; both AV measurement agents ran
   one `sed -i` on their own files although the brief named it; pattern: a named ban still loses to habit for one-line
   fixes, the brief could say «Edit tool for every change, even one line»)
+
+## L-20261224-1: Changed app code on a guess about a flaky test
+
+- status: candidate
+- task: contractBW8d2 T-10 fails in some runs («the grant taken away meanwhile: 403 -> the forbidden toast»)
+- mistake: I first edited `useForwardLockDateMutation` (not awaiting the re-reads) on a theory; the test still failed 2 of 3
+- root cause: the test took the grant away before the preview request, whose 403 made the modal read-only before the click (0 PUT sent)
+- proposed lesson: for a flaky test, first count the requests it really sent in the failing order; edit app code only after that
+- target: project-only
+- seen: 1 (2026-12-24)
+
+## L-20261224-2: Live scripts read only the first page of a list
+
+- status: candidate
+- task: live-b1 / live-b2 on the real backend, «Demo Bağı» not found once organisation b had 53 farms
+- mistake: `GET /farms` without `limit` (default 20) and a `find` by name; test leftovers pushed the farm off the page
+- root cause: the script assumed a short list
+- proposed lesson: a script that finds a record in a list asks for the largest page and fails with a clear text when it is absent
+- target: project-only
+- seen: 1 (2026-12-24)
