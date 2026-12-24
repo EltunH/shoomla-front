@@ -112,7 +112,7 @@ test('external debts per farm: issues less returns, by name; none listed for a f
   expect((await read('/fuel/external-debts?farmId=f4', 'sezon@shoomla.az')).data).toEqual([]);
 });
 
-test('moves: newest first, filters, paging; the author is a mock-only extension', async () => {
+test('moves: newest first, filters, paging, the author', async () => {
   const all = await read('/fuel-moves?farmId=f1&page=1&limit=60');
   const rows = all.data as Move[];
   expect(all.meta).toMatchObject({ total: 13, limit: 60 });

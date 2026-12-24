@@ -17,7 +17,7 @@ export type FuelTankRecord = {
 
 export type FuelMoveKind = 'PURCHASE' | 'ISSUE' | 'COUNT' | 'RETURN';
 
-/** `FuelMoveResponseDTO` as stored (fuel-move-response.dto.ts:21-139); `createdByName` is mock-only (AN-374). */
+/** `FuelMoveListItemResponseDTO` as stored; the handlers leave the name and the money keys out where the backend does. */
 export type FuelMoveRecord = {
   id: string;
   farmId: string;
@@ -138,12 +138,25 @@ export function takenOf(store: FuelStore, moveId: string) {
   };
 }
 
+/** A purchase the tank's latest count had counted was voided after it (owner §37); a new count clears it. */
+function recountDue(store: FuelStore, tankId: string) {
+  const moves = store.fuelMoves.filter((move) => move.tankId === tankId);
+  const count = moves.findLast((move) => move.kind === 'COUNT' && move.status === 'CONFIRMED');
+  return moves.some(
+    (move) =>
+      count !== undefined &&
+      move.voidedAt !== null &&
+      move.createdAt < count.createdAt &&
+      count.createdAt < move.voidedAt,
+  );
+}
+
 export const leftOf = (store: FuelStore, tankId: string) =>
   sum(liveBatches(store, tankId), (batch) => batch.leftMilli);
 
 /**
  * `FuelTankListItemResponseDTO` figures (fuel_tank_figures): left litres and value, fill whole percent half up (null
- * without a capacity), low. `batches` / `batchCount` are mock-only (AN-373 TX6-18: no batches route on the backend).
+ * without a capacity), low, `recountDue`, the 4 oldest open batches and how many there are.
  */
 export function tankFigures(store: FuelStore, tank: FuelTankRecord) {
   const batches = liveBatches(store, tank.id);
@@ -156,7 +169,7 @@ export function tankFigures(store: FuelStore, tank: FuelTankRecord) {
         ? null
         : proportionalValue(100, tank.capacityMilli, leftMilli),
     low: tank.minMilli !== null && leftMilli < tank.minMilli,
-    recountDue: false,
+    recountDue: recountDue(store, tank.id),
     batches: batches.slice(0, 4).map((batch) => ({
       businessDate: batch.move.businessDate,
       docNo: batch.move.docNo,

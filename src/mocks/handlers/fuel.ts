@@ -19,7 +19,7 @@ import {
   type FuelTankRecord,
 } from '../fuel';
 import { apiError, noCashGrant, ok, paged } from '../respond';
-import { accountFromRequest, askedFarmId, guard, holdsFarm } from '../session';
+import { accountFromRequest, askedFarmId, guard, holdsFarm, seesMoney } from '../session';
 import { cashUsersOf } from '../users';
 import { isLocked, kassaOf, locked } from './finance';
 
@@ -75,8 +75,37 @@ function queryRefusal(params: URLSearchParams) {
   return null;
 }
 
-/** `FuelMoveResponseDTO` (fuel-move.converter.ts) + the mock-only `createdByName` (AN-374, TX6-43). */
-const moveItem = (move: FuelMoveRecord) => ({ ...move, ...takenOf(db, move.id) });
+/** The keys `FuelMoveConverter.toDTO` leaves out for a caller without the farm's «Pul görmək». */
+const MOVE_MONEY: readonly string[] = [
+  'unitPrice',
+  'amount',
+  'payMethod',
+  'dueDate',
+  'assignedById',
+  'paidById',
+  'paidByUser',
+  'batchCost',
+  'takenValue',
+];
+
+/** `FuelMoveResponseDTO` (fuel-move.converter.ts `toDTO`): what a write answers, without the writer's name. */
+function moveSaved(move: FuelMoveRecord, request: Request) {
+  const { createdByName: _name, ...row } = { ...move, ...takenOf(db, move.id) };
+  if (seesMoney(request)) return row;
+  return Object.fromEntries(Object.entries(row).filter(([key]) => !MOVE_MONEY.includes(key)));
+}
+
+/** `FuelMoveListItemResponseDTO` (`toListItem`): the row with its writer's name, null with none stored. */
+const moveItem = (move: FuelMoveRecord, request: Request) => ({
+  ...moveSaved(move, request),
+  createdByName: move.createdByName || null,
+});
+
+/** A write or a draft that moves the cash box, of a caller without «Pul görmək» (`notAllowed`, §56.17). */
+const cashRefusal = (request: Request, body: Body) =>
+  isPaid(body) && !seesMoney(request)
+    ? apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action')
+    : null;
 
 type Body = Record<string, unknown>;
 
@@ -269,7 +298,7 @@ const isPaid = (body: Body) => body.retro !== true && body.payMethod !== 'CREDIT
 
 export const fuelHandlers = [
   // `GET /v1/fuel-tanks?farmId`: live tanks by the catalogue name key, then id (fuel-tank.repo.ts:37), each with its
-  // figures; `batches` / `batchCount` are mock-only (AN-373, TX6-18).
+  // figures and its oldest open batches; the value and the prices only with «Pul görmək».
   http.get(`${v1}/fuel-tanks`, async ({ request }) => {
     const { denied, farmId } = await farmOf(request);
     if (denied) return denied;
@@ -279,7 +308,17 @@ export const fuelHandlers = [
         .sort((a, b) => nameKey(a.name).localeCompare(nameKey(b.name)) || a.id.localeCompare(b.id))
         .map((tank) => {
           const { deletedAt: _deleted, ...dto } = tank;
-          return { ...dto, ...tankFigures(db, tank) };
+          const { leftValue, batches, ...figures } = tankFigures(db, tank);
+          const money = seesMoney(request);
+          return {
+            ...dto,
+            ...figures,
+            ...(money ? { leftValue } : {}),
+            batches: batches.map(({ unitPrice, ...batch }) => ({
+              ...batch,
+              ...(money ? { unitPrice } : {}),
+            })),
+          };
         }),
       request,
     );
@@ -315,7 +354,7 @@ export const fuelHandlers = [
             b.createdAt.localeCompare(a.createdAt) ||
             b.id.localeCompare(a.id),
         )
-        .map(moveItem),
+        .map((move) => moveItem(move, request)),
       request,
     );
   }),
@@ -328,7 +367,7 @@ export const fuelHandlers = [
     if (!move) return apiError(404, 'NOT_FOUND', 'Fuel movement not found');
     const order = (id: string) => db.fuelMoves.findIndex((item) => item.id === id);
     return ok({
-      ...moveItem(move),
+      ...moveItem(move, request),
       takes: db.fuelTakes
         .filter((take) => take.moveId === move.id)
         .sort((a, b) => order(a.batchMoveId) - order(b.batchMoveId))
@@ -336,7 +375,7 @@ export const fuelHandlers = [
           batchMoveId: take.batchMoveId,
           batchDocNo: db.fuelMoves[order(take.batchMoveId)]?.docNo ?? '',
           litresMilli: take.litresMilli,
-          value: take.value,
+          ...(seesMoney(request) ? { value: take.value } : {}),
         })),
     });
   }),
@@ -351,7 +390,7 @@ export const fuelHandlers = [
           partyId: debt.partyId,
           partyName: db.parties.find((party) => party.id === debt.partyId)?.name ?? '',
           openMilli: debt.openMilli,
-          openValue: debt.openValue,
+          ...(seesMoney(request) ? { openValue: debt.openValue } : {}),
         }))
         .sort((a, b) => nameKey(a.partyName).localeCompare(nameKey(b.partyName))),
       request,
@@ -480,23 +519,26 @@ export const fuelHandlers = [
     return ok(before);
   }),
 
-  // NOT IN BACKEND YET (TX7-33, TX7-35; AN-375 / BR-146, extends AN-81): the purchase's amount (F-3, half up), the
-  // farm's kassa and whether a cash purchase would take it below zero; nothing is written.
+  // `POST /v1/fuel-moves/purchases/preview` (fuel-purchase-preview.service.ts): the purchase's amount (F-3, half up), the
+  // farm's cash box and whether a cash purchase would take it below zero; nothing is written. Without «Pul görmək» a
+  // draft that pays from the box is a 403 and the box's figures are left out.
   http.post(`${v1}/fuel-moves/purchases/preview`, async ({ request }) => {
     const body = (await request.json()) as Body;
     const denied = await writerRefusal(request, body.farmId);
     if (denied) return denied;
+    const hidden = cashRefusal(request, body);
+    if (hidden) return hidden;
     const farmId = String(body.farmId);
     const amount =
       isInt(body.litresMilli, 1) && isInt(body.unitPrice, 1)
         ? proportionalValue(Number(body.unitPrice), 1000, Number(body.litresMilli))
         : null;
-    const kassaBalance = kassaOf(farmId);
-    const isOver = amount !== null && isPaid(body) && amount > kassaBalance;
+    const cashBalance = kassaOf(farmId);
+    const isOver = amount !== null && isPaid(body) && amount > cashBalance;
     return ok({
       amount,
-      kassaBalance,
-      overdraft: isOver ? { kind: 'BALANCE', balance: kassaBalance } : null,
+      ...(seesMoney(request) ? { cashBalance } : {}),
+      overdraft: isOver ? { kind: 'BALANCE', balance: cashBalance } : null,
     });
   }),
 
@@ -509,8 +551,9 @@ export const fuelHandlers = [
     if (denied) return denied;
     const farmId = String(body.farmId);
     const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
-    if (earlier) return ok(moveItem(earlier), 201);
-    const dto = extraKey(body, PURCHASE_KEYS) ?? purchaseDtoRefusal(body);
+    if (earlier) return ok(moveSaved(earlier, request), 201);
+    const dto =
+      extraKey(body, PURCHASE_KEYS) ?? purchaseDtoRefusal(body) ?? cashRefusal(request, body);
     if (dto) return dto;
     const businessDate = String(body.businessDate);
     if (isLocked(farmId, businessDate)) return locked([farmId], businessDate);
@@ -584,7 +627,7 @@ export const fuelHandlers = [
         ['docNo', 'businessDate', 'tankId', 'litresMilli', 'unitPrice', 'amount'] as const
       ).map((field) => ({ field, old: null, new: move[field] })),
     });
-    return ok(moveItem(move), 201);
+    return ok(moveSaved(move, request), 201);
   }),
 
   // `POST /v1/fuel-moves/issues` (fuel-move.controller.ts:88-100, fuel-issue.service.ts:72-150): the retry key, R-52, the
@@ -596,7 +639,7 @@ export const fuelHandlers = [
     if (denied) return denied;
     const farmId = String(body.farmId);
     const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
-    if (earlier) return ok(moveItem(earlier), 201);
+    if (earlier) return ok(moveSaved(earlier, request), 201);
     const dto = extraKey(body, ISSUE_KEYS) ?? issueDtoRefusal(body);
     if (dto) return dto;
     const businessDate = String(body.businessDate);
@@ -715,7 +758,7 @@ export const fuelHandlers = [
     if (denied) return denied;
     const farmId = String(body.farmId);
     const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
-    if (earlier) return ok(moveItem(earlier), 201);
+    if (earlier) return ok(moveSaved(earlier, request), 201);
     const dto =
       extraKey(body, COUNT_KEYS) ??
       commonDtoRefusal(body) ??
@@ -786,7 +829,7 @@ export const fuelHandlers = [
     if (denied) return denied;
     const farmId = String(body.farmId);
     const earlier = db.fuelMoves.find((move) => move.id === replays.get(String(body.clientUuid)));
-    if (earlier) return ok(moveItem(earlier), 201);
+    if (earlier) return ok(moveSaved(earlier, request), 201);
     const dto =
       extraKey(body, RETURN_KEYS) ??
       commonDtoRefusal(body) ??
@@ -1003,5 +1046,5 @@ function recorded(
     ...(move.lateReason ? { reason: move.lateReason } : {}),
     diff: fields.map((field) => ({ field, old: null, new: move[field] })),
   });
-  return ok(moveItem(move), 201);
+  return ok(moveSaved(move, request), 201);
 }

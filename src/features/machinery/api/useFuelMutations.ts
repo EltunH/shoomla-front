@@ -82,7 +82,10 @@ export function useFuelPurchaseMutation() {
   });
 }
 
-/** «Verilmə» / «Sayım» / «Qayıdış» (TX8): `POST /v1/fuel-moves/{issues|counts|returns}`; the farm's fuel reads move. */
+/**
+ * «Verilmə» / «Sayım» / «Qayıdış» (TX8): `POST /v1/fuel-moves/{issues|counts|returns}`. The farm's fuel reads move, and the
+ * finance ones: an issue is a cost of the crop, a shortfall a loss.
+ */
 function useFuelMoveMutation<B extends { farmId: string }>(path: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -90,6 +93,7 @@ function useFuelMoveMutation<B extends { farmId: string }>(path: string) {
       apiRequest(`/fuel-moves/${path}`, fuelMoveSchema, { method: 'POST', body }),
     onSettled: (_move, _error, { farmId }) => {
       void queryClient.invalidateQueries({ queryKey: machineryKeys.farm(farmId) });
+      void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }
@@ -115,7 +119,7 @@ export function useFuelCountPreviewQuery(body: FuelCountPreviewBody | null) {
   });
 }
 
-/** AN-375 / BR-146 (mock only): the purchase's «CƏM», kassa and overdraft; null body = nothing to ask. */
+/** The purchase's «CƏM», cash box and overdraft (BR-146); null body = nothing to ask. */
 export function useFuelPurchasePreviewQuery(body: FuelPurchasePreviewBody | null) {
   return useQuery({
     queryKey: [...machineryKeys.farm(body?.farmId ?? ''), 'fuel', 'purchase-preview', body],

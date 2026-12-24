@@ -216,14 +216,14 @@ test('purchase: a locked period 423 R-52 first; Baxış 403; the preview answers
   });
   expect(preview.status).toBe(200);
   expect(preview.data).toMatchObject({ amount: 56, overdraft: null });
-  expect(typeof preview.data?.kassaBalance).toBe('number');
+  expect(typeof preview.data?.cashBalance).toBe('number');
   const over = await send('POST', '/fuel-moves/purchases/preview', {
     farmId: 'f1',
     litresMilli: 1_000_000_000,
     unitPrice: 200,
     payMethod: 'CASH',
   });
-  expect(over.data?.overdraft).toEqual({ kind: 'BALANCE', balance: over.data?.kassaBalance });
+  expect(over.data?.overdraft).toEqual({ kind: 'BALANCE', balance: over.data?.cashBalance });
   const credit = await send('POST', '/fuel-moves/purchases/preview', {
     farmId: 'f1',
     litresMilli: 1_000_000_000,

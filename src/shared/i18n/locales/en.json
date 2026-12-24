@@ -6214,7 +6214,8 @@
           "cutoff": "The tank was counted on {{date}} — nothing is written before that day.",
           "future": "A future date cannot be chosen.",
           "supplier": "The supplier must be an active supplier of this orchard.",
-          "person": "This person is not active in this orchard."
+          "person": "This person is not active in this orchard.",
+          "noCashGrant": "This person may not pay out of the cash box — choose a permitted person."
         }
       },
       "tank": {
@@ -6228,7 +6229,8 @@
         "low": "BELOW MINIMUM — left {{left}} L, minimum {{min}} L",
         "batches": "BATCH SPLIT — FIFO (OLDEST FIRST)",
         "batch": "{{litres}} L × {{price}}/L — {{date}}",
-        "batchMore": "+ {{n}} more batches"
+        "batchMore": "+ {{n}} more batches",
+        "recount": "MUST BE COUNTED AGAIN — a purchase the count had counted was voided, write a new count"
       },
       "debts": {
         "title": "Fuel held outside — litre debt",
@@ -6239,7 +6241,8 @@
         "title": "YN journal",
         "last60": "last 60 records",
         "empty": "No records yet — start with «Purchase».",
-        "open": "View details"
+        "open": "View details",
+        "void": "void"
       },
       "kind": {
         "PURCHASE": "Purchase",
@@ -6289,7 +6292,12 @@
         "diff": "Difference",
         "diffLoss": "{{diff}} L — loss value {{value}} (does not enter cost)",
         "reason": "Reason",
-        "from": "From"
+        "from": "From",
+        "retro": "{{docNo}} — old record (moves neither the cash desk nor a debt)",
+        "voided": "{{docNo}} — voided",
+        "voidReason": "Void reason",
+        "dueDate": "Payment due",
+        "lateReason": "Reason for the delay"
       },
       "parcel": "{{product}} orchard · {{label}}",
       "issue": {

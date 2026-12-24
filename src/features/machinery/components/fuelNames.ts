@@ -14,8 +14,19 @@ import { machineryApi, machineryKeys } from '../api/machineryApi';
 import { useMachineRegister } from '../api/useMachineryQueries';
 import type { FuelMove } from '../fuelSchemas';
 
+/** The longest reason the backend takes (FUEL reason 3..200). */
+export const REASON_MAX = 200;
+
 /** Litres × 1000 → «72,5» (the app's number format, TX6-12). */
 export const litres = (milli: number) => formatNumber(milli / 1000);
+
+/** A money figure; «—» when it was left out for a caller without «Pul görmək», never 0. */
+export const moneyText = (value: number | null | undefined) =>
+  value === undefined || value === null ? '—' : formatMoney(value);
+
+/** Whether what the movement took has a value to say: a figure above 0, or one the caller may not see. */
+export const hasTakenValue = (move: FuelMove) =>
+  move.takenValue === undefined ? move.takenMilli > 0 : move.takenValue > 0;
 
 /** Typed litres as the API's milli (TX8 forms), null when not a positive decimal. */
 export function litresMilliOf(value: string) {
@@ -81,8 +92,8 @@ export function moveText(t: TFunction, move: FuelMove, names: MoveNames) {
   if (move.kind === 'PURCHASE') {
     const head = t('machinery.fuel.text.purchase', {
       litres: qty,
-      price: formatMoney(move.unitPrice ?? 0),
-      amount: formatMoney(move.amount ?? 0),
+      price: moneyText(move.unitPrice),
+      amount: moneyText(move.amount),
     });
     return [head, names.party].filter(Boolean).join(' · ');
   }
@@ -97,7 +108,7 @@ export function moveText(t: TFunction, move: FuelMove, names: MoveNames) {
     return [
       t('machinery.fuel.text.issue', { litres: qty, to }),
       driver && t('machinery.fuel.text.driver', { name: driver }),
-      move.takenValue > 0 && t('machinery.fuel.text.fifo', { value: formatMoney(move.takenValue) }),
+      hasTakenValue(move) && t('machinery.fuel.text.fifo', { value: moneyText(move.takenValue) }),
       move.workEntryId && t('machinery.fuel.text.viaEntry'),
       names.parcel,
     ]
@@ -113,7 +124,7 @@ export function moveText(t: TFunction, move: FuelMove, names: MoveNames) {
       expected: litres(move.expectedMilli ?? 0),
       diff: countDiff(move),
     }),
-    move.takenValue > 0 && t('machinery.fuel.text.loss', { value: formatMoney(move.takenValue) }),
+    hasTakenValue(move) && t('machinery.fuel.text.loss', { value: moneyText(move.takenValue) }),
     move.reason,
   ]
     .filter(Boolean)

@@ -6214,7 +6214,8 @@
           "cutoff": "Çən {{date}} tarixində sayılıb — ondan əvvələ qeyd yazılmır.",
           "future": "Gələcək tarix seçilə bilməz.",
           "supplier": "Təchizatçı bu bağın aktiv təchizatçısı olmalıdır.",
-          "person": "Bu şəxs bu bağda aktiv deyil."
+          "person": "Bu şəxs bu bağda aktiv deyil.",
+          "noCashGrant": "Bu şəxsin kassadan ödəmə icazəsi yoxdur — icazəli şəxsi seçin."
         }
       },
       "tank": {
@@ -6228,7 +6229,8 @@
         "low": "MİNİMUM HƏDDƏN AŞAĞI — qalıq {{left}} L, hədd {{min}} L",
         "batches": "PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖHNƏ ƏVVƏL)",
         "batch": "{{litres}} L × {{price}}/L — {{date}}",
-        "batchMore": "+ daha {{n}} partiya"
+        "batchMore": "+ daha {{n}} partiya",
+        "recount": "YENİDƏN SAYILMALIDIR — sayımın saydığı alış ləğv olunub, yeni sayım yazın"
       },
       "debts": {
         "title": "Kənarda olan yanacaq — litr-borc",
@@ -6239,7 +6241,8 @@
         "title": "YN jurnalı",
         "last60": "son 60 qeyd",
         "empty": "Hələ qeyd yoxdur — «Alış» ilə başlayın.",
-        "open": "Detala bax"
+        "open": "Detala bax",
+        "void": "ləğv"
       },
       "kind": {
         "PURCHASE": "Alış",
@@ -6289,7 +6292,12 @@
         "diff": "Fərq",
         "diffLoss": "{{diff}} L — itki dəyəri {{value}} (mayaya girmir)",
         "reason": "Səbəb",
-        "from": "Kimdən"
+        "from": "Kimdən",
+        "retro": "{{docNo}} — köhnə qeyd (kassaya və borca düşmür)",
+        "voided": "{{docNo}} — ləğv edilib",
+        "voidReason": "Ləğv səbəbi",
+        "dueDate": "Son ödəniş tarixi",
+        "lateReason": "Gecikmə səbəbi"
       },
       "parcel": "{{product}} bağı · {{label}}",
       "issue": {

@@ -12,6 +12,7 @@ import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import {
   Button,
   Callout,
@@ -27,7 +28,7 @@ import { useMachineEntries } from '../api/fuelApi';
 import { machineryApi, machineryKeys } from '../api/machineryApi';
 import { useFuelIssueMutation } from '../api/useFuelMutations';
 import type { CreateFuelIssueBody, FuelTank } from '../fuelSchemas';
-import { litres, litresMilliOf, useKvartalLabel } from './fuelNames';
+import { REASON_MAX, litres, litresMilliOf, useKvartalLabel } from './fuelNames';
 
 const TARGETS = ['MACHINE', 'OBJECT', 'EXTERNAL'] as const;
 type Target = (typeof TARGETS)[number];
@@ -73,7 +74,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
   const writeErrorText = useWriteErrorText();
   const issue = useFuelIssueMutation();
   const today = todayIso();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [isAddingParty, setIsAddingParty] = useState(false);
   // The 409 answer belongs to the tank and litres it answered.
   const [overKey, setOverKey] = useState<string | null>(null);
@@ -185,8 +186,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
         : values.target === 'OBJECT'
           ? { objectName: values.objectName.trim(), ...parcel, ...late }
           : { partyId: values.partyId };
-    const body: CreateFuelIssueBody = {
-      clientUuid,
+    const body: Omit<CreateFuelIssueBody, 'clientUuid'> = {
       farmId,
       tankId: values.tankId,
       businessDate: values.date,
@@ -194,7 +194,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
       target: values.target,
       ...target,
     };
-    return issue.mutateAsync(body).then(() => {
+    return issue.mutateAsync({ clientUuid: retryKey(body), ...body }).then(() => {
       toast.success(t('machinery.fuel.issue.created'));
       onClose();
     }, onError);
@@ -436,6 +436,7 @@ export function FuelIssueDialog({ farmId, farmName, tanks, onClose }: Props) {
               <Input
                 {...control}
                 {...form.register('lateReason')}
+                maxLength={REASON_MAX}
                 placeholder={t('machinery.fuel.issue.latePlaceholder')}
               />
             )}

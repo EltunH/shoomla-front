@@ -6,6 +6,7 @@ import { fromScaled, MILLI, toScaled } from '@/features/field-work';
 import { isApiError } from '@/shared/api';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { Button, Callout, DialogClose, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCreateFuelTankMutation, useUpdateFuelTankMutation } from '../api/useFuelMutations';
 import type { FuelTank, UpdateFuelTankBody } from '../fuelSchemas';
@@ -45,7 +46,7 @@ export function FuelTankDialog({ farmId, tank, defaultName = '', onClose }: Prop
   const create = useCreateFuelTankMutation();
   const update = useUpdateFuelTankMutation();
   const inFlight = useInFlight();
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [name, setName] = useState(tank?.name ?? defaultName);
   const [capacity, setCapacity] = useState(
     tank?.capacityMilli ? fromScaled(tank.capacityMilli, MILLI) : '',
@@ -83,18 +84,16 @@ export function FuelTankDialog({ farmId, tank, defaultName = '', onClose }: Prop
 
   const save = () => {
     if (!tank) {
-      return create
-        .mutateAsync({
-          clientUuid,
-          farmId,
-          name: trimmed,
-          ...(capacityMilli === null ? {} : { capacityMilli }),
-          ...(low.milli === null ? {} : { minMilli: low.milli }),
-        })
-        .then(() => {
-          toast.success(t('machinery.fuel.tankForm.created'));
-          onClose();
-        }, onError);
+      const body = {
+        farmId,
+        name: trimmed,
+        ...(capacityMilli === null ? {} : { capacityMilli }),
+        ...(low.milli === null ? {} : { minMilli: low.milli }),
+      };
+      return create.mutateAsync({ clientUuid: retryKey(body), ...body }).then(() => {
+        toast.success(t('machinery.fuel.tankForm.created'));
+        onClose();
+      }, onError);
     }
     const changes: Omit<UpdateFuelTankBody, 'farmId' | 'updatedAt'> = {
       ...(trimmed === tank.name ? {} : { name: trimmed }),

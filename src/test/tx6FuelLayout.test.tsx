@@ -38,6 +38,8 @@ const tank = (over: Record<string, unknown>) => ({
   fillPct: 10,
   low: false,
   recountDue: false,
+  batches: [],
+  batchCount: 0,
   ...over,
 });
 const serveTanks = (data: unknown[]) =>
@@ -93,7 +95,7 @@ test('T2 B6-2 .. B6-4: capacity, low and batch variants of a tank card', async (
   expect(within(low).getByTestId('fuel-fill')).toHaveStyle({ width: '2%' });
   expect(within(low).getByTestId('fuel-fill').className).toContain('bg-[#dc2626]');
   expect(within(await card('Dolu')).getByTestId('fuel-fill')).toHaveStyle({ width: '100%' });
-  // No batch list served (the real backend, AN-373): no batch box.
+  // No open batch: no batch box.
   expect(screen.queryByText(t('machinery.fuel.tank.batches'))).not.toBeInTheDocument();
 });
 

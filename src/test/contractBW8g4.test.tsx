@@ -465,7 +465,9 @@ describe('G4-1 .. G4-6 PHI mark', () => {
       },
     });
     server.use(
-      http.get(`${v1}/work-entries`, () => HttpResponse.json({ data: [row], meta: PAGE })),
+      http.get(`${v1}/work-entries`, () =>
+        HttpResponse.json({ data: [{ ...row, crew: [], staffIds: [], names: {} }], meta: PAGE }),
+      ),
       http.get(`${v1}/work-entries/:id`, ({ params }) =>
         params.id === row.id ? HttpResponse.json({ data: detailDto(row) }) : undefined,
       ),
