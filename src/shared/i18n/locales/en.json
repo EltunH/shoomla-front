@@ -264,6 +264,8 @@
       "loss": "Losses",
       "lossYear": "Losses — {{year}}",
       "lossSub": "not in profit / cost price",
+      "lossCount": "records: {{n}} · trees: {{trees}}",
+      "capexInitial": "Initial investment: {{amount}}",
       "expenseShort": "Expense",
       "capexShort": "Capex"
     },
@@ -6499,6 +6501,10 @@
       "activated": "activated",
       "deactivated": "deactivated",
       "requested": "requested",
+      "evaluated": "evaluated",
+      "unseen": "seen mark removed",
+      "copied": "copied",
+      "login_refused_suspended": "sign-in refused: organisation suspended",
       "refused": "refused",
       "supportEntry": "support entry"
     }

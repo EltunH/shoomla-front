@@ -18,6 +18,8 @@ export type SearchKeys = {
   qTo?: string;
 };
 
+/** The backend's limit per key (`audit-list-query.dto.ts` `@ArrayMaxSize(50)`). */
+const MAX_CODES = 50;
 const pad = (value: number) => String(value).padStart(2, '0');
 /** `YYYY-MM-DD` when the day exists (31.02 does not). */
 function dayOf(year: number, month: number, day: number) {
@@ -86,10 +88,10 @@ export function searchKeys(text: string): SearchKeys {
       ...OPERATION_KEYS.filter((key) => holds(`audit.operations.${key}`)),
       ...(holds('audit.operations.refused') ? ['forbidden'] : []),
     ],
-    qField: FIELD_KEYS.filter((field) => holds(`audit.fields.${field}`)),
+    qField: FIELD_KEYS.filter((field) => holds(`audit.fields.${field}`)).slice(0, MAX_CODES),
     qValue: [
       ...new Set(values.filter(([, word]) => fold(word).includes(typed)).map(([code]) => code)),
-    ],
+    ].slice(0, MAX_CODES),
     ...range,
   };
 }

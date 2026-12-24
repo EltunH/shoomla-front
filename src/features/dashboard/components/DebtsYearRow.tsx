@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import { formatMoney } from '@/shared/lib/format';
+import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { ErrorState, InfoTip, Skeleton } from '@/shared/ui';
-import { useDashboardSummaryQuery, useInterFarmDebtsQuery } from '../api/dashboardApi';
+import { useDashboardSummaryQuery } from '../api/dashboardApi';
 import type { DashboardSummary } from '../schemas';
 
 /** `R.blocksRow` (P:8554): `minmax(0,2fr) minmax(0,3fr)` gap 22, stretch; phone one column gap 16. */
@@ -17,7 +17,7 @@ const CARD = 'block h-full rounded-card border border-border bg-surface px-[18px
 /** The card's «i» (owner 2026-12-20, LT2): top end corner, above the link. */
 const TIP = 'absolute top-4 end-[14px]';
 const LABEL = 'block text-label font-medium text-muted';
-/** No figure: hidden money, the inter-farm read failed (Q665 c), Ziyan (AN-339). */
+/** No figure: hidden money, or no year. */
 const NONE = '—';
 const moneyOr = (value: number | undefined) => (value === undefined ? NONE : formatMoney(value));
 
@@ -35,13 +35,11 @@ type Debt = {
 
 /**
  * The block row under the strip (map §4, §5): «Borclar» (B1 «Alacaq», B2 «Verəcək») and the four year cards, all from
- * `GET /v1/dashboard/summary` (the hero's read: one query, one retry), the «bağlararası» lines from the pending
- * `/balances/summary` (owner Q665 c). The prototype cards are `div`s Tab never reaches; here they are links (DS1-18).
+ * `GET /v1/dashboard/summary` (the hero's read: one query, one retry). The prototype cards are `div`s Tab never reaches; here they are links (DS1-18).
  */
-export function DebtsYearRow({ farmId, seesMoney }: { farmId: string | null; seesMoney: boolean }) {
+export function DebtsYearRow({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const summary = useDashboardSummaryQuery(farmId);
-  const interFarm = useInterFarmDebtsQuery(farmId, seesMoney);
 
   if (summary.isError)
     return (
@@ -60,19 +58,13 @@ export function DebtsYearRow({ farmId, seesMoney }: { farmId: string | null; see
 
   return (
     <div data-testid="dashboard-blocks" className={ROW}>
-      <DebtCards summary={summary.data} interFarm={interFarm.data} />
+      <DebtCards summary={summary.data} />
       <YearCards summary={summary.data} />
     </div>
   );
 }
 
-function DebtCards({
-  summary: { receivable, payable },
-  interFarm,
-}: {
-  summary: DashboardSummary;
-  interFarm: { receivableInterFarm: number; payableInterFarm: number } | undefined;
-}) {
+function DebtCards({ summary: { receivable, payable } }: { summary: DashboardSummary }) {
   const { t } = useTranslation();
   const headId = useId();
   const kassa = `${MODULE_PATHS.finance}?tab=cash&section=`;
@@ -82,15 +74,14 @@ function DebtCards({
     dot: 'bg-disabled',
     amountClass: 'text-muted',
   });
-  // Q665 c: the card value and the kənar line are the backend's totals (no inter-farm part, AN-337); the bağlararası
-  // line is the pending read's figure, «—» without it, and the bar then splits the kənar figure alone.
+  // The backend's sums (BR-110): the card is `grandTotal`, its lines and bar `total` (kənar) and `interFarm`.
   const cards: Debt[] = [
     {
       label: t('dashboard.debts.receivable'),
-      value: receivable?.total,
+      value: receivable?.grandTotal,
       valueClass: 'text-info',
       to: `${kassa}receivable`,
-      parts: [receivable?.total ?? 0, interFarm?.receivableInterFarm ?? 0],
+      parts: [receivable?.total ?? 0, receivable?.interFarm ?? 0],
       seg1: 'bg-[#0284c7]',
       lines: [
         {
@@ -101,15 +92,15 @@ function DebtCards({
           dot: 'bg-[#0284c7]',
           amountClass: 'text-info',
         },
-        interLine(interFarm?.receivableInterFarm),
+        interLine(receivable?.interFarm),
       ],
     },
     {
       label: t('dashboard.debts.payable'),
-      value: payable?.total,
+      value: payable?.grandTotal,
       valueClass: 'text-danger',
       to: `${kassa}payable`,
-      parts: [payable?.total ?? 0, interFarm?.payableInterFarm ?? 0],
+      parts: [payable?.total ?? 0, payable?.interFarm ?? 0],
       seg1: 'bg-notify',
       lines: [
         {
@@ -118,7 +109,7 @@ function DebtCards({
           dot: 'bg-notify',
           amountClass: 'text-danger',
         },
-        interLine(interFarm?.payableInterFarm),
+        interLine(payable?.interFarm),
       ],
     },
   ];
@@ -206,22 +197,32 @@ function YearCards({ summary }: { summary: DashboardSummary }) {
       to: tab('opex'),
     },
     {
-      // The records over every year; «İlkin sərmayə» and the total with it are not on the summary (AN-338).
+      // The records over every year and «İlkin sərmayə» (BR-111).
       label: t('dashboard.year.capexShort'),
-      value: moneyOr(summary.capexAllYears),
-      sub: `${t('dashboard.year.capex')} · ${t('dashboard.year.capexSub')}`,
+      value: moneyOr(summary.capexTotal),
+      sub: [
+        t('dashboard.year.capex'),
+        t('dashboard.year.capexSub'),
+        ...(summary.initialInvestment === undefined
+          ? []
+          : [t('dashboard.year.capexInitial', { amount: formatMoney(summary.initialInvestment) })]),
+      ].join(' · '),
       valueClass: 'text-info',
       to: tab('capex'),
     },
     {
-      // The year's Ziyan count, value and trees are not a backend figure (AN-339): «—» and the part true for any count.
+      // The year's Ziyan rows (BR-112); the count and the trees are not money, so they stay when the value is hidden.
       // Short label like the others (LT2): «Ziyan — {il}» wraps in a 4-up card, so the year goes into the «i».
       label: t('dashboard.year.loss'),
-      value: NONE,
-      sub:
-        summary.year === null
-          ? t('dashboard.year.lossSub')
-          : `${t('dashboard.year.lossYear', { year: summary.year })} · ${t('dashboard.year.lossSub')}`,
+      value: moneyOr(summary.lossYear.value),
+      sub: [
+        ...(summary.year === null ? [] : [t('dashboard.year.lossYear', { year: summary.year })]),
+        t('dashboard.year.lossCount', {
+          n: formatNumber(summary.lossYear.count),
+          trees: formatNumber(summary.lossYear.trees),
+        }),
+        t('dashboard.year.lossSub'),
+      ].join(' · '),
       valueClass: 'text-warning',
       to: tab('write-offs'),
     },

@@ -6,11 +6,11 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, formatNumber } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
-import { useDashboardSignalsQuery, usePayrollTodayFlagsQuery } from '../api/dashboardApi';
+import { useDashboardSignalsQuery } from '../api/dashboardApi';
 
 /** Row (P:302): flex gap 10 wrap, stretch, pb 16, border-bottom, margin 4px 0 20px. */
 const ROW = 'mt-1 mb-5 flex flex-wrap items-stretch gap-[10px] border-b border-border pb-4';
-/** A figure the backend does not give yet (S0 AN-335, the S1 count AN-336 / Q660 b). */
+/** An amount the backend leaves out without the money right. */
 const NONE = '—';
 
 type Signal = {
@@ -30,29 +30,21 @@ type Signal = {
  * `/dashboard/signals`. The `on` ones first as amber cards, then the rest as grey chips, each in list order. Every
  * figure is the backend's; the prototype's `div`s are links here (keyboard, DS2 deviation as DS1-18).
  */
-export function SignalStrip({ farmId, seesMoney }: { farmId: string | null; seesMoney: boolean }) {
+export function SignalStrip({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const normWindow = useBelowNormWindow(farmId);
   const signals = useDashboardSignalsQuery(farmId, normWindow.days, normWindow.ready);
-  const payroll = usePayrollTodayFlagsQuery(farmId, seesMoney);
   const label = t('dashboard.signals.region');
 
-  const error = signals.error ?? payroll.error;
-  if (error)
+  if (signals.isError)
     return (
       <section aria-label={label} className={ROW}>
         <div className="w-full">
-          <ErrorState
-            error={error}
-            onRetry={() => {
-              if (signals.isError) void signals.refetch();
-              if (payroll.isError) void payroll.refetch();
-            }}
-          />
+          <ErrorState error={signals.error} onRetry={() => void signals.refetch()} />
         </div>
       </section>
     );
-  if (!signals.data || (seesMoney && !payroll.data))
+  if (!signals.data)
     return (
       <section aria-label={label} className={ROW}>
         <span role="status" aria-live="polite" className="sr-only">
@@ -64,17 +56,21 @@ export function SignalStrip({ farmId, seesMoney }: { farmId: string | null; sees
       </section>
     );
 
-  const { employeeDebt, overdueReceivables, belowNorm, serviceDue, attendanceMonth } = signals.data;
+  const { employeeDebt, todayWages, overdueReceivables, belowNorm, serviceDue, attendanceMonth } =
+    signals.data;
   // Off signals are not shown (LT2): their value stays empty; the key stays for the tests that check it is gone.
   const cash = `${MODULE_PATHS.finance}?tab=cash`;
   const list: Signal[] = [];
-  // S0 exists only on a pay day and is then always amber (P:14372); its sum, group count and names are AN-335.
-  if (payroll.data?.wages.some((group) => group.today))
+  // S0 exists only on a pay day and is then always amber (P:14372); left out for a reader without money.
+  if (todayWages && todayWages.groupCount > 0)
     list.push({
       id: 's0',
       icon: HandCoins,
       label: t('dashboard.signals.payday'),
-      value: t('dashboard.signals.paydayValue', { amount: NONE, count: NONE }),
+      value: t('dashboard.signals.paydayValue', {
+        amount: formatMoney(todayWages.total),
+        count: formatNumber(todayWages.groupCount),
+      }),
       on: true,
       to: cash,
     });

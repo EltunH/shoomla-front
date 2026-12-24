@@ -94,7 +94,13 @@ function RecentRow({ row }: { row: DashboardRecentItem }) {
         product: productName(parcel.productId, parcel.productName),
         label: parcelLabel(parcel),
       })
-    : '—';
+    : row.parcelId !== null && row.productName !== null
+      ? // Not listed (deleted since): the row's own product and number.
+        t('fieldWork.parcelName', {
+          product: row.productName,
+          label: parcelLabel({ position: row.parcelNo }),
+        })
+      : '—';
 
   return (
     // `agri-row` (P:432): the hover tint only; Q663 a: no click, cursor auto.

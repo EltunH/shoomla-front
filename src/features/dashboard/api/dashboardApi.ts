@@ -2,13 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import type { FarmSettingsFull } from '@/features/farm-scope';
 import { apiRequest, farmScopeQuery, signalOption, type ApiQuery } from '@/shared/api';
 import {
-  balanceInterFarmSchema,
   dashboardChartSchema,
   dashboardRecentSchema,
   dashboardSeasonYieldSchema,
   dashboardSignalsSchema,
   dashboardSummarySchema,
-  payrollTodayFlagsSchema,
 } from '../schemas';
 
 // The five blocks load on their own (vault `3.14-dashboard.md:191` №1): one query per route, DS2 .. DS5 add theirs here.
@@ -17,8 +15,6 @@ export const dashboardKeys = {
   summary: (farmId: string | null) => [...dashboardKeys.all, 'summary', farmId] as const,
   signals: (farmId: string | null, belowNormDays: number | null) =>
     [...dashboardKeys.all, 'signals', farmId, belowNormDays] as const,
-  payrollToday: (farmId: string | null) => [...dashboardKeys.all, 'payrollToday', farmId] as const,
-  interFarm: (farmId: string | null) => [...dashboardKeys.all, 'interFarm', farmId] as const,
   chart: (farmId: string | null) => [...dashboardKeys.all, 'chart', farmId] as const,
   seasonYield: (farmId: string | null) => [...dashboardKeys.all, 'seasonYield', farmId] as const,
   recent: (farmId: string | null) => [...dashboardKeys.all, 'recent', farmId] as const,
@@ -71,25 +67,8 @@ export function useDashboardChartQuery(farmId: string | null, enabled = true) {
 }
 
 /**
- * The inter-farm debts for the «bağlararası» lines (owner Q665 c) from `GET /v1/balances/summary` (BR-62).
- * Any refusal is no figure: the lines show «—», the cards stay. Not asked without the money right (403 there).
- */
-export function useInterFarmDebtsQuery(farmId: string | null, enabled: boolean) {
-  return useQuery({
-    enabled,
-    queryKey: dashboardKeys.interFarm(farmId),
-    queryFn: ({ signal }) =>
-      apiRequest('/balances/summary', balanceInterFarmSchema, {
-        query: farmScopeQuery(farmId),
-        ...signalOption(signal),
-      }),
-    staleTime: 0,
-  });
-}
-
-/**
  * `GET /v1/dashboard/signals`: the window is the farm's own below-norm setting (the alerts' period, map §3 S3); none
- * under «Bütün bağlar» or before the setting is read, so the backend's default 7 holds (BR-92). The window is in the
+ * under «Bütün bağlar» or before the setting is read, so each farm's own window holds (BR-92). The window is in the
  * key: a pick on Xəbərdarlıqlar reads the strip again. `enabled` waits for the setting so one read is sent.
  */
 export function useDashboardSignalsQuery(
@@ -106,23 +85,6 @@ export function useDashboardSignalsQuery(
           ...farmScopeQuery(farmId),
           ...(belowNormDays === null ? {} : { belowNormDays }),
         } satisfies ApiQuery<'/v1/dashboard/signals', 'get'>,
-        ...signalOption(signal),
-      }),
-    staleTime: 0,
-  });
-}
-
-/**
- * `GET /v1/finance/payroll-today` for S0: is a wage due on the farm's today (P:9264-9265, map §3 S0). Not asked without
- * the money right (403 there).
- */
-export function usePayrollTodayFlagsQuery(farmId: string | null, enabled: boolean) {
-  return useQuery({
-    enabled,
-    queryKey: dashboardKeys.payrollToday(farmId),
-    queryFn: ({ signal }) =>
-      apiRequest('/finance/payroll-today', payrollTodayFlagsSchema, {
-        query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/finance/payroll-today', 'get'>,
         ...signalOption(signal),
       }),
     staleTime: 0,

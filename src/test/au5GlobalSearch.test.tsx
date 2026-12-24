@@ -290,11 +290,34 @@ describe('header search box', () => {
     const { hits } = await ask(SAHIB, 'q=GS-005');
     server.use(
       http.get(SEARCH, () =>
-        HttpResponse.json({ data: hits.map((hit) => ({ ...hit, amount: null })) }),
+        HttpResponse.json({ data: hits.map(({ amount: _hidden, ...hit }) => hit) }),
       ),
     );
     await search('GS-005');
     expect(rows(await list())).toEqual(['GS-005 · Bakı Marketləri ASC | Quba Bağı · Gəlir · —']);
+  });
+
+  test('BS2-A4: a salary the backend sends without `partyName` (no salaries read) lists by its category, the other hits stay', async () => {
+    const { hits } = await ask(SAHIB, 'q=GS-005');
+    const { partyName: _hidden, ...salary } = {
+      ...hits[0]!,
+      id: 'mw-1',
+      docNo: 'MW-009',
+      partyName: 'Rəşad',
+      categoryName: 'Əmək haqqı',
+      entryKind: 'EXPENSE',
+    };
+    server.use(http.get(SEARCH, () => HttpResponse.json({ data: [salary, ...hits] })));
+    await search('GS-005', 'menecer@shoomla.az');
+    expect(rows(await list())).toEqual([
+      'MW-009 · Əmək haqqı | Quba Bağı · Məsrəf · 400 ₼',
+      'GS-005 · Bakı Marketləri ASC | Quba Bağı · Gəlir · 400 ₼',
+    ]);
+  });
+
+  test('BS2-A4: the box takes 100 characters, as the backend does (over: 422)', async () => {
+    open();
+    expect(await box()).toHaveAttribute('maxlength', '100');
   });
 
   test('B-9: the Operator finds no party or sale', async () => {

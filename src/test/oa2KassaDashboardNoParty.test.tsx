@@ -152,7 +152,7 @@ async function mockRead<T>(path: string) {
   });
   return ((await response.json()) as { data: T }).data;
 }
-type Dash = { payable: { total: number }; expected: number };
+type Dash = { payable: { total: number; grandTotal: number }; expected: number };
 type Kassa = {
   payableNoParty?: number;
   payableNoPartyByFarm?: { farmId: string; amount: number; lastDate?: string | null }[];
@@ -191,7 +191,7 @@ describe('OA2 the mock backend', () => {
     const region = await screen.findByRole('region', { name: 'Borclar' });
     const card = await within(region).findByRole('link', { name: /^Verəcək/ });
     expect(plain(card.querySelector('[data-value]')?.textContent)).toBe(
-      plain(formatMoney(after.payable.total)),
+      plain(formatMoney(after.payable.grandTotal)),
     );
   });
 

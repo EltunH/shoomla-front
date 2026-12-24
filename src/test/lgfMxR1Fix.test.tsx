@@ -22,17 +22,10 @@ import { holdRequests, recordRequests } from './requests';
 
 // The round 1 fixes of the LGF + MX group gate (docs/inventory/gates/lgf-mx-group.md): G-1 the field catalogue is read
 // once per session, G-2 the mock audit file words values as the table, G-3 the search finds a row by its field and
-// value words (BR-123 `qField` / `qValue`, mock only), G-4 the task norm toast from the `mutateAsync` promise, G-6 the
+// value words (BR-123 `qField` / `qValue`), G-4 the task norm toast from the `mutateAsync` promise, G-6 the
 // date patterns anchored.
 
 vi.setConfig({ testTimeout: 30_000 });
-const mutableEnv = env as { isApiMocking: boolean };
-beforeEach(() => {
-  mutableEnv.isApiMocking = true;
-});
-afterEach(() => {
-  mutableEnv.isApiMocking = false;
-});
 
 const az = i18n.getFixedT('az');
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -145,9 +138,14 @@ describe('G-3 the search finds a row by its field and value words (BR-123 qField
     });
     expect(searchKeys('ləğv edildi').qValue).toEqual(['CANCELLED', 'VOID']);
     expect(searchKeys('sahib')).toMatchObject({ qField: [], qValue: [] });
-    // On the real backend `q` goes alone.
-    mutableEnv.isApiMocking = false;
-    expect(searchQuery('Gözləyir')).toEqual({ q: 'Gözləyir' });
+    // BS2 A4: sent as they are; the backend has the keys (BR-123).
+    expect(searchQuery('Gözləyir')).toEqual({
+      q: 'Gözləyir',
+      qModule: [],
+      qOperation: [],
+      qField: [],
+      qValue: ['PENDING'],
+    });
   });
 
   test('R1-4 the mock ORs qField / qValue; without q they are refused', async () => {

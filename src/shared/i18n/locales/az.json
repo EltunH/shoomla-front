@@ -264,6 +264,8 @@
       "loss": "Ziyan",
       "lossYear": "Ziyan — {{year}}",
       "lossSub": "mənfəətə/mayaya girmir",
+      "lossCount": "{{n}} qeyd · {{trees}} ağac",
+      "capexInitial": "İlkin sərmayə: {{amount}}",
       "expenseShort": "Xərc",
       "capexShort": "Sərmayə"
     },
@@ -6499,6 +6501,10 @@
       "activated": "aktivləşdirildi",
       "deactivated": "deaktiv edildi",
       "requested": "istəndi",
+      "evaluated": "qiymətləndirildi",
+      "unseen": "görüldü işarəsi götürüldü",
+      "copied": "kopyalandı",
+      "login_refused_suspended": "giriş rədd edildi: təşkilat dayandırılıb",
       "refused": "rədd edildi",
       "supportEntry": "dəstək girişi"
     }
