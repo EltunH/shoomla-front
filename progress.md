@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+**2026-12-24: Phase BS (the frontend on the finished backend) CODE COMPLETE on `feat/backend-sync`.** Backend `main` `509b7def`.
+Phases BS0 .. BS6 are complete, BS7 is open (`docs/process/BACKEND_SYNC_PLAN.md`): the final full check (`verify`, `e2e`,
+`e2e:backend`) was running when this was written, then the bundle limits back to measured + 0.1 KB, the push of the branch and the
+report to the owner. `main` only after the owner's look (Q756 a). Wiki ingested. `npm run dev` = real backend (5180), `npm run
+dev:mock` = demo (5173).
+NEXT, owner: the three design answers (`design/unslop`) and Q762 (`docs/questions/bs.md`). NEXT, backend team: BI-16 (secrets in the
+repository), BI-2, BI-4, BI-5, BI-20 (`docs/backend/BACKEND_ISSUES-2026-12.md`).
+
 **2026-12-21 (later): owner «davam, təsdiq gözləmə».** Land KPI fix committed (not pushed): no area = tenure split
 «—» (mock + BR-186), 5th card spans the phone row (`fix(land)`, live check `scripts/parity/lt/land-kpi-check.mjs`).
 LT5 dialogs / drawers pass started, one worker-medium agent per module group in turn (brief

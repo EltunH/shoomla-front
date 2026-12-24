@@ -1,9 +1,23 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-24
 tags: [module, finance, kassa]
 ---
 # Finance
+
+> **Backend sync (Phase BS, 2026-12-24).** Source: repo `docs/backend/sync-2026-12/c3.md` (income, lots, loads), `c4.md` (expense, kassa, payments, salaries), `c5.md` (maya, Ziyan), `bs1-notes.md` parts C and E. Wins over older lines of this page where they differ.
+> - Summary, balances, crews, capital, other income, storage lots, loads, maya overview, sale and lot previews and exports are
+>   live. List totals come in `meta.sum`. The «no route yet» branches are gone.
+> - Hidden money keys are left out: «—», never 0. Several reads are refused whole (403) without the money and are not sent.
+> - The void of an expense row goes by `sourceModule`: `materials`, `lot`, `tara`, `fuel` each have their own route; another one has no ×.
+> - Only a payment that **names** a debt holds its void (423 `3.9.5-named`, the text names the payment); one covered by a general
+>   payment may be voided.
+> - `useRetryKey`: a changed form gets a new `clientUuid`, else the backend answers the first record. A third decimal in an amount is an
+>   error (`src/shared/lib/isMoney.ts`).
+> - 409 `HARD_CAP_RETRO` names the past day the kassa would close below zero. A full salary needs the preview's figures (replaces Q568 a).
+> - A loss goes to Ziyan only, never to maya, profit or kassa. A part of a storage lot cannot be written off yet (request).
+> - Known limits: 100 kvartals in the maya overview (BI-9), slow maya export (BI-3), `fin` export without signs of a count (BI-8), no
+>   irrigation file (`cilame`, AN-175); a retro lot or material purchase may hide its void from a reader without the money.
 
 > **Shared export drawer after group B19 + B20 (2026-11-15).** `features/exports` `ExportDrawer` now builds five types
 > against the mock: `ziyan`, `anbar`, `fw` (S3 B20a), `tabel` (S3 B20b), `kvartal` (S3 B20c); the others name their
@@ -863,7 +877,7 @@ oa2-kassa-dashboard.md` (OA2-1 .. OA2-10), `oa5-noparty-last-date.md` (OA5-1 .. 
   mock), «—» without a date. No «Ödə» on these lines (Q675 a / Q648 b).
 - **G-2 (OAF `ca047770`)**: a line whose `farmId` is not among the user's orchards names it «—» (`PayablesSection.tsx`,
   OA5-6, test O5-6; not reachable with the seed).
-- Money visibility of every Finance reader now follows the Q611 rule (`seesMoneyWith`, see [[Registry]] «Changes
+- Until 2026-12-24 (now the `/me` money toggle alone) money visibility of every Finance reader followed the Q611 rule (`seesMoneyWith`, see [[Registry]] «Changes
   2026-12-06»): Finance «Baxır» / «Tam» always sees money. FF-X-5 / OD-X-1 superseded by it (`107d1e83`).
 
 ## Clickable rows (Phase CR, 2026-12-20)

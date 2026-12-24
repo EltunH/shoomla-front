@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-12-11
+updated: 2026-12-24
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -15,7 +15,8 @@ endpoint, and recorded here. See [[Business Rules]] and [[Working Rules]].
 
 Status values used by the repo file: `open` (all rows unless noted), `decided, backend change needed` (AN-1),
 `decided (owner rule), backend change needed` (AN-11), `open - backend question` (AN-48), `open, built against the
-mock (15d)` (AN-54). No row is closed yet.
+mock (15d)` (AN-54). Those are the words of the repo file, whose rows were not changed by Phase BS; what the backend
+answers today is in the next section.
 
 How to read: «Mocked as» says what the app does today. Inferred field names stay inferred until `openapi.json`
 exists (AN-0); every inferred name is also marked in the feature's `schemas.ts`.
@@ -27,6 +28,52 @@ Sources: repo `docs/API_NEEDS.md`; gap codes `G-n` from `docs/design/REGISTRY_SP
 `LAND_SPEC.md`, `P-n` / `AN-new-n` from `PLANTINGS_SPEC.md` section 9, `F-n` from `FIELD_WORK_SPEC.md`; backend vault
 `...\uploads\agri\CONVENTIONS.md`, `3.01-auth.md`, `3.10-registry.md`; gap report `...\hesabat\Backend vault analizi -
 *.md`.
+
+## Status on the finished backend (Phase BS, 2026-12-24)
+
+Wins over the «Today in the app» and «Mocked as» columns below. Two kinds of source: **contract** = the route or key was looked up in
+repo `api/openapi.json` at this ingest; a slice table = repo `docs/backend/sync-2026-12/<name>.md`, where the screen side is described. Ids not
+named here were not checked again.
+
+Closed (the backend answers):
+
+| Need | Source |
+|---|---|
+| AN-0 `openapi.json`, AN-1 cookie session, AN-12 effective permissions from `/me` | `api/openapi.json`; `a1.md` |
+| AN-6 bell count, AN-25 / BR-89 header search | contract; `a4.md` |
+| AN-9, AN-333 imports and exports of parties and the four catalogues with «Bağ» | contract; `a3.md` (the party **export** has no «Bağ») |
+| AN-39 delete check of a planting | `b2.md` |
+| AN-201 journal import | `a3.md`, `b3.md` |
+| AN-315, AN-320, AN-321, AN-325 irrigation search, lake sources, served kvartals, names on the journal | `b4.md` |
+| AN-326 .. AN-330 names and figures on alerts, party-less credit record | contract (sample of the keys) |
+| AN-334 .. AN-345 / BR-107 .. BR-113, BR-115 .. BR-117 dashboard fields | contract; `a4.md` |
+| AN-346, AN-386, AN-387 party-less debt: last day, in «Verəcək», per orchard | contract |
+| AN-348, AN-350 .. AN-352, AN-174, AN-385 / BR-156 audit sort, names, word search, field catalogue, export, action word | contract; `a4.md` |
+| AN-354 .. AN-357, AN-359 .. AN-361, AN-363, AN-364, AN-366, AN-367 recommendations | contract; `b5.md` |
+| AN-370 .. AN-375 machine names, running cost, work history, FIFO batches, author, purchase preview | contract; `b5.md` |
+| AN-377 .. AN-379, AN-381 salary months, crew pay period, void check, former names | contract |
+| AN-382, AN-383 spray without a recommendation, spray day and PHI days on the sale preview | contract; `b3.md` |
+| AN-384 / BR-155 fuel stock line: no key needed, `sourceModule: 'fuel'` says it | `c4.md` |
+| AN-389 `trialDaysLeft` | contract; `a5.md` |
+
+Still open:
+
+| Need | Source |
+|---|---|
+| AN-163 / BR-29 totals of `belowNorm` | `b3.md` R-11 |
+| AN-175 irrigation file (`cilame`) | `a3.md`, `c5.md` |
+| AN-263 one user name per organisation (a form check of ours) | `a1.md` |
+| AN-287, AN-291 longer party note, fuel tolerance with decimals; AN-290 half done | `a2.md` |
+| AN-298, AN-299 names of the writer and approver | `b4.md` R-2 |
+| AN-316 .. AN-319, AN-322 .. AN-324 irrigation and lakes | `b4.md` |
+| AN-347 / BR-119 unfiltered audit total, AN-349 / BR-121 kind of a finance record | `a4.md` |
+| AN-358 / BR-130 recommendations over all orchards (`farmId` is still required) | contract |
+| AN-376 / BR-147 fuel count preview | `b5.md` |
+| AN-380 / BR-151 `carrySeasonId`: not found on `GET /v1/finance/maya` | contract |
+| AN-388 / BR-159 money switch and Finance level; its text must be corrected first | `a1.md` |
+| BR-178 platform refresh, BR-185 per-user rights | `a5.md`, `a1.md` |
+
+New issues BI-1 .. BI-20 and the requests of every slice: repo `docs/backend/BACKEND_ISSUES-2026-12.md`. Setup: [[Real Backend]].
 
 ## Cross-cutting
 

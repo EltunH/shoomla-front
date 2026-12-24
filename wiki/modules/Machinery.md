@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-24
 tags: [module, machinery, texnika, fuel, yanacaq]
 ---
 # Machinery («Texnika», route `/machinery`, with the «Yanacaq» fuel tab)
@@ -26,6 +26,21 @@ Neighbours: [[Materials and Stock]] (the Anbar machine mirror and its «Reyestrd
 → the Məsrəf drawer with the machine picked; «+ Yeni texnika əlavə et…» there; damage journal machine names),
 [[Field Work]] (completion fuel issue through the fuel ledger, the issue's «İş qeydinə bağla» work link), [[Alerts]] (tank
 alerts read the fuel store), [[Auth and Shell]] (nav, `RequireModule` toast), [[Real Backend]].
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/b5.md`, `c4.md` (fuel void). Wins over older lines of this page where they differ.
+
+- Work history, machine names, FIFO batches, the author of a fuel movement and the purchase preview are live. Only the count
+  preview is missing (`POST /v1/fuel-moves/counts/preview`, AN-376 / BR-147), so «Fərq» stays hidden.
+- The purchase form reads the total and `cashBalance` from the preview, not `/accounts/cash`. Without the money right only
+  «Nisyə» is offered; hidden figures are «—».
+- A fuel purchase is voided by the × of its expense row in [[Finance]] (`/fuel-moves/{id}/void`), Sahib only; 423 `R-13` when fuel
+  of it was used. Issues and counts cannot be voided. A void purchase has the chip «ləğv»; the tank asks for a count (`recountDue`).
+- `GET /machines/{id}` still answers a deleted machine, with `deletedAt`: the card closes. The work history also needs the
+  field-work right (403 with its own text).
+- The one list of machine types is `src/shared/config/machineTypes.ts`; the retry key in `src/shared/hooks` (`useRetryKey`).
+- Not in the form by default: bank transfer and the due day of a credit fuel purchase (Q761).
 
 ## Built (2026-12-04)
 
@@ -99,7 +114,7 @@ and tank delete need a 3+ reason (Q547 a); no «Baxım yaz» for an implement; f
 count that differs needs a reason (R-12), a negative count is blocked; a return checks the period lock (423 R-52); kənar
 debts are read per orchard; the supplier is the registry party picker (Q436 a); «Bütün bağlar» view only.
 
-## Real backend vs mock
+## Real backend vs mock before 2026-12-24 (history, `cdf45683`; replaced by «Backend sync» above)
 
 Checked on the local backend (5180 / API 5000) by the builders and in both gate rounds (`r1-backend.txt`,
 `r2-backend.txt`): list «TX0 MTZ-82», card «Xərclər» «Cəmi —» (AN-371), «Dəyər» 19 875 ₼ accumulated (half-year

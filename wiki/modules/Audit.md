@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-24
 tags: [module, audit, audit-jurnali]
 ---
 # Audit log («Audit jurnalı», route `/audit`)
@@ -22,6 +22,20 @@ inventory `docs/inventory/drafts/lgf-audit-followups.md`, gate `docs/inventory/g
 Neighbours: [[Auth and Shell]] (nav, `RequireModule` guard and toast, the sign-in row), [[Registry]] and every module
 that writes (their writes are the rows), [[Finance]] (the shared «Hesabat ixracı» drawer), [[Real Backend]] (the second
 live target).
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/a4.md`; `src/features/audit/value.ts`. Wins over older lines of this page where they differ.
+
+- Sort, `operation` by the action word (repeatable), the six `q…` keys with `q`, the export and `GET /v1/audit/fields` are live;
+  the mock switches are gone. At most 50 values a key.
+- Values are worded by the field catalogue, ids by `names`; a new field or code is shown as sent.
+- A monthly salary and a payment to an employee come with an empty change, no reason and no names (privacy), and an employee card without
+  its pay fields.
+- Still open: the unfiltered total (BR-119, «/ —») and the kind of a finance record (BR-121, all «Maliyyə»). `responsible.id` of
+  field work shows the raw id.
+- The export filters are accepted but not declared in `openapi.json` (BI-1), so they stand in `contractDrift.ts`.
+- The Azerbaijani words of the fields are the builder's; the owner has not read them.
 
 ## Built (2026-12-03)
 
@@ -78,14 +92,14 @@ the backend starts empty).
 | Part | Route | Used | Source |
 |---|---|---|---|
 | List | `GET /v1/audit?from=&to=&q=&page=&limit=50[&sort=&dir=]` | `data[]` `AuditEntryResponseDTO` (`id`, `occurredAt`, `actorKind` USER / SYSTEM / PLATFORM, `actorName`, `actorRole`, `farmId`, `sourceModule`, `operation`, `diff[{field, old, new}]`, `docNo`, `reason`, `errorCode`, `rule`); `meta.total`, `totalCapped` | backend `audit.controller.ts:23-34`, `audit-list-query.dto.ts:19-80`, `audit-entry-response.dto.ts:15-70`; app `auditApi.ts:28-53`, `schemas.ts:9-27` |
-| Export | `GET /v1/exports/preview?type=audit`, `GET /v1/exports?type=audit` (`from`, `to`, `q`) | row count, CSV file | mock only (AN-174 / BR-124) |
+| Export | `GET /v1/exports/preview?type=audit`, `GET /v1/exports?type=audit` (`from`, `to`, `q`) | row count, CSV file | live since 2026-12-24 (AN-174 / BR-124) |
 
 Readers (backend `rbac-matrix.ts:154,197,247,388` `READ_EXPORT`; AGRONOMIST :295, OPERATOR :342 `NONE` → 403
 `FORBIDDEN_SCOPE`): a reader other than the owner sees only the rows of the modules it reads and of its farms
 (`audit-reader.helper.ts:62-70`, `audit.repo.ts:28-32,47-51`); sign-in rows to the Sahib only. The list is always newest
 first (`audit.repo.ts:76`), total capped at 10 000 (`audit.constant.ts:44`). The list never sends `farmId` (Q678 a).
 
-What the real backend lacks (DOC2 Part L, checked against backend `cdf45683`):
+What the real backend lacked at `cdf45683` (DOC2 Part L); on 2026-12-24 only BR-119 and BR-121 are still open:
 
 - `sort` / `dir` are undeclared, so `forbidNonWhitelisted` (`app.module.ts:122-123`) answers 422 for the whole list:
   on the real backend a head click shows the list error and the heads disappear until the page is opened again (Q685,
@@ -131,7 +145,7 @@ filed it as G-6 (q, owner). Table in [[Open Questions]].
   open for the owner; new nits R2-1 .. R2-4 → Phase LGF4. Commit `8c8c5213`. Gate effort trial: round 1 (medium) found
   both risks, round 2 (deep) nits only.
 
-## On the real backend (2026-12-03 / 04, backend `cdf45683`)
+## On the real backend in early December (history, `cdf45683`; replaced by «Backend sync» above)
 
 Every unsorted `/v1/audit` read answered 200 and parsed with no contract error; Sahib 164 rows, Baxış 44 with no
 `auth` rows (round 1). Labels, the named change line and the detail agree for a sign-in, a field-work cancel and an
@@ -156,7 +170,7 @@ closeout `d2ce8961` / `36b51e52`. Tests `src/test/lgfAuditFollowups.test.tsx` (2
   3 letters or digits in a row still sends nothing (LG3). The export preview and file carry the same keys. Mock: the
   keys OR with the text match, `q` also over `docNo` and `reason`, a key without `q` → 422, `qFrom` / `qTo` both or
   neither, reversed → 422 `3.15.5-range`, at most 50 values of at most 100 characters.
-- **Mock-only keys and why**: the real backend refuses an undeclared query key with 422 (`forbidNonWhitelisted`).
+- **Mock-only keys and why** (until 2026-12-24; now sent to the backend too): the real backend refuses an undeclared query key with 422 (`forbidNonWhitelisted`).
   `sort` costs one head click (the user's own act), but search keys would turn most typed words into an error, while
   `q` alone answers 200 today. So `searchQuery` adds the six keys only under `env.isApiMocking`
   (`src/features/audit/api/auditApi.ts:46`); on the real backend `q` goes alone. They are `pending` (BR-123) in
@@ -233,7 +247,7 @@ Owner answers in `docs/questions/lg.md` (Q677 b, Q678 b, Q679 b, Q685 a).
 - Owner: Q716 (Modul names of `tenure` / `platform`, Tövsiyəm b «Mülkiyyət / İcarə»), Q718 (operation filter on the
   real backend until BR-156; Tövsiyəm b ≠ Built a) in `docs/questions/oa.md`. Q678 / Q679 answered b and built (OA1);
   Q685 answered a (stays as built, the backend fixes the sort).
-- Backend: BR-119 (amended: `totalAll` per `farmId`), BR-156 (AN-385), BR-121, BR-123 (`qModule`, `qOperation`, `qField`, `qValue`, `qFrom`, `qTo`; money mask before
+- Backend: open BR-119 (amended: `totalAll` per `farmId`) and BR-121; answered by 2026-12-24: BR-156 (AN-385), BR-123 (`qModule`, `qOperation`, `qField`, `qValue`, `qFrom`, `qTo`; money mask before
   search / file), BR-124, BR-125 in document 2 (not sent; waits for Part M Agronomy).
 
 ## Live scripts

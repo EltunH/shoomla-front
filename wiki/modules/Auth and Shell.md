@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-20
+updated: 2026-12-24
 tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
@@ -17,6 +17,20 @@ pages) that every module renders inside. Built in phase 5 (repo commit 635ab82),
 
 Backend spec: `C:\Users\user\Desktop\Layihə analizi və hesabat\uploads\agri\texniki-hesabat\03-modullar\3.01-auth.md`.
 Product: `C:\Users\user\Desktop\Layihə analizi və hesabat\wiki\` (Users and Roles, Terminology Config).
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/a1.md`, `a4.md` (search), `bs6-security.md`. Wins over older lines of this page where they differ.
+
+- The cookie session works on the real backend, a reload keeps it. Access token 1 h, idle limit 8 h (checked at refresh).
+- Refresh answers 401 `REFRESH_RETRY` when several tabs use one token: wait `Retry-After`, at most 3 attempts. Network,
+  429 or 5xx during a refresh keeps the session; 403 `3.1-suspended` goes to sign-in with the reason.
+- Money is the `/me` toggle `finance.SEE_MONEY` alone, whatever the Finance level. Hidden money keys are left out of the
+  answer, never null or 0: optional in the schema, «—» on screen.
+- A level raised to «Baxır» gives no write (`allowsOn`). `VOID_LAKES` is on by default for Sahib, Menecer and Operator.
+- Header search: `partyName` may be missing (a salary, for a reader without salaries); at most 100 characters.
+- Login, refresh and logout are taken only from the `APP_PUBLIC_URL` origin (403 `3.1-origin`).
+- Not seen live: the 8 h idle end, a real invite or reset mail (BI-6: the backend does not say when a mail failed).
 
 ## Sidebar groups (Phase LT1, 2026-12-20, `09eeaa00`)
 
@@ -196,8 +210,8 @@ Source: `src/app/router.tsx`, `src/features/auth/components/RequireAuth.tsx`, `R
   clear the signed-out marker -> `startSession(accessToken)` -> `GET /auth/me` -> seed the `['auth','me']` cache ->
   `LoginPage` navigates to `location.state.from` or the landing module.
 - **Expiry:** `apiClient` on any 401 (not for `skipAuth` calls) runs one shared refresh (`refreshOnce`, concurrent 401s
-  share the promise) and retries the request once. If the refresh fails: `endSession()`, `queryClient.clear()`,
-  navigate to `/login` (replace). Wired in `App.tsx` through `configureApiAuth(createSessionBridge(...))`.
+  share the promise) and retries the request once. If the refresh is refused: `endSession()`, `queryClient.clear()`,
+  navigate to `/login` (replace); a network error, 429 or 5xx keeps the session (2026-12-24). Wired in `App.tsx` through `configureApiAuth(createSessionBridge(...))`.
 - **Late responses:** the store has an `epoch` bumped on every start / end; a refresh that resolves after a logout or
   a new login is ignored.
 - **Logout** (`useLogoutMutation`): sets localStorage `shoomla.signed-out` first, calls `POST /auth/logout` (cookie
@@ -350,8 +364,7 @@ Source: `docs/design/VISUAL_DIFF.md`, `src/app/layout/TopBar.tsx`.
 
 ## Open items
 
-- AN-0 `openapi.json` (field names inferred), AN-1 cookie session on the backend (decided, backend change needed),
-  AN-6 alert count, AN-12 effective permissions, AN-25 global search (route pending, BR-89) - [[API Needs]].
+- AN-0, AN-1, AN-6, AN-12 and AN-25 are answered by the backend (2026-12-24, [[API Needs]]); open: BR-185, BR-159.
 - Q21 Aqronom / Mühasib access to field work; Aqronom landing module (see Roles) - [[Open Questions]].
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`.

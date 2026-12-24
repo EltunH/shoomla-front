@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-04
+updated: 2026-12-24
 tags: [module, alerts, xeberdarliqlar, bell]
 ---
 # Alerts («Xəbərdarlıqlar»)
@@ -16,6 +16,16 @@ inventories `docs/inventory/drafts/bf2a-alerts-screen.md` (frame, 20 rows), `bf2
 backend requests BR-90 .. BR-95 (`docs/backend/w9/BACKEND_REQUESTS.md`). Neighbours: [[Auth and Shell]] (bell),
 [[Finance]], [[Field Work]], [[Irrigation]], [[Orchards and Land]], [[Materials and Stock]], [[Registry]] (the
 Tənzimləmələr window row).
+
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/a4.md`, BI-2 in `docs/backend/BACKEND_ISSUES-2026-12.md`. Wins over older lines of this page where they differ.
+
+- List, summary and «Görüldü» are live; the backend sends 40 codes, each with our icon, words and link.
+- Finance alerts follow the money right, not the Finance level (BR-91): a row to a page the role cannot open stays, without a
+  link. Under «Bütün bağlar» the right is checked on the row's own orchard.
+- On a young database `GET /v1/alerts/summary?farmId=all` runs into the 30 s limit and answers 503 until `ANALYZE` was run
+  (BI-2, open, high): [[Real Backend]].
 
 ## Built (BF2, 2026-12-02)
 
@@ -142,7 +152,7 @@ AM5 (`db8560f7`), inventory `docs/inventory/drafts/am5-texnika-alerts-tolerance.
 
 ## Open
 
-- Backend: BR-90 (seen per user), BR-91 (money gate), BR-92 (farm window), BR-93 (`wage_payday_today`), BR-94 (lot
+- Backend (all of these are in the contract since 2026-12-24, see «Backend sync» above): BR-90 (seen per user), BR-91 (money gate), BR-92 (farm window), BR-93 (`wage_payday_today`), BR-94 (lot
   codes), BR-95 (`tara_out_long`); AN-326 (names on the row), AN-327 (finance figures), AN-328 (field figures,
   `belowNormRows`), AN-329 (machinery figures). See [[API Needs]].
 - Owner: Q632 .. Q636 open with defaults (built), see [[Open Questions]]; Q611 (amounts with the money toggle off).

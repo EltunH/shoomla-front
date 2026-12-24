@@ -1,9 +1,20 @@
 ---
 type: module
-updated: 2026-12-07
+updated: 2026-12-24
 tags: [module, materials, stock]
 ---
 # Materials and Stock
+
+> **Backend sync (Phase BS, 2026-12-24).** Source: repo `docs/backend/sync-2026-12/c1.md` (stock), `c2.md` (tara); `recountDue` from commit `c534e66a`. Wins over older lines of this page where they differ.
+> - Every preview (purchase, stocktake, transfer, tara) is live; a 4xx keeps the save shut with its reason, a 5xx leaves it open.
+> - A writer without the money right gets only «Nisyə» without beh and «Köhnə qeyd»; a hidden price is not sent on an edit.
+> - The Menecer writes a tara deposit (Q757 a) at Finance «Tam» on the orchard whose kassa it is; paying one back also needs the
+>   money right. The money of a tara purchase stays hidden from the Menecer.
+> - A tara movement has no void: a counter-receipt corrects it. Voiding a tara purchase takes back the money only, the tara stays.
+> - Field return and write-off take no `clientUuid` (BI-5): after a lost answer the dialog closes and asks to check the list.
+> - A tara purchase saved without a price by someone who cannot see it enters at 0 (BI-4). The receipt preview refuses a
+>   switched-off type on a return transfer, the save allows it (BI-7).
+> - Open, Q762: with another orchard's place picked, the form takes the first tara type when none has the same name (Q89 a).
 
 > **S3 B11e2b (2026-11-12): «Bağlararası köçürmə» (M-02, AN-90).** `TransferBlock` in `TaraView.tsx` (P:3021-3047,
 > P:11469-11479) reads `GET /v1/tara/transfers`: the backend nets every farm-to-farm `kocur` per pair and type (a
@@ -300,8 +311,8 @@ Commit `9dee912`; tests `src/test/financeTaraBw3a.test.tsx`; inventory `docs/inv
 
 ## Tara deposit in the kassa (BW3b, 2026-11-20)
 
-Owner Q460 a: the deposit is money. Built on the Q467 defaults, mock only (BR-50; the backend's tara-moves DTO has no
-deposit, AN-90): a typed deposit asks for one kassa person, «Qəbul edən» (gonder / satış, R-53 in) or «Ödəyən» (qayıt /
+Owner Q460 a: the deposit is money. Built on the Q467 defaults; live on the backend since 2026-12-24, where the Menecer
+writes it too (Q757 a): a typed deposit asks for one kassa person, «Qəbul edən» (gonder / satış, R-53 in) or «Ödəyən» (qayıt /
 qaldı, R-53 out), from the persons of the receipt's farm kassa; the deposit field only for a role that writes finance
 (Menecer writes the receipt alone); the backend's R-01 refusal of a deposit paid back shows under the deposit field and
 holds the save until the figure changes; the mock books the kassa entry with the receipt and the Kassa journal names it

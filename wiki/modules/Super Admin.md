@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-11
+updated: 2026-12-24
 tags: [module, platform, super-admin]
 ---
 # Super Admin (Platform Panel)
@@ -8,9 +8,23 @@ tags: [module, platform, super-admin]
 Lazy-loaded `/platform/*` route tree inside `shoomla-front` (`src/features/platform/`) with isolated platform auth, plus tenant-side suspended login card and support-session bar.
 Architecture option `(a)` approved by owner on 2026-12-08. Backend contract: `docs/backend/DOC3-2026-12.md` (BR-161 .. BR-178). Prototype logic map: [[Super Admin Logic]].
 
+## Backend sync (Phase BS, 2026-12-24)
+
+Source: repo `docs/backend/sync-2026-12/a5.md`, `bs6-security.md`. Wins over older lines of this page where they differ.
+
+- The panel works on the real backend. There is no platform refresh route (BR-178 open) and the app no longer calls it: every reload
+  and every expired token (60 min) means a new sign-in.
+- A support session lasts 30 min, +15 each, 120 at most, and outlives the platform token. After a reload only «+15» and
+  «Bitir» are offered; to enter again, end it first.
+- In a support session there is no «Mən» in the person lists: a named employee must be picked.
+- «Çıxış» ends every session of that administrator and the open support session. No live script may press it.
+- Changes of a silent support session are not in the customer's journal, only in the platform's.
+- The list shows `trialDaysLeft`; the export answers JSON with `content` and `fileName`. On a repeated create `inviteLink` is null.
+- Only the farm limit is enforced; an unpaid licence or an ended trial blocks nothing. A customer cannot be deleted.
+
 ## Architecture & Auth Isolation
 - **Routes (`src/shared/config/routes.ts`, `src/app/router.tsx`):** `/platform/login`, `/platform`, `/platform/customers`, `/platform/customers/:orgId`, `/platform/licences`, `/platform/sessions`, `/platform/audit` — all lazy-loaded into `platform-*.js` (~16.4 KB gzip); tenant entry stays 63.7 KB gzip.
-- **Isolated HTTP client (`src/features/platform/api/platformClient.ts`):** separate in-memory Zustand store (`usePlatformAuthStore`), separate `/v1/platform/auth/refresh` cookie flow (BR-178), deduplicated `restorePlatformSession()`, and `platformSignedOutMarker` so failed logout network calls cannot revive a session.
+- **Isolated HTTP client (`src/features/platform/api/platformClient.ts`):** separate in-memory Zustand store (`usePlatformAuthStore`), no refresh call since 2026-12-24 (the route does not exist, BR-178): a reload or an expired token goes to the platform sign-in.
 - **Org-entry safety:** `useSessionStore` tracks `isPlatformEntry: true` when entering a customer app via «Müştəri panelinə keç»; `sessionBridge.ts` refuses tenant cookie refresh on org-entry tokens so an expired support session can never silently rotate into a cached tenant user.
 
 ## Built Screens (SA1 .. SA6, commit `7605a56e`)
@@ -63,8 +77,8 @@ Built:
 - **«Lisenziya» page (LIC2b):** nav and title lose «tarif»; five KPIs «Bu ay daxil olan» (`receivedThisMonthAmount`),
   «Bağ istifadəsi» («N% dolu»), «7 gündə bitən» (`dueSoonCount`), «Gecikən» (`overdueCount`), «Limiti dolan»; list
   `sort=paidUntil` (null first, TRIAL by `trialUntil`), 25 a page; row «Ödənilib (tarixə qədər)» DD.MM.YYYY + «N gün» /
-  «N gün keçib» (red < 0, amber 0 .. 7), ACTIVE without a record amber «Ödəniş qeydi yoxdur», TRIAL «Sınaq: date» (no
-  app day count: AN-389); row buttons «Ödəniş» / «Limit» 44 high; empty list «Hələ müştəri yoxdur.», no pager.
+  «N gün keçib» (red < 0, amber 0 .. 7), ACTIVE without a record amber «Ödəniş qeydi yoxdur», TRIAL «Sınaq: date» (day
+  count from `trialDaysLeft` since 2026-12-24, AN-389); row buttons «Ödəniş» / «Limit» 44 high; empty list «Hələ müştəri yoxdur.», no pager.
 - **İcmal:** KPI «Bu ay daxil olan» at the prototype's «Aylıq gəlir» place (6th card).
 - **Müştərilər:** sort «Ödəniş tarixi» (`sort=paidUntil`), column «Ödənilib / Bağ»; CSV (mock) in the list's sort,
   column «Ödənilib (tarixə qədər)», status words «Aktiv / Sınaq / Dondurulub», whole manat (BR-165).
