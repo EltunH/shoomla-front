@@ -107,6 +107,13 @@ rm docker/postgres/init/*.sh && git -c core.autocrlf=false checkout -- docker/po
 
 If the volume was already initialised with the broken scripts, reset it (`down -v`, above).
 
+## Planner statistics (after a reset, a seed or many live runs)
+
+`docker exec shoomla-postgres psql -U postgres -d shoomla -c "analyze"`
+
+A young database has no statistics for its small tables, and `GET /v1/alerts/summary?farmId=all` then runs into the 30 s
+statement limit and answers 503 (BI-2). It changes no data.
+
 ## Smoke
 
 `node scripts/parity/backend/smoke.mjs > scripts/parity/backend/out/smoke.txt` logs in as the Owner, opens each built screen by

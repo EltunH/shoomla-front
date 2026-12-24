@@ -1,10 +1,11 @@
+import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 
-// Slice AG5 (docs/inventory/drafts/ag5-agronomy-save-done.md «MSW mock»): the create with the structured keys (mock only,
-// BR-129), the text optional when they are sent (Q689 a), a duplicate preparation refused (BR-137), the target added to
+// Slice AG5 (docs/inventory/drafts/ag5-agronomy-save-done.md «MSW mock»): the create with the structured
+// keys, the text optional when they are sent (Q689 a), a duplicate preparation refused (BR-137), the target added to
 // the organisation's list once under the name fold (Q699 a, BR-135) with its journal row.
 
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -29,7 +30,7 @@ async function create(body: object, email = SAHIB): Promise<Answer> {
   return { status: response.status, ...((await response.json()) as Omit<Answer, 'status'>) };
 }
 
-const topaz = { materialId: 'mat-f1-topaz', dose: 1.5, doseUnit: 'L_PER_HA' };
+const topaz = { materialId: 'mat-f1-topaz', doseMilli: 1_500, doseUnit: 'L_PER_HA' };
 
 describe('AG5 agro-tasks mock: the structured create', () => {
   test('M1: structured keys stored and answered; text may be empty then; a text-only create still needs 5', async () => {
@@ -39,7 +40,7 @@ describe('AG5 agro-tasks mock: the structured create', () => {
       target: 'Unlu şeh',
       materials: [topaz, { materialId: 'mat-f1-bordo', doseUnit: 'KG_PER_HA' }],
       method: 'SPRAY',
-      dueDate: '2026-12-10',
+      dueDate: todayIso(),
       varietyIds: ['var-f1-golden'],
     });
     expect(made.status).toBe(201);
@@ -47,10 +48,15 @@ describe('AG5 agro-tasks mock: the structured create', () => {
       text: '',
       target: 'Unlu şeh',
       method: 'SPRAY',
-      dueDate: '2026-12-10',
+      dueDate: todayIso(),
       materials: [
-        { materialId: 'mat-f1-topaz', name: 'Topaz 100 EC', dose: 1.5, doseUnit: 'L_PER_HA' },
-        { materialId: 'mat-f1-bordo', dose: null, doseUnit: 'KG_PER_HA' },
+        {
+          materialId: 'mat-f1-topaz',
+          name: 'Topaz 100 EC',
+          doseMilli: 1_500,
+          doseUnit: 'L_PER_HA',
+        },
+        { materialId: 'mat-f1-bordo', doseMilli: null, doseUnit: 'KG_PER_HA' },
       ],
       varieties: [{ id: 'var-f1-golden' }],
     });

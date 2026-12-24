@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { unitsSource } from '../api/unitsApi';
-import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
+import { NAME_MAX, UNIT_SHORT_MAX, catalogDuplicateSchema } from '../schemas';
 import type { Unit } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
@@ -48,6 +48,11 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
   const canSave = name.trim().length >= NAME_MIN && short.trim().length >= 1;
 
   const handleError = (error: unknown) => {
+    // A rename to or from «cərgə» while a pending row is piece-paid in this unit (BE unit.service.ts `update`).
+    if (isApiError(error) && error.rule === '3.10.5-unit') {
+      setNameError(t('registry.catalog.units.nameLocked'));
+      return;
+    }
     if (!isUniqueClash(error)) {
       toast.error(t(errorMessageKey(error)));
       return;
@@ -140,6 +145,7 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
             {...control}
             value={short}
             onChange={(event) => setShort(event.target.value)}
+            maxLength={UNIT_SHORT_MAX}
             placeholder={t('registry.catalog.units.form.shortPlaceholder')}
           />
         )}

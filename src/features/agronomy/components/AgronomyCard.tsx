@@ -3,7 +3,8 @@ import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useWriteErrorText } from '@/features/farm-scope';
-import type { PlanPrefill } from '@/features/field-work';
+import { fromScaled, MILLI, type PlanPrefill } from '@/features/field-work';
+import { unitShort } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -49,15 +50,17 @@ type Props = {
   onRepeat: (task: AgroTask) => void;
 };
 
+/** A dose as it was written, all of its three decimals (a rounded one would be another dose). */
+const doseText = (milli: number) => fromScaled(milli, MILLI);
+
 /** Milli units with up to two decimals and the unit («1 L», «400 ml/100L»). */
 const milli = (value: number, unit: string) => `${formatUpTo(value / 1000, 2)} ${unit}`;
 
 /**
  * One recommendation (P:2256-2297, P:11849-11870, map §5 «Card»): the number, the chips, the meta line, the structured
  * part, the late line, the text, the linked work, the fact, the result, the evaluation block, the execution buttons and
- * the closed line. Every value comes from the row; a key the backend does not send yet shows «—» or nothing (BR-127 ..
- * BR-133). «Görülüb» opens its modal (AG5); «İş qeydinə çevir» the field-work plan drawer, «Təsirli oldu» writes the
- * evaluation, «Təkrar lazımdır» asks the view for the prefilled form (AG6).
+ * the closed line. Every value comes from the row. «Görülüb» opens its modal (AG5); «İş qeydinə çevir» the field-work
+ * plan drawer, «Təsirli oldu» writes the evaluation, «Təkrar lazımdır» asks the view for the prefilled form (AG6).
  */
 export function AgronomyCard({
   task,
@@ -78,10 +81,7 @@ export function AgronomyCard({
   const evaluating = useInFlight();
   const writeErrorText = useWriteErrorText();
 
-  // The real backend has `status` only (BR-128): OPEN / DONE name the same chip.
-  const state = task.state ?? task.status;
-  const isLate = task.isLate === true;
-  const materials = task.materials ?? [];
+  const { state, isLate, materials } = task;
   const structured = Boolean(task.target) || materials.length > 0;
   const links = task.links ?? [];
   const fact = task.fact ?? [];
@@ -92,14 +92,14 @@ export function AgronomyCard({
     farmName,
     // A whole-orchard recommendation says so (owner Q688 b; the prototype shows the orchard only, P:11834).
     place ?? t('agronomy.card.wholeOrchard'),
-    (task.varieties ?? []).map((item) => item.name).join(', ') || null,
+    task.varieties.map((item) => item.name).join(', ') || null,
   ]
     .filter(Boolean)
     .join(' · ');
   const materialsText = materials
     .map((line) =>
-      line.dose !== null && line.dose > 0
-        ? `${line.name} ${formatUpTo(line.dose, 2)} ${doseUnit(line.doseUnit)}`
+      line.doseMilli !== null
+        ? `${line.name} ${doseText(line.doseMilli)} ${doseUnit(line.doseUnit)}`
         : line.name,
     )
     .join(' + ');
@@ -146,7 +146,10 @@ export function AgronomyCard({
       const used = entry.materials.length
         ? entry.materials
             .map((line) => {
-              const amount = milli(line.usedMilli, line.unit);
+              const amount = milli(
+                line.usedMilli,
+                unitShort({ systemKey: line.unitKey, name: line.unit, shortName: line.unit }, t),
+              );
               const value =
                 line.actualDoseMilli !== null &&
                 line.doseUnit !== null &&
@@ -172,7 +175,7 @@ export function AgronomyCard({
     .join(' · ');
   const executable = (state === 'OPEN' || state === 'IN_WORK') && canExecute;
   const evaluable = state === 'EXECUTED' && !evaluation && canEvaluate;
-  const dueDays = task.evaluationDueDays ?? 0;
+  const dueDays = task.evaluationDueDays;
 
   // «İş qeydinə çevir» (map §8, P:11860-11865): nothing is written; the plan drawer opens on the card's orchard with its
   // kvartal, the task by the method (fertigation is the «Fertiqasiya» task, owner Q537 a), the sorts and the plan text.
@@ -185,7 +188,7 @@ export function AgronomyCard({
       farmId: task.farmId,
       parcelId: task.parcelId,
       taskKey: structured ? (task.method === 'FERTIGATION' ? 'FERTIGATION' : 'SPRAYING') : null,
-      varietyIds: (task.varieties ?? []).map((item) => item.id),
+      varietyIds: task.varieties.map((item) => item.id),
       planText:
         structured && task.docNo
           ? t('agronomy.toWork.planTextStructured', { no: task.docNo, parts })

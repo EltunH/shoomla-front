@@ -81,7 +81,7 @@ test('F2-08: a purchase lot starts with the signed-in user as «Ödəyən»', as
   const payer = await form.findByRole('combobox', {
     name: new RegExp(`^${t('finance.lotForm.paidBy')}`),
   });
-  await waitFor(() => expect(payer).toHaveValue('Elçin Şəfa'));
+  await waitFor(() => expect(payer).toHaveValue('Elçin Şəfa (siz)'));
 });
 
 test('F2-11: the «İtkinin ₼ dəyəri» card is 360 px wide at most (P:6785)', async () => {

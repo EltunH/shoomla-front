@@ -57,38 +57,11 @@ export const partyDeleteImpactSchema = z.object({
 });
 
 /**
- * `POST /v1/imports/parties` answer (openapi `ImportResultDTO`): the rows written (on a dry run: the rows it would write)
- * and the lines skipped, a name the farm holds of any type (EXISTS) or an earlier line holds (REPEATED). Lines count in
- * the CSV sent, the header is line 1.
+ * The answer of the party and catalogue imports (openapi `ImportResultDTO`): the rows written (on a dry run: the rows it
+ * would write) and the lines skipped: a name the farm holds (EXISTS), a line whose «Bağ» names another orchard of the
+ * organisation (OTHER_FARM, owner Q651 a). Lines count in the CSV sent, the header is line 1.
  */
-export const partyImportResultSchema: z.ZodType<ApiSchemas['ImportResultDTO']> = z.object({
-  dryRun: z.boolean(),
-  created: z.number().int(),
-  skipped: z.array(
-    z.object({
-      line: z.number().int(),
-      name: z.string(),
-      reason: z.enum(['EXISTS', 'REPEATED']),
-    }),
-  ),
-});
-
-/**
- * `details` of the import's 422: `IM-rows` lists every broken row (the column when one is to blame, the reason in
- * English until AN-289), `IM-format` the line where the file stops being the template
- * (BE:src/modules/imports/utils/import.helper.ts:14-35).
- */
-export const importRefusalSchema = z.object({
-  errors: z.array(
-    z.object({ line: z.number().int(), column: z.string().optional(), message: z.string() }),
-  ),
-});
-
-/**
- * NOT IN BACKEND YET (BR-96, BR-99, BR-101, BR-103; owner Q651 a): a catalogue import's answer, `ImportResultDTO` with one
- * more skip reason: OTHER_FARM, a line whose «Bağ» names another orchard of the organisation.
- */
-export const catalogImportResultSchema = z.object({
+export const importResultSchema: z.ZodType<ApiSchemas['ImportResultDTO']> = z.object({
   dryRun: z.boolean(),
   created: z.number().int(),
   skipped: z.array(
@@ -101,15 +74,24 @@ export const catalogImportResultSchema = z.object({
 });
 
 /**
- * NOT IN BACKEND YET (BR-96): the 422 `IM-rows` of the materials import also names the lines a held name skips, so a
- * refused file lists them DƏYİŞİKSİZ; with their reason (OTHER_FARM: owner Q651 a).
+ * `details` of an import's 422: `IM-rows` lists every broken cell (its column, the rule's stable `code`, the reason in
+ * English) and the lines the same file would skip; `IM-format` the line where the file stops being the template
+ * (BE:src/modules/imports/utils/import.helper.ts).
  */
-export const materialImportRefusalSchema = importRefusalSchema.extend({
+export const importRefusalSchema = z.object({
+  errors: z.array(
+    z.object({
+      line: z.number().int(),
+      column: z.string().optional(),
+      code: z.string().optional(),
+      message: z.string(),
+    }),
+  ),
   skipped: z.array(z.object({ line: z.number().int(), reason: z.string().optional() })).default([]),
 });
 
 /**
- * NOT IN BACKEND YET (AN-199): the party list file of one tab, built by the backend (name, BOM, quoting, columns,
+ * The registry list file of one tab (AN-199), built by the backend (name, BOM, quoting, columns,
  * «Mənbə», «Status»), the shape of the export drawer's files (AN-115).
  */
 export const partyExportFileSchema = z.object({
@@ -141,6 +123,8 @@ export const PHONE_MAX = 20;
 /** The backend's cap on every party text (openapi `CreatePartyRequestDTO` maxLength 200; owner Q509 a, AN-287 asks
  * more for the note and the address, owner rule 19.10). */
 export const PARTY_TEXT_MAX = 200;
+/** The backend's cap on a unit's short name (openapi `CreateUnitRequestDTO.shortName` maxLength 200). */
+export const UNIT_SHORT_MAX = 200;
 /** The backend's cap on a salary, a day, hour or crew rate, qepik (openapi maximum 100 000 000 = 1 000 000 ₼, Q655 a). */
 export const PAY_MAX = 100_000_000;
 const partyText = z.string().trim().max(PARTY_TEXT_MAX, { error: VALIDATION_KEYS.textTooLong });
@@ -156,7 +140,7 @@ export const partyFormSchema = z.object({
   note: partyText,
 });
 
-// Registry catalogue (group RC). NOT IN BACKEND YET: one row shape for every catalogue tab (AN-202), the units
+// Registry catalogue (group RC): one row shape for every catalogue tab (AN-202), the units
 // catalogue (AN-203), the delete impact (AN-204), the detail usage (AN-205), the duplicate rule (AN-206).
 
 /**

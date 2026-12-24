@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { todayIso } from '@/features/plantings';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -10,6 +9,8 @@ import { Button, DialogClose, Field, Input, Modal, Select, toast } from '@/share
 import { useCreateLogMutation, useSameDayQuery, type CreateLogBody } from '../api/irrigationApi';
 import { hoursMilliOf, hoursText } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
+import { refusalKey } from '../refusal';
 
 /** Backend `IRRIGATION_LIMIT` (irrigation.constant.ts): 24 h a fact, a 500-character note. */
 const HOURS_MAX_MILLI = 24_000;
@@ -36,8 +37,7 @@ export function LogDialog({
   const create = useCreateLogMutation();
   const inFlight = useInFlight();
   const today = todayIso();
-  // One retry key per open dialog (3.0.5): a repeated send returns the log it created.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  const retryKey = useRetryKey();
   const [parcelId, setParcelId] = useState(fixed?.parcelId ?? '');
   const [day, setDay] = useState(today);
   const [hours, setHours] = useState(fixed?.hours ?? '');
@@ -91,8 +91,7 @@ export function LogDialog({
       return;
     }
     const trimmed = note.trim();
-    const body: CreateLogBody = {
-      clientUuid,
+    const body: Omit<CreateLogBody, 'clientUuid'> = {
       farmId,
       parcelId,
       irrigatedOn: day,
@@ -103,13 +102,16 @@ export function LogDialog({
       ...(trimmed && { note: trimmed }),
     };
     inFlight.run(() =>
-      create.mutateAsync(body, {
-        onSuccess: () => {
-          toast.success(t('irrigation.log.saved'));
-          onClose();
+      create.mutateAsync(
+        { ...body, clientUuid: retryKey(body) },
+        {
+          onSuccess: () => {
+            toast.success(t('irrigation.log.saved'));
+            onClose();
+          },
+          onError: (failure) => toast.error(t(refusalKey(failure), vars)),
         },
-        onError: (failure) => toast.error(t(errorMessageKey(failure))),
-      }),
+      ),
     );
   };
 

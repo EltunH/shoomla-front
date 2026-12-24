@@ -6,7 +6,7 @@ import { partyTypeSchema, type Party } from '@/features/registry';
 import { env } from '@/shared/config/env';
 import { db, keepWrittenName, replaceParty } from '../db';
 import { activeOpenings, allocate, partyItems } from '../finance';
-import { USERS } from '../fixtures';
+import { FARMS, USERS } from '../fixtures';
 import { nameKey, similarTo } from '../names';
 import { apiError, ok, paged } from '../respond';
 import {
@@ -159,7 +159,7 @@ function impactOf(party: Party) {
   return { balance, linkedCount: records + live.length };
 }
 
-// openapi `PartyImportRequestDTO`; `partyType` LANDOWNER is a mock extra (BR-27, owner Q165 b).
+// openapi `PartyImportRequestDTO`: one party type per file.
 const importSchema = z.object({
   farmId: z.string().min(1),
   csv: z.string(),
@@ -175,6 +175,7 @@ const IMPORT_KINDS: Record<string, 'INDIVIDUAL' | 'LEGAL'> = {
   fiziki: 'INDIVIDUAL',
   hüquqi: 'LEGAL',
 };
+const IMPORT_PHONE = /^[\d+ ()-]{1,20}$/;
 
 /**
  * The backend's CSV records (BE:src/modules/imports/utils/csv.helper.ts `splitRecords`): «;» between cells, `"…"` around
@@ -256,11 +257,52 @@ export function importCapRefusal(csv: string) {
 
 /** The «Bütün bağlar» export's last column (owner Q645 a). */
 const FARM_COLUMN = 'Bağ';
+const IMPORT_NAME_MAX = 120;
+
+/** One broken cell of `details.errors` (BE `RowError`): the rule's stable code and the field of the record. */
+export type ImportRowError = {
+  line: number;
+  column: string;
+  code: string;
+  field: string;
+  message: string;
+};
+export type ImportSkip = { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' };
+
+/** What is wrong with a name cell (BE import-sheet.service.ts `nameProblem`, `refuseRepeats`). */
+export function nameProblems(name: string, repeated: boolean): { code: string; message: string }[] {
+  const problems: { code: string; message: string }[] = [];
+  if (name === '') problems.push({ code: 'NAME_EMPTY', message: 'The row has a name' });
+  else if (name.length < 2) {
+    problems.push({ code: 'NAME_SHORT', message: 'A name of at least 2 characters' });
+  } else if (name.length > IMPORT_NAME_MAX) {
+    problems.push({
+      code: 'NAME_LONG',
+      message: `A name of at most ${String(IMPORT_NAME_MAX)} characters`,
+    });
+  }
+  if (name !== '' && repeated) {
+    problems.push({ code: 'NAME_REPEATED', message: 'An earlier line has this name' });
+  }
+  return problems;
+}
+
+/** Each list of an import answer in line order (BE `settle`). */
+export const byLine = <T extends { line: number }>(rows: readonly T[]) =>
+  rows.toSorted((a, b) => a.line - b.line);
+
+/** 422 `IM-rows`: every broken cell and the lines the same file would skip; nothing written. */
+export const rowsRefusal = (errors: readonly ImportRowError[], skipped: readonly ImportSkip[]) =>
+  apiError(422, 'VALIDATION', `${String(errors.length)} row(s) break a rule; nothing was written`, {
+    rule: 'IM-rows',
+    details: { errors: byLine(errors), skipped: byLine(skipped) },
+  });
 
 /**
- * BR-96, BR-99, BR-101, BR-103 (owner Q651 a, Q658 a): a catalogue import takes the «Bağ» column of a «Bütün bağlar»
- * export after the template's columns. A row whose «Bağ» names another of the caller's orchards (name key, Z-18) is
- * skipped OTHER_FARM, unchecked; an empty cell is the picked orchard's; a name no orchard has is a row error on «Bağ».
+ * BR-96, BR-99, BR-101, BR-103 (owner Q651 a, Q658 a): the party and catalogue imports take the «Bağ» column of a «Bütün
+ * bağlar» export after the template's columns. A row whose «Bağ» names another orchard of the organisation, the caller's
+ * or not (name key, Z-18), is skipped OTHER_FARM, unchecked; an empty cell is the picked orchard's; a name no orchard has
+ * is a row error on «Bağ», the row's other cells unchecked (BE import-sheet.service.ts `ownRows`).
  * The kept records go on without the column, so the planner reads the template as before; a file without the column
  * passes as it is. A line with another cell count than the header is `IM-format`.
  */
@@ -273,16 +315,18 @@ export function farmScopedRecords(
   | { refusal: ReturnType<typeof importFormat> }
   | {
       records: { line: number; cells: string[] }[];
-      other: { line: number; name: string; reason: 'OTHER_FARM' }[];
-      errors: { line: number; column: string; message: string }[];
+      other: ImportSkip[];
+      errors: ImportRowError[];
     } {
   const head = records[0]?.cells.map((cell) => cell.trim()) ?? [];
   if (head.length !== width + 1 || head.at(-1) !== FARM_COLUMN) {
     return { records, other: [], errors: [] };
   }
   const kept: { line: number; cells: string[] }[] = [];
-  const other: { line: number; name: string; reason: 'OTHER_FARM' }[] = [];
-  const errors: { line: number; column: string; message: string }[] = [];
+  const other: ImportSkip[] = [];
+  const errors: ImportRowError[] = [];
+  // The mock's organisation: the demo orchards, or the caller's own when the picked one is outside them.
+  const named = FARMS.some((item) => item.id === farmId) ? [...farms, ...FARMS] : farms;
   for (const [index, record] of records.entries()) {
     const cells = record.cells.slice(0, width);
     const farmName = record.cells.at(-1)?.trim() ?? '';
@@ -295,11 +339,16 @@ export function farmScopedRecords(
         ),
       };
     }
-    const farm = farms.find((item) => nameKey(item.name) === nameKey(farmName));
+    const farm = named.find((item) => nameKey(item.name) === nameKey(farmName));
     if (index > 0 && farmName !== '' && !farm) {
-      errors.push({ line: record.line, column: FARM_COLUMN, message: 'No farm has this name' });
-    }
-    if (index > 0 && farm && farm.id !== farmId) {
+      errors.push({
+        line: record.line,
+        column: FARM_COLUMN,
+        code: 'FARM_UNKNOWN',
+        field: 'farmId',
+        message: 'No farm has this name',
+      });
+    } else if (index > 0 && farm && farm.id !== farmId) {
       other.push({ line: record.line, name: cells[0]?.trim() ?? '', reason: 'OTHER_FARM' });
     } else kept.push({ line: record.line, cells });
   }
@@ -308,15 +357,21 @@ export function farmScopedRecords(
 
 /**
  * The party import as the backend runs it (BE:src/modules/imports/services/party-import.service.ts): the template
- * header exactly, else 422 `IM-format`; every row checked first (a name; each text at most 200; the customers' «Növ»
- * Fiziki / Hüquqi, BR-28 extra), all broken rows under 422 `IM-rows`; then a name the orchard holds, of any type,
- * is skipped EXISTS and a name an earlier line holds REPEATED (BE `splitFresh`), on the backend name key (Z-18).
+ * header with an optional «Bağ», else 422 `IM-format`; every row checked first (name 2 .. 120, an earlier line's name, a
+ * customer's «Növ», the phone, texts at most 200, a name a party of another type holds), all broken cells under 422
+ * `IM-rows`; a name a party of the type holds is skipped EXISTS. Names compare on the backend name key (Z-18).
  */
-function planImport({ farmId, csv, partyType }: z.infer<typeof importSchema>) {
+function planImport(
+  { farmId, csv, partyType }: z.infer<typeof importSchema>,
+  farms: readonly { id: string; name: string }[],
+) {
   const capped = importCapRefusal(csv);
   if (capped) return { refusal: capped };
-  const records = csvRecords(csv.startsWith('\uFEFF') ? csv.slice(1) : csv);
-  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  const parsed = csvRecords(csv.startsWith('\uFEFF') ? csv.slice(1) : csv);
+  if (!parsed) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  const scope = farmScopedRecords(parsed, IMPORT_HEADER.length, farmId, farms);
+  if ('refusal' in scope) return scope;
+  const { records } = scope;
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
     return {
       refusal: importFormat(
@@ -325,8 +380,11 @@ function planImport({ farmId, csv, partyType }: z.infer<typeof importSchema>) {
       ),
     };
   }
-  const errors: { line: number; column?: string; message: string }[] = [];
+  const errors: ImportRowError[] = [...scope.errors];
   const rows: { line: number; cells: Record<string, string>; legalForm: Party['legalForm'] }[] = [];
+  const seen = new Set<string>();
+  const holderOf = (name: string) =>
+    db.parties.find((party) => party.farmId === farmId && nameKey(party.name) === nameKey(name));
   for (const record of records.slice(1)) {
     if (record.cells.every((cell) => cell.trim() === '')) continue;
     if (record.cells.length !== IMPORT_HEADER.length) {
@@ -341,49 +399,56 @@ function planImport({ farmId, csv, partyType }: z.infer<typeof importSchema>) {
     const cells = Object.fromEntries(
       IMPORT_HEADER.map((column, index) => [column, (record.cells[index] ?? '').trim()]),
     );
-    for (const column of IMPORT_HEADER) {
-      if ((cells[column] ?? '').length > TEXT_MAX) {
-        errors.push({ line, column, message: `At most ${TEXT_MAX} characters` });
-      }
-      if (column === 'Ad' && !cells.Ad) {
-        errors.push({ line, column, message: 'A party has a name' });
-      }
+    const refuse = (column: string, field: string, code: string, message: string) =>
+      errors.push({ line, column, code, field, message });
+    const name = cells.Ad ?? '';
+    for (const { code, message } of nameProblems(name, seen.has(nameKey(name)))) {
+      refuse('Ad', 'name', code, message);
     }
+    seen.add(nameKey(name));
     const kind = cells['Növ'] ?? '';
-    const legalForm =
-      partyType === 'CUSTOMER' && kind ? IMPORT_KINDS[kind.toLocaleLowerCase('az')] : undefined;
+    const legalForm = kind ? IMPORT_KINDS[nameKey(kind)] : undefined;
     if (partyType === 'CUSTOMER' && kind && !legalForm) {
-      errors.push({ line, column: 'Növ', message: 'Növ must be Fiziki or Hüquqi' });
+      refuse('Növ', 'legalForm', 'NOV_INVALID', 'Fiziki or Hüquqi, or empty');
     }
-    rows.push({ line, cells, legalForm: legalForm ?? null });
-  }
-  if (errors.length) {
-    return {
-      refusal: apiError(
-        422,
-        'VALIDATION',
-        `${errors.length} row(s) break a rule; nothing was written`,
-        { rule: 'IM-rows', details: { errors } },
-      ),
+    const text = (column: string, field: string) => {
+      if ((cells[column] ?? '').length > TEXT_MAX) {
+        refuse(column, field, 'TEXT_LONG', `At most ${String(TEXT_MAX)} characters`);
+      }
     };
+    if (partyType === 'SUPPLIER') text('Növ', 'category');
+    const phone = cells.Telefon ?? '';
+    if (phone && !(IMPORT_PHONE.test(phone) && phone.replace(/\D/g, '').length >= 5)) {
+      refuse(
+        'Telefon',
+        'phone',
+        'PHONE_INVALID',
+        'Digits, +, spaces, ( ) and - only: at least 5 digits, at most 20 characters',
+      );
+    }
+    text('Ünvan', 'address');
+    text('VÖEN', 'taxId');
+    text('Qeyd', 'note');
+    const holder = holderOf(name);
+    if (holder && holder.type !== partyType) {
+      refuse('Ad', 'name', 'NAME_TAKEN', 'A party of another type on this farm has this name');
+    }
+    if (errors.some((error) => error.line === line)) continue;
+    rows.push({
+      line,
+      cells,
+      legalForm: partyType === 'CUSTOMER' ? (legalForm ?? null) : null,
+    });
   }
-  const seen = new Set<string>();
-  const skipped: { line: number; name: string; reason: 'EXISTS' | 'REPEATED' }[] = [];
+  const skipped: ImportSkip[] = [...scope.other];
   const fresh = rows.filter((row) => {
     const name = row.cells.Ad ?? '';
-    const key = nameKey(name);
-    const reason = db.parties.some(
-      (party) => party.farmId === farmId && nameKey(party.name) === key,
-    )
-      ? 'EXISTS'
-      : seen.has(key)
-        ? 'REPEATED'
-        : null;
-    seen.add(key);
-    if (reason) skipped.push({ line: row.line, name, reason });
-    return reason === null;
+    const exists = holderOf(name) !== undefined;
+    if (exists) skipped.push({ line: row.line, name, reason: 'EXISTS' });
+    return !exists;
   });
-  return { fresh, skipped };
+  if (errors.length) return { refusal: rowsRefusal(errors, skipped) };
+  return { fresh, skipped: byLine(skipped) };
 }
 
 const EXPORT_NAMES = {
@@ -646,7 +711,7 @@ export const partiesHandlers = [
     if (denied) return denied;
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const plan = planImport(body.data);
+    const plan = planImport(body.data, userFromRequest(request)?.farms ?? []);
     if ('refusal' in plan) return plan.refusal;
     const { fresh, skipped } = plan;
     const dryRun = body.data.dryRun === true;

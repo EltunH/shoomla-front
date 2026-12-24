@@ -12,7 +12,17 @@ import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
+import {
+  byLine,
+  csvRecords,
+  farmScopedRecords,
+  importBodyTooLarge,
+  importCapRefusal,
+  nameProblems,
+  rowsRefusal,
+  type ImportRowError,
+  type ImportSkip,
+} from './parties';
 import { isSimilar } from './tara';
 
 // Mock of «Reyestr › Materiallar» as openapi `/v1/materials/catalog` at 82533ed (BW8b5): DTOs `MaterialResponseDTO`,
@@ -288,7 +298,15 @@ const IMPORT_HEADER = [
   'Doza vahidi',
 ] as const;
 /** The form's name limit (owner Q542 b: the import keeps the form's rule, `NAME_MAX` 120). */
-const IMPORT_NAME_MAX = 120;
+/** The record field each template column fills, as the backend names it beside the column. */
+const IMPORT_FIELD: Record<string, string> = {
+  Ad: 'name',
+  Vahid: 'unitId',
+  'Min qalıq': 'minQuantityMilli',
+  'PHI (gün)': 'phiDays',
+  'Doza norması': 'doseNormMilli',
+  'Doza vahidi': 'doseUnit',
+};
 const importSchema = z.object({
   farmId: z.string().min(1),
   csv: z.string(),
@@ -360,7 +378,7 @@ function planMaterialImport(
       ),
     };
   }
-  const errors: { line: number; column: string; message: string }[] = [...scope.errors];
+  const errors: ImportRowError[] = [...scope.errors];
   const rows: { line: number; name: string; unit: string; next: Next }[] = [];
   const seen = new Set<string>();
   for (const record of records.slice(1)) {
@@ -376,22 +394,24 @@ function planMaterialImport(
     const { line } = record;
     const [name = '', unitText = '', minText = '', phiText = '', doseText = '', doseUnitText = ''] =
       record.cells.map((cell) => cell.trim());
-    const refuse = (column: string, message: string) => errors.push({ line, column, message });
-    if (name.length < 2) refuse('Ad', 'A material has a name of at least 2 characters');
-    else if (name.length > IMPORT_NAME_MAX) refuse('Ad', `At most ${IMPORT_NAME_MAX} characters`);
-    else if (seen.has(nameKey(name))) refuse('Ad', 'An earlier line has the same name');
-    seen.add(nameKey(name));
-    const [min = null, phi = null, dose = null] = [minText, phiText, doseText].map(importNumber);
-    if (Number.isNaN(min)) refuse('Min qalıq', 'Not a number of at least 0');
-    if (Number.isNaN(phi)) refuse('PHI (gün)', 'Not a number of at least 0');
-    else if (phi !== null && (!Number.isInteger(phi) || phi > 3650)) {
-      refuse('PHI (gün)', 'Whole days 0 .. 3650');
+    const refuse = (column: string, code: string, message: string) =>
+      errors.push({ line, column, code, field: IMPORT_FIELD[column] ?? '', message });
+    for (const { code, message } of nameProblems(name, seen.has(nameKey(name)))) {
+      refuse('Ad', code, message);
     }
-    if (Number.isNaN(dose)) refuse('Doza norması', 'Not a number of at least 0');
+    seen.add(nameKey(name));
     const unit = importUnit(unitText);
-    if (!unit) refuse('Vahid', 'No active unit has this name');
+    if (!unit) refuse('Vahid', 'UNIT_INVALID', 'An active unit by its name or short name');
+    const [min = null, phi = null, dose = null] = [minText, phiText, doseText].map(importNumber);
+    if (Number.isNaN(min)) refuse('Min qalıq', 'NUMBER_INVALID', 'Not a number of at least 0');
+    if (Number.isNaN(phi)) refuse('PHI (gün)', 'NUMBER_INVALID', 'Not a number of at least 0');
+    else if (phi !== null && (!Number.isInteger(phi) || phi > 3650)) {
+      refuse('PHI (gün)', 'NUMBER_INVALID', 'Whole days 0 .. 3650');
+    }
+    if (Number.isNaN(dose)) refuse('Doza norması', 'NUMBER_INVALID', 'Not a number of at least 0');
     const doseUnit = doseUnitText ? DOSE_UNITS.get(nameKey(doseUnitText)) : undefined;
-    if (doseUnitText && !doseUnit) refuse('Doza vahidi', 'Not one of ml/100L, g/100L, L/ha, kq/ha');
+    if (doseUnitText && !doseUnit)
+      refuse('Doza vahidi', 'VALUE_INVALID', 'Not one of ml/100L, g/100L, L/ha, kq/ha');
     if (errors.some((error) => error.line === line) || !unit) continue;
     const positive = (value: number | null) => (value !== null && value > 0 ? value : null);
     const doseNorm = positive(dose);
@@ -417,9 +437,7 @@ function planMaterialImport(
       },
     });
   }
-  const skipped: { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' }[] = [
-    ...scope.other,
-  ];
+  const skipped: ImportSkip[] = [...scope.other];
   // A base row is held by its stored name and by the name the screen and the file show (owner Q640 a).
   const held = (name: string) =>
     duplicateOf(farmId, name) !== undefined ||
@@ -436,17 +454,8 @@ function planMaterialImport(
     return !exists;
   });
   // A refused file names its skipped lines too (BR-96), so the preview shows a held name DƏYİŞİKSİZ, not YENİ.
-  if (errors.length) {
-    return {
-      refusal: apiError(
-        422,
-        'VALIDATION',
-        `${errors.length} row(s) break a rule; nothing was written`,
-        { rule: 'IM-rows', details: { errors, skipped } },
-      ),
-    };
-  }
-  return { fresh, skipped };
+  if (errors.length) return { refusal: rowsRefusal(errors, skipped) };
+  return { fresh, skipped: byLine(skipped) };
 }
 
 /** A thousandths figure as the file writes it: values > 0 only (P:14303), «.» decimals. */
@@ -701,7 +710,7 @@ export const materialsCatalogHandlers = [
     const { leftMilli, recordCount } = recordsOf(current);
     return ok({
       linkedCount: recordCount,
-      blocked: leftMilli > 0 || seedlingPlanted(current),
+      ...(leftMilli > 0 || seedlingPlanted(current) ? { blocked: true } : {}),
       stock: leftMilli > 0 ? { milli: leftMilli, unit: current.unit } : null,
     });
   }),

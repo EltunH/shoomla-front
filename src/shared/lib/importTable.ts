@@ -31,20 +31,47 @@ function splitLine(line: string, delimiter: string) {
 }
 
 /**
- * CR removed, blank lines dropped, one leading «'» dropped from each cell; the delimiter comes from the first line: a tab if it has one, else «;» when it
+ * A line break inside a quoted cell becomes a space, so a record stays one line and the backend's line numbers stay
+ * right. Only a quote that opens its cell counts; one never closed changes nothing.
+ */
+function joinQuotedLines(text: string, delimiter: string) {
+  let joined = '';
+  let quoted = false;
+  let atStart = true;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text.charAt(i);
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        joined += '""';
+        i += 1;
+        continue;
+      }
+      if (char === '"') quoted = false;
+      joined += char === '\n' ? ' ' : char;
+    } else {
+      if (char === '"' && atStart) quoted = true;
+      atStart = char === delimiter || char === '\n' || (atStart && char.trim() === '');
+      joined += char;
+    }
+  }
+  return quoted ? text : joined;
+}
+
+/**
+ * CR removed, a line break in a quoted cell a space, blank lines dropped, one leading «'» dropped from each cell; the delimiter comes from the first line: a tab if it has one, else «;» when it
  * splits into more parts than «,», else «,». With `hasHeader` line 1 is the header and the rows count from 2.
  */
 export function readImportTable(raw: string, hasHeader: boolean): ImportTable {
-  const lines = raw
-    .replace(/\r/g, '')
-    .split('\n')
-    .filter((line) => line.trim() !== '');
-  const first = lines[0] ?? '';
+  const text = raw.replace(/\r/g, '');
+  const first = text.split('\n').find((line) => line.trim() !== '') ?? '';
   const delimiter = first.includes('\t')
     ? '\t'
     : first.split(';').length > first.split(',').length
       ? ';'
       : ',';
+  const lines = (delimiter === '\t' ? text : joinQuotedLines(text, delimiter))
+    .split('\n')
+    .filter((line) => line.trim() !== '');
   // One leading «'» goes: the export guards formula-like cells with it (AN-195), so its file reads back (owner Q169 a).
   const rows = lines.map((line) =>
     splitLine(line, delimiter).map((cell) => cell.replace(/^'/, '')),

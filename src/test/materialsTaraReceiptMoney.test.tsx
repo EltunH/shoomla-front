@@ -150,7 +150,7 @@ test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists wi
   expect(payers).toEqual(
     expect.arrayContaining([
       ...people.filter((person) => person.canPayOut !== false).map(staffName),
-      'Elçin Şəfa',
+      'Elçin Şəfa (siz)',
       '+ Yeni işçi əlavə et… (tam forma)',
     ]),
   );

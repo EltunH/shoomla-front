@@ -3,7 +3,7 @@
 // (api/openapi.json at 82533ed). Owner questions on their «Tövsiyəm»: Q449 a (system rows by `systemKey` through the
 // label map; a base sort has a registry and a chip text, Q225 a), Q493 a (= Q-BW8b-1: no «(məhsul)» suffix, Q232 b;
 // ripening as the backend's season and storage as two whole months, resolved Q234 b), Q494 a (= Q-BW8b-2: a route the
-// backend lacks keeps being called; its 404 shows «—» / the error toast), Q498 a (a typed system label is refused by
+// backend lacks keeps being called; its 404 is the error toast), Q498 a (a typed system label is refused by
 // the app), Q499 a (= Q-BW8b-7: no «bağ üzrə dəyişdirilib» marker; re-decided b in OA10: the marker by the backend flag).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
@@ -459,7 +459,7 @@ describe('BW8b3 varieties', () => {
     ).toBeInTheDocument();
   });
 
-  test('B3-10 (Q494 a): a colour the backend has no route for (404) toasts the error; the colour stays', async () => {
+  test('B3-10: a colour of a sort that is gone (404) toasts the error; the colour stays', async () => {
     server.use(http.put(`${v1}/varieties/:id/color`, notFound));
     const { user, table } = await openVarieties();
     const palette = within(rowOf(table, 'Fuji')).getByRole('group', { name: 'Rəng: Fuji' });
@@ -544,13 +544,17 @@ describe('BW8b3 varieties', () => {
     expect(refused.error?.rule).toBe('R-33');
   });
 
-  test('B3-13 (Q494 a): the detail «Əkmə qeydləri» on a usage 404 shows «—»', async () => {
+  test('B3-13 (sync A3 F2): the detail «Əkmə qeydləri» on a usage 404 is the error with a retry', async () => {
     server.use(http.get(`${v1}/varieties/:id/usage`, notFound));
     const { user, table } = await openVarieties();
     await user.click(within(rowOf(table, 'Fuji')).getByText('Fuji'));
     const detail = await screen.findByRole('dialog', { name: 'Fuji' });
-    const label = within(detail).getByText(t('registry.catalog.varieties.related.plantings'));
-    await waitFor(() => expect(label.nextElementSibling?.textContent).toBe('—'));
+    expect(
+      await within(detail).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
+    expect(
+      within(detail).queryByText(t('registry.catalog.varieties.related.plantings')),
+    ).toBeNull();
   });
 
   test('B2-13 (BW8b3): the products «Sortlar» join the sorts by productId and show a system sort by its chip label', async () => {
@@ -775,12 +779,14 @@ describe('BW8b3 finance categories', () => {
     expect(refused.error?.rule).toBe('R-33');
   });
 
-  test('B3-18 (Q494 a): the detail «Qeydlər» on a usage 404 shows «—»', async () => {
+  test('B3-18 (sync A3 F2): the detail «Qeydlər» on a usage 404 is the error with a retry', async () => {
     server.use(http.get(`${v1}/fin-categories/:id/usage`, notFound));
     const { user, table } = await openCategories();
     await user.click(within(rowOf(table, 'QA-Sığorta')).getByText('QA-Sığorta'));
     const detail = await screen.findByRole('dialog', { name: 'QA-Sığorta' });
-    const label = within(detail).getByText(t('registry.catalog.categories.related.records'));
-    await waitFor(() => expect(label.nextElementSibling?.textContent).toBe('—'));
+    expect(
+      await within(detail).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
+    expect(within(detail).queryByText(t('registry.catalog.categories.related.records'))).toBeNull();
   });
 });

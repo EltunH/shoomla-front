@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ApiSchemas } from '@/shared/api/contract';
 import { hiddenMoneySchema } from '@/shared/api/envelope';
+import { MACHINE_TYPE_KEYS } from '@/shared/config/machineTypes';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 import { headsOf } from './format';
 
@@ -144,27 +145,10 @@ export const machineOptionDtoSchema = z.object({
   driverId: z.string().nullable(),
 }) satisfies z.ZodType<ApiSchemas['MachineOptionResponseDTO']>;
 
-/** The backend's system machine types (openapi `MachineTypeResponseDTO.systemKey`). */
-const machineTypeKeySchema = z.enum([
-  'TRACTOR',
-  'COMBINE',
-  'TRUCK',
-  'WATER_PUMP',
-  'OTHER_SELF_PROPELLED',
-  'PLOUGH',
-  'DISC_HARROW',
-  'CULTIVATOR',
-  'SPRAYER',
-  'SEEDER',
-  'ROTARY_TILLER',
-  'TRAILER',
-  'OTHER_IMPLEMENT',
-]);
-
 /** `GET /v1/machine-types?farmId` (openapi `MachineTypeResponseDTO`): a system type carries `systemKey` (its label). */
 export const machineTypeSchema = z.object({
   id: z.string(),
-  systemKey: machineTypeKeySchema.nullable(),
+  systemKey: z.enum(MACHINE_TYPE_KEYS).nullable(),
   name: z.string(),
 }) satisfies z.ZodType<Pick<ApiSchemas['MachineTypeResponseDTO'], 'id' | 'systemKey' | 'name'>>;
 

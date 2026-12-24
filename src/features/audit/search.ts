@@ -1,5 +1,4 @@
 import i18n from 'i18next';
-import { FIELD_KEYS } from './change';
 import { moduleWords, OPERATION_KEYS } from './labels';
 import { instantAt, instantOf } from './window';
 
@@ -18,6 +17,8 @@ export type SearchKeys = {
   qTo?: string;
 };
 
+/** The backend's limit per key (`audit-list-query.dto.ts` `@ArrayMaxSize(50)`). */
+const MAX_CODES = 50;
 const pad = (value: number) => String(value).padStart(2, '0');
 /** `YYYY-MM-DD` when the day exists (31.02 does not). */
 function dayOf(year: number, month: number, day: number) {
@@ -70,9 +71,16 @@ export function searchKeys(text: string): SearchKeys {
   const holds = (
     key:
       | (typeof moduleWords)[number][1]
-      | `audit.operations.${(typeof OPERATION_KEYS)[number] | 'refused'}`
-      | `audit.fields.${(typeof FIELD_KEYS)[number]}`,
+      | `audit.operations.${(typeof OPERATION_KEYS)[number] | 'refused'}`,
   ) => words.some((t) => fold(t(key)).includes(typed));
+  // `audit.fields.<field>`: the change line's field words.
+  const fields = words.flatMap((t) =>
+    Object.entries(t('audit.fields', { returnObjects: true }) as Record<string, string>),
+  );
+  const codesOf = (pairs: [string, string][]) =>
+    [
+      ...new Set(pairs.filter(([, word]) => fold(word).includes(typed)).map(([code]) => code)),
+    ].slice(0, MAX_CODES);
   // `audit.values.<field>.<CODE>`: the enum value words (BR-125 kind `enum`).
   const values = words.flatMap((t) =>
     Object.values(
@@ -86,10 +94,8 @@ export function searchKeys(text: string): SearchKeys {
       ...OPERATION_KEYS.filter((key) => holds(`audit.operations.${key}`)),
       ...(holds('audit.operations.refused') ? ['forbidden'] : []),
     ],
-    qField: FIELD_KEYS.filter((field) => holds(`audit.fields.${field}`)),
-    qValue: [
-      ...new Set(values.filter(([, word]) => fold(word).includes(typed)).map(([code]) => code)),
-    ],
+    qField: codesOf(fields),
+    qValue: codesOf(values),
     ...range,
   };
 }

@@ -1,4 +1,5 @@
-import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
+import { accessOf, canSee } from '@/features/auth';
+import { MODULE_PATHS, MODULES, ROUTES } from '@/shared/config/routes';
 import type { Alert } from './schemas';
 
 /**
@@ -22,6 +23,18 @@ const entry = (row: Alert) =>
 
 const parcel = (row: Alert) =>
   row.parcelId ? path(ROUTES.parcel(row.parcelId)) : path(MODULE_PATHS.orchards);
+
+/**
+ * Whether the caller opens the row's page on the row's farm: a FINANCE row follows the money right, not the Finance level
+ * (backend `alert-visibility.helper.ts:20-25`), so a role may read a row whose page it cannot open.
+ */
+export function canOpenAlert(row: Alert, user: Parameters<typeof accessOf>[0]) {
+  const target = alertTarget(row);
+  if (target === null) return false;
+  const to = target.kind === 'path' ? target.to : MODULE_PATHS.finance;
+  const module = MODULES.find((id) => id !== 'dashboard' && to.startsWith(MODULE_PATHS[id]));
+  return module !== undefined && canSee(accessOf(user, row.farmId), module);
+}
 
 export function alertTarget(row: Alert): AlertTarget | null {
   switch (row.code) {

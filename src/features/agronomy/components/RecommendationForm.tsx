@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { Check, Leaf, ShieldAlert, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addDaysIso, fromScaled, isDecimal, MILLI } from '@/features/field-work';
+import { addDaysIso, fromScaled, isDecimal, MILLI, toScaled } from '@/features/field-work';
 import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { useParcelLabel, useProductName } from '@/features/land';
 import {
@@ -12,7 +12,7 @@ import {
   usePlantingsByParcel,
 } from '@/features/plantings';
 import { isApiError, isFieldRefusal } from '@/shared/api';
-import { env } from '@/shared/config/env';
+import { useRetryKey } from '@/shared/hooks/useRetryKey';
 import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { nameKey } from '@/shared/lib/nameKeys';
@@ -31,7 +31,12 @@ import {
   Select,
   toast,
 } from '@/shared/ui';
-import { useAgroTargets, useCreateAgroTask, usePreparations } from '../api/agronomyApi';
+import {
+  useAgroTargets,
+  useCreateAgroTask,
+  usePreparations,
+  type AgroTaskCreate,
+} from '../api/agronomyApi';
 import type { AgroTask, DoseUnit, Preparation } from '../schemas';
 
 type Method = NonNullable<AgroTask['method']>;
@@ -43,8 +48,10 @@ const METHODS: readonly Method[] = ['SPRAY', 'FERTIGATION', 'ROOT'];
 const PRIORITIES: readonly Priority[] = ['NORMAL', 'IMPORTANT', 'URGENT'];
 /** The «Başqa (yaz)» option of «Hədəf» (P:3569). */
 const OTHER = '__other';
-/** AGRONOMY_LIMIT.textMax of the backend (agronomy.constant.ts:17-21): the note, and the folded text (gate G-2). */
+/** AGRONOMY_LIMIT of the backend (agronomy.constant.ts:21-32): the note, the target, the preparations. */
 const TEXT_MAX = 200;
+const TARGET_MAX = 200;
+const MATERIALS_MAX = 20;
 
 /** A preparation row's React key: rows are removed from the middle (P:3578). */
 let lastRowKey = 0;
@@ -66,13 +73,14 @@ const pickRow = (isOn: boolean) =>
   );
 
 /**
- * A typed dose: none when empty, the number when it is a positive decimal («1,5» / «1.5»), else `null`: not a dose
- * (owner Q698 a: the row says so and the save waits; the prototype dropped it silently, P:11922).
+ * A typed dose in thousandths: none when empty, the number when it is a positive decimal («1,5» / «1.5») of at most three
+ * decimals (the backend keeps no more), else `null`: not a dose (owner Q698 a: the row says so and the save waits; the
+ * prototype dropped it silently, P:11922).
  */
 function doseOf(dose: string): number | undefined | null {
   if (dose.trim() === '') return undefined;
-  const value = Number(dose.trim().replace(',', '.'));
-  return isDecimal(dose) && value > 0 ? value : null;
+  if (!isDecimal(dose) || /[.,]\d{4,}\s*$/.test(dose)) return null;
+  return toScaled(dose, MILLI) || null;
 }
 
 /** «PHI … · sahəyə çıxış: əl … · maşın … · suvarma gözləməsi …» of a catalogue preparation (P:11893). */
@@ -128,12 +136,12 @@ export function RecommendationForm({
   // The target and «Başqa» text the form starts from once the repeat's target settles (owner Q722 a).
   const [targetStart, setTargetStart] = useState(['', '']);
   const [rows, setRows] = useState<Row[]>(() =>
-    repeatOf?.materials?.length
+    repeatOf?.materials.length
       ? repeatOf.materials.map((line) => ({
           key: (lastRowKey += 1),
           materialId: line.materialId,
           // Back to the typed text the dose box parses («1,5»); none: an empty box.
-          dose: line.dose === null ? '' : String(line.dose).replace('.', ','),
+          dose: line.doseMilli === null ? '' : fromScaled(line.doseMilli, MILLI),
           unit: line.doseUnit,
         }))
       : [emptyRow()],
@@ -142,7 +150,7 @@ export function RecommendationForm({
   // A form default, not a business figure: the day + 5 (P:11917).
   const [due, setDue] = useState(() => addDaysIso(todayIso(), 5));
   const [priority, setPriority] = useState<Priority>(repeatOf ? 'IMPORTANT' : 'NORMAL');
-  // Without a number (the real backend, Q687) the old one's date names it (owner Q700 a).
+  // Without a number the old one's date names it (owner Q700 a).
   const [note, setNote] = useState(() =>
     !repeatOf
       ? ''
@@ -150,10 +158,9 @@ export function RecommendationForm({
         ? t('agronomy.repeat.note', { no: repeatOf.docNo })
         : t('agronomy.repeat.noteNoNumber', { date: formatDate(repeatOf.taskDate) }),
   );
-  // The backend's refusal of a field (422): the Kvartal or the Qeyd field shows it until the next save.
-  const [refused, setRefused] = useState<{ parcelId?: string; text?: string }>({});
-  // One retry key per open form: a retry after a failed answer returns the record it made (P:11927, B5-10).
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // The backend's refusal of a field (422): the field shows it until the form changes.
+  const [refused, setRefused] = useState<{ body: string; field: string; text: string }>();
+  const retryKey = useRetryKey();
   const createTask = useCreateAgroTask();
   const { pending, run } = useInFlight();
   const writeErrorText = useWriteErrorText();
@@ -208,28 +215,6 @@ export function RecommendationForm({
   const targetName =
     (targets.data ?? []).find((item) => nameKey(item.name) === nameKey(typed))?.name ?? typed;
   const sorts = varietyIds.length > 0 && varietyIds.length < planted.length;
-  // The real backend stores the text only until BR-129 (Q686 a): the picked parts go into it as one line in the user's
-  // language, so nothing is lost (Q701 default, gate AG G-2); the mock takes the structured keys and the note.
-  const text = env.isApiMocking
-    ? note.trim()
-    : [
-        targetName,
-        sorts && varietyIds.map((id) => plantings.varietyName(id)).join(', '),
-        named
-          .map((row) => {
-            const name = preps.find((item) => item.id === row.materialId)?.name ?? row.materialId;
-            // The dose as typed, comma decimal (gate AG R2-1: no rounding in the only stored copy).
-            return doseOf(row.dose)
-              ? `${name} ${row.dose.trim().replace('.', ',')} ${t(`agronomy.doseUnit.${row.unit}`)}`
-              : name;
-          })
-          .join(' + '),
-        method && t(`agronomy.method.${method}`),
-        due && `${t('agronomy.card.due')} ${formatDate(due)}`,
-        note.trim(),
-      ]
-        .filter(Boolean)
-        .join(' · ');
   // The kvartal is optional: none is the whole orchard (owner Q688 b).
   const missing = [
     typed === '' && t('agronomy.form.missingPart.target'),
@@ -244,53 +229,70 @@ export function RecommendationForm({
       })
     : missing.length > 0
       ? t('agronomy.form.missing', { parts: missing.join(', ') })
-      : text.length > TEXT_MAX
-        ? t('agronomy.form.textTooLong', { max: TEXT_MAX })
-        : null;
-  const isOk = problem === null && named.every((row) => doseOf(row.dose) !== null);
+      : null;
+  // The backend refuses a day before the farm's today.
+  const isDuePast = due !== '' && due < todayIso();
+  const isOk = problem === null && !isDuePast && named.every((row) => doseOf(row.dose) !== null);
+
+  const body: Omit<AgroTaskCreate, 'clientUuid'> = {
+    farmId,
+    // None: the whole orchard, no key (the backend reads absent as the whole farm, Q688 b).
+    ...(parcelId ? { parcelId } : {}),
+    text: note.trim(),
+    priority,
+    target: targetName,
+    materials: named.map((row) => {
+      const doseMilli = doseOf(row.dose);
+      return {
+        materialId: row.materialId,
+        ...(doseMilli ? { doseMilli } : {}),
+        doseUnit: row.unit,
+      };
+    }),
+    ...(method ? { method } : {}),
+    ...(due ? { dueDate: due } : {}),
+    ...(sorts ? { varietyIds } : {}),
+    ...(repeatOf ? { repeatOfId: repeatOf.id } : {}),
+  };
+  const bodyJson = JSON.stringify(body);
+  const refusalOf = (field: string) =>
+    refused?.body === bodyJson && refused.field === field ? refused.text : undefined;
+  const refusalText = (field: string) => {
+    if (field === 'parcelId') return t('agronomy.form.parcelGone', term);
+    if (field === 'text') return t('agronomy.form.textInvalid');
+    if (field === 'target') return t('agronomy.form.targetRefused');
+    if (field === 'dueDate') return t('agronomy.form.duePast');
+    if (field === 'varietyIds') return t('agronomy.form.sortsGone', term);
+    if (/^materials\.\d+\.materialId$/.test(field)) return t('agronomy.form.preparationGone');
+    if (/^materials\.\d+\.doseUnit$/.test(field)) return t('agronomy.form.unitRefused');
+    return null;
+  };
 
   const save = () => {
     if (!isOk) return;
-    setRefused({});
+    setRefused(undefined);
     run(() =>
-      createTask
-        .mutateAsync({
-          clientUuid,
-          farmId,
-          // None: the whole orchard, no key (the backend reads absent as the whole farm, Q688 b).
-          ...(parcelId ? { parcelId } : {}),
-          text,
-          priority,
-          target: targetName,
-          materials: named.map((row) => {
-            const dose = doseOf(row.dose);
-            return { materialId: row.materialId, ...(dose ? { dose } : {}), doseUnit: row.unit };
-          }),
-          ...(method ? { method } : {}),
-          ...(due ? { dueDate: due } : {}),
-          ...(sorts ? { varietyIds } : {}),
-          ...(repeatOf ? { repeatOf } : {}),
-        })
-        .then(
-          (task) => {
-            toast.success(
-              task.docNo
-                ? t('agronomy.toast.created', { no: task.docNo })
-                : t('agronomy.toast.createdNoNumber'),
-            );
-            onClose();
-          },
-          (error: unknown) => {
-            // The old one was evaluated or removed meanwhile: nothing was made, the form stays (B6-15).
-            if (repeatOf && isApiError(error) && (error.status === 409 || error.status === 404))
-              toast.error(t('agronomy.evaluation.stale'));
-            else if (isFieldRefusal(error) && error.field === 'parcelId')
-              setRefused({ parcelId: t('agronomy.form.parcelGone', term) });
-            else if (isFieldRefusal(error) && error.field === 'text')
-              setRefused({ text: t('agronomy.form.textInvalid') });
-            else toast.error(writeErrorText(error));
-          },
-        ),
+      createTask.mutateAsync({ ...body, clientUuid: retryKey(body) }).then(
+        (task) => {
+          toast.success(
+            task.docNo
+              ? t('agronomy.toast.created', { no: task.docNo })
+              : t('agronomy.toast.createdNoNumber'),
+          );
+          onClose();
+        },
+        (error: unknown) => {
+          // The old one was evaluated or removed meanwhile: nothing was made, the form stays (B6-15).
+          if (repeatOf && isApiError(error) && (error.status === 409 || error.status === 404))
+            toast.error(t('agronomy.evaluation.stale'));
+          else {
+            const field = isFieldRefusal(error) ? error.field : undefined;
+            const said = field === undefined ? null : refusalText(field);
+            if (field === undefined || said === null) toast.error(writeErrorText(error));
+            else setRefused({ body: bodyJson, field, text: said });
+          }
+        },
+      ),
     );
   };
 
@@ -359,6 +361,8 @@ export function RecommendationForm({
             <Select
               {...control}
               className={CONTROL}
+              // A repeat is of the same orchard (the backend answers 404 for another one).
+              disabled={repeatOf !== null}
               value={farmId}
               onChange={(event) => {
                 // P:11908 clears the kvartal and the sorts; the preparations too (owner Q697 a): a catalogue row is one
@@ -383,7 +387,7 @@ export function RecommendationForm({
             </Select>
           )}
         </Field>
-        <Field label={term.Term} size="compact" error={refused.parcelId}>
+        <Field label={term.Term} size="compact" error={refusalOf('parcelId')}>
           {(control) => (
             <Select
               {...control}
@@ -391,7 +395,6 @@ export function RecommendationForm({
               value={parcelId}
               onChange={(event) => {
                 setParcelId(event.target.value);
-                setRefused({});
                 setVarietyIds([]);
                 setSortsOpen(false);
               }}
@@ -474,11 +477,19 @@ export function RecommendationForm({
               </div>
             </div>
           )}
+          {refusalOf('varietyIds') && (
+            <p className="mt-1 text-label text-danger-strong">{refusalOf('varietyIds')}</p>
+          )}
         </div>
       )}
 
       <div className="mt-3">
-        <Field label={t('agronomy.form.target')} required size="compact">
+        <Field
+          label={t('agronomy.form.target')}
+          required
+          size="compact"
+          error={refusalOf('target')}
+        >
           {(control) => (
             <Select
               {...control}
@@ -501,6 +512,7 @@ export function RecommendationForm({
           <Input
             aria-label={t('agronomy.form.otherLabel')}
             placeholder={t('agronomy.form.otherPlaceholder')}
+            maxLength={TARGET_MAX}
             value={other}
             onChange={(event) => setOther(event.target.value)}
             className={cn(CONTROL, 'mt-2 px-3')}
@@ -534,6 +546,9 @@ export function RecommendationForm({
           {rows.map((row) => {
             const prep = preps.find((item) => item.id === row.materialId);
             const badDose = row.materialId !== '' && doseOf(row.dose) === null;
+            // The backend counts the sent rows: those with a name.
+            const line = `materials.${String(named.indexOf(row))}`;
+            const refusal = refusalOf(`${line}.materialId`) ?? refusalOf(`${line}.doseUnit`);
             return (
               <div key={row.key}>
                 <div className="grid grid-cols-[minmax(0,1fr)_76px_92px_auto] gap-1.5">
@@ -594,6 +609,7 @@ export function RecommendationForm({
                     {t('agronomy.form.doseInvalid')}
                   </p>
                 )}
+                {refusal && <p className="mt-1 text-label text-danger-strong">{refusal}</p>}
                 {prep && (
                   <p
                     data-testid="agro-safety"
@@ -609,8 +625,9 @@ export function RecommendationForm({
         </div>
         <button
           type="button"
+          disabled={rows.length >= MATERIALS_MAX}
           onClick={() => setRows((current) => [...current, emptyRow()])}
-          className="mt-2 min-h-11 rounded-control border border-dashed border-disabled bg-surface px-[14px] text-compact font-semibold text-ink-2 hover:bg-canvas"
+          className="mt-2 min-h-11 rounded-control border border-dashed border-disabled bg-surface px-[14px] text-compact font-semibold text-ink-2 hover:bg-canvas disabled:cursor-not-allowed disabled:text-muted"
         >
           {t('agronomy.form.addPreparation')}
         </button>
@@ -642,23 +659,21 @@ export function RecommendationForm({
       </div>
 
       <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-        <div>
-          <Field label={t('agronomy.form.due')} size="compact">
-            {(control) => (
-              <Input
-                {...control}
-                type="date"
-                className={CONTROL}
-                value={due}
-                onChange={(event) => setDue(event.target.value)}
-              />
-            )}
-          </Field>
-          {/* A hint only (no block); the card's late state stays the backend's (AG1-19). */}
-          {due !== '' && due < todayIso() && (
-            <p className="mt-1.5 text-label text-warning-strong">{t('agronomy.form.duePast')}</p>
+        <Field
+          label={t('agronomy.form.due')}
+          size="compact"
+          error={isDuePast ? t('agronomy.form.duePast') : refusalOf('dueDate')}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              type="date"
+              className={CONTROL}
+              value={due}
+              onChange={(event) => setDue(event.target.value)}
+            />
           )}
-        </div>
+        </Field>
         <Field label={t('agronomy.form.priority')} size="compact">
           {(control) => (
             <Select
@@ -678,7 +693,7 @@ export function RecommendationForm({
       </div>
 
       <div className="mt-3">
-        <Field label={t('agronomy.form.note')} size="compact" error={refused.text}>
+        <Field label={t('agronomy.form.note')} size="compact" error={refusalOf('text')}>
           {(control) => (
             <Input
               {...control}
@@ -688,7 +703,6 @@ export function RecommendationForm({
               value={note}
               onChange={(event) => {
                 setNote(event.target.value);
-                setRefused({});
               }}
             />
           )}

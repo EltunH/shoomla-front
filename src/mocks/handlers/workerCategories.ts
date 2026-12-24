@@ -16,7 +16,17 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
+import {
+  byLine,
+  csvRecords,
+  farmScopedRecords,
+  importBodyTooLarge,
+  importCapRefusal,
+  nameProblems,
+  rowsRefusal,
+  type ImportRowError,
+  type ImportSkip,
+} from './parties';
 import { nameKey } from '../names';
 
 // Mock of `/v1/worker-categories` as openapi at 82533ed (BW8b4: DTOs `WorkerCategoryResponseDTO`,
@@ -224,7 +234,12 @@ function ratesOf(rate: number | null | undefined, rateFemale: number | null | un
 // `sources/import-sablonlar/3-gunemuzd-kateqoriyalari.csv`), the materials import's shape (BR-96).
 const IMPORT_HEADER = ['Kateqoriya adı', 'Kişi ₼/gün', 'Qadın ₼/gün'] as const;
 /** The form's name limit (owner Q542 b: `NAME_MAX` 120). */
-const IMPORT_NAME_MAX = 120;
+/** The record field each template column fills, as the backend names it beside the column. */
+const IMPORT_FIELD: Record<string, string> = {
+  'Kateqoriya adı': 'name',
+  'Kişi ₼/gün': 'rate',
+  'Qadın ₼/gün': 'rateFemale',
+};
 /** The contract's rate limit, qepik (`CreateWorkerCategoryRequestDTO.rate` 1 .. 100 000 000). */
 const RATE_MAX = 100_000_000;
 const importSchema = z.object({
@@ -271,7 +286,7 @@ function planWorkerImport(
       ),
     };
   }
-  const errors: { line: number; column: string; message: string }[] = [...scope.errors];
+  const errors: ImportRowError[] = [...scope.errors];
   const rows: { line: number; name: string; rate: number; rateFemale: number | null }[] = [];
   const seen = new Set<string>();
   for (const record of records.slice(1)) {
@@ -286,48 +301,40 @@ function planWorkerImport(
     }
     const { line } = record;
     const [name = '', rateText = '', femaleText = ''] = record.cells.map((cell) => cell.trim());
-    const refuse = (column: string, message: string) => errors.push({ line, column, message });
-    const clash = clashOf(farmId, name);
-    if (name.length < 2) refuse('Kateqoriya adı', 'A category has a name of at least 2 characters');
-    else if (name.length > IMPORT_NAME_MAX) {
-      refuse('Kateqoriya adı', `At most ${IMPORT_NAME_MAX} characters`);
-    } else if (seen.has(nameKey(name)))
-      refuse('Kateqoriya adı', 'An earlier line has the same name');
-    else if (clash?.kind === 'PERSON')
-      refuse('Kateqoriya adı', 'A person of the farm has this name');
+    const refuse = (column: string, code: string, message: string) =>
+      errors.push({ line, column, code, field: IMPORT_FIELD[column] ?? '', message });
+    for (const { code, message } of nameProblems(name, seen.has(nameKey(name)))) {
+      refuse('Kateqoriya adı', code, message);
+    }
     seen.add(nameKey(name));
     const rate = importQepik(rateText);
     const rateFemale = importQepik(femaleText);
-    if (rate === null) refuse('Kişi ₼/gün', 'Required for a day-paid category (3.10.5-rate)');
-    else if (Number.isNaN(rate)) refuse('Kişi ₼/gün', 'Not a number of at least 0');
-    else if (rate < 1 || rate > RATE_MAX) refuse('Kişi ₼/gün', 'Rate must be 0.01 .. 1 000 000');
-    if (Number.isNaN(rateFemale)) refuse('Qadın ₼/gün', 'Not a number of at least 0');
+    if (rate === null)
+      refuse('Kişi ₼/gün', 'NUMBER_INVALID', 'Required for a day-paid category (3.10.5-rate)');
+    else if (Number.isNaN(rate))
+      refuse('Kişi ₼/gün', 'NUMBER_INVALID', 'Not a number of at least 0');
+    else if (rate < 1 || rate > RATE_MAX)
+      refuse('Kişi ₼/gün', 'NUMBER_INVALID', 'Rate must be 0.01 .. 1 000 000');
+    if (Number.isNaN(rateFemale))
+      refuse('Qadın ₼/gün', 'NUMBER_INVALID', 'Not a number of at least 0');
     else if (rateFemale !== null && rateFemale > RATE_MAX) {
-      refuse('Qadın ₼/gün', 'Rate must be 0.01 .. 1 000 000');
+      refuse('Qadın ₼/gün', 'NUMBER_INVALID', 'Rate must be 0.01 .. 1 000 000');
+    }
+    if (clashOf(farmId, name)?.kind === 'PERSON') {
+      refuse('Kateqoriya adı', 'NAME_TAKEN', 'An employee of this farm has this name');
     }
     if (errors.some((error) => error.line === line) || rate === null) continue;
     rows.push({ line, name, rate, rateFemale: rateFemale || null });
   }
-  const skipped: { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' }[] = [
-    ...scope.other,
-  ];
+  const skipped: ImportSkip[] = [...scope.other];
   const fresh = rows.filter((row) => {
     const exists = clashOf(farmId, row.name)?.kind === 'CATEGORY';
     if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
     return !exists;
   });
   // A refused file names its skipped lines too (BR-99), so the preview shows a held name DƏYİŞİKSİZ, not YENİ.
-  if (errors.length) {
-    return {
-      refusal: apiError(
-        422,
-        'VALIDATION',
-        `${errors.length} row(s) break a rule; nothing was written`,
-        { rule: 'IM-rows', details: { errors, skipped } },
-      ),
-    };
-  }
-  return { fresh, skipped };
+  if (errors.length) return { refusal: rowsRefusal(errors, skipped) };
+  return { fresh, skipped: byLine(skipped) };
 }
 
 /** A qepik figure as the file writes it: manat, «.» decimals, values > 0 only. */

@@ -54,6 +54,7 @@ const cases: [string, z.ZodType | undefined, unknown][] = [
   ['tara receipt value', shapeOf(receiptDetailSchema).value, null],
   ['tara receipt moneyRecord', shapeOf(receiptDetailSchema).moneyRecord, null],
   ['search FINANCE hit amount', financeHit && shapeOf(financeHit).amount, null],
+  ['search FINANCE hit partyName', financeHit && shapeOf(financeHit).partyName, null],
   // FF-c-2: the season status and the close checks.
   ['season status youngCostQepik', shapeOf(seasonStatusDetailSchema).youngCostQepik, null],
   [

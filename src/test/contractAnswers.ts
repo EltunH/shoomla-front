@@ -100,28 +100,26 @@ export function createAnswerChecker(specFile = join(process.cwd(), 'api', 'opena
   };
 }
 
-/** `VITE_CONTRACT_ANSWERS=record`: every issue of the running tests goes to `scripts/parity/backend/out/answers`. */
-export function recordAnswers(events: {
-  on: (
-    name: 'response:mocked',
-    listener: (event: { request: Request; response: Response }) => void,
-  ) => void;
-}) {
+/**
+ * `VITE_CONTRACT_ANSWERS=record`: the listener that writes every issue of the running test file, with the file's name,
+ * to `scripts/parity/backend/out/answers`.
+ */
+export function createAnswerRecorder(testFile: string) {
   const check = createAnswerChecker();
   const dir = join(process.cwd(), 'scripts', 'parity', 'backend', 'out', 'answers');
   mkdirSync(dir, { recursive: true });
   const seen = new Set<string>();
-  events.on('response:mocked', ({ request, response }) => {
+  return ({ request, response }: { request: Request; response: Response }) => {
     if (response.status >= 300 || response.status === 204) return;
     if (!response.headers.get('Content-Type')?.includes('application/json')) return;
     const copy = response.clone();
     void copy.json().then((body: unknown) => {
       for (const issue of check(request.method, new URL(request.url).pathname, copy.status, body)) {
-        const line = JSON.stringify(issue);
+        const line = JSON.stringify({ ...issue, testFile });
         if (seen.has(line)) continue;
         seen.add(line);
         appendFileSync(join(dir, `${process.pid}.jsonl`), `${line}\n`);
       }
     });
-  });
+  };
 }

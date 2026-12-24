@@ -36,7 +36,9 @@ type AttendanceDialogProps = {
   onClose: () => void;
 };
 
-/** The crew line a `3.6.4-14-crew` refusal names (`details.field` `crews[i]` / `crews[i].categoryId`). */
+/** Backend note limit of the day record. */
+const NOTE_MAX = 200;
+/** The crew line a refusal names (`details.field` `crews[i]` / `crews[i].categoryId`). */
 const CREW_FIELD = /^crews\[(\d+)\]/;
 
 const control =
@@ -124,6 +126,12 @@ export function AttendanceDialog({
         Number(staffIds.includes(b.id)) - Number(staffIds.includes(a.id)) ||
         a.name.localeCompare(b.name, 'az'),
     );
+  // Ticked people who are no longer active (a record written before they left): the backend refuses the day while it
+  // names them, so they are shown to be unticked (b4.md F-1, D-2).
+  const gone =
+    isOutside || lookups.isPending || lookups.error
+      ? []
+      : staffIds.filter((id) => !staff.some((person) => person.id === id));
   const toggle = (id: string) => {
     touch();
     form.setValue(
@@ -215,15 +223,29 @@ export function AttendanceDialog({
             form.setError('day', { message: t('fieldWork.attendance.outside') });
             return;
           }
-          // A category and gender twice: on the line the backend names (`:212-218`).
+          // A crew line the backend names: the category is switched off, not paid by the day, or counted twice.
+          const field = isApiError(error) ? (error.field ?? '') : '';
+          const isGone = isApiError(error) && error.rule === '3.10.5-fk';
           const line =
-            isApiError(error) && error.rule === '3.6.4-14-crew'
-              ? CREW_FIELD.exec(error.field ?? '')
+            isGone || (isApiError(error) && error.rule === '3.6.4-14-crew')
+              ? CREW_FIELD.exec(field)
               : null;
           if (line) {
             form.setError(`crews.${Number(line[1])}.categoryId`, {
-              message: t('fieldWork.attendance.crewTwice'),
+              message: t(
+                isGone
+                  ? 'fieldWork.attendance.crewGone'
+                  : field.endsWith('.categoryId')
+                    ? 'fieldWork.attendance.crewNotDaily'
+                    : 'fieldWork.attendance.crewTwice',
+              ),
             });
+            return;
+          }
+          if (isGone && field.startsWith('staffIds')) {
+            // Switched off since the list was read: read again, the person shows among the ones to untick.
+            toast.error(t('fieldWork.attendance.staffRefused'));
+            lookups.refetchEmployees();
             return;
           }
           toast.error(writeErrorText(error));
@@ -268,6 +290,7 @@ export function AttendanceDialog({
         <>
           <Input
             {...form.register('note')}
+            maxLength={NOTE_MAX}
             form="attendance-day"
             aria-label={t('fieldWork.attendance.note')}
             placeholder={t('fieldWork.attendance.note')}
@@ -479,6 +502,30 @@ export function AttendanceDialog({
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {gone.length > 0 && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-2 rounded-[8px] border border-warning-border bg-warning-tint px-[10px] py-[7px] text-[11.5px] font-semibold text-warning-strong"
+          >
+            <span className="basis-full">{t('fieldWork.attendance.staffGone')}</span>
+            {gone.map((id) => {
+              const name = lookups.personName(id, record?.names);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={t('fieldWork.attendance.staffGoneRemove', { name })}
+                  onClick={() => toggle(id)}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-[8px] border border-warning-border bg-surface px-[10px] pointer-coarse:min-h-11"
+                >
+                  {name}
+                  <X aria-hidden className="size-[13px]" />
+                </button>
+              );
+            })}
           </div>
         )}
 

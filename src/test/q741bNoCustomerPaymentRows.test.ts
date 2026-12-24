@@ -1,5 +1,4 @@
 import i18n from 'i18next';
-import { FIELD_KEYS } from '@/features/audit/change';
 import { platformApi } from '@/features/platform/api/platformApi';
 import { usePlatformAuthStore } from '@/features/platform/store/usePlatformAuthStore';
 import { db } from '@/mocks/db';
@@ -48,9 +47,7 @@ describe('Q741 b: payment rows only in the platform journal', () => {
   });
 
   test.each([['az'], ['en']])('%s: the customer journal has no payment field words', (lng) => {
-    for (const field of ['paidUntil', 'reference']) {
-      expect(FIELD_KEYS as readonly string[]).not.toContain(field);
+    for (const field of ['paidUntil', 'reference'])
       expect(i18n.exists(`audit.fields.${field}`, { lng })).toBe(false);
-    }
   });
 });

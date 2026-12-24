@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import {
   planFilterOf,
+  searchOf,
   usePlanSummaryQuery,
   usePlansQuery,
   type JournalFilter,
@@ -71,7 +72,7 @@ export function ScheduleTab({
 }: ScheduleTabProps) {
   const { t } = useTranslation();
   const vars = termVars(useTerm(farmId ?? undefined));
-  const q = useDebouncedValue(filter.q, 300);
+  const q = searchOf(useDebouncedValue(filter.q, 300));
   const plans = usePlansQuery(farmId, segment, planFilterOf({ ...filter, q }));
   const summary = usePlanSummaryQuery(farmId);
   const [open, setOpen] = useState<{ action: PlanAction; plan: Plan; parcelName: string } | null>(

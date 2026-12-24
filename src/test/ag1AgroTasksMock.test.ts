@@ -59,15 +59,17 @@ const activeParcel = (farmId: string) =>
   db.parcels.find((parcel) => parcel.farmId === farmId && parcel.status === 'ACTIVE')!;
 
 describe('AG1 mock: the list as the backend reads it', () => {
-  test('M1: every state on f1, open first then the newest day; the counts derive from the rows', async () => {
+  test('M1: every state on f1, late first, then the open ones by the newest day; the counts derive from the rows', async () => {
     const { status, rows, meta } = await list(SAHIB, 'farmId=f1&limit=100');
     expect(status).toBe(200);
     expect(new Set(rows.map((row) => row.state))).toEqual(
       new Set(['OPEN', 'IN_WORK', 'EXECUTED', 'DONE']),
     );
-    const firstDone = rows.findIndex((row) => row.status === 'DONE');
-    expect(rows.slice(firstDone).every((row) => row.status === 'DONE')).toBe(true);
-    const open = rows.slice(0, firstDone);
+    expect(rows[0]?.isLate).toBe(true);
+    const open = rows.filter(
+      (row) => !row.isLate && (row.state === 'OPEN' || row.state === 'IN_WORK'),
+    );
+    expect(rows.slice(1, open.length + 1)).toEqual(open);
     expect(open.map((row) => row.taskDate)).toEqual(
       [...open.map((row) => row.taskDate)].sort().reverse(),
     );

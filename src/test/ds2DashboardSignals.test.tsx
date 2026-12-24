@@ -14,7 +14,7 @@ import { recordRequests } from './requests';
 import { server } from './server';
 
 // Slice DS2 (docs/inventory/drafts/ds2-signals.md, behaviour table B2-1 .. B2-17): the signal strip under the hero, S0
-// from `GET /v1/finance/payroll-today`, S1 .. S5 from `GET /v1/dashboard/signals` (backend figures, formatted only);
+// .. S5 from `GET /v1/dashboard/signals` (backend figures, formatted only; S0 = `todayWages`, BR-108, BS2 A4);
 // the amber card / grey chip rule, the order, the norm window, the clicks, the failed read; owner Q660 b (S1 count «—»).
 // LT2 (owner 2026-12-20, docs/inventory/drafts/lt2-dashboard-text.md LT2-7 .. LT2-11): off signals leave no chip, S5
 // only with days; one muted line [data-clear] «Başqa siqnal yoxdur» / «Siqnal yoxdur»; S1 is the sum alone; S0 lost
@@ -40,6 +40,7 @@ type Signals = {
     wageRowCount: number;
     partyCount?: number;
   };
+  todayWages?: { total: number; groupCount: number; names: string[] };
   attendanceMonth?: {
     month: string | null;
     workerDays: number;
@@ -54,6 +55,7 @@ const signalsOf = (patch: Partial<Signals>): Signals => ({
   belowNorm: { on: false, count: 0, days: 7 },
   serviceDue: { on: false, machineCount: 0 },
   attendanceMonth: { month: MONTH, workerDays: 0, crewHeadDays: 0, staffDays: 0 },
+  todayWages: { total: 0, groupCount: 0, names: [] },
   ...patch,
   employeeDebt: {
     on: false,
@@ -66,30 +68,8 @@ const signalsOf = (patch: Partial<Signals>): Signals => ({
 });
 const serveSignals = (signals: Signals) =>
   server.use(http.get(`${v1}/dashboard/signals`, () => ok(signals)));
-/** `payroll-today` with one wage group of f1, due today or not (S0). */
-const servePayroll = (today: boolean) =>
-  server.use(
-    http.get(`${v1}/finance/payroll-today`, () =>
-      ok({
-        wages: [
-          {
-            farmId: 'f1',
-            scheduleCategoryId: null,
-            schedule: { period: 'WEEKLY', weekday: 5 },
-            count: 2,
-            open: 12_000,
-            oldestDueOn: todayIso(),
-            overdueDays: 0,
-            today,
-          },
-        ],
-        wagesMore: false,
-        employees: [],
-        employeesMore: false,
-        totals: { wages: 12_000, wageCount: 2, employees: 0, employeeCount: 0 },
-      }),
-    ),
-  );
+/** A pay day of two crews (S0). */
+const PAY_DAY = { total: 12_050, groupCount: 2, names: ['Budama', 'Yığım'] };
 
 /** What the mock backend answers this user for this scope. */
 async function mockSignals(email: string, query: string) {
@@ -237,24 +217,41 @@ describe('DS2 card / chip rule and texts', () => {
     expect(within(await strip()).queryByRole('link', { name: /^Davamiyyət/ })).toBeNull();
   });
 
-  test('B2-8, B2-9, LT2-11: S0 only on a pay day, amber and first; its figures «—» until the backend gives them, no «Bu gün … Ödə» tail (DS2-5, api-need)', async () => {
-    serveSignals(
-      signalsOf({ employeeDebt: { on: true, amount: 12_000, employeeCount: 0, wageRowCount: 2 } }),
-    );
-    servePayroll(true);
+  test('B2-8, B2-9, LT2-11: S0 only on a pay day, amber and first, with the backend’s sum and count and no second read (DS2-5, BR-108)', async () => {
+    const payroll = recordRequests('GET', '/v1/finance/payroll-today');
+    const employeeDebt = { on: true, amount: 12_000, employeeCount: 0, wageRowCount: 2 };
+    serveSignals(signalsOf({ employeeDebt, todayWages: PAY_DAY }));
     const first = open();
     await signal('İşçilərə borc');
     const links = within(await strip()).getAllByRole('link');
     expect(links[0]!.querySelector('[data-label]')!.textContent).toBe('BU GÜN işçi ödəniş günüdür');
     expect(kindOf(links[0]!)).toBe('card');
-    expect(valueOf(links[0]!)).toBe('— · — kateqoriya/briqada');
+    expect(valueOf(links[0]!)).toBe('120,50 ₼ · 2 kateqoriya/briqada');
     first.router.dispose();
     cleanup();
 
-    servePayroll(false);
-    open();
+    serveSignals(signalsOf({ employeeDebt }));
+    const second = open();
     await signal('İşçilərə borc');
     expect(within(await strip()).queryByRole('link', { name: /^BU GÜN/ })).toBeNull();
+    second.router.dispose();
+    cleanup();
+
+    // Without the money right the backend leaves the key out: no S0, no «0 ₼».
+    const { todayWages: _left, ...hidden } = signalsOf({
+      belowNorm: { on: true, count: 1, days: 7 },
+    });
+    serveSignals(hidden);
+    open();
+    await signal('Norma altı işlər');
+    expect(within(await strip()).queryByRole('link', { name: /^BU GÜN/ })).toBeNull();
+    expect(payroll).toHaveLength(0);
+  });
+
+  test('BS2-A4 mock: `todayWages` counts the crews with a wage due today, each at most its balance', async () => {
+    const { todayWages, employeeDebt } = await mockSignals(SAHIB, 'farmId=all');
+    expect(todayWages!.names).toHaveLength(todayWages!.groupCount);
+    expect(todayWages!.total).toBeLessThanOrEqual(employeeDebt.amount);
   });
 
   test('B2-3, LT2-7: the empty orchard: no chip at all, only the muted line «Siqnal yoxdur» (mock)', async () => {
@@ -367,11 +364,11 @@ describe('DS2 clicks', () => {
     serviceDue: { on: true, machineCount: 1 },
     employeeDebt: { on: true, amount: 100, employeeCount: 1, wageRowCount: 0 },
     attendanceMonth: { month: MONTH, workerDays: 3, crewHeadDays: 2, staffDays: 1 },
+    todayWages: PAY_DAY,
   });
 
   test('B2-12, B2-17: each signal goes to its target, by click or Enter (DS2-13, DS2-14, DS2-15, DS2-17)', async () => {
     serveSignals(ALL_ON);
-    servePayroll(true);
     for (const [label, to, byKey] of [
       ['BU GÜN işçi ödəniş günüdür', `${MODULE_PATHS.finance}?tab=cash`, false],
       [

@@ -6,6 +6,8 @@ import { PARTY_TABS } from '@/shared/config/routes';
 import { isArchived, settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { exportCapOf } from '@/shared/lib/exportCap';
+import { formatNumber } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Card, PageHeader, SearchInput, toast } from '@/shared/ui';
@@ -61,7 +63,14 @@ export function PartiesView({ type }: { type: PartyType }) {
         saveText(file.fileName, file.content);
         toast.success(t('registry.exportDone'));
       },
-      () => toast.error(t('exports.failed')),
+      (error: unknown) => {
+        const cap = exportCapOf(error);
+        toast.error(
+          cap === null
+            ? t('exports.failed')
+            : t('registry.exportCapped', { cap: formatNumber(cap) }),
+        );
+      },
     );
 
   const handleSearch = (value: string) => {

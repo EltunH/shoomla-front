@@ -84,8 +84,9 @@ export function MachineCard({
   const [isDeleting, setDeleting] = useState(false);
   const serviceButton = useRef<HTMLButtonElement>(null);
   const self = machine.machineClass === 'SELF_PROPELLED';
-  // Deleted elsewhere (TX2-44): the list is read again and the card closes.
-  const isGone = isApiError(detail.error) && detail.error.status === 404;
+  // Deleted elsewhere (TX2-44): the backend still answers the card, with `deletedAt`; the list is read again, it closes.
+  const isGone =
+    Boolean(detail.data?.deletedAt) || (isApiError(detail.error) && detail.error.status === 404);
   useEffect(() => {
     if (!isGone) return;
     onClose();
@@ -563,7 +564,7 @@ const HISTORY_GRID = 'grid grid-cols-[96px_1.3fr_1.3fr_1fr_86px_72px] items-cent
 
 /**
  * «İş tarixçəsi» (P:2564-2580, map §6): the sum line and the period chips, the 1280 table and the phone rows, «Daha …».
- * Rows and the sum are the server's (AN-372 / BR-143); a 404 of that pending route shows «—» (owner Q494 a).
+ * Rows and the sum are the server's; it asks the field-work read right too (403: said in the tab).
  */
 function HistoryTab({
   machine,
@@ -579,7 +580,7 @@ function HistoryTab({
   const parcelLabel = useParcelLabel(machine.farmId);
   const term = useTerm(machine.farmId).level2;
   const history = useMachineHistory(machine.farmId, machine.id, period);
-  const isMissing = history.isError && isApiError(history.error) && history.error.status === 404;
+  const isForbidden = isApiError(history.error) && history.error.status === 403;
   const first = history.data?.pages[0]?.meta;
   const rows = history.data?.pages.flatMap((page) => page.items) ?? [];
   const rest = first ? first.total - rows.length : 0;
@@ -593,7 +594,6 @@ function HistoryTab({
     onPeriod(next);
   };
   const sumText = () => {
-    if (isMissing) return '—';
     if (!first) return '';
     const { sum } = first;
     return [
@@ -661,8 +661,10 @@ function HistoryTab({
           ))}
         </div>
       </div>
-      {isMissing && <p className="px-[14px] py-3 text-[13px] text-muted">—</p>}
-      {history.isError && !isMissing && (
+      {isForbidden && (
+        <p className="px-[14px] py-3 text-[13px] text-muted">{t('machinery.history.noAccess')}</p>
+      )}
+      {history.isError && !isForbidden && (
         <ErrorState error={history.error} onRetry={() => void history.refetch()} />
       )}
       {!history.data && !history.isError && <ListSkeleton />}

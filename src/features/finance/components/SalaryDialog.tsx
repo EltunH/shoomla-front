@@ -459,7 +459,8 @@ export function SalaryDialog({
                   onChange={setPaidById}
                   placeholder={t('finance.salary.personSearch')}
                   emptyText={t('finance.salary.noMatch')}
-                  add={staff.add(farmId, setPaidById)}
+                  // A new person has no kassa permission yet: not put into the payer picker (Q349 a).
+                  add={staff.add(farmId)}
                 />
               )}
             </Field>

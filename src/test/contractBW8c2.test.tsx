@@ -194,7 +194,7 @@ describe('BW8c2 import', () => {
     await counts(dialog, countText(1, 0, 1));
     expect(rows(dialog)).toEqual([
       '2 YENİ Yaxşı Alıcı',
-      `3 XƏTA Hüquqi · 050 111 22 33 — ${t('registry.importRowError', { column: 'Ad', message: 'A party has a name' })}`,
+      `3 XƏTA Hüquqi · 050 111 22 33 — ${t('registry.importRule.NAME_EMPTY')}`,
     ]);
     expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
     expect(saveButton(dialog)).toBeDisabled();
@@ -244,7 +244,7 @@ describe('BW8c2 import', () => {
     );
   });
 
-  test('C2-7 (Q610 a): a name twice in the file: the backend skips it REPEATED, the app lists it XƏTA «faylda təkrar ad»', async () => {
+  test('C2-7 (Q610 a): a name twice in the file: NAME_REPEATED of the backend is XƏTA «faylda təkrar ad»', async () => {
     const { dialog, paste } = await openImport();
     paste('Ad\nTəkrar Ad\ntəkrar ad');
     await counts(dialog, countText(1, 0, 1));
@@ -359,8 +359,8 @@ describe('BW8c2 import', () => {
         rule: 'IM-rows',
         details: {
           errors: [
-            { line: 3, column: 'Ad', message: 'A party has a name' },
-            { line: 4, column: 'Ad', message: 'At most 200 characters' },
+            { line: 3, column: 'Ad', code: 'NAME_EMPTY', field: 'name' },
+            { line: 4, column: 'Ad', code: 'NAME_LONG', field: 'name' },
           ],
         },
       },

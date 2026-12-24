@@ -18,7 +18,7 @@ import {
   PageHeader,
   toast,
 } from '@/shared/ui';
-import { alertTarget } from '../alertRoutes';
+import { alertTarget, canOpenAlert } from '../alertRoutes';
 import {
   useAlertsQuery,
   useAlertSummaryQuery,
@@ -43,7 +43,8 @@ const chipClasses = (isOn: boolean) =>
 export function AlertsView() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { farms } = useCurrentUser();
+  const user = useCurrentUser();
+  const { farms } = user;
   const { farmId } = useSelectedFarm();
   const access = useAccess();
   const [category, setCategory] = useState<AlertCategory | null>(null);
@@ -166,6 +167,7 @@ export function AlertsView() {
                 farmName={farmNameOf(row.farmId)}
                 showFarm={farmId === null}
                 isSeenView={isSeenView}
+                canOpen={canOpenAlert(row, user)}
                 onOpen={open}
                 onSeen={onSeen}
               />

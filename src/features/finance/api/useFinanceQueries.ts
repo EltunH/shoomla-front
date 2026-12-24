@@ -99,20 +99,34 @@ export function useCashPersonsQuery(farmId: string, direction: CashDirection) {
 
 /**
  * «Ödəyən» options of a form that pays out of the farm's box: its cash list (employees with the owner's grant, then the
- * system users not named alike; R-53, OQ2 §49 Y5, Q512 a), as the payment dialog builds it (J1-18). `IN`: who may take
- * money into it.
+ * system users not named alike; R-53, OQ2 §49 Y5, Q512 a). The signed-in person, listed as a user or as the employee of
+ * the same name, comes first with «(siz)» (P:15410, P:13985). `IN`: who may take money into it. `usersOnly`: a
+ * transfer's sender.
  */
-export function useCashPayerOptions(farmId: string, direction: CashDirection = 'OUT') {
+export function useCashPayerOptions(
+  farmId: string,
+  direction: CashDirection = 'OUT',
+  usersOnly = false,
+) {
+  const { t } = useTranslation();
+  const me = useCurrentUser();
   const people = useCashPersonsQuery(farmId, direction).data;
   return useMemo(() => {
-    const employees = people?.employees ?? [];
-    return [
+    const employees = usersOnly ? [] : (people?.employees ?? []);
+    const options = [
       ...employees,
       ...(people?.users ?? []).filter(
         (person) => !employees.some((employee) => employee.name === person.name),
       ),
-    ].map((person) => ({ value: person.id, label: person.name }));
-  }, [people]);
+    ].map((person) => ({ value: person.id, label: person.name, isMe: person.id === me.id }));
+    const own =
+      options.find((option) => option.isMe) ?? options.find((option) => option.label === me.name);
+    if (!own) return options;
+    return [
+      { value: own.value, label: t('fieldWork.me', { name: own.label }), isMe: true },
+      ...options.filter((option) => option !== own),
+    ];
+  }, [people, usersOnly, me.id, me.name, t]);
 }
 
 export function useCashbookQuery(farmId: string | null, filters: CashbookFilters) {

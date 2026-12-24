@@ -36,7 +36,7 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     const findiq = PRODUCTS.find((product) => product.id === 'prd-f1-findiq')!;
     findiq.categoryId = sirf.id;
     const impact = await owner('GET', `/product-categories/${sirf.id}/delete-impact`);
-    expect(impact.data).toEqual({ linkedCount: 1, blocked: false });
+    expect(impact.data).toEqual({ linkedCount: 1 });
     // BW8b2: a DELETE answers 200 with the row (openapi); categories per orchard (owner Q223 b); products hold the id.
     expect((await owner('DELETE', `/product-categories/${sirf.id}?farmId=f1`)).status).toBe(200);
     expect(await names('sahib@shoomla.az', '/product-categories?farmId=f1')).not.toContain(
@@ -55,7 +55,6 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     db.plantings.push({ ...seed, id: 'planting-aport', varietyId: aport.id, varietyName: 'Aport' });
     expect((await owner('GET', `/varieties/${aport.id}/delete-impact`)).data).toEqual({
       linkedCount: 1,
-      blocked: false,
     });
     // BW8b3: 200 with the row as it was deleted (openapi).
     expect((await owner('DELETE', `/varieties/${aport.id}?farmId=f1`)).status).toBe(200);
@@ -75,8 +74,8 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
   test('D-3 (Q274 b, Q450 a): a product kvartals use: impact count, soft delete, the kvartals keep its name', async () => {
     const gilas = PRODUCTS.find((product) => product.id === 'prd-f4-gilas')!;
     const impact = (await send('sezon@shoomla.az', 'GET', `/products/${gilas.id}/delete-impact`))
-      .data as { linkedCount: number; blocked: boolean };
-    expect(impact.blocked).toBe(false);
+      .data as { linkedCount: number };
+    expect(impact).not.toHaveProperty('blocked');
     expect(impact.linkedCount).toBeGreaterThan(0);
     expect(
       (await send('sezon@shoomla.az', 'DELETE', `/products/${gilas.id}?farmId=f4`)).status,
@@ -98,7 +97,6 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     const net = TASK_TYPES.find((item) => item.farmId === 'f2' && item.name === 'Tor çəkmə')!;
     expect((await owner('GET', `/task-types/${net.id}/delete-impact`)).data).toEqual({
       linkedCount: 2,
-      blocked: false,
     });
     // BW8b4: 200 with the row as it was deleted (openapi).
     expect((await owner('DELETE', `/task-types/${net.id}?farmId=f2`)).status).toBe(200);
@@ -114,7 +112,6 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     event.categoryId = 'fc-f1-u-qa-sigorta';
     expect((await owner('GET', '/fin-categories/fc-f1-u-qa-sigorta/delete-impact')).data).toEqual({
       linkedCount: 1,
-      blocked: false,
     });
     // BW8b3: 200 with the row as it was deleted (openapi).
     expect((await owner('DELETE', '/fin-categories/fc-f1-u-qa-sigorta?farmId=f1')).status).toBe(
@@ -159,7 +156,8 @@ describe('RCV-1 B3 on materials (3.07-materials.md:34)', () => {
       blocked: boolean;
       stock: unknown;
     };
-    expect(impact).toMatchObject({ blocked: false, stock: null });
+    expect(impact).toMatchObject({ stock: null });
+    expect(impact).not.toHaveProperty('blocked');
     expect(impact.linkedCount).toBeGreaterThan(0);
     // BW8b5: 200 with the row as it was deleted (openapi).
     expect((await owner('DELETE', '/materials/catalog/mat-f1-topaz?farmId=f1')).status).toBe(200);

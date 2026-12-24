@@ -512,7 +512,7 @@ describe('BW8b1 units: rules and gaps', () => {
     expect(db.units.some((unit) => unit.name === 'Qutu')).toBe(false);
   });
 
-  test('B1-19 (Q494 a; sync A2 F8): a usage 404: detail «—»; an impact 404: the error, «Sil» off', async () => {
+  test('B1-19 (sync A3 F2, A2 F8): a usage 404: the error with a retry; an impact 404: the error, «Sil» off', async () => {
     server.use(
       http.get(`${v1}/units/:id/usage`, () =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
@@ -524,9 +524,10 @@ describe('BW8b1 units: rules and gaps', () => {
     const { user, table } = await openUnits();
     await user.click(within(table).getByRole('button', { name: 'test' }));
     const detail = await screen.findByRole('dialog', { name: 'test' });
-    const stock = await within(detail).findByText(t('registry.catalog.units.related.stock'));
-    await waitFor(() => expect(stock.parentElement).toHaveTextContent(/—$/));
-    expect(within(detail).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    expect(
+      await within(detail).findByRole('button', { name: t('common.actions.retry') }),
+    ).toBeInTheDocument();
+    expect(within(detail).queryByText(t('registry.catalog.units.related.stock'))).toBeNull();
     await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
     const dialog = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     const confirm = within(dialog).getByRole('button', { name: t('common.actions.delete') });

@@ -14,8 +14,8 @@ import { recordRequests } from './requests';
 import { server } from './server';
 
 // Slice DS3 (docs/inventory/drafts/ds3-debts-year-cards.md, behaviour table B3-1 .. B3-13): «Borclar» (B1 «Alacaq», B2
-// «Verəcək») and the four year cards from `GET /v1/dashboard/summary`; the bağlararası lines from the pending
-// `GET /v1/balances/summary` (owner Q665 c: «—» when it does not answer); every figure the backend's, formatted only.
+// «Verəcək») and the four year cards from `GET /v1/dashboard/summary` alone (BS2 A4: the card value is `grandTotal`, the
+// bağlararası line `interFarm`; Q665 c's second read is gone); every figure the backend's, formatted only.
 // LT2 (owner 2026-12-20, LT2-12 / LT2-13): the kənar / bağlararası lines and the year-card subs moved into each card's
 // «i» (a popover, role dialog); the year cards have short labels «Xərc» / «Sərmayə» / «Ziyan».
 
@@ -28,18 +28,25 @@ const TESKILAT = 'teskilat@shoomla.az';
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s/g, ' ');
 const money = (value: number) => plain(formatMoney(value));
 
+type Side = { total: number; interFarm: number; grandTotal: number };
 type Summary = {
-  receivable: { total: number; parties: number; ofWhichNisye: number; employeeAdvances: number };
-  payable: { total: number; parties: number; employees: number; wages: number };
+  receivable: Side & { parties: number; ofWhichNisye: number; employeeAdvances: number };
+  payable: Side & { parties: number; employees: number; wages: number };
   year: number | null;
   income: number;
   expense: number;
   capexAllYears: number;
+  initialInvestment: number;
+  capexTotal: number;
+  lossYear: { count: number; value: number; trees: number };
 };
-type InterFarm = { receivableInterFarm: number; payableInterFarm: number };
+type Patch = Partial<Omit<Summary, 'receivable' | 'payable'>> & {
+  receivable?: Partial<Summary['receivable']>;
+  payable?: Partial<Summary['payable']>;
+};
 
 /** A full summary DTO with the given parts. */
-const summaryOf = (patch: Partial<Summary>) => ({
+const summaryOf = (patch: Patch) => ({
   cash: 0,
   cashByFarm: [],
   expected: 0,
@@ -48,6 +55,8 @@ const summaryOf = (patch: Partial<Summary>) => ({
   expense: 0,
   profit: 0,
   capexAllYears: 0,
+  initialInvestment: 0,
+  capexTotal: 0,
   lossYear: { count: 0, value: 0, trees: 0 },
   ...patch,
   receivable: {
@@ -71,24 +80,8 @@ const summaryOf = (patch: Partial<Summary>) => ({
     ...patch.payable,
   },
 });
-const serveSummary = (patch: Partial<Summary>) =>
+const serveSummary = (patch: Patch) =>
   server.use(http.get(`${v1}/dashboard/summary`, () => ok(summaryOf(patch))));
-/** The pending `/balances/summary` (BR-62): its inter-farm figures, or the real backend's 404 today. */
-const serveInterFarm = (figures: InterFarm | 404) =>
-  server.use(
-    http.get(`${v1}/balances/summary`, () =>
-      figures === 404
-        ? apiError(404, 'NOT_FOUND', 'Cannot GET /v1/balances/summary')
-        : ok({
-            today: { payable: 0, receivable: 0, payableCount: 0, receivableCount: 0 },
-            receivableExternal: 0,
-            payableExternal: 0,
-            ...figures,
-            receivableAging: [],
-          }),
-    ),
-  );
-
 /** What the mock backend answers this user on a route (the figures the cards must show). */
 async function mockRead<T>(email: string, path: string) {
   const user = USERS.find((item) => item.email === email)!;
@@ -143,10 +136,9 @@ const INTER = 'bağlararası — öz bizneslərin';
 describe('DS3 «Borclar»', () => {
   test('B3-1: B1 «Alacaq» / B2 «Verəcək» labels, the backend totals and their colours (DS3-4, DS3-5, DS3-9)', async () => {
     serveSummary({
-      receivable: { total: 1_251_500, parties: 1_251_500, ofWhichNisye: 0, employeeAdvances: 0 },
-      payable: { total: 9_455_900, parties: 9_455_900, employees: 0, wages: 0 },
+      receivable: { total: 603_000, interFarm: 648_500, grandTotal: 1_251_500 },
+      payable: { total: 9_455_900, interFarm: 0, grandTotal: 9_455_900 },
     });
-    serveInterFarm({ receivableInterFarm: 0, payableInterFarm: 0 });
     open();
     const b1 = await card(debts, 'Alacaq');
     await waitFor(() => expect(valueOf(b1)).toBe(money(1_251_500)));
@@ -169,7 +161,6 @@ describe('DS3 «Borclar»', () => {
         employeeAdvances: 100_000,
       },
     });
-    serveInterFarm({ receivableInterFarm: 0, payableInterFarm: 0 });
     const view = open();
     const b1 = await card(debts, 'Alacaq');
     expect(b1.querySelectorAll('[data-line]')).toHaveLength(0);
@@ -183,7 +174,6 @@ describe('DS3 «Borclar»', () => {
     serveSummary({
       payable: { total: 9_455_900, parties: 9_000_000, employees: 400_000, wages: 55_900 },
     });
-    serveInterFarm({ receivableInterFarm: 0, payableInterFarm: 0 });
     const view = open();
     const b2 = await card(debts, 'Verəcək');
     expect(b2.querySelectorAll('[data-line]')).toHaveLength(0);
@@ -193,10 +183,9 @@ describe('DS3 «Borclar»', () => {
 
   test('B3-1, B3-4, LT2-12: the bağlararası lines (card «i») and the bar split (card) from the inter-farm figures (DS3-7, DS3-8, DS3-11, DS3-12)', async () => {
     serveSummary({
-      receivable: { total: 603_000, parties: 603_000, ofWhichNisye: 0, employeeAdvances: 0 },
-      payable: { total: 0, parties: 0, employees: 0, wages: 0 },
+      receivable: { total: 603_000, interFarm: 648_500, grandTotal: 1_251_500 },
+      payable: { total: 0, interFarm: 140_000, grandTotal: 140_000 },
     });
-    serveInterFarm({ receivableInterFarm: 648_500, payableInterFarm: 140_000 });
     const view = open();
     const b1 = await card(debts, 'Alacaq');
     const tip1 = await openTip(view, b1);
@@ -227,22 +216,24 @@ describe('DS3 «Borclar»', () => {
     expect(barOf(b2)).toEqual(['0%', '0%']);
   });
 
-  test('B3-13, LT2-12: the inter-farm read missing (404): the «i» lines «—», the bar from the kənar figure, the totals the backend’s (Q665 c)', async () => {
-    serveSummary({
-      receivable: { total: 603_000, parties: 603_000, ofWhichNisye: 0, employeeAdvances: 0 },
-      payable: { total: 0, parties: 0, employees: 0, wages: 0 },
-    });
-    serveInterFarm(404);
+  test('B3-13 (BS2 A4): without the money right every money figure is «—», never 0, and nothing else is read', async () => {
+    const balances = recordRequests('GET', '/v1/balances/summary');
+    server.use(
+      http.get(`${v1}/dashboard/summary`, () =>
+        ok({ cashByFarm: [{ farmId: 'f1' }], year: 2026, lossYear: { count: 2, trees: 5 } }),
+      ),
+    );
     const view = open();
     const b1 = await card(debts, 'Alacaq');
-    const tip1 = await openTip(view, b1);
-    await waitFor(() => expect(linesOf(tip1)[1]).toBe(`${INTER} | —`));
+    expect(valueOf(b1)).toBe('—');
+    expect(valueOf(await card(debts, 'Verəcək'))).toBe('—');
+    expect(linesOf(await openTip(view, b1))).toEqual([`${KENAR_IN('—')} | —`, `${INTER} | —`]);
     await closeTip(view);
-    expect(valueOf(b1)).toBe(money(603_000));
-    expect(barOf(b1)).toEqual(['100%', '0%']);
-    const b2 = await card(debts, 'Verəcək');
-    expect(linesOf(await openTip(view, b2))[1]).toBe(`${INTER} | —`);
-    expect(barOf(b2)).toEqual(['0%', '0%']);
+    for (const label of ['Gəlir', 'Xərc', 'Sərmayə', 'Ziyan'])
+      expect(valueOf(await card(years, label))).toBe('—');
+    // The counts are not money: they stay.
+    expect(await subOf(view, await card(years, 'Ziyan'))).toContain('2 qeyd · 5 ağac');
+    expect(balances).toHaveLength(0);
   });
 });
 
@@ -263,45 +254,46 @@ describe('DS3 year cards', () => {
     );
   });
 
-  test('B3-5, B3-10, LT2-13: I3 «Sərmayə» is the backend’s capexAllYears, «Sərmayə (capex)» and its sub in the «i»; the Viewer too, without an initial-investment read (DS3-19)', async () => {
+  test('B3-5, B3-10, LT2-13: I3 «Sərmayə» is the backend’s capexTotal, «Sərmayə (capex)», its sub and the initial investment in the «i»; the Viewer too, without an initial-investment read (DS3-19, BR-111)', async () => {
     const reads = recordRequests('GET', '/v1/farm-settings/initial-investment');
-    serveSummary({ capexAllYears: 9_000 });
+    serveSummary({ capexAllYears: 9_000, initialInvestment: 1_000, capexTotal: 10_000 });
     const view = open(BAXIS);
     const i3 = await card(years, 'Sərmayə');
     expect(plain(i3.textContent)).not.toContain('(capex)');
-    await waitFor(() => expect(valueOf(i3)).toBe('90 ₼'));
-    expect(await subOf(view, i3)).toBe('Sərmayə (capex) · birdəfəlik investisiya · bütün illər');
+    await waitFor(() => expect(valueOf(i3)).toBe('100 ₼'));
+    expect(await subOf(view, i3)).toBe(
+      'Sərmayə (capex) · birdəfəlik investisiya · bütün illər · İlkin sərmayə: 10 ₼',
+    );
     expect(i3.querySelector('[data-value]')).toHaveClass('text-info');
     expect(reads).toHaveLength(0);
   });
 
-  test('B3-6, LT2-13: I4 «Ziyan» shows «—» (no backend figure, AN); «Ziyan — {il}» and the part that holds for any count in the «i» (DS3-20)', async () => {
+  test('B3-6, LT2-13: I4 «Ziyan» is the backend’s lossYear value; «Ziyan — {il}», the count and the trees in the «i» (DS3-20, BR-112)', async () => {
     const reads = recordRequests('GET', '/v1/finance/damage-journal');
-    serveSummary({ year: 2026 });
+    serveSummary({ year: 2026, lossYear: { count: 3, value: 45_050, trees: 12 } });
     const first = open();
     const i4 = await card(years, 'Ziyan');
-    await waitFor(() => expect(valueOf(i4)).toBe('—'));
+    await waitFor(() => expect(valueOf(i4)).toBe('450,50 ₼'));
     // The label is «Ziyan» alone: the year moved into the «i».
-    expect(plain(i4.textContent)).toBe('Ziyan—');
-    expect(await subOf(first, i4)).toBe('Ziyan — 2026 · mənfəətə/mayaya girmir');
+    expect(plain(i4.textContent)).toBe('Ziyan450,50 ₼');
+    expect(await subOf(first, i4)).toBe('Ziyan — 2026 · 3 qeyd · 12 ağac · mənfəətə/mayaya girmir');
     expect(i4.querySelector('[data-value]')).toHaveClass('text-warning');
     expect(reads).toHaveLength(0);
     first.router.dispose();
     cleanup();
 
-    // No year (no farm): the «i» holds only the part that holds for any count.
+    // No year (no farm): the «i» has no «Ziyan — {il}».
     serveSummary({ year: null });
     const second = open();
     const noYear = await card(years, 'Ziyan');
-    await waitFor(() => expect(valueOf(noYear)).toBe('—'));
-    expect(await subOf(second, noYear)).toBe('mənfəətə/mayaya girmir');
+    await waitFor(() => expect(valueOf(noYear)).toBe('0 ₼'));
+    expect(await subOf(second, noYear)).toBe('0 qeyd · 0 ağac · mənfəətə/mayaya girmir');
   });
 });
 
 describe('DS3 clicks, scope, failed read', () => {
   test('B3-8, B3-9: B1 / B2 open the Kassa sections, I1 .. I4 the finance tabs; click and Enter (DS3-14, DS3-21)', async () => {
     serveSummary({});
-    serveInterFarm({ receivableInterFarm: 0, payableInterFarm: 0 });
     for (const [region, label, to, byKey] of [
       [debts, 'Alacaq', `${MODULE_PATHS.finance}?tab=cash&section=receivable`, false],
       [debts, 'Verəcək', `${MODULE_PATHS.finance}?tab=cash&section=payable`, true],
@@ -326,28 +318,24 @@ describe('DS3 clicks, scope, failed read', () => {
     }
   });
 
-  test('B3-2: «Bütün bağlar» reads both with farmId=all and shows their figures', async () => {
+  test('B3-2: «Bütün bağlar» reads the summary with farmId=all and shows its figures, no second read', async () => {
     const summaries = recordRequests('GET', '/v1/dashboard/summary');
     const balances = recordRequests('GET', '/v1/balances/summary');
     const summary = await mockRead<Summary>(TESKILAT, '/dashboard/summary?farmId=all');
-    const inter = await mockRead<InterFarm>(TESKILAT, '/balances/summary?farmId=all');
     const view = open(TESKILAT, ALL_FARMS);
     const b1 = await card(debts, 'Alacaq');
-    await waitFor(() => expect(valueOf(b1)).toBe(money(summary.receivable.total)));
-    const tip1 = await openTip(view, b1);
-    await waitFor(() =>
-      expect(linesOf(tip1)[1]).toBe(`${INTER} | ${money(inter.receivableInterFarm)}`),
+    await waitFor(() => expect(valueOf(b1)).toBe(money(summary.receivable.grandTotal)));
+    expect(linesOf(await openTip(view, b1))[1]).toBe(
+      `${INTER} | ${money(summary.receivable.interFarm)}`,
     );
     await closeTip(view);
     const b2 = await card(debts, 'Verəcək');
-    const tip2 = await openTip(view, b2);
-    expect(linesOf(tip2)[1]).toBe(`${INTER} | ${money(inter.payableInterFarm)}`);
-    await closeTip(view);
-    const i1 = await card(years, 'Gəlir');
-    expect(valueOf(i1)).toBe(money(summary.income));
-    const scope = (urls: string[]) => urls.map((url) => new URL(url).searchParams.get('farmId'));
-    expect(scope(summaries)).toContain('all');
-    expect(scope(balances)).toContain('all');
+    expect(valueOf(b2)).toBe(money(summary.payable.grandTotal));
+    expect(valueOf(await card(years, 'Gəlir'))).toBe(money(summary.income));
+    expect(valueOf(await card(years, 'Sərmayə'))).toBe(money(summary.capexTotal));
+    expect(valueOf(await card(years, 'Ziyan'))).toBe(money(summary.lossYear.value));
+    expect(summaries.map((url) => new URL(url).searchParams.get('farmId'))).toContain('all');
+    expect(balances).toHaveLength(0);
   });
 
   test('B3-11: a failed summary read shows the error with retry in the block row too', async () => {

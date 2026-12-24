@@ -31,7 +31,7 @@ const money = (qepik: number) => formatMoney(qepik).replace(/\s/g, ' ');
 const keysOf = (body: object) => Object.keys(body).toSorted();
 /** A name that starts with this text (its regex characters escaped). */
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
-const OWNER = 'Elçin Şəfa';
+const OWNER = 'Elçin Şəfa (siz)';
 
 /** The JSON bodies of every request of this method and path, from now to the end of the test. */
 function bodiesOf(method: string, path: RegExp) {
@@ -510,8 +510,8 @@ describe('BW8j1 cash operations', () => {
     // A transfer's sender is a system user, never an employee (BE cash-operation.service.ts assertNamed, P selKsO):
     // the users of the farm's cash list only, no employee with the grant (Rauf Hüseynov).
     const senders = await optionsOf(user, drawer, /^Ödəyən/);
-    expect(senders).toEqual(cashUsersOf('u-owner', 'f1', 'OUT').map((person) => person.name));
-    expect(senders).toContain(OWNER);
+    const others = cashUsersOf('u-owner', 'f1', 'OUT').filter((person) => person.id !== 'u-owner');
+    expect(senders).toEqual([OWNER, ...others.map((person) => person.name)]);
     expect(senders).not.toContain('Rauf Hüseynov');
     await pick(user, drawer, /^Ödəyən/, OWNER);
     await waitFor(() => expect(saveButton(drawer)).toBeEnabled());

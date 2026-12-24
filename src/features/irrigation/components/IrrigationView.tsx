@@ -36,7 +36,8 @@ export function IrrigationView() {
   const [params] = useSearchParams();
   const { farmId, farms } = useSelectedFarm();
   const access = useAccess();
-  const { canWrite, canVoidLakes, isViewOnly } = irrigationPermissions(access, farmId);
+  const rights = irrigationPermissions(access, farmId);
+  const { canWrite, canWriteLakes, canVoidLakes } = rights;
   // The tab, the filters and the segment stay for the session, on a farm switch and when the user leaves the module and
   // comes back (map §1; P:10324, P:10338 root state; gate BG4 G-4), except the farm's own lists. `?tab=` (the kvartal
   // detail «Bu sezon su») opens its tab.
@@ -47,6 +48,7 @@ export function IrrigationView() {
   }, [linked, setView]);
   const tab = view?.tab ?? tabOf(linked);
   const setTab = (next: Tab) => setView({ tab: next });
+  const isViewOnly = tab === 'lakes' ? rights.isLakesViewOnly : rights.isViewOnly;
   const filterState = view?.filterState ?? { farmId, filter: NO_FILTER };
   const filter: JournalFilter =
     filterState.farmId === farmId ? filterState.filter : { ...filterState.filter, ...FARM_BOUND };
@@ -128,7 +130,7 @@ export function IrrigationView() {
               {t('irrigation.log.add')}
             </Button>
           )}
-          {tab === 'lakes' && canWrite && (
+          {tab === 'lakes' && canWriteLakes && (
             <Button size="page" className="min-h-11" onClick={() => openLakeForm({ lake: null })}>
               <Plus aria-hidden className="size-[15px]" />
               {t('irrigation.lakes.add')}
@@ -169,9 +171,9 @@ export function IrrigationView() {
           farmId={farmId}
           farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
           farmNames={farmNames}
-          canWrite={canWrite}
+          canWrite={canWriteLakes}
           canVoid={canVoidLakes}
-          form={lakeForm?.farmId === farmId && canWrite ? lakeForm : null}
+          form={lakeForm?.farmId === farmId && canWriteLakes ? lakeForm : null}
           onForm={openLakeForm}
         />
       )}

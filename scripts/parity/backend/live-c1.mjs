@@ -363,10 +363,10 @@ await run('losses from the finance dialog, English UI', async () => {
   const before = await fieldOf();
   const box = E.dialog.getByRole('combobox', { name: /search .*empty = whole orchard/ }).or(E.dialog.getByPlaceholder(/empty = whole orchard/)).first();
   await box.click();
-  const options = E.dialog.getByRole('listbox').getByRole('option');
-  await options.first().waitFor();
-  // The kvartal is named by its fruit and number: the newest one is the last.
-  await options.last().click();
+  // This run's own kvartal: other scripts make kvartals in the same farm.
+  const { position } = await must('GET', `/parcels/${parcel.id}?farmId=${F.id}`);
+  const name = en.fieldWork.parcelName.replace('{{product}}', product.name).replace('{{label}}', '');
+  await E.dialog.getByRole('listbox').getByRole('option', { name: new RegExp(`${rx(name).source}\\D*${position}(?!\\d)`) }).click();
   await E.pick(w.material, M.name);
   await E.fill(w.quantity, '1');
   await E.fill(w.reason, `field ${TAG}`);
