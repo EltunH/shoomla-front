@@ -52,6 +52,7 @@ export {
   materialName,
   PRODUCT_KEYS,
   productName,
+  relabel,
   systemFirst,
   taskTypeName,
   unitName,

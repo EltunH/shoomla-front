@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { relabel } from '@/features/registry';
 import type { MayaLineType, MayaRecord, MayaShare } from './types';
 
 /** openapi `MayaBasis` → the line type of the chips and the rule (P:12382-12386). */
@@ -29,6 +30,8 @@ export function recordsOf(
     parcel: (id: string, written: string | null) => string;
     variety: (id: string) => string;
     category: (id: string) => string;
+    /** The category's name as the backend keeps it: its description begins with it. */
+    storedCategory?: (id: string) => string | undefined;
   },
   t: TFunction,
   isEnglish = false,
@@ -40,6 +43,8 @@ export function recordsOf(
   return [...groups].flatMap(([key, rows]) => {
     const [first] = rows;
     if (!first) return [];
+    const { categoryId } = first;
+    const description = (isEnglish ? first.descriptionEn : null) ?? first.description;
     return [
       {
         key,
@@ -50,11 +55,15 @@ export function recordsOf(
         businessDate: first.businessDate,
         docNo: first.docNo ?? '—',
         description:
-          (isEnglish ? first.descriptionEn : null) ??
-          first.description ??
-          (first.categoryId
-            ? names.category(first.categoryId)
-            : t(`finance.maya.source.${first.source}`)),
+          categoryId === null
+            ? (description ?? t(`finance.maya.source.${first.source}`))
+            : description === null
+              ? names.category(categoryId)
+              : relabel(
+                  description,
+                  names.storedCategory?.(categoryId),
+                  names.category(categoryId),
+                ),
         partyName: first.partyName ?? null,
         assignedByName: first.assignedByName,
         paidByName: first.paidByName,

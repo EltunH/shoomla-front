@@ -19,6 +19,8 @@ import type {
  */
 export type RecordNames = {
   categories: Map<string, string>;
+  /** The names the backend keeps (a system row in English). */
+  storedCategories: Map<string, string>;
   parties: Map<string, { name: string; type: BalancePartyType }>;
   persons: Map<string, string>;
   varieties: Map<string, string>;
@@ -37,6 +39,7 @@ export function recordNames(lists: RecordNameLists[], t: TFunction): RecordNames
     lists.flatMap((list) => list[key]) as RecordNameLists[K];
   return {
     categories: new Map(all('categories').map((row) => [row.id, finCategoryName(row, t)])),
+    storedCategories: new Map(all('categories').map((row) => [row.id, row.name])),
     parties: new Map(all('parties').map((row) => [row.id, { name: row.name, type: row.type }])),
     persons: new Map(all('persons').map((row) => [row.id, row.name])),
     varieties: new Map(all('varieties').map((row) => [row.id, varietyChipName(row, t)])),

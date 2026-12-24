@@ -2,8 +2,12 @@
 // (BR-24) and answers a season that closed meanwhile with 409 on its close checks.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
+import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
+import { FINANCE_CATEGORIES } from '@/mocks/finance';
 import { PRODUCTS } from '@/mocks/fixtures';
+import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
@@ -76,4 +80,60 @@ test('a season that has just closed is not asked for its close checks again', as
   await user.click(submit);
   expect(await screen.findByText(t('plantings.closeDialog.done'))).toBeInTheDocument();
   expect(asked).toEqual(['/v1/seasons/sz-f1-alma/close']);
+});
+
+test('the cost price names the system rows of a kvartal and of a record by our label', async () => {
+  const apple = PRODUCTS.find((item) => item.id === 'prd-f1-alma')!;
+  const labour = FINANCE_CATEGORIES.find((item) => item.systemKey === 'LABOUR')!;
+  const names = [apple.name, labour.name] as const;
+  const label = t('registry.system.fincat.LABOUR');
+  [apple.name, labour.name] = ['Apple', 'Labour'];
+  onTestFinished(() => {
+    [apple.name, labour.name] = names;
+  });
+  // The texts as the backend writes them: maya.repo.ts:267 (product and position), maya.converter.ts:106 (its words after
+  // the category's stored name).
+  const share = {
+    ...{ source: 'EVENT', eventId: 'e1', workEntryId: null, materialId: null, docNo: 'MS-901' },
+    ...{ businessDate: '2026-12-24', categoryId: labour.id, basis: 'PARCEL', overNorm: false },
+    ...{ unpriced: false, amount: 5_000, itemAmount: 5_000, recordKey: 'e1', recordAmount: 5_000 },
+    ...{ sharePercent: 100, description: 'Labour (avto — iş haqqı)' },
+    ...{ descriptionEn: 'Labour (auto — wage)', assignedByName: null, paidByName: null },
+    ...{ farmId: 'f1', parcelId: 'f1k1', parcelName: 'Apple · 1', varietyId: null },
+    ...{ crew: [], crewEn: [], materialText: null, carrySeasonId: null },
+  };
+  const v1 = `${env.apiBaseUrl}/v1`;
+  server.use(
+    http.get(`${v1}/finance/maya/explain`, () =>
+      HttpResponse.json({
+        data: [share],
+        meta: {
+          ...{ requestId: 'r', page: 1, limit: 100, total: 1, totalCapped: false },
+          sum: { recordCount: 1, noHarvestCost: 0 },
+        },
+      }),
+    ),
+    http.get(`${v1}/finance/maya/overview`, () =>
+      HttpResponse.json({
+        data: {
+          ...{ fruits: [], fruitsMore: false, parcelsMore: false, unallocated: [] },
+          parcels: [
+            {
+              ...{ parcelId: 'f1k1', name: 'Apple · 1', harvestGram: 1_000, cost: 5_000 },
+              ...{ costMinE4: 500, costMaxE4: 500, unassignedHarvestGram: 0 },
+            },
+          ],
+          attention: { denominator: null, young: null, noHarvest: null },
+          unpriced: null,
+        },
+        meta: { requestId: 'r' },
+      }),
+    ),
+  );
+  useFarmScopeStore.setState({ selection: 'f1' });
+  signInAs(SAHIB);
+  renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
+  expect(await screen.findByRole('button', { name: 'Alma · 1' })).toBeInTheDocument();
+  expect(await screen.findByText(`${label} (avto — iş haqqı)`)).toBeInTheDocument();
+  expect(document.querySelector('main')).not.toHaveTextContent(/Apple|Labour/);
 });

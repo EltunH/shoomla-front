@@ -41,15 +41,17 @@ test('money: opening, expenses, payments, voids, capital, count, transfer, one f
     const S = `BS5 Satıcı ${TAG}`;
     const supplier = await make('/parties', { name: S, type: 'SUPPLIER' });
     const boss = `BS5 Usta ${TAG}`;
-    await make('/employees', { name: boss, gender: 'MALE', salary: 50_000 });
+    const chief = await make('/employees', { name: boss, gender: 'MALE', salary: 50_000 });
     const spend = `BS5 Xərc ${TAG}`;
     await make('/fin-categories', { name: spend, type: 'EXPENSE' });
     const invest = `BS5 Qoyuluş ${TAG}`;
     await make('/fin-categories', { name: invest, type: 'CAPEX' });
     // Money leaves the box by the signed-in user's own hand.
-    const payer = (await api.get<{ name: string }[]>(`/users/cash-persons?${F}&direction=OUT`))[0]
-      ?.name;
-    if (!payer) throw new Error('nobody may pay from the box');
+    const hand = (
+      await api.get<{ id: string; name: string }[]>(`/users/cash-persons?${F}&direction=OUT`)
+    )[0];
+    if (!hand) throw new Error('nobody may pay from the box');
+    const payer = hand.name;
 
     interface Event {
       id: string;
@@ -60,7 +62,7 @@ test('money: opening, expenses, payments, voids, capital, count, transfer, one f
     interface Summary {
       cash: number;
       payable: { parties: number; interFarm: number };
-      receivable: { interFarm: number };
+      receivable: { parties: number; interFarm: number };
       income: number;
       expense: number;
       profit: number;
@@ -109,7 +111,8 @@ test('money: opening, expenses, payments, voids, capital, count, transfer, one f
           board.cash,
           sum(book, (row) => (row.direction === 'IN' ? row.amount : -row.amount)),
         ],
-        owed: [party.balance, board.payable.parties],
+        // The board sums the balances by sign: an advance stands on its other side.
+        owed: [party.balance, board.payable.parties - board.receivable.parties],
         expense: [spent.total, board.expense, 0 - board.profit],
         capital: [sum(capital, (row) => row.amount), board.capexAllYears],
         second: [
@@ -251,7 +254,7 @@ test('money: opening, expenses, payments, voids, capital, count, transfer, one f
       await moved('voided', { cash: 4_500, owed: 4_500 });
     });
 
-    await test.step('expenses are voided: the cash one gives its money back, a partly paid one stays', async () => {
+    await test.step('expenses are voided: the cash one gives its money back, a partly paid one leaves an advance', async () => {
       const rows = await events();
       const cash = rows.find((row) => row.amount === 1_234);
       const credit = rows.find((row) => row.amount === 5_000);
@@ -264,16 +267,44 @@ test('money: opening, expenses, payments, voids, capital, count, transfer, one f
           .first()
           .click();
       };
-      await openVoid(cash.docNo);
-      await dialog.getByRole('textbox').fill(`BS5 səhv ${TAG}`);
-      await ui.save(fi.voidPayment.confirm);
+      const confirm = async (docNo: string) => {
+        await openVoid(docNo);
+        await dialog.getByRole('textbox').fill(`BS5 səhv ${TAG}`);
+        await ui.save(fi.voidPayment.confirm);
+      };
+      await confirm(cash.docNo);
       await moved('the cash expense is void', { cash: 1_234, expense: -1_234 });
-      // 2 000 paid: 1 500 on the old debt (the oldest first), 500 on this one. The app does not void it (VoidExpenseDialog.tsx
-      // `block`, the prototype's rule); the API alone would, as the payment names no record (BE named-debt.helper.ts:29).
-      await openVoid(credit.docNo);
-      await expect.soft(page.getByText(fi.voidExpense.paidBlock)).toBeVisible();
-      await expect.soft(ui.button(fi.voidPayment.confirm)).not.toBeEnabled();
+      // 2 000 paid: 1 500 on the old debt (the oldest first), 500 on this one. The payment names no record, so the debt may
+      // go and its share becomes the supplier's advance (BE named-debt.helper.ts:8-10): 4 500 − 5 000 = −500.
+      await confirm(credit.docNo);
+      await moved('the supplier holds an advance', { owed: -5_000, expense: -5_000 });
+      await expense('50', 'OWED');
+      await moved('the next debt takes the advance', { owed: 5_000, expense: 5_000 });
+
+      // A payment that names the debt holds it, until it is voided itself (BE named-debt.helper.ts:21-31).
+      const named = (await events()).find((row) => row.amount === 5_000 && row.status !== 'VOID');
+      if (!named) throw new Error('no second expense');
+      const { id } = await make('/payments', {
+        ...{ direction: 'OUT', partyId: supplier.id, amount: 100, businessDate: day() },
+        ...{ assignedById: chief.id, paidById: hand.id, targets: [{ eventId: named.id }] },
+      });
+      await moved('1 ₼ by name', { cash: -100, owed: -100 });
+      const by = (await payments()).find((row) => row.id === id);
+      await openVoid(named.docNo);
+      await dialog.getByRole('textbox').fill(`BS5 səhv ${TAG}`);
+      ui.allow(['423 cancel']);
+      await ui.press(fi.voidPayment.confirm);
+      await expect
+        .soft(page.getByText(put(fi.voidExpense.paidBlock, { docNo: by?.docNo ?? '?' })))
+        .toBeVisible();
+      await expect.soft(ui.button(fi.voidPayment.confirm)).toBeDisabled();
+      ui.allow([]);
       await moved('refused, nothing moved');
+      await api.send('POST', `/payments/${id}/cancel`, {
+        farmId: farm.id,
+        reason: 'BS5 geri',
+      });
+      await moved('the payment by name is void', { cash: 100, owed: 100 });
     });
 
     await test.step('capital in cash', async () => {
@@ -375,7 +406,7 @@ test('money: opening, expenses, payments, voids, capital, count, transfer, one f
       expect
         .soft({ expense: inFile('Məsrəf'), capital: inFile('Sərmayə') })
         .toEqual({ expense: 5_700, capital: 8_000 });
-      expect.soft(cells.filter((row) => row[1] === 'Məsrəf' && row[8] === 'ləğv')).toHaveLength(1);
+      expect.soft(cells.filter((row) => row[1] === 'Məsrəf' && row[8] === 'ləğv')).toHaveLength(2);
       expect.soft(cells.every((row) => row[2] === shownDay(day()))).toBe(true);
     });
     expect(ui.problems).toEqual([]);

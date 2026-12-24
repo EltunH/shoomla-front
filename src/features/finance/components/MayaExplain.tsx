@@ -187,6 +187,7 @@ export function MayaExplain({
     variety: (varietyId: string) =>
       allVarieties.get(varietyId) ?? names.varieties.get(varietyId) ?? '—',
     category: (id: string) => names.categories.get(id) ?? '—',
+    storedCategory: (id: string) => names.storedCategories.get(id),
   };
   const records = data ? recordsOf(data.shares, nameOf, t, i18n.language === 'en') : [];
   const bars: MayaCategory[] = (categories.data ?? []).map((row) => ({

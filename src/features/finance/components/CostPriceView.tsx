@@ -8,6 +8,7 @@ import { canSee, useCurrentUser } from '@/features/auth';
 import { termVars, type TermVars, useAccess, useTerm } from '@/features/farm-scope';
 import { allParcelsQueryOptions, parcelLabelOf } from '@/features/land';
 import { useVarietyNames } from '@/features/plantings';
+import { relabel } from '@/features/registry';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
@@ -210,7 +211,9 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
         parcelId,
         farmId: season.farmId,
         seasonId: season.seasonId,
-        name: row?.name ?? parcelName(parcelId),
+        name: row
+          ? relabel(row.name, season.storedProductName, season.productName)
+          : parcelName(parcelId),
         productName: season.productName,
         varietiesText: varieties.map((item) => item.name).join(', '),
         harvestGram: row?.harvestGram ?? null,

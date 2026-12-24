@@ -123,8 +123,9 @@ measured against `cdf45683`; at `e6c1b287` (2026-12-24) the session survives a r
 
 ## Scenario tests (cross-module chains through the UI)
 
-`e2e-backend/` holds Playwright chains on the real API: a season, the money, the people. Each makes its own orchard, works
-out its figures by hand and archives the orchard at the end. They are not part of `npm run verify` or `npm run e2e`.
+`e2e-backend/` holds Playwright chains on the real API: a season, the money, the people, tara, lots and loads, a machine
+and its fuel, agronomy and water. Each makes its own orchard, works out its figures by hand and archives the orchard at the
+end. They are not part of `npm run verify` or `npm run e2e`.
 
 ```bash
 npx vite --mode backend --port 5180 --strictPort   # in another terminal

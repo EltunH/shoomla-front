@@ -83,7 +83,7 @@ test('I-1, I-4, I-7, I-8, I-10, I-15, I-16, I-17: gonder from the header: checks
       .map((o) => plain(o.textContent)),
   ).toEqual(['Plastik yeşik · 3 ₼', 'Taxta palet · 15 ₼', 'Bim · 1 ₼']);
   expect(qty(form)).toHaveAttribute('placeholder', 'ədəd');
-  expect(balanceText(form)).toBe('Quba Bağı — anbarda: 43 ədəd');
+  expect(balanceText(form)).toBe('Quba Bağı — anbarda: 43 əd');
   expect(form.getByRole('combobox', { name: /^Haradan/ })).toHaveValue('Quba Bağı');
   expect(errorText(form)).toBe('Say yazın');
   expect(save(form)).toBeDisabled();
@@ -95,10 +95,10 @@ test('I-1, I-4, I-7, I-8, I-10, I-15, I-16, I-17: gonder from the header: checks
   );
   expect(errorText(form)).toBe('«Hara» seçin');
   await setQty(user, form, '99999');
-  await waitFor(() => expect(balanceText(form)).toBe('Quba Bağı — anbarda: 43 ədəd — say AŞIR!'));
+  await waitFor(() => expect(balanceText(form)).toBe('Quba Bağı — anbarda: 43 əd — say AŞIR!'));
   expect(form.getByTestId('tara-balance')).toHaveClass('text-danger-strong');
   await pick(user, form, /^Hara\b/, 'Bakı Marketləri ASC');
-  await waitFor(() => expect(errorText(form)).toBe('Balans çatmır — Quba Bağı: 43 ədəd'));
+  await waitFor(() => expect(errorText(form)).toBe('Balans çatmır — Quba Bağı: 43 əd'));
   await setQty(user, form, '1');
   await waitFor(() => expect(save(form)).toBeEnabled());
   expect(form.getByText('Depozit alındı (₼) — istəyə bağlı')).toBeVisible();
@@ -133,7 +133,7 @@ test('I-5, I-6, I-9, I-13, I-15: a kind change keeps the fields; qayit holders, 
   expect(errorText(form)).toBe('«Haradan» seçin');
   expect(await options(user, form, /^Haradan/)).toEqual(['Bakı Marketləri ASC']);
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
-  await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 ədəd'));
+  await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 əd'));
   // The field comes with the answer for the typed quantity too: asked once more when its 300 ms wait ends just then.
   const deposit = await form.findByRole('textbox', { name: /^Depozit qaytarıldı/ });
   expect(plain(form.getByText(/^Depozit qaytarıldı/).textContent)).toBe(
@@ -239,7 +239,7 @@ test('I-3: the location detail «Qaytar» opens the return receipt prefilled', a
   expect(qty(form)).toHaveValue(35);
   expect(form.getByRole('combobox', { name: /^Haradan/ })).toHaveValue('Bakı Marketləri ASC');
   expect(form.getByRole('combobox', { name: /^Hara\b/ })).toHaveValue('Quba Bağı');
-  await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 ədəd'));
+  await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 əd'));
   await waitFor(() => expect(save(form)).toBeEnabled());
 });
 

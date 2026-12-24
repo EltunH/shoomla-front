@@ -25,6 +25,7 @@ const MUHASIB = 'muhasib@shoomla.az';
 const plain = (text: string) => text.replace(/\s/g, ' ');
 const RETRY = () => screen.queryByRole('button', { name: t('common.actions.retry') });
 const NAMES = {
+  storedCategories: new Map<string, string>(),
   categories: new Map<string, string>(),
   parties: new Map(),
   persons: new Map<string, string>(),
