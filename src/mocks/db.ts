@@ -180,6 +180,8 @@ export const db = {
   /** Tara types and `TA-` receipts (AN-90, S3 B11). */
   taraTypes: seedTaraTypes(),
   taraMoves: seedTaraMoves(),
+  /** `{typeId}|{place}` to be counted again: a sale was voided after a count had counted its tara. */
+  taraRecounts: new Set<string>(),
   /** «Reyestr › Vahidlər» (AN-203, S3 RC1): the one unit catalogue; the tara type form adds to it (P:11727-11728). */
   units: seedUnits(),
   /** «Reyestr › Məhsullar» product categories, per orchard (owner Q223 b, BW8b2); the products are `PRODUCTS`. */
@@ -363,6 +365,7 @@ export function resetMockDb() {
   db.fieldMaterials = seedFieldMaterials();
   db.taraTypes = seedTaraTypes();
   db.taraMoves = seedTaraMoves();
+  db.taraRecounts.clear();
   db.units = seedUnits();
   resetTaskTypes();
   resetEmployees();

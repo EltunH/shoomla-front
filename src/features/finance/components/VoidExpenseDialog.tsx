@@ -1,12 +1,14 @@
+import type { TFunction } from 'i18next';
 import { TriangleAlert, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAccess, useWriteErrorText } from '@/features/farm-scope';
+import { MILLI } from '@/features/field-work';
 import { materialPermissions } from '@/features/materials';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isApiError, isFieldRefusal } from '@/shared/api';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatUpTo } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, DialogClose, Modal, Textarea, toast } from '@/shared/ui';
 import { checkedKassa, moneyText, refusalDetail, spentKassa, type SpentKassa } from '../records';
@@ -26,6 +28,8 @@ const SHIPMENT_CLOSED = '3.8.5-shipment';
 /** A bought lot a sale took from (423), and one the Sahib closed (409): BE `lot.service.ts` cancel. */
 const LOT_SOLD = '3.8.5-lot';
 const LOT_CLOSED = 'lot-closed';
+/** A cost of a load the Sahib closed (409, BE finance.constant.ts:168). */
+const SHIP_CLOSED = 'ship-closed';
 
 /** A purchase on credit whose supplier was deleted since: its debt cannot be moved back. */
 const PARTY_DELETED = '3.8.5-party';
@@ -56,6 +60,24 @@ const OWN_TEXT: Partial<
   [EMPLOYEE_DELETED]: 'employeeDeleted',
   [NOT_MONTHLY]: 'notMonthly',
 };
+
+/** The refusals that name the document to put right first: a closed lot or load, or tara the customer no longer holds. */
+function namedRefusal(error: unknown, t: TFunction): string | null {
+  if (!isApiError(error)) return null;
+  const docNo = refusalDetail(error, 'docNo');
+  if (docNo !== null && error.rule === LOT_CLOSED)
+    return t('finance.voidExpense.lotClosedNamed', { docNo });
+  if (docNo !== null && error.rule === SHIP_CLOSED)
+    return t('finance.voidExpense.shipClosedNamed', { docNo });
+  const { details } = error;
+  const short: unknown =
+    error.field === 'taraLines' && typeof details === 'object' && details !== null
+      ? Reflect.get(details, 'shortMilli')
+      : null;
+  return typeof short === 'number' && short > 0
+    ? t('finance.voidExpense.taraShort', { count: formatUpTo(short / MILLI, 3) })
+    : null;
+}
 
 /** Blocks the backend answers with 423 (S8:199, PMt:41): a payment that names the debt, or a touched purchase batch. */
 type Block = { kind: 'PAID'; docNo: string | null } | { kind: 'BATCH' };
@@ -140,7 +162,9 @@ export function VoidExpenseDialog({
         const own =
           isApiError(error) &&
           (OWN_TEXT[error.rule ?? ''] ?? (error.field === 'taraLines' && 'taraMoved'));
-        toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
+        toast.error(
+          namedRefusal(error, t) ?? (own ? t(`finance.voidExpense.${own}`) : writeErrorText(error)),
+        );
         // A second void (409 STALE_UPDATE) has nothing left to do here.
         if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
       },

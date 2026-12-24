@@ -32,7 +32,7 @@ import {
 } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
 import { isRefusal, moneyText, refusalDetail, retroText } from '../records';
-import { isMoney, paymentFormSchema } from '../schemas';
+import { isMoney, isOverAmount, paymentFormSchema } from '../schemas';
 import type {
   PaymentFormValues,
   PaymentPayee,
@@ -110,7 +110,9 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
         ? { employeeId: payee.partyId }
         : { partyId: payee.partyId }),
     direction: payee.direction,
-    ...(isMoney(values.amount) ? { amount: toQepik(values.amount) } : {}),
+    ...(isMoney(values.amount) && !isOverAmount(values.amount)
+      ? { amount: toQepik(values.amount) }
+      : {}),
     targets: selected,
     ...(payee.target ? { recordId: payee.target } : {}),
   };
@@ -445,7 +447,12 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
           </Callout>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t('finance.payment.amount')} size="compact" required error={errors.amount}>
+          <Field
+            label={t('finance.payment.amount')}
+            size="compact"
+            required
+            error={isOverAmount(values.amount) ? t('validation.overLimit') : errors.amount}
+          >
             {(control) => (
               <Input
                 {...control}

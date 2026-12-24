@@ -1940,7 +1940,8 @@
       "geometryAmount": "Bu ölçü ilə illik icarə məbləği sistemin saxlaya biləcəyindən böyük olur — ölçünü və ya icarə haqqını azaldın.",
       "position": "Bu yer artıq yoxdur — yeri yenidən seçin.",
       "lake": "Bu göl artıq aktiv deyil — başqasını seçin.",
-      "rowGroups": "Cərgə qruplarını yoxlayın: hər qrupda cərgə sayı və uzunluq (və ya cərgədəki ağac sayı) olmalıdır, uzunluq 10 000 m-dən, cərgələrin cəmi 10 000-dən çox ola bilməz."
+      "rowGroups": "Cərgə qruplarını yoxlayın: hər qrupda cərgə sayı və uzunluq (və ya cərgədəki ağac sayı) olmalıdır, uzunluq 10 000 m-dən, cərgələrin cəmi 10 000-dən çox ola bilməz.",
+      "rowsWork": "Bu cərgələr çıxarılsa, bir əkmənin heç bir cərgəsi qalmır, amma ona yazılmış iş qeydləri var — cərgələri saxlayın və ya əvvəlcə həmin işləri ləğv edin."
     },
     "rowsCount": "{{value}} cərgə",
     "treesCount": "{{value}} ağac",
@@ -2334,7 +2335,8 @@
         "varietyOff": "Bu sort aktiv deyil və ya başqa məhsul üçündür — siyahıdan seçin.",
         "movedSplit": "Bu əkmə köçürmədən yaranıb — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
         "replantSplit": "Bu əkmə itkinin yerinə əkilib — onu bir neçə sort, tarix və ya yaşa bölmək olmaz.",
-        "lossDate": "Əkim tarixi bu əkmənin itki tarixindən ({{date}}) sonra ola bilməz."
+        "lossDate": "Əkim tarixi bu əkmənin itki tarixindən ({{date}}) sonra ola bilməz.",
+        "replantDate": "Bu əkmə itkinin yerinə əkilib — əkim tarixi həmin itkinin tarixindən ({{date}}) əvvəl ola bilməz."
       },
       "calcTitle": "Canlı hesablama",
       "calcSuffix": "— {{term}} həndəsəsindən",
@@ -2385,7 +2387,8 @@
         "overTail": "Bloklanmır — tozlayıcı/sınaq ağacları mövcud ağacların ARASINA əkilir. Səhvdirsə sayı düzəldin; çıxarılmış ağac varsa əvvəl itki qeyd edin.",
         "carve": "Cərgə {{rows}} hazırda bütöv-cərgə qeydindədir. Yadda saxlayanda avtomatik bölünəcək: seçdiyiniz {{term3}} hissəsi yeni sorta keçir, qalan {{term3}} hissələri köhnə sortda qalır (tarixçəyə düşür).",
         "clip": "Cərgə {{rows}} seçilmiş {{term3}} hissəsinə çatmır (qısa cərgə) — fiziki mövcud olmayan {{term3}} hissəsinə əkmə yazıla bilməz. Bu cərgələri intervaldan çıxarın.",
-        "capped": "Siyahı uzundur — yalnız ilk 1000 cərgə göstərilir."
+        "capped": "Siyahı uzundur — yalnız ilk 1000 cərgə göstərilir.",
+        "carveRefused": "Cərgə {{rows}}: buradakı bütöv-cərgə qeydi bu {{term3}} üçün bölünə bilmir — onda yazılmış ağac sayı, itki, köçürmə, yenidən əkin və ya başqa {{term3}} hissəsində əkmə var. Bu cərgələri çıxarın və ya əvvəlcə həmin qeydi redaktə edin."
       }
     },
     "lossDialog": {
@@ -3107,7 +3110,8 @@
       "savedEmpty": "Boş gün yazıldı — {{date}} heç kim gəlməyib",
       "correction": "Dəyişiklik var — saxlasan {{date}} qeydinə DÜZƏLİŞ kimi yazılacaq (auditə düşür).",
       "shown": "Bu tarixin qeydi göstərilir — {{who}} · {{when}}{{approved}}. Dəyişməsən heç nə yazılmır.",
-      "shownApproved": " · təsdiq: {{who}}"
+      "shownApproved": " · təsdiq: {{who}}",
+      "approveStale": "Bu gün siz baxandan sonra yenidən yazılıb — indi yeni yazı göstərilir. Yoxlayıb yenidən təsdiqləyin."
     },
     "dose": {
       "title": "DOZA YOXLAMASI",
@@ -3706,7 +3710,8 @@
         "saved": "Sayım yazıldı — fərq {{diff}}",
         "savedLoss": "Sayım yazıldı — fərq {{diff}} · ziyana düşdü",
         "reasonRefused": "Fərq var — səbəbini yazın (ən azı 3 hərf)",
-        "backdate": "Bu tara növünün bu gündən sonrakı tarixlə hərəkəti var — sayım yazılmadı."
+        "backdate": "Bu tara növünün bu gündən sonrakı tarixlə hərəkəti var — sayım yazılmadı.",
+        "recount": "Bu yer yenidən sayılmalıdır: sayımdan sonra satış ləğv olunub. Fərq çıxmasa da sayımı yadda saxlayın."
       },
       "newType": "Tara növü",
       "intro": "Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.",
@@ -3818,7 +3823,9 @@
         "moreBatches_one": "+ daha {{count}} partiya (qəbz jurnalında)",
         "moreBatches_other": "+ daha {{count}} partiya (qəbz jurnalında)",
         "return": "Qaytar",
-        "returnTitle": "Qaytarma qəbzi"
+        "returnTitle": "Qaytarma qəbzi",
+        "recount": "yenidən sayılmalıdır",
+        "recountWhy": "Sayımdan sonra satış ləğv olunub — qayıdan tara iki dəfə sayılmış ola bilər. Yeni sayım yazın."
       },
       "places": {
         "title": "{{name}} — harada nə qədər",
@@ -4619,7 +4626,8 @@
           "PART": "qismən örtülüb",
           "OPEN": "açıq"
         },
-        "info": "Təchizatçıya borcdan ÇOX ödəmişik — fərq bizim avansımızdır (Alacaq). Yeni nisyə alış yazılanda borc avtomatik bu avansdan çıxılır (köhnədən-yeniyə), ona görə Verəcək siyahısında görünmür. Hər qeydə klik → tam detal."
+        "info": "Təchizatçıya borcdan ÇOX ödəmişik — fərq bizim avansımızdır (Alacaq). Yeni nisyə alış yazılanda borc avtomatik bu avansdan çıxılır (köhnədən-yeniyə), ona görə Verəcək siyahısında görünmür. Hər qeydə klik → tam detal.",
+        "creditIncome": "Nisyə gəlirlər (tərəfin bizə borcu)"
       }
     },
     "payment": {
@@ -5078,7 +5086,8 @@
         "zeroSum": "Məbləğ 0 çıxır — miqdarı və ya qiyməti artırın.",
         "lotBackdate": "Lot {{date}} tarixində alınıb — ondan əvvəlki günün satışı bu lotdan götürə bilməz.",
         "lotTakes": "Lotdan götürmə qəbul olunmadı — lot qalıqları yeniləndi, sətirləri yoxlayın.",
-        "taraMove": "Tara qəbzi qəbul olunmadı — gəlir də yazılmadı. Qəbzi yenidən açıb yoxlayın."
+        "taraMove": "Tara qəbzi qəbul olunmadı — gəlir də yazılmadı. Qəbzi yenidən açıb yoxlayın.",
+        "lotSeason": "Satış lotun öz mövsümünə yazılır, seçilən lotlar isə eyni mövsümdən deyil — hər mövsümün lotunu ayrı satışla yazın."
       },
       "advanceInvalid": "Beh məbləği düzgün deyil.",
       "lots": {
@@ -5531,7 +5540,10 @@
       "fuelBlock": "Bu alışın yanacağından istifadə olunub — alış ləğv olunmur.",
       "bySource": "Bu qeydi başqa sənəd yaradıb — o, öz sənədində ləğv olunur.",
       "employeeDeleted": "Bu qeydin işçisi silinib — qeyd ləğv oluna bilməz.",
-      "notMonthly": "Bu maaş ləğv olunmur: həmin ay yenidən hesablana bilməz, çünki işçi indi aylıq maaşda deyil və ya aylıq maaşa sonradan keçib."
+      "notMonthly": "Bu maaş ləğv olunmur: həmin ay yenidən hesablana bilməz, çünki işçi indi aylıq maaşda deyil və ya aylıq maaşa sonradan keçib.",
+      "lotClosedNamed": "{{docNo}} lotu yekunlaşdırılıb — bu qeyd ləğv olunmur. Əvvəl Sahib lot kartında onu yenidən açmalıdır.",
+      "shipClosedNamed": "{{docNo}} göndərməsi bağlıdır — bu qeyd ləğv olunmur. Əvvəl Sahib göndərmə kartında onu yenidən açmalıdır.",
+      "taraShort": "Satışın tarasından {{count}} ədəd artıq müştəridə deyil — satış ləğv olunmur. Əvvəl Tara bölməsində həmin sayı bu müştəriyə yenidən göndərin, sonra satışı ləğv edin."
     },
     "shipments": {
       "title": "Göndərmələr — partiya mayası",

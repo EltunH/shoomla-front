@@ -703,7 +703,10 @@ const advanceSchema = z.object({
   refundedCount: z.number().int(),
   owed: z.number().int(),
   owedCount: z.number().int(),
+  /** The opening records alone (signed). */
   opening: z.number().int(),
+  /** The party's unpaid credit income: paidOut − refunded − owed + opening + creditIncome = the advance left. */
+  creditIncome: z.number().int(),
   records: z.array(
     z.object({
       id: z.string(),
@@ -861,13 +864,20 @@ export function isMoney(value: string) {
 
 /** The most a record or the initial investment may be, in qepik (openapi: 1 000 000 000 ₼). */
 export const MAX_RECORD_AMOUNT = 100_000_000_000;
+/** A typed amount over it: the form says so before the request. */
+export const isOverAmount = (value: string) =>
+  isMoney(value) && Number(value.trim().replace(',', '.')) * 100 > MAX_RECORD_AMOUNT;
 /** A typed loss value the backend takes (openapi `value` ≤ 100 000 000 000 qəpik). */
 export const isDamageValue = (value: string) =>
   isMoney(value) && Number(value.trim().replace(',', '.')) * 100 <= MAX_RECORD_AMOUNT;
 
 /** Payment modal fields: typed decimals and ids; the backend decides the rest. */
 export const paymentFormSchema = z.object({
-  amount: z.string().refine((value) => isMoney(value) && Number(value.replace(',', '.')) > 0),
+  amount: z
+    .string()
+    .refine(
+      (value) => isMoney(value) && Number(value.replace(',', '.')) > 0 && !isOverAmount(value),
+    ),
   assignedById: z.string(),
   executedById: z.string().min(1),
   date: z.string().min(1),

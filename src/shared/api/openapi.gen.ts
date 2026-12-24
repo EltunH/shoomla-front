@@ -2487,7 +2487,7 @@ export interface paths {
     put?: never;
     /**
      * Record a physical count (sayım, R-12)
-     * @description One step: for each material the warehouse quantity the counter saw and what was counted. If a quantity has moved since it was read, the count is refused (409 STALE_UPDATE) — count again. A differing line needs a reason of at least three letters. Shortfall leaves the oldest batches (its value is the «Sayım fərqi» loss), surplus goes into the oldest batch — or a new unpriced one when the material has none. Every line is kept and journalled, agreeing ones too; no money moves. Dated today. Sending the same clientUuid again returns the stocktake it recorded.
+     * @description One step: for each material the warehouse quantity the counter saw and what was counted. If a quantity has moved since it was read, the count is refused (409 STALE_UPDATE) — count again. A differing line needs a reason of at least three letters. Shortfall leaves the oldest batches (its value is the «Sayım fərqi» loss), surplus goes into the oldest batch — or a new unpriced one when none of the material was ever in the store (what was written off straight from the field does not count). A surplus that takes its priced batch’s whole intake past 100 000 000 000 qəpik is 422 3.0.9-2 {field: countedMilli, materialId, max}. Every line is kept and journalled, agreeing ones too; no money moves. Dated today. Sending the same clientUuid again returns the stocktake it recorded.
      */
     post: operations['StocktakeController_create'];
     delete?: never;
@@ -2507,7 +2507,7 @@ export interface paths {
     put?: never;
     /**
      * Each counted line against the live stock, while the count is typed (BR-08)
-     * @description The save’s body without clientUuid and the lines’ reason (sent: 422 VALIDATION); 1 … 500 lines. One line per line sent, in order: systemMilli = what the warehouse holds now (the save refuses a line whose sent systemMilli differs with 409 STALE_UPDATE — W25-19), differenceMilli = |countedMilli − that|, direction EQUAL / SHORTAGE / SURPLUS — what the save moves (nothing, the shortfall out oldest first, the surplus in). The figures are against the live stock, not the systemMilli sent. The save’s line refusals answer as the save’s: a material twice 422 3.7.5-stocktake, one not live in the farm 422 3.10.5-fk {field: materialId, materialId}; a farm the organisation does not have 404. Not checked (the save still refuses them): the period lock, the reason of a differing line (R-12). Writes, locks, numbers and journals nothing; no money (quantities only). Who: materials CREATE on the farm. An archived farm answers.
+     * @description The save’s body without clientUuid and the lines’ reason (sent: 422 VALIDATION); 1 … 500 lines. One line per line sent, in order: systemMilli = what the warehouse holds now (the save refuses a line whose sent systemMilli differs with 409 STALE_UPDATE — W25-19), differenceMilli = |countedMilli − that|, direction EQUAL / SHORTAGE / SURPLUS — what the save moves (nothing, the shortfall out oldest first, the surplus in). The figures are against the live stock, not the systemMilli sent. The save’s line refusals answer as the save’s: a material twice 422 3.7.5-stocktake, one not live in the farm 422 3.10.5-fk {field: materialId, materialId}, a surplus past the value range 422 3.0.9-2 {field: countedMilli, materialId, max} (not told without the farm’s «Pul görmək»: it would give the price away); a farm the organisation does not have 404. Not checked (the save still refuses them): the period lock, the reason of a differing line (R-12). Writes, locks, numbers and journals nothing; no money (quantities only). Who: materials CREATE on the farm. An archived farm answers.
      */
     post: operations['StocktakeController_preview'];
     delete?: never;
@@ -2835,7 +2835,7 @@ export interface paths {
     put?: never;
     /**
      * Count a type at the store or at a party — write the total, the system finds the difference (§N1, P:11692–11710)
-     * @description Owner and manager. Dated the farm’s today (423 R-52 when it is closed). No difference writes nothing (422 3.7.5-tara-count-same); a difference says why (422 R-12). A surplus is a new value batch at the type’s price (0 when it has none); a shortfall leaves the farm’s batches oldest first.
+     * @description Owner and manager. Dated the farm’s today (423 R-52 when it is closed). No difference writes nothing (422 3.7.5-tara-count-same) unless the place is to be counted again (recountDue in GET /v1/tara/balances); a difference says why (422 R-12). A surplus is a new value batch at the type’s price (0 when it has none); a shortfall leaves the farm’s batches oldest first.
      */
     post: operations['TaraMoveController_count'];
     delete?: never;
@@ -2895,7 +2895,7 @@ export interface paths {
     put?: never;
     /**
      * The tara count form’s figures: the places, the types, what the place holds and the difference (BR-08)
-     * @description Body: farmId (the form’s farm), location — f:{farmId} (that farm’s store: the save’s farmId) or p:{partyId} (a party of farmId: the save’s partyId), any other form 422 VALIDATION {field: location} — typeId, totalMilli (the save’s countedMilli and bounds; null while empty); any other key 422. A farm the location names is checked as POST /v1/tara-moves/counts checks its farmId: out of the caller’s scope or without the materials CREATE cell there 403, unknown 404. The save’s refusals: a party not a live, active customer or supplier of farmId 422 3.10.5-fk {field: partyId}; a type not live in the place’s farm 422 3.10.5-fk {field: typeId}, inactive 422 3.7.5-tara-inactive. systemMilli is what the save compares, diffMilli = totalMilli − systemMilli exactly: 0 exactly when the save answers 422 3.7.5-tara-count-same. Not looked at (the save still refuses them): the period lock, a later movement of the type (3.7.5-tara-backdate), the reason (R-12). places and types at most 1 000 rows each list (W25-24). Money: types[].price and type.price left out without «Pul görmək» on the place’s farm. Writes, locks and journals nothing. Who: materials CREATE on farmId. An archived farm answers.
+     * @description Body: farmId (the form’s farm), location — f:{farmId} (that farm’s store: the save’s farmId) or p:{partyId} (a party of farmId: the save’s partyId), any other form 422 VALIDATION {field: location} — typeId, totalMilli (the save’s countedMilli and bounds; null while empty); any other key 422. A farm the location names is checked as POST /v1/tara-moves/counts checks its farmId: out of the caller’s scope or without the materials CREATE cell there 403, unknown 404. The save’s refusals: a party not a live, active customer or supplier of farmId 422 3.10.5-fk {field: partyId}; a type not live in the place’s farm 422 3.10.5-fk {field: typeId}, inactive 422 3.7.5-tara-inactive. systemMilli is what the save compares, diffMilli = totalMilli − systemMilli exactly: 0 exactly when the save answers 422 3.7.5-tara-count-same, unless recountDue (the save writes it then). Not looked at (the save still refuses them): the period lock, a later movement of the type (3.7.5-tara-backdate), the reason (R-12). places and types at most 1 000 rows each list (W25-24). Money: types[].price and type.price left out without «Pul görmək» on the place’s farm. Writes, locks and journals nothing. Who: materials CREATE on farmId. An archived farm answers.
      */
     post: operations['TaraController_countPreview'];
     delete?: never;
@@ -2953,7 +2953,7 @@ export interface paths {
     };
     /**
      * Where the farm’s tara is: per type, its store and each party holding some (§N1, P:11531)
-     * @description Every role that reads the warehouse. Derived from the TA- movements, never stored; zero balances are left out. By type name, the store first, then the parties by name. Thousandths of the type’s unit. farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each row carries its farmId; total counts those farms only). A type is one farm’s: no row sums farms.
+     * @description Every role that reads the warehouse. Derived from the TA- movements, never stored; zero balances are left out, except a place that is to be counted again (recountDue) and, for a reader told the deposit, a party whose deposit is open. By type name, the store first, then the parties by name. Thousandths of the type’s unit. farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each row carries its farmId; total counts those farms only). A type is one farm’s: no row sums farms.
      */
     get: operations['TaraController_balances'];
     put?: never;
@@ -3441,7 +3441,7 @@ export interface paths {
     put?: never;
     /**
      * Void with a reason
-     * @description A typed expense or capital spend is voided with its reason and stays in the list; a paid one’s money is back in the farm’s cash at once. A paid sale’s money leaves the farm’s cash again, so a cash that has spent it answers 409 OVERDRAFT (R-01; a day from its date to today closing below zero: 409 HARD_CAP_RETRO, OQ2 §49 Z-06). The tara a sale went out with (taraLines, W32 BR-53) comes back with it: its movements leave the balances, the journal and the season’s cost as if never written; where the customer has given some of it back since: 409 STOCK_INSUFFICIENT 3.7.5-tara-stock {field: taraLines, typeId, partyId, shortMilli}, the sale stands. An event written by its source (a purchase, a work row) is voided with that source (422) — except a TA- tara purchase’s capital spend (OQ2 §49 W6-1, P:16312): its money is voided here and the tara receipt, its batch and the count stay (a wrong count is put right by a count). A debt a live payment names by name waits for that payment’s void (423 LOCKED). An unpaid event that is not an old record, of a deleted party, is not voided: 422 3.8.5-party (owner §38) — answered after 409 and 423. Already void: 409 STALE_UPDATE. A paid sale’s void by a caller without finance.SEE_MONEY on the farm: 403 FORBIDDEN_SCOPE, journalled, before anything but the 404 (W18 H-6, OQ2 §58.1). The journal row (fin_event_voided) carries the record’s kind next to its status: {field: kind, old: K, new: K} (BR-121).
+     * @description A typed expense or capital spend is voided with its reason and stays in the list; a paid one’s money is back in the farm’s cash at once. A paid sale’s money leaves the farm’s cash again, so a cash that has spent it answers 409 OVERDRAFT (R-01; a day from its date to today closing below zero: 409 HARD_CAP_RETRO, OQ2 §49 Z-06). The tara a sale went out with (taraLines, W32 BR-53) comes back with it: its movements leave the balances, the journal and the season’s cost as if never written; where the customer would hold less than nothing without it (some was given back, lost or counted since): 409 STOCK_INSUFFICIENT 3.7.5-tara-stock {field: taraLines, typeId, partyId, shortMilli}, the sale stands — sending shortMilli again (POST /v1/tara-moves/ships) lets it go. A place counted after the sale reads recountDue in GET /v1/tara/balances until its next count. A sale that took from a lot closed since is 409 STALE_UPDATE lot-closed {lotId, docNo}, and so is a spend linked to a closed lot; a spend linked to a closed load 409 ship-closed {saleId, docNo} — reopen it first. An event written by its source (a purchase, a work row) is voided with that source (422) — except a TA- tara purchase’s capital spend (OQ2 §49 W6-1, P:16312): its money is voided here and the tara receipt, its batch and the count stay (a wrong count is put right by a count). A debt a live payment names by name waits for that payment’s void (423 LOCKED). An unpaid event that is not an old record, of a deleted party, is not voided: 422 3.8.5-party (owner §38) — answered after 409 and 423. Already void: 409 STALE_UPDATE. A paid sale’s void by a caller without finance.SEE_MONEY on the farm: 403 FORBIDDEN_SCOPE, journalled, before anything but the 404 (W18 H-6, OQ2 §58.1). The journal row (fin_event_voided) carries the record’s kind next to its status: {field: kind, old: K, new: K} (BR-121).
      */
     post: operations['FinEventController_cancel'];
     delete?: never;
@@ -3920,7 +3920,7 @@ export interface paths {
     };
     /**
      * A party’s balance — or a crew’s — and which of its debts are still open
-     * @description BR-78: the id of a day-paid worker category of the farm answers the crew’s card — type WORKER, payables its open shares of the wages, oldest first (100, payablesMore), receivables empty, advance what makes up the advance it holds; a deleted category too. Each debt with how much the payments have covered: the debts a payment names first, then oldest first, the opening at the head (R-24, derived).
+     * @description BR-78: the id of a day-paid worker category of the farm answers the crew’s card — type WORKER, payables its open shares of the wages, oldest first (100, payablesMore; none, false for a caller without finance.SEE_MONEY — a line alone would say the crew is owed), receivables empty, advance what makes up the advance it holds; a deleted category too. Each debt with how much the payments have covered: the debts a payment names first, then oldest first, the opening at the head (R-24, derived).
      */
     get: operations['BalanceController_one'];
     put?: never;
@@ -4104,7 +4104,7 @@ export interface paths {
     };
     /**
      * A farm’s purchased lots, newest first — «Lotlar» (OQ2 §49 Y10)
-     * @description Each with its lines: bought, sold by confirmed sales, left, and the storage lot’s live figures (W32 BR-59). With varietyId, only the lots that hold some of it left (the sale form’s choice, P:15567); with on, only the lots bought by that day (a back-dated sale’s form). farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each lot carries its farmId; total counts those farms only).
+     * @description Each with its lines: bought, sold by confirmed sales, left, and the storage lot’s live figures (W32 BR-59). With varietyId, only the open lots that hold some of it left (the sale form’s choice, P:15567); with on, only the lots bought by that day (a back-dated sale’s form). farmId is one farm, or `all` (BR-05): every farm in the caller’s scope whose cell grants READ, one list over them in the same order (each lot carries its farmId; total counts those farms only).
      */
     get: operations['LotController_list'];
     put?: never;
@@ -5002,7 +5002,7 @@ export interface paths {
     put?: never;
     /**
      * Approve a past day’s attendance (owner only, ⚡SRS-v3 N2)
-     * @description A past day written by anyone but the owner waits as PENDING; the owner confirms it. A day with no record answers 404; one already confirmed 409 STALE_UPDATE. Journalled.
+     * @description A past day written by anyone but the owner waits as PENDING; the owner confirms it. Needs the updatedAt the owner read: a day rewritten since answers 409 STALE_UPDATE and keeps waiting. A day with no record answers 404; one already confirmed 409 STALE_UPDATE. Journalled.
      */
     post: operations['AttendanceDayController_approve'];
     delete?: never;
@@ -8286,7 +8286,7 @@ export interface components {
        * @example 100
        */
       treeSpacingCm?: number | null;
-      /** @description Every group of the form, also one not started; may be empty. */
+      /** @description Every group of the form, also one not started; may be empty. At most 10000 rows over all the groups (422). */
       rowGroups: components['schemas']['ParcelPreviewRowGroupDTO'][];
       /**
        * @description cm; null = not divided; an empty section field goes as 0 (then sections.isValid is false — the save refuses it).
@@ -8417,6 +8417,7 @@ export interface components {
        * @example 150
        */
       treeSpacingCm: number;
+      /** @description At most 10000 rows over all the groups (422). */
       rowGroups: components['schemas']['ParcelRowGroupDTO'][];
       /**
        * @description One cut pattern across the parcel, cm; it must add up to the longest row (422, rule 3.3.5-sections). Omit for no sections.
@@ -8787,7 +8788,7 @@ export interface components {
       productId?: string;
       rowSpacingCm?: number;
       treeSpacingCm?: number;
-      /** @description Replaces every group. */
+      /** @description Replaces every group. At most 10000 rows over all the groups (422). */
       rowGroups?: components['schemas']['ParcelRowGroupDTO'][];
       /** @description Replaces the pattern; null removes the sections. */
       sectionLengthsCm?: number[] | null;
@@ -10415,8 +10416,10 @@ export interface components {
       add: number[];
       /** @description add rows where live + the typed count > capacity — allowed, a warning. */
       overCap: components['schemas']['PlantingPreviewOverCapDTO'][];
-      /** @description A section planting over rows a whole-row planting holds, the section otherwise empty: the save carves it — or refuses (409 details.carveRefused), which this does not mirror. */
+      /** @description A section planting over rows a whole-row planting holds, the section otherwise empty: the save carves it, but for the rows of carveRefused. */
       carve: number[];
+      /** @description The carve rows the save refuses: the whole-row planting has a typed count or a loss there (or a loss naming no row), two stand on the row, or another section is planted (409 OVERLAP_CONFLICT details.carveRefused); or a tree move or a replant made it (422 3.5.5-move, 3.5.5-replant). One such row refuses the whole save. */
+      carveRefused: number[];
       /** @description Section planting rows too short to reach the section (every row, for a section the parcel does not have) — the save’s 422 R-15-clip (3.5.5-section). */
       clip: number[];
       /** @description A list above was cut at 1000 rows (W23-28). */
@@ -11707,7 +11710,7 @@ export interface components {
       inStockMilli: number;
       /** Format: int64 */
       unusableMilli: number;
-      /** @description The batch has no price (R-08, №19). Left out with the price (W18 H-9, OQ2 §58): whether a batch has a price is money. */
+      /** @description The batch has no price (R-08, №19) and can be given one; false for material written off straight from the field (source FIELD, never in the store: unitPrice stays null). Left out with the price (W18 H-9, OQ2 §58): whether a batch has a price is money. */
       unpriced?: boolean;
       /** @description Qəpik per whole unit; null when unpriced. Left out without the finance read right (§4.5.1). */
       unitPrice?: number | null;
@@ -12811,8 +12814,10 @@ export interface components {
        * @description What the place holds of the type now, thousandths — the figure the save compares (tara_type_balances).
        */
       systemMilli: number;
-      /** @description totalMilli − systemMilli, exact; 0 exactly when the save answers 422 3.7.5-tara-count-same; null without a total. */
+      /** @description totalMilli − systemMilli, exact; 0 exactly when the save answers 422 3.7.5-tara-count-same — unless recountDue, when the save writes it; null without a total. */
       diffMilli: number | null;
+      /** @description The place is to be counted again (GET /v1/tara/balances recountDue): a count that finds no difference is written too, and needs no reason. */
+      recountDue: boolean;
     };
     TaraCountPreviewRequestDTO: {
       /**
@@ -13040,11 +13045,13 @@ export interface components {
        * @description W25 T-25.9 (BR-55): the place’s total over all its rows of the read (every page; by typeId, that type’s) — the store of the row’s farm, or the party. Thousandths; the app groups the rows by place and adds nothing.
        */
       placeTotalMilli: number;
+      /** @description The place is to be counted again: a sale was voided after a count had counted its tara, so what the void brought back may be in the figure twice. false after the next count of the type there (POST /v1/tara-moves/counts), one that finds no difference too. */
+      recountDue: boolean;
       /** @description W25 T-25.9 (BR-55, BR-05): party rows only — the names of the farms whose tara the party holds in the read, by name (one farm: its name). Left out on a store row. */
       sourceFarms?: string[];
-      /** @description W25 T-25.9 (BR-50, W20-5): party rows only — the party’s open deposit in qəpik (Σ ship − Σ return deposits over every kassa farm; a sale’s never counts), the figure a return over it is told in 422 3.7.5-tara-deposit `openDeposit`; null at 0. Money (04 §4.5.1): left out without «Pul görmək» on every farm read, and left out when a share of it is on a farm out of the caller’s scope or one where it does not see money. Left out on a store row. */
+      /** @description W25 T-25.9 (BR-50, W20-5): party rows only — the party’s open deposit in qəpik (Σ ship − Σ return deposits over every kassa farm; a sale’s never counts), the figure a return over it is told in 422 3.7.5-tara-deposit `openDeposit`; null at 0. A party that holds nothing keeps one row (balanceMilli 0) while it is open. Money (04 §4.5.1): left out without «Pul görmək» on every farm read, and left out when a share of it is on a farm out of the caller’s scope or one where it does not see money. Left out on a store row. */
       deposit?: number | null;
-      /** @description W25 T-25.17 (BR-52): party rows only — the oldest open batch’s age in whole days to the type’s farm’s today (its timezone); null when that day is ahead of it. A party row’s balance is always its open batches’ sum, so a row has one. Left out on a store row. */
+      /** @description W25 T-25.17 (BR-52): party rows only — the oldest open batch’s age in whole days to the type’s farm’s today (its timezone); null when that day is ahead of it, and on a row of balance 0. Left out on a store row. */
       ageDays?: number | null;
       /** @description W25 T-25.17 (BR-52, W25-25): party rows only — ageDays > the farm’s taraWarnDays; on farmId=all the smallest of the read’s farms. false when ageDays is null. Left out on a store row. */
       isWarn?: boolean;
@@ -15245,9 +15252,14 @@ export interface components {
       owedCount: number;
       /**
        * Format: int64
-       * @description The opening part: −balance − (paidOut − refunded − owed) — positive when the opening was the party’s debt to the farm, negative when it was the farm’s.
+       * @description The opening part, from the opening records alone — positive when the opening was the party’s debt to the farm, negative when it was the farm’s.
        */
       opening: number;
+      /**
+       * Format: int64
+       * @description What the party owes for income on credit (other income, a sale) — the card’s salesTotal; its receivables list it. A debt of the party’s, no part of the advance: with nothing held beside it, advance is null.
+       */
+      creditIncome: number;
       /** @description The owed records, newest first (on one day the later booked first), at most 100 (more); the sums are over all. */
       records: components['schemas']['PartyAdvanceRecordResponseDTO'][];
       /** @description records was cut at 100. */
@@ -15340,7 +15352,7 @@ export interface components {
        * @description W26 T-26.21 (BR-62): Σ amount of the party’s live payments in (direction IN) on this farm. Qəpik; left out for a caller without finance.SEE_MONEY.
        */
       paymentsIn: number;
-      /** @description W26 T-26.22 (BR-62, DOC:6008-6018): set only when the party is not a customer and its balance is below zero — it holds the farm’s advance; null otherwise. All money: left out for a caller without finance.SEE_MONEY. */
+      /** @description W26 T-26.22 (BR-62, DOC:6008-6018): set only when the party is not a customer and its balance is below zero by more than its income on credit — it holds the farm’s advance; null otherwise. All money: left out for a caller without finance.SEE_MONEY. */
       advance: components['schemas']['PartyAdvanceResponseDTO'] | null;
     };
     /**
@@ -15414,7 +15426,7 @@ export interface components {
       productName?: string;
       /**
        * Format: uuid
-       * @description The season of the crop sold (owner §34 Q4 a): a season of the farm for the variety’s product, begun by businessDate. Left out: the oldest season of the variety with stock left (harvest − sales), else the season of the sale’s day, else none. Not for productName.
+       * @description The season of the crop sold (owner §34 Q4 a): a season of the farm for the variety’s product, begun by businessDate. Left out: the oldest season of the variety with stock left (harvest − sales), else the season of the sale’s day, else none. With own-harvest lots in lotTakes their season is the default, and naming another is 422 3.8.5-season {field: seasonId, lotSeasonId}. Not for productName.
        */
       seasonId?: string;
       /**
@@ -15459,7 +15471,7 @@ export interface components {
       advance?: components['schemas']['SaleAdvanceRequestDTO'];
       /** @description W21 BR-67: the shipment reminder’s days, set with the sale (as PUT /v1/finance/sales/{id}/reminder; journalled in sale_recorded). Left out: the default (30). Kept silently on a sale the reminder does not watch (an old record, a product-name sale, or one whose cost is not known) — the PUT’s 422 3.8.5-shipment-unwatched is not this write’s. */
       shipReminderDays?: number;
-      /** @description OQ2 §49 Y10, W32 BR-59: what the sale takes from the farm’s open lots of its variety, bought or own harvest — each lot once, each take within what its line has left (409 STOCK_INSUFFICIENT), together at most quantityGram (422 3.8.5-lot); the rest is the farm’s own crop (a mixed sale). Goods from purchased lots belong to no season and pass no PHI check (P:15640) and cost what was paid for them; own crop — own lots and the rest — is sold from seasonId (or the default season) and is checked for PHI. A sale wholly from purchased lots has no season (seasonId 422). A variety that grows nowhere on the farm and has an open purchased lot with some left is sold wholly from lots (422 3.8.5-lot, P:15571). A refused take names details.field «lotTakes» and details.index. Variety sales only. */
+      /** @description OQ2 §49 Y10, W32 BR-59: what the sale takes from the farm’s open lots of its variety, bought or own harvest — each lot once, each take within what its line has left (409 STOCK_INSUFFICIENT), together at most quantityGram (422 3.8.5-lot); the rest is the farm’s own crop (a mixed sale). Goods from purchased lots belong to no season and pass no PHI check (P:15640) and cost what was paid for them; own crop — own lots and the rest — is sold from the own lots’ season (without one, from seasonId or the default season) and is checked for PHI; own lots of two seasons are 422 3.8.5-season {field: lotTakes}. A sale wholly from purchased lots has no season (seasonId 422). A variety that grows nowhere on the farm and has an open purchased lot with some left is sold wholly from lots (422 3.8.5-lot, P:15571). A refused take names details.field «lotTakes» and details.index. Variety sales only. */
       lotTakes?: components['schemas']['SaleLotTakeDTO'][];
       /** @description W32 BR-53: the tara that goes out with the sale — one TA- movement a line, on the sale’s day, to its customer, in the sale’s transaction; no deposit, no money record (BR-54). The lines of one type add up. Refused 422 with details.field «taraLines» (details.index: the line): not a live, active type of the farm (3.10.5-fk, 3.7.5-tara-inactive), more than the farm’s store holds (3.7.5-tara-stock, details.availableMilli), a day before the type’s latest movement (3.7.5-tara-backdate) — neither the sale nor its tara is written then. The Finance write cell is enough. The sale’s void takes the movements back. */
       taraLines?: components['schemas']['SaleTaraLineDTO'][];
@@ -19669,6 +19681,18 @@ export interface components {
        * @description Required to rewrite a day that has a record: the updatedAt the client read (3.0.4). A stale value answers 409 STALE_UPDATE.
        */
       updatedAt?: string;
+    };
+    ApproveAttendanceDayRequestDTO: {
+      /**
+       * Format: uuid
+       * @description A row of any other farm answers 404.
+       */
+      farmId: string;
+      /**
+       * Format: date-time
+       * @description The day’s updatedAt the owner read (3.0.4). A day rewritten since answers 409 STALE_UPDATE and keeps waiting.
+       */
+      updatedAt: string;
     };
     MachineHistorySumResponseDTO: {
       /** @description The COMPLETED and PARTIAL rows. */
@@ -34141,7 +34165,7 @@ export interface operations {
         /** @description One farm, or `all`: every farm you cover (an archived farm too). */
         farmId: string & (string | 'all');
         materialId?: string;
-        /** @description true: only unpriced batches, used up or not — the bulk-pricing list (№19); false: only priced ones. Sent at all by a caller without finance.SEE_MONEY on every farm answered: 422 VALIDATION rule 3.7.5-unpriced, details.field unpriced (W18 H-9, OQ2 §58). */
+        /** @description true: only unpriced batches, used up or not — the bulk-pricing list (№19); false: only priced ones. Material written off straight from the field (never in the store) is in neither: it has no price to be given. Sent at all by a caller without finance.SEE_MONEY on every farm answered: 422 VALIDATION rule 3.7.5-unpriced, details.field unpriced (W18 H-9, OQ2 §58). */
         unpriced?: boolean;
       };
       header?: never;
@@ -45585,7 +45609,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['CatalogueFarmQueryDTO'];
+        'application/json': components['schemas']['ApproveAttendanceDayRequestDTO'];
       };
     };
     responses: {

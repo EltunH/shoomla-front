@@ -51,6 +51,7 @@ import {
   GRAM_PER_KG,
   MILLI,
   parseRowList,
+  QUANTITY_MAX,
   signedPct,
   toScaled,
 } from '../format';
@@ -804,6 +805,11 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         ))
     ) {
       issues.push(['harvest', t('fieldWork.complete.harvestInvalid')]);
+    } else if (
+      isHarvest &&
+      values.harvest.some((row) => toScaled(row.kg, GRAM_PER_KG) > QUANTITY_MAX)
+    ) {
+      issues.push(['harvest', t('validation.overLimit')]);
     }
     // The system fertigation has no no-material path: its own refusal below (P:4794, P:15215-15252 step 4).
     if (
@@ -835,7 +841,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     // R-07f: the reason is the note (P:15044, Q35).
     if (needsLateReason && values.note.trim().length < 3) {
       issues.push(['note', t('fieldWork.season.lateReasonMissing')]);
-    } else if (needsLateReason && values.note.trim().length > REASON_MAX) {
+    } else if (values.note.trim().length > REASON_MAX) {
       issues.push(['note', t('validation.textTooLong')]);
     }
     // An hourly driver is paid by the motor-hours (422 3.12.5-hours): asked for before the save.

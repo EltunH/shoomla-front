@@ -17,6 +17,7 @@ import {
 import { useOpeningBalancesQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import { moneyText } from '../records';
+import { MAX_RECORD_AMOUNT } from '../schemas';
 import type { OpeningBalance } from '../types';
 
 type Direction = OpeningBalance['direction'];
@@ -129,17 +130,19 @@ export function OpeningBalanceDialog({
         ? t('finance.opening.errors.party')
         : amount === null
           ? t('finance.opening.errors.amount')
-          : !date
-            ? t('finance.opening.errors.dateEmpty')
-            : date > todayIso()
-              ? t('finance.opening.errors.dateFuture')
-              : twin
-                ? t('finance.opening.errors.duplicate', { amount: moneyText(twin.amount) })
-                : taken?.partyId === partyId && taken.direction === direction
-                  ? t('finance.opening.errors.taken')
-                  : lockDate !== null && date <= lockDate
-                    ? t('finance.opening.errors.locked')
-                    : null;
+          : amount > MAX_RECORD_AMOUNT
+            ? t('validation.overLimit')
+            : !date
+              ? t('finance.opening.errors.dateEmpty')
+              : date > todayIso()
+                ? t('finance.opening.errors.dateFuture')
+                : twin
+                  ? t('finance.opening.errors.duplicate', { amount: moneyText(twin.amount) })
+                  : taken?.partyId === partyId && taken.direction === direction
+                    ? t('finance.opening.errors.taken')
+                    : lockDate !== null && date <= lockDate
+                      ? t('finance.opening.errors.locked')
+                      : null;
 
   const switchDirection = (next: Direction) => {
     setDirection(next);

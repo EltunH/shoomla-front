@@ -8,6 +8,7 @@ import {
   isDecimal,
   MILLI,
   QEPIK_PER_MANAT,
+  QUANTITY_MAX,
   toScaled,
   useMachineOptionsQuery,
 } from '@/features/field-work';
@@ -172,7 +173,9 @@ export function WriteOffRecordDialog({
   const machinePrice = (machine && registerRow(machine.id)?.buyPrice) ?? null;
 
   const quantityText = quantity.trim();
-  const isQuantityValid = quantityText === '' || isDecimal(quantityText);
+  const isQuantityValid =
+    quantityText === '' ||
+    (isDecimal(quantityText) && toScaled(quantityText, MILLI) <= QUANTITY_MAX);
   const quantityMilli =
     quantityText !== '' && isQuantityValid ? toScaled(quantityText, MILLI) : undefined;
   const valueText = value.trim();

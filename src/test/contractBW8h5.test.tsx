@@ -118,6 +118,7 @@ const BARE: BalanceDto[] = [
     partyName: null,
     balanceMilli: 630_000,
     placeTotalMilli: 673_000,
+    recountDue: false,
   },
   {
     farmId: 'f1',
@@ -128,6 +129,7 @@ const BARE: BalanceDto[] = [
     partyName: 'Aaf Meyvə MMC',
     balanceMilli: 5000,
     placeTotalMilli: 5000,
+    recountDue: false,
   },
   {
     farmId: 'f1',
@@ -138,6 +140,7 @@ const BARE: BalanceDto[] = [
     partyName: null,
     balanceMilli: 43_000,
     placeTotalMilli: 673_000,
+    recountDue: false,
   },
   {
     farmId: 'f1',
@@ -148,6 +151,7 @@ const BARE: BalanceDto[] = [
     partyName: 'Bakı Marketləri ASC',
     balanceMilli: 35_000,
     placeTotalMilli: 35_000,
+    recountDue: false,
   },
 ];
 const bareBalances = () =>
@@ -216,7 +220,7 @@ describe('H5-1 .. H5-5: «Balans — kimdə nə var»', () => {
       'Taxta palet|Fermer Kooperativi',
     ]);
     const store = rows[0]!;
-    expect(keysOf(store)).toEqual([...BALANCE_KEYS, 'placeTotalMilli'].toSorted());
+    expect(keysOf(store)).toEqual([...BALANCE_KEYS, 'placeTotalMilli', 'recountDue'].toSorted());
     expect(store).toMatchObject({ unitId: 'unit-piece', partyId: null, balanceMilli: 630_000 });
     const bakı = rows[3]!;
     expect(bakı).toMatchObject({

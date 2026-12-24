@@ -14,7 +14,7 @@ import { useCreateCashCountMutation } from '../api/useFinanceMutations';
 import { useCashCountPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_LABEL } from '../formInput';
 import { isRefusal } from '../records';
-import { isMoney } from '../schemas';
+import { isMoney, isOverAmount } from '../schemas';
 
 /** The reason of a difference: 5 .. 200 letters (P:12554; openapi `CreateCashCountRequestDTO.reason`). */
 const MIN_REASON = 5;
@@ -50,7 +50,8 @@ export function CashCountDialog({
   const [reasonError, setReasonError] = useState<string | null>(null);
   const retryKey = useRetryKey();
   const typed = amount.replace(/\s/g, '');
-  const hasAmount = isMoney(typed);
+  const isOverLimit = isOverAmount(typed);
+  const hasAmount = isMoney(typed) && !isOverLimit;
   const counted = hasAmount ? toScaled(typed, QEPIK_PER_MANAT) : undefined;
   const { debounced, isCurrent } = useDebouncedBody({ farmId, countedAmount: counted });
   const preview = useCashCountPreviewQuery(debounced);
@@ -78,7 +79,7 @@ export function CashCountDialog({
 
   const system = noPreview ? null : (preview.data?.systemBalance ?? balance);
   const diffText = !hasAmount
-    ? t('finance.count.typeAmount')
+    ? t(isOverLimit ? 'validation.overLimit' : 'finance.count.typeAmount')
     : noPreview
       ? '—'
       : shownDifference === null
@@ -194,7 +195,9 @@ export function CashCountDialog({
         className={cn(
           'text-input font-bold tnum',
           !hasAmount
-            ? 'text-subtle'
+            ? isOverLimit
+              ? 'text-danger'
+              : 'text-subtle'
             : shownDifference !== null && shownDifference < 0
               ? 'text-warning'
               : 'text-brand-700',

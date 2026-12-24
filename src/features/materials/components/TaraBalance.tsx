@@ -93,6 +93,19 @@ function useFarmLabel() {
   return (farmId: string) => farms.find((farm) => farm.id === farmId)?.name ?? '—';
 }
 
+/** «yenidən sayılmalıdır» on a place whose count no longer agrees; why, on hover and in the place's detail. */
+function RecountTag() {
+  const { t } = useTranslation();
+  return (
+    <span
+      title={t('materials.tara.balance.recountWhy')}
+      className="flex-none rounded-full border border-warning-border bg-warning-tint px-2 py-px text-[10px] font-bold text-warning-strong"
+    >
+      {t('materials.tara.balance.recount')}
+    </span>
+  );
+}
+
 /** Location detail (P:6383-6426, Modals map §2): the types of one place with ages, batches and «Qaytar». */
 function LocationDialog({
   farmId,
@@ -196,6 +209,11 @@ function LocationDialog({
                 </button>
               )}
             </span>
+            {item.recountDue && (
+              <span className="mt-1 block text-caption font-semibold text-warning">
+                {t('materials.tara.balance.recountWhy')}
+              </span>
+            )}
             {item.batches.length > 1 && (
               <span className="mt-[6px] block rounded-[9px] border border-dashed border-divider bg-canvas px-3 py-[7px]">
                 {item.batches.slice(0, 4).map((batch) => (
@@ -368,6 +386,7 @@ export function TaraBalanceBlock({
                   <span className="flex min-w-0 flex-1 items-center gap-2">
                     <span className="truncate text-body font-bold text-ink">{row.label}</span>
                     <PlaceTag kind={row.kind} />
+                    {row.items.some((item) => item.recountDue) && <RecountTag />}
                     {rowSub && (
                       <span
                         className={cn(
@@ -449,6 +468,7 @@ export function TaraTypePlacesDialog({
               partyName: null,
               balanceMilli: 0,
               placeTotalMilli: 0,
+              recountDue: false,
             },
             ...read.data,
           ]
@@ -502,6 +522,7 @@ export function TaraTypePlacesDialog({
                 {row.partyId === null ? farmLabel(row.farmId) : (row.partyName ?? '—')}
               </span>
               <PlaceTag kind={row.partyId === null ? 'FARM' : 'PARTY'} />
+              {row.recountDue && <RecountTag />}
               {farmId === null && !!row.sourceFarms?.length && (
                 <span className="text-caption font-semibold text-muted">
                   {t('materials.tara.balance.from', { farms: row.sourceFarms.join(', ') })}

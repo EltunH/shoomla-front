@@ -118,6 +118,9 @@ describe('G-16: the attendance rows from the attendance records (P:14648-14650, 
     const before = await total();
     const approved = await send('sahib@shoomla.az', 'POST', '/attendance-days/2026-10-26/approve', {
       farmId: 'f1',
+      updatedAt: db.attendanceDays.find(
+        (item) => item.farmId === 'f1' && item.day === '2026-10-26',
+      )!.updatedAt,
     });
     expect(approved.status).toBe(200);
     expect(of(await alerts(), 'attendance_pending')).toEqual([]);

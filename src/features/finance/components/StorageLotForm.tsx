@@ -42,7 +42,7 @@ import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import { useFinancePermissions } from '../permissions';
 import { isRefusal, moneyText } from '../records';
-import { isMoney } from '../schemas';
+import { isMoney, isOverAmount } from '../schemas';
 import type {
   PurchaseLotRequest,
   StorageLotPreview,
@@ -191,7 +191,10 @@ export function StorageLotForm({
     (Number.isInteger(warn) && warn > 0 && warn <= MAX_WARN_DAYS) ||
     (isPurchase && warnText === '' && defaultWarn === undefined);
   const linesOk = lines.every(
-    (line) => line.varietyId && gramOf(line.kg) > 0 && (!isPurchase || priceOf(line.price) > 0),
+    (line) =>
+      line.varietyId &&
+      gramOf(line.kg) > 0 &&
+      (!isPurchase || (priceOf(line.price) > 0 && !isOverAmount(line.price))),
   );
   const purchaseOk =
     !isPurchase ||
@@ -623,7 +626,9 @@ function LotLines({
       {lines.map((line, index) => {
         const stock = figures?.lines.find((item) => item.index === picked.indexOf(line));
         const kg = gramOf(line.kg);
-        const isPriceBad = isPurchase && line.price.trim() !== '' && !isMoney(line.price);
+        const isPriceOver = isPurchase && isOverAmount(line.price);
+        const isPriceBad =
+          isPriceOver || (isPurchase && line.price.trim() !== '' && !isMoney(line.price));
         return (
           <div key={line.key} className="mb-2">
             <div className="flex items-center gap-2">
@@ -671,7 +676,7 @@ function LotLines({
             </div>
             {isPriceBad && (
               <p role="alert" className="mt-1 text-label text-danger">
-                {t('validation.moneyDecimals')}
+                {t(isPriceOver ? 'validation.overLimit' : 'validation.moneyDecimals')}
               </p>
             )}
             {stock?.freeGram !== null && stock?.freeGram !== undefined && (

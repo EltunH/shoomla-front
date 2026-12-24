@@ -578,6 +578,15 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         });
         return;
       }
+      // Nor before the loss whose place a replant fills (BE 3.5.5-replant-date).
+      if (error.rule === '3.5.5-replant-date' && typeof details.lossDate === 'string') {
+        form.setError('plantDate', {
+          message: t('plantings.drawer.errors.replantDate', {
+            date: formatDate(details.lossDate),
+          }),
+        });
+        return;
+      }
       // A nested DTO refusal names only the outer field (BW8e3).
       if (error.field === 'rowRanges') {
         setFormError(t('plantings.drawer.errors.rows', termVars(landTerms)));
@@ -779,6 +788,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     !checks?.needCount.length &&
     !checks?.mix.length &&
     !checks?.clip.length &&
+    !checks?.carveRefused.length &&
     (isEdit || mode !== 'NEW' || answer.sapling?.shortage === 0);
   const canSave = plantingFormSchema.safeParse(watchedValues).success && previewAllows;
   const lockedUntil = useRef(0);

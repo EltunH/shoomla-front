@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useTerm, useWriteErrorText, type TermVars } from '@/features/farm-scope';
-import { isDecimal, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { isDecimal, QEPIK_PER_MANAT, QUANTITY_MAX, toScaled } from '@/features/field-work';
 import { useProductName } from '@/features/land';
 import {
   distinctVarietyIds,
@@ -56,7 +56,7 @@ import {
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import { isRefusal, moneyText, refusalDetail } from '../records';
-import { isMoney } from '../schemas';
+import { isMoney, isOverAmount, MAX_RECORD_AMOUNT } from '../schemas';
 import type {
   IncomePayment,
   IncomePreview,
@@ -85,6 +85,8 @@ const MAX_SHIP_DAYS = 3650;
 const PREVIEW_FIELDS = new Set(['phiReason', 'advance']);
 const LOT_BACKDATE = '3.8.5-lot-backdate';
 const ZERO_SUM = '3.8.5-sale';
+/** The sale is of its lots' season: another one named, or own lots of two seasons (422). */
+const LOT_SEASON = '3.8.5-season';
 /** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{varietyId}` (`LotLineResponseDTO.varietyId`). */
 const LOT_ONLY = 'lot:';
 const lotVarietyOf = (key: string) =>
@@ -299,7 +301,9 @@ export function IncomeDrawer({
   const otherAmount = isMoney(amount) ? toScaled(amount, QEPIK_PER_MANAT) : 0;
   const advanceAmount = isOwed && isMoney(advance) ? toScaled(advance, QEPIK_PER_MANAT) : 0;
   // An unreadable beh must not pass as no beh: the sale would book the whole debt while the customer has paid part.
-  const isAdvanceInvalid = isOwed && advance.trim() !== '' && !isMoney(advance);
+  const isAdvanceInvalid =
+    isOwed && advance.trim() !== '' && (!isMoney(advance) || isOverAmount(advance));
+  const isQuantityOver = gram > QUANTITY_MAX;
   // Any decimals: the lot lines take kq as typed (P:5826, a plain number input).
   const lineGram = (qty: string) => (isDecimal(qty) ? toScaled(qty, GRAM_PER_KG) : 0);
   // The last lot block the backend answered for this sort (its own query state is below; this one decides the body).
@@ -392,9 +396,11 @@ export function IncomeDrawer({
     (isSale
       ? (isOtherProduct ? productName.trim() !== '' : productKey !== '') &&
         gram > 0 &&
+        !isQuantityOver &&
         pricePerKg > 0 &&
+        !isOverAmount(price) &&
         (!isExport || destCountry.trim().length >= MIN_DEST)
-      : categoryId !== '' && otherAmount > 0) &&
+      : categoryId !== '' && otherAmount > 0 && !isOverAmount(amount)) &&
     (!isOwed || dueDate !== '') &&
     !isAdvanceInvalid &&
     (!needsReceiver || receivedById !== '');
@@ -530,7 +536,12 @@ export function IncomeDrawer({
       error.rule === 'R-53'
         ? t('finance.incomeForm.errors.noCashPermission')
         : error.rule === ZERO_SUM && field === 'quantity'
-          ? t('finance.incomeForm.errors.zeroSum')
+          ? // The same rule for a sum below one qəpik and one past the limit (BE sale-figures.helper.ts:29).
+            t(
+              gram * pricePerKg > MAX_RECORD_AMOUNT * GRAM_PER_KG
+                ? 'validation.overLimit'
+                : 'finance.incomeForm.errors.zeroSum',
+            )
           : field === 'category'
             ? t('finance.incomeForm.errors.category')
             : field === 'party'
@@ -550,6 +561,15 @@ export function IncomeDrawer({
     const on = refusalDetail(error, 'lotOn');
     return t('finance.incomeForm.errors.lotBackdate', { date: on === null ? '—' : formatDate(on) });
   };
+  /** Why the backend refused the lots taken. */
+  const lotTakesText = (error: ApiError) =>
+    error.rule === LOT_BACKDATE
+      ? lotBackdateText(error)
+      : t(
+          error.rule === LOT_SEASON
+            ? 'finance.incomeForm.errors.lotSeason'
+            : 'finance.incomeForm.errors.lotTakes',
+        );
   const refusedField = refusal && fieldRefusal(refusal);
   const shownErrors: Errors = {
     ...(refusedField ? { [refusedField.field]: refusedField.text } : {}),
@@ -574,13 +594,9 @@ export function IncomeDrawer({
       return;
     }
     // A lot was sold or bought meanwhile: the reason in words, the fresh rests beside it.
-    if (isApiError(error) && error.field === 'lotTakes') {
+    if (isApiError(error) && (error.field === 'lotTakes' || error.rule === LOT_SEASON)) {
       void preview.refetch();
-      toast.error(
-        error.rule === LOT_BACKDATE
-          ? lotBackdateText(error)
-          : t('finance.incomeForm.errors.lotTakes'),
-      );
+      toast.error(lotTakesText(error));
       return;
     }
     if (isApiError(error) && error.field === 'taraMove') {
@@ -790,7 +806,11 @@ export function IncomeDrawer({
         noValidate
         className="flex flex-col gap-[15px] md:gap-[19px]"
       >
-        {refusal && !refusedField && <Callout tone="danger">{writeErrorText(refusal)}</Callout>}
+        {refusal && !refusedField && (
+          <Callout tone="danger">
+            {refusal.rule === LOT_SEASON ? lotTakesText(refusal) : writeErrorText(refusal)}
+          </Callout>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('finance.expenseForm.farm')} size="compact">
             {(control) => (
@@ -907,7 +927,7 @@ export function IncomeDrawer({
               label={t('finance.expenseForm.amount')}
               size="compact"
               required
-              error={shownErrors.amount}
+              error={isOverAmount(amount) ? t('validation.overLimit') : shownErrors.amount}
             >
               {(control) => (
                 <Input
@@ -971,7 +991,7 @@ export function IncomeDrawer({
                 label={t('finance.incomeForm.quantity')}
                 size="compact"
                 required
-                error={shownErrors.quantity}
+                error={isQuantityOver ? t('validation.overLimit') : shownErrors.quantity}
               >
                 {(control) => (
                   <Input
@@ -992,7 +1012,7 @@ export function IncomeDrawer({
                 label={t('finance.incomeForm.price')}
                 size="compact"
                 required
-                error={shownErrors.price}
+                error={isOverAmount(price) ? t('validation.overLimit') : shownErrors.price}
               >
                 {(control) => (
                   <Input
@@ -1326,7 +1346,11 @@ export function IncomeDrawer({
                 {isAdvanceInvalid && (
                   <p className="mt-1.5 flex items-center gap-1.5 text-badge font-semibold text-danger">
                     <CircleAlert aria-hidden className="size-3 flex-none" />
-                    {t('finance.incomeForm.advanceInvalid')}
+                    {t(
+                      isOverAmount(advance)
+                        ? 'validation.overLimit'
+                        : 'finance.incomeForm.advanceInvalid',
+                    )}
                   </p>
                 )}
                 {shown?.advanceOver && (

@@ -69,7 +69,7 @@ import {
 } from '../session';
 import { unitTexts } from '../units';
 import { cashUsersOf } from '../users';
-import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
+import { recountAfter, taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
 // Mock of the finance reads (PLAN-finance FN-8, 3.09 S9:170-177; FINANCE_SPEC section 4). Names beyond the quoted
 // `description` / `what` of the cashbook are (inferred, AN-105); the all-farms total and the last kassa count are
@@ -757,7 +757,8 @@ function pageOfRows(rows: unknown[], query: URLSearchParams) {
 
 /**
  * AN-147 (pending): a party that is not a customer holding our advance (P:12802-12817): what we paid it, what came
- * back, its owed records the advance covered (newest first) and the opening rest; null otherwise.
+ * back, its owed records the advance covered (newest first), the opening record and its open credit income; null
+ * otherwise.
  */
 function advanceOf(found: ReturnType<typeof balanceRows>[number]) {
   if (found.partyType === 'CUSTOMER' || found.amount <= 0) return null;
@@ -783,6 +784,12 @@ function advanceOf(found: ReturnType<typeof balanceRows>[number]) {
         return [item.id, used === amount ? 'FULL' : used > 0 ? 'PART' : 'OPEN'] as const;
       }),
   );
+  const opening = found.items
+    .filter((item) => item.kind === 'OPENING')
+    .reduce((total, item) => total + item.amount, 0);
+  // The party's unpaid credit income (BE balance.service.ts:666-683): alone it is a debt to us, not an advance.
+  const creditIncome = found.amount - (sum(out) - sum(back) - sum(records)) - opening;
+  if (found.amount <= creditIncome) return null;
   return {
     paidOut: sum(out),
     paidOutCount: out.length,
@@ -790,7 +797,8 @@ function advanceOf(found: ReturnType<typeof balanceRows>[number]) {
     refundedCount: back.length,
     owed: sum(records),
     owedCount: records.length,
-    opening: found.amount - (sum(out) - sum(back) - sum(records)),
+    opening,
+    creditIncome,
     // Newest first; on one date the later booked first (P:12809, gate F3 G-7).
     records: records
       .toReversed()
@@ -6365,6 +6373,28 @@ export const financeHandlers = [
     if (event.kind === 'INCOME' && db.shipmentClosures.has(event.id)) {
       return apiError(409, 'STALE_UPDATE', 'The shipment is closed', { rule: '3.8.5-shipment' });
     }
+    // A closed lot it sold from or is a cost of, and a closed load it is a cost of: reopened first.
+    const closedLot = db.storageLots.find(
+      (lot) =>
+        lot.status === 'CLOSED' &&
+        (event.lotIds?.includes(lot.id) || event.lotTake?.some((take) => take.lotId === lot.id)),
+    );
+    if (closedLot) {
+      return apiError(409, 'STALE_UPDATE', 'The lot is closed', {
+        rule: 'lot-closed',
+        details: { lotId: closedLot.id, docNo: closedLot.docNo },
+      });
+    }
+    const closedLoad = event.shipmentIds?.find((id) => db.shipmentClosures.has(id));
+    if (closedLoad) {
+      return apiError(409, 'STALE_UPDATE', 'The load is closed', {
+        rule: 'ship-closed',
+        details: {
+          saleId: closedLoad,
+          docNo: db.financeEvents.find((item) => item.id === closedLoad)?.docNo ?? '',
+        },
+      });
+    }
     // Taking back cash income must not push a day of the kassa below zero (C14, P:16078; Z-06).
     const short = eventShortfall(event);
     if (short) return shortfallError(short);
@@ -6384,10 +6414,23 @@ export const financeHandlers = [
           [move.from, move.to].some((place) => place && calc.balanceOf(place, move.typeId) < 0),
         );
       if (short) {
+        const place = [short.from, short.to].find(
+          (item) => item && calc.balanceOf(item, short.typeId) < 0,
+        );
         return apiError(409, 'STOCK_INSUFFICIENT', 'The sale tara has moved since', {
-          details: { field: 'taraLines', moveId: short.id },
+          rule: '3.7.5-tara-stock',
+          details: {
+            field: 'taraLines',
+            typeId: short.typeId,
+            partyId: event.partyId,
+            shortMilli: place ? -calc.balanceOf(place, short.typeId) : 0,
+          },
         });
       }
+      recountAfter(
+        db.taraMoves,
+        db.taraMoves.filter((move) => move.saleId === event.id),
+      );
     }
     db.taraMoves = kept;
     db.financeEvents = db.financeEvents.map((item) =>
@@ -8060,6 +8103,8 @@ export const financeHandlers = [
         (lot) =>
           lot.isPurchase &&
           lot.status !== 'VOID' &&
+          // With a sort: the lots a sale may take from, so open ones only.
+          (!varietyId || lot.status !== 'CLOSED') &&
           scoped.some((farm) => farm.id === lot.farmId) &&
           (!on || lot.businessDate <= on),
       )

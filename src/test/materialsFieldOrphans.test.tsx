@@ -245,3 +245,13 @@ test('R2 G-17: «.5» and «5.» read as numbers; 0.004 or less moves nothing; �
   await user.click(confirm);
   await waitFor(() => expect(sent).toHaveLength(1));
 });
+
+test('BS7 item 8: unpriced material written off straight from the field asks for no price', async () => {
+  asSahib();
+  db.fieldMaterials = db.fieldMaterials.map((item) =>
+    item.id === 'fm-4' ? { ...item, unitPrice: null } : item,
+  );
+  await materialsApi.fieldWriteOff('fm-4', null);
+  const batch = db.stockBatches.find((item) => item.source === 'FIELD' && item.unusableMilli > 0)!;
+  expect([batch.effectivePrice, batch.unpriced]).toEqual([null, false]);
+});

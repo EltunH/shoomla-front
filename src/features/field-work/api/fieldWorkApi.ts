@@ -261,10 +261,11 @@ export const fieldWorkApi = {
     ),
   saveAttendanceDay: (day: string, body: AttendanceRequest) =>
     apiRequest(`/attendance-days/${id(day)}`, attendanceDaySchema, { method: 'PUT', body }),
-  approveAttendanceDay: (day: string, farmId: string) =>
+  /** `updatedAt` of the day as shown: rewritten since = 409 `3.0.4-1` (BE attendance-day.service.ts:171-174). */
+  approveAttendanceDay: (day: string, farmId: string, updatedAt: string) =>
     apiRequest(`/attendance-days/${id(day)}/approve`, attendanceDaySchema, {
       method: 'POST',
-      body: { farmId },
+      body: { farmId, updatedAt } satisfies ApiBody<'/v1/attendance-days/{day}/approve', 'post'>,
     }),
   /** `farmId=all`: one sheet over every orchard in scope, a day of several orchards one row (AN-151, inferred). */
   attendanceReport: (farmId: string | null, month: string, signal?: AbortSignal) =>

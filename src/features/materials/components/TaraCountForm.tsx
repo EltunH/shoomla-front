@@ -11,6 +11,7 @@ import { useChanged } from '@/shared/lib/useChanged';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
+  Callout,
   DialogClose,
   ErrorState,
   Field,
@@ -47,7 +48,8 @@ type Props = {
 
 /**
  * «Tara sayımı» (P:6295-6331, map `Materials Tara Modals Logic.md` §5, AN-90): the user writes the counted total, the
- * backend gives the system figure and the difference; no difference writes nothing, a shortfall also writes a Ziyan row.
+ * backend gives the system figure and the difference; no difference writes nothing (but where the place is to be counted
+ * again), a shortfall also writes a Ziyan row.
  */
 export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: Props) {
   const { t } = useTranslation();
@@ -103,6 +105,8 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
           : null;
   const unit = data?.type?.unit ?? '';
   const hasDiff = diff !== null && diff !== 0;
+  // A place to be counted again takes a count without a difference too (BE tara-move.service.ts:273).
+  const isRecount = isFresh && data?.recountDue === true;
   // A new place or type waits for its own answer: no stale figure, and the card keeps its reason field (gate R2-2).
   const isOtherPlace = heldDiff !== null && heldDiff.key !== key;
   const isWaiting = isOtherPlace && totalMilli !== null;
@@ -121,11 +125,11 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   };
   const submit = () => {
     if (!canSave || totalMilli === null) return;
-    if (!hasDiff) {
+    if (!hasDiff && !isRecount) {
       noDifference();
       return;
     }
-    const body = { farmId, location, typeId, totalMilli, reason: reason.trim() };
+    const body = { farmId, location, typeId, totalMilli, reason: hasDiff ? reason.trim() : '' };
     return save.mutateAsync({ body, clientUuid: retryKey(body) }).then(
       (saved) => {
         const signed = `${saved.diffMilli > 0 ? '+' : ''}${taraRaw(saved.diffMilli)}`;
@@ -299,6 +303,11 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
               )}
             </Field>
           </div>
+          {isRecount && (
+            <Callout tone="warning" className="text-label">
+              {t('materials.tara.count.recount')}
+            </Callout>
+          )}
           <div
             data-testid="tara-count-diff"
             className={cn(

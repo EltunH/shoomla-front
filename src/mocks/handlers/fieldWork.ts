@@ -2510,15 +2510,22 @@ export const fieldWorkHandlers = [
   http.post(`${v1}/attendance-days/:day/approve`, async ({ request, params: route }) => {
     const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
-    const body = z.object({ farmId: z.string() }).safeParse(await request.json());
+    const body = z
+      .object({ farmId: z.string(), updatedAt: z.string() })
+      .safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const found = db.attendanceDays.find(
       (item) => item.farmId === body.data.farmId && item.day === String(route.day),
     );
     if (!found) return apiError(404, 'NOT_FOUND', 'Attendance day not found');
-    if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'Already confirmed');
-    // R-52 (S16 #25).
+    // R-52 (S16 #25) first, then the version read (BE attendance-day.service.ts:170-174).
     if (isLocked(found.farmId, found.day)) return locked([found.farmId], found.day, 'day');
+    if (found.status !== 'PENDING')
+      return apiError(409, 'STALE_UPDATE', 'Already confirmed', { rule: '3.0.4-2' });
+    if (body.data.updatedAt !== found.updatedAt)
+      return apiError(409, 'STALE_UPDATE', 'The day was changed after you read it', {
+        rule: '3.0.4-1',
+      });
     const approver = userFromRequest(request);
     const approved: AttendanceDayRecord = {
       ...found,

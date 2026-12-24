@@ -132,6 +132,21 @@ export function storeLoc(loc: string | null): TaraLocation | null {
 const formLoc = (loc: TaraLocation, farmId: string) =>
   loc.startsWith('p:') ? `p:${partyOf(loc, farmId).id}` : loc;
 
+/** The type at the place is to be counted again (BE tara-move.repo.ts `recounts`): a sale void noted it (`recountAfter`). */
+const recountKey = (typeId: string, loc: string) => `${typeId}|${loc}`;
+
+/** The voided sale's moves a later count had counted: both their places are to be counted again. */
+export function recountAfter(all: readonly TaraMove[], undone: readonly TaraMove[]) {
+  for (const move of undone) {
+    for (const loc of [move.from, move.to]) {
+      const isCounted = all
+        .slice(all.indexOf(move) + 1)
+        .some((item) => item.kind === 'sayim' && item.typeId === move.typeId && item.from === loc);
+      if (loc && isCounted) db.taraRecounts.add(recountKey(move.typeId, loc));
+    }
+  }
+}
+
 /**
  * The balance places of the farms in scope (P:11513-11574): farm stores and parties by their own share, each with its
  * types (the party age: the oldest in-scope batch, else the last send; the FIFO batches) and the place figures the app
@@ -162,11 +177,12 @@ export function placeFigures(farmIds: string[]) {
           qtyMilli,
           ageDays: age,
           isWarn: (age ?? 0) > days,
+          recountDue: db.taraRecounts.has(recountKey(type.id, loc)),
           batchCount: batches.length,
           batches: batches.map((batch) => ({ ...batch, ageDays: ageOf(batch.date) })),
         };
       })
-      .filter((item) => Math.abs(item.qtyMilli) > 4);
+      .filter((item) => Math.abs(item.qtyMilli) > 4 || item.recountDue);
     const ages = items.map((item) => item.ageDays).filter((age): age is number => age !== null);
     const oldest = ages.length ? Math.max(...ages) : null;
     return {
@@ -221,6 +237,7 @@ function balanceRows(farmIds: string[], money: boolean, typeId: string | null) {
             partyName: party?.name ?? null,
             balanceMilli: item.qtyMilli,
             placeTotalMilli: place.totalMilli,
+            recountDue: item.recountDue,
             ...(place.isParty
               ? {
                   ageDays: item.ageDays,
@@ -250,7 +267,9 @@ function balanceTotals(farmIds: string[]) {
   return {
     inFarmMilli: sum(false),
     outsideMilli: sum(true),
-    partyCount: places.filter((place) => place.isParty).length,
+    partyCount: places.filter(
+      (place) => place.isParty && place.items.some((item) => Math.abs(item.qtyMilli) > 4),
+    ).length,
   };
 }
 
@@ -1015,6 +1034,7 @@ function countPreview(input: z.infer<typeof countDraft>, request: Request, money
     type: found ? shape(found) : null,
     systemMilli,
     diffMilli,
+    recountDue: db.taraRecounts.has(recountKey(draft.typeId, draft.location)),
   };
 }
 
@@ -1658,7 +1678,8 @@ export const taraHandlers = [
     const loc = (wire.partyId ? storeLoc(`p:${wire.partyId}`) : null) ?? `f:${wire.farmId}`;
     const held = taraCalc(db.taraMoves, db.taraTypes).balanceOf(loc, type.id);
     const diff = wire.countedMilli - held;
-    if (Math.abs(diff) <= 4) {
+    const isSame = Math.abs(diff) <= 4;
+    if (isSame && !db.taraRecounts.has(recountKey(type.id, loc))) {
       return apiError(
         422,
         'VALIDATION',
@@ -1669,7 +1690,8 @@ export const taraHandlers = [
         },
       );
     }
-    const reason = wire.reason?.trim() ?? '';
+    // BE materials.constant.ts TARA_EQUAL_COUNT_REASON.
+    const reason = (wire.reason ?? (isSame ? 'Yenidən sayıldı — fərq yoxdur' : '')).trim();
     if (reason.length < 3) {
       return apiError(
         422,
@@ -1685,6 +1707,7 @@ export const taraHandlers = [
     const user = userFromRequest(request);
     const lockFarm = wire.farmId;
     const body = { totalMilli: wire.countedMilli, reason };
+    db.taraRecounts.delete(recountKey(type.id, loc));
     db.createdByClient.set(wire.clientUuid, id);
     db.taraMoves = [
       ...db.taraMoves,

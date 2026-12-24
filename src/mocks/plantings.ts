@@ -710,6 +710,21 @@ export function previewRows(
     plantings,
     rows: { needCount, same, added, carve, mix, rowCounted },
     clip: [...claim.keys()].filter((row) => !reaches(row)),
+    carveRefused:
+      sectionIndex === null
+        ? []
+        : rowsOf(
+            carveRefusal(
+              {
+                varietyId: baseKey,
+                sectionIndex,
+                rowRanges: [...carve].map((row) => ({ fromRow: row, toRow: row })),
+              },
+              sectionIndex,
+              others.filter((other) => other.parcelId === parcel.id),
+              losses,
+            )?.carveRefused ?? [],
+          ),
     rangeBad,
   });
   return { ranges: rangesOut, strip, checks };
@@ -751,6 +766,7 @@ function previewChecks(input: {
     rowCounted: Map<number, number>;
   };
   clip: number[];
+  carveRefused: number[];
   rangeBad: boolean;
 }) {
   const { parcel, sectionIndex, others, rows } = input;
@@ -832,6 +848,7 @@ function previewChecks(input: {
     add: sortedRows(rows.added),
     overCap,
     carve: sortedRows(rows.carve),
+    carveRefused: sortedRows(input.carveRefused),
     clip: sortedRows(input.clip),
   };
 }
