@@ -126,7 +126,7 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     const expectedCost = allVarieties.reduce((sum, v) => sum + (v.costOfSold ?? 0), 0);
     const expectedRevenue = allVarieties
       .filter((v) => v.costOfSold !== null)
-      .reduce((sum, v) => sum + v.revenue, 0);
+      .reduce((sum, v) => sum + (v.revenue ?? 0), 0);
 
     expect(expectedCost).toBeGreaterThan(0);
     expect(summary.cost).toBe(expectedCost);
@@ -172,7 +172,7 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     const head = await financeApi.incomeSummary('f1');
     expect(seasonCost).toBe(expectedCost);
     expect(head.cost).toBe(seasonCost);
-    expect(head.margin).toBe(costed.reduce((sum, v) => sum + v.revenue, 0) - seasonCost);
+    expect(head.margin).toBe(costed.reduce((sum, v) => sum + (v.revenue ?? 0), 0) - seasonCost);
     expect(head.uncosted).toEqual({
       products: ['Armud', 'Gala', 'Golden'],
       quantityGram: 1_800_000,
@@ -180,7 +180,7 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     });
   });
 
-  test('OC3 (Q617 b): 422 phiReason without preview opens PHI box with details and resends with phiReason', async () => {
+  test('OC3 (Q617 b): 422 phiReason while the preview is down opens PHI box with details and resends with phiReason', async () => {
     signInAs('sahib@shoomla.az');
     const posted: Record<string, unknown>[] = [];
     let attempt = 0;
@@ -188,8 +188,8 @@ describe('Phase OC — finance owner answers (OC1..OC3)', () => {
     server.use(
       http.post(`${v1}/finance/sales/preview`, () =>
         HttpResponse.json(
-          { error: { code: 'NOT_FOUND', message: 'Not found' }, meta: { requestId: 'req-p' } },
-          { status: 404 },
+          { error: { code: 'INTERNAL', message: 'down' }, meta: { requestId: 'req-p' } },
+          { status: 503 },
         ),
       ),
       http.post(`${v1}/finance/sales`, async ({ request }) => {
@@ -271,10 +271,10 @@ const refuseSales = (error: Record<string, unknown>) =>
       { status: 422 },
     ),
   );
-const previewMissing = http.post(`${v1}/finance/sales/preview`, () =>
+const previewDown = http.post(`${v1}/finance/sales/preview`, () =>
   HttpResponse.json(
-    { error: { code: 'NOT_FOUND', message: 'Not found' }, meta: { requestId: 'req-p' } },
-    { status: 404 },
+    { error: { code: 'INTERNAL', message: 'down' }, meta: { requestId: 'req-p' } },
+    { status: 503 },
   ),
 );
 const RANGE = { field: 'phiReason', fromGram: 0, toGram: 50_000 };
@@ -306,7 +306,7 @@ async function refusedDrawer() {
 
 describe('Phase OC — OC3 refusal paths (AGV OC3-2)', () => {
   test('OC3-2 (4)+(1): field phiReason without rule R-30 and without a range opens the box with the plain text', async () => {
-    server.use(previewMissing, refuseSales({ details: { field: 'phiReason' } }));
+    server.use(previewDown, refuseSales({ details: { field: 'phiReason' } }));
     const { dialog } = await refusedDrawer();
     expect(dialog.textContent).toContain(t('finance.incomeForm.phiRefusalPlain').trim());
     expect(dialog.textContent).not.toContain('FIFO');
@@ -369,7 +369,7 @@ describe('Phase OC — OC3 refusal paths (AGV OC3-2)', () => {
       },
     ],
   ])('OC3-2 (3): a %s change clears the refusal box', async (_, change) => {
-    server.use(previewMissing, refuseSales({ rule: 'R-30', details: RANGE }));
+    server.use(previewDown, refuseSales({ rule: 'R-30', details: RANGE }));
     const refused = await refusedDrawer();
     await change(refused);
     await waitFor(() =>

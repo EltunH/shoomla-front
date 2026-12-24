@@ -1,4 +1,4 @@
-import type { IncomePreview, PurchaseLot } from './types';
+import type { IncomePreview } from './types';
 
 export type LotLine = { lotId: string; qty: string };
 export type LotState = { isOn: boolean; source: 'OWN' | 'LOT' | null; lines: LotLine[] };
@@ -22,46 +22,6 @@ export function lotStateFor(lots: Lots | null | undefined, state: LotState, sale
     isOn: true,
     source: null,
     lines: [{ lotId: first.lotId, qty: gram > 0 ? kgText(gram) : '' }],
-  };
-}
-
-/**
- * The lot block from `GET /v1/finance/lots?farmId&varietyId&on` while the sale preview is down (J6-17, BG6 G-34): the
- * open purchase lots with the sort's rest as the backend sends it; a lot-only sort is FORCED, a grown one CHOICE
- * (P:15566-15575). No check of the lines: the backend's on save (D-j1).
- */
-export function saleLotsOf(
-  lots: PurchaseLot[] | undefined,
-  varietyId: string | null,
-  isLotOnly: boolean,
-): Lots | null {
-  if (!varietyId) return null;
-  const options = (lots ?? [])
-    .filter((lot) => lot.status !== 'CLOSED')
-    .flatMap((lot) => {
-      const line = lot.lines.find((item) => item.varietyId === varietyId);
-      return line && line.remainingGram > 0
-        ? [
-            {
-              lotId: lot.id,
-              docNo: lot.docNo,
-              businessDate: lot.businessDate,
-              place: lot.location ?? null,
-              isPurchase: true,
-              remainingGram: line.remainingGram,
-            },
-          ]
-        : [];
-    });
-  if (options.length === 0) return null;
-  return {
-    mode: isLotOnly ? 'FORCED' : 'CHOICE',
-    options,
-    lines: [],
-    sumGram: 0,
-    isSumOver: false,
-    restGram: 0,
-    shortGram: 0,
   };
 }
 

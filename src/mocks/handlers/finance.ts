@@ -24,6 +24,7 @@ import {
 } from '@/shared/lib/format';
 import { attendanceReport, type AttendanceSheet } from '../attendance';
 import { nextFinanceDocNo } from '../financeDocNo';
+import { masked, moneyOk } from '../financeMoney';
 import { db, isLive, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
 import { isDepositTaken, taraCalc } from '../tara';
@@ -884,7 +885,11 @@ const paymentPreviewBody = z.object({
 const voidBody = z.object({ farmId: z.string(), reason: z.string().max(200) });
 const voidReasonFits = (reason: string) => reason.trim().length >= 3 && reason.trim().length <= 200;
 /** The record's farm (FF-g-6, D-j2) and the new date. */
-const businessDateBody = z.object({ farmId: z.string().optional(), businessDate: z.iso.date() });
+const businessDateBody = z.object({
+  farmId: z.string().optional(),
+  businessDate: z.iso.date(),
+  lateReason: z.string().trim().min(3).max(200).optional(),
+});
 const partyFixBody = z.object({ farmId: z.string(), updatedAt: z.string(), partyId: z.string() });
 
 /**
@@ -919,6 +924,13 @@ const fieldError = (field: string, rule?: string) =>
   apiError(422, 'VALIDATION', `Invalid ${field}`, {
     details: { field },
     ...(rule ? { rule } : {}),
+  });
+
+/** A day to come on a sale, other income or a lot: the backend names the farm's today, no field. */
+const futureDay = () =>
+  apiError(422, 'VALIDATION', 'The day has not come yet', {
+    rule: '3.0.9-3',
+    details: { today: todayIso() },
   });
 
 const inUserScope = holdsFarm;
@@ -1616,7 +1628,7 @@ const countBody = z.object({
 });
 const countPreviewBody = z.object({
   farmId: z.string(),
-  countedAmount: z.number().int().min(0).optional(),
+  countedAmount: z.number().int().min(0),
 });
 /** The reason of a count that differs: 5 .. 200 letters (openapi `CreateCashCountRequestDTO.reason`, P:12719). */
 const COUNT_REASON = 5;
@@ -1648,6 +1660,7 @@ const cashOperationAnswer = (op: CashOperation) => {
     op: op.op,
     businessDate: op.businessDate,
     counterFarmId: op.counterFarmId,
+    debt: op.debt,
     amount: op.amount,
     partyId: op.partyId ?? null,
     assignedById: op.assignedById,
@@ -2049,14 +2062,32 @@ const lineTotal = (lines: ExpenseLineData[] | undefined) =>
   (lines ?? []).reduce((sum, line) => sum + line.amount, 0);
 
 /** FN-4 checks in the backend's order: scope 403, fields 422, R-52 423, R-01 409; `amount` the sent or summed one. */
+/** A day from `day` to yesterday that `amount` out of the kassa would close below zero (409 HARD_CAP_RETRO), else null. */
+function retroShortfall(farmId: string, amount: number, day: string) {
+  const short = voidShortfall(farmId, amount, day);
+  return short?.code === 'HARD_CAP_RETRO' ? short : null;
+}
+
+/** `CashGatePreviewResponseDTO`: BALANCE = the save's OVERDRAFT, PAST_DATE = its HARD_CAP_RETRO. */
+function cashGate(farmId: string, amount: number, day: string) {
+  const balance = kassaOf(farmId);
+  if (amount > balance) return { kind: 'BALANCE', balance, shortfall: amount - balance };
+  const past = amount > 0 ? retroShortfall(farmId, amount, day) : null;
+  return (
+    past && { kind: 'PAST_DATE', balance: past.closing + past.amount, shortfall: -past.closing }
+  );
+}
+
 function expenseViolation(request: Request, data: ExpenseData & { amount: number }) {
   if (!inUserScope(request, data.farmId)) return outOfScope();
+  // Cash out of the box is not for a writer who does not see its money.
+  if (data.payment === 'PAID' && !seesMoney(request)) return outOfScope();
   const category = FINANCE_CATEGORIES.find(
     (item) => item.id === data.categoryId && item.farmId === data.farmId,
   );
   if (!category || category.kind !== data.kind) return fieldError('categoryId', 'R-06');
   if (data.amount <= 0) return fieldError('amount');
-  if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+  if (data.businessDate > todayIso()) return futureDay();
   const party = db.parties.find((item) => item.id === data.partyId);
   if (data.partyId && (!party || !party.active || party.farmId !== data.farmId)) {
     return fieldError('partyId', '3.10.5-fk');
@@ -2081,8 +2112,17 @@ function expenseViolation(request: Request, data: ExpenseData & { amount: number
     if (data.assignedById || data.paidById) return fieldError('assignedById', 'R-26');
   } else {
     if (!isEmployee(data.assignedById, farm)) return fieldError('assignedById', 'R-26');
-    if (data.payment === 'PAID' && !isEmployee(data.paidById, farm)) {
-      return fieldError('paidById', 'R-26');
+    if (data.payment === 'PAID') {
+      if (!data.paidById) return fieldError('paidById', 'R-26');
+      const payer = cashPersonRefusal(
+        request,
+        'paidById',
+        data.paidById,
+        data.farmId,
+        'OUT',
+        false,
+      );
+      if (payer) return payer;
     }
     if (data.payment === 'OWED' && data.paidById) return fieldError('paidById', 'R-26');
   }
@@ -2142,7 +2182,9 @@ function expenseViolation(request: Request, data: ExpenseData & { amount: number
       details: { balance },
     });
   }
-  return null;
+  const past =
+    data.payment === 'PAID' ? retroShortfall(data.farmId, data.amount, data.businessDate) : null;
+  return past && shortfallError(past);
 }
 
 /**
@@ -2175,7 +2217,7 @@ function cashOpViolation(request: Request, data: CashOpData) {
   const farms = [data.farmId, ...(isTransfer && data.counterFarmId ? [data.counterFarmId] : [])];
   if (!farms.every((farmId) => inUserScope(request, farmId))) return outOfScope();
   if (data.amount <= 0) return fieldError('amount');
-  if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+  if (data.businessDate > todayIso()) return futureDay();
   if (isTransfer) {
     if (!data.counterFarmId || !FARMS.some((farm) => farm.id === data.counterFarmId)) {
       return fieldError('counterFarmId');
@@ -2258,7 +2300,7 @@ type ExpenseMockRow = {
   source: 'MANUAL' | 'PURCHASE' | 'FIELD_WORK' | 'SALARY' | 'SALE';
   /** The purchase or work entry behind an auto row. */
   sourceId: string | null;
-  sourceModule?: 'tara';
+  sourceModule?: 'tara' | 'lot' | 'fuel';
   businessDate: string;
   categoryId: string;
   categoryName: string;
@@ -2431,6 +2473,11 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
       const party = partyName(item.partyId);
       // The capital spend of a tara purchase names its receipt.
       const taraId = kind === 'CAPEX' ? taraReceiptOf(item) : null;
+      // The expense a bought lot wrote is voided with it.
+      const lotId = item.purchaseLotId;
+      const fuelId =
+        db.fuelMoves.find((move) => move.kind === 'PURCHASE' && `ev-fuel-${move.id}` === item.id)
+          ?.id ?? null;
       return {
         id: item.id,
         kind,
@@ -2442,11 +2489,13 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
             ? 'SALE'
             : item.docNo.startsWith('MW-')
               ? 'SALARY'
-              : taraId
+              : taraId || lotId || fuelId
                 ? 'PURCHASE'
                 : 'MANUAL',
-        sourceId: taraId,
+        sourceId: taraId ?? lotId ?? fuelId,
         ...(taraId ? { sourceModule: 'tara' as const } : {}),
+        ...(lotId ? { sourceModule: 'lot' as const } : {}),
+        ...(fuelId ? { sourceModule: 'fuel' as const } : {}),
         businessDate: item.businessDate,
         categoryId: item.categoryId,
         categoryName: categoryName(item.categoryId),
@@ -2782,7 +2831,8 @@ function saleMatch(query: URLSearchParams) {
   const from = query.get('from');
   const to = query.get('to');
   return (row: SaleMockRow) => {
-    if (channel && row.isExport !== (channel === 'EXPORT')) return false;
+    // Other income is in the list too, with no sale type.
+    if (channel && (row.product === null || row.isExport !== (channel === 'EXPORT'))) return false;
     if (payment && row.payment !== payment) return false;
     if (status && (row.state === 'VOID') !== (status === 'VOID')) return false;
     if (from && row.businessDate < from) return false;
@@ -2864,7 +2914,7 @@ function eventDto(row: ExpenseMockRow) {
     quantityGram: event?.quantityGram ?? null,
     price: sale?.unitPrice ?? null,
     channelId: null,
-    saleType: row.kind === 'INCOME' ? (event?.isExport ? 'EXPORT' : 'LOCAL') : null,
+    saleType: sale?.product ? (event?.isExport ? 'EXPORT' : 'LOCAL') : null,
     destCountry: event?.isExport ? (event.dest?.country ?? null) : null,
     destMarket: event?.isExport ? (event.dest?.market ?? null) : null,
     dueDate: event?.dueDate ?? purchase?.dueDate ?? null,
@@ -2883,9 +2933,11 @@ function eventDto(row: ExpenseMockRow) {
     categoryName: row.categoryName,
     partyName: row.partyName,
     description: row.description,
+    descriptionEn: null,
     assignedByName: row.assignedByName,
     paidByName: row.paidByName,
-    ...(sale ? { product: sale.product, covered: sale.covered } : {}),
+    product: sale?.product ?? null,
+    ...(sale ? { covered: sale.covered } : {}),
     formerNames: formerNamesOf(row),
   };
 }
@@ -2917,6 +2969,28 @@ function recordDto(record: FinanceEvent) {
   return eventDto(row);
 }
 
+/** The bare `FinEventResponseDTO` of a write, a void or the detail; only the lists carry the names, state and rest. */
+function bareDto(dto: ReturnType<typeof eventDto>) {
+  const {
+    source: _source,
+    state: _state,
+    remaining: _remaining,
+    partyOwed: _partyOwed,
+    partyType: _partyType,
+    categoryName: _categoryName,
+    partyName: _partyName,
+    description: _description,
+    descriptionEn: _descriptionEn,
+    assignedByName: _assignedByName,
+    paidByName: _paidByName,
+    product: _product,
+    covered: _covered,
+    formerNames: _formerNames,
+    ...bare
+  } = dto;
+  return bare;
+}
+
 /**
  * One page of records (openapi `page`, `limit` 1 .. 100) and the list figures beside the window (BR-62 / BR-63): the
  * group's card sum, the rows matching the filters in both Məsrəf groups, every row of the kind before the filters.
@@ -2931,8 +3005,14 @@ function recordPage(
   const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
   const start = (pageNumber - 1) * limit;
   return HttpResponse.json({
-    data: rows.slice(start, start + limit).map(eventDto),
-    meta: { page: pageNumber, limit, total: rows.length, totalCapped: false, ...figures },
+    data: masked(request, rows.slice(start, start + limit).map(eventDto)),
+    meta: {
+      page: pageNumber,
+      limit,
+      total: rows.length,
+      totalCapped: false,
+      sum: masked(request, figures),
+    },
   });
 }
 
@@ -3081,11 +3161,13 @@ function saleLots(farmId: string, product: string, varietyName: string) {
  * The lot block of a sale (R-43, AN-111, P:15566-15625): the case, the lots to pick, and the checks of the given lines.
  * A grown sort with an open purchase lot asks own-or-lot; else any open lot is optional.
  */
+const MAX_LOT_OPTIONS = 100;
 function saleLotBlock(data: IncomePreviewData, product: string, varietyName: string) {
-  const lots = saleLots(data.farmId, product, varietyName);
-  if (lots.length === 0) return null;
+  // Only lots with a rest are offered; without one the block is null, unless a line is already typed.
+  const lots = saleLots(data.farmId, product, varietyName).filter((item) => item.remainingGram > 0);
   const isForced = !!data.lotVariety;
-  if (isForced && !lots.some((item) => item.lot.isPurchase)) return null;
+  const hasLots = isForced ? lots.some((item) => item.lot.isPurchase) : lots.length > 0;
+  if (!hasLots && !data.lotTake?.length) return null;
   const mode: 'OPTIONAL' | 'CHOICE' | 'FORCED' = isForced
     ? 'FORCED'
     : lots.some((item) => item.lot.isPurchase)
@@ -3096,7 +3178,8 @@ function saleLotBlock(data: IncomePreviewData, product: string, varietyName: str
   const quantityGram = data.quantityGram ?? 0;
   return {
     mode,
-    options: lots.map(({ lot, remainingGram }) => ({
+    optionsMore: lots.length > MAX_LOT_OPTIONS,
+    options: lots.slice(0, MAX_LOT_OPTIONS).map(({ lot, remainingGram }) => ({
       lotId: lot.id,
       docNo: lot.docNo,
       businessDate: lot.businessDate,
@@ -3252,7 +3335,7 @@ const textOf = (value: string | null | undefined) => value?.trim() ?? '';
 /** `POST /v1/finance/sales` checks in the backend's order (S8:199): scope 403, fields 422, R-52 423. */
 function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
   if (!inUserScope(request, data.farmId)) return outOfScope();
-  if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+  if (data.businessDate > todayIso()) return futureDay();
   const party = db.parties.find((item) => item.id === data.partyId);
   if (data.partyId && (!party || !party.active || party.farmId !== data.farmId)) {
     return fieldError('partyId', '3.10.5-fk');
@@ -3275,6 +3358,7 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
     if ((data.amount ?? 0) <= 0) return fieldError('amount');
   }
   const preview = incomePreview(data);
+  if (isSale && preview.amount <= 0) return fieldError('quantityGram', '3.8.5-sale');
   if (data.payment === 'OWED') {
     if (!data.dueDate || preview.dueBeforeSale) return fieldError('dueDate', 'R-28');
     if (preview.dueLateDays !== null && textOf(data.dueLateReason).length < 5) {
@@ -3298,12 +3382,28 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
   // The receipts go to the customer (P:15716): no customer, no tara.
   if (isSale && data.taraLines?.length && !party) return fieldError('partyId');
   if (lotViolation(data, preview.lots)) return fieldError('lotTakes', 'R-43');
+  const later = db.storageLots.find(
+    (lot) =>
+      data.lotTake?.some((take) => take.lotId === lot.id) && lot.businessDate > data.businessDate,
+  );
+  if (later) {
+    return apiError(422, 'VALIDATION', 'The lot was bought later', {
+      rule: '3.8.5-lot-backdate',
+      details: { field: 'lotTakes', lotOn: later.businessDate },
+    });
+  }
   const takesCash = data.payment === 'PAID' || (data.advance ?? 0) > 0;
   if (data.payment !== 'RETRO' && takesCash) {
-    if (!isEmployee(data.receivedById, [data.farmId])) return fieldError('receivedById', 'R-26');
-    // R-53 «in» (AN-116, inferred): only a person with the kassa-in permission takes the money.
-    const receiver = EMPLOYEES.find((item) => item.id === data.receivedById);
-    if (receiver?.canReceive === false) return noCashGrant('receivedById', receiver.id, 'IN');
+    // R-53 «in» (AN-116): a person of the farm's cash list.
+    const receiver = cashPersonRefusal(
+      request,
+      'receivedById',
+      data.receivedById ?? '',
+      data.farmId,
+      'IN',
+      false,
+    );
+    if (receiver) return receiver;
   }
   return isLocked(data.farmId, data.businessDate) ? locked([data.farmId], data.businessDate) : null;
 }
@@ -3333,7 +3433,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
   const retry = db.financeEvents.find(
     (item) => item.id === db.createdByClient.get(data.clientUuid),
   );
-  if (retry) return ok(recordDto(retry), 201);
+  if (retry) return moneyOk(request, bareDto(recordDto(retry)), 201);
   const violation = incomeViolation(request, data, isSale);
   if (violation) return violation;
   const sequence = String(
@@ -3409,7 +3509,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     }
   }
   if (isSale && data.taraLines?.length) writeSaleTara(request, data, record);
-  return ok(recordDto(record), 201);
+  return moneyOk(request, bareDto(recordDto(record)), 201);
 }
 
 /**
@@ -4696,7 +4796,7 @@ export function storageLotCards(farmIds: string[], onlyId?: string) {
   const today = todayIso();
   const rates = varietyRates(farmIds);
   const lots = db.storageLots.filter(
-    (lot) => farmIds.includes(lot.farmId) && (!onlyId || lot.id === onlyId),
+    (lot) => farmIds.includes(lot.farmId) && (onlyId ? lot.id === onlyId : lot.status !== 'VOID'),
   );
   const registry = new Map(farmIds.map((farmId) => [farmId, expenseRows([farmId])]));
   const weightOf = (id: string) =>
@@ -5318,7 +5418,7 @@ function createLot(request: Request, data: LotData): Response | StorageLot {
   const retry = db.storageLots.find((lot) => lot.id === db.createdByClient.get(data.clientUuid));
   if (retry) return retry;
   if (!inUserScope(request, data.farmId)) return outOfScope();
-  if (data.businessDate > todayIso()) return fieldError('businessDate', 'R-17');
+  if (data.businessDate > todayIso()) return futureDay();
   if (!data.product.trim()) return fieldError('productId');
   const names = data.lines.map((line) => line.varietyName.trim());
   if (
@@ -5349,8 +5449,18 @@ function createLot(request: Request, data: LotData): Response | StorageLot {
     if (!isEmployee(purchase.assignedById, [data.farmId]))
       return fieldError('assignedById', 'R-26');
     if (purchase.payment === 'OWED' && !purchase.dueDate) return fieldError('dueDate');
-    if (purchase.payment === 'PAID' && !isEmployee(purchase.paidById, [data.farmId])) {
-      return fieldError('paidById', 'R-26');
+    if (purchase.payment === 'PAID') {
+      // A purchase paid from the box is refused to a writer who does not see its money.
+      if (!seesMoney(request)) return outOfScope();
+      const payer = cashPersonRefusal(
+        request,
+        'paidById',
+        purchase.paidById ?? '',
+        data.farmId,
+        'OUT',
+        false,
+      );
+      if (payer) return payer;
     }
     if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
     if (preview.purchase?.overdraft) {
@@ -5518,16 +5628,12 @@ function detailOf(request: Request, id: string) {
   const dueDate = event?.dueDate ?? purchase?.dueDate ?? null;
   const today = todayIso();
   const machine = MACHINES.find((item) => item.id === event?.machineId)?.name ?? null;
-  return ok({
-    ...eventDto(row),
+  return moneyOk(request, {
+    ...bareDto(eventDto(row)),
     title:
-      row.source === 'PURCHASE'
-        ? (materialOf(purchase?.materialId ?? '')?.name ?? '')
+      row.source === 'PURCHASE' && purchase
+        ? (materialOf(purchase.materialId)?.name ?? '')
         : (event?.product ?? row.categoryName),
-    partyName: row.partyName,
-    businessDate: row.businessDate,
-    amount: row.amount,
-    state: row.state,
     paidVia:
       purchase && (purchase.payMethod === 'CASH' || purchase.payMethod === 'BANK_TRANSFER')
         ? purchase.payMethod
@@ -5539,8 +5645,6 @@ function detailOf(request: Request, id: string) {
         ? driverNote(entry)
         : wageNote(entry)
       : (event?.note ?? null),
-    assignedByName: row.assignedByName,
-    paidByName: row.paidByName,
     dueDate,
     overdueDays:
       isDebt && row.remaining > 0 && dueDate !== null && dueDate < today
@@ -5562,19 +5666,8 @@ function detailOf(request: Request, id: string) {
       note: payment.note,
       isAdvance: isBeh(payment),
     })),
-    farmName: farmName(row.farmId),
-    quantityGram: event?.quantityGram ?? null,
-    unitPrice:
-      event?.quantityGram && event.quantityGram > 0
-        ? Math.round((event.amount * 1000) / event.quantityGram)
-        : null,
-    destination: event?.isExport && event.dest ? event.dest : null,
     // BR-98: the record takes its party once (owner Q631 a, Q639 a).
     partyFix: takesParty(event),
-    // AN-384 / BR-155: the expense a fuel purchase wrote (`ev-fuel-{move}`, fuel.ts), not a hand-written Yanacaq one.
-    fuelStock: db.fuelMoves.some(
-      (move) => move.kind === 'PURCHASE' && `ev-fuel-${move.id}` === row.id,
-    ),
     // «Lotdan götürülüb» (P:12782, AN-111): the lots the sale took.
     lotTakes: (event?.lotTake ?? []).map((take) => ({
       docNo: db.storageLots.find((lot) => lot.id === take.lotId)?.docNo ?? '',
@@ -5932,7 +6025,10 @@ export const financeHandlers = [
           (!params.has('status') || row.status === params.get('status')),
       )
       .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return paged(rows.map(openingRow), request);
+    return paged(
+      rows.map((row) => masked(request, openingRow(row))),
+      request,
+    );
   }),
 
   // openapi `POST /v1/finance/opening-balances` (BE opening-balance.service.ts:45-107).
@@ -5945,7 +6041,7 @@ export const financeHandlers = [
     const retry = db.openingBalances.find(
       (row) => row.id === db.createdByClient.get(data.clientUuid),
     );
-    if (retry) return ok(openingRow(retry), 201);
+    if (retry) return moneyOk(request, openingRow(retry), 201);
     if (!inUserScope(request, data.farmId)) return outOfScope();
     if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
     // A live, active party of the farm, of any type (openapi `partyId`).
@@ -5981,7 +6077,7 @@ export const financeHandlers = [
     };
     db.openingBalances = [...db.openingBalances, row];
     db.createdByClient.set(data.clientUuid, row.id);
-    return ok(openingRow(row), 201);
+    return moneyOk(request, openingRow(row), 201);
   }),
 
   // openapi `POST /v1/finance/opening-balances/{id}/cancel` (BE opening-balance.service.ts:117-148): the row's farm
@@ -6010,7 +6106,7 @@ export const financeHandlers = [
     }
     const voided: OpeningBalance = { ...row, status: 'VOID', voidReason: reason };
     db.openingBalances = db.openingBalances.map((item) => (item.id === row.id ? voided : item));
-    return ok(openingRow(voided));
+    return moneyOk(request, openingRow(voided));
   }),
 
   http.get(`${v1}/finance/events/:id`, async ({ request, params: path }) => {
@@ -6030,7 +6126,10 @@ export const financeHandlers = [
     const row = expenseRows(scoped.map((farm) => farm.id)).find((item) => item.id === path.id);
     if (!row) return apiError(404, 'NOT_FOUND', 'No such record');
     const body = businessDateBody.safeParse(await request.json());
-    if (!body.success) return fieldError('businessDate');
+    if (!body.success)
+      return fieldError(
+        body.error.issues[0]?.path[0] === 'lateReason' ? 'lateReason' : 'businessDate',
+      );
     // A record of another farm than the one named is not found (FF-g-6).
     if (body.data.farmId !== undefined && body.data.farmId !== row.farmId) {
       return apiError(404, 'NOT_FOUND', 'No such record');
@@ -6040,6 +6139,8 @@ export const financeHandlers = [
       return apiError(422, 'VALIDATION', 'This record takes no date fix', { rule: 'no-date-fix' });
     }
     const { businessDate } = body.data;
+    // A paid record's day moves the kassa: not by a caller without the money.
+    if (row.state === 'PAID' && !seesMoney(request)) return outOfScope();
     if (businessDate === row.businessDate) return detailOf(request, row.id);
     if (isLocked(row.farmId, row.businessDate)) return locked([row.farmId], row.businessDate);
     if (isLocked(row.farmId, businessDate)) return locked([row.farmId], businessDate);
@@ -6049,6 +6150,21 @@ export const financeHandlers = [
         details: { field: 'businessDate', paymentDate: limits.latestAllowed },
       });
     }
+    // R-07f: the old or the new day is in a closed season, and the record is in its cost price.
+    const dated = db.financeEvents.find((item) => item.id === row.id);
+    const parts = dated?.lines?.map(({ parcelId, objectGroup, amount }) => ({
+      parcelId,
+      objectGroup,
+      amount,
+    }));
+    if (
+      row.kind === 'EXPENSE' &&
+      !dated?.shipmentIds &&
+      !dated?.lotIds &&
+      !body.data.lateReason &&
+      [row.businessDate, businessDate].some((day) => lateSeasons(row.farmId, day, parts).length > 0)
+    )
+      return fieldError('lateReason', 'R-07f');
     if (row.source === 'FIELD_WORK') db.wageDates.set(row.id, businessDate);
     else {
       db.financeEvents = db.financeEvents.map((item) =>
@@ -6104,13 +6220,12 @@ export const financeHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { farmId, businessDate, payment, amount, lines } = body.data;
     if (!inUserScope(request, farmId)) return outOfScope();
+    if (payment === 'PAID' && !seesMoney(request)) return outOfScope();
     const total = lines?.length ? lineTotal(lines) : (amount ?? 0);
-    const cash = kassaOf(farmId);
-    return ok({
+    return moneyOk(request, {
       total,
-      cashBalance: cash,
-      overdraft:
-        payment === 'PAID' && total > cash ? { balance: cash, shortfall: total - cash } : null,
+      cashBalance: kassaOf(farmId),
+      overdraft: payment === 'PAID' ? cashGate(farmId, total, businessDate) : null,
       // A load or lot cost does not enter the cost price, so no season is late for it (P:15659).
       lateSeasons:
         body.data.shipmentIds?.length || body.data.lotIds?.length
@@ -6131,7 +6246,7 @@ export const financeHandlers = [
     const retry = db.financeEvents.find(
       (item) => item.id === db.createdByClient.get(body.data.clientUuid),
     );
-    if (retry) return ok(recordDto(retry), 201);
+    if (retry) return moneyOk(request, bareDto(recordDto(retry)), 201);
     // A split may leave `amount` out: the server sums its lines (owner Q561 re-decided b, pending BR-79); both given
     // must match (R-05, `expenseViolation`).
     const amount = body.data.amount ?? (body.data.lines?.length ? lineTotal(body.data.lines) : 0);
@@ -6183,7 +6298,7 @@ export const financeHandlers = [
     };
     db.financeEvents = [record, ...db.financeEvents];
     db.createdByClient.set(data.clientUuid, record.id);
-    return ok(recordDto(record), 201);
+    return moneyOk(request, bareDto(recordDto(record)), 201);
   }),
 
   // AM2 (audit M-18, AN-379; NOT IN BACKEND YET, BR-150): a cash sale void's cash check, as the cancel answers it.
@@ -6219,6 +6334,12 @@ export const financeHandlers = [
     }
     if (body.data.reason.trim().length < 3) return fieldError('reason');
     if (event.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    // A bought lot's expense goes with its lot (`/finance/lots/{id}/cancel`).
+    if (event.purchaseLotId || event.id.startsWith('ev-fuel-'))
+      return apiError(422, 'VALIDATION', 'Void the source', { rule: '3.8.5-source' });
+    // Money that came in is taken back out of the kassa: not by a caller without the money.
+    if (event.kind === 'INCOME' && event.payment === 'PAID' && !seesMoney(request))
+      return outOfScope();
     // OQ2 §49 Y9: a closed shipment's sale is voided only after the Sahib reopens it (BEf:fin-event.service.ts:246).
     if (event.kind === 'INCOME' && db.shipmentClosures.has(event.id)) {
       return apiError(409, 'STALE_UPDATE', 'The shipment is closed', { rule: '3.8.5-shipment' });
@@ -6257,12 +6378,10 @@ export const financeHandlers = [
         ? { ...item, status: 'VOID' as const, voidReason: body.data.reason.trim() }
         : item,
     );
-    // A record tied to a tara receipt (its note names «(TA-NNN)», P:16312-16315): the count balance did not move.
-    const voided = db.financeEvents.find((item) => item.id === event.id) ?? event;
-    return ok({
-      ...recordDto(voided),
-      taraReceiptId: taraReceiptOf(voided),
-    });
+    return moneyOk(
+      request,
+      bareDto(recordDto(db.financeEvents.find((item) => item.id === event.id) ?? event)),
+    );
   }),
   // MS §4.1 `POST /v1/purchases/{id}/void` (PMt:41), offered from the Məsrəf rows (Q45 a); mocked here for its
   // finance guard. Sahib and Menecer (materials write). openapi `VoidPurchaseRequestDTO {farmId, reason}` (D-j2).
@@ -6328,7 +6447,7 @@ export const financeHandlers = [
     const kind = query.get('kind') ?? 'EXPENSE';
     const farmIds = scoped.map((farm) => farm.id);
     if (kind === 'INCOME') {
-      const all = salesOf(farmIds);
+      const all = incomeRows(farmIds);
       const found = all.filter(saleMatch(query));
       const sort = SALE_SORT[query.get('sort') ?? ''];
       const sign = query.get('order') === 'asc' ? 1 : -1;
@@ -6370,13 +6489,17 @@ export const financeHandlers = [
     if (!scoped) return outOfScope();
     const rows = otherIncomeOf(scoped.map((farm) => farm.id)).toSorted(newestFirst);
     return HttpResponse.json({
-      data: rows.map(eventDto),
+      data: masked(request, rows.map(eventDto)),
       meta: {
         page: 1,
-        limit: rows.length,
+        limit: Math.max(1, rows.length),
         total: rows.length,
         totalCapped: false,
-        groupTotal: rows.reduce((sum, row) => sum + row.amount, 0),
+        sum: masked(request, {
+          groupTotal: rows.reduce((sum, row) => sum + row.amount, 0),
+          matchedTotal: rows.length,
+          scopeTotal: rows.length,
+        }),
       },
     });
   }),
@@ -6387,10 +6510,11 @@ export const financeHandlers = [
     const body = incomePreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     if (!inUserScope(request, body.data.farmId)) return outOfScope();
+    if (body.data.businessDate > todayIso()) return futureDay();
     // A lot-only sort comes by its catalogue id like the sale (BW8j6); the mock's lot block reads it by name.
     const lotVariety = lotOnlyVariety(body.data.farmId, body.data.varietyId);
     const { varietyId: _varietyId, ...rest } = body.data;
-    return ok(incomePreview(lotVariety ? { ...rest, lotVariety } : body.data));
+    return moneyOk(request, incomePreview(lotVariety ? { ...rest, lotVariety } : body.data));
   }),
   // SL-3 (S8:205, PSl:29): openapi `CreateSaleRequestDTO` + the pending beh, reminder and tara lines (BW8j4); answers
   // `FinEventResponseDTO`.
@@ -6515,7 +6639,9 @@ export const financeHandlers = [
     // openapi with `seasonId` (BW8j5); without it the farm totals across seasons (pending BR-64, AN-100).
     if (params(request).has('seasonId')) {
       const season = seasonOfRead(request);
-      return season ? ok(seasonIncome(season)) : apiError(404, 'NOT_FOUND', 'Season not found');
+      return season
+        ? moneyOk(request, seasonIncome(season))
+        : apiError(404, 'NOT_FOUND', 'Season not found');
     }
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -6598,7 +6724,7 @@ export const financeHandlers = [
       : null;
     const local = sales.filter((row) => !row.isExport);
     const exported = sales.filter((row) => row.isExport);
-    return ok({
+    return moneyOk(request, {
       salesTotal,
       quantityGram,
       averagePrice: quantityGram > 0 ? Math.round((salesTotal * 1000) / quantityGram) : null,
@@ -6657,14 +6783,16 @@ export const financeHandlers = [
       (sum, farm) => sum + (db.initialCapital.get(farm.id) ?? 0),
       0,
     );
-    return ok({
+    return moneyOk(request, {
       total,
       initialCapital,
       grandTotal: total + initialCapital,
+      categoriesMore: false,
       categories: [...new Set(rows.map((row) => row.categoryName))]
         .toSorted((a, b) => a.localeCompare(b, 'az'))
         .map((name) => ({
           name,
+          nameEn: null,
           ids: [
             ...new Set(
               rows.filter((row) => row.categoryName === name).map((row) => row.categoryId),
@@ -6679,6 +6807,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    if (!seesMoney(request)) return outOfScope();
     const year = params(request).get('year') ?? 'all';
     const live = expenseRows(scoped.map((farm) => farm.id)).filter(
       (row) => row.kind === 'EXPENSE' && row.state !== 'VOID',
@@ -6934,7 +7063,8 @@ export const financeHandlers = [
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request) ?? [];
-    return ok(
+    return moneyOk(
+      request,
       scoped.map((farm) => ({
         farmId: farm.id,
         balance: kassaOf(farm.id),
@@ -7668,7 +7798,7 @@ export const financeHandlers = [
     );
     const complete = rows.filter((row) => row.net !== null);
     const closed = inSeason.filter((row) => row.closedAt !== null).length;
-    return ok({
+    return moneyOk(request, {
       stats: {
         count: rows.length,
         revenue: rows.reduce((sum, row) => sum + row.revenue, 0),
@@ -7678,7 +7808,22 @@ export const financeHandlers = [
       },
       counts: { open: inSeason.length - closed, closed, all: inSeason.length },
       seasons: [...new Set(all.map((row) => row.seasonDate.slice(0, 4)))].toSorted().toReversed(),
-      rows: rows.slice(0, limit),
+      rows: rows.slice(0, limit).map((row) => ({
+        id: row.id,
+        docNo: row.docNo,
+        businessDate: row.businessDate,
+        partyName: row.partyName,
+        product: row.product,
+        quantityGram: row.quantityGram,
+        revenue: row.revenue,
+        fullCost: row.fullCost,
+        net: row.net,
+        marginPercent: row.marginPercent,
+        closedAt: row.closedAt,
+        ageDays: row.ageDays,
+        reminderDays: row.reminderDays,
+        isOverdue: row.isOverdue,
+      })),
     });
   }),
 
@@ -7693,18 +7838,35 @@ export const financeHandlers = [
     const status = query.get('status');
     const q = (query.get('q') ?? '').trim().toLocaleLowerCase('az');
     const all = storageLotCards(scoped.map((farm) => farm.id));
-    return ok({
+    return moneyOk(request, {
       counts: { all: all.length, open: all.filter((lot) => lot.status === 'OPEN').length },
-      rows: all.filter(
-        (lot) =>
-          !lot.isPurchase &&
-          (!status || lot.status === status) &&
-          (!q ||
-            [lot.docNo, lot.product, ...lot.varieties, lot.location.name, lot.note ?? '']
-              .join(' ')
-              .toLocaleLowerCase('az')
-              .includes(q)),
-      ),
+      rows: all
+        .filter(
+          (lot) =>
+            !lot.isPurchase &&
+            (!status || lot.status === status) &&
+            (!q ||
+              [lot.docNo, lot.product, ...lot.varieties, lot.location.name, lot.note ?? '']
+                .join(' ')
+                .toLocaleLowerCase('az')
+                .includes(q)),
+        )
+        // A list row is the card without its body.
+        .map(
+          ({
+            costCategoryId: _category,
+            remainderValue: _value,
+            note: _note,
+            createdByName: _by,
+            createdAt: _at,
+            closed: _closed,
+            reopened: _reopened,
+            purchase: _purchase,
+            varietyRows: _rows,
+            expenses: _expenses,
+            ...row
+          }) => row,
+        ),
     });
   }),
 
@@ -7745,7 +7907,11 @@ export const financeHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { productId, lines, ...data } = body.data;
     if (!inUserScope(request, data.farmId)) return outOfScope();
-    return ok(lotPreview({ ...data, ...lotNames(data.farmId, productId, lines) }));
+    if (data.isPurchase && data.payment !== 'OWED' && !seesMoney(request)) return outOfScope();
+    if (data.businessDate > todayIso()) return futureDay();
+    if (new Set(lines.map((line) => line.varietyId)).size !== lines.length)
+      return fieldError('lines', '3.8.5-lot');
+    return moneyOk(request, lotPreview({ ...data, ...lotNames(data.farmId, productId, lines) }));
   }),
 
   // Pending BR-59 (BW8j6): «Lotu yarat» of own harvest (P:12207-12216), by ids; moves no money.
@@ -7777,6 +7943,7 @@ export const financeHandlers = [
       .filter(
         (lot) =>
           lot.isPurchase &&
+          lot.status !== 'VOID' &&
           scoped.some((farm) => farm.id === lot.farmId) &&
           (!on || lot.businessDate <= on),
       )
@@ -7789,7 +7956,10 @@ export const financeHandlers = [
           !varietyId ||
           lot.lines.some((line) => line.varietyId === varietyId && line.remainingGram > 0),
       );
-    return paged(rows, request);
+    return paged(
+      rows.map((lot) => masked(request, lot)),
+      request,
+    );
   }),
 
   // openapi `GET /v1/finance/lots/{id}?farmId`: one purchase lot; another farm's 404.
@@ -7803,7 +7973,42 @@ export const financeHandlers = [
     if (!lot || !farmId || !holdsFarm(request, farmId)) {
       return apiError(404, 'NOT_FOUND', 'No such lot');
     }
-    return ok(purchaseLotDto(lot));
+    return moneyOk(request, purchaseLotDto(lot));
+  }),
+
+  // openapi `POST /v1/finance/lots/{id}/cancel {farmId, reason}` (BE lot.service.ts:223): the purchase is undone, the lot
+  // and its expense together. A sale's take 423, a closed lot 409, payments on the debt 423, the period lock 423.
+  http.post(`${v1}/finance/lots/:id/cancel`, async ({ request, params: path }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
+    const body = voidBody.safeParse(await request.json());
+    if (!body.success)
+      return fieldError(body.error.issues[0]?.path[0] === 'farmId' ? 'farmId' : 'reason');
+    const lot = db.storageLots.find(
+      (item) => item.id === path.id && item.isPurchase && item.farmId === body.data.farmId,
+    );
+    const event = db.financeEvents.find((item) => item.id === lot?.purchaseEventId);
+    if (!lot || !event || !inUserScope(request, lot.farmId))
+      return apiError(404, 'NOT_FOUND', 'No such lot');
+    if (body.data.reason.trim().length < 3) return fieldError('reason');
+    if (event.payment === 'PAID' && !seesMoney(request)) return outOfScope();
+    if (lot.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    if (lot.status === 'CLOSED')
+      return apiError(409, 'STALE_UPDATE', 'Lot is closed', { rule: 'lot-closed' });
+    if (lot.lines.some((line) => lotTakenGram(lot.id, line.varietyName) > 0))
+      return apiError(423, 'LOCKED', 'A sale holds some of this lot', { rule: '3.8.5-lot' });
+    const covered = paymentCovered(event.id, event.farmId);
+    if (covered > 0) return paymentBlock(covered);
+    if (isLocked(lot.farmId, lot.businessDate)) return locked([lot.farmId], lot.businessDate);
+    lot.status = 'VOID';
+    db.financeEvents = db.financeEvents.map((item) =>
+      item.id === event.id
+        ? { ...item, status: 'VOID' as const, voidReason: body.data.reason.trim() }
+        : item,
+    );
+    return moneyOk(request, purchaseLotDto(lot));
   }),
 
   // openapi `POST /v1/finance/lots` (BW8j6): a purchase lot and its expense (cash or credit, R-01, R-52), the supplier
@@ -7830,7 +8035,7 @@ export const financeHandlers = [
         paidById: isCredit ? null : paidById,
       },
     });
-    return lot instanceof Response ? lot : ok(purchaseLotDto(lot), 201);
+    return lot instanceof Response ? lot : moneyOk(request, purchaseLotDto(lot), 201);
   }),
 
   // AN-111 (inferred path): Sahib closes a lot (R-42, P:12277-12281): no more costs or sales; the unsold remainder
@@ -7853,7 +8058,7 @@ export const financeHandlers = [
     const now = new Date().toISOString();
     lot.status = 'CLOSED';
     lot.closed = { closedAt: now, closedByName: user?.name ?? null };
-    const left = card.varietyRows.filter((item) => item.remainingGram > 0);
+    const left = card.varietyRows.filter((item) => item.remainingGram > 4);
     if (left.length > 0) {
       const text = left
         .map((item) => `${item.varietyName} ${String(Math.round(item.remainingGram / 1000))} kq`)
@@ -7925,8 +8130,8 @@ export const financeHandlers = [
       scoped.map((farm) => farm.id),
       String(path.id),
     );
-    if (!card) return apiError(404, 'NOT_FOUND', 'No such lot');
-    return ok(card);
+    if (!card || card.isPurchase) return apiError(404, 'NOT_FOUND', 'No such lot');
+    return moneyOk(request, card);
   }),
 
   // openapi `GET /v1/finance/sales/{id}/card?farmId` (BW8j6, P:16000-16013): `ShipmentCardResponseDTO` and the pending
@@ -7936,7 +8141,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const card = loadOf(request, String(path.id));
     if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
-    return ok(loadCardDto(card));
+    return moneyOk(request, loadCardDto(card));
   }),
 
   // openapi `PUT /v1/finance/sales/{id}/reminder {farmId, days}` (P:16044-16046): at least one day; a closed load 409, a
@@ -7957,7 +8162,7 @@ export const financeHandlers = [
     }
     if (body.data.days < 1) return fieldError('days', 'ship-reminder-min');
     event.shipReminderDays = body.data.days;
-    return ok(loadCardDto(loadOf(request, card.id) ?? card));
+    return moneyOk(request, loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
   // openapi `POST /v1/finance/sales/{id}/close {farmId}` (Task 27, P:16016-16032): the Sahib freezes the figures; a cost
@@ -7990,7 +8195,7 @@ export const financeHandlers = [
         marginPercent: card.marginPercent,
       },
     });
-    return ok(loadCardDto(loadOf(request, card.id) ?? card));
+    return moneyOk(request, loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
   // openapi `POST /v1/finance/sales/{id}/reopen {farmId, reason}` (P:16024: reason ≥ 3): the card is live again; not
@@ -8005,7 +8210,7 @@ export const financeHandlers = [
     if (!card.closed) return shipmentRefusal(409, 'The shipment is open');
     if (body.data.reason.trim().length < 3) return fieldError('reason', 'ship-reopen-reason');
     db.shipmentClosures.delete(card.id);
-    return ok(loadCardDto(loadOf(request, card.id) ?? card));
+    return moneyOk(request, loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
   // AN-110 (inferred path): the record modal's figures - the material's stock and FIFO value, the kvartal's works
@@ -8315,11 +8520,11 @@ export const financeHandlers = [
     const body = countPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { farmId, countedAmount } = body.data;
-    if (!inUserScope(request, farmId)) return outOfScope();
+    if (!inUserScope(request, farmId) || !seesMoney(request)) return outOfScope();
     const system = kassaOf(farmId);
     return ok({
       systemBalance: system,
-      difference: countedAmount === undefined ? null : countedAmount - system,
+      difference: countedAmount - system,
     });
   }),
 
@@ -8335,7 +8540,7 @@ export const financeHandlers = [
       (item) => item.id === db.createdByClient.get(data.clientUuid),
     );
     if (retry) return ok(countAnswer(retry), 201);
-    if (!inUserScope(request, data.farmId)) return outOfScope();
+    if (!inUserScope(request, data.farmId) || !seesMoney(request)) return outOfScope();
     const difference = data.countedAmount - kassaOf(data.farmId);
     const reason = data.reason?.trim() ?? '';
     if (reason.length > 200 || (reason !== '' && reason.length < COUNT_REASON))
@@ -8384,6 +8589,7 @@ export const financeHandlers = [
     if (!count || !inUserScope(request, count.farmId)) {
       return apiError(404, 'NOT_FOUND', 'No such count');
     }
+    if (!seesMoney(request)) return outOfScope();
     if (!voidReasonFits(body.data.reason)) return fieldError('reason');
     if (count.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     if (isLocked(count.farmId, count.businessDate))
@@ -8412,8 +8618,9 @@ export const financeHandlers = [
     const { op, farmId, counterFarmId, amount } = body.data;
     const farms = [farmId, ...(counterFarmId ? [counterFarmId] : [])];
     if (!farms.every((id) => inUserScope(request, id))) return outOfScope();
+    if (isCashOut(op) && !seesMoney(request)) return outOfScope();
     const cash = kassaOf(farmId);
-    return ok({
+    return moneyOk(request, {
       cashBalance: cash,
       overdraft: isCashOut(op) && amount !== undefined && amount > cash ? { balance: cash } : null,
     });
@@ -8445,7 +8652,7 @@ export const financeHandlers = [
         (a, b) =>
           b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
       )
-      .map(cashOperationAnswer);
+      .map((item) => masked(request, cashOperationAnswer(item)));
     const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
     const start = (pageNumber - 1) * limit;
@@ -8463,9 +8670,14 @@ export const financeHandlers = [
     const retry = db.cashOperations.find(
       (item) => item.id === db.createdByClient.get(data.clientUuid),
     );
-    if (retry) return ok(cashOperationAnswer(retry), 201);
+    if (retry) return moneyOk(request, cashOperationAnswer(retry), 201);
+    if (isCashOut(data.op) && !seesMoney(request)) return outOfScope();
     const violation = cashOpViolation(request, data);
     if (violation) return violation;
+    const past = isCashOut(data.op)
+      ? retroShortfall(data.farmId, data.amount, data.businessDate)
+      : null;
+    if (past) return shortfallError(past);
     // `KS-` numbers run on from the seed (one series per organisation).
     const sequence = String(db.cashOperations.length + 1).padStart(3, '0');
     const operation: CashOperation = {
@@ -8488,7 +8700,7 @@ export const financeHandlers = [
     };
     db.cashOperations = [...db.cashOperations, operation];
     db.createdByClient.set(data.clientUuid, operation.id);
-    return ok(cashOperationAnswer(operation), 201);
+    return moneyOk(request, cashOperationAnswer(operation), 201);
   }),
 
   // FN-5 (S9:45, openapi `VoidFinanceRequestDTO`): the operation leaves the kassa and the book; the row's farm or a
@@ -8514,6 +8726,9 @@ export const financeHandlers = [
       return outOfScope();
     if (!inUserScope(request, operation.farmId)) return outOfScope();
     if (!voidReasonFits(body.data.reason)) return fieldError('reason');
+    // Money that came in is taken back out of the kassa: not by a caller without the money.
+    if (operation.op !== 'OWNER_WITHDRAWAL' && operation.op !== 'CASH_OUT' && !seesMoney(request))
+      return outOfScope();
     if (operation.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     const farms = [operation.farmId, ...(operation.counterFarmId ? [operation.counterFarmId] : [])];
     if (farms.some((farmId) => isLocked(farmId, operation.businessDate)))
@@ -8527,7 +8742,7 @@ export const financeHandlers = [
       voidReason: body.data.reason.trim(),
     };
     db.cashOperations = db.cashOperations.map((item) => (item.id === operation.id ? voided : item));
-    return ok(cashOperationAnswer(voided));
+    return moneyOk(request, cashOperationAnswer(voided));
   }),
   // AM2 (audit M-18, AN-379; NOT IN BACKEND YET, BR-150): the operation void's cash check, as the cancel answers it.
   http.get(`${v1}/cash-operations/:id/void-check`, async ({ request, params: path }) => {

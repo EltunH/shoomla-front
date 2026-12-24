@@ -10,7 +10,7 @@ import {
   isImportNumber,
   nameKey,
 } from '../importConfig';
-import { materialImportRefusalSchema, NAME_MAX, NAME_MIN } from '../schemas';
+import { importRefusalSchema, NAME_MAX, NAME_MIN } from '../schemas';
 
 /** A refused line: its errors as one text, the app's words by the column the backend blames. */
 type RowError = { code: string; value: string };
@@ -18,7 +18,7 @@ type RowError = { code: string; value: string };
 /** The `details` of a 422 `IM-rows` / `IM-format` (errors, skipped lines), or null for any other failure. */
 function refusalOf(error: unknown, rule: 'IM-rows' | 'IM-format') {
   if (!isApiError(error) || error.rule !== rule) return null;
-  const parsed = materialImportRefusalSchema.safeParse(error.details);
+  const parsed = importRefusalSchema.safeParse(error.details);
   return parsed.success ? parsed.data : null;
 }
 
@@ -40,7 +40,9 @@ export type CatalogImportProps<F extends string> = {
   /** The template column of each field, as the backend names it in an error. */
   columns: Record<string, F>;
   /** The app's text for a refused cell of a field other than the name. */
-  cellText: (field: Exclude<F, 'name'>, value: string) => string;
+  cellText?: (field: Exclude<F, 'name'>, value: string) => string;
+  /** The app's text by the backend's `code`, any field (parties); null: a code it does not know, the text by column. */
+  codeText?: (code: string | undefined, field: F, value: string) => string | null;
   /** The name text when no earlier line holds it (a name another list of the orchard holds); else «faylda təkrar ad». */
   takenText?: string;
   toCsv: (rows: readonly ImportRowInput[]) => string;
@@ -54,8 +56,8 @@ export type CatalogImportProps<F extends string> = {
 };
 
 /**
- * A registry catalogue import (BF1, BF1b; owner Q250 a; map wiki/prototype/Registry Import Logic.md §3): the shared
- * import modal on the catalogue's import route: the mapped rows go as the backend's template CSV; its answer is listed
+ * A registry import (parties AR-16, catalogues BF1; owner Q250 a; map wiki/prototype/Registry Import Logic.md §3): the
+ * shared import modal on the list's import route: the mapped rows go as the backend's template CSV; its answer is listed
  * per line: a skipped line DƏYİŞİKSİZ (a name the orchard holds, never filled: owner Q160 b), a line of the 422 `IM-rows`
  * XƏTA with the app's text for the column it blames (owner Q542 b), the rest YENİ. All or nothing (Q160 b).
  */
@@ -72,6 +74,7 @@ export function CatalogImportDialog<F extends string>({
   display,
   columns,
   cellText,
+  codeText,
   takenText,
   toCsv,
   importCatalog,
@@ -88,15 +91,16 @@ export function CatalogImportDialog<F extends string>({
   const columnText = (
     values: Record<string, string>,
     earlier: readonly string[],
-    column: string | undefined,
-    message: string,
+    { column, code, message }: { column?: string; code?: string; message: string },
   ) => {
     // A «Bağ» naming no orchard of the organisation (owner Q658 a).
     if (column === CATALOG_FARM_COLUMN) return t('registry.importRule.FARM_UNKNOWN');
     const field = column ? columns[column] : undefined;
-    if (!field) return column ? t('registry.importRowError', { column, message }) : message;
+    const plain = column ? t('registry.importRowError', { column, message }) : message;
+    if (!field) return plain;
     const value = values[field] ?? '';
-    if (field !== 'name') return cellText(field as Exclude<F, 'name'>, value);
+    if (codeText) return codeText(code, field, value) ?? plain;
+    if (field !== 'name') return cellText?.(field as Exclude<F, 'name'>, value) ?? plain;
     if (value.length < NAME_MIN) return t('registry.importRule.NAME_SHORT');
     if (value.length > NAME_MAX) return t('registry.importRule.NAME_LONG');
     const repeated = earlier.some((name) => nameKey(name) === nameKey(value));
@@ -123,9 +127,11 @@ export function CatalogImportDialog<F extends string>({
       const values = Object.fromEntries(
         [...fields, CATALOG_FARM_FIELD].map((field) => [field, String(row[field] ?? '').trim()]),
       );
+      // One text per broken cell: the first reason the backend names for it.
       const texts = (answer.refusal?.errors ?? [])
         .filter((item) => item.line === line)
-        .map((item) => columnText(values, names.slice(0, index), item.column, item.message));
+        .filter((item, at, all) => all.findIndex((other) => other.column === item.column) === at)
+        .map((item) => columnText(values, names.slice(0, index), item));
       const error: RowError | null = texts.length
         ? { code: 'IM-rows', value: [...new Set(texts)].join('; ') }
         : null;

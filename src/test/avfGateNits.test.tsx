@@ -61,5 +61,5 @@ test('AVF-3 (G-6): «Ödəyən» falls back to the option named as the signed-in
   const payer = await form.findByRole('combobox', {
     name: new RegExp(`^${t('finance.lotForm.paidBy')}`),
   });
-  await waitFor(() => expect(payer).toHaveValue('Elçin Şəfa'));
+  await waitFor(() => expect(payer).toHaveValue('Elçin Şəfa (siz)'));
 });

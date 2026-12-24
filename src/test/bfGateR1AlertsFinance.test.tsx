@@ -321,7 +321,6 @@ describe('G-13: the «Maliyyə» alerts equal the module reads', () => {
       isComplete: boolean;
       remainingGram: number;
       location: { name: string };
-      expenses: { amount: number }[];
     };
     const read = await get<{ rows: Lot[] }>('/finance/storage-lots?farmId=f1&status=OPEN');
     const rows = await alerts();
@@ -340,7 +339,11 @@ describe('G-13: the «Maliyyə» alerts equal the module reads', () => {
             ]
           : [],
       );
-      const cost = lot.expenses.reduce((sum, line) => sum + line.amount, 0);
+      // The linked costs are the card's, not the list row's.
+      const card = await get<{ expenses: { amount: number }[] }>(
+        `/finance/storage-lots/${lot.id}?farmId=f1`,
+      );
+      const cost = card.expenses.reduce((sum, line) => sum + line.amount, 0);
       const maya = of(rows, 'lot_maya_incomplete').filter((row) => row.lotId === lot.id);
       expect(maya).toEqual(
         cost > 0 && !lot.isComplete
@@ -349,7 +352,7 @@ describe('G-13: the «Maliyyə» alerts equal the module reads', () => {
       );
     }
     const flagged = read.rows.find(
-      (lot) => lot.isOverdue || (!lot.isComplete && lot.expenses.length > 0),
+      (lot) => lot.isOverdue || of(rows, 'lot_maya_incomplete').some((row) => row.lotId === lot.id),
     );
     // The seed's LT-001 is past its 90 days.
     if (!flagged) throw new Error('no lot with an alert in the seed');

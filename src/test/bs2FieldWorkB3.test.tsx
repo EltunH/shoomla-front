@@ -212,7 +212,7 @@ describe('F-4, F-5: what is picked is what is written', () => {
     };
     expect((await optionsOf('fieldWork.complete.assignedBy')).join()).not.toContain('Elçin Şəfa');
     const payers = await optionsOf('fieldWork.complete.paidBy');
-    expect(payers).toContain('Elçin Şəfa');
+    expect(payers[0]).toBe('Elçin Şəfa (siz)');
     // Without «Pul verir» (R-53): not offered.
     expect(payers).not.toContain('Kamran Əliyev');
   });

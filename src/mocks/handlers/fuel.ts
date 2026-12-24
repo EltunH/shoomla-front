@@ -630,6 +630,49 @@ export const fuelHandlers = [
     return ok(moveSaved(move, request), 201);
   }),
 
+  // `POST /v1/fuel-moves/{id}/void` (MACHINERY VOID = the Owner; fuel-purchase.service.ts `voidPurchase`): the farm's
+  // move, R-52, a purchase only, fuel used 423 R-13, void already 409; its expense goes with it.
+  http.post(`${v1}/fuel-moves/:id/void`, async ({ request, params }) => {
+    const body = (await request.json()) as Body;
+    const denied = await writerRefusal(request, body.farmId, ['OWNER']);
+    if (denied) return denied;
+    const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+    const refused =
+      extraKey(body, ['farmId', 'reason']) ??
+      (Array.from(reason).length < REASON_MIN || Array.from(reason).length > REASON_MAX
+        ? refusal(
+            'reason',
+            `reason must be longer than or equal to ${String(REASON_MIN)} characters`,
+          )
+        : null);
+    if (refused) return refused;
+    const move = db.fuelMoves.find((item) => item.id === params.id && item.farmId === body.farmId);
+    if (!move) return apiError(404, 'NOT_FOUND', 'Fuel movement not found');
+    if (isLocked(move.farmId, move.businessDate)) return locked([move.farmId], move.businessDate);
+    if (move.kind !== 'PURCHASE')
+      return apiError(422, 'VALIDATION', 'Only a fuel purchase is voided', { rule: '3.12.5-void' });
+    if (move.status === 'CONFIRMED' && db.fuelTakes.some((take) => take.batchMoveId === move.id))
+      return apiError(423, 'LOCKED', 'Fuel from this purchase has been used', { rule: 'R-13' });
+    if (move.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    const at = new Date().toISOString();
+    Object.assign(move, { status: 'VOID', voidReason: reason, voidedAt: at, updatedAt: at });
+    db.financeEvents = db.financeEvents.map((item) =>
+      item.id === `ev-fuel-${move.id}`
+        ? { ...item, status: 'VOID' as const, voidReason: reason }
+        : item,
+    );
+    audit(request, {
+      sourceModule: 'machinery',
+      operation: 'fuel_purchase_voided',
+      farmId: move.farmId,
+      sourceEntityId: move.id,
+      docNo: move.docNo,
+      reason,
+      diff: [{ field: 'status', old: 'CONFIRMED', new: 'VOID' }],
+    });
+    return ok(moveSaved(move, request));
+  }),
+
   // `POST /v1/fuel-moves/issues` (fuel-move.controller.ts:88-100, fuel-issue.service.ts:72-150): the retry key, R-52, the
   // future day, the target shape, the work row (its parcel used), R-07f, the machine (self-propelled, its driver), the
   // parcel, the party, the tank, the count cut-off, the FIFO takes (409 R-47).

@@ -230,7 +230,7 @@ describe('BW8c4 flags on the rows and in the pickers', () => {
         .getAllByRole('option')
         .map((item) => item.textContent),
       // BW8j1: the farm's cash list adds its system users with the grant (`/v1/users/cash-persons`, Q512 a).
-    ).toEqual(['Bəhruz Abbasov', 'Elçin Şəfa', 'Leyla Məmmədova']);
+    ).toEqual(['Elçin Şəfa (siz)', 'Bəhruz Abbasov', 'Leyla Məmmədova']);
   });
 });
 

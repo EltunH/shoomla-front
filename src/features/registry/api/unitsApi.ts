@@ -19,10 +19,7 @@ export const unitsSource = {
     ...api,
     list: async (farmId: string | null, signal?: AbortSignal) =>
       orderUnits(await api.list(farmId, signal)),
-    /**
-     * Stock lines that use the unit, every orchard (AN-205; owner Q205 a). Not in the backend yet (BR-25 / BR-30): a 404
-     * shows «—» (owner Q494 a).
-     */
+    /** Stock lines that use the unit, every orchard (AN-205; owner Q205 a). */
     usage: (id: string, signal?: AbortSignal) =>
       apiRequest(`${api.one(id)}/usage`, unitUsageSchema, signal ? { signal } : {}),
   },

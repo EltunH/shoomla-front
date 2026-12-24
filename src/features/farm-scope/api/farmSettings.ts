@@ -355,8 +355,9 @@ const initialInvestmentSchema: z.ZodType<ApiSchemas['InitialInvestmentResponseDT
 });
 
 /** Finance READ only (a role without it gets 403): read only where the Sərmayə cards show. */
-export function useInitialInvestmentQuery(farmId: string | null) {
+export function useInitialInvestmentQuery(farmId: string | null, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: farmSettingsKeys.initialInvestment(farmId),
     queryFn: ({ signal }) =>
       apiRequest('/farm-settings/initial-investment', initialInvestmentSchema, {

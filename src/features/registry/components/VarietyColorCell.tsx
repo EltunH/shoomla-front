@@ -1,6 +1,7 @@
 import { LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { toast } from '@/shared/ui';
@@ -28,16 +29,18 @@ const VARIETY_PALETTE = [
  * «Rəng» of a variety row (P:10035-10038). A writer gets the 12 swatches (20×20, radius 6, gap 5, wrapping at 170;
  * the current colour ringed `0 0 0 2px #fff, 0 0 0 4px {hex}`, none when it is outside the palette, P:7950); a click
  * saves the colour for the sort name in every orchard (owner Q228 a, planned) and toasts «Yadda saxlanıldı», the same
- * colour too (P:7596); one request at a time. «Bütün bağlar» shows the colour as a dot (view only, Q227 a); a read
- * role sees nothing (P:10036).
+ * colour too (P:7596); one request at a time. «Bütün bağlar» shows the colour as a dot (view only, Q227 a), and so
+ * does a writer who does not cover every orchard: the colour is the organisation's (BE `PUT /v1/varieties/{id}/color`,
+ * else 403 FORBIDDEN_SCOPE; empty `farmIds` = every orchard); a read role sees nothing (P:10036).
  */
 export function VarietyColorCell({ row, mode }: { row: VarietyRow; mode: StatusMode }) {
   const { t } = useTranslation();
+  const user = useCurrentUser();
   const setColor = useSetVarietyColor();
   const inFlight = useInFlight();
   const [picked, setPicked] = useState<string | null>(null);
   if (mode === 'none') return null;
-  if (mode === 'text') {
+  if (mode === 'text' || user.farmIds.length > 0) {
     return row.color ? (
       <span
         role="img"

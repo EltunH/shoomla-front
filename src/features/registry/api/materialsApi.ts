@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import {
-  catalogImportResultSchema,
+  importResultSchema,
   materialPreviewSchema,
   materialRowSchema,
   partyExportFileSchema,
@@ -40,13 +40,13 @@ export const materialsSource = {
 } as const;
 
 /**
- * BF1 (owner Q250 a): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/materials` (BR-96, the party
+ * BF1 (owner Q250 a): the catalogue file routes. `POST /v1/imports/materials` (BR-96, the party
  * import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b) and
  * `GET /v1/materials/catalog/export` (BR-97, AN-9: the file the backend builds; `farmId` null = «Bütün bağlar»).
  */
 export const materialFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/materials', catalogImportResultSchema, {
+    apiRequest('/imports/materials', importResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),

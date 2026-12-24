@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { http } from 'msw';
 import { roleSchema, toggleOn } from '@/features/auth';
-import type { SearchHit } from '@/features/search';
+import type { ApiSchemas } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import type { ModuleId } from '@/shared/config/routes';
 import { formatOrdinalAz } from '@/shared/lib/format';
@@ -30,6 +30,16 @@ const fold = (text: string) =>
 const productOf = (id: string | null | undefined) =>
   PRODUCTS.find((product) => product.id === id)?.name ?? null;
 
+type Hit =
+  | ApiSchemas['ParcelHitResponseDTO']
+  | ApiSchemas['PlantingHitResponseDTO']
+  | ApiSchemas['MaterialHitResponseDTO']
+  | ApiSchemas['WorkHitResponseDTO']
+  | ApiSchemas['FinanceHitResponseDTO']
+  | ApiSchemas['PartyHitResponseDTO'];
+/** The default roles with `finance:salaries` READ (BE `rbac-matrix.ts`). */
+const SALARY_READERS = ['OWNER', 'ACCOUNTANT'];
+
 /** «1-ci kvartal» with the farm's own term (owner Q128), the text the prototype matches (`kv.label`, P:14330). */
 function parcelText(farmId: string, position: number | null) {
   const az = i18n.getFixedT('az');
@@ -43,7 +53,7 @@ function parcelText(farmId: string, position: number | null) {
 }
 
 /**
- * NOT IN BACKEND YET (AN-25, BR-89): the header search. Every hit kind is read only on the farms where the caller's role
+ * openapi `GET /v1/search` (BR-89): the header search. Every hit kind is read only on the farms where the caller's role
  * sees its module (owner Q432 a, replacing the prototype's fixed rule P:14329), finance amounts only with «Pul
  * məbləğlərini görür» there (R-63). Every farm of the caller's scope, each hit with its farm's name (owner Q433 c, vault
  * 3.16-cross-cutting.md:64; the prototype reads materials by the active farm only, P:7521). Source order, cap and the
@@ -67,7 +77,7 @@ export const searchHandlers = [
     const nameOf = (farmId: string) => farms.find((farm) => farm.id === farmId)?.name ?? '';
     const has = (...parts: (string | null | undefined)[]) =>
       fold(parts.filter(Boolean).join(' ')).includes(q);
-    const hits: SearchHit[] = [];
+    const hits: Hit[] = [];
 
     // Kvartals «{məhsul} bağı · {kv} {bağ}» (P:14330).
     const landFarms = reading('orchards');
@@ -146,18 +156,21 @@ export const searchHandlers = [
     // Finance records «{sənəd} {tərəf} {kateqoriya | məhsul}» (P:14340); the amount only with money on its farm.
     const financeFarms = reading('finance');
     for (const row of financeSearchRows(financeFarms)) {
-      if (!has(row.docNo, row.partyName, row.what)) continue;
-      const money = toggleOn(accessOn(user, row.farmId), 'finance.SEE_MONEY');
+      const access = accessOn(user, row.farmId);
+      const money = toggleOn(access, 'finance.SEE_MONEY');
+      // A monthly salary keeps its employee's name for a reader without salaries: the name and the amount are left out, the name not matched.
+      const hidden = row.docNo?.startsWith('MW-') === true && !SALARY_READERS.includes(access.role);
+      if (!has(row.docNo, hidden ? null : row.partyName, row.what)) continue;
       hits.push({
         kind: 'FINANCE',
         id: row.id,
         farmId: row.farmId,
         farmName: nameOf(row.farmId),
         docNo: row.docNo,
-        partyName: row.partyName,
+        ...(hidden ? {} : { partyName: row.partyName }),
         categoryName: row.categoryName,
         entryKind: row.entryKind,
-        amount: money ? row.amount : null,
+        ...(money && !hidden ? { amount: row.amount } : {}),
       });
     }
 

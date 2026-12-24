@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { isApiError } from '@/shared/api';
+import { isApiError, type ApiError } from '@/shared/api';
 import {
   formatDate,
   formatKg,
@@ -121,6 +121,16 @@ export function spentKassa(error: unknown): SpentKassa | null {
   };
 }
 
+/** 409 HARD_CAP_RETRO of a write: the day the kassa would close below zero, with its closing when it is sent. */
+export function retroText(t: TFunction, error: unknown): string | null {
+  const kassa = spentKassa(error);
+  if (kassa?.code !== 'HARD_CAP_RETRO' || kassa.day === null) return null;
+  const day = formatDate(kassa.day);
+  return kassa.closing === null
+    ? t('finance.payment.errors.retroDayNoFigure', { day })
+    : t('finance.payment.errors.retroDay', { day, closing: formatMoney(kassa.closing) });
+}
+
 /** A backend figure, or «—» when the backend does not send it (owner Q455 note). */
 export const moneyText = (value: number | null | undefined) =>
   value === null || value === undefined ? '—' : formatMoney(value);
@@ -131,16 +141,38 @@ export const kassaMoney = (sign: '+' | '−', value: number | undefined) =>
 
 /** A pending route's 404 (owner Q494 a): its figure or section shows «—», not an error. */
 export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
-/** A pending read the real backend refuses: a 404, or a 422 for a key it requires (D-j6): «—», not an error. */
-export const isPendingGone = (error: unknown) =>
-  isApiError(error) && (error.status === 404 || error.status === 422);
+
+const RATE_LIMITED = 429;
+/**
+ * A preview the backend refused (4xx): the reason shows and the save stays shut. A server error, a lost connection or the
+ * rate limit refuses nothing: the save goes and the backend decides (D-j1).
+ */
+export const isRefusal = (error: unknown): error is ApiError =>
+  isApiError(error) && error.status >= 400 && error.status < 500 && error.status !== RATE_LIMITED;
+
+/** A date of a refusal's `details`, null when the answer has none. */
+export function refusalDate(error: ApiError, key: string): string | null {
+  const { details } = error;
+  const value: unknown =
+    typeof details === 'object' && details !== null ? Reflect.get(details, key) : null;
+  return typeof value === 'string' ? value : null;
+}
 
 /** A per-kq figure (₼/kq × 10⁴) without its unit, or «—». */
 export const perKgText = (value: number | null | undefined) =>
   value === null || value === undefined ? '—' : formatPerKg(value, { unit: false });
 
-/** One cost part of a load or lot card as the prototype's table row (P:16005-16008, P:12259-12260). */
-export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
+/**
+ * One cost part of a load or lot card as the prototype's table row (P:16005-16008, P:12259-12260). `isHidden`: the reader
+ * has no money, so a missing rate says nothing about the harvest and a missing share nothing about the split.
+ */
+export function costLineRow(line: ShipmentLine, kg: string, t: TFunction, isHidden: boolean) {
+  const row = moneyRow(line, kg, t);
+  if (!isHidden) return row;
+  return { ...row, ...(line.kind === 'EXPENSE' ? {} : { detail: '—' }), share: '—' };
+}
+
+function moneyRow(line: ShipmentLine, kg: string, t: TFunction) {
   switch (line.kind) {
     case 'PRODUCTION':
       // A lot sale's kg outside its lots is «İstehsal — anbardan» with its own kg (P:16214).
@@ -215,7 +247,7 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
         name: t('finance.shipments.card.tara'),
         detail: t('finance.shipments.card.taraDetail', { docNos: line.docNos.join(', ') }),
         share: '—',
-        amount: formatMoney(line.amount),
+        amount: moneyText(line.amount),
         perKg: perKgText(line.perKgE4),
       };
   }

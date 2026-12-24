@@ -17,18 +17,9 @@ import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
 import { server } from './server';
 
-// Group LGF (docs/inventory/drafts/lgf-audit-followups.md): the search words → codes (BR-123, mock only), the finance
+// Group LGF (docs/inventory/drafts/lgf-audit-followups.md): the search words → codes (BR-123), the finance
 // kind words and the field catalogue (BR-121, BR-125), the money mask of the mock journal, the capped counts and the
 // file cap (BR-119, BR-124), and the LG gate round 2 nits R2-1 .. R2-4.
-
-// The app runs on the mock here (`VITE_API_MOCKING=false` in the test env): the search keys go to the mock only.
-const mutableEnv = env as { isApiMocking: boolean };
-beforeEach(() => {
-  mutableEnv.isApiMocking = true;
-});
-afterEach(() => {
-  mutableEnv.isApiMocking = false;
-});
 
 const az = i18n.getFixedT('az');
 const en = i18n.getFixedT('en');
@@ -130,14 +121,14 @@ describe('LGF1 search words → codes (BR-123)', () => {
   test('T1 module and operation words add their codes, any i / İ case', () => {
     expect(searchKeys('giriş')).toEqual({
       qModule: ['auth'],
-      qOperation: ['login'],
-      qField: ['lastLoginAt'],
+      qOperation: ['login', 'login_refused_suspended'],
+      qField: ['lastLoginAt', 'reiFlag', 'reiHandDays', 'reiMachineDays'],
       qValue: [],
     });
     expect(searchKeys('GİRİŞ')).toEqual({
       qModule: ['auth'],
-      qOperation: ['login'],
-      qField: ['lastLoginAt'],
+      qOperation: ['login', 'login_refused_suspended'],
+      qField: ['lastLoginAt', 'reiFlag', 'reiHandDays', 'reiMachineDays'],
       qValue: [],
     });
     expect(searchKeys('yaradıldı')).toEqual({
@@ -146,23 +137,51 @@ describe('LGF1 search words → codes (BR-123)', () => {
       ...none,
     });
     expect(searchKeys('Reyestr')).toEqual({ qModule: ['registry'], qOperation: [], ...none });
-    expect(searchKeys('Bağlar')).toEqual({ qModule: ['land'], qOperation: [], ...none });
+    expect(searchKeys('Bağlar')).toEqual({
+      qModule: ['land'],
+      qOperation: [],
+      qField: ['allFarms', 'farmIds'],
+      qValue: [],
+    });
     // Owner Q716 b: `tenure` reads «Mülkiyyət / İcarə».
-    expect(searchKeys('İcarə')).toEqual({ qModule: ['tenure'], qOperation: [], ...none });
-    expect(searchKeys('rədd')).toEqual({ qModule: [], qOperation: ['forbidden'], ...none });
-    expect(searchKeys('sahib')).toEqual({ qModule: [], qOperation: [], ...none });
+    expect(searchKeys('İcarə')).toEqual({
+      qModule: ['tenure'],
+      qOperation: [],
+      qField: ['leaseWarnDays', 'leaseFee', 'leasePay', 'leaseStart', 'leaseEnd'],
+      qValue: ['LEASE', 'SHARE_LEASE', 'SUBLEASE'],
+    });
+    expect(searchKeys('rədd')).toEqual({
+      qModule: [],
+      qOperation: ['login_refused_suspended', 'forbidden'],
+      ...none,
+    });
+    expect(searchKeys('sahib')).toEqual({
+      qModule: [],
+      qOperation: [],
+      qField: ['ownerSet', 'ownerPartyId'],
+      qValue: ['OWNER_WITHDRAWAL', 'LANDOWNER'],
+    });
   });
 
   test('T2 the English words count too', () => {
     expect(searchKeys('Sign-in')).toEqual({
       qModule: ['auth'],
-      qOperation: [],
+      qOperation: ['login_refused_suspended'],
       qField: ['lastLoginAt'],
       qValue: [],
     });
     expect(searchKeys('signed in')).toEqual({ qModule: [], qOperation: ['login'], ...none });
-    expect(searchKeys('refused')).toEqual({ qModule: [], qOperation: ['forbidden'], ...none });
-    expect(searchKeys('Lease')).toEqual({ qModule: ['tenure'], qOperation: [], ...none });
+    expect(searchKeys('refused')).toEqual({
+      qModule: [],
+      qOperation: ['login_refused_suspended', 'forbidden'],
+      ...none,
+    });
+    expect(searchKeys('Lease')).toEqual({
+      qModule: ['tenure'],
+      qOperation: [],
+      qField: ['leaseWarnDays', 'leaseFee', 'leasePay', 'leaseStart', 'leaseEnd'],
+      qValue: ['LEASE', 'SHARE_LEASE', 'SUBLEASE'],
+    });
   });
 
   test('T3 a typed day, minute or month is sent as its instants in the browser zone; no such day adds none', () => {
@@ -185,7 +204,7 @@ describe('LGF1 search words → codes (BR-123)', () => {
     expect(searchKeys('31.02.2026')).toEqual({ qModule: [], qOperation: [], ...none });
   });
 
-  test('T1b the journal read carries the keys next to q (mock)', async () => {
+  test('T1b the journal read carries the keys next to q', async () => {
     serve([entry({})]);
     const reads = recordRequests('GET', /\/v1\/audit$/);
     open();
@@ -194,24 +213,11 @@ describe('LGF1 search words → codes (BR-123)', () => {
     await waitFor(() => expect(reads.some((url) => params(url).get('q') === 'giriş')).toBe(true));
     const read = params(reads.find((url) => params(url).get('q') === 'giriş')!);
     expect(read.getAll('qModule')).toEqual(['auth']);
-    expect(read.getAll('qOperation')).toEqual(['login']);
+    expect(read.getAll('qOperation')).toEqual(['login', 'login_refused_suspended']);
     expect(read.has('qFrom')).toBe(false);
   });
 
-  test('T4 on the real backend the search sends q alone', async () => {
-    mutableEnv.isApiMocking = false;
-    serve([entry({})]);
-    const reads = recordRequests('GET', /\/v1\/audit$/);
-    open();
-    await screen.findByRole('table');
-    fireEvent.change(searchBox(), { target: { value: 'giriş' } });
-    await waitFor(() => expect(reads.some((url) => params(url).get('q') === 'giriş')).toBe(true));
-    const read = params(reads.find((url) => params(url).get('q') === 'giriş')!);
-    expect(read.has('qModule')).toBe(false);
-    expect(read.has('qOperation')).toBe(false);
-  });
-
-  test('T5 the journal file is asked with the same keys (mock)', async () => {
+  test('T5 the journal file is asked with the same keys', async () => {
     serve([entry({})]);
     const previews = recordRequests('GET', '/v1/exports/preview');
     const { user: actor } = open();
@@ -230,7 +236,7 @@ describe('LGF1 search words → codes (BR-123)', () => {
     const preview = params(previews.find((url) => params(url).get('type') === 'audit')!);
     expect(preview.get('q')).toBe('giriş');
     expect(preview.getAll('qModule')).toEqual(['auth']);
-    expect(preview.getAll('qOperation')).toEqual(['login']);
+    expect(preview.getAll('qOperation')).toEqual(['login', 'login_refused_suspended']);
   });
 
   test('T6 the mock ORs the keys with the text, matches docNo and reason, folds i / İ', async () => {
@@ -330,7 +336,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
       ],
     });
     expect(changeLine(row, az, FARMS, fields)).toBe(
-      `priceQepik: ${formatMoney(150_000)} → ${formatMoney(160_000)} · qty: ${formatNumber(12_000)} → ${formatNumber(13_000)} · ${az('audit.fields.status')}: WEIRD → Aktiv`,
+      `priceQepik: ${formatMoney(150_000)} → ${formatMoney(160_000)} · Say: ${formatNumber(12_000)} → ${formatNumber(13_000)} · ${az('audit.fields.status')}: WEIRD → Aktiv`,
     );
     expect(detailParts(row, az, FARMS, fields).map((part) => part.value)).toEqual([
       `${formatMoney(150_000)} → ${formatMoney(160_000)}`,
@@ -339,7 +345,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     ]);
     // Without the catalogue: as today, the raw values.
     expect(changeLine(row, az, FARMS)).toBe(
-      `priceQepik: 150000 → 160000 · qty: 12000 → 13000 · ${az('audit.fields.status')}: WEIRD → ACTIVE`,
+      `priceQepik: 150000 → 160000 · Say: 12000 → 13000 · ${az('audit.fields.status')}: WEIRD → ACTIVE`,
     );
   });
 
@@ -349,7 +355,9 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     const reads = recordRequests('GET', '/v1/audit/fields');
     server.use(
       http.get(`${v1}/audit/fields`, () =>
-        HttpResponse.json({ data: [{ module: 'finance', field: 'priceQepik', kind: 'money' }] }),
+        HttpResponse.json({
+          data: [{ module: 'finance', field: 'priceQepik', kind: 'money', moneyRead: true }],
+        }),
       ),
     );
     open();
@@ -360,7 +368,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     expect(reads).toHaveLength(1);
   });
 
-  test('T10b a 404 catalogue (the real backend today) leaves the value as sent', async () => {
+  test('T10b a 404 catalogue leaves the value as sent', async () => {
     const row = entry({ diff: [{ field: 'priceQepik', old: null, new: 150_000 }] });
     serve([row]);
     server.use(
@@ -372,7 +380,7 @@ describe('LGF2 finance kinds, field catalogue, money mask (BR-121, BR-125)', () 
     open();
     const table = await screen.findByRole('table');
     await waitFor(() => expect(plain(table.textContent)).toContain('priceQepik: 150000'));
-    // A refused read is not asked again when the table mounts anew (live real backend: two 404s per visit).
+    // A refused read is not asked again when the table mounts anew (two reads per visit).
     fireEvent.change(searchBox(), { target: { value: 'zzqq' } });
     await waitFor(() =>
       expect(plain(screen.getByRole('table').textContent)).toContain('priceQepik: 150000'),

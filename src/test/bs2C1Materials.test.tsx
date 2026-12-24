@@ -242,7 +242,7 @@ describe('3, 5: the purchase refusals and the payer list', () => {
     await form.user.type(form.field('materials.purchaseForm.quantity'), '50');
     await form.user.type(form.field('materials.purchaseForm.price'), '1,2');
     await form.pick('materials.purchaseForm.assignedBy', 'Elşən Quliyev');
-    await form.pick('materials.purchaseForm.paidBy', 'Kassa Sahibi');
+    await form.pick('materials.purchaseForm.paidBy', 'Kassa Sahibi (siz)');
     await form.save();
     await waitFor(() => expect(posts).toHaveLength(1));
   });

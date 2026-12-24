@@ -156,21 +156,12 @@ const LOT_KEYS = [
 ];
 
 describe('BW8j6 shipments', () => {
-  test('J6-1', async () => {
+  test('J6-1: a failed list is an error with «Yenidən cəhd et», not an empty list', async () => {
     server.use(http.get(`${v1}/finance/shipments`, missing));
     signInAs('sahib@shoomla.az');
     renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
-    expect(await screen.findByText(t('finance.shipments.empty'))).toBeVisible();
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    // The three stat tiles show «—» (Q455 a).
-    for (const label of [
-      'finance.shipments.statCount',
-      'finance.shipments.statRevenue',
-      'finance.shipments.statNet',
-    ] as const) {
-      const tiles = screen.getAllByText(t(label)).map((item) => item.parentElement!);
-      expect(tiles.some((tile) => within(tile).queryByText('—') !== null)).toBe(true);
-    }
+    expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
+    expect(screen.queryByText(t('finance.shipments.empty'))).toBeNull();
   });
 
   test('J6-2', async () => {
@@ -397,15 +388,11 @@ describe('BW8j6 storage lots', () => {
     expect(screen.getByText(t('finance.lots.count', { count: 3, open: 3 }))).toBeVisible();
     cleanup();
 
-    // Without the own-lot route the purchase lots still show; the count line is «—».
+    // Without the own lots the table would be half of the lots: the error shows.
     server.use(http.get(`${v1}/finance/storage-lots`, missing));
     signInAs('sahib@shoomla.az');
     renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
-    expect(
-      await screen.findByRole('button', { name: t('finance.lots.openOf', { docNo: lot.docNo }) }),
-    ).toBeVisible();
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
-    expect(screen.queryByText(t('finance.lots.count', { count: 3, open: 3 }))).toBeNull();
+    expect(await screen.findByRole('button', { name: t('common.actions.retry') })).toBeVisible();
   });
 
   test('J6-11', async () => {
@@ -531,7 +518,7 @@ describe('BW8j6 storage lots', () => {
   });
 
   test('J6-14', async () => {
-    server.use(http.post(`${v1}/finance/storage-lots/preview`, missing));
+    server.use(http.post(`${v1}/finance/storage-lots/preview`, () => refuse(503, 'INTERNAL')));
     const { user, form } = await openLotForm();
     await user.selectOptions(
       await form.findByRole('combobox', { name: new RegExp(`^${t('finance.lotForm.product')}`) }),

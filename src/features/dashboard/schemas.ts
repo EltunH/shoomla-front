@@ -44,7 +44,10 @@ export const dashboardSummarySchema = z.object({
   income: money.optional(),
   expense: money.optional(),
   profit: money.optional(),
+  /** The capex records of every year; `capexTotal` adds `initialInvestment`, «İlkin sərmayə» (BR-111). */
   capexAllYears: money.optional(),
+  initialInvestment: money.optional(),
+  capexTotal: money.optional(),
   /** The losses of `year`, beside the profit (BR-112). */
   lossYear: z.object({
     count: z.number().int(),
@@ -83,7 +86,7 @@ export type DashboardChart = z.infer<typeof dashboardChartSchema>;
 
 /**
  * `GET /v1/dashboard/season-yield?farmId=<uuid>|all` (openapi:32186, DTO `dashboard-season-yield-response.dto.ts`): the
- * «Bu mövsüm yığım — fakt» card (DS5), one row per farm × current season × variety, most grams first.
+ * «Bu mövsüm yığım — fakt» card (DS5), one row per variety name over the farms' current seasons, most grams first.
  * `varietyName`, the sort's name as written, names a sort deleted since (owner Q230 b), which is no longer listed.
  */
 export const dashboardSeasonYieldSchema = z.object({
@@ -130,19 +133,9 @@ export const dashboardRecentSchema = z.object({
 export type DashboardRecentItem = z.infer<typeof dashboardRecentSchema>['items'][number];
 
 /**
- * The «bağlararası» lines of the debt cards (DS3, owner Q665 c): the inter-farm figures of the pending
- * `GET /v1/balances/summary` (BR-62, AN-104; the Kassa cards' read, `features/finance/schemas.ts`), nothing else of it.
- * The real backend has no such route yet (404): the lines show «—».
- */
-export const balanceInterFarmSchema = z.object({
-  receivableInterFarm: money,
-  payableInterFarm: money,
-});
-
-/**
  * `GET /v1/dashboard/signals?farmId=<uuid>|all&belowNormDays=0|1|7|30` (openapi:32299, DTO
  * `dashboard-signals-response.dto.ts`): the strip S1 .. S5 (DS2). `attendanceMonth` only for a reader of the tabel;
- * `employeeDebt` and `amountOpen` left out without «Pul məbləğlərini görür».
+ * `employeeDebt`, `todayWages` and `amountOpen` left out without «Pul məbləğlərini görür».
  */
 export const dashboardSignalsSchema = z.object({
   overdueReceivables: z.object({
@@ -167,6 +160,10 @@ export const dashboardSignalsSchema = z.object({
       partyCount: z.number().int(),
     })
     .optional(),
+  /** S0 (BR-108): the crews with a wage due on their farm's today, each at most its balance. */
+  todayWages: z
+    .object({ total: money, groupCount: z.number().int(), names: z.array(z.string()) })
+    .optional(),
   attendanceMonth: z
     .object({
       month: z.string().nullable(),
@@ -178,11 +175,3 @@ export const dashboardSignalsSchema = z.object({
 }) satisfies z.ZodType<ApiSchemas['DashboardSignalsResponseDTO']>;
 
 export type DashboardSignals = z.infer<typeof dashboardSignalsSchema>;
-
-/**
- * `GET /v1/finance/payroll-today` (openapi `PayrollTodayResponseDTO`), only what S0 reads: whether a wage group is due
- * on the farm's today (`wages[].today`, P:9264). Its total, group count and names are not fields (AN-335).
- */
-export const payrollTodayFlagsSchema = z.object({
-  wages: z.array(z.object({ today: z.boolean() })),
-});

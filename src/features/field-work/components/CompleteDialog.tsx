@@ -1929,8 +1929,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                       error={fieldError(errors.paidById)}
                     >
                       {(control) => (
-                        // Search picker «işçi axtar…» (selCwO, P:4810). No «+ Yeni işçi»: a new card has no cash grant yet,
-                        // so it could not pay (R-53).
+                        // Search picker «işçi axtar…» (selCwO, P:4810). A new person has no kassa permission yet
+                        // (R-53): the add row saves them, the picker stays as it was (Q349 a), as every payer list.
                         <FormSearchSelect
                           {...control}
                           control={form.control}
@@ -1938,6 +1938,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
                           options={payerOptions}
                           placeholder={t('fieldWork.complete.personPlaceholder')}
                           emptyText={t('fieldWork.complete.noMatch')}
+                          add={staff.add(entry.farmId)}
                           inputClassName="text-compact"
                         />
                       )}

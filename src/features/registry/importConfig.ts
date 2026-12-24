@@ -1,4 +1,3 @@
-import { NAME_MAX, NAME_MIN, PHONE_MAX } from './schemas';
 import type { PartyType } from './types';
 
 // Header words that map a column to a party field automatically (`_impSyn`, P:9409; matched as «header contains
@@ -34,72 +33,32 @@ export const PARTY_IMPORT_FIELDS: Record<PartyType, readonly PartyImportField[]>
 };
 
 const BOM = '\uFEFF';
-// The backend's party template header (BE:src/modules/imports/imports.constant.ts:19) and its fields in that order.
-const HEADER = 'Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd';
-const TEMPLATE_FIELDS: readonly PartyImportField[] = [
-  'name',
-  'nov',
-  'phone',
-  'addr',
-  'voen',
-  'note',
-];
+// The backend's party template header (BE `PARTY_FILE_HEADER`), its fields in the order of `PARTY_IMPORT_FIELDS`.
+const HEADER = ['Ad', 'Növ', 'Telefon', 'Ünvan', 'VÖEN', 'Qeyd'] as const;
 
 /** A cell holding «;», «"» or a line break goes quoted, «"» doubled (BE:src/modules/imports/utils/csv.helper.ts). */
 const csvCell = (value: string) =>
   /[;"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
-/**
- * The mapped rows as the backend's template CSV (owner Q511 a): the header, then one line per row in order, so the
- * backend's line N is row N - 2; a field the tab has not (the landowners' «Növ») stays empty.
- */
-export const partyImportCsv = (rows: readonly Record<string, string | number>[]) =>
-  [
-    HEADER,
-    ...rows.map((row) =>
-      TEMPLATE_FIELDS.map((field) => csvCell(String(row[field] ?? ''))).join(';'),
-    ),
-  ].join('\n');
-
 /** The backend's name key (case and İ / I / ı folded, Z-18; mock `names.ts`). */
 export const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
-const PHONE_TEXT = /^[+\d\s()-]+$/;
-/** The customer «Növ» values, any case and İ/I/ı (P:9491; the backend's `legalForm`, BR-28). */
-const LEGAL_FORMS = ['fiziki', 'hüquqi'];
 
 /**
- * The prototype's row rules the backend lacks (P:9485-9497, owner Q542 b, BR-76; input checks, no figure): a name of one
- * character (an empty one is the backend's own refusal), a name over 120 (Q168 a), a phone that is not digits / «+» /
- * spaces / «()-», has fewer than 5 digits or is over 20 characters, a name a party of another type of the orchard holds
- * (Z-17 b); in the prototype's order also a name an earlier line of the file holds (P:9487, Q610 a) and a customer
- * «Növ» other than Fiziki / Hüquqi (P:9491, Q167 a; gate BG1b G-50). The first broken rule, or null.
+ * The party import's row errors by the backend's `code` (BE `IMPORT_ERROR_CODE`, BR-76): each has the app's own text
+ * (`registry.importRule.{code}`).
  */
-export function partyImportRule(
-  { name, phone, nov = '' }: { name: string; phone: string; nov?: string },
-  type: PartyType,
-  parties: readonly { name: string; type: PartyType }[],
-  earlier: readonly string[] = [],
-) {
-  if (name !== '' && name.length < NAME_MIN) return { code: 'NAME_SHORT', value: name } as const;
-  if (name.length > NAME_MAX) return { code: 'NAME_LONG', value: name } as const;
-  const key = nameKey(name);
-  if (name !== '' && earlier.some((other) => nameKey(other) === key)) {
-    return { code: 'NAME_REPEATED', value: name } as const;
-  }
-  if (type === 'CUSTOMER' && nov !== '' && !LEGAL_FORMS.includes(nameKey(nov))) {
-    return { code: 'NOV_INVALID', value: nov } as const;
-  }
-  if (
-    phone !== '' &&
-    (!PHONE_TEXT.test(phone) || phone.replace(/\D/g, '').length < 5 || phone.length > PHONE_MAX)
-  ) {
-    return { code: 'PHONE_INVALID', value: phone } as const;
-  }
-  if (name !== '' && parties.some((party) => party.type !== type && nameKey(party.name) === key)) {
-    return { code: 'NAME_TAKEN', value: name } as const;
-  }
-  return null;
-}
+const PARTY_IMPORT_CODES = [
+  'NAME_EMPTY',
+  'NAME_SHORT',
+  'NAME_LONG',
+  'NAME_REPEATED',
+  'NAME_TAKEN',
+  'NOV_INVALID',
+  'PHONE_INVALID',
+  'TEXT_LONG',
+] as const;
+export const partyImportCode = (code: string | undefined) =>
+  PARTY_IMPORT_CODES.find((known) => known === code);
 
 /**
  * The materials catalogue import (BF1, owner Q250 a; `_impCfg.materials` P:9414, synonyms P:9409): «phı» too, because
@@ -138,15 +97,15 @@ export const isImportNumber = (cell: string) => {
 
 /**
  * The «Bağ» column of a «Bütün bağlar» catalogue export (owner Q645 a), read back by the import (Q651 a, Q658 a): a
- * mapping field of every catalogue import, sent after the template's columns; the backend picks the orchard's rows.
+ * mapping field of every registry import, sent after the template's columns; the backend picks the orchard's rows.
  */
 export const CATALOG_FARM_FIELD = 'farm';
 export const CATALOG_FARM_COLUMN = 'Bağ';
 export const CATALOG_FARM_SYNONYMS = ['bağ', 'bag', 'farm'] as const;
 
 /**
- * The mapped rows as a catalogue template CSV (BR-96, BR-99, BR-101, BR-103): the header, then one line per row in
- * order; the «Bağ» column last when a row has a cell in it (Q651 a), else the template alone.
+ * The mapped rows as a template CSV (parties, BR-96, BR-99, BR-101, BR-103): the header, then one line per row in
+ * order, so the backend's line N is row N - 2; the «Bağ» column last when a row has a cell in it (Q651 a), else the template alone.
  */
 const catalogImportCsv =
   (header: readonly string[], fields: readonly string[]) =>
@@ -159,6 +118,9 @@ const catalogImportCsv =
       ...rows.map((row) => sent.map((field) => csvCell(String(row[field] ?? ''))).join(';')),
     ].join('\n');
   };
+
+/** The party rows as the template CSV; a field the tab has not (the landowners' «Növ») stays empty. */
+export const partyImportCsv = catalogImportCsv(HEADER, PARTY_IMPORT_FIELDS.CUSTOMER);
 
 export const materialImportCsv = catalogImportCsv(MATERIAL_IMPORT_HEADER, MATERIAL_IMPORT_FIELDS);
 
@@ -234,11 +196,11 @@ export const TASK_IMPORT_TEMPLATE = {
 export const PARTY_IMPORT_TEMPLATES: Record<PartyType, { fileName: string; content: string }> = {
   CUSTOMER: {
     fileName: 'import-sablon-customers.csv',
-    content: `${BOM}${HEADER}\r\nAraz Market ASC;Hüquqi;012 345 67 89;Bakı;1409876543;sezon alıcısı\r\nXaçmaz Meyvə MMC;Hüquqi;070 111 22 33;Xaçmaz;;ixrac tərəfdaşı\r\n`,
+    content: `${BOM}${HEADER.join(';')}\r\nAraz Market ASC;Hüquqi;012 345 67 89;Bakı;1409876543;sezon alıcısı\r\nXaçmaz Meyvə MMC;Hüquqi;070 111 22 33;Xaçmaz;;ixrac tərəfdaşı\r\n`,
   },
   SUPPLIER: {
     fileName: 'import-sablon-suppliers.csv',
-    content: `${BOM}${HEADER}\r\nAqroKimya Servis MMC;Gübrə-dərman;050 123 45 67;Bakı, Nizami küç. 12;1401234567;əsas dərman təchizatçısı\r\nQuba Ting Bazası;Ting;055 987 65 43;Quba rayonu;;\r\n`,
+    content: `${BOM}${HEADER.join(';')}\r\nAqroKimya Servis MMC;Gübrə-dərman;050 123 45 67;Bakı, Nizami küç. 12;1401234567;əsas dərman təchizatçısı\r\nQuba Ting Bazası;Ting;055 987 65 43;Quba rayonu;;\r\n`,
   },
   LANDOWNER: {
     fileName: 'import-sablon-landowners.csv',

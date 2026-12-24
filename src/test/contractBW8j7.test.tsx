@@ -313,7 +313,7 @@ describe('BW8j7 the booking', () => {
     await view.user.click(dialog.getAllByRole('button', { name: t('finance.salary.owed') })[1]!);
     await assign(view, dialog);
     // The payer list is the farm's cash list: the owner (a system user) is in it (J1-18, Q512 a).
-    await pick(view, dialog, new RegExp(t('finance.salary.executedBy')), 'Elçin Şəfa');
+    await pick(view, dialog, new RegExp(t('finance.salary.executedBy')), 'Elçin Şəfa (siz)');
     await waitFor(() => expect(previews.length).toBeGreaterThan(0));
     expect(dialog.getByText(t('finance.salary.total', { count: 2, summary: '—' }))).toBeVisible();
     await waitFor(() => expect(confirmOf(dialog)).toBeEnabled());
@@ -452,7 +452,7 @@ describe('BW8j7 the booking', () => {
     const { dialog } = view;
     await view.user.click(dialog.getAllByRole('button', { name: t('finance.salary.owed') })[1]!);
     await assign(view, dialog);
-    await pick(view, dialog, new RegExp(t('finance.salary.executedBy')), 'Elçin Şəfa');
+    await pick(view, dialog, new RegExp(t('finance.salary.executedBy')), 'Elçin Şəfa (siz)');
     await waitFor(() => expect(confirmOf(dialog)).toBeEnabled());
     await view.user.click(confirmOf(dialog));
     expect(
@@ -649,7 +649,7 @@ describe('BW8j7 the other readers', () => {
     });
     await view.user.click(payer);
     expect(
-      await within(payer.parentElement!).findByRole('option', { name: 'Elçin Şəfa' }),
+      await within(payer.parentElement!).findByRole('option', { name: 'Elçin Şəfa (siz)' }),
     ).toBeVisible();
   });
 });

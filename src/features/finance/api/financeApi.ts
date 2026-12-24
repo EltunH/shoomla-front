@@ -284,6 +284,9 @@ const stateQuery = (state: ExpenseState | null): EventQuery =>
         ? { state }
         : {};
 
+/** The search of the record and shipment lists starts at 2 letters (openapi minLength 2): one letter is a 422. */
+const RECORD_SEARCH_MIN = 2;
+
 export function expenseEventQuery(
   kind: FinanceKind,
   group: ExpenseGroup,
@@ -292,7 +295,7 @@ export function expenseEventQuery(
   return {
     kind,
     ...(group === 'ALL' ? {} : { group }),
-    ...(filters.q ? { q: filters.q } : {}),
+    ...(filters.q.length >= RECORD_SEARCH_MIN ? { q: filters.q } : {}),
     ...stateQuery(filters.state),
     ...(filters.categoryIds ? { categoryId: filters.categoryIds } : {}),
     ...(filters.from ? { from: filters.from } : {}),
@@ -303,7 +306,7 @@ export function expenseEventQuery(
 export function saleEventQuery(filters: SaleFilters, sort: SaleSort): EventQuery {
   return {
     kind: 'INCOME',
-    ...(filters.q ? { q: filters.q } : {}),
+    ...(filters.q.length >= RECORD_SEARCH_MIN ? { q: filters.q } : {}),
     ...(filters.channel ? { channel: filters.channel } : {}),
     ...(filters.payment ? { payment: filters.payment } : {}),
     ...(filters.status ? { status: filters.status } : {}),
@@ -325,7 +328,7 @@ const oldestAge = (aging: Aging | null) =>
   aging ? (OLDEST_FIRST.find((bucket) => aging[AGING_KEYS[bucket]] > 0) ?? null) : null;
 
 /** A pending read (D-j6): the backend lacks the route (404) or matches it as another one (422). */
-export const isMissingRead = (error: unknown) =>
+const isMissingRead = (error: unknown) =>
   isApiError(error) && (error.status === 404 || error.status === 422);
 
 /**
@@ -483,19 +486,19 @@ export const financeApi = {
       query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/finance/damage-journal/summary', 'get'>,
       ...signalOption(signal),
     }),
-  /** Göndərmələr (pending BR-61, AN-112); an empty season or search is left out. */
+  /** Göndərmələr; an empty season and a search under 2 letters are left out. */
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number, signal?: AbortSignal) =>
     apiRequest('/finance/shipments', shipmentListSchema, {
       query: {
         ...farmScopeQuery(farmId),
         status: filters.status,
         ...(filters.season ? { season: filters.season } : {}),
-        ...(filters.q ? { q: filters.q } : {}),
+        ...(filters.q.length >= RECORD_SEARCH_MIN ? { q: filters.q } : {}),
         limit: String(limit),
       },
       ...signalOption(signal),
     }),
-  /** The own-harvest lots and the count over every lot (pending BR-59); an empty filter is left out. */
+  /** The own-harvest lots and the count over every lot; an empty filter is left out. */
   storageLots: (farmId: FarmScope, filters: StorageLotFilters, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots', storageLotListSchema, {
       query: {
@@ -505,32 +508,32 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
-  /** Pending BR-59: the own-lot form's products and sorts by id and the orchard's warning days. */
+  /** The own-lot form's products and sorts by id and the orchard's warning days. */
   storageLotOptions: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots/options', storageLotOptionsSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),
-  /** Pending BR-08: the lot form's figures, by ids. */
+  /** The lot form's figures, by ids. */
   storageLotPreview: (body: StorageLotPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots/preview', storageLotPreviewSchema, {
       method: 'POST',
       body,
       ...signalOption(signal),
     }),
-  /** Pending BR-59: an own-harvest lot. */
+  /** An own-harvest lot. */
   createStorageLot: (body: StorageLotRequest) =>
     apiRequest('/finance/storage-lots', z.object({ id: z.string(), docNo: z.string() }), {
       method: 'POST',
       body,
     }),
-  /** Pending BR-59: Sahib only; a lot of either source, its farm named like every void (D-j2). */
+  /** Sahib only; a lot of either source, its farm named like every void (D-j2). */
   closeStorageLot: (id: string, farmId: string) =>
     apiCommand(`/finance/storage-lots/${encodeURIComponent(id)}/close`, {
       method: 'POST',
       body: { farmId },
     }),
-  /** Pending BR-59: Sahib only, with a reason. */
+  /** Sahib only, with a reason. */
   reopenStorageLot: (id: string, farmId: string, reason: string) =>
     apiRequest(
       `/finance/storage-lots/${encodeURIComponent(id)}/reopen`,
@@ -538,28 +541,18 @@ export const financeApi = {
       z.object({ writeOffRemoved: z.boolean() }),
       { method: 'POST', body: { farmId, reason } },
     ),
-  /** An own-harvest lot's card (pending BR-59) on the list row's farm, as the purchase card (FF-g-4). */
+  /** An own-harvest lot's card on the list row's farm, as the purchase card (FF-g-4). */
   storageLot: (id: string, farmId: string, signal?: AbortSignal) =>
     apiRequest(`/finance/storage-lots/${encodeURIComponent(id)}`, storageLotCardSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),
-  /**
-   * openapi `GET /v1/finance/lots` every page: the purchase lots of the scope (owner Q567 a); with `varietyId` and `on`
-   * only those holding some of the sort, bought by that day (the sale form's choice, J6-17).
-   */
-  purchaseLots: (
-    farmId: FarmScope,
-    signal?: AbortSignal,
-    sale?: { varietyId: string; on: string },
-  ) =>
+  /** openapi `GET /v1/finance/lots` every page: the purchase lots of the scope (owner Q567 a). */
+  purchaseLots: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages(
       '/finance/lots',
       purchaseLotSchema,
-      { ...farmScopeQuery(farmId), ...sale } satisfies Pick<
-        ApiQuery<'/v1/finance/lots', 'get'>,
-        'farmId' | 'varietyId' | 'on'
-      >,
+      farmScopeQuery(farmId) satisfies Pick<ApiQuery<'/v1/finance/lots', 'get'>, 'farmId'>,
       signal,
     ),
   /** openapi `GET /v1/finance/lots/{id}?farmId`: a purchase lot's card. */
@@ -571,6 +564,12 @@ export const financeApi = {
   /** openapi `POST /v1/finance/lots`: a purchase lot and its expense in one write. */
   createPurchaseLot: (body: PurchaseLotRequest) =>
     apiRequest('/finance/lots', purchaseLotSchema, { method: 'POST', body }),
+  /** openapi `POST /v1/finance/lots/{id}/cancel`: a bought lot and its expense go together; a sale's take holds it. */
+  cancelPurchaseLot: (id: string, body: VoidRequest) =>
+    apiRequest(`/finance/lots/${encodeURIComponent(id)}/cancel`, voidedRecordSchema, {
+      method: 'POST',
+      body: body satisfies ApiBody<'/v1/finance/lots/{id}/cancel', 'post'>,
+    }),
   /** openapi `GET /v1/finance/sales/{id}/card?farmId`: a sale's load card. */
   shipmentCard: (id: string, farmId: string, signal?: AbortSignal) =>
     apiRequest(`/finance/sales/${encodeURIComponent(id)}/card`, shipmentCardSchema, {
@@ -907,7 +906,6 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** AN-101 (inferred path). */
   cashCountPreview: (body: { farmId: string; countedAmount?: number }, signal?: AbortSignal) =>
     apiRequest('/cash-counts/preview', cashCountPreviewSchema, {
       method: 'POST',
@@ -916,7 +914,7 @@ export const financeApi = {
     }),
   createCashCount: (body: CashCountRequest) =>
     apiRequest('/cash-counts', cashCountSchema, { method: 'POST', body }),
-  /** The void of a count (owner Q552 re-decided b): pending BR-68, the backend answers 404 until it has the route. */
+  /** The void of a count (owner Q552 re-decided b). */
   voidCashCount: (id: string, body: VoidRequest) =>
     apiCommand(`/cash-counts/${encodeURIComponent(id)}/void`, { method: 'POST', body }),
   /** «+ İlkin qalıq» of one farm, every page, newest first (openapi); write; void with a reason. */
@@ -952,7 +950,13 @@ export const financeApi = {
    */
   events: async (farmId: FarmScope, query: EventQuery, pages: number, signal?: AbortSignal) => {
     const items: FinEvent[] = [];
-    let meta: RecordListMeta = { page: 1, limit: RECORD_PAGE, total: 0, totalCapped: false };
+    let meta: RecordListMeta = {
+      page: 1,
+      limit: RECORD_PAGE,
+      total: 0,
+      totalCapped: false,
+      sum: { groupTotal: null, matchedTotal: 0, scopeTotal: 0 },
+    };
     for (let page = 1; page <= pages; page += 1) {
       const answer = await apiPageWith('/finance/events', finEventSchema, recordListMetaSchema, {
         query: { ...farmScopeQuery(farmId), ...query, page, limit: RECORD_PAGE },
@@ -1096,10 +1100,7 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
-  /**
-   * The farm totals of «Satış xülasəsi» and the Yerli / İxrac cards across seasons: read without `seasonId` (pending
-   * BR-64, AN-100; owner Q565 re-decided a); the real backend refuses it and the card shows «—».
-   */
+  /** The farm totals of «Satış xülasəsi» and the Yerli / İxrac cards across seasons: read without `seasonId`. */
   incomeSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/income-summary', incomeSummarySchema, {
       query: farmScopeQuery(farmId),
@@ -1117,14 +1118,11 @@ export const financeApi = {
       query: { farmId, seasonId } satisfies ApiQuery<'/v1/finance/product-balance', 'get'>,
       ...signalOption(signal),
     }),
-  /** «Xidmət / Digər gəlir» (owner Q560 a, pending BR-65, AN-97): a 404 / 422 lists none. */
+  /** «Xidmət / Digər gəlir» (owner Q560 a, AN-97): every live record on one page. */
   otherIncome: (farmId: FarmScope, signal?: AbortSignal) =>
     apiPageWith('/finance/other-income', finEventSchema, recordListMetaSchema, {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
-    }).catch((error: unknown) => {
-      if (isMissingRead(error)) return null;
-      throw error;
     }),
   /** Sərmayə cards and category filter (AN-94, AN-113, inferred path). */
   capexSummary: (farmId: FarmScope, signal?: AbortSignal) =>
@@ -1211,10 +1209,10 @@ export const financeApi = {
    * AN-108 (inferred): 423 R-52 on the old or new date, 422 rule `date-after-payment`; answers the detail. The record's
    * farm goes with it, as every finance write (D-j2, FF-g-6).
    */
-  setBusinessDate: (id: string, farmId: string, businessDate: string) =>
+  setBusinessDate: (id: string, body: ApiBody<'/v1/finance/events/{id}/business-date', 'patch'>) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}/business-date`, expenseDetailSchema, {
       method: 'PATCH',
-      body: { farmId, businessDate },
+      body,
     }),
   /**
    * BR-98 (owner Q631 a, Q639 a): the party of a credit record written without one, once; 409 `STALE_UPDATE`, 422
@@ -1251,6 +1249,12 @@ export const financeApi = {
   /** MS §4.1 purchase void, offered from the Məsrəf rows (Q45 a); the purchase's farm (D-j2). */
   voidPurchase: (id: string, body: ApiBody<'/v1/purchases/{id}/void', 'post'>) =>
     apiRequest(`/purchases/${encodeURIComponent(id)}/void`, voidedRecordSchema, {
+      method: 'POST',
+      body,
+    }),
+  /** A fuel purchase (Owner only): its expense goes with it; 423 R-13 once fuel from it was used. */
+  voidFuelPurchase: (id: string, body: ApiBody<'/v1/fuel-moves/{id}/void', 'post'>) =>
+    apiRequest(`/fuel-moves/${encodeURIComponent(id)}/void`, voidedRecordSchema, {
       method: 'POST',
       body,
     }),

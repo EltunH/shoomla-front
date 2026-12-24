@@ -17,7 +17,17 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { nameKey } from '../names';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
+import {
+  byLine,
+  csvRecords,
+  farmScopedRecords,
+  importBodyTooLarge,
+  importCapRefusal,
+  nameProblems,
+  rowsRefusal,
+  type ImportRowError,
+  type ImportSkip,
+} from './parties';
 
 // Mock of «Reyestr › Sortlar» as openapi `/v1/varieties` at 82533ed (BW8b3): DTOs `VarietyResponseDTO`,
 // `CreateVarietyRequestDTO`, `UpdateVarietyRequestDTO`. `GET /v1/varieties` is the one variety list: the registry tab and
@@ -196,7 +206,13 @@ const shownName = (variety: VarietyRecord) =>
 // `sources/import-sablonlar/5-sortlar.csv`), the materials import's shape (BR-96).
 const IMPORT_HEADER = ['Sort adı', 'Məhsul', 'Yetişmə', 'Saxlama'] as const;
 /** The form's name limit (owner Q542 b: `NAME_MAX` 120). */
-const IMPORT_NAME_MAX = 120;
+/** The record field each template column fills, as the backend names it beside the column. */
+const IMPORT_FIELD: Record<string, string> = {
+  'Sort adı': 'name',
+  Məhsul: 'productId',
+  Yetişmə: 'ripening',
+  Saxlama: 'storageMonthsMin',
+};
 const importSchema = z.object({
   farmId: z.string().min(1),
   csv: z.string(),
@@ -289,7 +305,7 @@ function planVarietyImport(
       ),
     };
   }
-  const errors: { line: number; column: string; message: string }[] = [...scope.errors];
+  const errors: ImportRowError[] = [...scope.errors];
   const rows: {
     line: number;
     name: string;
@@ -313,22 +329,27 @@ function planVarietyImport(
     const [name = '', productText = '', ripenText = '', keepText = ''] = record.cells.map((cell) =>
       cell.trim(),
     );
-    const refuse = (column: string, message: string) => errors.push({ line, column, message });
+    const refuse = (column: string, code: string, message: string) =>
+      errors.push({ line, column, code, field: IMPORT_FIELD[column] ?? '', message });
     const product = productText ? importProduct(farmId, productText) : undefined;
     const fileKey = `${product?.id ?? nameKey(productText)}|${nameKey(name)}`;
-    if (name.length < 2) refuse('Sort adı', 'A sort has a name of at least 2 characters');
-    else if (name.length > IMPORT_NAME_MAX) {
-      refuse('Sort adı', `At most ${IMPORT_NAME_MAX} characters`);
-    } else if (seen.has(fileKey))
-      refuse('Sort adı', 'An earlier line has the same name and product');
+    for (const { code, message } of nameProblems(name, seen.has(fileKey))) {
+      refuse('Sort adı', code, message);
+    }
     seen.add(fileKey);
-    if (productText === '') refuse('Məhsul', 'Required');
-    else if (!product) refuse('Məhsul', 'No active product of the farm has this name (3.10.5-fk)');
+    if (!product) {
+      refuse('Məhsul', 'PRODUCT_INVALID', 'An active product of this farm by its name');
+    }
     const season = importRipening(ripenText);
-    if (season === undefined) refuse('Yetişmə', 'Not a season (Yay, Yay sonu, Payız) or a month');
+    if (season === undefined)
+      refuse('Yetişmə', 'VALUE_INVALID', 'Not a season (Yay, Yay sonu, Payız) or a month');
     const storage = importStorage(keepText);
     if (!storage)
-      refuse('Saxlama', 'Whole months «5», «5 ay» or «4-6», low <= high (3.10.5-storage)');
+      refuse(
+        'Saxlama',
+        'VALUE_INVALID',
+        'Whole months «5», «5 ay» or «4-6», low <= high (3.10.5-storage)',
+      );
     if (
       errors.some((error) => error.line === line) ||
       !product ||
@@ -339,26 +360,15 @@ function planVarietyImport(
     }
     rows.push({ line, name, productId: product.id, ripening: season, ...storage });
   }
-  const skipped: { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' }[] = [
-    ...scope.other,
-  ];
+  const skipped: ImportSkip[] = [...scope.other];
   const fresh = rows.filter((row) => {
     const exists = heldSort(farmId, row.productId, row.name) !== undefined;
     if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
     return !exists;
   });
   // A refused file names its skipped lines too (BR-101), so the preview shows a held sort DƏYİŞİKSİZ, not YENİ.
-  if (errors.length) {
-    return {
-      refusal: apiError(
-        422,
-        'VALIDATION',
-        `${errors.length} row(s) break a rule; nothing was written`,
-        { rule: 'IM-rows', details: { errors, skipped } },
-      ),
-    };
-  }
-  return { fresh, skipped };
+  if (errors.length) return { refusal: rowsRefusal(errors, skipped) };
+  return { fresh, skipped: byLine(skipped) };
 }
 
 export const varietiesHandlers = [
@@ -530,6 +540,9 @@ export const varietiesHandlers = [
   http.put(`${v1}/varieties/:id/color`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    if ((userFromRequest(request)?.farmIds.length ?? 0) > 0) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'A colour is set by a caller who covers every farm');
+    }
     const body = colorSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const current = findVariety(request, params.id);
@@ -564,7 +577,7 @@ export const varietiesHandlers = [
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
-    return ok({ linkedCount: plantingsOf(current).length, blocked: false });
+    return ok({ linkedCount: plantingsOf(current).length });
   }),
 
   // «Əkmə qeydləri» of the detail (P:9879-9881): plantings of this sort and their kvartals, by id (Q230 a).

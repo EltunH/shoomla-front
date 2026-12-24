@@ -38,8 +38,8 @@ export function DashboardView() {
         }
       />
       <HeroCards farmId={farmId} />
-      <SignalStrip farmId={farmId} seesMoney={seesMoney} />
-      <DebtsYearRow farmId={farmId} seesMoney={seesMoney} />
+      <SignalStrip farmId={farmId} />
+      <DebtsYearRow farmId={farmId} />
       {/* `R.dashRow` (P:8557): margin-top 18, `1.55fr 1fr` gap 18, phone one column. */}
       <div className="mt-[18px] grid grid-cols-1 gap-[18px] md:grid-cols-[1.55fr_1fr]">
         <IncomeExpenseChart farmId={farmId} seesMoney={seesMoney} />

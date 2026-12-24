@@ -134,7 +134,8 @@ test('I-5, I-6, I-9, I-13, I-15: a kind change keeps the fields; qayit holders, 
   expect(await options(user, form, /^Haradan/)).toEqual(['Bakı Marketləri ASC']);
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
   await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 ədəd'));
-  const deposit = form.getByRole('textbox', { name: /^Depozit qaytarıldı/ });
+  // The field comes with the answer for the typed quantity too: asked once more when its 300 ms wait ends just then.
+  const deposit = await form.findByRole('textbox', { name: /^Depozit qaytarıldı/ });
   expect(plain(form.getByText(/^Depozit qaytarıldı/).textContent)).toBe(
     'Depozit qaytarıldı (₼) — bu tərəfdə açıq: 90 ₼',
   );

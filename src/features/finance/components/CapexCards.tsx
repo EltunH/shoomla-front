@@ -13,9 +13,9 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { formatMoney } from '@/shared/lib/format';
 import { ConfirmDialog, ErrorState, InfoTip, LoadingLabel, toast } from '@/shared/ui';
-import { isMissingRead } from '../api/financeApi';
 import { financePermissions } from '../permissions';
-import { isMoney } from '../schemas';
+import { moneyText } from '../records';
+import { isMoney, MAX_RECORD_AMOUNT } from '../schemas';
 import type { CapexSummary } from '../types';
 
 const LABEL = 'text-compact font-medium text-muted';
@@ -50,17 +50,16 @@ export function CapexCards({
             </span>
           </InfoTip>
         </div>
-        {/* The summary route is pending (BR-62): its 404 / 422 is «—», another failure offers a retry. */}
-        {summary.isError && !isMissingRead(summary.error) ? (
+        {summary.isError ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         ) : (
-          <div className={cn(FIGURE, 'text-info')}>{data ? formatMoney(data.total) : '—'}</div>
+          <div className={cn(FIGURE, 'text-info')}>{moneyText(data?.total)}</div>
         )}
-        {data && data.initialCapital > 0 && (
+        {data?.initialCapital ? (
           <div className="mt-[3px] text-badge text-muted tnum">
-            {t('finance.capex.recordedWithInitial', { amount: formatMoney(data.grandTotal) })}
+            {t('finance.capex.recordedWithInitial', { amount: moneyText(data.grandTotal) })}
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -73,7 +72,8 @@ export function CapexCards({
 function InitialCapital({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const access = useAccess();
-  const read = useInitialInvestmentQuery(farmId);
+  // The figure is money: not asked for a reader without it, «—» instead of «yazılmayıb».
+  const read = useInitialInvestmentQuery(farmId, financePermissions(access).seesMoney);
   const save = useSetInitialInvestmentMutation();
   const amount = read.data ? (read.data.amount ?? 0) : undefined;
   const token = read.data?.updatedAt ?? null;
@@ -117,7 +117,7 @@ function InitialCapital({ farmId }: { farmId: string | null }) {
   const submit = () => {
     if (draft === null) return;
     const text = draft.trim();
-    if (text !== '' && !isMoney(text)) {
+    if (text !== '' && (!isMoney(text) || toScaled(text, QEPIK_PER_MANAT) > MAX_RECORD_AMOUNT)) {
       setIsInvalid(true);
       return;
     }

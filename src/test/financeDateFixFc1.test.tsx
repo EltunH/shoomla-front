@@ -346,28 +346,28 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
 
   test('refusals: 403 for a reader, 423 R-52 on the old or the new date, 422 after the payment, 422 on a void record', async () => {
     as('baxis@shoomla.az');
-    await expect(financeApi.setBusinessDate('ev-ms-002', 'f1', '2026-10-01')).rejects.toMatchObject(
-      {
-        status: 403,
-      },
-    );
+    await expect(
+      financeApi.setBusinessDate('ev-ms-002', { farmId: 'f1', businessDate: '2026-10-01' }),
+    ).rejects.toMatchObject({
+      status: 403,
+    });
     as('sahib@shoomla.az');
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-20' };
-    await expect(financeApi.setBusinessDate('ev-ms-002', 'f1', '2026-10-01')).rejects.toMatchObject(
-      {
-        status: 423,
-        code: 'LOCKED',
-        rule: 'R-52',
-        details: { lockDate: '2026-09-20', date: '2026-09-15' },
-      },
-    );
+    await expect(
+      financeApi.setBusinessDate('ev-ms-002', { farmId: 'f1', businessDate: '2026-10-01' }),
+    ).rejects.toMatchObject({
+      status: 423,
+      code: 'LOCKED',
+      rule: 'R-52',
+      details: { lockDate: '2026-09-20', date: '2026-09-15' },
+    });
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: '2026-09-10' };
-    await expect(financeApi.setBusinessDate('ev-ms-002', 'f1', '2026-09-10')).rejects.toMatchObject(
-      {
-        status: 423,
-        details: { date: '2026-09-10' },
-      },
-    );
+    await expect(
+      financeApi.setBusinessDate('ev-ms-002', { farmId: 'f1', businessDate: '2026-09-10' }),
+    ).rejects.toMatchObject({
+      status: 423,
+      details: { date: '2026-09-10' },
+    });
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
     await financeApi.createPayment({
       farmId: 'f1',
@@ -380,26 +380,26 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
       paidById: 'emp-f1-2',
       clientUuid: crypto.randomUUID(),
     });
-    await expect(financeApi.setBusinessDate('ev-ms-002', 'f1', '2026-10-21')).rejects.toMatchObject(
-      {
-        status: 422,
-        code: 'VALIDATION',
-        rule: 'date-after-payment',
-        details: { paymentDate: '2026-10-20' },
-      },
-    );
-    await expect(financeApi.setBusinessDate('ev-ms-006', 'f1', '2026-10-01')).rejects.toMatchObject(
-      {
-        status: 422,
-        rule: 'no-date-fix',
-      },
-    );
-    await expect(financeApi.setBusinessDate('ev-ms-002', 'f1', '2026-13-45')).rejects.toMatchObject(
-      {
-        status: 422,
-        code: 'VALIDATION',
-      },
-    );
+    await expect(
+      financeApi.setBusinessDate('ev-ms-002', { farmId: 'f1', businessDate: '2026-10-21' }),
+    ).rejects.toMatchObject({
+      status: 422,
+      code: 'VALIDATION',
+      rule: 'date-after-payment',
+      details: { paymentDate: '2026-10-20' },
+    });
+    await expect(
+      financeApi.setBusinessDate('ev-ms-006', { farmId: 'f1', businessDate: '2026-10-01' }),
+    ).rejects.toMatchObject({
+      status: 422,
+      rule: 'no-date-fix',
+    });
+    await expect(
+      financeApi.setBusinessDate('ev-ms-002', { farmId: 'f1', businessDate: '2026-13-45' }),
+    ).rejects.toMatchObject({
+      status: 422,
+      code: 'VALIDATION',
+    });
     expect(db.financeEvents.find((item) => item.id === 'ev-ms-002')?.businessDate).toBe(
       '2026-09-15',
     );
@@ -412,14 +412,17 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     const wage = before.items.find((row) => row.docNo === 'MS-021')!;
     const entry = db.workEntries.find((item) => item.id === wage.id)!;
     const workDay = entry.businessDate;
-    const answer = await financeApi.setBusinessDate(wage.id, 'f1', '2026-10-02');
+    const answer = await financeApi.setBusinessDate(wage.id, {
+      farmId: 'f1',
+      businessDate: '2026-10-02',
+    });
     expect(answer.businessDate).toBe('2026-10-02');
     const after = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     expect(after.items.find((row) => row.id === wage.id)?.businessDate).toBe('2026-10-02');
     expect(entry.businessDate).toBe(workDay);
     // A driver-pay record (its own id) in the Maya explain list.
     const driver = after.items.find((row) => row.docNo === 'MS-060')!;
-    await financeApi.setBusinessDate(driver.id, 'f1', '2026-10-03');
+    await financeApi.setBusinessDate(driver.id, { farmId: 'f1', businessDate: '2026-10-03' });
     const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
     const explain = await explainRecords('f1', none);
     expect(explain.records.find((record) => record.docNo === 'MS-060')?.businessDate).toBe(
@@ -433,7 +436,7 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
     const before = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const wage = before.items.find((row) => row.docNo === 'MS-037')!;
-    await financeApi.setBusinessDate(wage.id, 'f1', '2026-10-01');
+    await financeApi.setBusinessDate(wage.id, { farmId: 'f1', businessDate: '2026-10-01' });
     const after = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     expect(after.items.find((row) => row.docNo === 'MS-037')?.businessDate).toBe('2026-10-01');
     expect(after.items.find((row) => row.docNo === 'MS-061')?.businessDate).toBe('2026-10-18');
@@ -450,7 +453,7 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
     const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const wage = rows.items.find((row) => row.docNo === 'MS-037')!;
-    await financeApi.setBusinessDate(wage.id, 'f1', '2026-10-01');
+    await financeApi.setBusinessDate(wage.id, { farmId: 'f1', businessDate: '2026-10-01' });
     // Its own schedule: Thursday 01.10 is due Friday 02.10, 28 days late.
     expect((await crew())?.overdueDays).toBe(28);
   });

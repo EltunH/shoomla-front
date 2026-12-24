@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { isApiError } from '@/shared/api';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { catalogKeys } from '../api/catalogApi';
 import { varietiesSource } from '../api/varietiesApi';
@@ -15,7 +14,7 @@ import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
  * or a base sort this farm changed, P:9878: only the backend's `overridesBase` says so, owner Q499 b, BR-75; the app
  * compares nothing), and «Əkmə qeydləri»: the backend's count of
  * the sort's plantings and their kvartals by id (AN-221, owner Q230 a), read again on each open, in the orchard's own
- * term (Q128). The backend has no usage route yet (BR-30 extension): its 404 shows «—» (owner Q494 a).
+ * term (Q128); a failed read is the error with a retry.
  */
 export function VarietyDetail({ row }: { row: VarietyRow }) {
   const { t } = useTranslation();
@@ -25,7 +24,6 @@ export function VarietyDetail({ row }: { row: VarietyRow }) {
     queryFn: ({ signal }) => varietiesSource.api.usage(row.id, signal),
     staleTime: 0,
   });
-  const missing = isApiError(usage.error) && usage.error.status === 404;
   const source = row.systemKey
     ? row.overridesBase
       ? 'registry.catalog.varieties.source.overridden'
@@ -45,16 +43,14 @@ export function VarietyDetail({ row }: { row: VarietyRow }) {
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.detail.source')}>{t(source)}</CatalogDetailRow>
       </dl>
-      {usage.isError && !missing ? (
+      {usage.isError ? (
         <ErrorState error={usage.error} onRetry={() => void usage.refetch()} />
       ) : (
         <CatalogRelations
           rows={[
             {
               label: t('registry.catalog.varieties.related.plantings'),
-              value: missing ? (
-                '—'
-              ) : !usage.data ? (
+              value: !usage.data ? (
                 <Skeleton className="h-4 w-24" />
               ) : usage.data.plantings > 0 ? (
                 t('registry.catalog.varieties.related.plantingCount', {

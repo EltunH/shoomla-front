@@ -73,6 +73,10 @@ export const AUDIT_SOURCES = [
   'registry:users',
   'auth',
   'report',
+  'report:finance',
+  'report:field-work',
+  'report:materials',
+  'report:audit',
   'settings:farm',
   'platform',
 ] as const;
@@ -138,59 +142,14 @@ export const OPERATION_KEYS = [
   'activated',
   'deactivated',
   'requested',
+  'evaluated',
+  'unseen',
+  'copied',
+  'login_refused_suspended',
 ] as const;
 
 type OperationKey = (typeof OPERATION_KEYS)[number];
 
-/**
- * The action words that name exactly one backend code today, with that code (backend `*_OPERATION` constants, e.g.
- * `machinery.constant.ts:10-16`, `users.constant.ts:48-67`; `docs/inventory/drafts/ob-audit-operations-research.md` §3).
- * The real backend filters by one exact code (`audit.repo.ts:61-62`): owner Q718 b offers only these words there until
- * it takes a word (BR-156); a word of many codes is not offered.
- */
-const ONE_BACKEND_CODE: Partial<Record<OperationKey, string>> = {
-  login: 'login',
-  logout: 'logout',
-  password_reset: 'password_reset',
-  refresh_reuse_detected: 'refresh_reuse_detected',
-  restored: 'lake_restored',
-  locked: 'period_locked',
-  opened: 'season_opened',
-  approved: 'attendance_day_approved',
-  counted: 'cash_counted',
-  ended: 'irrigation_plan_ended',
-  filled: 'loss_filled',
-  serviced: 'machine_serviced',
-  renumbered: 'parcel_renumbered',
-  delegated: 'period_lock_delegated',
-  undelegated: 'period_lock_undelegated',
-  seen: 'period_lock_notice_seen',
-  carved: 'planting_carved',
-  booked: 'salary_booked',
-  cleared: 'season_harvest_done_cleared',
-  resolved: 'work_entry_phi_resolved',
-  issued: 'seedlings_issued',
-  returned: 'seedlings_returned',
-  transfer: 'tara_type_created_by_transfer',
-  moved: 'trees_moved',
-  merged: 'unit_merged',
-  level: 'unit_org_level',
-  activated: 'user_activated',
-  deactivated: 'user_deactivated',
-  requested: 'user_reset_requested',
-  done: 'agro_task_done',
-  completed: 'work_entry_completed',
-  marked: 'season_harvest_done_marked',
-  flagged: 'work_entry_phi_flagged',
-};
-
-/** The one backend code of a choice's words, or `null` when they name none or many (Q718 b). */
-export function backendOperation(words: readonly string[]) {
-  const [word] = words;
-  return words.length === 1 && word !== undefined && isOperationKey(word)
-    ? (ONE_BACKEND_CODE[word] ?? null)
-    : null;
-}
 const isOperationKey = (value: string): value is OperationKey =>
   (OPERATION_KEYS as readonly string[]).includes(value);
 

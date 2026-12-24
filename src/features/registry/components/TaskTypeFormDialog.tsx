@@ -6,9 +6,9 @@ import { errorMessageKey } from '@/shared/api';
 import { useChanged } from '@/shared/lib/useChanged';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
-import { normFailure, taskRefusal, tasksSource, useSetTaskNorm } from '../api/tasksApi';
+import { isNormInvalid, taskRefusal, tasksSource, useSetTaskNorm } from '../api/tasksApi';
 import { unitsSource } from '../api/unitsApi';
-import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
+import { NAME_MAX, UNIT_SHORT_MAX, taskTypeDuplicateSchema } from '../schemas';
 import {
   systemLabelClash,
   taskTypeName,
@@ -153,6 +153,11 @@ export function TaskTypeFormDialog({
       setGroupError(t('registry.catalog.tasks.form.waterFacts'));
       return;
     }
+    // Into WATER while a pending row of the task carries a wage (BE task-type.service.ts `hasPendingWage`).
+    if (refusal?.rule === '3.6.5-irrigation') {
+      setGroupError(t('registry.catalog.tasks.form.waterWage'));
+      return;
+    }
     if (refusal?.rule === '3.10.5-work-group') {
       const text = t('registry.catalog.tasks.form.workGroupError');
       if (refusal.field === 'needsMaterial') setMaterialError(text);
@@ -212,15 +217,8 @@ export function TaskTypeFormDialog({
       try {
         await setNorm.mutateAsync({ id: saved.id, farmId: saved.farmId, normMilli });
       } catch (error) {
-        const kind = normFailure(error);
         toast.error(
-          t(
-            kind === 'refused'
-              ? 'registry.catalog.tasks.norm.refused'
-              : kind === 'invalid'
-                ? 'registry.catalog.tasks.norm.invalid'
-                : errorMessageKey(error),
-          ),
+          t(isNormInvalid(error) ? 'registry.catalog.tasks.norm.invalid' : errorMessageKey(error)),
         );
       }
     };
@@ -315,6 +313,7 @@ export function TaskTypeFormDialog({
                 setNewName(event.target.value);
                 setUnitError(undefined);
               }}
+              maxLength={NAME_MAX}
               placeholder={t('registry.catalog.tasks.form.newUnitNamePlaceholder')}
               className={`min-w-0 flex-[2] ${newUnitInput}`}
             />
@@ -322,6 +321,7 @@ export function TaskTypeFormDialog({
               aria-label={t('registry.catalog.tasks.form.newUnitShort')}
               value={newShort}
               onChange={(event) => setNewShort(event.target.value)}
+              maxLength={UNIT_SHORT_MAX}
               placeholder={t('registry.catalog.tasks.form.newUnitShortPlaceholder')}
               className={`min-w-0 flex-1 ${newUnitInput}`}
             />

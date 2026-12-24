@@ -241,7 +241,8 @@ export type StorageLot = {
   overReason: string | null;
   createdByName: string | null;
   createdAt: string;
-  status: 'OPEN' | 'CLOSED';
+  /** VOID: a bought lot whose purchase was voided; in no list. */
+  status: 'OPEN' | 'CLOSED' | 'VOID';
   closed: { closedAt: string; closedByName: string | null } | null;
   reopened: { at: string; byName: string | null; reason: string }[];
   /** The purchase record of a bought lot (`buyFin`, P:12214). */

@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
-import { hiddenMoneySchema } from '@/shared/api/envelope';
+import { hiddenMoneySchema, pageMetaSchema, type ApiSchemas } from '@/shared/api';
 
 // Contract for the finance reads (backend 3.08 / 3.09, PLAN-finance FN-8, M0.4b; FINANCE_SPEC section 4). Names marked
 // (inferred) must be confirmed against openapi.json (docs/API_NEEDS.md AN-0). Every figure is computed by the backend.
@@ -9,11 +8,11 @@ import { hiddenMoneySchema } from '@/shared/api/envelope';
  * `GET /v1/accounts/cash` (openapi, no query): the cash box of every farm the user covers, derived from records (FN-c).
  * No name: the screens name the farm from the session (BW8j1).
  */
-export const cashBalanceSchema: z.ZodType<ApiSchemas['CashBalanceResponseDTO']> = z.object({
+export const cashBalanceSchema = z.object({
   farmId: z.string(),
-  balance: z.number().int(),
+  balance: hiddenMoneySchema,
   /** The box's last count (OQ2 §49 Y13); null when it was never counted. */
-  lastCount: z.object({ businessDate: z.string(), difference: z.number().int() }).nullable(),
+  lastCount: z.object({ businessDate: z.string(), difference: hiddenMoneySchema }).nullable(),
 });
 
 /** «Ümumi kassa qalığı» of «Bütün bağlar»: `GET /v1/dashboard/summary?farmId=all` `cash` (owner Q550 a). */
@@ -309,23 +308,30 @@ export const taraIncomeStateSchema = z.object({
 /** Göndərmələr tabs (P:12359): open, closed («Sonlandırılmış»), all. */
 export const shipmentStatusSchema = z.enum(['OPEN', 'CLOSED', 'ALL']);
 
+/** A backend answer whose money keys (`Keys`) are left out for a reader without the money, though openapi requires them. */
+type Blind<Dto, Keys extends keyof Dto> = Omit<Dto, Keys> & { [Key in Keys]: Dto[Key] | null };
+/** A flag read off hidden money (a cost known or not): left out with it, null here. */
+const hiddenFlagSchema = z.boolean().nullable().default(null);
+/** The open count of a list: the backend's money mask takes every key named `open`, so a reader without it has none. */
+const openCountSchema = z.number().int().nullable().default(null);
+
 /**
  * `GET /v1/finance/shipments?farmId&status&season&q&limit` (V6, P:1834-1885, logic P:12296-12371): one load per sale
- * with its full cost (production at the live variety cost price + linked expenses + unreturned tara), net and margin,
- * frozen once closed. Stats and tab counts are the server's. NOT IN BACKEND YET: AN-112, names (inferred), mocked.
+ * with its full cost, net and margin, frozen once closed. Stats and tab counts are the server's. Without the money every
+ * figure is null: a null `revenue` says hidden, a null `net` beside a revenue says the cost is not known.
  */
 export const shipmentListSchema = z.object({
   /** Over every row the filters keep, not only the page (P:12364); `count` also pages «Daha çox». */
   stats: z.object({
     count: z.number().int(),
-    revenue: z.number().int(),
+    revenue: hiddenMoneySchema,
     /** Σ net of the complete loads; null when none is complete. */
-    net: z.number().int().nullable(),
-    completeCount: z.number().int(),
-    incompleteCount: z.number().int(),
+    net: hiddenMoneySchema,
+    completeCount: hiddenMoneySchema,
+    incompleteCount: hiddenMoneySchema,
   }),
   /** Tab counts after the season filter (P:12358). */
-  counts: z.object({ open: z.number().int(), closed: z.number().int(), all: z.number().int() }),
+  counts: z.object({ open: openCountSchema, closed: z.number().int(), all: z.number().int() }),
   /** Season years with loads, newest first (P:12353). */
   seasons: z.array(z.string()),
   rows: z.array(
@@ -337,13 +343,13 @@ export const shipmentListSchema = z.object({
       partyName: z.string().nullable(),
       product: z.string(),
       quantityGram: z.number().int(),
-      revenue: z.number().int(),
+      revenue: hiddenMoneySchema,
       /** The known part when incomplete («X + ?», P:12343). */
-      fullCost: z.number().int(),
+      fullCost: hiddenMoneySchema,
       /** Null while the variety has no cost price yet (no harvest fact or season cost): the load is incomplete. */
-      net: z.number().int().nullable(),
+      net: hiddenMoneySchema,
       /** One decimal (P:12333). */
-      marginPercent: z.number().nullable(),
+      marginPercent: z.number().nullable().default(null),
       closedAt: z.iso.datetime({ offset: true }).nullable(),
       ageDays: z.number().int(),
       reminderDays: z.number().int(),
@@ -364,8 +370,8 @@ const costExpenseLineSchema = z.object({
   payment: z.enum(['PAID', 'OWED', 'RETRO']),
   /** The money keys are left out for a reader without the money. */
   recordAmount: z.number().int().optional(),
-  /** This load's weight share, one decimal, when the expense covers several loads; null = all of it. */
-  sharePercent: z.number().nullable(),
+  /** This load's weight share, one decimal, when the expense covers several loads; null = all of it (or hidden). */
+  sharePercent: z.number().nullable().default(null),
   amount: z.number().int().optional(),
   perKgE4: z.number().int().optional(),
 });
@@ -375,8 +381,8 @@ const shipmentLineSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('PRODUCTION'),
     /** The live variety cost price, ₼/kq × 10⁴; null = no harvest fact / season cost yet. */
-    rateE4: z.number().int().nullable(),
-    amount: z.number().int().nullable(),
+    rateE4: hiddenMoneySchema,
+    amount: hiddenMoneySchema,
     /** Of a lot sale (F2-01, P:16214): the kg outside its lots, «İstehsal — anbardan». */
     quantityGram: z.number().int().optional(),
     isRest: z.boolean().default(false),
@@ -387,15 +393,15 @@ const shipmentLineSchema = z.discriminatedUnion('kind', [
     /** null = the lot is gone («silinmiş lot»). */
     lotDocNo: z.string().nullable(),
     quantityGram: z.number().int(),
-    rateE4: z.number().int().nullable(),
-    amount: z.number().int().nullable(),
+    rateE4: hiddenMoneySchema,
+    amount: hiddenMoneySchema,
   }),
   costExpenseLineSchema,
   z.object({
     kind: z.literal('TARA'),
     docNos: z.array(z.string()),
-    amount: z.number().int(),
-    perKgE4: z.number().int(),
+    amount: hiddenMoneySchema,
+    perKgE4: hiddenMoneySchema,
   }),
 ]);
 
@@ -415,7 +421,7 @@ type ExpenseLineDto = CostLineDto<
 type ShipmentLineDto =
   | CostLineDto<ApiSchemas['ShipmentCardLotLineDTO'], 'LOT'>
   | CostLineDto<ApiSchemas['ShipmentCardProductionLineDTO'], 'PRODUCTION'>
-  | CostLineDto<ApiSchemas['ShipmentCardTaraLineDTO'], 'TARA'>
+  | CostLineDto<Blind<ApiSchemas['ShipmentCardTaraLineDTO'], 'amount' | 'perKgE4'>, 'TARA'>
   | ExpenseLineDto;
 
 /** The figures a closing freezes (P:16031). Per-kq values are ₼/kq × 10⁴. */
@@ -440,12 +446,13 @@ export const shipmentCardSchema = z.object({
   docNo: z.string(),
   businessDate: z.string(),
   weightGram: z.number().int(),
-  revenue: z.number().int(),
-  productionCost: z.number().int().nullable(),
-  fullCost: z.number().int().nullable(),
-  net: z.number().int().nullable(),
-  marginBp: z.number().int().nullable(),
-  costKnown: z.boolean(),
+  // The money keys are left out for a reader without the money.
+  revenue: hiddenMoneySchema,
+  productionCost: hiddenMoneySchema,
+  fullCost: hiddenMoneySchema,
+  net: hiddenMoneySchema,
+  marginBp: hiddenMoneySchema,
+  costKnown: hiddenFlagSchema,
   closed: z.boolean(),
   closedAt: z.string().nullable(),
   closedBy: z.string().nullable(),
@@ -453,14 +460,16 @@ export const shipmentCardSchema = z.object({
   ageDays: z.number().int(),
   overdue: z.boolean(),
   lines: z.array(shipmentLineSchema).optional(),
-  fullPerKgE4: z.number().int().nullable(),
-  revenuePerKgE4: z.number().int().nullable(),
-  netPerKgE4: z.number().int().nullable(),
+  fullPerKgE4: hiddenMoneySchema,
+  revenuePerKgE4: hiddenMoneySchema,
+  netPerKgE4: hiddenMoneySchema,
   /** The farm's Logistika category «+ Xərc əlavə et» starts with. */
   costCategoryId: z.string().nullable(),
   closedByName: z.string().nullable(),
 }) satisfies z.ZodType<
-  Omit<ApiSchemas['ShipmentCardResponseDTO'], 'lines'> & { lines?: ShipmentLineDto[] }
+  Omit<Blind<ApiSchemas['ShipmentCardResponseDTO'], 'revenue' | 'costKnown'>, 'lines'> & {
+    lines?: ShipmentLineDto[];
+  }
 >;
 
 /**
@@ -835,6 +844,9 @@ export function isMoney(value: string) {
   return MONEY.test(value.trim());
 }
 
+/** The most a record or the initial investment may be, in qepik (openapi: 1 000 000 000 ₼). */
+export const MAX_RECORD_AMOUNT = 100_000_000_000;
+
 /** Payment modal fields: typed decimals and ids; the backend decides the rest. */
 export const paymentFormSchema = z.object({
   amount: z.string().refine((value) => isMoney(value) && Number(value.replace(',', '.')) > 0),
@@ -875,9 +887,8 @@ export const cashOperationKindSchema = z.enum([
   'OPENING',
 ]);
 
-/** `POST /v1/cash-operations/preview` answer: the source kassa and R-01 (AN-96, inferred). */
+/** `POST /v1/cash-operations/preview` answer: R-01; the balance on the form is `/accounts/cash`. */
 export const cashOperationPreviewSchema = z.object({
-  cashBalance: z.number().int(),
   overdraft: z.object({ balance: z.number().int() }).nullable(),
 });
 
@@ -887,9 +898,16 @@ export const cashOperationPreviewSchema = z.object({
  * seasons the date falls in (R-07f gate), and per-line row errors (R-05).
  */
 export const expensePreviewSchema = z.object({
-  total: z.number().int(),
-  cashBalance: z.number().int(),
-  overdraft: z.object({ balance: z.number().int(), shortfall: z.number().int() }).nullable(),
+  total: hiddenMoneySchema,
+  cashBalance: hiddenMoneySchema,
+  /** BALANCE: the kassa now is short; PAST_DATE: a day since the date is, `balance` is that day's closing. */
+  overdraft: z
+    .object({
+      kind: z.enum(['BALANCE', 'PAST_DATE']),
+      balance: z.number().int(),
+      shortfall: z.number().int(),
+    })
+    .nullable(),
   lateSeasons: z.array(
     z.object({ productName: z.string(), startOn: z.string(), endOn: z.string() }),
   ),
@@ -912,8 +930,8 @@ export const expensePreviewSchema = z.object({
         partyName: z.string().nullable(),
         quantityGram: z.number().int(),
         /** One decimal. */
-        sharePercent: z.number(),
-        amount: z.number().int(),
+        sharePercent: z.number().nullable().default(null),
+        amount: hiddenMoneySchema,
         /** A closed load takes no new expense (P:15665). */
         isClosed: z.boolean(),
       }),
@@ -930,8 +948,8 @@ export const expensePreviewSchema = z.object({
         product: z.string(),
         quantityGram: z.number().int(),
         /** One decimal. */
-        sharePercent: z.number(),
-        amount: z.number().int(),
+        sharePercent: z.number().nullable().default(null),
+        amount: hiddenMoneySchema,
         /** A closed («YEKUN») lot takes no new expense (R-42, P:15650). */
         isClosed: z.boolean(),
       }),
@@ -944,13 +962,13 @@ export const expensePreviewSchema = z.object({
  * «+ İlkin qalıq» (audit F-1): a party debt from before the system, openapi `OpeningBalanceResponseDTO`: RECEIVABLE
  * the party owes us, PAYABLE we owe it.
  */
-export const openingBalanceSchema: z.ZodType<ApiSchemas['OpeningBalanceResponseDTO']> = z.object({
+export const openingBalanceSchema = z.object({
   id: z.string(),
   farmId: z.string(),
   partyId: z.string(),
   partyName: z.string(),
   direction: z.enum(['RECEIVABLE', 'PAYABLE']),
-  amount: z.number().int(),
+  amount: hiddenMoneySchema,
   businessDate: z.string(),
   note: z.string().nullable(),
   status: z.enum(['CONFIRMED', 'VOID']),
@@ -962,10 +980,9 @@ export const cashOperationSchema = z.object({
   id: z.string(),
   docNo: z.string(),
   op: cashOperationKindSchema,
-  amount: z.number().int(),
   status: z.enum(['CONFIRMED', 'VOID']),
 }) satisfies z.ZodType<
-  Pick<ApiSchemas['CashOperationResponseDTO'], 'id' | 'docNo' | 'op' | 'amount' | 'status'>
+  Pick<ApiSchemas['CashOperationResponseDTO'], 'id' | 'docNo' | 'op' | 'status'>
 >;
 
 /**
@@ -1041,13 +1058,15 @@ export const finEventSchema = z.object({
 >;
 
 /**
- * The page window of a record list and the figures the mock keeps serving beside it (BR-62 / BR-63): the group's card
- * sum, the rows matching the filters in both Məsrəf groups, every row before the filters. Without them «—».
+ * The page window of a record list (`/finance/events`, `/finance/other-income`) and its figures in `meta.sum`: the
+ * group's card sum (left out for a reader without the money), the rows matching the filters, every row before them.
  */
 export const recordListMetaSchema = pageMetaSchema.extend({
-  groupTotal: z.number().int().optional(),
-  matchedTotal: z.number().int().optional(),
-  scopeTotal: z.number().int().optional(),
+  sum: z.object({
+    groupTotal: hiddenMoneySchema,
+    matchedTotal: z.number().int(),
+    scopeTotal: z.number().int(),
+  }),
 });
 
 /** `GET /v1/finance/summary?farmId&kind=EXPENSE&year`: «Ümumi məsrəf» card. NOT IN BACKEND YET (AN-94), (inferred). */
@@ -1063,37 +1082,36 @@ export const expenseSummarySchema = z.object({
  * cəmi» (P:10816).
  */
 export const capexSummarySchema = z.object({
-  total: z.number().int(),
-  initialCapital: z.number().int(),
-  grandTotal: z.number().int(),
+  total: hiddenMoneySchema,
+  initialCapital: hiddenMoneySchema,
+  grandTotal: hiddenMoneySchema,
   categories: z.array(z.object({ name: z.string(), ids: z.string() })),
 });
 
 /**
  * `GET /v1/finance/income-summary?farmId` (W4b, S8:208) as «Satış xülasəsi» reads it (owner 2026-10-30, Q54: as the
- * prototype, with the live maya in the note). The totals, Yerli / İxrac cards, the `denominator` warning and `writeOffs` are AN-100
- * (inferred). `cost` and `margin` are null while no harvest fact exists.
+ * prototype, with the live maya in the note): the farm totals, the Yerli / İxrac cards, the `denominator` warning.
+ * `cost` and `margin` are null while no harvest fact exists; every money key is left out for a reader without the money.
  */
 export const incomeSummarySchema = z.object({
-  salesTotal: z.number().int(),
+  salesTotal: hiddenMoneySchema,
   quantityGram: z.number().int(),
   /** Qəpik per kq. */
-  averagePrice: z.number().int().nullable(),
-  cost: z.number().int().nullable(),
-  margin: z.number().int().nullable(),
+  averagePrice: hiddenMoneySchema,
+  cost: hiddenMoneySchema,
+  margin: hiddenMoneySchema,
   /** «Canlı maya» of the note (P:12535), ₼/kq × 10⁴; null while no harvest fact exists. */
-  costPerKgE4: z.number().int().nullable(),
+  costPerKgE4: hiddenMoneySchema,
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-100): the live maya per orchard × fruit (owner Q54 a 2026-11-08, Q71 a
-   * 2026-11-09; Decisions.md:32): each sold fruit with harvest facts, its maya ₼/kq × 10⁴ and its sold weight;
-   * `farmName` only under «Bütün bağlar». `cost` is their sum and `margin` their sales less it (Q70 a).
+   * The live maya per orchard × fruit (owner Q54 a 2026-11-08, Q71 a 2026-11-09; Decisions.md:32): each sold fruit with
+   * harvest facts, its maya ₼/kq × 10⁴ and its sold weight; `farmName` only under «Bütün bağlar».
    */
   costPerKgByFruit: z
     .array(
       z.object({
         farmName: z.string().nullable(),
         productName: z.string(),
-        costPerKgE4: z.number().int(),
+        costPerKgE4: hiddenMoneySchema,
         quantityGram: z.number().int(),
       }),
     )
@@ -1103,33 +1121,34 @@ export const incomeSummarySchema = z.object({
     .object({
       products: z.array(z.string()),
       quantityGram: z.number().int(),
-      amount: z.number().int(),
+      amount: hiddenMoneySchema,
     })
     .nullable()
     .default(null),
   channels: z.array(
     z.object({
       key: z.enum(['LOCAL', 'EXPORT']),
-      amount: z.number().int(),
+      amount: hiddenMoneySchema,
       count: z.number().int(),
-      averagePrice: z.number().int().nullable(),
-      sharePercent: z.number().int(),
+      averagePrice: hiddenMoneySchema,
+      sharePercent: hiddenMoneySchema,
     }),
   ),
   /** Sales far over the harvest facts: the maya ₼/kq is not to be trusted (D4, P:14231). */
   denominator: z
     .object({ harvestedGram: z.number().int(), soldGram: z.number().int(), ratio: z.number() })
     .nullable(),
-  writeOffs: z.object({ amount: z.number().int(), count: z.number().int() }).nullable(),
+  writeOffs: z.object({ amount: hiddenMoneySchema, count: z.number().int() }).nullable(),
 });
 
 /**
- * F1 figures (AN-96, inferred path `POST /v1/finance/sales/preview`): the amount in SQL (PSl:25), the kassa, the stock
- * line of the picked variety, the PHI gate over the sold weight (P:15460-15469, AN-98) and the due date / beh checks.
+ * F1 figures (`POST /v1/finance/sales/preview`): the amount in SQL (PSl:25), the kassa, the stock line of the picked
+ * variety, the PHI gate over the sold weight (P:15460-15469, AN-98) and the due date / beh checks. A writer without the
+ * money gets no amount, no kassa and no `hasPrice`.
  */
 export const incomePreviewSchema = z.object({
-  amount: z.number().int(),
-  cashBalance: z.number().int(),
+  amount: hiddenMoneySchema,
+  cashBalance: hiddenMoneySchema,
   stock: z
     .object({
       harvestedGram: z.number().int(),
@@ -1161,12 +1180,13 @@ export const incomePreviewSchema = z.object({
           lotId: z.string(),
           docNo: z.string(),
           businessDate: z.string(),
-          /** Null = not known (a purchase lot read without its pending `location`, J6-17): «—». */
           place: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }).nullable(),
           isPurchase: z.boolean(),
           remainingGram: z.number().int(),
         }),
       ),
+      /** The farm has more open lots of the sort than the 100 listed. */
+      optionsMore: z.boolean(),
       /** One per sent line, in order. */
       lines: z.array(z.object({ isOver: z.boolean() })),
       sumGram: z.number().int(),
@@ -1219,7 +1239,7 @@ export const incomePreviewSchema = z.object({
         z.object({
           balanceMilli: z.number().int().nullable(),
           isOver: z.boolean(),
-          hasPrice: z.boolean(),
+          hasPrice: hiddenFlagSchema,
           residualValueQepik: z.number().int().nullable().optional(),
         }),
       ),
@@ -1255,7 +1275,7 @@ export const productBalanceSchema = z.object({
 
 /**
  * openapi `GET /v1/finance/income-summary?farmId&seasonId` (BW8j5): one season's varieties and sale types; the figures
- * across seasons are the pending farm read (`incomeSummarySchema`, BR-64).
+ * across seasons are the farm read (`incomeSummarySchema`).
  */
 export const seasonIncomeSchema = z.object({
   season: mayaSeasonSchema,
@@ -1263,13 +1283,13 @@ export const seasonIncomeSchema = z.object({
     z.object({
       varietyId: z.string(),
       soldGram: z.number().int(),
-      revenue: z.number().int(),
-      averagePriceE4: z.number().int().nullable(),
+      revenue: hiddenMoneySchema,
+      averagePriceE4: hiddenMoneySchema,
       harvestGram: z.number().int(),
-      totalAmount: z.number().int(),
-      costPerKgE4: z.number().int().nullable(),
-      costOfSold: z.number().int().nullable(),
-      margin: z.number().int().nullable(),
+      totalAmount: hiddenMoneySchema,
+      costPerKgE4: hiddenMoneySchema,
+      costOfSold: hiddenMoneySchema,
+      margin: hiddenMoneySchema,
       denominatorSuspect: z.boolean(),
     }),
   ),
@@ -1277,13 +1297,24 @@ export const seasonIncomeSchema = z.object({
     z.object({
       saleType: z.enum(['LOCAL', 'EXPORT']),
       soldGram: z.number().int(),
-      revenue: z.number().int(),
+      revenue: hiddenMoneySchema,
       saleCount: z.number().int(),
     }),
   ),
-  revenueAmount: z.number().int(),
+  revenueAmount: hiddenMoneySchema,
   soldGram: z.number().int(),
-}) satisfies z.ZodType<ApiSchemas['IncomeSummaryResponseDTO']>;
+}) satisfies z.ZodType<
+  Omit<
+    Blind<ApiSchemas['IncomeSummaryResponseDTO'], 'revenueAmount'>,
+    'varieties' | 'saleTypes'
+  > & {
+    varieties: Blind<
+      ApiSchemas['IncomeSummaryResponseDTO']['varieties'][number],
+      'revenue' | 'totalAmount'
+    >[];
+    saleTypes: Blind<ApiSchemas['IncomeSummaryResponseDTO']['saleTypes'][number], 'revenue'>[];
+  }
+>;
 
 /** A DTO whose every key may be null: the names and types stay checked where the backend masks some keys. */
 type Masked<T> = T extends (infer Item)[]
@@ -1725,23 +1756,16 @@ export const expenseDetailSchema = finEventSchema.extend({
    * takes its party once, `PATCH /v1/finance/events/{id}/party`. Absent = no.
    */
   partyFix: z.boolean().optional(),
-  /**
-   * NOT IN BACKEND YET (AN-384, BR-155, audit M-12): the expense a fuel purchase wrote (`POST /v1/fuel-moves/purchases`),
-   * the stock that reaches the maya when it is used (R-46, P:16057). Absent = no «Təsvir» line.
-   */
-  fuelStock: z.boolean().nullable().optional(),
 });
 
 /**
- * Answer of an event cancel (`FinEventResponseDTO`) or a purchase void (`PurchaseResponseDTO`): the fields the void
- * dialog reads. `taraReceiptId` is the mock's extra (AN-90, P:16312-16315): the tara receipt whose count balance did not
- * move.
+ * Answer of an event cancel (`FinEventResponseDTO`), a purchase void (`PurchaseResponseDTO`) or a bought lot's cancel
+ * (`LotResponseDTO`): the fields the void dialog reads.
  */
 export const voidedRecordSchema = z.object({
   id: z.string(),
   docNo: z.string(),
   status: z.literal('VOID'),
-  taraReceiptId: z.string().nullish(),
 }) satisfies z.ZodType<
   Pick<ApiSchemas['FinEventResponseDTO'] & ApiSchemas['PurchaseResponseDTO'], 'id' | 'docNo'>
 >;
@@ -1769,33 +1793,34 @@ const storageLotRowSchema = z.object({
   soldGram: z.number().int().nullable(),
   remainingGram: z.number().int().nullable(),
   /** The known part while incomplete («X + ?», P:12227). */
-  fullCost: z.number().int().nullable(),
-  /** False while a variety has no cost price yet. */
-  isComplete: z.boolean(),
-  costPerKgE4: z.number().int().nullable(),
+  fullCost: hiddenMoneySchema,
+  /** False while a variety has no cost price yet; null = the money is hidden. */
+  isComplete: hiddenFlagSchema,
+  costPerKgE4: hiddenMoneySchema,
   ageDays: z.number().int().nullable(),
   warnDays: z.number().int().nullable(),
   /** Open past its warning days (P:12228). */
   isOverdue: z.boolean(),
-  status: storageLotStatusSchema,
+  /** VOID: a bought lot whose purchase was voided; it is in no list, its own card still answers. */
+  status: z.enum([...storageLotStatusSchema.options, 'VOID']),
 });
 
 /**
- * `GET /v1/finance/storage-lots?farmId&status&q` (V7, P:1887-1938, logic P:12219-12235): the lots with their
- * remainder, full cost and age. NOT IN BACKEND YET: AN-111, names (inferred), mocked.
+ * `GET /v1/finance/storage-lots?farmId&status&q` (V7, P:1887-1938, logic P:12219-12235): the own-harvest lots with
+ * their remainder, full cost and age.
  */
 export const storageLotListSchema = z.object({
-  /** Over the farm's lots before the filters («N lot · M açıq», P:12233). */
-  counts: z.object({ all: z.number().int(), open: z.number().int() }),
+  /** Over the farm's lots, bought ones too, before the filters («N lot · M açıq», P:12233). */
+  counts: z.object({ all: z.number().int(), open: openCountSchema }),
   rows: z.array(storageLotRowSchema),
 });
 
-/** `GET /v1/finance/storage-lots/{id}` (P:4250-4323, logic P:12238-12265): the lot card. AN-111, mocked. */
+/** `GET /v1/finance/storage-lots/{id}` (P:4250-4323, logic P:12238-12265): the lot card. */
 export const storageLotCardSchema = storageLotRowSchema.extend({
   /** The farm's Logistika category, the one «+ Xərc əlavə et» picks (P:12267); null = none. */
   costCategoryId: z.string().nullable(),
   /** The unsold remainder at the varieties' lot cost, for the closing's Ziyan row (P:12274); 0 = nothing valued. */
-  remainderValue: z.number().int().nullable(),
+  remainderValue: hiddenMoneySchema,
   note: z.string().nullable(),
   createdByName: z.string().nullable(),
   createdAt: z.iso.datetime({ offset: true }).nullable(),
@@ -1815,10 +1840,10 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
       docNo: z.string(),
       partyName: z.string().nullable(),
       /** The money and the state are left out for a reader without the money. */
-      amount: z.number().int().optional(),
+      amount: hiddenMoneySchema,
       /** Paid at the buy, or nisyə: owed / partly / fully settled (the record's state, R-24 FIFO). */
       state: expenseStateSchema.optional(),
-      remaining: z.number().int().nullable().default(null),
+      remaining: hiddenMoneySchema,
       dueDate: z.string().nullable(),
     })
     .nullable(),
@@ -1830,10 +1855,10 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
       soldGram: z.number().int(),
       remainingGram: z.number().int(),
       /** Live variety cost price, or the purchase price, ₼/kq × 10⁴. */
-      rateE4: z.number().int().nullable().default(null),
-      production: z.number().int().nullable().default(null),
-      amount: z.number().int().nullable().default(null),
-      costPerKgE4: z.number().int().nullable().default(null),
+      rateE4: hiddenMoneySchema,
+      production: hiddenMoneySchema,
+      amount: hiddenMoneySchema,
+      costPerKgE4: hiddenMoneySchema,
     }),
   ),
   /** Linked expenses with this lot's weight share (same shape as a load card's expense line). */
@@ -1841,7 +1866,7 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
 });
 
 /**
- * `GET /v1/finance/storage-lots/options?farmId&isPurchase` (P:12159-12166, pending BR-59): the products and the sorts
+ * `GET /v1/finance/storage-lots/options?farmId` (P:12159-12166): the products and the sorts
  * the farm grows, by catalogue id, for an own-harvest lot. A purchase lot picks from the farm catalogue.
  */
 export const storageLotOptionsSchema = z.object({
@@ -1860,16 +1885,15 @@ const purchaseLotLineSchema = z.object({
   id: z.string(),
   varietyId: z.string(),
   quantityGram: z.number().int(),
-  price: z.number().int(),
-  amount: z.number().int(),
+  price: hiddenMoneySchema,
+  amount: hiddenMoneySchema,
   soldGram: z.number().int(),
   remainingGram: z.number().int(),
-}) satisfies z.ZodType<ApiSchemas['LotLineResponseDTO']>;
+}) satisfies z.ZodType<Blind<ApiSchemas['LotLineResponseDTO'], 'price' | 'amount'>>;
 
 /**
- * openapi `GET /v1/finance/lots` (+ `/{id}`) `LotResponseDTO` (owner Q567 a): a purchased lot with its lines. Read when
- * the backend sends them (pending BR-59, owner rule «frontend logic first»): the lot card's other keys (place, totals,
- * cost, age, the closing, the purchase record's state, the linked costs).
+ * openapi `GET /v1/finance/lots` (+ `/{id}`) `LotResponseDTO` (owner Q567 a): a purchased lot with its lines and the lot
+ * card's other keys (place, totals, cost, age, the closing, the purchase record's state, the linked costs).
  */
 export const purchaseLotSchema = z
   .object({
@@ -1882,7 +1906,7 @@ export const purchaseLotSchema = z
     partyId: z.string(),
     payMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']),
     dueDate: z.string().nullable(),
-    amount: z.number().int(),
+    amount: hiddenMoneySchema,
     note: z.string().nullable(),
     lines: z.array(purchaseLotLineSchema),
   })
@@ -1911,12 +1935,23 @@ export const purchaseLotSchema = z
     warnDays: z.number().int().optional(),
     createdAt: z.iso.datetime({ offset: true }).optional(),
   }) satisfies z.ZodType<
-  Omit<ApiSchemas['LotResponseDTO'], 'expenses'> & { expenses?: ExpenseLineDto[] }
+  Omit<
+    ApiSchemas['LotResponseDTO'],
+    | 'expenses'
+    | 'amount'
+    | 'lines'
+    | 'fullCost'
+    | 'isComplete'
+    | 'costPerKgE4'
+    | 'remainderValue'
+    | 'purchase'
+    | 'varietyRows'
+  >
 >;
 
 /**
  * `POST /v1/finance/storage-lots/preview` (P:12168-12206): the free remainder per own-harvest line (harvested − sold −
- * open lots), the total, the 30-day date note and a purchase's sum with the kassa check. AN-111, inferred, mocked.
+ * open lots), the total, the 30-day date note and a purchase's sum with the kassa check (left out without the money).
  */
 export const storageLotPreviewSchema = z.object({
   totalGram: z.number().int(),
@@ -1934,9 +1969,9 @@ export const storageLotPreviewSchema = z.object({
   isOver: z.boolean(),
   purchase: z
     .object({
-      amount: z.number().int(),
-      cashBalance: z.number().int(),
-      overdraft: z.object({ balance: z.number().int(), shortfall: z.number().int() }).nullable(),
+      amount: hiddenMoneySchema,
+      cashBalance: hiddenMoneySchema,
+      overdraft: z.object({ balance: hiddenMoneySchema, shortfall: hiddenMoneySchema }).nullable(),
     })
     .nullable(),
 });

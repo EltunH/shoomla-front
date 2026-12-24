@@ -13,6 +13,7 @@ import {
   DialogClose,
   ErrorState,
   Field,
+  Input,
   ListSkeleton,
   Modal,
   SearchSelect,
@@ -21,9 +22,13 @@ import {
 import { useSetBusinessDateMutation, useSetPartyMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
-import { moneyText } from '../records';
+import { moneyText, refusalDate, retroText } from '../records';
 import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
+
+/** Why a day moves in or out of a closed season: 3 .. 200 letters (openapi `UpdateFinEventDateRequestDTO`). */
+const MIN_REASON = 3;
+const MAX_REASON = 200;
 
 const BLOCK = 'mt-3 rounded-callout border border-divider bg-canvas px-[13px] py-[11px]';
 // The titles keep the prototype's own case («TƏRƏFİN AÇILIŞI — hansı briqada …», P:3470; wage detail gate G-2).
@@ -133,9 +138,11 @@ function DetailBody({
 }) {
   const { t } = useTranslation();
   // «Bütün bağlar» is view only (Q372 a, OQ-2 c): the hook turns the write off there.
-  const { canWrite: canFixDate, canSettle } = useFinancePermissions();
+  const { canWrite, canSettle, seesMoney } = useFinancePermissions();
   const isDebt = isDebtOf(data);
   const isPaid = data.state === 'PAID';
+  // A paid record's day moves the kassa: refused to a writer without the money (403).
+  const canFixDate = canWrite && (seesMoney || !isPaid);
   const partyOpen = Boolean(data.partyFix && data.updatedAt && canSettle);
   const lines: [string, ReactNode][] = [
     [t('finance.expenseDetail.party'), data.partyName ?? '—'],
@@ -147,7 +154,7 @@ function DetailBody({
     [t('finance.expenseDetail.amount'), moneyText(data.amount)],
     [t('finance.expenseDetail.state'), stateText(data, t)],
   ];
-  // A fuel purchase's expense (P:16057, AN-384): the stock note; the backend's flag, none on the real backend yet.
+  // A fuel purchase's expense (P:16057, AN-384): the stock note.
   if (data.fuelStock) {
     lines.push([t('finance.expenseDetail.scope'), t('finance.expenseDetail.fuelStockScope')]);
   }
@@ -304,6 +311,12 @@ function DateFix({
   const inFlight = useInFlight();
   const errorId = useId();
   const isDirty = draft !== null && draft !== '' && draft !== data.businessDate;
+  // The old or the new day is in a closed season (422 R-07f): the backend asks why, for this day.
+  const [lateFor, setLateFor] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const isLate = isDirty && lateFor === draft;
+  const lateReason = reason.trim();
+  const isReasonOk = lateReason.length >= MIN_REASON && lateReason.length <= MAX_REASON;
   const { lockedThrough, latestAllowed } = limits;
   const refusal = !isDirty
     ? null
@@ -313,22 +326,43 @@ function DateFix({
         ? t('finance.expenseDetail.editAfterPayment', { date: formatDate(latestAllowed) })
         : null;
 
-  // A payment that named the record meanwhile: the backend's 422 carries its date.
+  // What holds the record's day (BE event-date.service.ts): the refusal carries the day it cannot pass.
   const refusalText = (error: unknown) => {
-    if (!isApiError(error) || error.rule !== 'date-after-payment') return null;
-    const { details } = error;
-    const date =
-      typeof details === 'object' && details !== null && 'paymentDate' in details
-        ? details.paymentDate
-        : null;
-    return typeof date === 'string'
-      ? t('finance.expenseDetail.editAfterPayment', { date: formatDate(date) })
-      : null;
+    if (!isApiError(error)) return null;
+    const on = (key: string) => {
+      const date = refusalDate(error, key);
+      return date === null ? '—' : formatDate(date);
+    };
+    switch (error.rule) {
+      case 'date-after-payment':
+        return t('finance.expenseDetail.editAfterPayment', { date: on('paymentDate') });
+      case '3.8.5-shipment':
+        return t('finance.expenseDetail.editShipmentClosed');
+      case '3.8.5-lot-backdate':
+        return t('finance.expenseDetail.editBeforeLot', { date: on('lotOn') });
+      case '3.8.5-due':
+        return t('finance.expenseDetail.editAfterDue', { date: on('dueDate') });
+      case '3.8.5-tara-move':
+        return t('finance.expenseDetail.editTara');
+      case '3.8.5-season':
+        return t('finance.expenseDetail.editBeforeSeason', { date: on('startOn') });
+      case '3.0.9-3':
+        return t('finance.payment.errors.futureDate');
+      case '3.8.5-salary':
+        return t('finance.expenseDetail.editSalary');
+      default:
+        return retroText(t, error);
+    }
   };
   const submit = () => {
-    if (!isDirty || refusal) return;
+    if (!isDirty || refusal || (isLate && !isReasonOk)) return;
     return mutation.mutateAsync(
-      { id: data.id, farmId: data.farmId, businessDate: draft },
+      {
+        id: data.id,
+        farmId: data.farmId,
+        businessDate: draft,
+        ...(isLate ? { lateReason } : {}),
+      },
       {
         onSuccess: (detail) => {
           setDraft(null);
@@ -337,7 +371,10 @@ function DateFix({
             t('finance.expenseDetail.editDone', { date: formatDate(detail.businessDate) }),
           );
         },
-        onError: (error) => toast.error(refusalText(error) ?? writeErrorText(error)),
+        onError: (error) => {
+          if (isApiError(error) && error.rule === 'R-07f') setLateFor(draft);
+          else toast.error(refusalText(error) ?? writeErrorText(error));
+        },
       },
     );
   };
@@ -358,7 +395,7 @@ function DateFix({
           <Button
             className="px-[14px] py-[9px] text-compact font-bold"
             onClick={() => inFlight.run(submit)}
-            disabled={refusal !== null}
+            disabled={refusal !== null || (isLate && !isReasonOk)}
             loading={inFlight.pending}
           >
             {t('finance.expenseDetail.editSave')}
@@ -369,6 +406,24 @@ function DateFix({
         <p id={errorId} className="mt-[7px] text-badge leading-normal text-danger-strong">
           {refusal}
         </p>
+      )}
+      {isLate && (
+        <div className="mt-[9px]">
+          <Field
+            label={t('finance.expenseDetail.editLate')}
+            size="compact"
+            required
+            error={lateReason.length > MAX_REASON ? t('validation.textTooLong') : undefined}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            )}
+          </Field>
+        </div>
       )}
       <p className="mt-[7px] text-caption leading-normal text-subtle">
         {t(partyOpen ? 'finance.expenseDetail.editHintPartyFix' : 'finance.expenseDetail.editHint')}
@@ -413,8 +468,12 @@ function PartyFix({
   // The promise, not the mutate callbacks: a saved record takes no party any more, so this block unmounts first.
   const submit = () =>
     mutation.mutateAsync({ id: data.id, farmId: data.farmId, updatedAt, partyId }).then(
-      (detail) =>
-        toast.success(t('finance.expenseDetail.partyFix.done', { name: detail.partyName ?? '' })),
+      () =>
+        toast.success(
+          t('finance.expenseDetail.partyFix.done', {
+            name: options.find((option) => option.value === partyId)?.label ?? '',
+          }),
+        ),
       (error: unknown) => {
         if (isApiError(error) && error.rule === '3.10.5-fk') setIsNotLive(true);
         else toast.error(writeErrorText(error));

@@ -10,7 +10,6 @@ import {
   EMPTY_SALE_FILTERS,
   FILTER_CONTROL,
   formerNamesText,
-  isPendingGone,
   moneyText,
   RECORD_TH,
 } from '../records';
@@ -75,10 +74,9 @@ export function IncomeView({ farmId }: { farmId: string | null }) {
 
   return (
     <div>
-      {/* The farm totals are a pending read (BR-64, AN-100): its 404 / 422 is «—», not an error box. */}
       <SalesSummaryCard
         summary={summary.data}
-        isError={summary.isError && !isPendingGone(summary.error)}
+        isError={summary.isError}
         error={summary.error}
         onRetry={() => void summary.refetch()}
       >
@@ -291,7 +289,7 @@ function SaleLine({
           className="block truncate text-compact font-medium text-ink-2"
           title={row.product ?? undefined}
         >
-          {row.product}
+          {row.product ?? '—'}
         </span>
         <span className="block truncate text-caption text-subtle tnum">{lot}</span>
       </td>
@@ -305,14 +303,19 @@ function SaleLine({
           : t('finance.income.perKg', { price: formatMoney(row.unitPrice) })}
       </td>
       <td className={cn('px-2 py-[10px]', strike)}>
-        <span
-          className={cn(
-            'inline-block rounded-md px-[9px] py-0.5 text-[11px] font-semibold',
-            row.isExport ? 'bg-export-soft text-export' : 'bg-divider text-ink-3',
-          )}
-        >
-          {t(`finance.income.channel.${row.isExport ? 'EXPORT' : 'LOCAL'}`)}
-        </span>
+        {/* The backend lists other income here too: it has no goods, so neither a sale type. */}
+        {row.saleType === null ? (
+          <span className="text-compact text-ink-3">—</span>
+        ) : (
+          <span
+            className={cn(
+              'inline-block rounded-md px-[9px] py-0.5 text-[11px] font-semibold',
+              row.saleType === 'EXPORT' ? 'bg-export-soft text-export' : 'bg-divider text-ink-3',
+            )}
+          >
+            {t(`finance.income.channel.${row.saleType}`)}
+          </span>
+        )}
       </td>
       <td className={cn('px-2 py-[10px] text-center', strike)}>
         <Badge tone={PAY_TONE[row.payment]}>{t(`finance.income.pay.${row.payment}`)}</Badge>

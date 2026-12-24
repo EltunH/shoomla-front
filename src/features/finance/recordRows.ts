@@ -44,20 +44,24 @@ export function recordNames(lists: RecordNameLists[], t: TFunction): RecordNames
 }
 
 /**
- * Where a record comes from (`sourceModule`, BE finance.constant.ts `FIN_SOURCE`): a material purchase `MA-`, a work
- * line `Sİ-`; a salary `MW-` names its employee and month. Another source (fuel, tara, lot) is voided at its source too.
+ * Where a record comes from: the lists send `source`, the detail only `sourceModule` (BE finance.constant.ts
+ * `FIN_SOURCE`): a work line `Sİ-`, else a purchase (material, fuel, tara, lot); a salary `MW-` names its month.
  */
 function sourceOf(event: FinEvent): ExpenseSource {
   if (event.source) return event.source;
   if (event.kind === 'INCOME') return 'SALE';
-  if (event.sourceModule === 'materials') return 'PURCHASE';
-  if (event.sourceModule !== null) return 'FIELD_WORK';
+  if (event.sourceModule !== null)
+    return event.sourceModule === 'field-work' ? 'FIELD_WORK' : 'PURCHASE';
   return event.employeeId !== null && event.salaryMonth !== null ? 'SALARY' : 'MANUAL';
 }
 
-/** The mock's state (BR-63); without it the DTO's `status` and `payment` (PARTIAL / SETTLED need what is open). */
-const stateOf = (event: FinEvent): ExpenseState =>
-  event.state ?? (event.status === 'VOID' ? 'VOID' : event.payment);
+/** The lists send `state`; the detail its `status`, `payment` and, on a debt, what is paid and what is left. */
+function stateOf(event: FinEvent & { paid?: number | undefined }): ExpenseState {
+  if (event.state) return event.state;
+  if (event.status === 'VOID') return 'VOID';
+  if (event.payment !== 'OWED' || !event.paid) return event.payment;
+  return event.remaining === 0 ? 'SETTLED' : 'PARTIAL';
+}
 
 /** A joined name, else the stored text the mock keeps (BR-22), else null. */
 const nameOf = (map: Map<string, string>, id: string | null, stored?: string | null) =>
@@ -93,7 +97,10 @@ export function recordRow(event: FinEvent, names: RecordNames, farmName: string)
   };
 }
 
-/** A sale row: the sort by `varietyId` (or the typed `productName`), Yerli / İxrac by `saleType`, `price` per kq. */
+/**
+ * A row of the sales list: the sort by `varietyId` (or the typed `productName`), Yerli / İxrac by `saleType`, `price` per
+ * kq; other income has none of them.
+ */
 export function saleRow(event: FinEvent, names: RecordNames, farmName: string): SaleRow {
   return {
     ...recordRow(event, names, farmName),
@@ -103,7 +110,7 @@ export function saleRow(event: FinEvent, names: RecordNames, farmName: string): 
     covered: event.covered ?? null,
     quantityGram: event.quantityGram,
     unitPrice: event.price ?? null,
-    isExport: event.saleType === 'EXPORT',
+    saleType: event.saleType,
     payment: event.payment,
     note: event.note ?? null,
   };
@@ -114,8 +121,7 @@ const PER_KG_E4 = 100;
 
 /**
  * A purchase lot (`LotResponseDTO`, owner Q567 a) as a lot row and card: product, sorts and supplier by id (D-j3); the
- * kq of its one sort, or «—» over several (no frontend sum); a purchase lot has no close on the backend, so it is open
- * unless the pending card says otherwise. The card's other keys come when the backend sends them (BR-59), else «—».
+ * totals, place, cost, age and status as sent, else «—» (no frontend sum).
  */
 export function purchaseLotCard(
   lot: PurchaseLot,
@@ -146,7 +152,7 @@ export function purchaseLotCard(
     soldGram: one?.soldGram ?? null,
     remainingGram: one?.remainingGram ?? null,
     fullCost: null,
-    isComplete: false,
+    isComplete: null,
     costPerKgE4: null,
     ageDays: null,
     warnDays: null,
@@ -171,7 +177,7 @@ export function purchaseLotCard(
       quantityGram: line.quantityGram,
       soldGram: line.soldGram,
       remainingGram: line.remainingGram,
-      rateE4: line.price * PER_KG_E4,
+      rateE4: line.price === null ? null : line.price * PER_KG_E4,
       production: line.amount,
       amount: null,
       costPerKgE4: null,
@@ -239,5 +245,6 @@ export function recordDetail(
     dateFix: raw.dateFix ?? null,
     updatedAt: raw.updatedAt ?? null,
     partyFix: raw.partyFix === true,
+    fuelStock: raw.sourceModule === 'fuel',
   };
 }

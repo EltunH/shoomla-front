@@ -23,8 +23,30 @@ const MAX_REASON = 200;
 /** The backend's rule of a closed shipment (`BEf:finance.constant.ts:63`): its sale is not voided until reopened. */
 const SHIPMENT_CLOSED = '3.8.5-shipment';
 
+/** A bought lot a sale took from (423), and one the Sahib closed (409): BE `lot.service.ts` cancel. */
+const LOT_SOLD = '3.8.5-lot';
+const LOT_CLOSED = 'lot-closed';
+
 /** A purchase on credit whose supplier was deleted since: its debt cannot be moved back. */
 const PARTY_DELETED = '3.8.5-party';
+/** A record its own document wrote, and one whose employee was deleted (BE fin-event.service.ts cancel). */
+const BY_SOURCE = '3.8.5-source';
+const EMPLOYEE_DELETED = '3.9.5-employee';
+
+/** The refusals with a text of their own, by the backend's rule. */
+const OWN_TEXT: Partial<
+  Record<
+    string,
+    'shipmentClosed' | 'partyDeleted' | 'lotSold' | 'lotClosed' | 'bySource' | 'employeeDeleted'
+  >
+> = {
+  [SHIPMENT_CLOSED]: 'shipmentClosed',
+  [PARTY_DELETED]: 'partyDeleted',
+  [LOT_SOLD]: 'lotSold',
+  [LOT_CLOSED]: 'lotClosed',
+  [BY_SOURCE]: 'bySource',
+  [EMPLOYEE_DELETED]: 'employeeDeleted',
+};
 
 /** Blocks the backend answers with 423 (S8:199, PMt:41): payments on the debt, or a touched purchase batch. */
 type Block = 'PAID' | 'BATCH';
@@ -38,8 +60,8 @@ function blockOf(error: unknown): Block | null {
 
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a Məsrəf row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16060-16110): a typed-in or
- * salary event or a tara purchase's money (`/finance/events/{id}/cancel`) or a purchase (`/purchases/{id}/void`,
- * Q45 a). A debt that payments already closed in part is blocked before the save, from the row's state (P:16077); the
+ * salary event or a tara purchase's money (`/finance/events/{id}/cancel`), a material purchase (`/purchases/{id}/void`,
+ * Q45 a), a fuel one (`/fuel-moves/{id}/void`) or a bought lot (`/finance/lots/{id}/cancel`). A debt that payments already closed in part is blocked before the save, from the row's state (P:16077); the
  * backend's 423 says the same and a touched batch (R-13).
  */
 export function VoidExpenseDialog({
@@ -86,11 +108,10 @@ export function VoidExpenseDialog({
     // The promise, not mutate's callbacks: voiding the last row of a card that hides when empty (other income) unmounts
     // this dialog before the other refetches end, and TanStack drops the callbacks of an unmounted observer (MX-4).
     return cancel.mutateAsync({ row, reason: trimmed }).then(
-      (record) => {
+      () => {
         toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
         // The backend names a tara purchase by its module; its number is the receipt's.
-        const receiptId = record.taraReceiptId ?? (row.sourceModule === 'tara' && row.docNo);
-        if (receiptId) setStaleOf(receiptId);
+        if (row.sourceModule === 'tara' && row.docNo) setStaleOf(row.docNo);
         else onClose();
       },
       (error: unknown) => {
@@ -112,11 +133,7 @@ export function VoidExpenseDialog({
         // Its tara moved since (owner Q628 a / Q630 a: 409 STOCK_INSUFFICIENT on `taraLines`): the return comes first.
         const own =
           isApiError(error) &&
-          (error.rule === SHIPMENT_CLOSED
-            ? 'shipmentClosed'
-            : error.rule === PARTY_DELETED
-              ? 'partyDeleted'
-              : error.field === 'taraLines' && 'taraMoved');
+          (OWN_TEXT[error.rule ?? ''] ?? (error.field === 'taraLines' && 'taraMoved'));
         toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
         // A second void (409 STALE_UPDATE) has nothing left to do here.
         if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
@@ -169,7 +186,13 @@ export function VoidExpenseDialog({
           {[
             row.docNo ?? '—',
             isPurchase
-              ? t('finance.voidExpense.purchase')
+              ? t(
+                  row.sourceModule === 'lot'
+                    ? 'finance.voidExpense.lot'
+                    : row.sourceModule === 'fuel'
+                      ? 'finance.voidExpense.fuel'
+                      : 'finance.voidExpense.purchase',
+                )
               : t(`finance.voidExpense.kind.${row.kind}`),
             isPurchase ? row.description : null,
             moneyText(row.amount),
@@ -232,7 +255,11 @@ export function VoidExpenseDialog({
         {block && (
           <Callout tone="danger" className="text-label">
             {t(
-              block === 'PAID' ? 'finance.voidExpense.paidBlock' : 'finance.voidExpense.batchBlock',
+              block === 'PAID'
+                ? 'finance.voidExpense.paidBlock'
+                : row.sourceModule === 'fuel'
+                  ? 'finance.voidExpense.fuelBlock'
+                  : 'finance.voidExpense.batchBlock',
             )}
           </Callout>
         )}

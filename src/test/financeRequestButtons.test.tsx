@@ -307,7 +307,7 @@ describe('S4 request buttons (finance)', () => {
       user,
       drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
       // BW8j1: a transfer's sender is a system user of the sending farm's cash list (BE `userOnly`, P selKsO).
-      'Elçin Şəfa',
+      'Elçin Şəfa (siz)',
     );
     const save = drawer.getByRole('button', { name: t('finance.cashOp.save') });
     await waitFor(() => expect(save).toBeEnabled());

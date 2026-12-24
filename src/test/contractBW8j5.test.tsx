@@ -484,19 +484,14 @@ describe('BW8j5 Gəlir', () => {
   test('J5-10 one income summary per open season; the farm totals', async () => {
     const reads = sent('GET', /\/v1\/finance\/income-summary$/);
     const seen = answers(/\/v1\/finance\/income-summary$/);
-    server.use(
-      http.get(`${v1}/finance/income-summary`, ({ request }) =>
-        new URL(request.url).searchParams.has('seasonId') ? undefined : missing(),
-      ),
-    );
     await openIncome();
     await waitFor(() =>
       expect(
         seasonIds(reads.filter((call) => call.url.searchParams.has('seasonId'))).toSorted(),
       ).toEqual(['sz-f1-alma', 'sz-f1-saftali']),
     );
-    // The farm totals (BR-64, AN-100): «—», not an error box.
-    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+    // The farm totals: the same path without a season.
+    expect(reads.some((call) => !call.url.searchParams.has('seasonId'))).toBe(true);
     await waitFor(() => expect(seen.get('sz-f1-alma')).toBeDefined());
     const alma = seen.get('sz-f1-alma') as {
       varieties: { varietyId: string; revenue: number }[];

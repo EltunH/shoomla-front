@@ -10,7 +10,7 @@ import { CASHBOOK_SEARCH_MIN } from '../api/financeApi';
 import { useCashbookQuery, useCashbookSummaryQuery } from '../api/useFinanceQueries';
 import { cashbookVoidOf, useCashbookText } from '../cashbook';
 import { useFinancePermissions } from '../permissions';
-import { isMissingRoute, kassaMoney, moneyText } from '../records';
+import { kassaMoney, moneyText } from '../records';
 import type { CashbookKind, CashbookRow } from '../types';
 import { MovementDialog } from './MovementDialog';
 import { VoidMovementDialog } from './VoidMovementDialog';
@@ -60,8 +60,6 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const book = useCashbookQuery(farmId, { q, kind });
   const sum = useCashbookSummaryQuery(farmId, { q, kind });
   const isPayment = kind === 'PAYMENT_IN' || kind === 'PAYMENT_OUT';
-  // The ÖD strip's route is pending (BR-63): its 404 is «—», another failure offers a retry (gate G-4).
-  const isSumMissing = sum.isError && isMissingRoute(sum.error);
   const rows = book.data?.items ?? [];
   const total = book.data?.meta.total ?? 0;
   const farmName = (row: CashbookRow) => farms.find((farm) => farm.id === row.farmId)?.name ?? '—';
@@ -116,10 +114,10 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
           <span>{t(`finance.cashbook.hints.${kind === 'SALE' ? 'SALE' : 'PURCHASE'}`)}</span>
         </p>
       )}
-      {isPayment && (!sum.isError || isSumMissing) && (
+      {isPayment && !sum.isError && (
         // P:2217: the ÖD chips' sum strip, from the backend (AN-105); it keeps its place while the sum loads (gate R2-1).
         <p
-          aria-busy={!sum.data && !isSumMissing}
+          aria-busy={!sum.data}
           className="flex items-center gap-2 border-b border-divider bg-canvas px-5 py-[9px]"
         >
           <Wallet aria-hidden className="size-[14px] flex-none text-muted" />
@@ -129,22 +127,16 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
               kind === 'PAYMENT_IN' ? 'text-brand-700' : 'text-danger-strong',
             )}
           >
-            {isSumMissing
-              ? t(
-                  kind === 'PAYMENT_IN'
-                    ? 'finance.cashbook.sumInUnknown'
-                    : 'finance.cashbook.sumOutUnknown',
-                )
-              : sum.data
-                ? t(kind === 'PAYMENT_IN' ? 'finance.cashbook.sumIn' : 'finance.cashbook.sumOut', {
-                    amount: moneyText(sum.data.amount),
-                    count: sum.data.count,
-                  })
-                : ' '}
+            {sum.data
+              ? t(kind === 'PAYMENT_IN' ? 'finance.cashbook.sumIn' : 'finance.cashbook.sumOut', {
+                  amount: moneyText(sum.data.amount),
+                  count: sum.data.count,
+                })
+              : ' '}
           </span>
         </p>
       )}
-      {isPayment && sum.isError && !isSumMissing && (
+      {isPayment && sum.isError && (
         // Gate G-4: a failed sum says so instead of dropping the strip.
         <ErrorState error={sum.error} onRetry={() => void sum.refetch()} />
       )}

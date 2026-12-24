@@ -490,7 +490,8 @@ test('F8 mock: a match needs no reason, a difference needs one; the count moves 
   });
   // A wrong count is voided in the cashbook (P:6603; Q552 re-decided b, pending BR-68): the kassa goes back.
   await financeApi.voidCashCount(surplus.id, { farmId: 'f1', reason: 'səhv sayım' });
-  expect((await financeApi.cashCountPreview({ farmId: 'f1' })).systemBalance).toBe(1_250_000);
+  const after = await financeApi.cashCountPreview({ farmId: 'f1', countedAmount: 1_250_000 });
+  expect(after).toEqual({ systemBalance: 1_250_000, difference: 0 });
 });
 
 test('cashbook: newest first, search and kind go to the backend, detail opens on a row', async () => {
@@ -560,6 +561,7 @@ test('cashbook says how many older movements the backend has beyond this page', 
             amount: 5_000,
             description: 'AgroKimya MMC',
             docNo: 'ÖD-009',
+            isDeposit: false,
             status: 'VOID',
             voidReason: 'ikiqat yazılıb',
           },
@@ -1249,7 +1251,7 @@ test('kassa drawer: «Pul gətir» sends the other farm as the source, with the 
     await pick(
       user,
       drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
-      'Elçin Şəfa',
+      'Elçin Şəfa (siz)',
     );
     const save = drawer.getByRole('button', { name: t('finance.cashOp.save') });
     await waitFor(() => expect(save).toBeEnabled());
@@ -2165,7 +2167,13 @@ test('Sərmayə lists capex events and purchases with the backend figures', asyn
   cleanup();
   server.use(
     http.get(`${env.apiBaseUrl}/v1/finance/capex-summary`, () =>
-      ok({ total: 11_100, initialCapital: 22_200, grandTotal: 99_900, categories: [] }),
+      ok({
+        total: 11_100,
+        initialCapital: 22_200,
+        grandTotal: 99_900,
+        categories: [],
+        categoriesMore: false,
+      }),
     ),
     // BW8d5: «İlkin sərmayə» is its own read (`InitialInvestmentResponseDTO`).
     http.get(`${env.apiBaseUrl}/v1/farm-settings/initial-investment`, () =>
@@ -2274,7 +2282,13 @@ test('Sərmayə create mock rules: R-06, no machine, no closed-season gate, seri
   await expect(send({ machineId: 'mc-f1-mtz82' })).rejects.toMatchObject({
     rule: '3.8.5-machine',
   });
-  const old = await send({ businessDate: '2025-05-01' });
+  // An old record: a paid one of that day would close a day of the kassa below zero (HARD_CAP_RETRO).
+  const old = await send({
+    businessDate: '2025-05-01',
+    payment: 'RETRO',
+    assignedById: undefined,
+    paidById: undefined,
+  });
   expect(old.docNo).toBe('SR-003');
   const filters = { q: '', state: null, categoryIds: '', from: '', to: '' };
   const expenses = await expensesOf('f1', 'EXPENSE', 'ALL', filters, 200);
@@ -2362,8 +2376,11 @@ test('Gəlir lists sales, other income apart, and the product balance with its a
   await openIncome();
   const table = await screen.findByRole('table');
   await within(table).findByText('Armud');
-  // Income without a product stays out of the table and has its own card.
-  expect(within(table).queryByText(/GS-006/)).toBeNull();
+  // Income without a product is in the backend's list too, with no product and no «Yerli», and has its own card.
+  const other = within(table)
+    .getAllByText(/GS-006/)[0]!
+    .closest('tr')!;
+  expect(other).not.toHaveTextContent(t('finance.income.channel.LOCAL'));
   expect(screen.getByText(t('finance.income.otherTitle'))).toBeVisible();
   expect(screen.getByText('Traktor xidməti')).toBeVisible();
   // Void sales stay listed.
@@ -2388,7 +2405,8 @@ test('Gəlir filters and sort go to the backend', async () => {
 
   const rows = () => within(table).getAllByRole('row').slice(1);
   await user.click(within(table).getByRole('button', { name: t('finance.expenses.colAmount') }));
-  await waitFor(() => expect(rows()[0]).toHaveTextContent('Armud'));
+  await waitFor(() => expect(rows()[0]).toHaveTextContent('Traktor xidməti'));
+  expect(rows()[1]).toHaveTextContent('Armud');
   await user.click(within(table).getByRole('button', { name: /Məbləğ/ }));
   await waitFor(() => expect(rows()[0]).toHaveTextContent('Üzüm — Mədrəsə'));
 }, 20_000);
@@ -2938,7 +2956,7 @@ async function seasonHead(farmIds: string[]) {
   );
   const costed = reads.flatMap((read) => read.varieties).filter((row) => row.costOfSold !== null);
   const cost = costed.reduce((sum, row) => sum + (row.costOfSold ?? 0), 0);
-  return { cost, margin: costed.reduce((sum, row) => sum + row.revenue, 0) - cost };
+  return { cost, margin: costed.reduce((sum, row) => sum + (row.revenue ?? 0), 0) - cost };
 }
 
 test('Q616 b + Q70 a: cost of sold and margin equal the season read; a fruit without harvest stays uncosted', async () => {

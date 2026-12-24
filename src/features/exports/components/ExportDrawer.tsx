@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canSee } from '@/features/auth';
 import { useAccess, useTerm } from '@/features/farm-scope';
-import { isApiError } from '@/shared/api';
+import { exportCapOf } from '@/shared/lib/exportCap';
 import { formatNumber } from '@/shared/lib/format';
 import { saveText } from '@/shared/lib/saveText';
 import { useChanged } from '@/shared/lib/useChanged';
@@ -33,15 +33,6 @@ type ExportDrawerProps = {
   seesMoney: boolean;
   onClose: () => void;
 };
-
-/** The row cap a refused file names (`details {cap}`, BR-124 proposal), else null. */
-const capOf = (details: unknown) =>
-  typeof details === 'object' &&
-  details !== null &&
-  'cap' in details &&
-  typeof details.cap === 'number'
-    ? details.cap
-    : null;
 
 /**
  * «Hesabat ixracı» (P:5732-5737, P:14226-14284, map `Field Work Journal Logic.md` §7): pick a report type, read how many
@@ -97,7 +88,7 @@ export function ExportDrawer({
       },
       // A file over the backend's cap names the cap, so the user narrows the window (BR-124, LGF3-4).
       (error: unknown) => {
-        const cap = isApiError(error) ? capOf(error.details) : null;
+        const cap = exportCapOf(error);
         toast.error(
           cap === null ? t('exports.failed') : t('exports.capped', { cap: formatNumber(cap) }),
         );

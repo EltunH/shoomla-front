@@ -51,15 +51,16 @@ async function openCashOperation() {
 test('RSX-2: «Kassa əməliyyatı» offers as «Ödəyən» only people who may pay, as «Qəbul edən» only who may take in (P:16178-16179)', async () => {
   const { user, host } = await openCashOperation();
   // BW8j1: the farm's cash list (`/v1/employees?cashDirection` + `/v1/users/cash-persons`): the employees with the
-  // grant, then the system users (the owner, the accountant with the f1 grant); a transfer's sender is a user only.
+  // grant and the system users (the owner, the accountant with the f1 grant); a transfer's sender is a user only.
+  // The signed-in person is first, marked «(siz)».
   await user.selectOptions(
     within(host).getByRole('combobox', { name: t('finance.cashOp.kind') }),
     'CASH_OUT',
   );
   expect(await optionsOf(user, host, startsWith(t('finance.payment.paidBy')))).toEqual([
+    'Elçin Şəfa (siz)',
     'Elşən Quliyev',
     'Rauf Hüseynov',
-    'Elçin Şəfa',
     'Leyla Məmmədova',
   ]);
   expect(await optionsOf(user, host, startsWith(t('finance.cashOp.assignedBy')))).toEqual(
@@ -70,8 +71,8 @@ test('RSX-2: «Kassa əməliyyatı» offers as «Ödəyən» only people who may
     'CASH_IN',
   );
   expect(await optionsOf(user, host, startsWith(t('finance.payment.receivedBy')))).toEqual([
+    'Elçin Şəfa (siz)',
     'Elşən Quliyev',
-    'Elçin Şəfa',
     'Leyla Məmmədova',
   ]);
 });
@@ -89,9 +90,9 @@ test('RSX-2: the payment dialog «Ödəyən» lists only people who may pay (P:1
   const host = await screen.findByRole('dialog', { name: title });
   // BW8j2: the same cash list as the kassa drawer (the employees with the grant, then the system users).
   expect(await optionsOf(user, host, startsWith(t('finance.payment.paidBy')))).toEqual([
+    'Elçin Şəfa (siz)',
     'Elşən Quliyev',
     'Rauf Hüseynov',
-    'Elçin Şəfa',
     'Leyla Məmmədova',
   ]);
   expect(await optionsOf(user, host, startsWith(t('finance.payment.assignedBy')))).toContain(
@@ -121,8 +122,11 @@ test('RSX-3: «Tamamla» lists as the wage «Ödəyən» only people who may pay
     me,
     'Elşən Quliyev',
     'Rauf Hüseynov',
+    // The accountant with the f1 grant (BE `GET /v1/users/cash-persons`, user.repo.ts:245).
+    'Leyla Məmmədova',
   ]);
-  expect(await optionsOf(user, host, startsWith(t('fieldWork.complete.assignedBy')))).toEqual(
-    expect.arrayContaining([me, 'Kamran Əliyev']),
-  );
+  // «Tapşırıq verən» is an employee: the backend refuses a system user (3.10.5-fk).
+  const orderers = await optionsOf(user, host, startsWith(t('fieldWork.complete.assignedBy')));
+  expect(orderers).toContain('Kamran Əliyev');
+  expect(orderers).not.toContain(me);
 });

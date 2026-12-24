@@ -125,8 +125,9 @@ Hər sətir: tarix, qərar, səbəb, sübut (fayl:sətir), geri qaytarmaq üçü
   ekranda göstərilir. Səbəb: backend DTO-su payı ekrana həvalə edir (`land/models/farm/farm-response.dto.ts:41-48`). Bu, «frontend
   hesablamır» qaydasından istisnadır. Geri qaytarmaq: faizi «—» et, backend-dən hazır faiz istə.
 
-- 2026-12-24, dizayn (AI slop təmizliyi): ayrıca orkestrator, `design/no-slop` branch-i. 2026-12-20 «stil dondurulub» qaydası yalnız bu
-  branch-də qaldırılır. Köhnə versiya: `working-2026-12-24` tag-ı. Sənin baxışın olmadan birləşdirilmir.
+- 2026-12-24, dizayn: yeni dizaynı (`design/no-slop`) baxıb rədd etdin, branch və qovluq silindi. Əvvəlki dizayn qalır və
+  `unslop` qaydaları ilə yüngül düzəldilir (`design/unslop`). İşlək versiya `archive/working-2026-12-24` branch-ında saxlanılır.
+  Sənin baxışın olmadan birləşdirilmir.
 
 - 2026-12-24, göl arxivi (A1): «Sil / Arxiv» və «Geri qaytar» Menecer və Operatorda da görünür. Prototipdə yalnız Sahibdədir.
   Səbəb: backend `VOID_LAKES` açarını bu iki rola standart olaraq açıq verir (`farm-permission.defaults.ts`). Geri qaytarmaq:

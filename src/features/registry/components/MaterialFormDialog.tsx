@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
+import { formatNumber } from '@/shared/lib/format';
 import { useChanged } from '@/shared/lib/useChanged';
 import { ConfirmDialog, Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { materialsSource, useMaterialPreview } from '../api/materialsApi';
 import { productsSource } from '../api/productsApi';
 import { unitsSource } from '../api/unitsApi';
-import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
+import { NAME_MAX, UNIT_SHORT_MAX, taskTypeDuplicateSchema } from '../schemas';
 import type { MaterialCategory, MaterialDoseUnit, MaterialRow } from '../types';
 import { fromMilli, materialCategory, prepParts } from '../materialPrep';
 import { CatalogFormModal } from './CatalogFormModal';
@@ -36,8 +37,16 @@ const DOSE_UNITS: readonly MaterialDoseUnit[] = [
 ];
 const PREP_FIELDS = ['phi', 'reEntryHand', 'reEntryMachine', 'wash', 'doseNorm'] as const;
 type NumberField = (typeof PREP_FIELDS)[number] | 'minStock';
-/** Whole days and hours (openapi integers, resolved Q253 a); the dose and the minimum are thousandths. */
-const WHOLE_FIELDS: readonly NumberField[] = ['phi', 'reEntryHand', 'reEntryMachine', 'wash'];
+/**
+ * Whole days and hours (openapi integers, resolved Q253 a) with the backend's maximums, ten years
+ * (BE:src/modules/materials/materials.constant.ts `MATERIAL_LIMIT`); the dose and the minimum are thousandths.
+ */
+const WHOLE_MAX: Partial<Record<NumberField, number>> = {
+  phi: 3650,
+  reEntryHand: 3650,
+  reEntryMachine: 3650,
+  wash: 87_600,
+};
 const WHOLE_TEXT = /^\d+$/;
 const MILLI_TEXT = /^\d+([.,]\d{1,3})?$/;
 // «+ Yeni vahid» inputs (P:4246): #86efac border, #f0fdf4, radius 10, padding 11px 13px, 13px.
@@ -173,10 +182,15 @@ export function MaterialFormDialog({
     const values: Partial<Record<NumberField, number | null>> = {};
     for (const field of [...(isPrep ? PREP_FIELDS : []), 'minStock'] as const) {
       const text = numbers[field].trim();
+      const max = WHOLE_MAX[field];
       if (!text) values[field] = null;
-      else if (WHOLE_FIELDS.includes(field)) {
-        if (WHOLE_TEXT.test(text)) values[field] = Number(text);
-        else errors[field] = t('validation.nonNegativeWhole');
+      else if (max !== undefined) {
+        if (!WHOLE_TEXT.test(text)) errors[field] = t('validation.nonNegativeWhole');
+        else if (Number(text) > max) {
+          errors[field] = t('registry.catalog.materials.form.numberMax', {
+            max: formatNumber(max),
+          });
+        } else values[field] = Number(text);
       } else if (MILLI_TEXT.test(text)) {
         const milli = toMilli(text);
         // A dose of 0 is no dose (openapi `doseNormMilli` minimum 1).
@@ -433,6 +447,7 @@ export function MaterialFormDialog({
                   setNewName(event.target.value);
                   setUnitError(undefined);
                 }}
+                maxLength={NAME_MAX}
                 placeholder={t('registry.catalog.tasks.form.newUnitNamePlaceholder')}
                 className={`min-w-0 flex-[2] ${newUnitInput}`}
               />
@@ -440,6 +455,7 @@ export function MaterialFormDialog({
                 aria-label={t('registry.catalog.tasks.form.newUnitShort')}
                 value={newShort}
                 onChange={(event) => setNewShort(event.target.value)}
+                maxLength={UNIT_SHORT_MAX}
                 placeholder={t('registry.catalog.tasks.form.newUnitShortPlaceholder')}
                 className={`min-w-0 flex-1 ${newUnitInput}`}
               />

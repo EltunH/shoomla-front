@@ -280,6 +280,40 @@ describe('RS1 gaps (a): the worker form row in every person picker, staff writer
 });
 
 /**
+ * Q349 a: a new person has no kassa permission yet (BE employee.entity.ts:79 `cashPay` false; a payment naming them is
+ * 403 R-53), so the payer / receiver picker that opened the form stays as it was.
+ */
+describe('RS1 gaps (a): a person saved from a kassa picker is not put into it', () => {
+  test.each(HOSTS.filter((item) => item.name !== 'TransferDialog'))(
+    '$name',
+    async ({ open, pickers }) => {
+      const { user, host } = await open();
+      const box = within(host).getByRole('combobox', { name: pickers.at(-1)!.label });
+      const picker = within(box.parentElement!);
+      await user.click(box);
+      await picker.findAllByRole('option');
+      const isFilled = () =>
+        picker.queryByRole('button', { name: t('common.actions.clear') }) !== null;
+      // The closed list shows the picked name (an open one the typed text).
+      await user.keyboard('{Escape}');
+      const before = [(box as HTMLInputElement).value, isFilled()];
+      await user.click(box);
+      await user.click(picker.getByRole('button', { name: ADD_FULL }));
+      const dialog = await screen.findByRole('dialog', { name: 'Yeni işçi' });
+      const form = within(dialog);
+      await user.type(form.getByLabelText(/^Ad\b/), 'Lalə');
+      await user.selectOptions(form.getByLabelText(/^Cinsiyyət/), 'FEMALE');
+      await user.type(form.getByLabelText(/^Aylıq maaş \(₼\)/), '600');
+      await user.type(form.getByLabelText(/^Ödəniş günləri/), '1-5');
+      await user.click(form.getByRole('button', { name: t('common.actions.add') }));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect([(box as HTMLInputElement).value, isFilled()]).toEqual(before);
+    },
+    30_000,
+  );
+});
+
+/**
  * The reader half is checked on the hook, not in the hosts: no role that lacks the staff write right can open a host's
  * person picker. Finance hosts open for `financePermissions.canWrite` (Owner, Accountant) and PaymentDialog also for the
  * Manager's wage payments (BalanceBits `canPayWages`); materials hosts for `materialPermissions.canWrite` (Owner,

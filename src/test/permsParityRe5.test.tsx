@@ -65,6 +65,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       // BG1b G-31: the module deletes, on by default wherever the write was (owner Q580 a).
       'finance.canDelete',
       'finance.canPayWages',
+      // C2 (owner Q757 a): a tara deposit, backend `finance:tara-deposits` (rbac-matrix.ts:112, 171, 218).
+      'finance.canWriteTaraDeposits',
       'finance.canLock',
       'finance.canCloseShipment',
       'finance.canCloseLot',
@@ -114,6 +116,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       // BG1b G-31: the module deletes, on by default wherever the write was (owner Q580 a).
       'finance.canDelete',
       'finance.canPayWages',
+      // C2 (owner Q757 a): a tara deposit, backend `finance:tara-deposits` (rbac-matrix.ts:112, 171, 218).
+      'finance.canWriteTaraDeposits',
       'materials.seesMoney',
       'parties.canWrite',
       'parties.canDelete',
@@ -151,6 +155,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'fieldWork.seesMoney',
       'fieldWork.canWriteAttendance',
       'finance.canPayWages',
+      // C2 (owner Q757 a): a tara deposit, backend `finance:tara-deposits` (rbac-matrix.ts:112, 171, 218).
+      'finance.canWriteTaraDeposits',
       'land.canWrite',
       'land.canDelete',
       'materials.canWrite',
