@@ -12,8 +12,8 @@ import { VALIDATION_KEYS } from '@/shared/i18n';
 const money = z.number().int().nullish();
 
 /**
- * Store category «İnventar · Gübrə-dərman · Ting» (P:7945-7951). NOT IN BACKEND YET (docs/API_NEEDS.md AN-79); the
- * mock sends it on the stock rows.
+ * Store category «İnventar · Gübrə-dərman · Ting» (P:7945-7951), on the stock rows (`StockLineResponseDTO`,
+ * docs/API_NEEDS.md AN-79).
  */
 export const materialCategorySchema = z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']);
 /** Purchase «Məsrəf · Sərmayə» (PMt:40). */
