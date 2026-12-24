@@ -11,14 +11,12 @@ import {
   allowedOn,
   copyMatrix,
   customRoles,
-  isMoneySwitch,
   nextToken,
   removeCustomRole,
   roleAudit,
   roleMatrixOf,
   roleToggleAudit,
   rolesHeld,
-  rowSeesMoney,
   type MockCustomRole,
   type MockRoleLevel,
 } from '../roles';
@@ -120,16 +118,6 @@ const copySchema = z.object({ sourceFarmId: z.string(), farmId: z.string() });
 const stale = () =>
   apiError(409, 'STALE_UPDATE', 'The role was changed meanwhile', { rule: '3.0.4' });
 
-/**
- * Owner rule Q611 (BR-159, proposed rule id): Finance opens only for a role that sees money, and money goes off only
- * with Finance at «Görmür».
- */
-const moneyOff = (field: 'level' | 'on') =>
-  apiError(422, 'VALIDATION', 'Finance needs the money amounts', {
-    rule: '4.3-money-finance',
-    details: [{ field, constraints: ['finance above NONE needs SEE_MONEY on'] }],
-  });
-
 export const rolesHandlers = [
   // A matrix is one farm's (Müzakirə 1b): «Bütün bağlar» has none (owner Q481 a): without
   // `farmId` the organisation's roles by name only. A created role's per-farm row carries its user count (Müzakirə 1d).
@@ -151,8 +139,8 @@ export const rolesHandlers = [
   }),
 
   // One level: `{farmId, level, updatedAt}` → the role's row on that farm. The same level changes nothing (P:10114, no
-  // audit); the Sahib role is locked (P:10096, Müzakirə 1c); an old token is refused 409 (3.0.4). Below Tam the
-  // module's write toggles go off, each audited (owner Q484 a).
+  // audit) whatever the token; the Sahib role is locked (P:10096, Müzakirə 1c); else an old token is refused 409 (3.0.4).
+  // The module's toggles the new level does not allow go off, each audited (owner Q484 a). No money rule (BR-159 asked).
   http.put(`${env.apiBaseUrl}/v1/roles/:role/modules/:module`, async ({ request, params }) => {
     const cell = await cellWrite(request, params);
     if ('refused' in cell) return cell.refused;
@@ -162,18 +150,11 @@ export const rolesHandlers = [
       return apiError(422, 'VALIDATION', 'Validation failed', {
         details: [{ field: 'level', constraints: ['level must be one of NONE, VIEW, FULL'] }],
       });
-    if (body.updatedAt !== row.updatedAt) return stale();
     const from = row.modules[module];
-    const sawMoney = rowSeesMoney(row);
-    if (module === 'finance' && level !== 'NONE' && !sawMoney) return moneyOff('level');
     if (from !== level) {
+      if (body.updatedAt !== row.updatedAt) return stale();
       row.modules = { ...row.modules, [module]: level };
       row.toggles = row.toggles.map((toggle) => {
-        // Finance down to «Görmür» keeps the money the role saw by it (Q611): a stored «off» becomes on.
-        if (module === 'finance' && isMoneySwitch(toggle) && sawMoney && !toggle.on) {
-          roleToggleAudit.push({ farmId, role: row.role, module, key: toggle.key, on: true });
-          return { ...toggle, on: true };
-        }
         if (!toggle.on || allowedOn(toggle, row.modules)) return toggle;
         roleToggleAudit.push({
           farmId,
@@ -191,7 +172,8 @@ export const rolesHandlers = [
   }),
 
   // One toggle: `{farmId, on, updatedAt}` → the role's row (RE2, Müzakirə 1a). A key the module does not carry is 404;
-  // a write toggle cannot go on below Tam (422, owner Q484 a).
+  // the same value again is 200 whatever the token, an old token 409, then a toggle its module's level does not allow 422
+  // (owner Q484 a; role.service.ts:219-238).
   http.put(
     `${env.apiBaseUrl}/v1/roles/:role/modules/:module/toggles/:key`,
     async ({ request, params }) => {
@@ -207,14 +189,12 @@ export const rolesHandlers = [
         return apiError(422, 'VALIDATION', 'Validation failed', {
           details: [{ field: 'on', constraints: ['on must be a boolean value'] }],
         });
-      if (body.on && !allowedOn(toggle, row.modules))
-        return apiError(422, 'VALIDATION', 'The module is below FULL', {
-          details: [{ field: 'on', constraints: ['the module must be FULL'] }],
-        });
-      if (isMoneySwitch(toggle) && !body.on && row.modules.finance !== 'NONE')
-        return moneyOff('on');
-      if (body.updatedAt !== row.updatedAt) return stale();
       if (toggle.on !== body.on) {
+        if (body.updatedAt !== row.updatedAt) return stale();
+        if (body.on && !allowedOn(toggle, row.modules))
+          return apiError(422, 'VALIDATION', 'This toggle needs its module at a higher level', {
+            details: [{ field: 'on' }],
+          });
         row.toggles = row.toggles.map((item, at) =>
           at === index ? { ...item, on: body.on as boolean } : item,
         );

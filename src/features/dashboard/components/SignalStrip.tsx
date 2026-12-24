@@ -30,11 +30,11 @@ type Signal = {
  * `/dashboard/signals`. The `on` ones first as amber cards, then the rest as grey chips, each in list order. Every
  * figure is the backend's; the prototype's `div`s are links here (keyboard, DS2 deviation as DS1-18).
  */
-export function SignalStrip({ farmId }: { farmId: string | null }) {
+export function SignalStrip({ farmId, seesMoney }: { farmId: string | null; seesMoney: boolean }) {
   const { t } = useTranslation();
   const normWindow = useBelowNormWindow(farmId);
   const signals = useDashboardSignalsQuery(farmId, normWindow.days, normWindow.ready);
-  const payroll = usePayrollTodayFlagsQuery(farmId);
+  const payroll = usePayrollTodayFlagsQuery(farmId, seesMoney);
   const label = t('dashboard.signals.region');
 
   const error = signals.error ?? payroll.error;
@@ -52,7 +52,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
         </div>
       </section>
     );
-  if (!signals.data || !payroll.data)
+  if (!signals.data || (seesMoney && !payroll.data))
     return (
       <section aria-label={label} className={ROW}>
         <span role="status" aria-live="polite" className="sr-only">
@@ -69,7 +69,7 @@ export function SignalStrip({ farmId }: { farmId: string | null }) {
   const cash = `${MODULE_PATHS.finance}?tab=cash`;
   const list: Signal[] = [];
   // S0 exists only on a pay day and is then always amber (P:14372); its sum, group count and names are AN-335.
-  if (payroll.data.wages.some((group) => group.today))
+  if (payroll.data?.wages.some((group) => group.today))
     list.push({
       id: 's0',
       icon: HandCoins,

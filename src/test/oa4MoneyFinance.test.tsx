@@ -1,24 +1,18 @@
 // Group OA slice OA4 (docs/inventory/drafts/oa4-money-finance.md, B1 .. B16): the owner's 2026-12-06 rule for Q611
 // (MORNING_QUESTIONS.md Q611 «Cavab:»). Finance «Baxır» / «Tam» ⇒ the role sees money and the «Pul məbləğlərini görür»
 // switch is not shown; money off ⇒ Finance «Görmür», a raise is refused with a toast; to switch money off Finance goes
-// to «Görmür» first; a stored Finance ≥ «Baxır» with money off reads as money on.
+// to «Görmür» first. The app's own rule: the backend takes any pair and leaves the amounts out by the toggle alone, so a
+// stored Finance ≥ «Baxır» with money off reads as money off (backend sync A1 F3, bs2A1Users.test.tsx).
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
-import {
-  DEFAULT_TOGGLES,
-  defaultLevel,
-  roleSchema,
-  toggleOn,
-  type FarmAccess,
-} from '@/features/auth';
+import { DEFAULT_TOGGLES, defaultLevel, roleSchema } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { roleErrorText } from '@/features/registry/api/rolesApi';
 import { USERS } from '@/mocks/fixtures';
-import { roleMatrixOf } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
 import { ApiError } from '@/shared/api';
 import { env } from '@/shared/config/env';
-import { MODULES, ROUTES } from '@/shared/config/routes';
+import { ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
 
@@ -32,8 +26,6 @@ const MONEY = 'Maliyyə: Pul məbləğlərini görür';
 const MONEY_OFF =
   'Bu rol pul məbləğlərini görmür, ona görə Maliyyəni aça bilməz. Əvvəlcə «Pul məbləğlərini görür» düyməsini açın.';
 const LEVEL_PUT = /\/v1\/roles\/[^/]+\/modules\/finance$/;
-
-type Row = { role: string; updatedAt: string; modules: Record<string, string> };
 
 async function send(email: string, method: string, path: string, body?: unknown) {
   const user = USERS.find((item) => item.email === email)!;
@@ -52,24 +44,6 @@ async function send(email: string, method: string, path: string, body?: unknown)
   };
   return { status: response.status, data: json.data, error: json.error };
 }
-
-async function rowOf(role: string) {
-  const { data } = await send(SAHIB, 'GET', '/roles?farmId=f1');
-  return (data as Row[]).find((row) => row.role === role)!;
-}
-
-const setMoney = async (role: string, on: boolean) =>
-  send(SAHIB, 'PUT', `/roles/${role}/modules/finance/toggles/SEE_MONEY`, {
-    farmId: 'f1',
-    on,
-    updatedAt: (await rowOf(role)).updatedAt,
-  });
-const setFinance = async (role: string, level: string) =>
-  send(SAHIB, 'PUT', `/roles/${role}/modules/finance`, {
-    farmId: 'f1',
-    level,
-    updatedAt: (await rowOf(role)).updatedAt,
-  });
 
 async function openRole(label: string) {
   useFarmScopeStore.setState({ selection: 'f1' });
@@ -131,13 +105,8 @@ describe('OA4 the money switch follows the Finance level', () => {
   });
 });
 
-describe('OA4 the mock refuses what the rule forbids (BR-159)', () => {
-  test('T4 B9 B10: money off at Finance «Baxır», a raise with money off: 422 4.3-money-finance; the text', async () => {
-    const off = await setMoney('VIEWER', false);
-    expect([off.status, off.error?.rule]).toEqual([422, '4.3-money-finance']);
-    const raise = await setFinance('OPERATOR', 'VIEW');
-    expect([raise.status, raise.error?.rule]).toEqual([422, '4.3-money-finance']);
-    expect((await rowOf('OPERATOR')).modules.finance).toBe('NONE');
+describe('OA4 the refusal asked as BR-159', () => {
+  test('T4 B9 B10: 422 4.3-money-finance has its own text', () => {
     const error = new ApiError({
       status: 422,
       code: 'VALIDATION',
@@ -145,41 +114,6 @@ describe('OA4 the mock refuses what the rule forbids (BR-159)', () => {
       rule: '4.3-money-finance',
     });
     expect(roleErrorText(error, t, true)).toBe(MONEY_OFF);
-  });
-});
-
-describe('OA4 a stored Finance ≥ «Baxır» with money off reads as money on', () => {
-  const arrange = () => {
-    const row = roleMatrixOf('f1').find((item) => item.role === 'OPERATOR')!;
-    row.modules = { ...row.modules, finance: 'VIEW' };
-    row.toggles = row.toggles.map((toggle) =>
-      toggle.key === 'SEE_MONEY' ? { ...toggle, on: false } : toggle,
-    );
-  };
-
-  test('T5 B11: the readers see money (toggleOn, field-work driverWage); the modal has no switch and allows «Tam»', async () => {
-    const entry: FarmAccess = {
-      farmId: 'f1',
-      role: 'OPERATOR',
-      modules: {
-        ...(Object.fromEntries(MODULES.map((module) => [module, 'none'])) as FarmAccess['modules']),
-        finance: 'view',
-      },
-      toggles: [],
-    };
-    expect(toggleOn(entry, 'finance.SEE_MONEY')).toBe(true);
-    arrange();
-    const rows = (
-      await send('operator@shoomla.az', 'GET', '/work-entries?farmId=f1&page=1&limit=100')
-    ).data as Record<string, unknown>[];
-    expect(rows.length).toBeGreaterThan(0);
-    expect(rows.every((row) => 'driverWage' in row)).toBe(true);
-    const puts = recordRequests('PUT', LEVEL_PUT);
-    const { dialog, user } = await openRole('Operator');
-    expect(moneySwitch(dialog)).toBeNull();
-    await user.click(finance(dialog, 'Tam'));
-    await waitFor(() => expect(puts).toHaveLength(1));
-    expect(screen.queryByText(MONEY_OFF)).toBeNull();
   });
 });
 

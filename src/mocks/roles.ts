@@ -4,7 +4,6 @@ import {
   defaultLevel,
   isSystemRole,
   roleSchema,
-  seesMoneyWith,
   TOGGLES,
   withParents,
   type FarmAccess,
@@ -68,15 +67,17 @@ const defaults = (role: Role) =>
 export const isMoneySwitch = (toggle: Pick<MockRoleToggle, 'module' | 'key'>) =>
   toggle.module === 'finance' && toggle.key === 'SEE_MONEY';
 
-/** Whether the role sees money (owner rule Q611, `seesMoneyWith`): its money switch, or Finance above «Görmür». */
-export const rowSeesMoney = (row: Pick<MockRoleRow, 'modules' | 'toggles'>) =>
-  seesMoneyWith(row.toggles.find(isMoneySwitch)?.on ?? false, row.modules.finance !== 'NONE');
-
-/** A write toggle is never on while its module is below Tam (owner Q484 a). */
+/**
+ * Whether a toggle may be on at its module's level (BE `toggleAllowedAt`, farm-permission.defaults.ts:74-82): a write
+ * toggle only at Tam (owner Q484 a), the two Reyestr ones above «Görmür», the money and the lakes at any level.
+ */
 export const allowedOn = (
   toggle: Pick<MockRoleToggle, 'module' | 'requiresFull'>,
   modules: Record<ModuleId, MockRoleLevel>,
-) => !toggle.requiresFull || modules[toggle.module] === 'FULL';
+) =>
+  toggle.requiresFull
+    ? modules[toggle.module] === 'FULL'
+    : toggle.module !== 'registry' || modules.registry !== 'NONE';
 
 /**
  * A role the Sahib created (RE3): the organisation's (owner Q482 a), in creation order. `baseRole` and `updatedAt` are

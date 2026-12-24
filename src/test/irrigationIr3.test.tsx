@@ -540,17 +540,19 @@ describe('IR3 roles and scope (D-27, D-28)', () => {
       },
     );
 
-  test('D-27: Operator and Menecer add and edit, never delete, archive or restore', async () => {
+  // The backend's defaults give both `irrigation.VOID_LAKES` (D16-2, farm-permission.defaults.ts:146-162; Q590 IQ-13: by
+  // the right, not the role). Without the toggle: bg4GateFixes G-2.
+  test('D-27: Operator and Menecer add, edit, delete / archive and restore', async () => {
     archiveSecond();
     for (const email of ['operator@shoomla.az', 'menecer@shoomla.az']) {
       const app = await openLakes(email);
       expect(await screen.findByRole('button', { name: 'Yeni göl' })).toBeInTheDocument();
       const edit = await openEdit(app, 'Göl №1');
-      expect(within(edit).queryByRole('button', { name: 'Sil / Arxiv' })).toBeNull();
+      expect(within(edit).getByRole('button', { name: 'Sil / Arxiv' })).toBeInTheDocument();
       await app.user.click(within(edit).getByRole('button', { name: 'İmtina' }));
       await app.user.click(screen.getByRole('button', { name: '▸ Arxiv göllər (1)' }));
       expect(screen.getByText(/^arxiv: /)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Geri qaytar' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Geri qaytar' })).toBeInTheDocument();
       cleanup();
     }
   });

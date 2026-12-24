@@ -1,6 +1,6 @@
 import { http } from '../journal';
 import { z } from 'zod';
-import { roleSchema } from '@/features/auth';
+import { roleSchema, type Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { logAudit } from '../audit';
@@ -10,7 +10,6 @@ import { USERS, type MockRoleId, type MockUser } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { askedFarmId, guard, holdsFarm, userFromRequest } from '../session';
 import { ACCOUNTS, cashUsersOf, metaOf, orgUsers, type AccountMeta } from '../users';
-import { similarKey } from '../names';
 import {
   allowedOn,
   customRoles,
@@ -30,15 +29,16 @@ import {
 // src/modules/users/services/user.service.ts): every endpoint the Sahib's, others 403. An invite instead of a password,
 // four derived statuses (`UserStatus`), no delete, the last active Sahib kept (409 LAST_OWNER rule 3.2.4-2), the e-mail
 // unique everywhere with a generic answer and no field (rule 3.2.5-email), the e-mail not in the PATCH, scope
-// «Bütün bağlar» xor ≥ 1 orchard (rule 3.2.5-scope). The name unique in the organisation (owner Q332 a) is the mock's
-// AN-263 extra: the backend has no name rule. BR-71 extras on the row: `note`, `employee`, `cash[]` (Q494 a); the
-// note is written too (owner Q519 b, OA11).
+// «Bütün bağlar» xor ≥ 1 orchard (rule 3.2.5-scope). No rule on the name (owner Q332 a is the form's own check, AN-263 asked).
+// BR-71 on the row: `note`, `employee`, `cash[]` (Q494 a); the note is written too (owner Q519 b, OA11).
 const v1 = `${env.apiBaseUrl}/v1/users`;
 const OWNER_ONLY = ['OWNER'] as const;
 /** The DTO's `@IsEmail()` stand-in (BE create-user-request.dto.ts). */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** `AUTH_INVITE_RESEND_INTERVAL_SECONDS` of the backend's `.env.example` (provisional). */
 const RESEND_INTERVAL_MS = 300_000;
+/** One reset link per account a minute (rule 3.2.4-link-interval, user.service.ts). */
+const RESET_INTERVAL_MS = 60_000;
 /** OWNER_MAIL_LIMIT (openapi POST /v1/users, reset-password, resend-invite): account mails per organisation, 24 h. */
 const MAIL_LIMIT = 100;
 const MAIL_WINDOW_MS = 86_400_000;
@@ -66,11 +66,9 @@ const farmRolesSchema = z.array(z.object({ farmId: z.string(), role: z.string() 
 /** The user note (AN-261, owner Q519 b; pending BR-71): ≤ 500 characters, `null` clears it. */
 const NOTE_MAX = 500;
 const noteSchema = z.string().nullable().optional();
-/**
- * The base role every created role of the mock has (MORNING_QUESTIONS Q588 default: the app creates roles without a
- * base, owner Q482 a, BR-10b open). A user of a created role is `role` = it + `customRoleId` (backend `cdf4568`).
- */
-const CUSTOM_ROLE_BASE = 'VIEWER';
+/** The system role a user's `role` answers: a created role's base (`customRoleId` beside it), else the role itself. */
+const baseOf = (role: MockRoleId) =>
+  customRoles.find((item) => item.id === role)?.baseRole ?? (role as Role);
 const createSchema = z.object({
   clientUuid: z.string(),
   name: z.string(),
@@ -132,9 +130,22 @@ const employeeOf = (id: string | null) => {
   const person = EMPLOYEES.find((item) => item.id === id && isLive(item));
   return person ? { id: person.id, farmId: person.farmId } : null;
 };
-/** A sent `employeeId` that names no live İşçilər person (owner Q622 a, BR-71 proposal): 422 on the field. */
-const badEmployee = (id: string | null | undefined) =>
-  id && !employeeOf(id) ? invalid('employeeId', 'employeeId must name a live employee') : null;
+/**
+ * A sent `employeeId` that names no live active İşçilər person, or one another account has (owner Q622 a, BR-71): 422
+ * `details.field`, no rule (user.service.ts:847-857, :1135).
+ */
+const badEmployee = (id: string | null | undefined, userId?: string) => {
+  if (!id || (userId !== undefined && ACCOUNTS[userId]?.employeeId === id)) return null;
+  const isActive = EMPLOYEES.some((item) => item.id === id && isLive(item) && item.active);
+  const isLinked = Object.entries(ACCOUNTS).some(
+    ([other, meta]) => other !== userId && meta.employeeId === id,
+  );
+  return isActive && !isLinked
+    ? null
+    : apiError(422, 'VALIDATION', 'The employee is inactive or linked to another account', {
+        details: { field: 'employeeId' },
+      });
+};
 
 /**
  * openapi `UserResponseDTO` (`farmIds` only without «Bütün bağlar»; a created role as its base `role` + `customRoleId`)
@@ -150,7 +161,7 @@ function view(user: MockUser) {
     updatedAt: meta.updatedAt,
     name: user.name,
     email: user.email,
-    role: isSystem ? user.role : CUSTOM_ROLE_BASE,
+    role: baseOf(user.role),
     customRoleId: isSystem ? null : user.role,
     active: meta.active,
     allFarms,
@@ -193,11 +204,18 @@ function target(request: Request, id: unknown) {
   return caller ? (orgUsers(caller.id).find((user) => user.id === id) ?? null) : null;
 }
 
-/** Another active Sahib of the organisation besides `user` (3.02-users.md:77). */
-const hasOtherOwner = (user: MockUser) =>
-  orgUsers(user.id).some(
+/**
+ * An active Sahib who may not be deactivated, demoted or (`narrowed`) limited to some farms: the last one, or the last
+ * one covering every farm (BE `assertNotLastOwner`, user.service.ts:957-984).
+ */
+function isLastOwner(user: MockUser, narrowed = false) {
+  if (user.role !== 'OWNER' || !ACCOUNTS[user.id]?.active) return false;
+  const others = orgUsers(user.id).filter(
     (other) => other.id !== user.id && other.role === 'OWNER' && ACCOUNTS[other.id]?.active,
   );
+  if (!narrowed && others.length === 0) return true;
+  return user.farmIds.length === 0 && !others.some((other) => other.farmIds.length === 0);
+}
 
 /**
  * The role a write names (openapi `role` + `customRoleId`): a system role (the DTO's enum, else 422), and a created role
@@ -211,7 +229,7 @@ function roleOfWrite(request: Request, role: string, customRoleId: string | null
   if (created instanceof Response || roleSchema.safeParse(created).success) {
     return fieldError('customRoleId', '3.10.5-fk', 'customRoleId must be a live custom role');
   }
-  if (role !== CUSTOM_ROLE_BASE) {
+  if (role !== baseOf(created)) {
     return fieldError(
       'customRoleId',
       '3.2.5-custom-role',
@@ -290,16 +308,6 @@ function rolesToStore(role: MockRoleId, list: { farmId: string; role: MockRoleId
     : { role: first.role, farmRoles: undefined };
 }
 
-/** A live account of the organisation with the same folded name (owner Q332 a, AN-263). */
-const nameTaken = (request: Request, name: string, exceptId?: string) => {
-  const caller = userFromRequest(request);
-  return caller
-    ? orgUsers(caller.id).some(
-        (user) => user.id !== exceptId && similarKey(user.name) === similarKey(name),
-      )
-    : false;
-};
-
 /** One account action (3.02-users.md:65-69): the Sahib's, on an account of the organisation. */
 const action = (
   path: string,
@@ -377,7 +385,6 @@ export const usersHandlers = [
         rule: '3.2.5-email',
       });
     }
-    if (nameTaken(request, name)) return fieldError('name', '3.2.5-name', 'Name exists');
     // At the cap no account is created (openapi POST /v1/users).
     const capped = mailRefused(metaOf(caller.id).orgId);
     if (capped) return capped;
@@ -425,24 +432,22 @@ export const usersHandlers = [
     // A role change without `customRoleId` takes the created role away (openapi PATCH); `customRoleId` alone keeps the
     // base and sets it, null takes it away.
     const sentRoles = body.data.role !== undefined || body.data.customRoleId !== undefined;
-    const baseNow = roleSchema.safeParse(user.role).success ? user.role : CUSTOM_ROLE_BASE;
+    const baseNow = baseOf(user.role);
     const role = sentRoles
       ? roleOfWrite(request, body.data.role ?? baseNow, body.data.customRoleId)
       : user.role;
     if (role instanceof Response) return role;
-    if (user.role === 'OWNER' && role !== 'OWNER' && meta.active && !hasOtherOwner(user)) {
-      return lastOwner();
-    }
+    if (role !== 'OWNER' && isLastOwner(user)) return lastOwner();
     const scope =
       body.data.scope === undefined
         ? { farmIds: user.farmIds, farms: user.farms }
         : scopeOf(request, body.data.scope);
     if (scope instanceof Response) return scope;
+    if (scope.farmIds.length > 0 && isLastOwner(user, true)) return lastOwner();
     const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
     if (farmRoles instanceof Response) return farmRoles;
-    const longNote = noteTooLong(body.data.note) ?? badEmployee(body.data.employeeId);
+    const longNote = noteTooLong(body.data.note) ?? badEmployee(body.data.employeeId, user.id);
     if (longNote) return longNote;
-    if (nameTaken(request, name, user.id)) return fieldError('name', '3.2.5-name', 'Name exists');
     // A write naming a role, a scope or farm roles sets them anew; a name-only edit keeps the farm roles.
     const { scope: sentScope, farmRoles: sentFarmRoles } = body.data;
     const roles =
@@ -452,6 +457,11 @@ export const usersHandlers = [
     const before = { ...user };
     Object.assign(user, { name, ...roles, ...scope });
     dropRowsOutsideScope(userFromRequest(request) ?? user, user, before);
+    // A grant ends with its farm; a Sahib needs no lock delegate (user.service.ts:709-721).
+    meta.cash = Object.fromEntries(
+      Object.entries(meta.cash).filter(([id]) => user.farms.some((farm) => farm.id === id)),
+    );
+    if (role === 'OWNER') meta.periodLockDelegate = false;
     if (body.data.note !== undefined) meta.note = body.data.note;
     if (body.data.employeeId !== undefined) meta.employeeId = body.data.employeeId;
     meta.updatedAt = nextStamp(meta.updatedAt);
@@ -461,9 +471,10 @@ export const usersHandlers = [
   // Deactivation ends every session of the account (3.01 q6); the last active Sahib is kept; a transition from another
   // state 409 (BE user.service.ts:660-700): deactivate an inactive one, activate an active one, unlock a non-locked one.
   action('deactivate', (user, meta) => {
-    if (user.role === 'OWNER' && meta.active && !hasOtherOwner(user)) return lastOwner();
+    if (isLastOwner(user)) return lastOwner();
     if (!meta.active) return notInState();
-    meta.active = false;
+    // The cash grants and the lock delegate end with it (user.service.ts:761-769).
+    Object.assign(meta, { active: false, cash: {}, periodLockDelegate: false });
     meta.updatedAt = nextStamp(meta.updatedAt);
     for (const [token, userId] of db.tokens) if (userId === user.id) db.tokens.delete(token);
     return ok(view(user));
@@ -483,9 +494,18 @@ export const usersHandlers = [
   // A link only, answered with the row; never to a deactivated account (BE user.service.ts:229-330). The invite again:
   // refused once accepted (422 3.2.4-9) and inside the resend interval (429 RATE_LIMITED). Each is an account mail
   // (429 3.2.5-mail-limit at the cap).
-  action('reset-password', (user, meta) =>
-    meta.active ? (mailRefused(meta.orgId) ?? ok(view(user))) : inactiveLink(),
-  ),
+  action('reset-password', (user, meta) => {
+    if (!meta.active) return inactiveLink();
+    if (Date.now() - (db.resetLinks.get(user.id) ?? 0) < RESET_INTERVAL_MS) {
+      return apiError(429, 'RATE_LIMITED', 'A reset link was sent a moment ago', {
+        rule: '3.2.4-link-interval',
+      });
+    }
+    const capped = mailRefused(meta.orgId);
+    if (capped) return capped;
+    db.resetLinks.set(user.id, Date.now());
+    return ok(view(user));
+  }),
   action('resend-invite', (user, meta) => {
     if (!meta.active) return inactiveLink();
     if (!meta.invitePending) {

@@ -10,6 +10,7 @@ import {
   isRoleToggle,
   roleErrorText,
   showsSwitch,
+  toggleLock,
   roleUsedCount,
   useDeleteRole,
   useRoleWrite,
@@ -200,7 +201,7 @@ export function RolePermissionsDialog({
               <div className="flex flex-col gap-2 border-b border-canvas py-2 ps-4 last:-mb-4">
                 {toggles.map((toggle) => {
                   const name = t(`registry.roles.toggles.${toggle.key}`);
-                  const locked = toggle.requiresFull && current !== 'FULL';
+                  const locked = toggleLock(toggle, current);
                   return (
                     // The kassa switch row (P:4424): min-height 44, padding 8px 12px, border #e2e8f0, radius 10,
                     // 13px / 600 #334155; the switch 40×22 #16a34a / #cbd5e1 (P:9606).
@@ -215,7 +216,7 @@ export function RolePermissionsDialog({
                         {name}
                         {locked && (
                           <span className="text-badge font-normal text-muted">
-                            {t('registry.roles.needsFull')}
+                            {t(`registry.roles.${locked}`)}
                           </span>
                         )}
                       </span>
@@ -223,7 +224,7 @@ export function RolePermissionsDialog({
                         checked={toggle.on}
                         label={`${label}: ${name}`}
                         loading={busyOn(`${module}.${toggle.key}`)}
-                        disabled={inFlight.pending || locked}
+                        disabled={inFlight.pending || locked !== null}
                         onCheckedChange={(on) => flip(module, toggle.key, on)}
                       />
                     </label>

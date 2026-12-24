@@ -33,6 +33,7 @@ type ApiErrorInit = {
   rule?: string | undefined;
   details?: unknown;
   requestId?: string | undefined;
+  retryAfter?: number | undefined;
 };
 
 export class ApiError extends Error {
@@ -41,6 +42,8 @@ export class ApiError extends Error {
   readonly rule: string | undefined;
   readonly details: unknown;
   readonly requestId: string | undefined;
+  /** Whole seconds of the `Retry-After` header (a 429, a 401 REFRESH_RETRY); undefined when absent or unreadable. */
+  readonly retryAfter: number | undefined;
 
   constructor(init: ApiErrorInit) {
     super(init.message);
@@ -50,6 +53,7 @@ export class ApiError extends Error {
     this.rule = init.rule;
     this.details = init.details;
     this.requestId = init.requestId;
+    this.retryAfter = init.retryAfter;
   }
 
   /**
