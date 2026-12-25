@@ -13,6 +13,10 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
+  // A full load on the dev server is 589 module requests: 3.8 s for /platform alone on an idle PC (2026-12-25), over the
+  // default 5 s with four workers. The module walk takes 26 s of the default 30.
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
