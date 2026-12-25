@@ -332,6 +332,28 @@ describe('OB9a-C cancel and complete', () => {
     );
   });
 
+  test('OB9a-C2b: Escape in the very commit that shows the seeded material line closes at once', async () => {
+    const { user } = await openJournal();
+    let pressed = false;
+    const observer = new MutationObserver(() => {
+      const dialog = screen.queryByRole('dialog', { name: COMPLETE });
+      const line =
+        dialog &&
+        within(dialog).queryByRole('combobox', { name: t('fieldWork.complete.materialPick') });
+      if (pressed || !line) return;
+      pressed = true;
+      fireEvent.keyDown(dialog, { key: 'Escape' });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    onTestFinished(() => observer.disconnect());
+    await user.click(
+      within(rowOf('Sİ-014')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+    );
+    await waitFor(() => expect(pressed).toBe(true));
+    await gone(COMPLETE);
+    expect(ask()).toBeNull();
+  });
+
   test('OB9a-C4: a segment button changed («Borc») asks; changed back it is clean', async () => {
     const { user } = await openJournal();
     await user.click(

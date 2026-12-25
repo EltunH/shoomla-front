@@ -82,3 +82,13 @@
 - proposed lesson: a script that finds a record in a list asks for the largest page and fails with a clear text when it is absent
 - target: project-only
 - seen: 1 (2026-12-24)
+
+## L-20261225-1: A failure under load was partly a real app bug
+
+- status: candidate
+- task: pre-push gate of the Q762 slice failed four times, other tests each time; OB9a-C2 had been filed as a flaky test before
+- mistake: I pushed again three times before probing; OB9a-C2 was a real fault (the untouched «İşi tamamla» read as changed until the seeded line reached `useWatch`). I also told the owner the wait limit was 1 s without reading `src/test/setup.ts` (it is 6 s)
+- what worked: print the state of each render and the moment of the key press in the failing run; then press the key in the very commit (MutationObserver) for a red test that fails every time
+- proposed lesson: a test that fails again in a second run is probed at once, before the next push; read the configured limit before naming it
+- target: project-only
+- seen: 1 (2026-12-25) (same family as L-20261204-1)

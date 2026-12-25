@@ -337,12 +337,14 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   }, [needsMaterial, stock.isSuccess, seedBatch, materialRows]);
   // The close rule's «changed» (owner Q717 a, Q722 a): every value against its start, the seeded line a start value.
   // Not `isDirty`: the segment buttons set their value without marking it, and the seed would mark the form.
+  // The seed is taken as it reaches the watched values, some renders after the stock: until then nothing is changed.
+  const values = useWatch({ control: form.control });
+  const [startMaterials, setStartMaterials] = useState<typeof values.materials>([]);
+  if (seedBatch && startMaterials?.length === 0 && values.materials?.length)
+    setStartMaterials(values.materials);
   const isChanged =
-    JSON.stringify(useWatch({ control: form.control })) !==
-    JSON.stringify({
-      ...form.formState.defaultValues,
-      materials: seedBatch ? [{ batchId: seedBatch.id, quantity: '' }] : [],
-    });
+    JSON.stringify(values) !==
+    JSON.stringify({ ...form.formState.defaultValues, materials: startMaterials });
   const errors = form.formState.errors;
   const harvestError = errors.harvest?.root?.message ?? errors.harvest?.message;
 
