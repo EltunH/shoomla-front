@@ -348,6 +348,36 @@ await run('count here and in another farm', async () => {
   await count('14', G.id);
   same('over by two in the other farm', [(await last(boxG.id, G.id)).quantityMilli, await inFarm(G.id)], [2_000, pad(14)]);
 });
+await run('another farm without that type name: the type stays empty until a pick (Q762 a)', async () => {
+  const here = `C2 Tək ${TAG}`;
+  await typeApi(F.id, here, { openingMilli: 5_000 });
+  const other = await typeApi(G.id, `C2 Başqa ${TAG}`);
+  const select = O.dialog.getByLabel(rx(m.count.type));
+  const error = O.dialog.getByText(mv.errors.type, { exact: true });
+  await receipt(O, 'alis', '50', here);
+  await O.dialog.getByRole('switch').click();
+  await place(O, TO, G.name);
+  await error.waitFor();
+  same('receipt: empty type, the count kept, no save', [await select.inputValue(), await O.dialog.getByRole('spinbutton', { name: /^Say/ }).inputValue(), await O.button(mv.submit).isDisabled()], ['', '50', true]);
+  await chooseType(O, other.name);
+  await submit(O);
+  await closed(O);
+  same('receipt: written to the picked type', (await typeOf(G.id, other.name)).inFarmMilli, pad(50));
+  await tara(O);
+  await O.page.getByRole('button', { name: m.count.button, exact: true }).click();
+  await O.dialog.getByTestId('tara-count-system').waitFor();
+  await chooseType(O, here);
+  await O.dialog.getByText(/^5 /).waitFor();
+  await O.dialog.getByRole('spinbutton').fill('49');
+  await O.dialog.getByLabel(rx(m.count.place)).selectOption(`f:${G.id}`);
+  await error.waitFor();
+  same('count: empty type, no figure, no save', [await select.inputValue(), await O.dialog.getByTestId('tara-count-system').innerText(), await O.button(m.count.save).isDisabled()], ['', '—', true]);
+  await chooseType(O, other.name);
+  await note(O, m.count.reason, `sayım ${TAG}`);
+  await O.button(m.count.save).click();
+  await closed(O);
+  same('count: written to the picked type', (await typeOf(G.id, other.name)).inFarmMilli, pad(49));
+});
 await run('«Qaytar» between farms, also of a switched-off type', async () => {
   const back = async (qty) => {
     await tara(O);

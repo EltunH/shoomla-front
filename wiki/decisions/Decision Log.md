@@ -202,7 +202,7 @@ repo `docs/questions/bs.md` is still empty, so all rows are defaults in force th
 | Q759 | a: no form field for `lifespanYears` and `machineCostClass` | as Q758 | not built |
 | Q760 | a: no edit or copy of a saved plan, no void of a finished work | missing on both sides | not built |
 | Q761 | a: no bank transfer and due day in the fuel purchase; b if the owner pays fuel by bank | as Q758 | not built |
-| Q762 | b stays (Q89 a: the first tara type of the new orchard); recommended a: leave the type empty | the owner's own older decision is not changed without an answer | **waits for the owner** |
+| Q762 | a (owner 2026-12-25): no type of that name in the new orchard = the type stays empty; replaces «else its first» of Q89 a | a receipt on a wrong type spoils the stock of two types and the backend cannot tell | built |
 
 Taken while working (`docs/questions/bs.md` «İş zamanı verilən qərarlar» and the slice tables, each with its way back):
 

@@ -110,6 +110,29 @@ test('I-3, I-4: a party counts the active farm types; another farm takes its sam
   await waitFor(() => expect(system(form)).toBe(`${String(have('f:f2', 'tt-f2-bim'))} əd`));
 });
 
+test('Q762 a: another farm without that type name leaves «Tara növü» empty; the count stays, no figure until a pick', async () => {
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.id === 'tt-f2-box' ? { ...type, name: 'Şamaxı yeşiyi' } : type,
+  );
+  const { user } = await openTara();
+  const form = await openCount(user);
+  await setTotal(user, form, '47');
+  await user.selectOptions(form.getByRole('combobox', { name: 'Yer' }), 'f:f2');
+  const type = form.getByRole('combobox', { name: 'Tara növü' });
+  expect(await form.findByText('Tara növü seçin')).toBeVisible();
+  expect(type).toHaveValue('');
+  expect(total(form)).toHaveValue(47);
+  expect(system(form)).toBe('—');
+  expect(diff(form)).toBe('—');
+  expect(form.queryByRole('textbox', { name: /^Fərqin səbəbi/ })).toBeNull();
+  expect(save(form)).toBeDisabled();
+  await user.selectOptions(type, 'tt-f2-box');
+  await waitFor(() => expect(system(form)).toBe(`${String(have('f:f2', 'tt-f2-box'))} əd`));
+  expect(form.queryByText('Tara növü seçin')).toBeNull();
+  await user.type(await form.findByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sayıldı');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+});
+
 test('I-7, I-8: a new figure keeps the last difference and the reason while its preview loads (gate G-3)', async () => {
   const { user } = await openTara();
   const form = await openCount(user);

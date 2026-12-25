@@ -14,7 +14,8 @@ tags: [module, materials, stock]
 > - Field return and write-off take no `clientUuid` (BI-5): after a lost answer the dialog closes and asks to check the list.
 > - A tara purchase saved without a price by someone who cannot see it enters at 0 (BI-4). The receipt preview refuses a
 >   switched-off type on a return transfer, the save allows it (BI-7).
-> - Open, Q762: with another orchard's place picked, the form takes the first tara type when none has the same name (Q89 a).
+> - Q762 a (owner 2026-12-25): with another orchard's place picked and no tara type of the same name there, receipt and count leave the
+>   type empty until a pick (changes the «else its first» of Q89 a).
 
 > **S3 B11e2b (2026-11-12): «Bağlararası köçürmə» (M-02, AN-90).** `TransferBlock` in `TaraView.tsx` (P:3021-3047,
 > P:11469-11479) reads `GET /v1/tara/transfers`: the backend nets every farm-to-farm `kocur` per pair and type (a

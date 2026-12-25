@@ -187,14 +187,14 @@ Not reached by the reviewer: value wording of the audit (`change.ts`, `value.ts`
 
 ## BS4 review, part B (land, field, machines, stock), 2026-12-24
 
-| #   | Kind | Finding                                                                                               | State                      |
-| --- | ---- | ----------------------------------------------------------------------------------------------------- | -------------------------- |
-| 1   | bug  | Fixed `clientUuid` in tara, planting, loss, replant and parcel forms (as A-2)                         | fix on `bs/a`              |
-| 2   | bug  | «Təkrar lazımdır» loses the chosen sorts: the recommendation is stored for the whole parcel           | fix on `bs/a`              |
-| 3   | risk | Tara receipt / count takes the first type when the picked orchard has none of that name (owner Q89 a) | asked, Q762 in `bs.md`     |
-| 4   | nit  | A corrected water fact leaves the irrigation journal old for 30 s                                     | fix on `bs/a`              |
-| 5-6 | nit  | Untrue «not in backend yet» comments                                                                  | fix on `bs/a`              |
-| 7   | q    | Planting edit after a 409: the old form values are sent with the fresh `updatedAt`                    | facts asked from the fixer |
+| #   | Kind | Finding                                                                                               | State                            |
+| --- | ---- | ----------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 1   | bug  | Fixed `clientUuid` in tara, planting, loss, replant and parcel forms (as A-2)                         | fix on `bs/a`                    |
+| 2   | bug  | «Təkrar lazımdır» loses the chosen sorts: the recommendation is stored for the whole parcel           | fix on `bs/a`                    |
+| 3   | risk | Tara receipt / count takes the first type when the picked orchard has none of that name (owner Q89 a) | fixed, Q762 a (owner 2026-12-25) |
+| 4   | nit  | A corrected water fact leaves the irrigation journal old for 30 s                                     | fix on `bs/a`                    |
+| 5-6 | nit  | Untrue «not in backend yet» comments                                                                  | fix on `bs/a`                    |
+| 7   | q    | Planting edit after a 409: the old form values are sent with the fresh `updatedAt`                    | facts asked from the fixer       |
 
 Not reached: `EntryDetailDialog`, `StockView`, `FuelMoveDetail`, `JournalImportDialog`, `SeasonsPanel`; whether each `.optional()` key
 of land, plantings, field work and materials is required in the DTO.

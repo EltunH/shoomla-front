@@ -13,7 +13,7 @@ Contract: repo `api/openapi.json`. How to run: [[Real Backend]]. State per modul
 `509b7def`). Plan and state: repo `docs/process/BACKEND_SYNC_PLAN.md`; decisions: [[Decision Log]] section 13. The final check ran
 (results: the plan, BS7) and the branch is pushed.
 `npm run dev` now opens the real backend, `npm run dev:mock` the demo ([[Real Backend]]).
-NEXT: (1) `main` only after the owner's look (Q756 a); (2) owner: Q762 (tara type when the orchard changes) and the design answers Q763 .. Q765 (`design/unslop`); (3) backend team: BI-16
+NEXT: (1) `main` only after the owner's word (Q756 a); (2) owner: the design answers Q763 .. Q765 (`design/unslop`); both «later» (2026-12-25), Q762 a is built; (3) backend team: BI-16
 (live secrets in the repository, first), BI-2, BI-4, BI-5, BI-20 (`docs/backend/BACKEND_ISSUES-2026-12.md`).
 
 **Latest (2026-12-21, later): LT5 dialogs / drawers DONE, pushed `e4ec65f7`** (vitest 5647 / 5647, e2e 48 / 48).

@@ -365,6 +365,41 @@ test('G-6 (owner Q89 a): a place in another farm switches the type to its same-n
   });
 });
 
+test('Q762 a: another farm without that type name leaves «Tara növü» empty; the count stays, nothing saved until a pick', async () => {
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.id === 'tt-f2-box' ? { ...type, name: 'Şamaxı yeşiyi' } : type,
+  );
+  const { user } = await openTara();
+  const form = await openForm(user);
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'alis');
+  await user.click(form.getByRole('switch'));
+  await setQty(user, form, '50');
+  await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
+  const type = form.getByRole('combobox', { name: /^Tara növü/ });
+  expect(await form.findByText('Tara növü seçin')).toBeVisible();
+  // The empty row is really there: without it the browser shows the first type as picked.
+  expect(type).toHaveValue('');
+  expect(within(type).getByRole('option', { name: /^Şamaxı yeşiyi/ })).toBeInTheDocument();
+  expect(qty(form)).toHaveValue(50);
+  expect(save(form)).toBeDisabled();
+  // Back on the first farm its own type returns.
+  await pick(user, form, /^Hara\b/, 'Quba Bağı');
+  await waitFor(() => expect(type).toHaveValue('tt-f1-box'));
+  expect(form.queryByText('Tara növü seçin')).toBeNull();
+  await pick(user, form, /^Hara\b/, 'Şamaxı Bağı');
+  expect(await form.findByText('Tara növü seçin')).toBeVisible();
+  await user.selectOptions(type, 'tt-f2-box');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  expect(form.queryByText('Tara növü seçin')).toBeNull();
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(db.taraMoves.find((item) => item.id === 'TA-035')).toMatchObject({
+    typeId: 'tt-f2-box',
+    qtyMilli: 50_000,
+    to: 'f:f2',
+  });
+});
+
 test('G-7 (owner Q90 a): a hidden deposit counts as empty', async () => {
   const { user } = await openTara();
   const form = await openForm(user);

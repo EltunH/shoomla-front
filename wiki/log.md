@@ -2272,3 +2272,7 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Corrected: money = the `/me` toggle alone (`seesMoneyWith` is gone), no fold of recommendations into the note, no platform refresh
   call, planting delete works, audit search / sort / export and dashboard fields are live, lake rights follow the Registry level.
 - Open: Q762 and three design answers (owner); BI-16, BI-2, BI-4, BI-5, BI-20 (backend team).
+
+## [2026-12-25] build | Q762 a: tara type stays empty when the picked orchard has none of that name
+- `TaraReceiptForm`, `TaraCountForm`; two tests red first, a new step in `live-c2.mjs` passed on the real backend. Pages: [[Materials and Stock]],
+  [[Decision Log]], [[Open Questions]], [[index]].

@@ -128,7 +128,8 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     paidById: '',
   }));
   // A type belongs to one farm and the backend refuses another's: a place in another farm drops it (and the «Qaytar» link),
-  // then the answer names the new farm's same-name type (owner Q89 a). So does a party of another «Haradan» farm.
+  // then the answer names the new farm's same-name type, or it stays empty (owner Q89 a, Q762 a). So does a party of
+  // another «Haradan» farm.
   const set = (patch: Partial<FormState>) =>
     setForm((current) => {
       const next = { ...current, ...patch };
@@ -221,7 +222,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const [fromFor, setFromFor] = useState<Record<string, TaraMovePreview['fromOptions']>>({});
   const [toFor, setToFor] = useState<Record<string, TaraMovePreview['toOptions']>>({});
   // Derived while rendering (React «adjusting state on a prop change»): each own answer is kept for the deposit rule and
-  // the lists; a place in another farm takes that farm's same-name type, else its first (owner Q89 a, gate B11d1 G-6),
+  // the lists; a place in another farm takes that farm's same-name type, else none (owner Q89 a, Q762 a, gate B11d1 G-6),
   // and that type change clears a holder «Haradan» and the «Qaytar» link like a picked one (P:11774, gate B11d1 G-19,
   // B11e2b G-1). The «Qaytar» of an off holder type keeps it (`_ttOfF`, P:11446, gate B11e2b G-1).
   const keepsLinkedType =
@@ -241,12 +242,12 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     ) {
       const name = (data.type?.name ?? typeName).trim().toLocaleLowerCase('az');
       const next =
-        data.types.find((type) => type.name.trim().toLocaleLowerCase('az') === name) ??
-        data.types[0];
-      if (next)
+        data.types.find((type) => type.name.trim().toLocaleLowerCase('az') === name)?.id ??
+        (name === '' ? (data.types[0]?.id ?? '') : '');
+      if (next !== form.typeId)
         setForm({
           ...form,
-          typeId: next.id,
+          typeId: next,
           link: null,
           ...(HOLDER_KINDS.includes(form.kind) ? { from: '' } : {}),
         });
@@ -296,6 +297,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
         : undefined;
   // A farm without an active type has nothing to pick.
   const hasNoType = isOwnAnswer && !asksNoType && data?.types.length === 0;
+  const needsType = isOwnAnswer && !asksNoType && form.typeId === '';
 
   const failed = data
     ? firstError(form, qtyMilli, moneyQepik, depositSent, isDepositShown, data, fromList, toList)
@@ -480,7 +482,14 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               label={t('materials.tara.move.type')}
               required
               size="compact"
-              error={refusedOn('type') ?? (hasNoType ? t('materials.tara.move.noType') : undefined)}
+              error={
+                refusedOn('type') ??
+                (hasNoType
+                  ? t('materials.tara.move.noType')
+                  : needsType
+                    ? t('materials.tara.move.errors.type')
+                    : undefined)
+              }
             >
               {(control) => (
                 <Select
@@ -496,6 +505,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                     })
                   }
                 >
+                  {form.typeId === '' && <option value="">—</option>}
                   {/* An off holder type of the «Qaytar» shows under its own name (owner Q97 a; the prototype's
                       select falls back to its first option, P:11630). */}
                   {[

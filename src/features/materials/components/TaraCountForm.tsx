@@ -77,14 +77,17 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   // The backend's R-12 refusal stays under the reason until it changes.
   const [reasonRefused, setReasonRefused] = useState<string | null>(null);
   // The backend counts only a type of the place's farm: a place in another farm drops the type, then that farm's same-name
-  // type takes its place, else its first (owner Q89 a, as the receipt form).
+  // type takes its place, else none until a pick (owner Q89 a, Q762 a, as the receipt form).
   const placeFarm = farmOf(location, homeLoc);
   const farmTypes = useTaraTypesQuery(placeFarm, typeId === '').data?.filter((type) => type.active);
   const hasNoType = typeId === '' && farmTypes?.length === 0;
-  if (typeId === '' && farmTypes?.length) {
-    const name = lastAnswer?.type ? fold(lastAnswer.type.name) : null;
-    setTypeId((farmTypes.find((type) => fold(type.name) === name) ?? farmTypes[0])?.id ?? '');
-  }
+  const name = lastAnswer?.type ? fold(lastAnswer.type.name) : null;
+  const nextType =
+    typeId === ''
+      ? farmTypes?.find((type) => name === null || fold(type.name) === name)
+      : undefined;
+  if (nextType) setTypeId(nextType.id);
+  const needsType = typeId === '' && farmTypes !== undefined && !nextType;
   // The last difference of this place and type, held while a new figure waits for its answer (the prototype works it
   // out at once, P:11697-11699; gate G-3).
   const key = `${location}|${typeId}`;
@@ -110,7 +113,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   // A new place or type waits for its own answer: no stale figure, and the card keeps its reason field (gate R2-2).
   const isOtherPlace = heldDiff !== null && heldDiff.key !== key;
   const isWaiting = isOtherPlace && totalMilli !== null;
-  const showsReason = hasDiff || (isWaiting && !!heldDiff.diff);
+  const showsReason = hasDiff || (isWaiting && !needsType && !!heldDiff.diff);
   const canSave =
     !!data &&
     isFresh &&
@@ -161,7 +164,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   };
 
   const diffBox = isWaiting
-    ? { text: WAIT, tone: 'bg-canvas text-muted' }
+    ? { text: needsType ? '—' : WAIT, tone: 'bg-canvas text-muted' }
     : diff === null
       ? { text: t('materials.tara.count.diffNone'), tone: 'bg-canvas text-muted' }
       : diff === 0
@@ -254,11 +257,13 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
               error={
                 hasNoType
                   ? t('materials.tara.move.noType')
-                  : refusal
-                    ? refusal.rule === '3.7.5-tara-inactive'
-                      ? t('materials.tara.move.errors.inactive')
-                      : writeErrorText(refusal)
-                    : undefined
+                  : needsType
+                    ? t('materials.tara.move.errors.type')
+                    : refusal
+                      ? refusal.rule === '3.7.5-tara-inactive'
+                        ? t('materials.tara.move.errors.inactive')
+                        : writeErrorText(refusal)
+                      : undefined
               }
             >
               {(control) => (
@@ -268,7 +273,8 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                   value={typeId}
                   onChange={(event) => setTypeId(event.target.value)}
                 >
-                  {(typeId === '' ? [] : data.types).map((type) => (
+                  {typeId === '' && <option value="">—</option>}
+                  {(typeId === '' ? (farmTypes ?? []) : data.types).map((type) => (
                     <option key={type.id} value={type.id}>
                       {type.name}
                     </option>
@@ -286,7 +292,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                 data-testid="tara-count-system"
                 className="rounded-control border border-border bg-canvas px-3 py-[10px] text-[14px] font-bold text-ink tnum"
               >
-                {hasNoType ? '—' : isOtherPlace ? WAIT : `${taraRaw(data.systemMilli)} ${unit}`}
+                {needsType ? '—' : isOtherPlace ? WAIT : `${taraRaw(data.systemMilli)} ${unit}`}
               </div>
             </div>
             <Field label={t('materials.tara.count.total')} required size="compact">

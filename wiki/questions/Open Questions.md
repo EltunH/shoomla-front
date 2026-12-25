@@ -465,10 +465,10 @@ Owner file `docs/questions/oa.md`; «Cavab:» empty, built on Default.
 
 ### Q752 .. Q762 - Phase BS (backend sync), 2026-12-24
 
-Owner file repo `docs/questions/bs.md`; every «Cavab:» empty, the recommended option is in force except Q762. Table with reasons:
+Owner file repo `docs/questions/bs.md`; every «Cavab:» empty, the recommended option is in force; Q762 answered. Table with reasons:
 [[Decision Log]] section 13.
 
-- **Q762 waits for the owner**: tara receipt or count, another orchard's place picked, no type of the same name there. a (recommended): the type
-  stays empty and is picked by hand; b (in force, Q89 a): the first type of the list, with the typed count kept. See [[Materials and Stock]].
+- **Q762 answered a (owner 2026-12-25), built**: tara receipt or count, another orchard's place picked, no type of the same name
+  there: the type stays empty («Tara növü seçin»), the typed count is kept, nothing is saved until a pick. See [[Materials and Stock]].
 - Built or in force on the default: Q752 .. Q757 (a). Not built on the default: Q758 .. Q761 (a).
-- Three design answers for `design/unslop` also wait; their text was not found in the repo (not verified).
+- Wait for the owner: the design answers Q763 .. Q765 (`design/unslop`) and the merge into `main` (owner 2026-12-25: «I will tell you later»).

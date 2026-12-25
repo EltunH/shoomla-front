@@ -128,7 +128,7 @@ bağın yeri seçilir: forma 50 ədədi həmin bağın birinci növünə yazmağ
 - Tövsiyəm: a. Səbəb: səhv növə yazılan qəbz anbar sayını iki növdə birdən pozur, bir klik isə bunun qarşısını alır.
 - Default: b (sənin qərarındır, cavabsız dəyişmirəm)
 
-Cavab:
+Cavab: a (2026-12-25). Edildi: qəbz və sayım formalarında.
 
 ### Q763 - Dizayn: menyuda seçilmiş sətrin yaşıl yan zolağı
 

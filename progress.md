@@ -57,7 +57,7 @@
 Phases BS0 .. BS6 are complete, BS7 is open (`docs/process/BACKEND_SYNC_PLAN.md`): the final check ran (results in
 the plan, BS7), bundle limits are back to measured + 0.1 KB, the branch is pushed through the full pre-push hook. `main` only after the owner's look (Q756 a). Wiki ingested. `npm run dev` = real backend (5180), `npm run
 dev:mock` = demo (5173).
-NEXT, owner: Q762 and the design answers Q763 .. Q765 (`design/unslop`, `docs/questions/bs.md`). NEXT, backend team: BI-16 (secrets in the
+NEXT, owner: the merge into `main` and the design answers Q763 .. Q765 (`design/unslop`, `docs/questions/bs.md`), both «later» (2026-12-25; Q762 a built). NEXT, backend team: BI-16 (secrets in the
 repository), BI-2, BI-4, BI-5, BI-20 (`docs/backend/BACKEND_ISSUES-2026-12.md`).
 
 **2026-12-21 (later): owner «davam, təsdiq gözləmə».** Land KPI fix committed (not pushed): no area = tenure split
